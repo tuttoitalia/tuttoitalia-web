@@ -1,0 +1,26 @@
+import type { MetadataRoute } from 'next'
+import { tuttiArticoli, tutteCategorie } from '@/lib/content'
+
+const BASE = 'https://www.tuttoitalia.ch'
+
+export const dynamic = 'force-static'
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const statiche: MetadataRoute.Sitemap = [
+    { url: `${BASE}/`, changeFrequency: 'hourly', priority: 1 },
+    { url: `${BASE}/pubblicita/`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${BASE}/chi-siamo/`, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${BASE}/contatti/`, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${BASE}/concorsi/`, changeFrequency: 'weekly', priority: 0.5 },
+  ]
+  const rubriche: MetadataRoute.Sitemap = tutteCategorie().map(c => ({
+    url: `${BASE}/rubrica/${c.slug}/`, changeFrequency: 'daily', priority: 0.7,
+  }))
+  const articoli: MetadataRoute.Sitemap = tuttiArticoli().map(a => ({
+    url: `${BASE}/news/${a.slug}/`,
+    lastModified: a.date ? new Date(a.date) : undefined,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }))
+  return [...statiche, ...rubriche, ...articoli]
+}

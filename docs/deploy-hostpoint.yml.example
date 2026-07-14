@@ -1,0 +1,40 @@
+name: Build & Deploy su Hostpoint
+
+# Deploy del sito statico su Hostpoint via FTP.
+# Attivo quando sono impostati i secret FTP (Settings → Secrets → Actions):
+#   HOSTPOINT_FTP_SERVER, HOSTPOINT_FTP_USER, HOSTPOINT_FTP_PASSWORD, HOSTPOINT_FTP_DIR
+# Trigger: push su master, oppure manuale, oppure via webhook (ripubblicazione articoli).
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [rebuild]
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
+
+      - name: Deploy FTP → Hostpoint
+        if: ${{ secrets.HOSTPOINT_FTP_SERVER != '' }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTPOINT_FTP_SERVER }}
+          username: ${{ secrets.HOSTPOINT_FTP_USER }}
+          password: ${{ secrets.HOSTPOINT_FTP_PASSWORD }}
+          server-dir: ${{ secrets.HOSTPOINT_FTP_DIR }}
+          local-dir: ./out/
+          dangerous-clean-slate: false
