@@ -18,12 +18,9 @@ const RUBRICHE = [
 
 function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-0 select-none" aria-label="tuttoItalia.ch home">
-      <span className="text-2xl font-extrabold tracking-tight" style={{ fontFamily: 'Georgia, serif' }}>
-        <span className="text-brand-green italic">tutto</span>
-        <span className="text-brand-red italic">Italia</span>
-        <span className="text-gray-800">.ch</span>
-      </span>
+    <Link href="/" className="flex items-center select-none" aria-label="tuttoItalia.ch home">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo.svg" alt="tuttoItalia.ch" className="h-8 sm:h-9 w-auto" />
     </Link>
   )
 }

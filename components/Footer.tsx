@@ -5,9 +5,8 @@ export default function Footer() {
     <footer className="mt-16 border-t border-gray-200 bg-gray-50">
       <div className="max-w-content mx-auto px-4 py-10 grid gap-8 sm:grid-cols-3">
         <div>
-          <div className="text-xl font-extrabold" style={{ fontFamily: 'Georgia, serif' }}>
-            <span className="text-brand-green italic">tutto</span><span className="text-brand-red italic">Italia</span><span className="text-gray-800">.ch</span>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="tuttoItalia.ch" className="h-8 w-auto" />
           <p className="text-sm text-gray-500 mt-2 max-w-xs">Il portale degli italiani in Svizzera: attualità, eventi, cultura e servizi.</p>
         </div>
         <div className="text-sm">
