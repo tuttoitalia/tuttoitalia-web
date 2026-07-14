@@ -1,0 +1,242 @@
+[
+ {
+  "id": "65a801e1cd7a04f9cb743360",
+  "name": "Actualité",
+  "slug": "actualite-french",
+  "lang": "fr"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74335f",
+  "name": "Cinema (French)",
+  "slug": "cinema-french",
+  "lang": "fr"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74335e",
+  "name": "Evenements",
+  "slug": "evenements",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74335d",
+  "name": "Gastronomie (French)",
+  "slug": "gastronomie-french",
+  "lang": "fr"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74335c",
+  "name": "Entreprises",
+  "slug": "entreprises",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74335a",
+  "name": "Moteurs",
+  "slug": "moteurs",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743359",
+  "name": "Wellness (French)",
+  "slug": "wellness-fr",
+  "lang": "fr"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743358",
+  "name": "Sport (French) ",
+  "slug": "sport-french",
+  "lang": "fr"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743357",
+  "name": "Tourisme",
+  "slug": "tourisme",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743356",
+  "name": "Musique",
+  "slug": "musique",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743355",
+  "name": "Aktuell",
+  "slug": "aktuell",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743354",
+  "name": "Kino",
+  "slug": "kino",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743353",
+  "name": "Veranstaltungen",
+  "slug": "veranstaltungen",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743352",
+  "name": "Gastronomie (German)",
+  "slug": "gastronomie-german",
+  "lang": "de"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743351",
+  "name": "Unternehmen",
+  "slug": "unternehmen",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743350",
+  "name": "Motoren",
+  "slug": "motoren",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74334f",
+  "name": "Wellness (deutsch)",
+  "slug": "wellness-deutsch",
+  "lang": "de"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74334e",
+  "name": "Sport (German)",
+  "slug": "sport-german",
+  "lang": "de"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74334d",
+  "name": "Tourismus",
+  "slug": "tourismus",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74334c",
+  "name": "Musik",
+  "slug": "musik",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74334b",
+  "name": "Actuality",
+  "slug": "actuality",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743349",
+  "name": "Cinema (english)",
+  "slug": "cinema-english",
+  "lang": "en"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743348",
+  "name": "Events",
+  "slug": "events",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743347",
+  "name": "Gastronomy",
+  "slug": "gastronomy",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743346",
+  "name": "Business",
+  "slug": "business",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743345",
+  "name": "Car & Motorcycle",
+  "slug": "car-motorcycle",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743344",
+  "name": "Wellness (english)",
+  "slug": "wellness-english",
+  "lang": "en"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743343",
+  "name": "Sports (english)",
+  "slug": "sports-english",
+  "lang": "en"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743342",
+  "name": "Tourism",
+  "slug": "tourism",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743341",
+  "name": "Music",
+  "slug": "music",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743289",
+  "name": "Musica",
+  "slug": "musica",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743249",
+  "name": "Turismo",
+  "slug": "turismo",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743248",
+  "name": "Sport (Italian)",
+  "slug": "sport",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743247",
+  "name": "Wellness (Italian)",
+  "slug": "wellness-e-salute",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743246",
+  "name": "Motori",
+  "slug": "motori",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743245",
+  "name": "Imprese",
+  "slug": "imprese",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743224",
+  "name": "Gastronomia",
+  "slug": "gastronomia",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb74314c",
+  "name": "Eventi",
+  "slug": "eventi",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743083",
+  "name": "Cinema (It)",
+  "slug": "cinema",
+  "lang": "it"
+ },
+ {
+  "id": "65a801e1cd7a04f9cb743154",
+  "name": "Attualità",
+  "slug": "attualita",
+  "lang": "it"
+ }
+]
