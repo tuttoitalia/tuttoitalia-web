@@ -1,64 +1,292 @@
 import Link from 'next/link'
-import { articoliByLang, inEvidenza, fmtData, type Lang } from '@/lib/content'
+import {
+  articoliByLang, fmtData, LEGGI, DI, articoliInEvidenza, articoliConVideo,
+  categoriePrincipali, type Lang, type Articolo,
+} from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
+import NewsletterForm from '@/components/NewsletterForm'
 
-const L: Record<Lang, { ultime: string; featured: string }> = {
-  it: { ultime: 'Ultime news', featured: 'In primo piano' },
-  de: { ultime: 'Aktuelles', featured: 'Im Fokus' },
-  fr: { ultime: 'Actualités', featured: 'À la une' },
-  en: { ultime: 'Latest news', featured: 'Featured' },
+const L: Record<Lang, {
+  ultime: string; evidenza: string; video: string; cinema: string;
+  eventiBox: string; nlTitolo: string; nlTesto: string;
+}> = {
+  it: { ultime: 'Ultime News', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', eventiBox: 'Scopri tutti gli eventi', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.' },
+  de: { ultime: 'Aktuelle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', eventiBox: 'Alle Veranstaltungen entdecken', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.' },
+  fr: { ultime: 'Dernières nouvelles', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', eventiBox: 'Découvrir tous les événements', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.' },
+  en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', eventiBox: 'Discover all events', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.' },
+}
+
+function MetaRow({ a }: { a: Articolo }) {
+  return (
+    <div className="flex items-center gap-1.5 flex-wrap">
+      {a.category_name && a.category_slug && (
+        <Link href={`/rubrica/${a.category_slug}/`} className="uppercase-cat hover:text-primary">
+          {a.category_name.replace(/\s*\(.*\)$/, '')}
+        </Link>
+      )}
+      {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
+      <span className="meta-text">{fmtData(a.date, a.lang)}</span>
+    </div>
+  )
+}
+
+// Hero a tutto schermo "News in evidenza" (fullscreen-post del sito storico)
+function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: Lang }) {
+  const img = a.image || a.thumb
+  if (!img) return null
+  return (
+    <section className="relative bg-night my-10">
+      <div className="absolute top-0 left-0 z-10 container-tt w-full pt-4">
+        <div className="border-t-[1.5px] border-white/40 pt-2 inline-block">
+          <span className="font-cooper font-bold text-[15px] text-white">{label}</span>
+        </div>
+      </div>
+      <Link href={`/news/${a.slug}/`} className="block relative">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={img} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" />
+        <div className="scrim" />
+        <div className="absolute bottom-0 left-0 right-0 z-10">
+          <div className="container-tt pb-8 sm:pb-14">
+            <div className="max-w-3xl">
+              <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
+              <div className="text-white/80 font-sans text-[14px] mt-1">{a.author?.replace(/\s*\(.*\)$/, '')} · {fmtData(a.date, lang)}</div>
+              <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-4">{a.title}</h2>
+              <span className="inline-block font-cooper font-semibold text-[14px] text-white border border-white px-5 py-2.5 hover:bg-white hover:text-ink transition-colors">
+                {LEGGI[lang]}
+              </span>
+            </div>
+          </div>
+        </div>
+      </Link>
+    </section>
+  )
 }
 
 export default function HomeLocale({ lang }: { lang: Lang }) {
-  const hero = inEvidenza(lang)
-  const recenti = articoliByLang(lang).filter(a => a.slug !== hero?.slug).slice(0, 8)
   const t = L[lang]
+  const arts = articoliByLang(lang)
+  const evid = articoliInEvidenza(lang, 3)
+  const featured = evid[0] ?? arts[0]
+  const hero1 = evid[1]
+  const hero2 = evid[2]
+
+  const usati = new Set<string>([featured?.slug, hero1?.slug, hero2?.slug].filter(Boolean) as string[])
+  const resto = arts.filter(a => !usati.has(a.slug))
+  const ultime = resto.slice(0, 5)          // colonna "Ultime News" accanto al featured
+  const sidebarMini = resto.slice(5, 10)    // mini-articoli sidebar destra
+
+  const video = articoliConVideo(lang, 2)
+  const sezioni = categoriePrincipali(lang, 3)
+  const cinemaArts = arts.filter(a => a.category_slug?.startsWith('cinema')).slice(0, 3)
 
   return (
-    <div className="max-w-content mx-auto px-4 py-6">
-      <section className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
-          {hero && (
-            <Link href={`/news/${hero.slug}/`} className="group block">
-              <div className="relative w-full h-64 sm:h-96 overflow-hidden rounded-2xl bg-gray-100">
-                {(hero.image || hero.thumb) && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={hero.image || hero.thumb!} alt={hero.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+    <div>
+      {/* ===== Digest principale (frront-page del sito storico) ===== */}
+      <div className="border-t-[1.5px] border-line pt-3">
+        <div className="container-tt">
+          <div className="grid lg:grid-cols-[1fr_.33fr] gap-[30px]">
+
+            {/* colonna sinistra: featured grande + Ultime News */}
+            <div className="lg:px-5">
+              <div className="grid md:grid-cols-[1fr_.45fr] gap-[27px] items-start">
+                {/* articolo in evidenza */}
+                {featured && (
+                  <div>
+                    <Link href={`/news/${featured.slug}/`} className="block">
+                      {(featured.image || featured.thumb) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={featured.image || featured.thumb!} alt={featured.title}
+                          className="w-full aspect-square max-h-[600px] object-cover" />
+                      )}
+                    </Link>
+                    <div className="mt-3">
+                      <MetaRow a={featured} />
+                      <Link href={`/news/${featured.slug}/`} className="block group">
+                        <h1 className="font-cooper text-[26px] leading-8 sm:text-[38px] sm:leading-[42px] font-bold text-ink mt-2 mb-2 group-hover:text-primary transition-colors">
+                          {featured.title}
+                        </h1>
+                        {featured.subtitle && <p className="font-sans text-[16px] leading-6 text-corpo mb-2 line-clamp-3">{featured.subtitle}</p>}
+                      </Link>
+                      <Link href={`/news/${featured.slug}/`} className="leggi">{LEGGI[lang]}</Link>
+                    </div>
+                  </div>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                <div className="absolute bottom-0 p-5 sm:p-7 text-white">
-                  {hero.category_name && <span className="text-[11px] font-semibold uppercase tracking-wide bg-brand-red px-2 py-0.5 rounded">{hero.category_name}</span>}
-                  <h1 className="mt-2 text-2xl sm:text-4xl font-extrabold leading-tight line-clamp-3">{hero.title}</h1>
-                  <p className="mt-1 text-sm text-gray-200">{fmtData(hero.date, lang)}</p>
+
+                {/* colonna Ultime News */}
+                <div>
+                  <div className="bordered-title !border-t-0 !pt-2.5 !mb-4">
+                    <Link href="/ultime-news/"><h3 className="bt-heading hover:text-primary">{t.ultime}</h3></Link>
+                  </div>
+                  <div className="space-y-6">
+                    {ultime.map(a => (
+                      <div key={a.id}>
+                        <Link href={`/news/${a.slug}/`} className="block">
+                          {(a.thumb || a.image) && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[150px] object-cover" />
+                          )}
+                        </Link>
+                        <div className="mt-1.5">
+                          <MetaRow a={a} />
+                          <Link href={`/news/${a.slug}/`} className="block group">
+                            <h4 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </Link>
-          )}
-        </div>
-        <div className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-widest text-brand-green">{t.ultime}</h2>
-          {recenti.slice(0, 4).map(a => (
-            <Link key={a.id} href={`/news/${a.slug}/`} className="group flex gap-3">
-              {(a.thumb || a.image) && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.thumb || a.image!} alt="" className="w-24 h-20 object-cover rounded-lg flex-shrink-0" loading="lazy" />
-              )}
-              <div className="min-w-0">
-                <h3 className="text-sm font-bold text-gray-900 group-hover:text-brand-green line-clamp-3 leading-snug">{a.title}</h3>
-                <p className="text-xs text-gray-400 mt-0.5">{fmtData(a.date, lang)}</p>
+            </div>
+
+            {/* colonna destra: eventi + mini articoli + banner (ad-sidebar) */}
+            <aside>
+              {/* box "Scopri tutti gli eventi" */}
+              <div className="text-center mb-8">
+                <a href="https://concorsi.tuttoitalia.ch/CalendarioEventi" target="_blank" rel="noopener noreferrer" className="block group">
+                  <h3 className="bt-heading font-cooper text-[22px] font-bold text-ink group-hover:text-primary mb-4">{t.eventiBox}</h3>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/eventi-svizzera.jpg" alt="Eventi italiani in Svizzera" loading="lazy" className="w-full max-w-[380px] mx-auto" />
+                </a>
               </div>
-            </Link>
-          ))}
+
+              {/* mini articoli sidebar */}
+              <div className="space-y-5">
+                {sidebarMini.map(a => (
+                  <div key={a.id} className="border-b border-line pb-4 text-center">
+                    <Link href={`/news/${a.slug}/`} className="block group">
+                      {(a.thumb || a.image) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" />
+                      )}
+                      <h4 className="card-title mt-2 group-hover:text-primary transition-colors">{a.title}</h4>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+
+              {/* banner sidebar (sticky come il sito storico) */}
+              <div className="mt-10 lg:sticky lg:top-8">
+                <BannerSlot slot="home-sidebar" variant="sidebar" lang={lang} label="top" />
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      {/* ===== Banner orizzontale dopo il digest (section-32) ===== */}
+      <section className="mt-10 bg-line/60 py-8">
+        <div className="container-tt">
+          <BannerSlot slot="home-mid-1" variant="square" lang={lang} label="top" />
         </div>
       </section>
 
-      <BannerSlot slot="home-leaderboard" className="my-8" />
+      {/* ===== Hero a tutto schermo #1 ===== */}
+      {hero1 && <FullscreenHero a={hero1} label={t.evidenza} lang={lang} />}
 
-      <section className="mt-8">
-        <h2 className="text-lg font-bold text-gray-900 mb-4 border-l-4 border-brand-green pl-3">{t.featured}</h2>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {recenti.slice(4, 8).map(a => <ArticleCard key={a.id} a={a} />)}
+      {/* ===== Sezione scura: Video della settimana / Al cinema ===== */}
+      {(video.length > 0 || cinemaArts.length > 0) && (
+        <section className="bg-night py-10">
+          <div className="container-tt">
+            <div className="grid lg:grid-cols-[.75fr_.6fr] gap-x-[54px] gap-y-10">
+              {video.length > 0 && (
+                <div>
+                  <div className="bordered-title-white"><h3 className="bt-heading">{t.video}</h3></div>
+                  <div className="space-y-8">
+                    {video.map(a => (
+                      <Link key={a.id} href={`/news/${a.slug}/`} className="block relative group">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" />
+                        <div className="scrim" />
+                        <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">
+                          <span className="w-[60px] h-[60px] rounded-full bg-white flex items-center justify-center flex-none group-hover:scale-105 transition-transform">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="#131313"><path d="M8 5v14l11-7z" /></svg>
+                          </span>
+                          <span className="font-cooper font-semibold text-white text-[18px] leading-6">{a.title}</span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {cinemaArts.length > 0 && (
+                <div>
+                  <div className="bordered-title-white"><h3 className="bt-heading">{t.cinema}</h3></div>
+                  <div className="space-y-7">
+                    {cinemaArts.map(a => (
+                      <Link key={a.id} href={`/news/${a.slug}/`} className="flex items-start gap-5 border-b border-white/15 pb-7 group">
+                        {(a.thumb || a.image) && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-[42%] max-w-[220px] h-[110px] object-cover flex-none" />
+                        )}
+                        <div>
+                          <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white/70">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
+                          <h4 className="font-cooper font-semibold text-white text-[17px] leading-[22px] mt-1 group-hover:underline">{a.title}</h4>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ===== Banner dopo la sezione video ===== */}
+      <section className="my-10">
+        <div className="container-tt">
+          <BannerSlot slot="home-mid-2" variant="square" lang={lang} label="top" />
+        </div>
+      </section>
+
+      {/* ===== Sezioni per rubrica (Motori / Eventi e concerti / Turismo del sito storico) ===== */}
+      {sezioni[0] && (
+        <section className="container-tt mb-14">
+          <div className="bordered-title"><h3 className="bt-heading">{sezioni[0].cat.name.replace(/\s*\(.*\)$/, '')}</h3></div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
+            {sezioni[0].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
+          </div>
+        </section>
+      )}
+
+      {sezioni[1] && (
+        <section className="container-tt mb-14">
+          <div className="bordered-title"><h3 className="bt-heading">{sezioni[1].cat.name.replace(/\s*\(.*\)$/, '')}</h3></div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
+            {sezioni[1].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
+          </div>
+        </section>
+      )}
+
+      {/* ===== Hero a tutto schermo #2 ===== */}
+      {hero2 && <FullscreenHero a={hero2} label={t.evidenza} lang={lang} />}
+
+      {sezioni[2] && (
+        <section className="container-tt mb-14">
+          <div className="bordered-title"><h3 className="bt-heading">{sezioni[2].cat.name.replace(/\s*\(.*\)$/, '')}</h3></div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
+            {sezioni[2].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
+          </div>
+        </section>
+      )}
+
+      {/* ===== Banner prima della newsletter ===== */}
+      <section className="my-10">
+        <div className="container-tt">
+          <BannerSlot slot="home-bottom" variant="square" lang={lang} label="top" />
+        </div>
+      </section>
+
+      {/* ===== Newsletter (sezione scura come il sito storico) ===== */}
+      <section className="bg-night py-24 sm:py-[150px]">
+        <div className="container-tt">
+          <div className="max-w-[635px] mx-auto text-center">
+            <h4 className="font-cooper font-bold text-white text-[32px] leading-10 sm:text-[48px] sm:leading-[55px] tracking-[-.02em] mb-4">{t.nlTitolo}</h4>
+            <p className="font-sans font-light text-white/90 text-[18px] sm:text-[20px] leading-7 mb-10">{t.nlTesto}</p>
+            <NewsletterForm lang={lang} />
+          </div>
         </div>
       </section>
     </div>

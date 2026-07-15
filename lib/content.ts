@@ -33,12 +33,41 @@ function read<T>(f: string): T {
 let _art: Articolo[] | null = null
 let _cat: Categoria[] | null = null
 
+// La lingua nell'export Webflow è inaffidabile: la fonte di verità è la rubrica.
+// Mappa esplicita slug categoria → lingua (10 rubriche per lingua).
+export const CAT_LANG: Record<string, Lang> = {
+  // italiano
+  attualita: 'it', cinema: 'it', eventi: 'it', gastronomia: 'it', imprese: 'it',
+  motori: 'it', musica: 'it', sport: 'it', turismo: 'it', 'wellness-e-salute': 'it',
+  // tedesco
+  aktuell: 'de', kino: 'de', veranstaltungen: 'de', 'gastronomie-german': 'de', unternehmen: 'de',
+  motoren: 'de', musik: 'de', 'sport-german': 'de', tourismus: 'de', 'wellness-deutsch': 'de',
+  // francese
+  'actualite-french': 'fr', 'cinema-french': 'fr', evenements: 'fr', 'gastronomie-french': 'fr', entreprises: 'fr',
+  moteurs: 'fr', musique: 'fr', 'sport-french': 'fr', tourisme: 'fr', 'wellness-fr': 'fr',
+  // inglese
+  actuality: 'en', 'cinema-english': 'en', events: 'en', gastronomy: 'en', business: 'en',
+  'car-motorcycle': 'en', music: 'en', 'sports-english': 'en', tourism: 'en', 'wellness-english': 'en',
+}
+
 export function tuttiArticoli(): Articolo[] {
-  if (!_art) _art = read<Articolo[]>('articoli.json').filter(a => a.body && a.title)
+  if (!_art) {
+    _art = read<Articolo[]>('articoli.json')
+      .filter(a => a.body && a.title)
+      .map(a => {
+        const catLang = a.category_slug ? CAT_LANG[a.category_slug] : undefined
+        return catLang && catLang !== a.lang ? { ...a, lang: catLang } : a
+      })
+  }
   return _art
 }
 export function tutteCategorie(): Categoria[] {
-  if (!_cat) _cat = read<Categoria[]>('categorie.json')
+  if (!_cat) {
+    _cat = read<Categoria[]>('categorie.json').map(c => {
+      const l = CAT_LANG[c.slug]
+      return l && l !== c.lang ? { ...c, lang: l } : c
+    })
+  }
   return _cat
 }
 
@@ -87,4 +116,42 @@ export function fmtData(d: string | null, lang: Lang = 'it'): string {
   const dt = new Date(d)
   const loc = lang === 'de' ? 'de-CH' : lang === 'fr' ? 'fr-CH' : lang === 'en' ? 'en-GB' : 'it-IT'
   return dt.toLocaleDateString(loc, { day: '2-digit', month: 'long', year: 'numeric' })
+}
+
+// "Leggi l'articolo" nelle 4 lingue
+export const LEGGI: Record<Lang, string> = {
+  it: "Leggi l'articolo",
+  de: 'Artikel lesen',
+  fr: "Lire l'article",
+  en: 'Read the article',
+}
+
+// "di <autore>" nelle 4 lingue
+export const DI: Record<Lang, string> = { it: 'di', de: 'von', fr: 'de', en: 'by' }
+
+// Articoli in evidenza (per gli hero a tutto schermo): featured, con immagine
+export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
+  const l = articoliByLang(lang)
+  const feat = l.filter(a => a.featured && (a.image || a.thumb))
+  return (feat.length >= n ? feat : [...feat, ...l.filter(a => !a.featured && (a.image || a.thumb))]).slice(0, n)
+}
+
+// Articoli con video (per la sezione "Video della settimana")
+export function articoliConVideo(lang: Lang, n = 2): Articolo[] {
+  return articoliByLang(lang).filter(a => a.video && (a.image || a.thumb)).slice(0, n)
+}
+
+// Ultimi articoli di una categoria (slug IT) per una data lingua
+export function articoliByCategoriaLang(catSlug: string, lang: Lang, n = 4): Articolo[] {
+  return tuttiArticoli().filter(a => a.lang === lang && a.category_slug === catSlug).slice(0, n)
+}
+
+// Le categorie di una lingua, ordinate per numero di articoli
+export function categoriePrincipali(lang: Lang, n = 3): { cat: Categoria; articoli: Articolo[] }[] {
+  const cats = tutteCategorie().filter(c => c.lang === lang)
+  const withArts = cats
+    .map(cat => ({ cat, articoli: tuttiArticoli().filter(a => a.lang === lang && a.category_slug === cat.slug) }))
+    .filter(x => x.articoli.length >= 3)
+    .sort((a, b) => b.articoli.length - a.articoli.length)
+  return withArts.slice(0, n)
 }

@@ -6,32 +6,30 @@ const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
 export default function Pubblicita() {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-extrabold text-gray-900">Pubblicità su tuttoItalia.ch</h1>
-      <p className="mt-3 text-lg text-gray-600">Raggiungi il pubblico italofono in Svizzera: ~95.000 visitatori al mese, target premium.</p>
+    <div className="container-tt py-10 max-w-3xl">
+      <div className="bordered-title"><h1 className="bt-heading text-[26px]">Pubblicità su tuttoItalia.ch</h1></div>
+      <p className="font-sans text-[18px] leading-[28px] text-corpo">Raggiungi il pubblico italofono in Svizzera: ~95&apos;000 visitatori al mese, target premium.</p>
 
       <div className="grid sm:grid-cols-3 gap-4 mt-8">
         {[
-          { t: 'Banner', d: 'Leaderboard, skyscraper, box. JPEG, GIF, PNG e video.' },
+          { t: 'Banner', d: 'Leaderboard, box e verticali. JPEG, GIF, PNG e video.' },
           { t: 'Articolo redazionale', d: 'Contenuto sponsorizzato, fino a 4 lingue.' },
           { t: 'Newsletter', d: 'Invio dedicato agli iscritti profilati.' },
         ].map(x => (
-          <div key={x.t} className="rounded-xl border border-gray-200 p-5">
-            <div className="font-bold text-brand-green">{x.t}</div>
-            <p className="text-sm text-gray-500 mt-1">{x.d}</p>
+          <div key={x.t} className="border border-line p-5">
+            <div className="font-cooper font-bold text-ink">{x.t}</div>
+            <p className="font-sans text-[14px] text-adlabel mt-1">{x.d}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-10 rounded-2xl bg-brand-green text-white p-6 sm:p-8 text-center">
-        <h2 className="text-xl font-bold">Richiedi un preventivo</h2>
-        <p className="text-sm text-white/80 mt-1">Compila la richiesta: ricevi la proposta e attivi la campagna.</p>
-        <a href={`${ADMIN}/preventivo`} className="inline-block mt-4 bg-white text-brand-green font-semibold px-6 py-3 rounded-xl hover:bg-gray-100 transition">
-          Preventivo online →
-        </a>
+      <div className="mt-10 bg-night text-white p-6 sm:p-10 text-center">
+        <h2 className="font-cooper font-bold text-[24px]">Richiedi un preventivo</h2>
+        <p className="font-sans text-[15px] text-white/80 mt-1">Compila la richiesta: ricevi la proposta e attivi la campagna.</p>
+        <a href={`${ADMIN}/preventivo`} className="btn-red mt-6">Preventivo online</a>
       </div>
 
-      <p className="text-sm text-gray-500 mt-8">Oppure scrivici a <a href="mailto:cirano@tuttoitalia.ch" className="text-brand-green underline">cirano@tuttoitalia.ch</a>.</p>
+      <p className="font-sans text-[14px] text-adlabel mt-8">Oppure scrivici a <a href="mailto:cirano@tuttoitalia.ch" className="text-primary underline">cirano@tuttoitalia.ch</a>.</p>
     </div>
   )
 }

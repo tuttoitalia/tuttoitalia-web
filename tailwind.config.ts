@@ -5,18 +5,24 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Brand tuttoItalia.ch: verde + rosso Italia
+        // Palette del sito live (Webflow): rosso primario, neri e grigi editoriali
+        primary: '#c30d0d',
+        ink: '#131313',
+        night: '#1b1b1b',
+        line: '#e6e6e6',
+        corpo: '#2b2b2b',
+        adlabel: '#535353',
+        // brand storico (badge, accenti secondari)
         brand: {
           green: '#009246',
           red: '#ce2b37',
-          dark: '#0f172a',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
-        serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
+        sans: ['Roboto', 'ui-sans-serif', 'system-ui', 'Arial', 'sans-serif'],
+        cooper: ['"Cooper Hewitt"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
-      maxWidth: { content: '1180px' },
+      maxWidth: { content: '1320px' },
     },
   },
   plugins: [],

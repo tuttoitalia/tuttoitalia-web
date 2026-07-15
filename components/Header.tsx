@@ -13,68 +13,102 @@ const RUBRICHE = [
   { label: 'Musica', slug: 'musica' },
   { label: 'Sport', slug: 'sport' },
   { label: 'Turismo', slug: 'turismo' },
-  { label: 'Wellness', slug: 'wellness-e-salute' },
+  { label: 'Wellness & Salute', slug: 'wellness-e-salute' },
 ]
 
-function Logo() {
-  return (
-    <Link href="/" className="flex items-center select-none" aria-label="tuttoItalia.ch home">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.svg" alt="tuttoItalia.ch" className="h-8 sm:h-9 w-auto" />
-    </Link>
-  )
-}
+const LANGS = [
+  { code: 'it', label: 'Italiano', href: '/', flag: '/flags/it.png' },
+  { code: 'en', label: 'English', href: '/en/', flag: '/flags/en.svg' },
+  { code: 'de', label: 'Deutsch', href: '/de/', flag: '/flags/de.png' },
+  { code: 'fr', label: 'Français', href: '/fr/', flag: '/flags/fr.svg' },
+]
 
 export default function Header() {
   const [open, setOpen] = useState(false)
+  const [langOpen, setLangOpen] = useState(false)
+
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-gray-200">
-      <div className="max-w-content mx-auto px-4">
-        <div className="flex items-center justify-between h-16 gap-3">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setOpen(v => !v)} className="lg:hidden p-2 -ml-2 text-gray-700" aria-label="Menu">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <header className="bg-white">
+      <div className="container-tt">
+        {/* Riga logo + controlli (come il sito storico) */}
+        <div className="flex items-end justify-between gap-3 pt-3 pb-2">
+          <Link href="/" className="flex items-center select-none" aria-label="tuttoItalia.ch — home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="tuttoItalia.ch" className="h-12 sm:h-[70px] w-auto" />
+          </Link>
+
+          <div className="flex items-center gap-4 pb-1">
+            <a href="https://concorsi.tuttoitalia.ch" target="_blank" rel="noopener noreferrer"
+              className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
+              Concorsi
+            </a>
+
+            {/* selettore lingua con bandierine, come il sito storico */}
+            <div className="relative">
+              <button onClick={() => setLangOpen(v => !v)} className="flex items-center gap-1.5" aria-label="Lingua">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/flags/it.png" alt="" className="w-5 h-5 rounded-full object-cover" />
+                <span className="hidden sm:inline font-cooper text-[14px] text-ink">Italiano</span>
+                <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
+              </button>
+              {langOpen && (
+                <div className="absolute right-0 top-full mt-2 z-50 bg-white border border-line shadow-lg py-1 min-w-[150px]">
+                  {LANGS.map(l => (
+                    <Link key={l.code} href={l.href} onClick={() => setLangOpen(false)}
+                      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-50 font-cooper text-[14px] text-ink">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={l.flag} alt="" className="w-5 h-5 rounded-full object-cover" />
+                      {l.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* ricerca */}
+            <Link href="/ricerca/" aria-label="Cerca" className="text-ink hover:text-primary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+              </svg>
+            </Link>
+
+            {/* hamburger mobile */}
+            <button onClick={() => setOpen(v => !v)} className="lg:hidden p-1 -mr-1 text-ink" aria-label="Menu">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
               </svg>
             </button>
-            <Logo />
-          </div>
-          <nav className="hidden lg:flex items-center gap-4 text-sm font-medium text-gray-700">
-            {RUBRICHE.map(r => (
-              <Link key={r.slug} href={`/rubrica/${r.slug}/`} className="hover:text-brand-green transition-colors whitespace-nowrap">
-                {r.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2 text-sm">
-            <Link href="/concorsi/" className="hidden sm:inline text-brand-red font-semibold whitespace-nowrap">Concorsi</Link>
-            <span className="hidden md:inline text-gray-300">|</span>
-            <span className="hidden md:flex items-center gap-1 text-gray-500 text-xs">
-              <Link href="/" className="font-semibold text-gray-800">IT</Link>
-              <Link href="/de/" className="hover:text-gray-800">DE</Link>
-              <Link href="/fr/" className="hover:text-gray-800">FR</Link>
-              <Link href="/en/" className="hover:text-gray-800">EN</Link>
-            </span>
           </div>
         </div>
+
+        {/* Riga rubriche (desktop) — Cooper Hewitt 15px come il sito storico */}
+        <nav className="hidden lg:flex items-center flex-wrap pb-1.5">
+          <Link href="/" className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary">Home</Link>
+          {RUBRICHE.map(r => (
+            <Link key={r.slug} href={`/rubrica/${r.slug}/`}
+              className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary whitespace-nowrap">
+              {r.label}
+            </Link>
+          ))}
+        </nav>
       </div>
 
-      {/* Drawer mobile */}
+      {/* Menu mobile */}
       {open && (
-        <div className="lg:hidden border-t border-gray-100 bg-white">
-          <nav className="max-w-content mx-auto px-4 py-3 grid grid-cols-2 gap-x-4 gap-y-1">
+        <div className="lg:hidden border-t border-line bg-white">
+          <nav className="container-tt py-3 grid grid-cols-2 gap-x-4">
+            <Link href="/" onClick={() => setOpen(false)} className="py-2 font-cooper font-medium text-[15px] text-ink border-b border-line">Home</Link>
             {RUBRICHE.map(r => (
               <Link key={r.slug} href={`/rubrica/${r.slug}/`} onClick={() => setOpen(false)}
-                className="py-2 text-sm font-medium text-gray-700 border-b border-gray-50">
+                className="py-2 font-cooper font-medium text-[15px] text-ink border-b border-line">
                 {r.label}
               </Link>
             ))}
-            <Link href="/concorsi/" onClick={() => setOpen(false)} className="py-2 text-sm font-semibold text-brand-red border-b border-gray-50">Concorsi</Link>
+            <a href="https://concorsi.tuttoitalia.ch" className="py-2 font-cooper font-bold text-[15px] text-primary border-b border-line">Concorsi</a>
+            <Link href="/chi-siamo/" onClick={() => setOpen(false)} className="py-2 font-cooper text-[15px] text-ink border-b border-line">Chi siamo</Link>
+            <Link href="/pubblicita/" onClick={() => setOpen(false)} className="py-2 font-cooper text-[15px] text-ink border-b border-line">Pubblicità</Link>
+            <Link href="/contatti/" onClick={() => setOpen(false)} className="py-2 font-cooper text-[15px] text-ink border-b border-line">Contatti</Link>
           </nav>
-          <div className="max-w-content mx-auto px-4 pb-3 flex gap-3 text-sm text-gray-500">
-            <Link href="/" className="font-semibold text-gray-800">IT</Link>
-            <Link href="/de/">DE</Link><Link href="/fr/">FR</Link><Link href="/en/">EN</Link>
-          </div>
         </div>
       )}
     </header>

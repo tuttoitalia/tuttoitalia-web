@@ -1,30 +1,38 @@
 import Link from 'next/link'
 import type { Articolo } from '@/lib/content'
-import { fmtData } from '@/lib/content'
+import { fmtData, LEGGI, DI } from '@/lib/content'
 
-export default function ArticleCard({ a, size = 'md' }: { a: Articolo; size?: 'sm' | 'md' | 'lg' }) {
+// Card in stile "grid-post" del sito storico: immagine, categoria maiuscola,
+// autore/data, titolo Cooper Hewitt 17px, "Leggi l'articolo".
+export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?: boolean }) {
   const img = a.thumb || a.image
-  const h = size === 'lg' ? 'h-56 sm:h-72' : size === 'sm' ? 'h-36' : 'h-44'
   return (
-    <article className="group">
+    <article className="flex flex-col h-full">
       <Link href={`/news/${a.slug}/`} className="block">
-        <div className={`relative w-full ${h} overflow-hidden rounded-xl bg-gray-100`}>
-          {img ? (
+        {img ? (
+          cover ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={img} alt={a.title} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-          ) : null}
-          {a.category_name && (
-            <span className="absolute top-2 left-2 text-[11px] font-semibold uppercase tracking-wide bg-brand-green text-white px-2 py-0.5 rounded">
-              {a.category_name}
+            <img src={img} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" />
+          ) : (
+            <span className="flex justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img} alt={a.title} loading="lazy" className="max-h-[350px] w-auto max-w-full" />
             </span>
-          )}
-        </div>
-        <h3 className={`mt-2 font-bold text-gray-900 group-hover:text-brand-green transition-colors leading-snug ${size === 'lg' ? 'text-xl sm:text-2xl line-clamp-3' : 'text-base line-clamp-2'}`}>
-          {a.title}
-        </h3>
+          )
+        ) : null}
       </Link>
-      <div className="mt-1 text-xs text-gray-400">
-        {a.author ? <span>{a.author} · </span> : null}{fmtData(a.date, a.lang)}
+      <div className="mt-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {a.category_name && a.category_slug && (
+            <Link href={`/rubrica/${a.category_slug}/`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
+          )}
+          {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
+        </div>
+        <div className="meta-text mt-0.5">{fmtData(a.date, a.lang)}</div>
+        <Link href={`/news/${a.slug}/`} className="block group">
+          <h4 className="card-title mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h4>
+        </Link>
+        <Link href={`/news/${a.slug}/`} className="leggi">{LEGGI[a.lang]}</Link>
       </div>
     </article>
   )

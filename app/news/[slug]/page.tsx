@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData } from '@/lib/content'
+import { tuttiArticoli, articoloBySlug, correlati, fmtData, articoliByLang, LEGGI } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
+import ProgressBar from '@/components/ProgressBar'
 
 export function generateStaticParams() {
   return tuttiArticoli().map(a => ({ slug: a.slug }))
@@ -22,57 +23,166 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
+const SCRITTO_DA: Record<string, string> = {
+  it: 'Scritto da', de: 'Veröffentlicht von', fr: 'Écrit par', en: 'Written by',
+}
+const CORRELATI_T: Record<string, string> = {
+  it: 'Articoli correlati', de: 'Zum Thema passende Artikel', fr: 'Articles connexes', en: 'Related articles',
+}
+const CONTINUA: Record<string, string> = {
+  it: 'Continua con la lettura', de: 'Weiterlesen', fr: 'Continuez la lecture', en: 'Continue reading',
+}
+
+function iniziali(nome: string): string {
+  return nome.split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
+}
+
 export default async function ArticoloPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const a = articoloBySlug(slug)
   if (!a) notFound()
-  const rel = correlati(a, 4)
+  const rel = correlati(a, 5)
+  const continua = articoliByLang(a.lang).filter(x => x.slug !== a.slug && !rel.some(r => r.slug === x.slug)).slice(0, 4)
+  const autore = a.author?.replace(/\s*\(.*\)$/, '') || 'Redazione'
+  const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}/`
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
-      <article>
-        {a.category_name && (
-          <Link href={a.category_slug ? `/rubrica/${a.category_slug}/` : '#'} className="text-xs font-semibold uppercase tracking-wide text-brand-red">
-            {a.category_name}
-          </Link>
-        )}
-        <h1 className="mt-1 text-3xl sm:text-4xl font-extrabold text-gray-900 leading-tight">{a.title}</h1>
-        {a.subtitle && <p className="mt-3 text-lg text-gray-600 leading-relaxed">{a.subtitle}</p>}
-        <div className="mt-3 text-sm text-gray-400 flex items-center gap-2">
-          {a.author && <span className="font-medium text-gray-600">{a.author}</span>}
-          {a.author && <span>·</span>}
-          <span>{fmtData(a.date, a.lang)}</span>
+    <div>
+      {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
+      <div className="border-t border-line">
+        <div className="max-w-[980px] mx-auto text-center px-5 sm:px-10 pt-5 pb-8">
+          {a.category_name && a.category_slug && (
+            <Link href={`/rubrica/${a.category_slug}/`} className="uppercase-cat hover:text-primary">
+              {a.category_name.replace(/\s*\(.*\)$/, '')}
+            </Link>
+          )}
+          <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[45px] sm:leading-[55px] tracking-[-.02em] mt-2.5 mb-4">
+            {a.title}
+          </h1>
+          {a.subtitle && <p className="font-sans text-[18px] sm:text-[20px] leading-[30px] text-corpo">{a.subtitle}</p>}
         </div>
+      </div>
 
-        {a.image && (
-          <div className="mt-5 rounded-2xl overflow-hidden bg-gray-100">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={a.image} alt={a.title} className="w-full h-auto" />
-          </div>
-        )}
+      {/* ===== Immagine principale a tutta larghezza ===== */}
+      {a.image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={a.image} alt={a.title} className="w-full max-h-[850px] object-cover" />
+      )}
 
-        <BannerSlot slot="articolo-top" className="my-6" />
+      {/* ===== Video (se presente) ===== */}
+      {a.video && (
+        <div className="max-w-[900px] mx-auto px-4 mt-6">
+          <iframe src={a.video} className="w-full aspect-video border-0" allowFullScreen title={a.title} />
+        </div>
+      )}
 
-        {a.body && <div className="article-body mt-6" dangerouslySetInnerHTML={{ __html: a.body }} />}
+      {/* ===== Barra progresso lettura sticky ===== */}
+      <ProgressBar title={a.title} />
 
-        {a.gallery && a.gallery.length > 0 && (
-          <div className="mt-8">
-            <h2 className="text-sm font-bold uppercase tracking-widest text-brand-green mb-3">Galleria</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {a.gallery.map((g, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={g} alt="" loading="lazy" className="w-full h-40 object-cover rounded-lg" />
-              ))}
+      {/* ===== Corpo: aside autore | testo | sidebar correlati ===== */}
+      <div className="container-tt">
+        <div className="grid lg:grid-cols-[.25fr_1fr_.5fr] gap-x-[11px] items-start pt-10">
+
+          {/* aside autore */}
+          <aside className="mb-8 lg:mb-0">
+            <div className="flex lg:flex-col items-center lg:items-start gap-4">
+              <span className="w-[65px] h-[65px] rounded-full bg-line flex items-center justify-center font-cooper font-bold text-[20px] text-night flex-none">
+                {iniziali(autore)}
+              </span>
+              <div>
+                <div className="meta-text">{SCRITTO_DA[a.lang]}</div>
+                <div className="font-sans text-[15px] text-ink">{autore}</div>
+                <div className="meta-text mt-1">{fmtData(a.date, a.lang)}</div>
+              </div>
             </div>
-          </div>
-        )}
-      </article>
+            {/* share */}
+            <div className="flex gap-2 mt-5">
+              <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Condividi su LinkedIn"
+                className="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink hover:border-ink">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z" /></svg>
+              </a>
+              <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(a.title)}`} target="_blank" rel="noopener noreferrer" aria-label="Condividi su X"
+                className="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink hover:border-ink">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z" /></svg>
+              </a>
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Condividi su Facebook"
+                className="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink hover:border-ink">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z" /></svg>
+              </a>
+            </div>
+          </aside>
 
-      {rel.length > 0 && (
-        <section className="mt-12 pt-8 border-t border-gray-200">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Leggi anche</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {rel.map(r => <ArticleCard key={r.id} a={r} size="sm" />)}
+          {/* corpo articolo */}
+          <article className="min-w-0">
+            <div className="max-w-[720px] mx-auto">
+              {a.body && <div className="article-body" dangerouslySetInnerHTML={{ __html: a.body }} />}
+
+              {a.gallery && a.gallery.length > 0 && (
+                <div className="mt-10">
+                  <h2 className="font-cooper font-semibold text-[16px] leading-8 text-ink mb-3">Galleria foto</h2>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {a.gallery.map((g, i) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={i} src={g} alt="" loading="lazy" className="w-full h-40 object-cover" />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* box autore in fondo */}
+              <div className="border-t border-line mt-10 pt-7 pb-7 flex items-start gap-4">
+                <span className="w-[70px] h-[70px] rounded-full bg-line flex items-center justify-center font-cooper font-bold text-[22px] text-night flex-none">
+                  {iniziali(autore)}
+                </span>
+                <div>
+                  <div className="meta-text">{SCRITTO_DA[a.lang]}</div>
+                  <div className="font-cooper font-semibold text-[17px] text-ink">{autore}</div>
+                  <div className="meta-text mt-0.5">{fmtData(a.date, a.lang)}</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          {/* sidebar correlati sticky */}
+          <aside className="lg:pl-[30px] lg:sticky lg:top-[95px]">
+            {rel.length > 0 && (
+              <>
+                <div className="border-t-4 border-line pt-4 mb-7">
+                  <span className="uppercase-cat !no-underline opacity-50">{CORRELATI_T[a.lang]}</span>
+                </div>
+                <div className="space-y-5">
+                  {rel.map(r => (
+                    <Link key={r.id} href={`/news/${r.slug}/`} className="flex items-start gap-5 border-b border-line pb-5 group">
+                      {(r.thumb || r.image) && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={r.thumb || r.image!} alt={r.title} loading="lazy" className="w-[120px] h-[90px] object-cover flex-none" />
+                      )}
+                      <span className="font-cooper font-semibold text-[15px] leading-5 text-ink group-hover:text-primary transition-colors">{r.title}</span>
+                    </Link>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className="mt-8">
+              <BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" />
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      {/* ===== Banner articolo (sfondo grigio come il sito storico) ===== */}
+      <section className="bg-[#ececec] py-10 mt-12">
+        <div className="container-tt">
+          <BannerSlot slot="articolo-banner" variant="vertical" lang={a.lang} label="top" />
+        </div>
+      </section>
+
+      {/* ===== Continua con la lettura ===== */}
+      {continua.length > 0 && (
+        <section className="container-tt mt-12 mb-6">
+          <div className="bordered-title"><h3 className="bt-heading">{CONTINUA[a.lang]}</h3></div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[37px] gap-y-10">
+            {continua.map(r => <ArticleCard key={r.id} a={r} cover />)}
           </div>
         </section>
       )}
