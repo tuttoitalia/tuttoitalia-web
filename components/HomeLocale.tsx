@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
   articoliByLang, fmtData, LEGGI, DI, articoliInEvidenza, articoliConVideo,
-  categoriePrincipali, type Lang, type Articolo,
+  categoriePrincipali, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
@@ -78,7 +78,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
   const video = articoliConVideo(lang, 2)
   const sezioni = categoriePrincipali(lang, 3)
-  const cinemaArts = arts.filter(a => a.category_slug?.startsWith('cinema')).slice(0, 3)
+  const cinemaArts = arts.filter(a => a.category_slug === CINEMA_SLUG[lang]).slice(0, 3)
 
   return (
     <div>
@@ -96,8 +96,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     <Link href={`/news/${featured.slug}/`} className="block">
                       {(featured.image || featured.thumb) && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={featured.image || featured.thumb!} alt={featured.title}
-                          className="w-full aspect-square max-h-[600px] object-cover" />
+                        <img src={featured.image || featured.thumb!} alt={featured.title} fetchPriority="high"
+                          className="w-full aspect-square max-h-[600px] object-cover bg-[#f2f2f2]" />
                       )}
                     </Link>
                     <div className="mt-3">

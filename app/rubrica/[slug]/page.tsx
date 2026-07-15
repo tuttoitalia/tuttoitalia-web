@@ -28,14 +28,14 @@ const PROSSIMI: Record<string, string> = {
 }
 
 // Riga orizzontale "wide-post" come le rubriche del sito storico
-function WideRow({ a }: { a: Articolo }) {
+function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
   const img = a.image || a.thumb
   return (
     <div className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8 md:mt-10">
       <Link href={`/news/${a.slug}/`} className="block">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={img} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" />
+          <img src={img} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
         )}
       </Link>
       <div>
@@ -92,7 +92,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
           <p className="text-adlabel font-sans py-10">Nessun articolo in questa rubrica.</p>
         ) : (
           <>
-            {primi.map(a => <WideRow key={a.id} a={a} />)}
+            {primi.map((a, i) => <WideRow key={a.id} a={a} eager={i === 0} />)}
           </>
         )}
       </div>

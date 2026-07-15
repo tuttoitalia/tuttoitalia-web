@@ -19,7 +19,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['Roboto', 'ui-sans-serif', 'system-ui', 'Arial', 'sans-serif'],
+        sans: ['var(--font-roboto)', 'Roboto', 'ui-sans-serif', 'system-ui', 'Arial', 'sans-serif'],
         cooper: ['"Cooper Hewitt"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       maxWidth: { content: '1320px' },

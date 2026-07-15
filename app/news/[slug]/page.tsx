@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData, articoliByLang, LEGGI } from '@/lib/content'
+import { tuttiArticoli, articoloBySlug, correlati, fmtData, articoliByLang, LEGGI, UI } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
 import ProgressBar from '@/components/ProgressBar'
@@ -45,6 +45,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const continua = articoliByLang(a.lang).filter(x => x.slug !== a.slug && !rel.some(r => r.slug === x.slug)).slice(0, 4)
   const autore = a.author?.replace(/\s*\(.*\)$/, '') || 'Redazione'
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}/`
+  const t = UI[a.lang]
 
   return (
     <div>
@@ -119,7 +120,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
               {a.gallery && a.gallery.length > 0 && (
                 <div className="mt-10">
-                  <h2 className="font-cooper font-semibold text-[16px] leading-8 text-ink mb-3">Galleria foto</h2>
+                  <h2 className="font-cooper font-semibold text-[16px] leading-8 text-ink mb-3">{t.galleria}</h2>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {a.gallery.map((g, i) => (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -148,7 +149,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             {rel.length > 0 && (
               <>
                 <div className="border-t-4 border-line pt-4 mb-7">
-                  <span className="uppercase-cat !no-underline opacity-50">{CORRELATI_T[a.lang]}</span>
+                  <span className="uppercase-cat !no-underline text-adlabel">{CORRELATI_T[a.lang]}</span>
                 </div>
                 <div className="space-y-5">
                   {rel.map(r => (

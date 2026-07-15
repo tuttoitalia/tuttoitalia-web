@@ -8,6 +8,9 @@ export const dynamic = 'force-static'
 export default function sitemap(): MetadataRoute.Sitemap {
   const statiche: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, changeFrequency: 'hourly', priority: 1 },
+    { url: `${BASE}/de/`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/fr/`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/en/`, changeFrequency: 'hourly', priority: 0.9 },
     { url: `${BASE}/ultime-news/`, changeFrequency: 'hourly', priority: 0.9 },
     { url: `${BASE}/pubblicita/`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE}/chi-siamo/`, changeFrequency: 'yearly', priority: 0.4 },

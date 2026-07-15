@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { UI, langFromPath } from '@/lib/i18n'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -32,7 +34,7 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
 export default function BannerSlot({
   slot,
   variant = 'square',
-  lang = 'it',
+  lang: langProp,
   label = 'bottom',
   className = '',
 }: {
@@ -44,6 +46,9 @@ export default function BannerSlot({
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
   const ref = useRef<HTMLDivElement>(null)
+  const pathname = usePathname()
+  // se non viene passata la lingua, la deriva dal percorso (componente montato una sola volta)
+  const lang = langProp || langFromPath(pathname || '/')
 
   useEffect(() => {
     let alive = true
@@ -89,13 +94,14 @@ export default function BannerSlot({
       variant === 'vertical' ? 'w-full max-w-[340px] aspect-[3/4]' :
       variant === 'sidebar' ? 'w-full max-w-[420px] aspect-square' :
       'w-full max-w-[500px] aspect-[2/1] sm:aspect-[5/2]'
+    const t = UI[lang as keyof typeof UI] || UI.it
     content = (
       <a href="/pubblicita/" className={`${boxClass} border border-line bg-white flex flex-col items-center justify-center gap-2 px-6 text-center hover:border-adlabel transition-colors`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.svg" alt="tuttoItalia.ch" className="h-6 sm:h-8 w-auto opacity-80" />
-        <span className="font-cooper font-bold text-ink text-base sm:text-lg leading-tight">La tua pubblicità qui</span>
-        <span className="font-sans text-[13px] text-adlabel leading-snug hidden sm:block">Raggiungi ogni mese 95&apos;000 lettori italiani in Svizzera</span>
-        <span className="font-cooper font-semibold text-[13px] text-primary underline underline-offset-2">Scopri le offerte</span>
+        <span className="font-cooper font-bold text-ink text-base sm:text-lg leading-tight">{t.adQui}</span>
+        <span className="font-sans text-[13px] text-adlabel leading-snug hidden sm:block">{t.adSub}</span>
+        <span className="font-cooper font-semibold text-[13px] text-primary underline underline-offset-2">{t.adCta}</span>
       </a>
     )
   }
