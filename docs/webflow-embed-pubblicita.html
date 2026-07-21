@@ -1,134 +1,203 @@
 <!-- Embed per la pagina /pubblicita del sito live Webflow.
      Incollare in un elemento Embed (Add > Components > Embed) al posto
      del contenuto attuale della pagina (testo + bottone Scrivici).
-     Autonomo: stili e script inline, nessun asset esterno.
-     Struttura ripresa da italians.ch/pubblicita.html, prezzi sempre "su richiesta". -->
+     Design 1:1 da italians.ch/pubblicita.html (layer Vodafone), prezzi sempre "su richiesta".
+     Autonomo: stili e script inline + font Inter da Google Fonts. -->
 <style>
-.ttadv{font-family:Roboto,Arial,sans-serif;color:#2b2b2b;max-width:1080px;margin:0 auto}
-.ttadv *{box-sizing:border-box}
-.ttadv .hero{background:#1b1b1b;color:#fff;text-align:center;padding:56px 24px}
-.ttadv .eyebrow{font-family:'Cooper Hewitt',sans-serif;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.ttadv .hero h1{font-family:'Cooper Hewitt',sans-serif;font-size:40px;font-weight:700;line-height:1.1;margin:16px 0 0;color:#fff}
-.ttadv .hero h1 em{font-style:normal;color:#c30d0d}
-.ttadv .hero p{font-size:17px;line-height:27px;color:rgba(255,255,255,.8);max-width:640px;margin:18px auto 0}
-.ttadv .btn{display:inline-block;background:#c30d0d;border:2px solid #c30d0d;color:#fff;font-family:'Cooper Hewitt',sans-serif;font-size:14px;font-weight:600;line-height:24px;padding:15px 30px 13px;text-decoration:none;cursor:pointer}
-.ttadv .btn:hover{background:#a50b0b;border-color:#a50b0b}
-.ttadv .btn.ghost{background:transparent;border-color:rgba(255,255,255,.4)}
-.ttadv .btn.ghost:hover{border-color:#fff;background:transparent}
-.ttadv .stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:36px}
-.ttadv .stats>div{padding:26px 14px;border:1px solid #e6e6e6;text-align:center;background:#fff}
-.ttadv .stats b{display:block;font-family:'Cooper Hewitt',sans-serif;font-size:28px;font-weight:700;line-height:1;color:#131313}
-.ttadv .stats span{display:block;font-size:13px;color:#535353;margin-top:8px}
-.ttadv .fonte{font-size:12px;color:#535353;margin:8px 0 0}
-.ttadv h2{font-family:'Cooper Hewitt',sans-serif;font-size:22px;font-weight:700;line-height:29px;color:#000;border-top:1.5px solid #000;padding-top:20px;margin:45px 0 22px}
-.ttadv .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.ttadv .card{border:1px solid #e6e6e6;padding:20px;background:#fff}
-.ttadv .card .kick{font-family:'Cooper Hewitt',sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#c30d0d}
-.ttadv .card b{display:block;font-family:'Cooper Hewitt',sans-serif;font-size:17px;color:#131313;margin-top:4px}
-.ttadv .card p{font-size:14px;line-height:21px;color:#535353;margin:8px 0 0}
-.ttadv .note{font-size:15px;color:#535353;margin:-12px 0 20px}
-.ttadv .twrap{overflow-x:auto}
-.ttadv table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
-.ttadv th{font-family:'Cooper Hewitt',sans-serif;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#131313;text-align:left;border-bottom:2px solid #131313;padding:12px 14px 12px 0}
-.ttadv td{border-bottom:1px solid #e6e6e6;padding:12px 14px 12px 0;vertical-align:top}
-.ttadv td.f{font-weight:700;color:#131313;white-space:nowrap}
-.ttadv td.pr{font-family:'Cooper Hewitt',sans-serif;font-weight:700;color:#c30d0d;white-space:nowrap}
-.ttadv .dark{background:#1b1b1b;color:#fff;text-align:center;padding:44px 24px;margin-top:45px}
-.ttadv .dark h3{font-family:'Cooper Hewitt',sans-serif;font-size:26px;font-weight:700;margin:12px 0 0;color:#fff}
-.ttadv .plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:28px auto 0;text-align:left}
-.ttadv .plan{border:1px solid rgba(255,255,255,.2);padding:24px}
-.ttadv .plan b{font-family:'Cooper Hewitt',sans-serif;font-size:18px;color:#fff}
-.ttadv .plan .pr{font-family:'Cooper Hewitt',sans-serif;font-size:15px;font-weight:700;color:#c30d0d;margin-top:4px}
-.ttadv .plan ul{font-size:14px;line-height:24px;color:rgba(255,255,255,.8);margin:12px 0 0;padding-left:18px}
-.ttadv .refs{font-size:16px;line-height:26px;max-width:760px;margin:0}
-.ttadv .formbox{border:1px solid #e6e6e6;padding:28px;max-width:760px;background:#fff}
-.ttadv .frow{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
-.ttadv label{display:block;font-family:'Cooper Hewitt',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#535353;margin-bottom:5px}
-.ttadv input,.ttadv select,.ttadv textarea{width:100%;border:1px solid #e6e6e6;padding:10px 12px;font-family:Roboto,Arial,sans-serif;font-size:15px;color:#2b2b2b;background:#fff}
-.ttadv .full{margin-bottom:16px}
-@media(max-width:900px){.ttadv .grid{grid-template-columns:1fr 1fr}}
-@media(max-width:640px){.ttadv .stats,.ttadv .grid,.ttadv .plans,.ttadv .frow{grid-template-columns:1fr}.ttadv .hero h1{font-size:30px}}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+.padv{--red:#CE2B37;--red-dark:#A4222C;--ink:#15110F;--gray:#7e7e7e;--line:#e3e3e3;
+  font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.padv *{box-sizing:border-box}
+.padv .container{max-width:1200px;margin:0 auto;padding-left:20px;padding-right:20px}
+.padv .phero{background:var(--ink);color:#fff;padding:72px 0 80px;text-align:center}
+.padv .phero__eyebrow{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#fff;opacity:.9}
+.padv .phero__title{text-transform:uppercase;font-weight:800;letter-spacing:-.02em;font-size:clamp(40px,7vw,92px);line-height:.95;color:#fff;max-width:18ch;margin:16px auto 18px}
+.padv .phero__title em{color:var(--red);font-style:normal}
+.padv .phero__sub{font-size:19px;line-height:1.6;opacity:.9;max-width:56ch;margin:0 auto 30px}
+.padv .phero__cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.padv .btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:inherit;font-size:15px;font-weight:600;border-radius:60px;padding:14px 24px;border:1px solid transparent;transition:all .14s;text-decoration:none}
+.padv .btn--red{background:var(--red);color:#fff;border-color:var(--red)}
+.padv .btn--red:hover{background:var(--red-dark);border-color:var(--red-dark)}
+.padv .btn--ghost-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.7)}
+.padv .btn--ghost-light:hover{background:rgba(255,255,255,.12)}
+.padv .btn--block{width:100%;justify-content:center}
+.padv .psection{padding:64px 0;background:#fff}
+.padv .psection--line{border-top:1px solid var(--line)}
+.padv .psection__head{max-width:720px;margin:0 auto 36px;text-align:center}
+.padv .psection__eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.padv .psection__title{font-weight:800;text-transform:uppercase;font-size:40px;line-height:1.08;letter-spacing:-.01em;margin:12px 0 14px}
+.padv .psection__lead{font-size:18px;line-height:1.6;color:var(--gray);margin:0}
+.padv .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;text-align:center}
+.padv .stat__num{font-weight:900;font-size:40px;color:var(--red);line-height:1}
+.padv .stat__lbl{font-size:13px;color:var(--gray);margin-top:6px}
+.padv .fonte{font-size:12px;color:var(--gray);text-align:center;margin:18px 0 0}
+.padv .grid{display:grid;gap:20px}
+.padv .grid--3{grid-template-columns:repeat(3,1fr)}
+.padv .lcard{background:#fff;border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;text-align:left;transition:border-color .16s,transform .16s}
+.padv .lcard:hover{border-color:var(--ink);transform:translateY(-2px)}
+.padv .lcard__body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:4px;flex:1}
+.padv .kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.padv .lcard__title{font-weight:700;font-size:16px;line-height:1.2;margin:0}
+.padv .lcard__meta{font-size:12px;color:var(--gray);margin:0}
+.padv .section-head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-top:2px solid var(--ink);padding-top:16px;margin-bottom:26px;flex-wrap:wrap}
+.padv .section-head-row h2{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-size:30px;margin:0}
+.padv .section-head-row p{font-size:14px;color:var(--gray);margin:6px 0 0;max-width:560px}
+.padv .twrap{overflow-x:auto}
+.padv table.table{width:100%;border-collapse:collapse;font-size:14px}
+.padv .table th,.padv .table td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line)}
+.padv .table th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);font-weight:700}
+.padv .table td b{font-weight:700}
+.padv .table tr:last-child td{border-bottom:0}
+.padv .table__price{font-weight:700;color:var(--red);white-space:nowrap}
+.padv .membership{background:var(--ink);color:#fff;padding:72px 0;text-align:center}
+.padv .membership .psection__title{color:#fff}
+.padv .membership .psection__lead{color:rgba(255,255,255,.82);max-width:62ch;margin:0 auto}
+.padv .membership__grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:880px;margin:32px auto 0}
+.padv .plan{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:28px;text-align:center}
+.padv .plan--featured{background:#fff;color:var(--ink);border-color:var(--red)}
+.padv .plan__name{font-weight:700;font-size:22px}
+.padv .plan__price{font-weight:900;font-size:40px;margin:8px 0 2px}
+.padv .plan__price small{font-size:14px;font-weight:400;color:var(--gray)}
+.padv .plan ul{list-style:none;margin:18px 0 22px;padding:0;display:flex;flex-direction:column;gap:10px}
+.padv .plan li{font-size:14px;display:flex;gap:10px;align-items:flex-start;text-align:left}
+.padv .plan li::before{content:"✓";color:var(--red);font-weight:700}
+.padv .plan--featured li::before{color:var(--ink)}
+.padv .bookwrap{max-width:720px;margin:0 auto}
+.padv .fld{margin-bottom:12px}
+.padv .fld label{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--gray);margin-bottom:5px;text-align:left}
+.padv .fld input,.padv .fld select,.padv .fld textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:inherit;font-size:14px;background:#fff;outline:none;color:var(--ink)}
+.padv .fld input:focus,.padv .fld select:focus,.padv .fld textarea:focus{border-color:var(--ink)}
+.padv .fld--row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.padv .book-done{text-align:center;padding:28px 0;display:none}
+.padv .book-done b{font-weight:800;font-size:26px;color:var(--red);text-transform:uppercase}
+.padv .book-done p{color:var(--gray)}
+.padv .book-done a{color:var(--red);text-decoration:underline}
+@media(max-width:900px){.padv .stats{grid-template-columns:repeat(2,1fr)}.padv .psection__title{font-size:30px}.padv .grid--3{grid-template-columns:1fr 1fr}.padv .membership__grid{grid-template-columns:1fr}}
+@media(max-width:620px){.padv .grid--3{grid-template-columns:1fr}.padv .phero__sub{font-size:16px}.padv .fld--row{grid-template-columns:1fr}.padv .stats{gap:16px}.padv .stat__num{font-size:26px}}
 </style>
-<div class="ttadv">
-  <div class="hero">
-    <div class="eyebrow">Advertising &amp; Partnership</div>
-    <h1>Parla agli italiani <em>in Svizzera</em>.</h1>
-    <p>Dal 2003 tuttoItalia raggiunge la community italofona in Svizzera: un pubblico premium, fedele e difficile da intercettare con i media tradizionali. Portale news, newsletter profilate, social e presenza diretta ai grandi eventi italiani.</p>
-    <div style="margin-top:28px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
-      <a class="btn" href="#tt-prenota">Richiedi un preventivo</a>
-      <a class="btn ghost" href="#tt-formati">Formati &amp; prezzi</a>
-    </div>
-  </div>
-
-  <div class="stats">
-    <div><b>89'000</b><span>visitatori unici al mese</span></div>
-    <div><b>1'056'000</b><span>pagine viste al mese</span></div>
-    <div><b>73'800</b><span>contatti newsletter profilati</span></div>
-    <div><b>dal 2003</b><span>il media italiano in Svizzera</span></div>
-  </div>
-  <p class="fonte">Fonte: media data Tuttoitalia, novembre 2025.</p>
-
-  <h2>Un pubblico che altrove non trovi</h2>
-  <div class="grid">
-    <div class="card"><div class="kick">Targeting</div><b>Per rubrica e per interesse</b><p>Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Sport, Turismo, Wellness. Newsletter selezionate per età, zona e interessi.</p></div>
-    <div class="card"><div class="kick">First-party data</div><b>Community registrata</b><p>57'200 membri attivi con profili e consensi reali: il 95% vive in Svizzera, il 68% ha tra i 18 e i 44 anni.</p></div>
-    <div class="card"><div class="kick">Multicanale</div><b>Sito, newsletter, social, eventi</b><p>Banner, articoli redazionali, invii dedicati, post e story, concorsi e presenza diretta ai grandi eventi italiani in Svizzera.</p></div>
-  </div>
-
-  <h2 id="tt-formati">Formati &amp; prezzi</h2>
-  <p class="note">Prezzi su richiesta, IVA esclusa. Pacchetti e sconti per pianificazioni su più canali.</p>
-  <div class="twrap">
-    <table>
-      <thead><tr><th>Formato</th><th>Posizione</th><th>Materiali</th><th>Prezzo</th></tr></thead>
-      <tbody>
-        <tr><td class="f">Banner Background</td><td>Sfondo dell'intero portale, tutte le pagine</td><td>JPEG, PNG</td><td class="pr">su richiesta</td></tr>
-        <tr><td class="f">Banner Big</td><td>Sopra i contenuti, tutte le pagine</td><td>JPEG, PNG, GIF, video</td><td class="pr">su richiesta</td></tr>
-        <tr><td class="f">Banner Right / Left</td><td>Colonne laterali, tutte le pagine</td><td>JPEG, PNG, GIF</td><td class="pr">su richiesta</td></tr>
-        <tr><td class="f">Articolo redazionale</td><td>Portale, fino a 4 lingue, rilancio su newsletter e social</td><td>Testo + foto / video</td><td class="pr">su richiesta</td></tr>
-        <tr><td class="f">Newsletter dedicata</td><td>Invio al pubblico selezionato per età, zona e interessi</td><td>Contenuto su misura</td><td class="pr">su richiesta</td></tr>
-        <tr><td class="f">Social media</td><td>Facebook, Instagram, YouTube, TikTok, LinkedIn, Pinterest</td><td>Post e story</td><td class="pr">su richiesta</td></tr>
-        <tr><td class="f">Media partnership</td><td>Sito + newsletter + presenza all'evento</td><td>Su misura</td><td class="pr">su richiesta</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="dark">
-    <div class="eyebrow">Esclusive</div>
-    <h3>Vuoi di più di un banner?</h3>
-    <div class="plans">
-      <div class="plan"><b>Media partnership</b><div class="pr">su misura</div>
-        <ul><li>Campagna su sito, newsletter e social</li><li>Concorsi con biglietti in palio e raccolta dati</li><li>Presenza diretta all'evento con stand e promo</li></ul></div>
-      <div class="plan"><b>Esclusiva di rubrica</b><div class="pr">su misura</div>
-        <ul><li>Sponsor unico di una rubrica (es. Motori, Eventi)</li><li>Spazi in esclusiva + articoli redazionali</li><li>Visibilità continua per tutto il periodo</li></ul></div>
-    </div>
-  </div>
-
-  <h2>Hanno lavorato con noi</h2>
-  <p class="refs">Lavazza, Alfa Romeo, Jeep, Birra Moretti, Helvetic Airways e molti altri brand hanno scelto tuttoItalia per parlare al pubblico italiano in Svizzera. Siamo media partner dei grandi concerti italiani, da Eros Ramazzotti a Laura Pausini, da Jovanotti a Zucchero, con interviste, biglietti in palio e presenza diretta nelle arene di tutta la Svizzera.</p>
-
-  <h2 id="tt-prenota">Richiedi il tuo spazio</h2>
-  <p class="note">Compila il modulo: ti rispondiamo entro un giorno lavorativo con i media data completi, disponibilità e preventivo. Oppure scrivici a <a href="mailto:cirano@tuttoitalia.ch" style="color:#c30d0d">cirano@tuttoitalia.ch</a> o chiamaci al <a href="tel:+41445063052" style="color:#c30d0d">+41 (0)44 506 30 52</a>.</p>
-  <div class="formbox" style="margin-bottom:40px">
-    <form id="tt-book" onsubmit="return false">
-      <div class="frow">
-        <div><label for="tt-nome">Nome / Azienda</label><input id="tt-nome" type="text" placeholder="Es. Rossi Media GmbH"></div>
-        <div><label for="tt-email">Email</label><input id="tt-email" type="email" placeholder="nome@azienda.ch"></div>
+<div class="padv">
+  <section class="phero">
+    <div class="container">
+      <div class="phero__eyebrow">Advertising &amp; Agenzie</div>
+      <h1 class="phero__title">Parla agli italiani <em>in Svizzera</em>.</h1>
+      <p class="phero__sub">Una community italofona profilata, fedele e altospendente. Formati premium, gestione semplice e un'area dedicata alle agenzie che comprano e rivendono i nostri spazi.</p>
+      <div class="phero__cta">
+        <a class="btn btn--red" href="#tt-prenota">Prenota uno spazio</a>
+        <a class="btn btn--ghost-light" href="#tt-formati">Formati &amp; prezzi →</a>
       </div>
-      <div class="frow">
-        <div><label for="tt-formato">Formato</label>
-          <select id="tt-formato"><option>Banner Background</option><option>Banner Big</option><option>Banner Right / Left</option><option>Articolo redazionale</option><option>Newsletter dedicata</option><option>Social media</option><option>Media partnership</option><option>Esclusiva di rubrica</option></select></div>
-        <div><label for="tt-dal">Dal</label><input id="tt-dal" type="date"></div>
+    </div>
+  </section>
+
+  <section class="psection">
+    <div class="container">
+      <div class="stats">
+        <div><div class="stat__num">89'000</div><div class="stat__lbl">visitatori unici al mese</div></div>
+        <div><div class="stat__num">1'056'000</div><div class="stat__lbl">pagine viste al mese</div></div>
+        <div><div class="stat__num">73'800</div><div class="stat__lbl">contatti newsletter profilati</div></div>
+        <div><div class="stat__num">dal 2003</div><div class="stat__lbl">il media italiano in CH</div></div>
       </div>
-      <div class="full"><label for="tt-budget">Budget indicativo (CHF)</label><input id="tt-budget" type="text" placeholder="Es. 2'000"></div>
-      <div class="full"><label for="tt-msg">Messaggio</label><textarea id="tt-msg" rows="3" placeholder="Obiettivi, rubriche d'interesse, periodo…"></textarea></div>
-      <div style="text-align:center"><button class="btn" id="tt-send" type="button">Invia richiesta</button></div>
-    </form>
-  </div>
+      <p class="fonte">Fonte: media data Tuttoitalia, novembre 2025.</p>
+    </div>
+  </section>
+
+  <section class="psection psection--line">
+    <div class="container">
+      <div class="psection__head">
+        <div class="psection__eyebrow">Perché tuttoItalia.ch</div>
+        <h2 class="psection__title">Un pubblico che altrove non trovi.</h2>
+        <p class="psection__lead">Italiani e italofoni residenti in Svizzera: alto potere d'acquisto, legame forte con l'Italia, interessi precisi, da eventi e motori a viaggi, gastronomia e casa.</p>
+      </div>
+      <div class="grid grid--3">
+        <article class="lcard"><div class="lcard__body"><div class="kicker">Targeting</div><h3 class="lcard__title">Per rubrica e per interesse</h3><p class="lcard__meta">Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Sport, Turismo, Wellness &amp; Salute.</p></div></article>
+        <article class="lcard"><div class="lcard__body"><div class="kicker">First-party data</div><h3 class="lcard__title">Community registrata</h3><p class="lcard__meta">57'200 membri attivi, profili reali e consensi: campagne rilevanti, niente sprechi.</p></div></article>
+        <article class="lcard"><div class="lcard__body"><div class="kicker">Multicanale</div><h3 class="lcard__title">Sito, newsletter, social, eventi</h3><p class="lcard__meta">Banner, articoli redazionali, media partnership e presenza agli eventi dal vivo.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="psection psection--line" id="tt-formati">
+    <div class="container">
+      <div class="section-head-row">
+        <div><h2>Formati &amp; prezzi</h2><p>Prezzi su richiesta, IVA esclusa. Pacchetti e tariffe agenzia su richiesta.</p></div>
+      </div>
+      <div class="twrap">
+        <table class="table">
+          <thead><tr><th>Formato</th><th>Posizione</th><th>Materiali</th><th>Prezzo</th></tr></thead>
+          <tbody>
+            <tr><td><b>Banner Background</b></td><td>Sfondo dell'intero portale, tutte le pagine</td><td>JPEG, PNG</td><td class="table__price">su richiesta</td></tr>
+            <tr><td><b>Banner Big</b></td><td>Sopra i contenuti, tutte le pagine</td><td>JPEG, PNG, GIF, video</td><td class="table__price">su richiesta</td></tr>
+            <tr><td><b>Banner Right / Left</b></td><td>Colonne laterali, tutte le pagine</td><td>JPEG, PNG, GIF</td><td class="table__price">su richiesta</td></tr>
+            <tr><td><b>Articolo redazionale</b></td><td>Portale, fino a 4 lingue, rilancio su newsletter e social</td><td>Testo + foto / video</td><td class="table__price">su richiesta</td></tr>
+            <tr><td><b>Newsletter dedicata</b></td><td>Invio al pubblico selezionato per età, zona e interessi</td><td>Contenuto su misura</td><td class="table__price">su richiesta</td></tr>
+            <tr><td><b>Social media</b></td><td>Facebook, Instagram, YouTube, TikTok, LinkedIn, Pinterest</td><td>Post e story</td><td class="table__price">su richiesta</td></tr>
+            <tr><td><b>Media partnership</b></td><td>Sito + newsletter + presenza all'evento</td><td>Su misura</td><td class="table__price">su richiesta</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="membership" id="tt-agenzie">
+    <div class="container">
+      <div class="psection__eyebrow">Area Agenzie</div>
+      <h2 class="psection__title">Compra spazi. Rivendili ai tuoi clienti.</h2>
+      <p class="psection__lead">Le agenzie partner accedono a tariffe riservate, spazi in esclusiva e un pannello per gestire i banner dei propri clienti. Tu vendi, noi pubblichiamo.</p>
+      <div class="membership__grid">
+        <div class="plan">
+          <div class="plan__name">Agenzia Partner</div>
+          <div class="plan__price">−25% <small>tariffe riservate</small></div>
+          <ul><li>Sconto agenzia su tutti i formati</li><li>Pannello gestione banner multi-cliente</li><li>Report mensili di rendimento</li><li>Fatturazione unica</li></ul>
+          <a class="btn btn--ghost-light btn--block" href="#tt-prenota">Diventa partner</a>
+        </div>
+        <div class="plan plan--featured">
+          <div class="plan__name">Esclusiva di rubrica ✦</div>
+          <div class="plan__price">su misura</div>
+          <ul><li>Sponsor unico di una rubrica (es. Motori, Eventi)</li><li>Spazi in esclusiva + articoli redazionali</li><li>Presenza agli eventi dal vivo</li><li>Rivendibile ai tuoi clienti</li></ul>
+          <a class="btn btn--red btn--block" href="#tt-prenota">Richiedi un'offerta</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="psection" id="tt-prenota">
+    <div class="container bookwrap">
+      <div class="psection__head">
+        <div class="psection__eyebrow">Prenota</div>
+        <h2 class="psection__title">Richiedi il tuo spazio</h2>
+        <p class="psection__lead">Compila il modulo: ti rispondiamo entro un giorno lavorativo con disponibilità e preventivo. Oppure scrivici a <a href="mailto:cirano@tuttoitalia.ch" style="color:#CE2B37;text-decoration:underline">cirano@tuttoitalia.ch</a>.</p>
+      </div>
+      <form id="tt-book" onsubmit="return false">
+        <div class="fld--row">
+          <div class="fld"><label for="tt-nome">Nome / Azienda</label><input id="tt-nome" type="text" placeholder="Es. Rossi Media GmbH"></div>
+          <div class="fld"><label for="tt-email">Email</label><input id="tt-email" type="email" placeholder="commerciale@azienda.ch"></div>
+        </div>
+        <div class="fld--row">
+          <div class="fld"><label for="tt-agenzia">Sei un'agenzia?</label>
+            <select id="tt-agenzia"><option>No, inserzionista diretto</option><option>Sì, agenzia (tariffe riservate)</option></select></div>
+          <div class="fld"><label for="tt-formato">Formato</label>
+            <select id="tt-formato"><option>Banner Background</option><option>Banner Big</option><option>Banner Right / Left</option><option>Articolo redazionale</option><option>Newsletter dedicata</option><option>Social media</option><option>Media partnership</option><option>Esclusiva di rubrica</option></select></div>
+        </div>
+        <div class="fld--row">
+          <div class="fld"><label for="tt-dal">Dal</label><input id="tt-dal" type="date"></div>
+          <div class="fld"><label for="tt-budget">Budget indicativo (CHF)</label><input id="tt-budget" type="text" placeholder="Es. 2'000 / mese"></div>
+        </div>
+        <div class="fld"><label for="tt-msg">Messaggio</label><textarea id="tt-msg" rows="3" placeholder="Obiettivi, rubriche d'interesse, periodo…"></textarea></div>
+        <button class="btn btn--red btn--block" id="tt-send" type="button">Invia richiesta</button>
+      </form>
+      <div class="book-done" id="tt-done">
+        <b>Grazie, richiesta pronta.</b>
+        <p>Si è aperta la bozza nel tuo programma di posta: controlla e invia. Se non si apre, scrivici a <a href="mailto:cirano@tuttoitalia.ch">cirano@tuttoitalia.ch</a>.</p>
+      </div>
+    </div>
+  </section>
 </div>
 <script>
 document.getElementById('tt-send').addEventListener('click', function(){
   var v = function(id){ var el = document.getElementById(id); return el && el.value ? el.value : ''; };
-  var body = 'Nome / Azienda: ' + v('tt-nome') + '\nEmail: ' + v('tt-email') + '\nFormato: ' + v('tt-formato') + '\nDal: ' + v('tt-dal') + '\nBudget indicativo (CHF): ' + v('tt-budget') + '\n\n' + v('tt-msg');
+  var body = 'Nome / Azienda: ' + v('tt-nome') + '\nEmail: ' + v('tt-email') + '\nAgenzia: ' + v('tt-agenzia') + '\nFormato: ' + v('tt-formato') + '\nDal: ' + v('tt-dal') + '\nBudget indicativo (CHF): ' + v('tt-budget') + '\n\n' + v('tt-msg');
   window.location.href = 'mailto:cirano@tuttoitalia.ch?subject=' + encodeURIComponent('Richiesta spazio pubblicitario su tuttoItalia.ch') + '&body=' + encodeURIComponent(body);
+  document.getElementById('tt-book').style.display = 'none';
+  document.getElementById('tt-done').style.display = 'block';
 });
 </script>

@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
 import BookingForm from './BookingForm'
+import './pubblicita.css'
+
+const inter = Inter({ subsets: ['latin'], weight: ['400', '600', '700', '800', '900'], display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Pubblicità',
@@ -11,24 +15,24 @@ const STATS = [
   { n: "89'000", l: 'visitatori unici al mese' },
   { n: "1'056'000", l: 'pagine viste al mese' },
   { n: "73'800", l: 'contatti newsletter profilati' },
-  { n: 'dal 2003', l: 'il media italiano in Svizzera' },
+  { n: 'dal 2003', l: 'il media italiano in CH' },
 ]
 
 const WHY = [
   {
     k: 'Targeting',
     t: 'Per rubrica e per interesse',
-    d: 'Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Sport, Turismo, Wellness. Newsletter selezionate per età, zona e interessi.',
+    d: 'Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Sport, Turismo, Wellness & Salute.',
   },
   {
     k: 'First-party data',
     t: 'Community registrata',
-    d: "57'200 membri attivi con profili e consensi reali: il 95% vive in Svizzera, il 68% ha tra i 18 e i 44 anni.",
+    d: "57'200 membri attivi, profili reali e consensi: campagne rilevanti, niente sprechi.",
   },
   {
     k: 'Multicanale',
     t: 'Sito, newsletter, social, eventi',
-    d: 'Banner, articoli redazionali, invii dedicati, post e story, concorsi e presenza diretta ai grandi eventi italiani in Svizzera.',
+    d: 'Banner, articoli redazionali, media partnership e presenza agli eventi dal vivo.',
   },
 ]
 
@@ -44,140 +48,143 @@ const FORMATI = [
 
 export default function Pubblicita() {
   return (
-    <div>
+    <div className={`padv ${inter.className}`}>
       {/* HERO */}
-      <section className="bg-night text-white">
-        {/* .container-tt fissa max-width:1320px e batte le utility max-w-*: serve lo stile inline */}
-        <div className="container-tt py-14 sm:py-20 text-center" style={{ maxWidth: 900 }}>
-          <div className="font-cooper font-bold text-[12px] uppercase tracking-[.2em] text-white/60">Advertising &amp; Partnership</div>
-          <h1 className="font-cooper font-bold text-[34px] sm:text-[46px] leading-[1.1] mt-4">
-            Parla agli italiani <span className="text-primary">in Svizzera</span>.
-          </h1>
-          <p className="font-sans text-[17px] leading-[27px] text-white/80 max-w-2xl mx-auto mt-5">
-            Dal 2003 tuttoItalia raggiunge la community italofona in Svizzera: un pubblico premium,
-            fedele e difficile da intercettare con i media tradizionali. Portale news, newsletter
-            profilate, social e presenza diretta ai grandi eventi italiani.
+      <section className="phero">
+        <div className="container">
+          <div className="phero__eyebrow">Advertising &amp; Agenzie</div>
+          <h1 className="phero__title">Parla agli italiani <em>in Svizzera</em>.</h1>
+          <p className="phero__sub">
+            Una community italofona profilata, fedele e altospendente. Formati premium, gestione
+            semplice e un&apos;area dedicata alle agenzie che comprano e rivendono i nostri spazi.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a href="#prenota" className="btn-red">Richiedi un preventivo</a>
-            <a href="#formati" className="inline-block border-2 border-white/40 text-white font-cooper font-semibold text-[14px] leading-[24px] px-[30px] pt-[15px] pb-[13px] hover:border-white">
-              Formati &amp; prezzi
-            </a>
+          <div className="phero__cta">
+            <a className="btn btn--red" href="#prenota">Prenota uno spazio</a>
+            <a className="btn btn--ghost-light" href="#formati">Formati &amp; prezzi →</a>
           </div>
         </div>
       </section>
 
-      <div className="container-tt" style={{ maxWidth: 1080 }}>
-        {/* STATS */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 mt-10">
-          {STATS.map(s => (
-            <div key={s.l} className="p-6 sm:p-8 border border-line text-center">
-              <div className="font-cooper font-bold text-[26px] sm:text-[30px] leading-none text-ink">{s.n}</div>
-              <div className="font-sans text-[13px] text-adlabel mt-2">{s.l}</div>
+      {/* STATS */}
+      <section className="psection">
+        <div className="container">
+          <div className="stats">
+            {STATS.map(s => (
+              <div key={s.l}>
+                <div className="stat__num">{s.n}</div>
+                <div className="stat__lbl">{s.l}</div>
+              </div>
+            ))}
+          </div>
+          <p className="fonte">Fonte: media data Tuttoitalia, novembre 2025.</p>
+        </div>
+      </section>
+
+      {/* WHY */}
+      <section className="psection psection--line">
+        <div className="container">
+          <div className="psection__head">
+            <div className="psection__eyebrow">Perché tuttoItalia.ch</div>
+            <h2 className="psection__title">Un pubblico che altrove non trovi.</h2>
+            <p className="psection__lead">
+              Italiani e italofoni residenti in Svizzera: alto potere d&apos;acquisto, legame forte
+              con l&apos;Italia, interessi precisi, da eventi e motori a viaggi, gastronomia e casa.
+            </p>
+          </div>
+          <div className="grid grid--3">
+            {WHY.map(x => (
+              <article key={x.k} className="lcard">
+                <div className="lcard__body">
+                  <div className="kicker">{x.k}</div>
+                  <h3 className="lcard__title">{x.t}</h3>
+                  <p className="lcard__meta">{x.d}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FORMATI & PREZZI */}
+      <section className="psection psection--line" id="formati">
+        <div className="container">
+          <div className="section-head-row">
+            <div>
+              <h2>Formati &amp; prezzi</h2>
+              <p>Prezzi su richiesta, IVA esclusa. Pacchetti e tariffe agenzia su richiesta.</p>
             </div>
-          ))}
+          </div>
+          <div className="twrap">
+            <table className="table">
+              <thead>
+                <tr><th>Formato</th><th>Posizione</th><th>Materiali</th><th>Prezzo</th></tr>
+              </thead>
+              <tbody>
+                {FORMATI.map(r => (
+                  <tr key={r.f}>
+                    <td><b>{r.f}</b></td>
+                    <td>{r.p}</td>
+                    <td>{r.m}</td>
+                    <td className="table__price">su richiesta</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-        <p className="font-sans text-[12px] text-adlabel mt-2">Fonte: media data Tuttoitalia, novembre 2025.</p>
+      </section>
 
-        {/* WHY */}
-        <div className="bordered-title mt-12">
-          <h2 className="bt-heading">Un pubblico che altrove non trovi</h2>
-        </div>
-        <div className="grid sm:grid-cols-3 gap-4">
-          {WHY.map(x => (
-            <div key={x.k} className="border border-line p-5">
-              <div className="font-cooper font-bold text-[12px] uppercase tracking-wide text-primary">{x.k}</div>
-              <div className="font-cooper font-bold text-[17px] text-ink mt-1">{x.t}</div>
-              <p className="font-sans text-[14px] leading-[21px] text-adlabel mt-2">{x.d}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* FORMATI & PREZZI */}
-        <div className="bordered-title mt-12" id="formati">
-          <h2 className="bt-heading">Formati &amp; prezzi</h2>
-        </div>
-        <p className="font-sans text-[15px] text-adlabel -mt-3 mb-5">
-          Prezzi su richiesta, IVA esclusa. Pacchetti e sconti per pianificazioni su più canali.
-        </p>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse font-sans text-[15px] text-corpo">
-            <thead>
-              <tr className="text-left">
-                <th className="font-cooper font-bold text-[13px] uppercase tracking-wide text-ink border-b-2 border-ink py-3 pr-4">Formato</th>
-                <th className="font-cooper font-bold text-[13px] uppercase tracking-wide text-ink border-b-2 border-ink py-3 pr-4">Posizione</th>
-                <th className="font-cooper font-bold text-[13px] uppercase tracking-wide text-ink border-b-2 border-ink py-3 pr-4">Materiali</th>
-                <th className="font-cooper font-bold text-[13px] uppercase tracking-wide text-ink border-b-2 border-ink py-3">Prezzo</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FORMATI.map(r => (
-                <tr key={r.f}>
-                  <td className="border-b border-line py-3 pr-4 font-bold text-ink whitespace-nowrap">{r.f}</td>
-                  <td className="border-b border-line py-3 pr-4">{r.p}</td>
-                  <td className="border-b border-line py-3 pr-4">{r.m}</td>
-                  <td className="border-b border-line py-3 font-cooper font-bold text-primary whitespace-nowrap">su richiesta</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* ESCLUSIVE */}
-      <section className="bg-night text-white mt-12">
-        <div className="container-tt py-12 text-center" style={{ maxWidth: 1080 }}>
-          <div className="font-cooper font-bold text-[12px] uppercase tracking-[.2em] text-white/60">Esclusive</div>
-          <h2 className="font-cooper font-bold text-[26px] mt-3">Vuoi di più di un banner?</h2>
-          <div className="grid sm:grid-cols-2 gap-4 mt-8 text-left max-w-3xl mx-auto">
-            <div className="border border-white/20 p-6">
-              <div className="font-cooper font-bold text-[18px]">Media partnership</div>
-              <div className="font-cooper font-bold text-[15px] text-primary mt-1">su misura</div>
-              <ul className="font-sans text-[14px] leading-[24px] text-white/80 mt-3 list-disc list-inside">
-                <li>Campagna su sito, newsletter e social</li>
-                <li>Concorsi con biglietti in palio e raccolta dati</li>
-                <li>Presenza diretta all&apos;evento con stand e promo</li>
+      {/* AREA AGENZIE */}
+      <section className="membership" id="agenzie">
+        <div className="container">
+          <div className="psection__eyebrow">Area Agenzie</div>
+          <h2 className="psection__title">Compra spazi. Rivendili ai tuoi clienti.</h2>
+          <p className="psection__lead">
+            Le agenzie partner accedono a tariffe riservate, spazi in esclusiva e un pannello per
+            gestire i banner dei propri clienti. Tu vendi, noi pubblichiamo.
+          </p>
+          <div className="membership__grid">
+            <div className="plan">
+              <div className="plan__name">Agenzia Partner</div>
+              <div className="plan__price">−25% <small>tariffe riservate</small></div>
+              <ul>
+                <li>Sconto agenzia su tutti i formati</li>
+                <li>Pannello gestione banner multi-cliente</li>
+                <li>Report mensili di rendimento</li>
+                <li>Fatturazione unica</li>
               </ul>
+              <a className="btn btn--ghost-light btn--block" href="#prenota">Diventa partner</a>
             </div>
-            <div className="border border-white/20 p-6">
-              <div className="font-cooper font-bold text-[18px]">Esclusiva di rubrica</div>
-              <div className="font-cooper font-bold text-[15px] text-primary mt-1">su misura</div>
-              <ul className="font-sans text-[14px] leading-[24px] text-white/80 mt-3 list-disc list-inside">
+            <div className="plan plan--featured">
+              <div className="plan__name">Esclusiva di rubrica ✦</div>
+              <div className="plan__price">su misura</div>
+              <ul>
                 <li>Sponsor unico di una rubrica (es. Motori, Eventi)</li>
                 <li>Spazi in esclusiva + articoli redazionali</li>
-                <li>Visibilità continua per tutto il periodo</li>
+                <li>Presenza agli eventi dal vivo</li>
+                <li>Rivendibile ai tuoi clienti</li>
               </ul>
+              <a className="btn btn--red btn--block" href="#prenota">Richiedi un&apos;offerta</a>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="container-tt" style={{ maxWidth: 1080 }}>
-        {/* REFERENZE */}
-        <div className="bordered-title mt-12">
-          <h2 className="bt-heading">Hanno lavorato con noi</h2>
-        </div>
-        <p className="font-sans text-[16px] leading-[26px] text-corpo max-w-3xl">
-          Lavazza, Alfa Romeo, Jeep, Birra Moretti, Helvetic Airways e molti altri brand hanno scelto
-          tuttoItalia per parlare al pubblico italiano in Svizzera. Siamo media partner dei grandi
-          concerti italiani, da Eros Ramazzotti a Laura Pausini, da Jovanotti a Zucchero, con
-          interviste, biglietti in palio e presenza diretta nelle arene di tutta la Svizzera.
-        </p>
-
-        {/* PRENOTA */}
-        <div className="bordered-title mt-12" id="prenota">
-          <h2 className="bt-heading">Richiedi il tuo spazio</h2>
-        </div>
-        <p className="font-sans text-[15px] text-adlabel -mt-3 mb-6 max-w-2xl">
-          Compila il modulo: ti rispondiamo entro un giorno lavorativo con i media data completi,
-          disponibilità e preventivo. Oppure scrivici a{' '}
-          <a href="mailto:cirano@tuttoitalia.ch" className="text-primary underline">cirano@tuttoitalia.ch</a>{' '}
-          o chiamaci al <a href="tel:+41445063052" className="text-primary underline">+41 (0)44 506 30 52</a>.
-        </p>
-        <div className="border border-line p-6 sm:p-8 mb-12 max-w-3xl">
+      {/* PRENOTA */}
+      <section className="psection" id="prenota">
+        <div className="container bookwrap">
+          <div className="psection__head">
+            <div className="psection__eyebrow">Prenota</div>
+            <h2 className="psection__title">Richiedi il tuo spazio</h2>
+            <p className="psection__lead">
+              Compila il modulo: ti rispondiamo entro un giorno lavorativo con disponibilità e
+              preventivo. Oppure scrivici a{' '}
+              <a href="mailto:cirano@tuttoitalia.ch" style={{ color: 'var(--red)', textDecoration: 'underline' }}>cirano@tuttoitalia.ch</a>.
+            </p>
+          </div>
           <BookingForm />
         </div>
-      </div>
+      </section>
     </div>
   )
 }

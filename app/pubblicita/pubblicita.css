@@ -1,0 +1,132 @@
+/* Design portato 1:1 da italians.ch/pubblicita.html (styles.css + portale.css + vodafone.css).
+   Tutte le regole sono scoped sotto .padv per non toccare il resto del sito. */
+
+.padv {
+  --red: #CE2B37;
+  --red-dark: #A4222C;
+  --ink: #15110F;
+  --gray: #7e7e7e;
+  --line: #e3e3e3;
+  --maxw: 1200px;
+  --pad: 20px;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.padv .container { max-width: var(--maxw); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+
+/* ---- Hero (phero) ---- */
+.padv .phero { background: var(--ink); color: #fff; padding: 72px 0 80px; text-align: center; }
+.padv .phero__eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #fff; opacity: .9; }
+.padv .phero__title {
+  text-transform: uppercase; font-weight: 800; letter-spacing: -.02em;
+  font-size: clamp(40px, 7vw, 92px); line-height: .95; color: #fff;
+  max-width: 18ch; margin: 16px auto 18px;
+}
+.padv .phero__title em { color: var(--red); font-style: normal; }
+.padv .phero__sub { font-size: 19px; line-height: 1.6; opacity: .9; max-width: 56ch; margin: 0 auto 30px; }
+.padv .phero__cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ---- Bottoni pill ---- */
+.padv .btn {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; border-radius: 60px;
+  padding: 14px 24px; border: 1px solid transparent; transition: all .14s; text-decoration: none;
+}
+.padv .btn--red { background: var(--red); color: #fff; border-color: var(--red); }
+.padv .btn--red:hover { background: var(--red-dark); border-color: var(--red-dark); }
+.padv .btn--ghost-light { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
+.padv .btn--ghost-light:hover { background: rgba(255,255,255,.12); }
+.padv .btn--block { width: 100%; justify-content: center; }
+
+/* ---- Sezioni ---- */
+.padv .psection { padding: 64px 0; background: #fff; }
+.padv .psection--line { border-top: 1px solid var(--line); }
+.padv .psection__head { max-width: 720px; margin: 0 auto 36px; text-align: center; }
+.padv .psection__eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
+.padv .psection__title {
+  font-weight: 800; text-transform: uppercase; font-size: 40px; line-height: 1.08;
+  letter-spacing: -.01em; margin: 12px 0 14px;
+}
+.padv .psection__lead { font-size: 18px; line-height: 1.6; color: var(--gray); margin: 0; }
+
+/* ---- Stats ---- */
+.padv .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
+.padv .stat__num { font-weight: 900; font-size: 40px; color: var(--red); line-height: 1; }
+.padv .stat__lbl { font-size: 13px; color: var(--gray); margin-top: 6px; }
+
+/* ---- Card (lcard) ---- */
+.padv .grid { display: grid; gap: 20px; }
+.padv .grid--3 { grid-template-columns: repeat(3, 1fr); }
+.padv .lcard {
+  background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden;
+  transition: box-shadow .16s, transform .16s; display: flex; flex-direction: column; text-align: left;
+}
+.padv .lcard:hover { box-shadow: none; border-color: var(--ink); transform: translateY(-2px); }
+.padv .lcard__body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.padv .kicker { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
+.padv .lcard__title { font-weight: 700; font-size: 16px; line-height: 1.2; margin: 0; letter-spacing: -.005em; }
+.padv .lcard__meta { font-size: 12px; color: var(--gray); }
+
+/* ---- Formati & prezzi ---- */
+.padv .section-head-row {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+  border-top: 2px solid var(--ink); padding-top: 16px; margin-bottom: 26px; flex-wrap: wrap;
+}
+.padv .section-head-row h2 { font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; font-size: 30px; margin: 0; }
+.padv .section-head-row p { font-size: 14px; color: var(--gray); margin: 6px 0 0; max-width: 560px; }
+.padv .twrap { overflow-x: auto; }
+.padv .table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.padv .table th, .padv .table td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.padv .table th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gray); font-weight: 700; }
+.padv .table td b { font-weight: 700; }
+.padv .table tr:last-child td { border-bottom: 0; }
+.padv .table__price { font-weight: 700; color: var(--red); white-space: nowrap; }
+
+/* ---- Area Agenzie (membership) ---- */
+.padv .membership { background: var(--ink); color: #fff; padding: 72px 0; text-align: center; }
+.padv .membership .psection__title { color: #fff; }
+.padv .membership .psection__lead { color: rgba(255,255,255,.82); max-width: 62ch; margin: 0 auto; }
+.padv .membership__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 880px; margin: 32px auto 0; }
+.padv .plan { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.2); border-radius: 6px; padding: 28px; text-align: center; }
+.padv .plan--featured { background: #fff; color: var(--ink); border-color: var(--red); }
+.padv .plan__name { font-weight: 700; font-size: 22px; letter-spacing: -.005em; }
+.padv .plan__price { font-weight: 900; font-size: 40px; margin: 8px 0 2px; }
+.padv .plan__price small { font-size: 14px; font-weight: 400; color: var(--gray); }
+.padv .plan ul { list-style: none; margin: 18px 0 22px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.padv .plan li { font-size: 14px; display: flex; gap: 10px; align-items: flex-start; text-align: left; }
+.padv .plan li::before { content: "✓"; color: var(--red); font-weight: 700; }
+.padv .plan--featured li::before { color: var(--ink); }
+
+/* ---- Modulo prenotazione ---- */
+.padv .bookwrap { max-width: 720px; margin: 0 auto; }
+.padv .fld { margin-bottom: 12px; }
+.padv .fld label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--gray); margin-bottom: 5px; text-align: left; }
+.padv .fld input, .padv .fld select, .padv .fld textarea {
+  width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+  font: inherit; font-size: 14px; background: #fff; outline: none; color: var(--ink);
+}
+.padv .fld input:focus, .padv .fld select:focus, .padv .fld textarea:focus { border-color: var(--ink); }
+.padv .fld--row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.padv .book-done { text-align: center; padding: 28px 0; }
+.padv .book-done b { font-weight: 800; font-size: 26px; color: var(--red); text-transform: uppercase; }
+.padv .book-done p { color: var(--gray); }
+.padv .book-done a { color: var(--red); text-decoration: underline; }
+.padv .fonte { font-size: 12px; color: var(--gray); text-align: center; margin: 18px 0 0; }
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  .padv .stats { grid-template-columns: repeat(2, 1fr); }
+  .padv .psection__title { font-size: 30px; }
+  .padv .grid--3 { grid-template-columns: 1fr 1fr; }
+  .padv .membership__grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .padv .grid--3 { grid-template-columns: 1fr; }
+  .padv .stats { gap: 16px; }
+  .padv .stat__num { font-size: 26px; }
+  .padv .phero__sub { font-size: 16px; }
+  .padv .fld--row { grid-template-columns: 1fr; }
+}
