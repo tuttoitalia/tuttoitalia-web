@@ -95,12 +95,47 @@ export const NAV: Record<Lang, { label: string; slug: string }[]> = {
 // Etichette UI localizzate (header, articolo, ecc.)
 export const UI: Record<Lang, {
   home: string; concorsi: string; chiSiamo: string; pubblicita: string; contatti: string;
-  cerca: string; galleria: string; adQui: string; adSub: string; adCta: string; menu: string;
+  cerca: string; galleria: string; adQui: string; adSub: string; adCta: string; menu: string; chiedi: string;
 }> = {
-  it: { home: 'Home', concorsi: 'Concorsi', chiSiamo: 'Chi siamo', pubblicita: 'Pubblicità', contatti: 'Contatti', cerca: 'Cerca', galleria: 'Galleria foto', adQui: 'La tua pubblicità qui', adSub: "Raggiungi ogni mese 95'000 lettori italiani in Svizzera", adCta: 'Scopri le offerte', menu: 'Menu' },
-  de: { home: 'Home', concorsi: 'Wettbewerbe', chiSiamo: 'Über uns', pubblicita: 'Werbung', contatti: 'Kontakt', cerca: 'Suche', galleria: 'Fotogalerie', adQui: 'Ihre Werbung hier', adSub: "Erreiche monatlich 95'000 italienische Leser in der Schweiz", adCta: 'Angebote entdecken', menu: 'Menü' },
-  fr: { home: 'Accueil', concorsi: 'Concours', chiSiamo: 'À propos', pubblicita: 'Publicité', contatti: 'Contact', cerca: 'Recherche', galleria: 'Galerie photo', adQui: 'Votre publicité ici', adSub: "Atteignez chaque mois 95'000 lecteurs italiens en Suisse", adCta: 'Découvrir les offres', menu: 'Menu' },
-  en: { home: 'Home', concorsi: 'Contests', chiSiamo: 'About us', pubblicita: 'Advertising', contatti: 'Contact', cerca: 'Search', galleria: 'Photo gallery', adQui: 'Your ad here', adSub: "Reach 95'000 Italian readers in Switzerland every month", adCta: 'See our offers', menu: 'Menu' },
+  it: { home: 'Home', concorsi: 'Concorsi', chiSiamo: 'Chi siamo', pubblicita: 'Pubblicità', contatti: 'Contatti', cerca: 'Cerca', galleria: 'Galleria foto', adQui: 'La tua pubblicità qui', adSub: "Raggiungi ogni mese 95'000 lettori italiani in Svizzera", adCta: 'Scopri le offerte', menu: 'Menu', chiedi: 'Chiedi all’AI' },
+  de: { home: 'Home', concorsi: 'Wettbewerbe', chiSiamo: 'Über uns', pubblicita: 'Werbung', contatti: 'Kontakt', cerca: 'Suche', galleria: 'Fotogalerie', adQui: 'Ihre Werbung hier', adSub: "Erreiche monatlich 95'000 italienische Leser in der Schweiz", adCta: 'Angebote entdecken', menu: 'Menü', chiedi: 'KI fragen' },
+  fr: { home: 'Accueil', concorsi: 'Concours', chiSiamo: 'À propos', pubblicita: 'Publicité', contatti: 'Contact', cerca: 'Recherche', galleria: 'Galerie photo', adQui: 'Votre publicité ici', adSub: "Atteignez chaque mois 95'000 lecteurs italiens en Suisse", adCta: 'Découvrir les offres', menu: 'Menu', chiedi: 'Demander à l’IA' },
+  en: { home: 'Home', concorsi: 'Contests', chiSiamo: 'About us', pubblicita: 'Advertising', contatti: 'Contact', cerca: 'Search', galleria: 'Photo gallery', adQui: 'Your ad here', adSub: "Reach 95'000 Italian readers in Switzerland every month", adCta: 'See our offers', menu: 'Menu', chiedi: 'Ask the AI' },
+}
+
+// Etichette della pagina "Chiedi a TuttoItalia" (assistente AI)
+export const CHAT: Record<Lang, {
+  titolo: string; sottotitolo: string; placeholder: string; invia: string; nuova: string;
+  approfondire: string; pensando: string; disclaimer: string; esempi: string[];
+}> = {
+  it: {
+    titolo: 'Chiedi a TuttoItalia', sottotitolo: 'L’assistente che risponde sulla vita italiana in Svizzera, basandosi sui nostri articoli.',
+    placeholder: 'Fai una domanda… (es. quali concerti italiani ci sono a Zurigo?)', invia: 'Chiedi', nuova: 'Nuova domanda',
+    approfondire: 'Per approfondire', pensando: 'Sto cercando tra gli articoli…',
+    disclaimer: 'Le risposte sono generate da un’AI sulla base degli articoli di TuttoItalia.ch e possono contenere imprecisioni. Verifica sempre negli articoli citati.',
+    esempi: ['Quali concerti italiani ci sono a Zurigo?', 'Cosa c’è al cinema italiano in Svizzera?', 'Eventi italiani in programma questo mese'],
+  },
+  de: {
+    titolo: 'Frag TuttoItalia', sottotitolo: 'Der Assistent, der auf Basis unserer Artikel über das italienische Leben in der Schweiz antwortet.',
+    placeholder: 'Stelle eine Frage…', invia: 'Fragen', nuova: 'Neue Frage',
+    approfondire: 'Mehr dazu', pensando: 'Ich durchsuche die Artikel…',
+    disclaimer: 'Die Antworten werden von einer KI auf Basis der Artikel von TuttoItalia.ch generiert und können Ungenauigkeiten enthalten. Prüfe immer die zitierten Artikel.',
+    esempi: ['Welche italienischen Konzerte gibt es in Zürich?', 'Was läuft im italienischen Kino in der Schweiz?', 'Italienische Veranstaltungen diesen Monat'],
+  },
+  fr: {
+    titolo: 'Demandez à TuttoItalia', sottotitolo: 'L’assistant qui répond sur la vie italienne en Suisse, sur la base de nos articles.',
+    placeholder: 'Posez une question…', invia: 'Demander', nuova: 'Nouvelle question',
+    approfondire: 'Pour aller plus loin', pensando: 'Je cherche dans les articles…',
+    disclaimer: 'Les réponses sont générées par une IA sur la base des articles de TuttoItalia.ch et peuvent contenir des imprécisions. Vérifiez toujours dans les articles cités.',
+    esempi: ['Quels concerts italiens à Zurich ?', 'Quel cinéma italien en Suisse ?', 'Événements italiens ce mois-ci'],
+  },
+  en: {
+    titolo: 'Ask TuttoItalia', sottotitolo: 'The assistant that answers about Italian life in Switzerland, based on our articles.',
+    placeholder: 'Ask a question…', invia: 'Ask', nuova: 'New question',
+    approfondire: 'Read more', pensando: 'Searching the articles…',
+    disclaimer: 'Answers are generated by an AI based on TuttoItalia.ch articles and may contain inaccuracies. Always check the cited articles.',
+    esempi: ['Which Italian concerts are in Zurich?', 'What’s on in Italian cinema in Switzerland?', 'Italian events happening this month'],
+  },
 }
 
 // Lingua a partire dal pathname (per i componenti client montati una sola volta)

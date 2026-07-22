@@ -30,7 +30,7 @@ export default function BookingForm() {
       `${f.get('msg') || ''}`,
     ].join('\n')
     window.location.href =
-      'mailto:cirano@tuttoitalia.ch?subject=' +
+      'mailto:pubblicita@tuttoitalia.ch?subject=' +
       encodeURIComponent('Richiesta spazio pubblicitario su tuttoItalia.ch') +
       '&body=' + encodeURIComponent(body)
     setSent(true)
@@ -42,7 +42,7 @@ export default function BookingForm() {
         <b>Grazie, richiesta pronta.</b>
         <p>
           Si è aperta la bozza nel tuo programma di posta: controlla e invia. Se non si apre,
-          scrivici direttamente a <a href="mailto:cirano@tuttoitalia.ch">cirano@tuttoitalia.ch</a>.
+          scrivici direttamente a <a href="mailto:pubblicita@tuttoitalia.ch">pubblicita@tuttoitalia.ch</a>.
         </p>
       </div>
     )

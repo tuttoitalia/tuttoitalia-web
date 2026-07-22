@@ -3,7 +3,7 @@ import { Inter } from 'next/font/google'
 import BookingForm from './BookingForm'
 import './pubblicita.css'
 
-const inter = Inter({ subsets: ['latin'], weight: ['400', '600', '700', '800', '900'], display: 'swap' })
+const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700', '800'], display: 'swap' })
 
 export const metadata: Metadata = {
   title: 'Pubblicità',
@@ -179,7 +179,7 @@ export default function Pubblicita() {
             <p className="psection__lead">
               Compila il modulo: ti rispondiamo entro un giorno lavorativo con disponibilità e
               preventivo. Oppure scrivici a{' '}
-              <a href="mailto:cirano@tuttoitalia.ch" style={{ color: 'var(--red)', textDecoration: 'underline' }}>cirano@tuttoitalia.ch</a>.
+              <a href="mailto:pubblicita@tuttoitalia.ch" style={{ color: 'var(--green)', textDecoration: 'underline' }}>pubblicita@tuttoitalia.ch</a>.
             </p>
           </div>
           <BookingForm />
