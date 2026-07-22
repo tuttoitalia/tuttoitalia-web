@@ -179,7 +179,7 @@ export default function Pubblicita() {
             <p className="psection__lead">
               Compila il modulo: ti rispondiamo entro un giorno lavorativo con disponibilità e
               preventivo. Oppure scrivici a{' '}
-              <a href="mailto:pubblicita@tuttoitalia.ch" style={{ color: 'var(--green)', textDecoration: 'underline' }}>pubblicita@tuttoitalia.ch</a>.
+              <a href="mailto:pubblicita@tuttoitalia.ch" style={{ color: 'var(--red)', textDecoration: 'underline' }}>pubblicita@tuttoitalia.ch</a>.
             </p>
           </div>
           <BookingForm />

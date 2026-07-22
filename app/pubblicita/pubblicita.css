@@ -2,13 +2,11 @@
    Tutte le regole sono scoped sotto .padv per non toccare il resto del sito. */
 
 .padv {
-  --green: #009246;
-  --green-dark: #00733a;
-  --red: #c30d0d;
-  --red-dark: #a50b0b;
-  --ink: #131313;
+  --red: #CE2B37;
+  --red-dark: #A4222C;
+  --ink: #15110F;
   --gray: #7e7e7e;
-  --line: #e6e6e6;
+  --line: #e3e3e3;
   --maxw: 1200px;
   --pad: 20px;
   color: var(--ink);
@@ -37,8 +35,8 @@
   font: inherit; font-size: 15px; font-weight: 600; border-radius: 60px;
   padding: 14px 24px; border: 1px solid transparent; transition: all .14s; text-decoration: none;
 }
-.padv .btn--red { background: var(--green); color: #fff; border-color: var(--green); }
-.padv .btn--red:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.padv .btn--red { background: var(--red); color: #fff; border-color: var(--red); }
+.padv .btn--red:hover { background: var(--red-dark); border-color: var(--red-dark); }
 .padv .btn--ghost-light { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
 .padv .btn--ghost-light:hover { background: rgba(255,255,255,.12); }
 .padv .btn--block { width: 100%; justify-content: center; }
@@ -47,7 +45,7 @@
 .padv .psection { padding: 64px 0; background: #fff; }
 .padv .psection--line { border-top: 1px solid var(--line); }
 .padv .psection__head { max-width: 720px; margin: 0 auto 36px; text-align: center; }
-.padv .psection__eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--green); }
+.padv .psection__eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--red); }
 .padv .psection__title {
   font-weight: 800; text-transform: uppercase; font-size: 40px; line-height: 1.08;
   letter-spacing: -.01em; margin: 12px 0 14px;
@@ -56,7 +54,7 @@
 
 /* ---- Stats ---- */
 .padv .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
-.padv .stat__num { font-weight: 900; font-size: 40px; color: var(--green); line-height: 1; }
+.padv .stat__num { font-weight: 900; font-size: 40px; color: var(--red); line-height: 1; }
 .padv .stat__lbl { font-size: 13px; color: var(--gray); margin-top: 6px; }
 
 /* ---- Card (lcard) ---- */
@@ -68,7 +66,7 @@
 }
 .padv .lcard:hover { box-shadow: none; border-color: var(--ink); transform: translateY(-2px); }
 .padv .lcard__body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-.padv .kicker { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+.padv .kicker { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--red); }
 .padv .lcard__title { font-weight: 700; font-size: 16px; line-height: 1.2; margin: 0; letter-spacing: -.005em; }
 .padv .lcard__meta { font-size: 12px; color: var(--gray); }
 
@@ -85,7 +83,7 @@
 .padv .table th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gray); font-weight: 700; }
 .padv .table td b { font-weight: 700; }
 .padv .table tr:last-child td { border-bottom: 0; }
-.padv .table__price { font-weight: 700; color: var(--green); white-space: nowrap; }
+.padv .table__price { font-weight: 700; color: var(--red); white-space: nowrap; }
 
 /* ---- Area Agenzie (membership) ---- */
 .padv .membership { background: var(--ink); color: #fff; padding: 72px 0; text-align: center; }
@@ -99,7 +97,7 @@
 .padv .plan__price small { font-size: 14px; font-weight: 400; color: var(--gray); }
 .padv .plan ul { list-style: none; margin: 18px 0 22px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .padv .plan li { font-size: 14px; display: flex; gap: 10px; align-items: flex-start; text-align: left; }
-.padv .plan li::before { content: "✓"; color: var(--green); font-weight: 700; }
+.padv .plan li::before { content: "✓"; color: var(--red); font-weight: 700; }
 .padv .plan--featured li::before { color: var(--ink); }
 
 /* ---- Modulo prenotazione ---- */
@@ -113,9 +111,9 @@
 .padv .fld input:focus, .padv .fld select:focus, .padv .fld textarea:focus { border-color: var(--ink); }
 .padv .fld--row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .padv .book-done { text-align: center; padding: 28px 0; }
-.padv .book-done b { font-weight: 800; font-size: 26px; color: var(--green); text-transform: uppercase; }
+.padv .book-done b { font-weight: 800; font-size: 26px; color: var(--red); text-transform: uppercase; }
 .padv .book-done p { color: var(--gray); }
-.padv .book-done a { color: var(--green); text-decoration: underline; }
+.padv .book-done a { color: var(--red); text-decoration: underline; }
 .padv .fonte { font-size: 12px; color: var(--gray); text-align: center; margin: 18px 0 0; }
 
 /* ---- Responsive ---- */
