@@ -52,6 +52,7 @@
     <div class="grid">
       <div class="col-form">
         <div id="tt-book">
+          <input type="text" id="tt-hp" name="tt-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;opacity:0">
           <div class="fld--row">
             <div class="fld"><label for="c-nome">Name and surname</label><input id="c-nome" type="text" autocomplete="name"></div>
             <div class="fld"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email"></div>
@@ -75,5 +76,12 @@
   </div>
 </div>
 <script>
-document.getElementById('tt-send').addEventListener('click',async function(){var b=this,v=function(id){var e=document.getElementById(id);return e&&e.value?e.value.trim():'';};if(!v('c-email')){document.getElementById('c-email').focus();return;}if(!v('c-msg')){document.getElementById('c-msg').focus();return;}b.disabled=true;var d={access_key:'59de7522-66c9-42fc-bddf-5e1e491acfbc',subject:'New message — Contact',from_name:'tuttoItalia.ch — contact form',email:v('c-email'),Name:v('c-nome'),Message:v('c-msg'),Page:location.href};try{var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});var j=await r.json();if(j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Sending failed. Please try again later.');}}catch(e){b.disabled=false;alert('Sending failed. Please try again later.');}});
+(function(){
+var EP='https://my.tuttoitalia.ch/api/pubblico/form';
+var g=function(id){var e=document.getElementById(id);return e&&e.value?e.value.trim():'';};
+var lab=function(id){var l=document.querySelector('label[for="'+id+'"]');return l?l.textContent.trim():id;};
+document.getElementById('tt-send').addEventListener('click',async function(){var b=this;if(!g('c-email')){document.getElementById('c-email').focus();return;}if(!g('c-msg')){document.getElementById('c-msg').focus();return;}b.disabled=true;
+var payload={tipo:'contatti',lang:'en',replyTo:g('c-email'),pagina:location.href,hp:(document.getElementById('tt-hp')||{}).value||'',campi:[{label:lab('c-nome'),value:g('c-nome')},{label:lab('c-email'),value:g('c-email')},{label:lab('c-msg'),value:g('c-msg')}]};
+try{var r=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});var j=await r.json();if(j&&j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Sending failed. Please try again later.');}}catch(e){b.disabled=false;alert('Sending failed. Please try again later.');}});
+})();
 </script>

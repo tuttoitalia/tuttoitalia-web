@@ -185,6 +185,7 @@ html,body{overflow-x:clip}
         <p class="psection__lead">Remplissez le formulaire : nous répondons sous un jour ouvrable avec disponibilité et devis. Ou écrivez-nous à <a href="mailto:publicite@tuttoitalia.ch" style="color:#CE2B37;text-decoration:underline">publicite@tuttoitalia.ch</a>.</p>
       </div>
       <form id="tt-book" onsubmit="return false">
+        <input type="text" id="tt-hp" name="tt-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;opacity:0">
         <div class="fld--row">
           <div class="fld"><label for="tt-firma">Entreprise / Association</label><input id="tt-firma" type="text" placeholder="p. ex. Import Export AG"></div>
           <div class="fld"><label for="tt-nome">Nom / Prénom</label><input id="tt-nome" type="text" placeholder="p. ex. Maria Rossi"></div>
@@ -215,8 +216,14 @@ html,body{overflow-x:clip}
 </div>
 <script>
 (function(){
+var EP='https://my.tuttoitalia.ch/api/pubblico/form';
+var g=function(id){var e=document.getElementById(id);return e&&e.value?e.value.trim():'';};
+var lab=function(id){var l=document.querySelector('label[for="'+id+'"]');return l?l.textContent.trim():id;};
 var noidea=document.getElementById('tt-noidea');var bi=document.getElementById('tt-budget');
 if(noidea){noidea.addEventListener('change',function(){bi.disabled=this.checked;if(this.checked)bi.value='';});}
-document.getElementById('tt-send').addEventListener('click',async function(){var b=this,v=function(id){var e=document.getElementById(id);return e&&e.value?e.value:'';};if(!v('tt-email')){document.getElementById('tt-email').focus();return;}b.disabled=true;var budget=(noidea&&noidea.checked)?'Ne sait pas — demande conseil':v('tt-budget');var d={access_key:'59de7522-66c9-42fc-bddf-5e1e491acfbc',subject:'Demande publicité (FR)',from_name:'tuttoItalia.ch — pubblicità',email:v('tt-email'),Azienda:v('tt-firma'),Nome:v('tt-nome'),Agenzia:v('tt-agenzia'),Area:v('tt-zg'),Dal:v('tt-dal'),Budget_CHF:budget,Messaggio:v('tt-msg'),Pagina:location.href};try{var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});var j=await r.json();if(j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Échec de l'envoi. Réessayez plus tard.');}}catch(e){b.disabled=false;alert('Échec de l'envoi. Réessayez plus tard.');}});
+document.getElementById('tt-send').addEventListener('click',async function(){var b=this;if(!g('tt-email')){document.getElementById('tt-email').focus();return;}b.disabled=true;
+var budget=(noidea&&noidea.checked)?'Ne sait pas — demande conseil':g('tt-budget');
+var payload={tipo:'pubblicita',lang:'fr',replyTo:g('tt-email'),pagina:location.href,hp:(document.getElementById('tt-hp')||{}).value||'',campi:[{label:lab('tt-firma'),value:g('tt-firma')},{label:lab('tt-nome'),value:g('tt-nome')},{label:lab('tt-email'),value:g('tt-email')},{label:lab('tt-agenzia'),value:g('tt-agenzia')},{label:lab('tt-zg'),value:g('tt-zg')},{label:lab('tt-dal'),value:g('tt-dal')},{label:lab('tt-budget'),value:budget},{label:lab('tt-msg'),value:g('tt-msg')}]};
+try{var r=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});var j=await r.json();if(j&&j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Échec de l\'envoi. Réessayez plus tard.');}}catch(e){b.disabled=false;alert('Échec de l\'envoi. Réessayez plus tard.');}});
 })();
 </script>
