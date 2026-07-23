@@ -1,0 +1,82 @@
+<!-- Embed per la pagina contatti del sito live Webflow (lingua: fr).
+     Da incollare in un elemento Embed dentro la sezione "Écrivez-nous"
+     (.video-front-page.no-top-padding), come ultimo figlio di Logo Tuttoitalia level 2.
+     Blocco a DUE COLONNE (form + mappa) stile /pubblicita. Invio reale a cirano@ (Web3Forms).
+     Nasconde la vecchia mappa (.section-19) e il vecchio titolo/testo/form nativo. -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/* nasconde la vecchia mappa a tutta larghezza e il vecchio blocco contatti (titolo h1 + testo + form nativo) */
+.section-19{display:none!important}
+.video-front-page.no-top-padding h1,
+.video-front-page.no-top-padding .large-text,
+.video-front-page.no-top-padding .contact-form-wrapper{display:none!important}
+.pcontact{--red:#CE2B37;--red-dark:#A4222C;--ink:#15110F;--gray:#7e7e7e;--line:#e3e3e3;
+  font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.pcontact *{box-sizing:border-box}
+.pcontact h1,.pcontact h2,.pcontact h3{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.pcontact .container{max-width:1080px;margin:0 auto;padding:8px 20px 32px}
+.pcontact .head{margin:0 0 28px}
+.pcontact .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.pcontact .title{font-weight:800;text-transform:uppercase;font-size:clamp(34px,6vw,52px);line-height:1.03;letter-spacing:-.01em;margin:10px 0 12px}
+.pcontact .lead{font-size:18px;line-height:1.6;color:var(--gray);margin:0;max-width:60ch}
+.pcontact .grid{display:grid;grid-template-columns:1.02fr .98fr;gap:34px;align-items:stretch}
+.pcontact .col-map{display:flex;flex-direction:column;gap:10px}
+.pcontact .map{flex:1;position:relative;min-height:440px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pcontact .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.pcontact .map-cap{font-size:13px;color:var(--gray)}
+.pcontact .map-cap a{color:var(--red);text-decoration:none}
+.pcontact .map-cap a:hover{text-decoration:underline}
+.pcontact .fld{margin-bottom:14px}
+.pcontact .fld label{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--gray);margin-bottom:6px;text-align:left}
+.pcontact .fld input,.pcontact .fld textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font:inherit;font-size:15px;background:#fff;outline:none;color:var(--ink)}
+.pcontact .fld input:focus,.pcontact .fld textarea:focus{border-color:var(--ink)}
+.pcontact .fld textarea{resize:vertical;min-height:150px}
+.pcontact .fld--row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcontact .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:inherit;font-size:15px;font-weight:600;border-radius:60px;padding:15px 24px;border:1px solid transparent;transition:all .14s;text-decoration:none;width:100%}
+.pcontact .btn--red{background:var(--red);color:#fff;border-color:var(--red)}
+.pcontact .btn--red:hover{background:var(--red-dark);border-color:var(--red-dark)}
+.pcontact .btn[disabled]{opacity:.6;cursor:default}
+.pcontact .hint{font-size:13px;color:var(--gray);text-align:left;margin:14px 0 0}
+.pcontact .hint a{color:var(--red);text-decoration:underline}
+.pcontact .book-done{text-align:center;padding:40px 0;display:none}
+.pcontact .book-done b{font-weight:800;font-size:26px;color:var(--red);text-transform:uppercase}
+.pcontact .book-done p{color:var(--gray);margin:10px 0 0}
+@media(max-width:860px){.pcontact .grid{grid-template-columns:1fr;gap:26px}.pcontact .col-map{order:2}.pcontact .map{min-height:300px}}
+@media(max-width:560px){.pcontact .fld--row{grid-template-columns:1fr}}
+</style>
+<div class="pcontact">
+  <div class="container">
+    <div class="head">
+      <div class="eyebrow">Contact</div>
+      <h2 class="title">Écrivez-nous</h2>
+      <p class="lead">Écrivez-nous pour des questions, pour un entretien ou simplement pour nous informer des événements italiens importants en Suisse.</p>
+    </div>
+    <div class="grid">
+      <div class="col-form">
+        <div id="tt-book">
+          <div class="fld--row">
+            <div class="fld"><label for="c-nome">Nom et prénom</label><input id="c-nome" type="text" autocomplete="name"></div>
+            <div class="fld"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email"></div>
+          </div>
+          <div class="fld"><label for="c-msg">Votre message</label><textarea id="c-msg"></textarea></div>
+          <button class="btn btn--red" id="tt-send" type="button">Envoyer le message</button>
+          <p class="hint">Nous vous répondons au plus vite. Ou écrivez à <a href="mailto:cirano@tuttoitalia.ch">cirano@tuttoitalia.ch</a>.</p>
+        </div>
+        <div class="book-done" id="tt-done">
+          <b>Message envoyé !</b>
+          <p>Merci, nous vous répondons au plus vite.</p>
+        </div>
+      </div>
+      <div class="col-map">
+        <div class="map">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2700.9262454394843!2d8.47195621579194!3d47.39387191064188!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47900b95a060112b%3A0x97fe132639e4f5a6!2sTuttoitalia%20GmbH!5e0!3m2!1sit!2sch!4v1607029755554!5m2!1sit!2sch" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen aria-label="Carte siège Tuttoitalia GmbH"></iframe>
+        </div>
+        <div class="map-cap">Tuttoitalia GmbH — Hermetschloostrasse 77, 8048 Zürich · <a href="mailto:cirano@tuttoitalia.ch">cirano@tuttoitalia.ch</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('tt-send').addEventListener('click',async function(){var b=this,v=function(id){var e=document.getElementById(id);return e&&e.value?e.value.trim():'';};if(!v('c-email')){document.getElementById('c-email').focus();return;}if(!v('c-msg')){document.getElementById('c-msg').focus();return;}b.disabled=true;var d={access_key:'59de7522-66c9-42fc-bddf-5e1e491acfbc',subject:'Nouveau message — Contact',from_name:'tuttoItalia.ch — formulaire de contact',email:v('c-email'),Nom:v('c-nome'),Message:v('c-msg'),Page:location.href};try{var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});var j=await r.json();if(j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Échec de l'envoi. Réessayez ou écrivez à cirano@tuttoitalia.ch.');}}catch(e){b.disabled=false;alert('Échec de l'envoi. Réessayez ou écrivez à cirano@tuttoitalia.ch.');}});
+</script>
