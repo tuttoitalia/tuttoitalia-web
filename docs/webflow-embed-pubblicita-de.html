@@ -7,10 +7,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 .padv{--red:#CE2B37;--red-dark:#A4222C;--ink:#15110F;--gray:#7e7e7e;--line:#e3e3e3;
   font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-  color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
 .padv *{box-sizing:border-box}
 /* i CSS globali Webflow impongono Cooper Hewitt su h1-h3: override esplicito */
-.padv h1,.padv h2,.padv h3{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+.padv,.padv *{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif!important}
 .padv .container{max-width:1200px;margin:0 auto;padding-left:20px;padding-right:20px}
 /* L'embed sta dentro un Container Webflow (~940px): le sezioni a banda escono full-bleed */
 html,body{overflow-x:clip}
