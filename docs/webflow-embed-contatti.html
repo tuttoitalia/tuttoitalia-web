@@ -1,12 +1,13 @@
 <!-- Embed per la pagina /contatti del sito live Webflow.
      Da incollare in un elemento Embed dentro la sezione "Scrivici"
      (.video-front-page.no-top-padding), come sibling del form attuale.
-     Rifa' il form "Scrivici" nello stile della pagina /pubblicita:
-     invio reale a cirano@tuttoitalia.ch (Web3Forms), niente mailto.
-     Nasconde solo il vecchio titolo/descrizione/form; la mappa resta. -->
+     Rifa' la sezione contatti a DUE COLONNE (form + mappa) nello stile
+     della pagina /pubblicita. Invio reale a cirano@tuttoitalia.ch (Web3Forms).
+     Nasconde la vecchia mappa (.section-19) e il vecchio titolo/testo/form. -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-/* nasconde SOLO il vecchio contenuto "Scrivici" (titolo + testo + form nativo), non l'embed */
+/* nasconde la vecchia mappa a tutta larghezza e il vecchio blocco "Scrivici" (titolo+testo+form nativo) */
+.section-19{display:none!important}
 .video-front-page.no-top-padding .heading-9,
 .video-front-page.no-top-padding .large-text,
 .video-front-page.no-top-padding .contact-form-wrapper{display:none!important}
@@ -15,26 +16,36 @@
   color:var(--ink);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 .pcontact *{box-sizing:border-box}
 .pcontact h1,.pcontact h2,.pcontact h3{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
-.pcontact .container{max-width:640px;margin:0 auto;padding:8px 20px 24px}
-.pcontact .head{text-align:center;margin:0 auto 30px}
+.pcontact .container{max-width:1080px;margin:0 auto;padding:8px 20px 32px}
+.pcontact .head{margin:0 0 28px}
 .pcontact .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
-.pcontact .title{font-weight:800;text-transform:uppercase;font-size:clamp(34px,6vw,48px);line-height:1.05;letter-spacing:-.01em;margin:10px 0 12px}
-.pcontact .lead{font-size:18px;line-height:1.6;color:var(--gray);margin:0}
+.pcontact .title{font-weight:800;text-transform:uppercase;font-size:clamp(34px,6vw,52px);line-height:1.03;letter-spacing:-.01em;margin:10px 0 12px}
+.pcontact .lead{font-size:18px;line-height:1.6;color:var(--gray);margin:0;max-width:60ch}
+.pcontact .grid{display:grid;grid-template-columns:1.02fr .98fr;gap:34px;align-items:stretch}
+/* colonna mappa */
+.pcontact .col-map{display:flex;flex-direction:column;gap:10px}
+.pcontact .map{flex:1;position:relative;min-height:440px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pcontact .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.pcontact .map-cap{font-size:13px;color:var(--gray)}
+.pcontact .map-cap a{color:var(--red);text-decoration:none}
+.pcontact .map-cap a:hover{text-decoration:underline}
+/* colonna form */
 .pcontact .fld{margin-bottom:14px}
 .pcontact .fld label{display:block;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--gray);margin-bottom:6px;text-align:left}
 .pcontact .fld input,.pcontact .fld textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:12px 14px;font:inherit;font-size:15px;background:#fff;outline:none;color:var(--ink)}
 .pcontact .fld input:focus,.pcontact .fld textarea:focus{border-color:var(--ink)}
-.pcontact .fld textarea{resize:vertical;min-height:130px}
+.pcontact .fld textarea{resize:vertical;min-height:150px}
 .pcontact .fld--row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pcontact .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font:inherit;font-size:15px;font-weight:600;border-radius:60px;padding:15px 24px;border:1px solid transparent;transition:all .14s;text-decoration:none;width:100%}
 .pcontact .btn--red{background:var(--red);color:#fff;border-color:var(--red)}
 .pcontact .btn--red:hover{background:var(--red-dark);border-color:var(--red-dark)}
 .pcontact .btn[disabled]{opacity:.6;cursor:default}
-.pcontact .hint{font-size:13px;color:var(--gray);text-align:center;margin:14px 0 0}
+.pcontact .hint{font-size:13px;color:var(--gray);text-align:left;margin:14px 0 0}
 .pcontact .hint a{color:var(--red);text-decoration:underline}
-.pcontact .book-done{text-align:center;padding:34px 0;display:none}
+.pcontact .book-done{text-align:center;padding:40px 0;display:none}
 .pcontact .book-done b{font-weight:800;font-size:26px;color:var(--red);text-transform:uppercase}
 .pcontact .book-done p{color:var(--gray);margin:10px 0 0}
+@media(max-width:860px){.pcontact .grid{grid-template-columns:1fr;gap:26px}.pcontact .col-map{order:2}.pcontact .map{min-height:300px}}
 @media(max-width:560px){.pcontact .fld--row{grid-template-columns:1fr}}
 </style>
 <div class="pcontact">
@@ -44,18 +55,28 @@
       <h2 class="title">Scrivici</h2>
       <p class="lead">Scriveteci per domande, per un'intervista o semplicemente per informarci sul vostro evento in programma in Svizzera.</p>
     </div>
-    <div id="tt-book">
-      <div class="fld--row">
-        <div class="fld"><label for="c-nome">Nome e Cognome</label><input id="c-nome" type="text" autocomplete="name"></div>
-        <div class="fld"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email"></div>
+    <div class="grid">
+      <div class="col-form">
+        <div id="tt-book">
+          <div class="fld--row">
+            <div class="fld"><label for="c-nome">Nome e Cognome</label><input id="c-nome" type="text" autocomplete="name"></div>
+            <div class="fld"><label for="c-email">E-mail</label><input id="c-email" type="email" autocomplete="email"></div>
+          </div>
+          <div class="fld"><label for="c-msg">Il tuo messaggio</label><textarea id="c-msg"></textarea></div>
+          <button class="btn btn--red" id="tt-send" type="button">Invia messaggio</button>
+          <p class="hint">Ti rispondiamo al più presto. Oppure scrivi a <a href="mailto:cirano@tuttoitalia.ch">cirano@tuttoitalia.ch</a>.</p>
+        </div>
+        <div class="book-done" id="tt-done">
+          <b>Messaggio inviato!</b>
+          <p>Grazie, ti rispondiamo al più presto.</p>
+        </div>
       </div>
-      <div class="fld"><label for="c-msg">Il tuo messaggio</label><textarea id="c-msg"></textarea></div>
-      <button class="btn btn--red" id="tt-send" type="button">Invia messaggio</button>
-      <p class="hint">Ti rispondiamo al più presto. Oppure scrivi a <a href="mailto:cirano@tuttoitalia.ch">cirano@tuttoitalia.ch</a>.</p>
-    </div>
-    <div class="book-done" id="tt-done">
-      <b>Messaggio inviato!</b>
-      <p>Grazie, ti rispondiamo al più presto.</p>
+      <div class="col-map">
+        <div class="map">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2700.9262454394843!2d8.47195621579194!3d47.39387191064188!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47900b95a060112b%3A0x97fe132639e4f5a6!2sTuttoitalia%20GmbH!5e0!3m2!1sit!2sch!4v1607029755554!5m2!1sit!2sch" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen aria-label="Mappa sede Tuttoitalia GmbH"></iframe>
+        </div>
+        <div class="map-cap">Tuttoitalia GmbH — Zurigo · <a href="mailto:cirano@tuttoitalia.ch">cirano@tuttoitalia.ch</a></div>
+      </div>
     </div>
   </div>
 </div>
