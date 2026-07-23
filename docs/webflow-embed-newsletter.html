@@ -1,0 +1,33 @@
+<!-- Embed SCRIPT per il form NEWSLETTER del footer (globale su tutte le pagine).
+     Da incollare UNA volta in un elemento Embed dentro il footer (o nel simbolo Footer),
+     vicino al form "Newsletter Tuttoitalia".
+     Non cambia la grafica: intercetta l'invio del form newsletter nativo e lo reindirizza
+     al mio endpoint (tipo newsletter → email brandizzata a cirano@), staccandolo da Webflow.
+     Non tocca gli altri form (mira solo al form con data-name/id "Newsletter"). -->
+<script>
+(function(){
+  var EP='https://my.tuttoitalia.ch/api/pubblico/form';
+  function hijack(f){
+    if(!f || f.__ttNl) return; f.__ttNl=true;
+    f.addEventListener('submit', async function(ev){
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      var em=f.querySelector('input[type=email]'); var email=em && em.value ? em.value.trim() : '';
+      if(!email){ if(em) em.focus(); return; }
+      var lang=(document.documentElement.getAttribute('lang')||'it').slice(0,2).toLowerCase();
+      if(['it','de','fr','en'].indexOf(lang)<0) lang='it';
+      try{
+        await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({tipo:'newsletter',lang:lang,replyTo:email,pagina:location.href,
+            hp:'',campi:[{label:'E-mail',value:email}]})});
+      }catch(e){}
+      var wrap=f.closest('.w-form')||f.parentElement;
+      f.style.display='none';
+      var done=wrap && wrap.querySelector('.w-form-done'); if(done) done.style.display='block';
+    }, true);
+  }
+  function scan(){
+    document.querySelectorAll('form[data-name*="Newsletter" i], form[id*="Newsletter" i]').forEach(hijack);
+  }
+  if(document.readyState!=='loading') scan(); else document.addEventListener('DOMContentLoaded', scan);
+})();
+</script>
