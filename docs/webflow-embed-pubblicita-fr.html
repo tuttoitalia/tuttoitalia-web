@@ -195,19 +195,10 @@ html,body{overflow-x:clip}
         <div class="fld"><label for="tt-msg">Message</label><textarea id="tt-msg" rows="3" placeholder="Objectifs, rubriques d’intérêt, période…"></textarea></div>
         <button class="btn btn--red btn--block" id="tt-send" type="button">Envoyer la demande</button>
       </form>
-      <div class="book-done" id="tt-done">
-        <b>Merci, votre demande est prête.</b>
-        <p>Un brouillon s’est ouvert dans votre messagerie : vérifiez et envoyez. S’il ne s’ouvre pas, écrivez-nous à <a href="mailto:pubblicita@tuttoitalia.ch">pubblicita@tuttoitalia.ch</a>.</p>
-      </div>
+      <div class="book-done" id="tt-done"><b>Demande envoyée !</b><p>Merci, nous vous répondons sous un jour ouvrable avec disponibilité et devis.</p></div>
     </div>
   </section>
 </div>
 <script>
-document.getElementById('tt-send').addEventListener('click', function(){
-  var v = function(id){ var el = document.getElementById(id); return el && el.value ? el.value : ''; };
-  var body = 'Nom / Société: ' + v('tt-nome') + '\nEmail: ' + v('tt-email') + '\nAgence : ' + v('tt-agenzia') + '\nFormat : ' + v('tt-formato') + '\nÀ partir du : ' + v('tt-dal') + '\nBudget indicatif (CHF): ' + v('tt-budget') + '\n\n' + v('tt-msg');
-  window.location.href = 'mailto:pubblicita@tuttoitalia.ch?subject=' + encodeURIComponent('Demande d’espace publicitaire sur tuttoItalia.ch') + '&body=' + encodeURIComponent(body);
-  document.getElementById('tt-book').style.display = 'none';
-  document.getElementById('tt-done').style.display = 'block';
-});
+document.getElementById('tt-send').addEventListener('click',async function(){var b=this,v=function(id){var e=document.getElementById(id);return e&&e.value?e.value:'';};if(!v('tt-email')){document.getElementById('tt-email').focus();return;}b.disabled=true;var d={access_key:'59de7522-66c9-42fc-bddf-5e1e491acfbc',subject:'Richiesta spazio pubblicitario — '+location.pathname,from_name:'tuttoItalia.ch — modulo pubblicità',email:v('tt-email'),Nome:v('tt-nome'),Agenzia:v('tt-agenzia'),Formato:v('tt-formato'),Dal:v('tt-dal'),Budget_CHF:v('tt-budget'),Messaggio:v('tt-msg'),Pagina:location.href};try{var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});var j=await r.json();if(j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Invio non riuscito. Riprova o scrivi a pubblicita@tuttoitalia.ch');}}catch(e){b.disabled=false;alert('Invio non riuscito. Riprova o scrivi a pubblicita@tuttoitalia.ch');}});
 </script>
