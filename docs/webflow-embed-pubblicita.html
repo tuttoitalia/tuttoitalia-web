@@ -87,6 +87,8 @@ html,body{overflow-x:clip}
 .padv .chk input{width:auto;margin:0;accent-color:var(--red)}
 .padv .budget-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .padv .budget-row input[type=text]{flex:1;min-width:180px;width:auto}
+.padv .budget-row input[type=text]:disabled{cursor:not-allowed;color:transparent;background-color:#d6d6d6;background-image:linear-gradient(45deg,#9c9c9c 25%,transparent 25%,transparent 75%,#9c9c9c 75%,#9c9c9c),linear-gradient(45deg,#9c9c9c 25%,transparent 25%,transparent 75%,#9c9c9c 75%,#9c9c9c);background-size:12px 12px;background-position:0 0,6px 6px}
+.padv .budget-row input[type=text]:disabled::placeholder{color:transparent}
 .padv .fld textarea{min-height:200px;resize:vertical}
 </style>
 <div class="padv">
@@ -212,7 +214,7 @@ html,body{overflow-x:clip}
 <script>
 (function(){
 var noidea=document.getElementById('tt-noidea');var bi=document.getElementById('tt-budget');
-if(noidea){noidea.addEventListener('change',function(){bi.disabled=this.checked;bi.style.opacity=this.checked?'.5':'1';if(this.checked)bi.value='';});}
+if(noidea){noidea.addEventListener('change',function(){bi.disabled=this.checked;if(this.checked)bi.value='';});}
 document.getElementById('tt-send').addEventListener('click',async function(){var b=this,v=function(id){var e=document.getElementById(id);return e&&e.value?e.value:'';};if(!v('tt-email')){document.getElementById('tt-email').focus();return;}b.disabled=true;var budget=(noidea&&noidea.checked)?'Non so — chiede consulenza':v('tt-budget');var d={access_key:'59de7522-66c9-42fc-bddf-5e1e491acfbc',subject:'Richiesta pubblicità (IT)',from_name:'tuttoItalia.ch — pubblicità',email:v('tt-email'),Azienda:v('tt-firma'),Nome:v('tt-nome'),Agenzia:v('tt-agenzia'),Area:v('tt-zg'),Dal:v('tt-dal'),Budget_CHF:budget,Messaggio:v('tt-msg'),Pagina:location.href};try{var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});var j=await r.json();if(j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Invio non riuscito. Riprova più tardi.');}}catch(e){b.disabled=false;alert('Invio non riuscito. Riprova più tardi.');}});
 })();
 </script>
