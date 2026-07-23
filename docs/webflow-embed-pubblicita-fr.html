@@ -85,6 +85,11 @@ html,body{overflow-x:clip}
 .padv .book-done a{color:var(--red);text-decoration:underline}
 @media(max-width:900px){.padv .stats{grid-template-columns:repeat(2,1fr)}.padv .psection__title{font-size:30px}.padv .grid--3{grid-template-columns:1fr 1fr}.padv .membership__grid{grid-template-columns:1fr}}
 @media(max-width:620px){.padv .grid--3{grid-template-columns:1fr}.padv .phero__sub{font-size:16px}.padv .fld--row{grid-template-columns:1fr}.padv .stats{gap:16px}.padv .stat__num{font-size:26px}}
+.padv .chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink);white-space:normal;margin:0;cursor:pointer}
+.padv .chk input{width:auto;margin:0;accent-color:var(--red)}
+.padv .budget-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.padv .budget-row input[type=text]{flex:1;min-width:180px;width:auto}
+.padv .fld textarea{min-height:200px;resize:vertical}
 </style>
 <div class="padv">
   <section class="phero">
@@ -175,24 +180,31 @@ html,body{overflow-x:clip}
       <div class="psection__head">
         <div class="psection__eyebrow">Réserver</div>
         <h2 class="psection__title">Demandez votre espace</h2>
-        <p class="psection__lead">Remplissez le formulaire : nous répondons sous un jour ouvrable avec les disponibilités et un devis. Ou écrivez-nous à <a href="mailto:pubblicita@tuttoitalia.ch" style="color:#CE2B37;text-decoration:underline">pubblicita@tuttoitalia.ch</a>.</p>
+        <p class="psection__lead">Remplissez le formulaire : nous répondons sous un jour ouvrable avec disponibilité et devis. Ou écrivez-nous à <a href="mailto:publicite@tuttoitalia.ch" style="color:#CE2B37;text-decoration:underline">publicite@tuttoitalia.ch</a>.</p>
       </div>
       <form id="tt-book" onsubmit="return false">
         <div class="fld--row">
-          <div class="fld"><label for="tt-nome">Nom / Société</label><input id="tt-nome" type="text" placeholder="Ex. Rossi Media GmbH"></div>
+          <div class="fld"><label for="tt-firma">Entreprise / Association</label><input id="tt-firma" type="text" placeholder="p. ex. Rossi Media GmbH"></div>
+          <div class="fld"><label for="tt-nome">Nom / Prénom</label><input id="tt-nome" type="text" placeholder="p. ex. Maria Rossi"></div>
+        </div>
+        <div class="fld--row">
           <div class="fld"><label for="tt-email">E-mail</label><input id="tt-email" type="email" placeholder="contact@entreprise.ch"></div>
-        </div>
-        <div class="fld--row">
           <div class="fld"><label for="tt-agenzia">Êtes-vous une agence ?</label>
-            <select id="tt-agenzia"><option>Non, annonceur direct</option><option>Sì, agenzia (tarifs réservés)</option></select></div>
-          <div class="fld"><label for="tt-formato">Format</label>
-            <select id="tt-formato"><option>Banner Background</option><option>Banner Big</option><option>Banner Right / Left</option><option>Article sponsorisé</option><option>Newsletter dédiée</option><option>Réseaux sociaux</option><option>Partenariat média</option><option>Exclusivité de rubrique</option></select></div>
+            <select id="tt-agenzia"><option>Non, client direct</option><option>Oui, agence</option></select></div>
         </div>
         <div class="fld--row">
-          <div class="fld"><label for="tt-dal">À partir du</label><input id="tt-dal" type="date"></div>
-          <div class="fld"><label for="tt-budget">Budget indicatif (CHF)</label><input id="tt-budget" type="text" placeholder="Ex. 2'000 / mois"></div>
+          <div class="fld"><label for="tt-zg">Public cible</label>
+            <select id="tt-zg"><option value="">— choisir —</option><option>Suisse alémanique</option><option>Suisse romande</option><option>Tessin</option><option>Toute la Suisse</option><option>J'ai besoin de conseil</option></select></div>
+          <div class="fld"><label for="tt-dal">À partir de quand souhaitez-vous commencer ?</label><input id="tt-dal" type="date"></div>
         </div>
-        <div class="fld"><label for="tt-msg">Message</label><textarea id="tt-msg" rows="3" placeholder="Objectifs, rubriques d’intérêt, période…"></textarea></div>
+        <div class="fld">
+          <label for="tt-budget">Budget indicatif (CHF)</label>
+          <div class="budget-row">
+            <input id="tt-budget" type="text" placeholder="p. ex. 2'000 / mois">
+            <label class="chk"><input type="checkbox" id="tt-noidea"> Je ne sais pas, je demande conseil</label>
+          </div>
+        </div>
+        <div class="fld"><label for="tt-msg">Message</label><textarea id="tt-msg" rows="6" placeholder="Objectifs, rubriques souhaitées, période…"></textarea></div>
         <button class="btn btn--red btn--block" id="tt-send" type="button">Envoyer la demande</button>
       </form>
       <div class="book-done" id="tt-done"><b>Demande envoyée !</b><p>Merci, nous vous répondons sous un jour ouvrable avec disponibilité et devis.</p></div>
@@ -200,5 +212,9 @@ html,body{overflow-x:clip}
   </section>
 </div>
 <script>
-document.getElementById('tt-send').addEventListener('click',async function(){var b=this,v=function(id){var e=document.getElementById(id);return e&&e.value?e.value:'';};if(!v('tt-email')){document.getElementById('tt-email').focus();return;}b.disabled=true;var d={access_key:'59de7522-66c9-42fc-bddf-5e1e491acfbc',subject:'Richiesta spazio pubblicitario — '+location.pathname,from_name:'tuttoItalia.ch — modulo pubblicità',email:v('tt-email'),Nome:v('tt-nome'),Agenzia:v('tt-agenzia'),Formato:v('tt-formato'),Dal:v('tt-dal'),Budget_CHF:v('tt-budget'),Messaggio:v('tt-msg'),Pagina:location.href};try{var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});var j=await r.json();if(j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Invio non riuscito. Riprova o scrivi a pubblicita@tuttoitalia.ch');}}catch(e){b.disabled=false;alert('Invio non riuscito. Riprova o scrivi a pubblicita@tuttoitalia.ch');}});
+(function(){
+var noidea=document.getElementById('tt-noidea');var bi=document.getElementById('tt-budget');
+if(noidea){noidea.addEventListener('change',function(){bi.disabled=this.checked;bi.style.opacity=this.checked?'.5':'1';if(this.checked)bi.value='';});}
+document.getElementById('tt-send').addEventListener('click',async function(){var b=this,v=function(id){var e=document.getElementById(id);return e&&e.value?e.value:'';};if(!v('tt-email')){document.getElementById('tt-email').focus();return;}b.disabled=true;var budget=(noidea&&noidea.checked)?'Ne sait pas — demande conseil':v('tt-budget');var d={access_key:'59de7522-66c9-42fc-bddf-5e1e491acfbc',subject:'Demande publicité (FR)',from_name:'tuttoItalia.ch — pubblicità',email:v('tt-email'),Azienda:v('tt-firma'),Nome:v('tt-nome'),Agenzia:v('tt-agenzia'),Area:v('tt-zg'),Dal:v('tt-dal'),Budget_CHF:budget,Messaggio:v('tt-msg'),Pagina:location.href};try{var r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});var j=await r.json();if(j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Échec de l'envoi. Réessayez plus tard.');}}catch(e){b.disabled=false;alert('Échec de l'envoi. Réessayez plus tard.');}});
+})();
 </script>
