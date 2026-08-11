@@ -42,8 +42,11 @@ const COLS = [
   'categoria', 'descrizione', 'poster_url', 'immagine_url', 'immagine_header_upload',
   'ticket_url_esterno1', 'ticket_url_esterno2', 'ticket_info_altro',
   'is_sold_out', 'is_ingresso_libero', 'is_media_partner', 'is_ultimi_biglietti',
-  'stato_evento', 'seo_title', 'seo_description',
+  'stato_evento', 'seo_title', 'seo_description', 'created_at',
 ].join(',')
+
+// "NEW": eventi aggiunti negli ultimi 14 giorni
+const NUOVO_CUTOFF = Date.now() - 14 * 24 * 3600 * 1000
 
 function slugify(s) {
   return (s || '')
@@ -165,6 +168,7 @@ function toEvento(r, usedSlugs) {
     freeEntry: bool(r.is_ingresso_libero),
     lastTickets: bool(r.is_ultimi_biglietti),
     mediaPartner: bool(r.is_media_partner),
+    nuovo: !!r.created_at && new Date(r.created_at).getTime() >= NUOVO_CUTOFF,
     stato: clean(r.stato_evento),
     seoTitle: clean(r.seo_title),
     seoDescription: clean(r.seo_description),
@@ -180,6 +184,7 @@ try {
   fs.mkdirSync(path.dirname(OUT), { recursive: true })
   fs.writeFileSync(OUT, JSON.stringify(eventi, null, 0), 'utf-8')
   console.log(`[export-eventi] Scritti ${eventi.length} eventi futuri → content/eventi.json`)
+  process.exit(0) // uscita pulita (Node 24 su Windows crasha in teardown con fetch)
 } catch (e) {
   console.error('[export-eventi] Errore:', e.message)
   if (fs.existsSync(OUT)) { console.warn('[export-eventi] Tengo il content/eventi.json esistente.'); process.exit(0) }

@@ -37,6 +37,7 @@ export type Evento = {
   freeEntry: boolean
   lastTickets: boolean
   mediaPartner: boolean
+  nuovo: boolean
   stato: string | null
   seoTitle: string | null
   seoDescription: string | null

@@ -92,3 +92,4 @@ fs.writeFileSync(path.join(DIST, '.htaccess'),
   `Options -Indexes\nDirectoryIndex index.html\nErrorDocument 404 /eventi/404.html\nRewriteEngine On\nRewriteRule ^$ /eventi/ [R=301,L]\n`, 'utf-8')
 
 console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine, ${rewritten} file con link-menu→www, sitemap(${urls.length}) + robots + .htaccess`)
+process.exit(0)
