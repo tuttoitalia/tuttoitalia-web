@@ -17,6 +17,7 @@ export default function Header() {
   const [langOpen, setLangOpen] = useState(false)
   const pathname = usePathname()
   const lang = langFromPath(pathname || '/')
+  const isEventi = (pathname || '').startsWith('/eventi') // sottosito eventi: niente "Chiedi all'AI"
   const t = UI[lang]
   const nav = NAV[lang]
   const cur = LANGS.find(l => l.code === lang) || LANGS[0]
@@ -59,11 +60,13 @@ export default function Header() {
               )}
             </div>
 
-            {/* Chiedi all'AI */}
-            <Link href={`${HOME_HREF[lang]}chiedi/`}
-              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 text-primary font-cooper font-semibold text-[13px] px-3 py-1 hover:bg-primary hover:text-white transition">
-              ✨ {t.chiedi}
-            </Link>
+            {/* Chiedi all'AI (nascosto sul sottosito eventi) */}
+            {!isEventi && (
+              <Link href={`${HOME_HREF[lang]}chiedi/`}
+                className="hidden sm:inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 text-primary font-cooper font-semibold text-[13px] px-3 py-1 hover:bg-primary hover:text-white transition">
+                ✨ {t.chiedi}
+              </Link>
+            )}
 
             {/* ricerca */}
             <Link href="/ricerca/" aria-label={t.cerca} className="p-2 -m-1 text-ink hover:text-primary">
@@ -104,7 +107,7 @@ export default function Header() {
                 {r.label}
               </Link>
             ))}
-            <Link href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">✨ {t.chiedi}</Link>
+            {!isEventi && <Link href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">✨ {t.chiedi}</Link>}
             <a href="https://concorsi.tuttoitalia.ch" className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.concorsi}</a>
             <Link href="/chi-siamo/" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</Link>
             <Link href="/pubblicita/" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</Link>

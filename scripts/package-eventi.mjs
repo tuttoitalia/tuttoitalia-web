@@ -38,6 +38,8 @@ for (const f of fs.readdirSync(OUT, { withFileTypes: true })) {
 // 4) riscrive SOLO i link al sito principale (menu, footer) in assoluto su www.
 //    Restano locali: home "/", pagine evento "/eventi/…", asset "/_next/…" e "/og/…".
 function rewriteHtml(html) {
+  // link al sito principale -> assoluti su www (restano locali home, /eventi/, /_next/, /og/)
+  // NB: "Chiedi all'AI" è nascosto sul sottosito lato componente (Header), non qui.
   return html.replace(/href="\/([^"#?]*)"/g, (m, p) => {
     if (p === '' || p.startsWith('eventi/') || p.startsWith('_next/') || p.startsWith('og/')) return m
     return `href="${WWW}/${p}"`
