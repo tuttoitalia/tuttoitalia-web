@@ -24,11 +24,12 @@ function loadEnv() {
 loadEnv()
 
 const SB = process.env.NEXT_PUBLIC_SUPABASE_URL
-const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
+// Chiave PUBLISHABLE (pubblica, sola lettura via RLS): niente segreti nel build.
+const KEY = process.env.SUPABASE_PUBLISHABLE_KEY
 const OUT = path.join(ROOT, 'content', 'eventi.json')
 
 if (!SB || !KEY) {
-  console.error('[export-eventi] Mancano NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY')
+  console.error('[export-eventi] Mancano NEXT_PUBLIC_SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY')
   if (fs.existsSync(OUT)) { console.warn('[export-eventi] Uso il content/eventi.json esistente.'); process.exit(0) }
   process.exit(1)
 }
@@ -45,8 +46,9 @@ const COLS = [
   'stato_evento', 'seo_title', 'seo_description', 'created_at',
 ].join(',')
 
-// "NEW": eventi aggiunti negli ultimi 14 giorni
-const NUOVO_CUTOFF = Date.now() - 14 * 24 * 3600 * 1000
+// "NEW": eventi aggiunti negli ultimi 6 giorni (soglia scelta per escludere gli
+// import in blocco storici e badge-are solo gli eventi davvero recenti)
+const NUOVO_CUTOFF = Date.now() - 6 * 24 * 3600 * 1000
 
 function slugify(s) {
   return (s || '')
@@ -122,7 +124,7 @@ async function fetchAll() {
       + `&date=gte.${today}&attivo=eq.True&deleted_at=is.null&stato_evento=neq.Annullato`
       + `&order=date.asc`
     const res = await fetch(url, {
-      headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${from}-${to}`, Prefer: 'count=exact' },
+      headers: { apikey: KEY, Range: `${from}-${to}`, Prefer: 'count=exact' },
     })
     if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`)
     const batch = await res.json()
