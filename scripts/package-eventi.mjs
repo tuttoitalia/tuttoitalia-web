@@ -1,0 +1,92 @@
+// Impacchetta il sottosito EVENTI per il sottodominio eventi.tuttoitalia.ch.
+// Deploy NATIVO alla rotta Next: URL = eventi.tuttoitalia.ch/eventi/<slug>/
+// (file, link e canonical coincidono → il routing client di Next funziona sempre).
+// La radice / reindirizza a /eventi/. Prende da out/ (dopo `next build`) e produce dist-eventi/.
+// Uso: node scripts/package-eventi.mjs
+import fs from 'fs'
+import path from 'path'
+
+const ROOT = process.cwd()
+const OUT = path.join(ROOT, 'out')
+const DIST = path.join(ROOT, 'dist-eventi')
+const BASE = 'https://eventi.tuttoitalia.ch'
+const WWW = 'https://www.tuttoitalia.ch'
+
+if (!fs.existsSync(path.join(OUT, 'eventi'))) {
+  console.error('[package-eventi] Manca out/eventi. Lancia prima `npm run build`.')
+  process.exit(1)
+}
+
+// 1) deploy dir pulita
+fs.rmSync(DIST, { recursive: true, force: true })
+fs.mkdirSync(DIST, { recursive: true })
+
+// 2) le pagine evento restano sotto /eventi/ (rotta nativa)
+fs.cpSync(path.join(OUT, 'eventi'), path.join(DIST, 'eventi'), { recursive: true })
+
+// 3) asset condivisi (referenziati in assoluto) + statici di root utili (non index/sitemap/robots)
+for (const dir of ['_next', 'og', 'fonts', 'flags']) {
+  const src = path.join(OUT, dir)
+  if (fs.existsSync(src)) fs.cpSync(src, path.join(DIST, dir), { recursive: true })
+}
+for (const f of fs.readdirSync(OUT, { withFileTypes: true })) {
+  if (f.isFile() && !['index.html', 'sitemap.xml', 'robots.txt'].includes(f.name)) {
+    fs.copyFileSync(path.join(OUT, f.name), path.join(DIST, f.name))
+  }
+}
+
+// 4) riscrive SOLO i link al sito principale (menu, footer) in assoluto su www.
+//    Restano locali: home "/", pagine evento "/eventi/…", asset "/_next/…" e "/og/…".
+function rewriteHtml(html) {
+  return html.replace(/href="\/([^"#?]*)"/g, (m, p) => {
+    if (p === '' || p.startsWith('eventi/') || p.startsWith('_next/') || p.startsWith('og/')) return m
+    return `href="${WWW}/${p}"`
+  })
+}
+let rewritten = 0
+function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name)
+    if (e.isDirectory()) { if (e.name !== '_next') walk(p); continue }
+    if (!e.name.endsWith('.html')) continue
+    const before = fs.readFileSync(p, 'utf-8')
+    const after = rewriteHtml(before)
+    if (after !== before) { fs.writeFileSync(p, after, 'utf-8'); rewritten++ }
+  }
+}
+walk(DIST)
+
+// 5) sitemap.xml + robots.txt + llms.txt del sottodominio (URL native /eventi/<slug>/)
+const eventi = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'eventi.json'), 'utf-8'))
+const today = new Date().toISOString().slice(0, 10)
+const smUrls = [
+  { loc: `${BASE}/eventi/`, prio: '1.0', freq: 'daily' },
+  ...eventi.map(e => ({ loc: `${BASE}/eventi/${e.slug}/`, prio: '0.8', freq: 'weekly' })),
+]
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
+  + smUrls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${today}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.prio}</priority></url>`).join('\n')
+  + `\n</urlset>\n`
+fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap, 'utf-8')
+fs.writeFileSync(path.join(DIST, 'robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`, 'utf-8')
+
+// GEO: llms.txt — mappa leggibile dagli assistenti AI (ChatGPT/Perplexity/AI Overviews)
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
+const dataIt = (d) => { if (!d) return ''; const [y, m, g] = d.split('-'); return `${Number(g)} ${MESI[Number(m) - 1]} ${y}` }
+const strip = (h) => (h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
+const llms = `# TuttoItalia — Eventi italiani in Svizzera\n\n`
+  + `> Calendario degli eventi italiani in Svizzera e dintorni: concerti, opera, teatro, festival e feste della comunità italiana. Ogni evento ha una pagina con data, luogo, biglietti e dati strutturati.\n\n`
+  + `Fonte: ${BASE}/eventi/ — parte di TuttoItalia.ch (https://www.tuttoitalia.ch), media italiana in Svizzera.\n\n`
+  + `## Eventi in programma (${eventi.length})\n`
+  + eventi.map(e => {
+    const luogo = [e.city, e.country].filter(Boolean).join(', ')
+    const d = strip(e.description)
+    return `- [${e.title} — ${luogo}, ${dataIt(e.date)}](${BASE}/eventi/${e.slug}/)${d ? ': ' + d : ''}`
+  }).join('\n') + '\n'
+fs.writeFileSync(path.join(DIST, 'llms.txt'), llms, 'utf-8')
+
+// 6) .htaccess: la home del sottodominio è la lista eventi (/ → /eventi/)
+fs.writeFileSync(path.join(DIST, '.htaccess'),
+  `Options -Indexes\nDirectoryIndex index.html\nErrorDocument 404 /eventi/404.html\nRewriteEngine On\nRewriteRule ^$ /eventi/ [R=301,L]\n`, 'utf-8')
+
+console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine, ${rewritten} file con link-menu→www, sitemap(${urls.length}) + robots + .htaccess`)

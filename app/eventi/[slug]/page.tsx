@@ -1,0 +1,249 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
+import {
+  tuttiEventi, eventoBySlug, eventiCorrelati, testoPiano, eventoUrl, eventoOgImage, EVENTI_BASE, type Evento,
+} from '@/lib/eventi'
+import { fmtData } from '@/lib/content'
+import BannerSlot from '@/components/BannerSlot'
+import EventoCard from '@/components/EventoCard'
+
+const CALENDARIO = 'https://concorsi.tuttoitalia.ch/CalendarioEventi'
+
+export function generateStaticParams() {
+  return tuttiEventi().map(e => ({ slug: e.slug }))
+}
+
+function metaTitolo(e: Evento): string {
+  if (e.seoTitle) return e.seoTitle
+  const luogo = e.city ? ` a ${e.city}` : ''
+  return `${e.title}${luogo}${e.date ? ` — ${fmtData(e.date, 'it')}` : ''} | Biglietti ed eventi`
+}
+function metaDescr(e: Evento): string {
+  if (e.seoDescription) return e.seoDescription
+  const d = testoPiano(e.description, 155)
+  if (d) return d
+  const parti = [e.title, e.venue, e.city].filter(Boolean).join(', ')
+  return `${parti}${e.date ? ` il ${fmtData(e.date, 'it')}` : ''}. Info, biglietti e dettagli dell'evento italiano in Svizzera.`
+}
+function keywordsFor(e: Evento): string[] {
+  const base = [e.title, e.city, e.venue, e.category, 'eventi italiani in Svizzera', 'biglietti']
+  if (e.date) base.push(fmtData(e.date, 'it'))
+  return [...new Set(base.filter((k): k is string => Boolean(k)))]
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const e = eventoBySlug(slug)
+  if (!e) return { title: 'Evento' }
+  const title = metaTitolo(e)
+  const description = metaDescr(e)
+  return {
+    title,
+    description,
+    keywords: keywordsFor(e),
+    alternates: { canonical: eventoUrl(e.slug) },
+    robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+    openGraph: {
+      title, description, url: eventoUrl(e.slug), type: 'website', siteName: 'TuttoItalia', locale: 'it_IT',
+      images: [{ url: eventoOgImage(e.slug), width: 1200, height: 630 }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [eventoOgImage(e.slug)] },
+  }
+}
+
+// Categorie che hanno un "performer" (per lo schema Event)
+const CON_PERFORMER = new Set(['Concerto', 'Opera lirica', 'Spettacolo comico', 'Teatro', 'Festival'])
+
+function jsonLd(e: Evento): string {
+  const start = e.dateISO || e.date
+  const status = e.stato === 'Rimandato' ? 'https://schema.org/EventPostponed'
+    : e.stato === 'Annullato' ? 'https://schema.org/EventCancelled'
+    : 'https://schema.org/EventScheduled'
+  const data: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: e.title,
+    startDate: start,
+    eventStatus: status,
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    inLanguage: 'it',
+    isAccessibleForFree: e.freeEntry,
+    url: eventoUrl(e.slug),
+  }
+  if (e.endISO) data.endDate = e.endISO
+  if (e.description) data.description = testoPiano(e.description, 500)
+  if (e.image) data.image = [e.image]
+  if (e.venue || e.city) {
+    data.location = {
+      '@type': 'Place',
+      name: e.venue || e.city,
+      address: {
+        '@type': 'PostalAddress',
+        ...(e.address ? { streetAddress: e.address } : {}),
+        ...(e.city ? { addressLocality: e.city } : {}),
+        addressCountry: e.country || 'Svizzera',
+      },
+      ...(e.lat && e.lng ? { geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lng } } : {}),
+    }
+  }
+  if (e.category && CON_PERFORMER.has(e.category)) {
+    data.performer = { '@type': 'PerformingGroup', name: e.title }
+  }
+  if (e.ticketUrl) {
+    data.offers = {
+      '@type': 'Offer',
+      url: e.ticketUrl,
+      availability: e.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      ...(e.dateISO ? { validFrom: e.dateISO } : {}),
+    }
+  }
+  data.organizer = { '@type': 'Organization', name: 'Tuttoitalia', url: 'https://www.tuttoitalia.ch' }
+  return JSON.stringify(data)
+}
+
+function breadcrumbLd(e: Evento): string {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Eventi italiani in Svizzera', item: `${EVENTI_BASE}/eventi/` },
+      { '@type': 'ListItem', position: 2, name: e.title, item: eventoUrl(e.slug) },
+    ],
+  })
+}
+
+function mapsHref(e: Evento): string | null {
+  if (e.lat && e.lng) return `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lng}`
+  const q = [e.venue, e.address, e.city, e.country].filter(Boolean).join(', ')
+  return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null
+}
+
+export default async function EventoPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const e = eventoBySlug(slug)
+  if (!e) notFound()
+  const rel = eventiCorrelati(e, 4)
+  const maps = mapsHref(e)
+  const dataLunga = fmtData(e.date, 'it')
+
+  return (
+    <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(e) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbLd(e) }} />
+
+      {/* ===== Testata ===== */}
+      <div className="border-t border-line">
+        <div className="max-w-[980px] mx-auto px-5 sm:px-10 pt-5 pb-8">
+          <nav className="meta-text mb-3">
+            <Link href="/eventi/" className="hover:text-[#0a7343]">Eventi</Link>
+            {e.city && <> · <span>{e.city}</span></>}
+          </nav>
+          {e.category && <span className="uppercase-cat text-adlabel">{e.category}</span>}
+          <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[45px] sm:leading-[55px] tracking-[-.02em] mt-2.5 mb-4">
+            {e.title}
+          </h1>
+          <p className="font-sans text-[17px] sm:text-[19px] leading-[28px] text-corpo">
+            {[dataLunga, e.time, e.venue, e.city].filter(Boolean).join(' · ')}
+          </p>
+          {/* badge di stato */}
+          <div className="flex flex-wrap gap-2 mt-4">
+            {e.mediaPartner && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#d4a017] text-white px-2.5 py-1 rounded-full">Media Partner</span>}
+            {e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-ink text-white px-2.5 py-1 rounded-full">Sold out</span>}
+            {e.lastTickets && !e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#b8860b] text-white px-2.5 py-1 rounded-full">Ultimi biglietti</span>}
+            {e.freeEntry && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#0a7d33] text-white px-2.5 py-1 rounded-full">Ingresso libero</span>}
+          </div>
+        </div>
+      </div>
+
+      {/* ===== Locandina ===== */}
+      {e.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={e.image} alt={e.title} className="w-full max-h-[720px] object-cover bg-line" />
+      ) : (
+        <div className="w-full h-[220px] sm:h-[300px] bg-night flex items-center justify-center">
+          <span className="font-cooper text-white/90 text-[22px] sm:text-[30px] text-center px-6">{e.title}</span>
+        </div>
+      )}
+
+      {/* ===== Corpo: dettagli | descrizione | correlati ===== */}
+      <div className="container-tt">
+        <div className="grid lg:grid-cols-[1fr_.42fr] gap-x-[40px] items-start pt-10">
+          {/* colonna principale */}
+          <article className="min-w-0 max-w-[720px]">
+            {e.description
+              ? <div className="article-body" dangerouslySetInnerHTML={{ __html: e.description }} />
+              : <p className="font-sans text-[17px] leading-[28px] text-corpo">
+                  {[e.title, e.venue, e.city].filter(Boolean).join(', ')}
+                  {e.date ? ` — ${dataLunga}.` : '.'} Un evento italiano in Svizzera da non perdere.
+                </p>}
+
+            {(e.ticketUrl || e.ticketInfo) && (
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                {e.ticketUrl && !e.soldOut && (
+                  <a href={e.ticketUrl} target="_blank" rel="noopener noreferrer nofollow"
+                    className="inline-flex items-center gap-2 bg-[#0e8a55] text-white font-semibold text-[15px] px-6 py-3 rounded-full hover:bg-[#0a7343]">
+                    Acquista i biglietti
+                  </a>
+                )}
+                {e.ticketUrl2 && !e.soldOut && (
+                  <a href={e.ticketUrl2} target="_blank" rel="noopener noreferrer nofollow"
+                    className="inline-flex items-center gap-2 border border-ink text-ink font-semibold text-[15px] px-6 py-3 rounded-full hover:bg-ink hover:text-white transition-colors">
+                    Altra rivendita
+                  </a>
+                )}
+                {e.ticketInfo && <span className="font-sans text-[14px] text-corpo">{e.ticketInfo}</span>}
+              </div>
+            )}
+          </article>
+
+          {/* sidebar dettagli */}
+          <aside className="mt-10 lg:mt-0 lg:sticky lg:top-[95px]">
+            <div className="border border-line rounded-lg p-5">
+              <h2 className="font-cooper font-semibold text-[15px] text-ink mb-4 uppercase tracking-wide">Informazioni</h2>
+              <dl className="space-y-3 text-[15px]">
+                <Riga t="Data">{dataLunga || '—'}{e.time ? `, ore ${e.time}` : ''}</Riga>
+                {e.venue && <Riga t="Luogo">{e.venue}</Riga>}
+                {(e.address || e.city) && <Riga t="Dove">{[e.address, e.city].filter(Boolean).join(', ')}</Riga>}
+                {e.category && <Riga t="Categoria">{e.category}</Riga>}
+              </dl>
+              {maps && (
+                <a href={maps} target="_blank" rel="noopener noreferrer"
+                  className="mt-4 inline-block font-sans text-[14px] text-[#0a7343] hover:underline">
+                  Apri la mappa →
+                </a>
+              )}
+            </div>
+            <div className="mt-6">
+              <BannerSlot slot="evento-sidebar" variant="sidebar" lang="it" label="top" />
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      {/* ===== Eventi correlati ===== */}
+      {rel.length > 0 && (
+        <section className="container-tt mt-14 mb-6">
+          <div className="bordered-title"><h3 className="bt-heading">Altri eventi</h3></div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[30px] gap-y-9">
+            {rel.map(r => <EventoCard key={r.id} e={r} />)}
+          </div>
+          <div className="mt-8 text-center">
+            <a href={CALENDARIO} className="font-sans text-[15px] text-[#0a7343] hover:underline">
+              Vedi il calendario completo degli eventi →
+            </a>
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}
+
+function Riga({ t, children }: { t: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="meta-text">{t}</dt>
+      <dd className="font-sans text-ink">{children}</dd>
+    </div>
+  )
+}

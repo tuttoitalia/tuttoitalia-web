@@ -11,3 +11,9 @@ scripts/__pycache__/
 # credenziali locali
 .ftp
 ftp.txt
+
+# build artifact del sottosito eventi
+dist-eventi/
+
+# card OG generate (rigenerabili con scripts/generate-og-cards.mjs)
+public/og/

@@ -5,6 +5,9 @@ const BASE = 'https://www.tuttoitalia.ch'
 
 export const dynamic = 'force-static'
 
+// NB: gli eventi vivono sul sottodominio eventi.tuttoitalia.ch e hanno una sitemap
+// PROPRIA (generata da scripts/build-eventi-sitemap.mjs). Non vanno qui: una sitemap
+// può elencare solo URL dello stesso host.
 export default function sitemap(): MetadataRoute.Sitemap {
   const statiche: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, changeFrequency: 'hourly', priority: 1 },
