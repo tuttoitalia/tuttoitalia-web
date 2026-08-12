@@ -1,0 +1,51 @@
+name: Deploy eventi.tuttoitalia.ch
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [pubblica-eventi]
+
+concurrency:
+  group: deploy-eventi
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installa dipendenze
+        run: npm install --no-audit --no-fund
+
+      - name: Build sottosito eventi
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          node scripts/export-eventi.mjs
+          node scripts/generate-og-cards.mjs || echo "::warning::og-card non rigenerate, proseguo"
+          node scripts/build-search-index.mjs || echo "::warning::search-index non rigenerato, proseguo"
+          npx next build
+          node scripts/package-eventi.mjs
+
+      - name: Deploy su Hostpoint via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist-eventi/
+          server-dir: eventi.tuttoitalia.ch/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/unzip.php
