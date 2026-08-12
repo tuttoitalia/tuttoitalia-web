@@ -96,7 +96,7 @@ export default function BannerSlot({
       'w-full max-w-[500px] aspect-[2/1] sm:aspect-[5/2]'
     const t = UI[lang as keyof typeof UI] || UI.it
     content = (
-      <a href="/pubblicita/" className={`${boxClass} border border-line bg-white flex flex-col items-center justify-center gap-2 px-6 text-center hover:border-adlabel transition-colors`}>
+      <a href="/pubblicita" className={`${boxClass} border border-line bg-white flex flex-col items-center justify-center gap-2 px-6 text-center hover:border-adlabel transition-colors`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.svg" alt="tuttoItalia.ch" className="h-6 sm:h-8 w-auto opacity-80" />
         <span className="font-cooper font-bold text-ink text-base sm:text-lg leading-tight">{t.adQui}</span>

@@ -19,7 +19,7 @@ export default function UltimeNewsPage() {
 
         {arts.slice(0, 6).map((a, i) => (
           <div key={a.id} className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8">
-            <Link href={`/news/${a.slug}/`} className="block">
+            <Link href={`/news/${a.slug}`} className="block">
               {(a.image || a.thumb) && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={a.image || a.thumb!} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
@@ -28,16 +28,16 @@ export default function UltimeNewsPage() {
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {a.category_name && a.category_slug && (
-                  <Link href={`/rubrica/${a.category_slug}/`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
+                  <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
                 )}
                 {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
                 <span className="meta-text">{fmtData(a.date, a.lang)}</span>
               </div>
-              <Link href={`/news/${a.slug}/`} className="block group">
+              <Link href={`/news/${a.slug}`} className="block group">
                 <h3 className="font-cooper font-semibold text-ink text-[20px] leading-6 sm:text-[24px] sm:leading-7 mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
                 {a.subtitle && <p className="font-sans text-[15px] leading-[22px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
               </Link>
-              <Link href={`/news/${a.slug}/`} className="leggi">{LEGGI[a.lang]}</Link>
+              <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
             </div>
           </div>
         ))}
@@ -52,7 +52,7 @@ export default function UltimeNewsPage() {
       <div className="container-tt mb-14">
         {arts.slice(6).map(a => (
           <div key={a.id} className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8">
-            <Link href={`/news/${a.slug}/`} className="block">
+            <Link href={`/news/${a.slug}`} className="block">
               {(a.image || a.thumb) && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" />
@@ -61,16 +61,16 @@ export default function UltimeNewsPage() {
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {a.category_name && a.category_slug && (
-                  <Link href={`/rubrica/${a.category_slug}/`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
+                  <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
                 )}
                 {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
                 <span className="meta-text">{fmtData(a.date, a.lang)}</span>
               </div>
-              <Link href={`/news/${a.slug}/`} className="block group">
+              <Link href={`/news/${a.slug}`} className="block group">
                 <h3 className="font-cooper font-semibold text-ink text-[20px] leading-6 sm:text-[24px] sm:leading-7 mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
                 {a.subtitle && <p className="font-sans text-[15px] leading-[22px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
               </Link>
-              <Link href={`/news/${a.slug}/`} className="leggi">{LEGGI[a.lang]}</Link>
+              <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
             </div>
           </div>
         ))}

@@ -8,7 +8,7 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
   const img = a.thumb || a.image
   return (
     <article className="flex flex-col h-full">
-      <Link href={`/news/${a.slug}/`} className="block">
+      <Link href={`/news/${a.slug}`} className="block">
         {img ? (
           cover ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -24,15 +24,15 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
       <div className="mt-2">
         <div className="flex items-center gap-1.5 flex-wrap">
           {a.category_name && a.category_slug && (
-            <Link href={`/rubrica/${a.category_slug}/`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
+            <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
           )}
           {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
         </div>
         <div className="meta-text mt-0.5">{fmtData(a.date, a.lang)}</div>
-        <Link href={`/news/${a.slug}/`} className="block group">
+        <Link href={`/news/${a.slug}`} className="block group">
           <h4 className="card-title mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h4>
         </Link>
-        <Link href={`/news/${a.slug}/`} className="leggi">{LEGGI[a.lang]}</Link>
+        <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
       </div>
     </article>
   )

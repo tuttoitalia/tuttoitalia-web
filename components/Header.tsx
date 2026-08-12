@@ -7,9 +7,9 @@ import { NAV, UI, HOME_HREF, langFromPath, type Lang } from '@/lib/i18n'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
   { code: 'it', label: 'Italiano', href: '/', flag: '/flags/it.png' },
-  { code: 'en', label: 'English', href: '/en/', flag: '/flags/en.svg' },
-  { code: 'de', label: 'Deutsch', href: '/de/', flag: '/flags/de.png' },
-  { code: 'fr', label: 'Français', href: '/fr/', flag: '/flags/fr.svg' },
+  { code: 'en', label: 'English', href: '/en', flag: '/flags/en.svg' },
+  { code: 'de', label: 'Deutsch', href: '/de', flag: '/flags/de.png' },
+  { code: 'fr', label: 'Français', href: '/fr', flag: '/flags/fr.svg' },
 ]
 
 export default function Header() {
@@ -69,7 +69,7 @@ export default function Header() {
             )}
 
             {/* ricerca */}
-            <Link href="/ricerca/" aria-label={t.cerca} className="p-2 -m-1 text-ink hover:text-primary">
+            <Link href="/ricerca" aria-label={t.cerca} className="p-2 -m-1 text-ink hover:text-primary">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
               </svg>
@@ -88,7 +88,7 @@ export default function Header() {
         <nav className="hidden lg:flex items-center flex-wrap pb-1.5">
           <Link href={HOME_HREF[lang]} className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary">{t.home}</Link>
           {nav.map(r => (
-            <Link key={r.slug} href={`/rubrica/${r.slug}/`}
+            <Link key={r.slug} href={`/rubrica/${r.slug}`}
               className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary whitespace-nowrap">
               {r.label}
             </Link>
@@ -102,16 +102,16 @@ export default function Header() {
           <nav className="container-tt py-3 grid grid-cols-2 gap-x-4">
             <Link href={HOME_HREF[lang]} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</Link>
             {nav.map(r => (
-              <Link key={r.slug} href={`/rubrica/${r.slug}/`} onClick={() => setOpen(false)}
+              <Link key={r.slug} href={`/rubrica/${r.slug}`} onClick={() => setOpen(false)}
                 className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">
                 {r.label}
               </Link>
             ))}
             {!isEventi && <Link href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">✨ {t.chiedi}</Link>}
             <a href="https://concorsi.tuttoitalia.ch" className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.concorsi}</a>
-            <Link href="/chi-siamo/" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</Link>
-            <Link href="/pubblicita/" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</Link>
-            <Link href="/contatti/" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.contatti}</Link>
+            <Link href="/chi-siamo" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</Link>
+            <Link href="/pubblicita" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</Link>
+            <Link href="/contatti" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.contatti}</Link>
           </nav>
         </div>
       )}

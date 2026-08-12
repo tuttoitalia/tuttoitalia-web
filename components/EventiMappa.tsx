@@ -54,7 +54,7 @@ export default function EventiMappa({ eventi }: { eventi: Evento[] }) {
         + `<strong style="font-size:14px;color:#131313">${esc(e.title)}</strong><br>`
         + `<span style="color:#0a7343;font-weight:600;font-size:12px">${dataBreve(e)}</span><br>`
         + `<span style="color:#555;font-size:12px">${esc([e.venue, e.city, e.country].filter(Boolean).join(', '))}</span><br>`
-        + `<a href="/eventi/${e.slug}/" style="color:#0e8a55;font-weight:700;font-size:12px;text-decoration:none">Dettagli &rarr;</a>`
+        + `<a href="/eventi/${e.slug}" style="color:#0e8a55;font-weight:700;font-size:12px;text-decoration:none">Dettagli &rarr;</a>`
         + `</div>`)
       layer.addLayer(m)
       ms.push(m)

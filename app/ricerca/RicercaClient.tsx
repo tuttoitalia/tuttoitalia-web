@@ -36,7 +36,7 @@ export default function RicercaClient() {
         )}
         <div className="mt-6 space-y-5">
           {risultati.map(v => (
-            <Link key={v.s} href={`/news/${v.s}/`} className="flex items-start gap-5 border-b border-line pb-5 group">
+            <Link key={v.s} href={`/news/${v.s}`} className="flex items-start gap-5 border-b border-line pb-5 group">
               {v.i && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={v.i} alt="" loading="lazy" className="w-[120px] h-[90px] object-cover flex-none" />

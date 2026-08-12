@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: a.title,
     description: desc,
     openGraph: { title: a.title, description: desc, images: a.image ? [a.image] : [], type: 'article' },
-    alternates: { canonical: `https://www.tuttoitalia.ch/news/${a.slug}/` },
+    alternates: { canonical: `https://www.tuttoitalia.ch/news/${a.slug}` },
   }
 }
 
@@ -44,7 +44,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const rel = correlati(a, 5)
   const continua = articoliByLang(a.lang).filter(x => x.slug !== a.slug && !rel.some(r => r.slug === x.slug)).slice(0, 4)
   const autore = a.author?.replace(/\s*\(.*\)$/, '') || 'Redazione'
-  const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}/`
+  const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
   const t = UI[a.lang]
 
   return (
@@ -53,7 +53,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       <div className="border-t border-line">
         <div className="max-w-[980px] mx-auto text-center px-5 sm:px-10 pt-5 pb-8">
           {a.category_name && a.category_slug && (
-            <Link href={`/rubrica/${a.category_slug}/`} className="uppercase-cat hover:text-primary">
+            <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
               {a.category_name.replace(/\s*\(.*\)$/, '')}
             </Link>
           )}
@@ -153,7 +153,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </div>
                 <div className="space-y-5">
                   {rel.map(r => (
-                    <Link key={r.id} href={`/news/${r.slug}/`} className="flex items-start gap-5 border-b border-line pb-5 group">
+                    <Link key={r.id} href={`/news/${r.slug}`} className="flex items-start gap-5 border-b border-line pb-5 group">
                       {(r.thumb || r.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={r.thumb || r.image!} alt={r.title} loading="lazy" className="w-[120px] h-[90px] object-cover flex-none" />

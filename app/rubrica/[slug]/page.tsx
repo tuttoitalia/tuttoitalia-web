@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const cat = categoriaBySlug(slug)
   return {
     title: cat ? cat.name.replace(/\s*\(.*\)$/, '') : 'Rubrica',
-    alternates: { canonical: `https://www.tuttoitalia.ch/rubrica/${slug}/` },
+    alternates: { canonical: `https://www.tuttoitalia.ch/rubrica/${slug}` },
   }
 }
 
@@ -32,7 +32,7 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
   const img = a.image || a.thumb
   return (
     <div className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8 md:mt-10">
-      <Link href={`/news/${a.slug}/`} className="block">
+      <Link href={`/news/${a.slug}`} className="block">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={img} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
@@ -46,11 +46,11 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
           {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
           <span className="meta-text">{fmtData(a.date, a.lang)}</span>
         </div>
-        <Link href={`/news/${a.slug}/`} className="block group">
+        <Link href={`/news/${a.slug}`} className="block group">
           <h3 className="font-cooper font-semibold text-ink text-[20px] leading-6 sm:text-[24px] sm:leading-7 mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
           {a.subtitle && <p className="font-sans text-[15px] leading-[22px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
         </Link>
-        <Link href={`/news/${a.slug}/`} className="leggi">{LEGGI[a.lang]}</Link>
+        <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
       </div>
     </div>
   )

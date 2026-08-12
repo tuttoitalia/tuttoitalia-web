@@ -26,9 +26,9 @@ export const metadata: Metadata = {
     canonical: 'https://www.tuttoitalia.ch/',
     languages: {
       'it-CH': 'https://www.tuttoitalia.ch/',
-      'de-CH': 'https://www.tuttoitalia.ch/de/',
-      'fr-CH': 'https://www.tuttoitalia.ch/fr/',
-      'en': 'https://www.tuttoitalia.ch/en/',
+      'de-CH': 'https://www.tuttoitalia.ch/de',
+      'fr-CH': 'https://www.tuttoitalia.ch/fr',
+      'en': 'https://www.tuttoitalia.ch/en',
       'x-default': 'https://www.tuttoitalia.ch/',
     },
   },

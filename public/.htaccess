@@ -1,36 +1,37 @@
-# tuttoitalia.ch — sito statico Next.js su Apache (Hostpoint)
-AddDefaultCharset utf-8
+# tuttoitalia.ch — sito statico su Hostpoint (Apache)
+# URL IDENTICI al vecchio Webflow: /news/slug SENZA slash finale, cosi' Google
+# riconosce lo storico e non ci sono broken link.
+# Con trailingSlash:false la build Next crea file .html (news/slug.html):
+# qui li serviamo sull'URL senza estensione e senza slash.
 
-# Compressione
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml application/xml
-</IfModule>
+Options -Indexes
+DirectoryIndex index.html
+DirectorySlash Off
 
-# Cache: asset con hash immutabili, HTML sempre rivalidato
+RewriteEngine On
+
+# 1) Forza HTTPS + www (una sola redirezione 301)
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^www\.tuttoitalia\.ch$ [NC]
+RewriteRule ^ https://www.tuttoitalia.ch%{REQUEST_URI} [L,R=301]
+
+# 2) Togli lo slash finale (tranne la root): /news/slug/ -> /news/slug
+RewriteCond %{REQUEST_URI} !^/$
+RewriteRule ^(.+)/$ /$1 [L,R=301]
+
+# 3) Servi il file .html sull'URL senza estensione: /news/slug -> /news/slug.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+RewriteRule ^(.+?)/?$ /$1.html [L]
+
+# 4) Pagina 404 personalizzata
+ErrorDocument 404 /404.html
+
+# Cache statica lunga per gli asset con hash (Next /_next/static)
 <IfModule mod_expires.c>
   ExpiresActive On
-  ExpiresByType text/html "access plus 0 seconds"
-  ExpiresByType application/json "access plus 1 hour"
   ExpiresByType text/css "access plus 1 year"
   ExpiresByType application/javascript "access plus 1 year"
   ExpiresByType image/svg+xml "access plus 30 days"
-  ExpiresByType image/png "access plus 30 days"
-  ExpiresByType image/jpeg "access plus 30 days"
-  ExpiresByType image/webp "access plus 30 days"
-  ExpiresByType font/otf "access plus 1 year"
-  ExpiresByType application/vnd.ms-opentype "access plus 1 year"
 </IfModule>
-<IfModule mod_headers.c>
-  <FilesMatch "\.(css|js|otf|woff2?)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
-  <FilesMatch "\.html$">
-    Header set Cache-Control "no-cache, must-revalidate"
-  </FilesMatch>
-</IfModule>
-
-# Redirect come il sito storico
-Redirect 301 /eventi https://concorsi.tuttoitalia.ch/CalendarioEventi
-
-# Pagine di errore
-ErrorDocument 404 /404.html

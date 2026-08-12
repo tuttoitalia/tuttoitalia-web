@@ -21,7 +21,7 @@ function MetaRow({ a }: { a: Articolo }) {
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
       {a.category_name && a.category_slug && (
-        <Link href={`/rubrica/${a.category_slug}/`} className="uppercase-cat hover:text-primary">
+        <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
           {a.category_name.replace(/\s*\(.*\)$/, '')}
         </Link>
       )}
@@ -42,7 +42,7 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
           <span className="font-cooper font-bold text-[15px] text-white">{label}</span>
         </div>
       </div>
-      <Link href={`/news/${a.slug}/`} className="block relative">
+      <Link href={`/news/${a.slug}`} className="block relative">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={img} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" />
         <div className="scrim" />
@@ -93,7 +93,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 {/* articolo in evidenza */}
                 {featured && (
                   <div>
-                    <Link href={`/news/${featured.slug}/`} className="block">
+                    <Link href={`/news/${featured.slug}`} className="block">
                       {(featured.image || featured.thumb) && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={featured.image || featured.thumb!} alt={featured.title} fetchPriority="high"
@@ -102,13 +102,13 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     </Link>
                     <div className="mt-3">
                       <MetaRow a={featured} />
-                      <Link href={`/news/${featured.slug}/`} className="block group">
+                      <Link href={`/news/${featured.slug}`} className="block group">
                         <h1 className="font-cooper text-[26px] leading-8 sm:text-[38px] sm:leading-[42px] font-bold text-ink mt-2 mb-2 group-hover:text-primary transition-colors">
                           {featured.title}
                         </h1>
                         {featured.subtitle && <p className="font-sans text-[16px] leading-6 text-corpo mb-2 line-clamp-3">{featured.subtitle}</p>}
                       </Link>
-                      <Link href={`/news/${featured.slug}/`} className="leggi">{LEGGI[lang]}</Link>
+                      <Link href={`/news/${featured.slug}`} className="leggi">{LEGGI[lang]}</Link>
                     </div>
                   </div>
                 )}
@@ -116,12 +116,12 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 {/* colonna Ultime News */}
                 <div>
                   <div className="bordered-title !border-t-0 !pt-2.5 !mb-4">
-                    <Link href="/ultime-news/"><h3 className="bt-heading hover:text-primary">{t.ultime}</h3></Link>
+                    <Link href="/ultime-news"><h3 className="bt-heading hover:text-primary">{t.ultime}</h3></Link>
                   </div>
                   <div className="space-y-6">
                     {ultime.map(a => (
                       <div key={a.id}>
-                        <Link href={`/news/${a.slug}/`} className="block">
+                        <Link href={`/news/${a.slug}`} className="block">
                           {(a.thumb || a.image) && (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[150px] object-cover" />
@@ -129,7 +129,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         </Link>
                         <div className="mt-1.5">
                           <MetaRow a={a} />
-                          <Link href={`/news/${a.slug}/`} className="block group">
+                          <Link href={`/news/${a.slug}`} className="block group">
                             <h4 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
                           </Link>
                         </div>
@@ -155,7 +155,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               <div className="space-y-5">
                 {sidebarMini.map(a => (
                   <div key={a.id} className="border-b border-line pb-4 text-center">
-                    <Link href={`/news/${a.slug}/`} className="block group">
+                    <Link href={`/news/${a.slug}`} className="block group">
                       {(a.thumb || a.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" />
@@ -195,7 +195,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <div className="bordered-title-white"><h3 className="bt-heading">{t.video}</h3></div>
                   <div className="space-y-8">
                     {video.map(a => (
-                      <Link key={a.id} href={`/news/${a.slug}/`} className="block relative group">
+                      <Link key={a.id} href={`/news/${a.slug}`} className="block relative group">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" />
                         <div className="scrim" />
@@ -215,7 +215,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <div className="bordered-title-white"><h3 className="bt-heading">{t.cinema}</h3></div>
                   <div className="space-y-7">
                     {cinemaArts.map(a => (
-                      <Link key={a.id} href={`/news/${a.slug}/`} className="flex items-start gap-5 border-b border-white/15 pb-7 group">
+                      <Link key={a.id} href={`/news/${a.slug}`} className="flex items-start gap-5 border-b border-white/15 pb-7 group">
                         {(a.thumb || a.image) && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-[42%] max-w-[220px] h-[110px] object-cover flex-none" />

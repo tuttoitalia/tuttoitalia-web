@@ -136,7 +136,7 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
       <div className="border-t border-line">
         <div className="max-w-[980px] mx-auto px-5 sm:px-10 pt-5 pb-8">
           <nav className="meta-text mb-3">
-            <Link href="/eventi/" className="hover:text-[#0a7343]">Eventi</Link>
+            <Link href="/eventi" className="hover:text-[#0a7343]">Eventi</Link>
             {e.city && <> · <span>{e.city}</span></>}
           </nav>
           {e.category && <span className="uppercase-cat text-adlabel">{e.category}</span>}

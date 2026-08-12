@@ -11,24 +11,24 @@ export const dynamic = 'force-static'
 export default function sitemap(): MetadataRoute.Sitemap {
   const statiche: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, changeFrequency: 'hourly', priority: 1 },
-    { url: `${BASE}/de/`, changeFrequency: 'hourly', priority: 0.9 },
-    { url: `${BASE}/fr/`, changeFrequency: 'hourly', priority: 0.9 },
-    { url: `${BASE}/en/`, changeFrequency: 'hourly', priority: 0.9 },
-    { url: `${BASE}/ultime-news/`, changeFrequency: 'hourly', priority: 0.9 },
-    { url: `${BASE}/chiedi/`, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${BASE}/de/chiedi/`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${BASE}/fr/chiedi/`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${BASE}/en/chiedi/`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${BASE}/pubblicita/`, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${BASE}/chi-siamo/`, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${BASE}/contatti/`, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${BASE}/concorsi/`, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${BASE}/de`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/fr`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/en`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/ultime-news`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/chiedi`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${BASE}/de/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/en/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/pubblicita`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${BASE}/chi-siamo`, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${BASE}/contatti`, changeFrequency: 'yearly', priority: 0.4 },
+    { url: `${BASE}/concorsi`, changeFrequency: 'weekly', priority: 0.5 },
   ]
   const rubriche: MetadataRoute.Sitemap = tutteCategorie().map(c => ({
-    url: `${BASE}/rubrica/${c.slug}/`, changeFrequency: 'daily', priority: 0.7,
+    url: `${BASE}/rubrica/${c.slug}`, changeFrequency: 'daily', priority: 0.7,
   }))
   const articoli: MetadataRoute.Sitemap = tuttiArticoli().map(a => ({
-    url: `${BASE}/news/${a.slug}/`,
+    url: `${BASE}/news/${a.slug}`,
     lastModified: a.date ? new Date(a.date) : undefined,
     changeFrequency: 'weekly',
     priority: 0.8,

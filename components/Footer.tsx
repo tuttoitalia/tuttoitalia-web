@@ -33,7 +33,7 @@ export default function Footer() {
         <nav className="flex flex-wrap justify-center items-center gap-x-[17px] gap-y-1 mb-5">
           <Link href="/" className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70">Home</Link>
           {RUBRICHE.map(r => (
-            <Link key={r.slug} href={`/rubrica/${r.slug}/`} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70 whitespace-nowrap">
+            <Link key={r.slug} href={`/rubrica/${r.slug}`} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70 whitespace-nowrap">
               {r.label}
             </Link>
           ))}
@@ -41,9 +41,9 @@ export default function Footer() {
 
         {/* link istituzionali */}
         <div className="flex flex-wrap justify-center gap-x-4 mb-6">
-          <Link href="/chi-siamo/" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Chi siamo</Link>
-          <Link href="/pubblicita/" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Pubblicità</Link>
-          <Link href="/contatti/" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Contatti</Link>
+          <Link href="/chi-siamo" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Chi siamo</Link>
+          <Link href="/pubblicita" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Pubblicità</Link>
+          <Link href="/contatti" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Contatti</Link>
         </div>
 
         {/* social */}
