@@ -1,5 +1,29 @@
 [
  {
+  "id": "6a74e3e725e0e4a7203c654a",
+  "name": "Politics",
+  "slug": "politics",
+  "lang": "it"
+ },
+ {
+  "id": "6a74e3e63c010c38ab146fd3",
+  "name": "Politique",
+  "slug": "politique",
+  "lang": "it"
+ },
+ {
+  "id": "6a74e3e4a719ab27e513cfd6",
+  "name": "Politik",
+  "slug": "politik",
+  "lang": "it"
+ },
+ {
+  "id": "6a74e3e325e0e4a7203c624c",
+  "name": "Politica",
+  "slug": "politica",
+  "lang": "it"
+ },
+ {
   "id": "65a801e1cd7a04f9cb743360",
   "name": "Actualité",
   "slug": "actualite-french",

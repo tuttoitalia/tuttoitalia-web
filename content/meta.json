@@ -1,59 +1,59 @@
 {
- "totale": 749,
+ "totale": 1960,
  "per_lingua": {
-  "it": 529,
-  "en": 82,
-  "de": 108,
-  "fr": 30
+  "en": 490,
+  "it": 819,
+  "de": 490,
+  "fr": 161
  },
  "top_categorie": [
   [
-   "eventi",
-   227
-  ],
-  [
-   "veranstaltungen",
-   46
-  ],
-  [
-   "attualita",
-   42
-  ],
-  [
-   "gastronomia",
-   41
-  ],
-  [
-   "cinema",
-   39
-  ],
-  [
-   "motori",
-   38
+   "events",
+   228
   ],
   [
    "evenements",
-   30
+   228
   ],
   [
-   "events",
-   28
+   "veranstaltungen",
+   228
   ],
   [
-   "sport",
-   24
+   "eventi",
+   228
   ],
   [
-   "turismo",
-   19
+   "gastronomy",
+   43
   ],
   [
-   "imprese",
-   18
+   "gastronomia",
+   43
   ],
   [
-   "musica",
-   17
+   "actualite-french",
+   43
+  ],
+  [
+   "aktuell",
+   43
+  ],
+  [
+   "attualita",
+   43
+  ],
+  [
+   "gastronomie-french",
+   42
+  ],
+  [
+   "gastronomie-german",
+   42
+  ],
+  [
+   "actuality",
+   42
   ]
  ]
 }

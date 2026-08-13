@@ -5,6 +5,11 @@
   "count": 87
  },
  {
+  "slug": "hallenstadion",
+  "name": "Hallenstadion",
+  "count": 67
+ },
+ {
   "slug": "concerti-italiani",
   "name": "Concerti italiani",
   "count": 49
@@ -12,7 +17,7 @@
  {
   "slug": "zurigo",
   "name": "Zurigo",
-  "count": 48
+  "count": 49
  },
  {
   "slug": "foto-concerti-italiani-in-svizzera",
@@ -22,11 +27,16 @@
  {
   "slug": "concerti-italiani-in-svizzera",
   "name": "Concerti italiani in Svizzera",
-  "count": 40
+  "count": 41
  },
  {
   "slug": "foto-eventi-italiani-in-svizzera",
   "name": "Foto eventi italiani in Svizzera",
+  "count": 39
+ },
+ {
+  "slug": "made-in-italy",
+  "name": "Made In Italy",
   "count": 39
  },
  {
@@ -35,14 +45,29 @@
   "count": 38
  },
  {
-  "slug": "made-in-italy",
-  "name": "Made In Italy",
-  "count": 33
+  "slug": "volkshaus-in-zurich",
+  "name": "Volkshaus in Zürich",
+  "count": 32
  },
  {
-  "slug": "hallenstadion",
-  "name": "Hallenstadion",
+  "slug": "volkshaus-zurich",
+  "name": "Volkshaus Zurich",
+  "count": 32
+ },
+ {
+  "slug": "comedie-italienne",
+  "name": "Comédie italienne",
   "count": 31
+ },
+ {
+  "slug": "italienische-comedy",
+  "name": "Italienische Comedy",
+  "count": 30
+ },
+ {
+  "slug": "hallenstadion-zurich",
+  "name": "Hallenstadion Zürich",
+  "count": 29
  },
  {
   "slug": "film-italiano",
@@ -55,13 +80,93 @@
   "count": 27
  },
  {
+  "slug": "italian-comedy-show",
+  "name": "Italian comedy show",
+  "count": 27
+ },
+ {
+  "slug": "euro-2020",
+  "name": "EURO 2020",
+  "count": 24
+ },
+ {
+  "slug": "italian-cinema-in-switzerland",
+  "name": "Italian cinema in Switzerland",
+  "count": 23
+ },
+ {
+  "slug": "italian-music-in-zurich",
+  "name": "Italian music in Zurich",
+  "count": 23
+ },
+ {
+  "slug": "musique-italienne-a-zurich",
+  "name": "Musique italienne à Zurich",
+  "count": 23
+ },
+ {
+  "slug": "cinema-italien-en-suisse",
+  "name": "Cinéma italien en Suisse",
+  "count": 22
+ },
+ {
+  "slug": "il-volo",
+  "name": "Il Volo",
+  "count": 22
+ },
+ {
+  "slug": "concerts-italiens-suisse",
+  "name": "concerts italiens Suisse",
+  "count": 21
+ },
+ {
+  "slug": "italienische-musik-zurich",
+  "name": "Italienische Musik Zürich",
+  "count": 21
+ },
+ {
+  "slug": "andrea-pucci",
+  "name": "Andrea Pucci",
+  "count": 20
+ },
+ {
+  "slug": "hallenstadion-zurich-suisse",
+  "name": "Hallenstadion Zurich Suisse",
+  "count": 20
+ },
+ {
+  "slug": "italian-concerts-switzerland",
+  "name": "Italian concerts Switzerland",
+  "count": 20
+ },
+ {
   "slug": "volkshaus-a-zurigo",
   "name": "Volkshaus a Zurigo",
   "count": 20
  },
  {
+  "slug": "volkshaus-de-zurich",
+  "name": "Volkshaus de Zurich",
+  "count": 20
+ },
+ {
+  "slug": "city-garage-wettingen",
+  "name": "City Garage Wettingen",
+  "count": 19
+ },
+ {
   "slug": "gloria-bressan",
   "name": "Gloria Bressan",
+  "count": 18
+ },
+ {
+  "slug": "italienische-konzerte-in-der-schweiz",
+  "name": "Italienische Konzerte in der Schweiz",
+  "count": 18
+ },
+ {
+  "slug": "komplex-457",
+  "name": "Komplex 457",
   "count": 18
  },
  {
@@ -75,8 +180,43 @@
   "count": 17
  },
  {
-  "slug": "italienische-konzerte-in-der-schweiz",
-  "name": "Italienische Konzerte in der Schweiz",
+  "slug": "hallenstadion-zurich-a3fd4",
+  "name": "Hallenstadion Zurich",
+  "count": 17
+ },
+ {
+  "slug": "italienische-filme",
+  "name": "Italienische Filme",
+  "count": 17
+ },
+ {
+  "slug": "tuttoitalia-ist-media-partner",
+  "name": "Tuttoitalia ist Media Partner",
+  "count": 17
+ },
+ {
+  "slug": "concerts-italiens-en-suisse",
+  "name": "Concerts italiens en Suisse",
+  "count": 16
+ },
+ {
+  "slug": "italian-music",
+  "name": "Italian music",
+  "count": 16
+ },
+ {
+  "slug": "italienische-musik",
+  "name": "Italienische Musik",
+  "count": 16
+ },
+ {
+  "slug": "jovanotti",
+  "name": "Jovanotti",
+  "count": 16
+ },
+ {
+  "slug": "ludovico-einaudi",
+  "name": "Ludovico Einaudi",
   "count": 16
  },
  {
@@ -85,8 +225,13 @@
   "count": 15
  },
  {
-  "slug": "tuttoitalia-ist-media-partner",
-  "name": "Tuttoitalia ist Media Partner",
+  "slug": "fotos-italienische-konzerte-in-der-schweiz",
+  "name": "Fotos italienische Konzerte in der Schweiz",
+  "count": 15
+ },
+ {
+  "slug": "kaufleuten",
+  "name": "Kaufleuten",
   "count": 15
  },
  {
@@ -100,9 +245,39 @@
   "count": 14
  },
  {
+  "slug": "alfa-romeo",
+  "name": "Alfa Romeo",
+  "count": 14
+ },
+ {
+  "slug": "humoriste-italien",
+  "name": "Humoriste italien",
+  "count": 14
+ },
+ {
   "slug": "italienisches-konzert",
   "name": "Italienisches Konzert",
   "count": 14
+ },
+ {
+  "slug": "kongresshaus-zurich",
+  "name": "Kongresshaus Zurich",
+  "count": 14
+ },
+ {
+  "slug": "photos-concerts-italiens-en-suisse",
+  "name": "Photos concerts italiens en Suisse",
+  "count": 14
+ },
+ {
+  "slug": "einrichtung-design-mit-stil-outlet",
+  "name": "Einrichtung Design mit Stil & Outlet",
+  "count": 13
+ },
+ {
+  "slug": "film-italien-au-cinema",
+  "name": "Film italien au cinéma",
+  "count": 13
  },
  {
   "slug": "gadget",
@@ -115,8 +290,123 @@
   "count": 13
  },
  {
+  "slug": "italian-film-in-cinemas",
+  "name": "Italian film in cinemas",
+  "count": 13
+ },
+ {
+  "slug": "italian-wine-tasting-debca",
+  "name": "Italian wine tasting",
+  "count": 13
+ },
+ {
+  "slug": "kinofilm",
+  "name": "Kinofilm",
+  "count": 13
+ },
+ {
+  "slug": "konzert",
+  "name": "Konzert",
+  "count": 13
+ },
+ {
+  "slug": "musique-italienne",
+  "name": "Musique italienne",
+  "count": 13
+ },
+ {
+  "slug": "pio-e-amedeo",
+  "name": "Pio E Amedeo",
+  "count": 13
+ },
+ {
+  "slug": "vins-italiens-degustation-b4a80",
+  "name": "Vins italiens dégustation",
+  "count": 13
+ },
+ {
+  "slug": "weindegustation",
+  "name": "Weindegustation",
+  "count": 13
+ },
+ {
+  "slug": "winterthur",
+  "name": "Winterthur",
+  "count": 13
+ },
+ {
+  "slug": "checco-zalone",
+  "name": "Checco Zalone",
+  "count": 12
+ },
+ {
+  "slug": "italian-concerts-in-switzerland",
+  "name": "Italian Concerts in Switzerland",
+  "count": 12
+ },
+ {
+  "slug": "italian-jazz",
+  "name": "Italian jazz",
+  "count": 12
+ },
+ {
+  "slug": "italian-rap-in-switzerland",
+  "name": "Italian rap in Switzerland",
+  "count": 12
+ },
+ {
+  "slug": "italienische-komiker",
+  "name": "italienische Komiker",
+  "count": 12
+ },
+ {
+  "slug": "italienische-konzerte-schweiz",
+  "name": "italienische Konzerte Schweiz",
+  "count": 12
+ },
+ {
+  "slug": "italienischer-jazz",
+  "name": "Italienischer Jazz",
+  "count": 12
+ },
+ {
+  "slug": "italienisches-kino-in-der-schweiz",
+  "name": "Italienisches Kino in der Schweiz",
+  "count": 12
+ },
+ {
+  "slug": "jazz-italien",
+  "name": "Jazz italien",
+  "count": 12
+ },
+ {
+  "slug": "max-pezzali",
+  "name": "Max Pezzali",
+  "count": 12
+ },
+ {
+  "slug": "rap-italien-en-suisse",
+  "name": "Rap italien en Suisse",
+  "count": 12
+ },
+ {
+  "slug": "sfera-ebbasta",
+  "name": "Sfera Ebbasta",
+  "count": 12
+ },
+ {
+  "slug": "vespa-00fa7",
+  "name": "Vespa",
+  "count": 12
+ },
+ {
   "slug": "allblues-concerti",
   "name": "Allblues concerti",
+  "count": 11
+ },
+ {
+  "slug": "eros-ramazzotti",
+  "name": "Eros Ramazzotti",
   "count": 11
  },
  {
@@ -130,8 +420,23 @@
   "count": 11
  },
  {
-  "slug": "komplex-457",
-  "name": "Komplex 457",
+  "slug": "italian-comedians",
+  "name": "Italian comedians",
+  "count": 11
+ },
+ {
+  "slug": "italian-music-in-switzerland",
+  "name": "Italian music in Switzerland",
+  "count": 11
+ },
+ {
+  "slug": "italian-wine-in-switzerland",
+  "name": "Italian wine in Switzerland",
+  "count": 11
+ },
+ {
+  "slug": "komplex-457-in-zurich",
+  "name": "Komplex 457 in Zürich",
   "count": 11
  },
  {
@@ -140,8 +445,38 @@
   "count": 11
  },
  {
-  "slug": "concerts-italiens-en-suisse",
-  "name": "Concerts italiens en Suisse",
+  "slug": "palazzo-dei-congressi-lugano",
+  "name": "Palazzo dei Congressi Lugano",
+  "count": 11
+ },
+ {
+  "slug": "photos-italian-events-in-switzerland",
+  "name": "Photos Italian events in Switzerland",
+  "count": 11
+ },
+ {
+  "slug": "photos-evenements-italiens-en-suisse",
+  "name": "Photos événements italiens en Suisse",
+  "count": 11
+ },
+ {
+  "slug": "technogym",
+  "name": "Technogym",
+  "count": 11
+ },
+ {
+  "slug": "theater-11",
+  "name": "Theater 11",
+  "count": 11
+ },
+ {
+  "slug": "vinum",
+  "name": "Vinum",
+  "count": 11
+ },
+ {
+  "slug": "concert-au-kaufleuten-zurich",
+  "name": "Concert au Kaufleuten Zurich",
   "count": 10
  },
  {
@@ -150,13 +485,83 @@
   "count": 10
  },
  {
-  "slug": "andrea-pucci",
-  "name": "Andrea Pucci",
+  "slug": "covid-19",
+  "name": "Covid-19",
+  "count": 10
+ },
+ {
+  "slug": "ennio-morricone",
+  "name": "Ennio Morricone",
+  "count": 10
+ },
+ {
+  "slug": "italienische-weine",
+  "name": "Italienische Weine",
+  "count": 10
+ },
+ {
+  "slug": "italienischer-rap-in-der-schweiz",
+  "name": "Italienischer Rap in der Schweiz",
+  "count": 10
+ },
+ {
+  "slug": "kaufleuten-zurich-concert",
+  "name": "Kaufleuten Zurich concert",
+  "count": 10
+ },
+ {
+  "slug": "made-in-italy-en-suisse",
+  "name": "Made in Italy en Suisse",
+  "count": 10
+ },
+ {
+  "slug": "made-in-italy-schweiz",
+  "name": "Made in Italy Schweiz",
+  "count": 10
+ },
+ {
+  "slug": "made-in-italy-switzerland",
+  "name": "Made in Italy Switzerland",
+  "count": 10
+ },
+ {
+  "slug": "marco-mengoni",
+  "name": "Marco Mengoni",
+  "count": 10
+ },
+ {
+  "slug": "mario-biondi",
+  "name": "Mario Biondi",
+  "count": 10
+ },
+ {
+  "slug": "volkshaus",
+  "name": "Volkshaus",
+  "count": 10
+ },
+ {
+  "slug": "zurich-5854b",
+  "name": "Zurich",
+  "count": 10
+ },
+ {
+  "slug": "concert-il-volo-zurich",
+  "name": "Concert Il Volo Zurich",
   "count": 9
  },
  {
-  "slug": "city-garage-wettingen",
-  "name": "City Garage Wettingen",
+  "slug": "fiat-500-47c03",
+  "name": "Fiat 500",
+  "count": 9
+ },
+ {
+  "slug": "gianna-nannini",
+  "name": "Gianna Nannini",
+  "count": 9
+ },
+ {
+  "slug": "giuseppe-verdi",
+  "name": "Giuseppe Verdi",
   "count": 9
  },
  {
@@ -165,13 +570,38 @@
   "count": 9
  },
  {
-  "slug": "jovanotti",
-  "name": "Jovanotti",
+  "slug": "il-volo-concert-zurich",
+  "name": "Il Volo concert Zurich",
   "count": 9
  },
  {
-  "slug": "kaufleuten",
-  "name": "Kaufleuten",
+  "slug": "il-volo-konzert-zuerich",
+  "name": "Il Volo Konzert Zürich",
+  "count": 9
+ },
+ {
+  "slug": "interview-zurich",
+  "name": "Interview Zürich",
+  "count": 9
+ },
+ {
+  "slug": "istituto-italiano-di-cultura-di-zurigo",
+  "name": "Istituto Italiano di Cultura di Zurigo",
+  "count": 9
+ },
+ {
+  "slug": "italienische-fussballnationalmannschaft",
+  "name": "Italienische Fussballnationalmannschaft",
+  "count": 9
+ },
+ {
+  "slug": "jeep",
+  "name": "Jeep",
+  "count": 9
+ },
+ {
+  "slug": "kaufleuten-zurich-konzert",
+  "name": "Kaufleuten Zürich Konzert",
   "count": 9
  },
  {
@@ -180,13 +610,83 @@
   "count": 9
  },
  {
+  "slug": "kongresshaus-zuerich",
+  "name": "Kongresshaus Zürich",
+  "count": 9
+ },
+ {
+  "slug": "lugano-switzerland",
+  "name": "Lugano Switzerland",
+  "count": 9
+ },
+ {
+  "slug": "nek",
+  "name": "Nek",
+  "count": 9
+ },
+ {
+  "slug": "photos-italian-concerts-in-switzerland",
+  "name": "Photos Italian concerts in Switzerland",
+  "count": 9
+ },
+ {
+  "slug": "sasa-salvaggio-rheinfelden-baden",
+  "name": "Sasà Salvaggio Rheinfelden Baden",
+  "count": 9
+ },
+ {
+  "slug": "vespa",
+  "name": "Vespa",
+  "count": 9
+ },
+ {
   "slug": "vinum-in-svizzera",
   "name": "Vinum in Svizzera",
   "count": 9
  },
  {
-  "slug": "covid-19",
-  "name": "Covid-19",
+  "slug": "zucchero-f315a",
+  "name": "Zucchero",
+  "count": 9
+ },
+ {
+  "slug": "alessandro-siani-zurigo",
+  "name": "Alessandro Siani Zurigo",
+  "count": 8
+ },
+ {
+  "slug": "andrea-pucci-zurich",
+  "name": "Andrea Pucci Zurich",
+  "count": 8
+ },
+ {
+  "slug": "andrea-pucci-zuerich",
+  "name": "Andrea Pucci Zürich",
+  "count": 8
+ },
+ {
+  "slug": "angelo-pintus",
+  "name": "Angelo Pintus",
+  "count": 8
+ },
+ {
+  "slug": "antonello-venditti",
+  "name": "Antonello Venditti",
+  "count": 8
+ },
+ {
+  "slug": "arena-geneve",
+  "name": "Arena Genève",
+  "count": 8
+ },
+ {
+  "slug": "brunori-sas",
+  "name": "Brunori Sas",
+  "count": 8
+ },
+ {
+  "slug": "cuisine-italienne-en-suisse",
+  "name": "Cuisine italienne en Suisse",
   "count": 8
  },
  {
@@ -195,8 +695,38 @@
   "count": 8
  },
  {
-  "slug": "ludovico-einaudi",
-  "name": "Ludovico Einaudi",
+  "slug": "gambero-rosso",
+  "name": "Gambero Rosso",
+  "count": 8
+ },
+ {
+  "slug": "gigi-dalessio",
+  "name": "Gigi D'Alessio",
+  "count": 8
+ },
+ {
+  "slug": "gigi-dalessio-kongresshaus",
+  "name": "Gigi D'Alessio Kongresshaus",
+  "count": 8
+ },
+ {
+  "slug": "interview-zurich-19fff",
+  "name": "interview Zurich",
+  "count": 8
+ },
+ {
+  "slug": "italienische-musik-in-der-schweiz",
+  "name": "Italienische Musik in der Schweiz",
+  "count": 8
+ },
+ {
+  "slug": "italienischer-film-im-kino",
+  "name": "Italienischer Film im Kino",
+  "count": 8
+ },
+ {
+  "slug": "laura-pausini",
+  "name": "Laura Pausini",
   "count": 8
  },
  {
@@ -205,8 +735,63 @@
   "count": 8
  },
  {
+  "slug": "lugano-schweiz",
+  "name": "Lugano Schweiz",
+  "count": 8
+ },
+ {
+  "slug": "lugano-suisse",
+  "name": "Lugano Suisse",
+  "count": 8
+ },
+ {
+  "slug": "michele-zarrillo",
+  "name": "Michele Zarrillo",
+  "count": 8
+ },
+ {
+  "slug": "michele-zarrillo-horgen",
+  "name": "Michele Zarrillo Horgen",
+  "count": 8
+ },
+ {
+  "slug": "mindswiss",
+  "name": "mindswiss",
+  "count": 8
+ },
+ {
+  "slug": "musical-theater-basel",
+  "name": "Musical Theater Basel",
+  "count": 8
+ },
+ {
+  "slug": "pintus-bau-tour-2023",
+  "name": "Pintus Bau Tour 2023",
+  "count": 8
+ },
+ {
+  "slug": "tananai",
+  "name": "Tananai",
+  "count": 8
+ },
+ {
   "slug": "tuttoitalia-media-partner",
   "name": "Tuttoitalia media partner",
+  "count": 8
+ },
+ {
+  "slug": "umberto-tozzi",
+  "name": "Umberto Tozzi",
+  "count": 8
+ },
+ {
+  "slug": "verkostung-italienischer-weine",
+  "name": "Verkostung italienischer Weine",
+  "count": 8
+ },
+ {
+  "slug": "zurich",
+  "name": "Zürich",
   "count": 8
  },
  {
@@ -220,6 +805,16 @@
   "count": 7
  },
  {
+  "slug": "bella-zio",
+  "name": "Bella zio",
+  "count": 7
+ },
+ {
+  "slug": "concert-au-komplex-457-zurich",
+  "name": "Concert au Komplex 457 Zurich",
+  "count": 7
+ },
+ {
   "slug": "concert-italien",
   "name": "Concert italien",
   "count": 7
@@ -230,8 +825,38 @@
   "count": 7
  },
  {
+  "slug": "dietikon",
+  "name": "Dietikon",
+  "count": 7
+ },
+ {
+  "slug": "elia-epifanio",
+  "name": "Elia Epifanio",
+  "count": 7
+ },
+ {
+  "slug": "enrico-brignano",
+  "name": "Enrico Brignano",
+  "count": 7
+ },
+ {
+  "slug": "eros-ramazzotti-hallenstadion",
+  "name": "Eros Ramazzotti Hallenstadion",
+  "count": 7
+ },
+ {
   "slug": "eros-ramazzotti-zurigo",
   "name": "Eros Ramazzotti Zurigo",
+  "count": 7
+ },
+ {
+  "slug": "eros-ramazzotti-zurich",
+  "name": "Eros Ramazzotti Zürich",
+  "count": 7
+ },
+ {
+  "slug": "franco-epifanio",
+  "name": "Franco Epifanio",
   "count": 7
  },
  {
@@ -240,18 +865,28 @@
   "count": 7
  },
  {
-  "slug": "hallenstadion-zurich",
-  "name": "Hallenstadion Zürich",
-  "count": 7
- },
- {
-  "slug": "il-volo",
-  "name": "Il Volo",
-  "count": 7
- },
- {
   "slug": "il-volo-live-in-concerto",
   "name": "Il Volo live in concerto",
+  "count": 7
+ },
+ {
+  "slug": "il-volo-world-tour-2026-2027",
+  "name": "Il Volo World Tour 2026 2027",
+  "count": 7
+ },
+ {
+  "slug": "interview-zurich-switzerland",
+  "name": "interview Zurich Switzerland",
+  "count": 7
+ },
+ {
+  "slug": "istituto-italiano-di-cultura-zurigo",
+  "name": "Istituto Italiano di Cultura Zurigo",
+  "count": 7
+ },
+ {
+  "slug": "italian-brunch",
+  "name": "Italian Brunch",
   "count": 7
  },
  {
@@ -260,13 +895,48 @@
   "count": 7
  },
  {
-  "slug": "italian-music",
-  "name": "Italian music",
+  "slug": "italian-cuisine-in-switzerland",
+  "name": "Italian cuisine in Switzerland",
+  "count": 7
+ },
+ {
+  "slug": "italian-national-football-team",
+  "name": "Italian national football team",
+  "count": 7
+ },
+ {
+  "slug": "italian-restaurants-in-zurich",
+  "name": "Italian restaurants in Zurich",
+  "count": 7
+ },
+ {
+  "slug": "italienische-kuche-schweiz",
+  "name": "Italienische Küche Schweiz",
+  "count": 7
+ },
+ {
+  "slug": "komplex-457-zurich-concert",
+  "name": "Komplex 457 Zurich concert",
+  "count": 7
+ },
+ {
+  "slug": "kursaal-bern",
+  "name": "Kursaal Bern",
   "count": 7
  },
  {
   "slug": "ligabue",
   "name": "Ligabue",
+  "count": 7
+ },
+ {
+  "slug": "lirenas-gas-luce",
+  "name": "Lirenas Gas & Luce",
+  "count": 7
+ },
+ {
+  "slug": "marco-mengoni-zurigo",
+  "name": "Marco Mengoni Zurigo",
   "count": 7
  },
  {
@@ -280,14 +950,99 @@
   "count": 7
  },
  {
-  "slug": "vinum",
-  "name": "Vinum",
+  "slug": "paolo-fresu",
+  "name": "Paolo Fresu",
   "count": 7
  },
  {
-  "slug": "zurich",
-  "name": "Zürich",
+  "slug": "photos-of-italian-concerts-in-switzerland",
+  "name": "Photos of Italian concerts in Switzerland",
   "count": 7
+ },
+ {
+  "slug": "san-francesco-dassisi",
+  "name": "San Francesco D'Assisi",
+  "count": 7
+ },
+ {
+  "slug": "sasa-salvaggio",
+  "name": "Sasà Salvaggio",
+  "count": 7
+ },
+ {
+  "slug": "sbb",
+  "name": "SBB",
+  "count": 7
+ },
+ {
+  "slug": "sierre-blues-festival",
+  "name": "Sierre Blues Festival",
+  "count": 7
+ },
+ {
+  "slug": "stadthalle-dietikon",
+  "name": "Stadthalle Dietikon",
+  "count": 7
+ },
+ {
+  "slug": "tiziano-ferro",
+  "name": "Tiziano Ferro",
+  "count": 7
+ },
+ {
+  "slug": "tourisme-italie",
+  "name": "Tourisme Italie",
+  "count": 7
+ },
+ {
+  "slug": "tourismus-italien",
+  "name": "Tourismus Italien",
+  "count": 7
+ },
+ {
+  "slug": "vin-italien-en-suisse",
+  "name": "Vin italien en Suisse",
+  "count": 7
+ },
+ {
+  "slug": "wettbewerb",
+  "name": "Wettbewerb",
+  "count": 7
+ },
+ {
+  "slug": "zucchero-hallenstadion",
+  "name": "Zucchero Hallenstadion",
+  "count": 7
+ },
+ {
+  "slug": "equipe-nationale-italienne-de-football",
+  "name": "équipe nationale italienne de football",
+  "count": 7
+ },
+ {
+  "slug": "aire-en-suisse",
+  "name": "AIRE en Suisse",
+  "count": 6
+ },
+ {
+  "slug": "aire-in-switzerland",
+  "name": "AIRE in Switzerland",
+  "count": 6
+ },
+ {
+  "slug": "alfa-romeo-a694b",
+  "name": "Alfa Romeo",
+  "count": 6
+ },
+ {
+  "slug": "amalfi-five-hotel",
+  "name": "Amalfi Five Hotel",
+  "count": 6
+ },
+ {
+  "slug": "amalfi-penthouse",
+  "name": "Amalfi Penthouse",
+  "count": 6
  },
  {
   "slug": "ambasciata-ditalia-berna",
@@ -300,8 +1055,28 @@
   "count": 6
  },
  {
-  "slug": "arena-geneve",
-  "name": "Arena Genève",
+  "slug": "antonio-medugno",
+  "name": "Antonio Medugno",
+  "count": 6
+ },
+ {
+  "slug": "aprilia",
+  "name": "Aprilia",
+  "count": 6
+ },
+ {
+  "slug": "aprilia-b79ef",
+  "name": "Aprilia",
+  "count": 6
+ },
+ {
+  "slug": "birra-moretti",
+  "name": "Birra Moretti",
+  "count": 6
+ },
+ {
+  "slug": "buen-camino",
+  "name": "Buen Camino",
   "count": 6
  },
  {
@@ -310,8 +1085,33 @@
   "count": 6
  },
  {
+  "slug": "christian-de-sica",
+  "name": "Christian De Sica",
+  "count": 6
+ },
+ {
+  "slug": "christmas-sessions",
+  "name": "Christmas Sessions",
+  "count": 6
+ },
+ {
+  "slug": "city-garage-in-wettingen",
+  "name": "City Garage in Wettingen",
+  "count": 6
+ },
+ {
+  "slug": "colonia-libera-italiana",
+  "name": "Colonia Libera Italiana",
+  "count": 6
+ },
+ {
   "slug": "comico-italiano",
   "name": "Comico italiano",
+  "count": 6
+ },
+ {
+  "slug": "concert-mario-biondi-zurich",
+  "name": "Concert Mario Biondi Zurich",
   "count": 6
  },
  {
@@ -320,13 +1120,58 @@
   "count": 6
  },
  {
-  "slug": "eros-ramazzotti",
-  "name": "Eros Ramazzotti",
+  "slug": "covid-19-9acad",
+  "name": "COVID-19",
   "count": 6
  },
  {
-  "slug": "euro-2020",
+  "slug": "dante-alighieri",
+  "name": "Dante Alighieri",
+  "count": 6
+ },
+ {
+  "slug": "dolce-vita",
+  "name": "Dolce Vita",
+  "count": 6
+ },
+ {
+  "slug": "ducati",
+  "name": "Ducati",
+  "count": 6
+ },
+ {
+  "slug": "ducati-11b3b",
+  "name": "Ducati",
+  "count": 6
+ },
+ {
+  "slug": "degustation-de-vins-a-zurich",
+  "name": "Dégustation de vins à Zurich",
+  "count": 6
+ },
+ {
+  "slug": "eros-ramazzotti-2027",
+  "name": "Eros Ramazzotti 2027",
+  "count": 6
+ },
+ {
+  "slug": "euro-2020-f17d8",
   "name": "EURO 2020",
+  "count": 6
+ },
+ {
+  "slug": "festival-di-sanremo",
+  "name": "Festival di Sanremo",
+  "count": 6
+ },
+ {
+  "slug": "fiat",
+  "name": "Fiat",
+  "count": 6
+ },
+ {
+  "slug": "fiat-500-la-prima",
+  "name": "Fiat 500 La Prima",
   "count": 6
  },
  {
@@ -335,13 +1180,38 @@
   "count": 6
  },
  {
-  "slug": "gianna-nannini",
-  "name": "Gianna Nannini",
+  "slug": "fotos-italienische-events-in-der-schweiz",
+  "name": "Fotos italienische Events in der Schweiz",
   "count": 6
  },
  {
-  "slug": "giuseppe-verdi",
-  "name": "Giuseppe Verdi",
+  "slug": "francesco-de-gregori",
+  "name": "Francesco De Gregori",
+  "count": 6
+ },
+ {
+  "slug": "geneva",
+  "name": "Geneva",
+  "count": 6
+ },
+ {
+  "slug": "geneve",
+  "name": "Genève",
+  "count": 6
+ },
+ {
+  "slug": "grande-fratello-vip",
+  "name": "Grande Fratello VIP",
+  "count": 6
+ },
+ {
+  "slug": "hallenstadion-zuerich",
+  "name": "Hallenstadion Zürich",
+  "count": 6
+ },
+ {
+  "slug": "helvetic-airways-72592",
+  "name": "Helvetic Airways",
   "count": 6
  },
  {
@@ -350,18 +1220,48 @@
   "count": 6
  },
  {
+  "slug": "iic-zurigo",
+  "name": "IIC Zurigo",
+  "count": 6
+ },
+ {
   "slug": "imprenditori-italiani",
   "name": "Imprenditori italiani",
   "count": 6
  },
  {
-  "slug": "italian-concerts-in-switzerland",
-  "name": "Italian Concerts in Switzerland",
+  "slug": "italian-food-festival-zurich",
+  "name": "Italian Food Festival Zurich",
   "count": 6
  },
  {
-  "slug": "italienische-musik",
-  "name": "Italienische Musik",
+  "slug": "italiani-in-svizzera",
+  "name": "italiani in Svizzera",
+  "count": 6
+ },
+ {
+  "slug": "jelmoli-43e8d",
+  "name": "Jelmoli",
+  "count": 6
+ },
+ {
+  "slug": "jovanotti-hallenstadion",
+  "name": "Jovanotti Hallenstadion",
+  "count": 6
+ },
+ {
+  "slug": "klassische-musik",
+  "name": "Klassische Musik",
+  "count": 6
+ },
+ {
+  "slug": "lorenzo-cherubini",
+  "name": "Lorenzo Cherubini",
+  "count": 6
+ },
+ {
+  "slug": "luciano-ligabue",
+  "name": "Luciano Ligabue",
   "count": 6
  },
  {
@@ -370,13 +1270,23 @@
   "count": 6
  },
  {
-  "slug": "marco-mengoni",
-  "name": "Marco Mengoni",
+  "slug": "made-in-italy-ef52f",
+  "name": "Made in Italy",
   "count": 6
  },
  {
-  "slug": "marco-mengoni-zurigo",
-  "name": "Marco Mengoni Zurigo",
+  "slug": "mahmood",
+  "name": "Mahmood",
+  "count": 6
+ },
+ {
+  "slug": "marco-mengoni-a-zurich",
+  "name": "Marco Mengoni à Zurich",
+  "count": 6
+ },
+ {
+  "slug": "mario-biondi-concert-zurich",
+  "name": "Mario Biondi concert Zurich",
   "count": 6
  },
  {
@@ -385,8 +1295,48 @@
   "count": 6
  },
  {
+  "slug": "mario-biondi-konzert-zuerich",
+  "name": "Mario Biondi Konzert Zürich",
+  "count": 6
+ },
+ {
   "slug": "mario-biondi-zurigo",
   "name": "Mario Biondi Zurigo",
+  "count": 6
+ },
+ {
+  "slug": "mario-biondi-zurich",
+  "name": "Mario Biondi Zürich",
+  "count": 6
+ },
+ {
+  "slug": "milano",
+  "name": "Milano",
+  "count": 6
+ },
+ {
+  "slug": "musique-italienne-en-suisse",
+  "name": "Musique italienne en Suisse",
+  "count": 6
+ },
+ {
+  "slug": "niccolo-fabi",
+  "name": "Niccolò Fabi",
+  "count": 6
+ },
+ {
+  "slug": "paolo-conte",
+  "name": "Paolo Conte",
+  "count": 6
+ },
+ {
+  "slug": "paolo-conte-5e92c",
+  "name": "Paolo Conte",
+  "count": 6
+ },
+ {
+  "slug": "paolo-sorrentino",
+  "name": "Paolo Sorrentino",
   "count": 6
  },
  {
@@ -395,8 +1345,18 @@
   "count": 6
  },
  {
-  "slug": "sasa-salvaggio-rheinfelden-baden",
-  "name": "Sasà Salvaggio Rheinfelden Baden",
+  "slug": "restaurants-italiens-zurich",
+  "name": "Restaurants italiens Zurich",
+  "count": 6
+ },
+ {
+  "slug": "swiss-moto-a1833",
+  "name": "Swiss-Moto",
+  "count": 6
+ },
+ {
+  "slug": "tuttoitalia",
+  "name": "tuttoitalia",
   "count": 6
  },
  {
@@ -410,23 +1370,53 @@
   "count": 6
  },
  {
-  "slug": "umberto-tozzi",
-  "name": "Umberto Tozzi",
+  "slug": "uccio-de-santis",
+  "name": "Uccio De Santis",
   "count": 6
  },
  {
-  "slug": "vespa",
-  "name": "Vespa",
+  "slug": "umberto-tozzi-switzerland",
+  "name": "Umberto Tozzi Switzerland",
   "count": 6
  },
  {
-  "slug": "alfa-romeo",
-  "name": "Alfa Romeo",
+  "slug": "umberto-tozzi-a-zurich",
+  "name": "Umberto Tozzi à Zurich",
+  "count": 6
+ },
+ {
+  "slug": "vinum-schweiz",
+  "name": "Vinum Schweiz",
+  "count": 6
+ },
+ {
+  "slug": "acqua-di-parma",
+  "name": "Acqua di Parma",
   "count": 5
  },
  {
-  "slug": "aprilia",
-  "name": "Aprilia",
+  "slug": "aire-schweiz",
+  "name": "AIRE Schweiz",
+  "count": 5
+ },
+ {
+  "slug": "andrea-pucci-in-zurich",
+  "name": "Andrea Pucci in Zurich",
+  "count": 5
+ },
+ {
+  "slug": "arena-genf",
+  "name": "Arena Genf",
+  "count": 5
+ },
+ {
+  "slug": "art-exhibition",
+  "name": "Art exhibition",
+  "count": 5
+ },
+ {
+  "slug": "artecult",
+  "name": "Artecult",
   "count": 5
  },
  {
@@ -435,13 +1425,73 @@
   "count": 5
  },
  {
+  "slug": "billets-pour-laura-pausini",
+  "name": "Billets pour Laura Pausini",
+  "count": 5
+ },
+ {
+  "slug": "canto-delle-creature",
+  "name": "Canto delle Creature",
+  "count": 5
+ },
+ {
+  "slug": "carlo-verdone",
+  "name": "Carlo Verdone",
+  "count": 5
+ },
+ {
   "slug": "cinema-pathe",
   "name": "Cinema Pathé",
   "count": 5
  },
  {
-  "slug": "einrichtung-design-mit-stil-outlet",
-  "name": "Einrichtung Design mit Stil & Outlet",
+  "slug": "cinepanettone",
+  "name": "Cinepanettone",
+  "count": 5
+ },
+ {
+  "slug": "city-garage",
+  "name": "City Garage",
+  "count": 5
+ },
+ {
+  "slug": "concert-a-zurich",
+  "name": "concert à Zurich",
+  "count": 5
+ },
+ {
+  "slug": "concours",
+  "name": "Concours",
+  "count": 5
+ },
+ {
+  "slug": "coni-schweiz-delegation",
+  "name": "CONI Schweiz Delegation",
+  "count": 5
+ },
+ {
+  "slug": "coni-switzerland-delegation",
+  "name": "CONI Switzerland delegation",
+  "count": 5
+ },
+ {
+  "slug": "contest",
+  "name": "Contest",
+  "count": 5
+ },
+ {
+  "slug": "dolce-vita-in-zurich",
+  "name": "Dolce Vita in Zurich",
+  "count": 5
+ },
+ {
+  "slug": "delegation-coni-suisse",
+  "name": "Délégation CONI Suisse",
+  "count": 5
+ },
+ {
+  "slug": "enrico-brignano-zurich-10c98",
+  "name": "Enrico Brignano Zurich",
   "count": 5
  },
  {
@@ -450,8 +1500,58 @@
   "count": 5
  },
  {
+  "slug": "eros-ramazzotti-im-hallenstadion",
+  "name": "Eros Ramazzotti im Hallenstadion",
+  "count": 5
+ },
+ {
+  "slug": "eros-ramazzotti-in-zurich",
+  "name": "Eros Ramazzotti in Zurich",
+  "count": 5
+ },
+ {
+  "slug": "eros-ramazzotti-schweiz",
+  "name": "Eros Ramazzotti Schweiz",
+  "count": 5
+ },
+ {
   "slug": "eros-ramazzotti-svizzera",
   "name": "Eros Ramazzotti Svizzera",
+  "count": 5
+ },
+ {
+  "slug": "eros-ramazzotti-a-zurich",
+  "name": "Eros Ramazzotti à Zurich",
+  "count": 5
+ },
+ {
+  "slug": "films-italiens-en-suisse",
+  "name": "Films italiens en Suisse",
+  "count": 5
+ },
+ {
+  "slug": "fotos-italienische-veranstaltungen-in-der-schweiz",
+  "name": "Fotos italienische Veranstaltungen in der Schweiz",
+  "count": 5
+ },
+ {
+  "slug": "genf",
+  "name": "Genf",
+  "count": 5
+ },
+ {
+  "slug": "gianna-nannini-in-zurich",
+  "name": "Gianna Nannini in Zürich",
+  "count": 5
+ },
+ {
+  "slug": "gianna-nannini-live-in-zurich",
+  "name": "Gianna Nannini live in Zurich",
+  "count": 5
+ },
+ {
+  "slug": "gianna-nannini-a-zurich",
+  "name": "Gianna Nannini à Zurich",
   "count": 5
  },
  {
@@ -465,33 +1565,228 @@
   "count": 5
  },
  {
+  "slug": "halle-622-zurich",
+  "name": "Halle 622 Zürich",
+  "count": 5
+ },
+ {
   "slug": "intervista-tuttoitalia",
   "name": "Intervista Tuttoitalia",
   "count": 5
  },
  {
-  "slug": "italienische-filme",
-  "name": "Italienische Filme",
+  "slug": "italian-comedy-film",
+  "name": "Italian comedy film",
   "count": 5
  },
  {
-  "slug": "nek",
-  "name": "Nek",
+  "slug": "italian-embassy-in-bern",
+  "name": "Italian Embassy in Bern",
   "count": 5
  },
  {
-  "slug": "palazzo-dei-congressi-lugano",
-  "name": "Palazzo dei Congressi Lugano",
+  "slug": "italian-events-switzerland",
+  "name": "Italian events Switzerland",
   "count": 5
  },
  {
-  "slug": "technogym",
-  "name": "Technogym",
+  "slug": "italian-motorbikes",
+  "name": "Italian motorbikes",
   "count": 5
  },
  {
-  "slug": "zucchero-hallenstadion",
-  "name": "Zucchero Hallenstadion",
+  "slug": "italienische-botschaft-in-bern",
+  "name": "Italienische Botschaft in Bern",
+  "count": 5
+ },
+ {
+  "slug": "jazznojazz",
+  "name": "Jazznojazz",
+  "count": 5
+ },
+ {
+  "slug": "jeep-suisse",
+  "name": "Jeep Suisse",
+  "count": 5
+ },
+ {
+  "slug": "jeep-switzerland",
+  "name": "Jeep Switzerland",
+  "count": 5
+ },
+ {
+  "slug": "kongresshaus-biel",
+  "name": "Kongresshaus Biel",
+  "count": 5
+ },
+ {
+  "slug": "konzert-umberto-tozzi-zurich",
+  "name": "Konzert Umberto Tozzi Zürich",
+  "count": 5
+ },
+ {
+  "slug": "laura-pausini-a-zurich",
+  "name": "Laura Pausini à Zurich",
+  "count": 5
+ },
+ {
+  "slug": "locura-european-tour",
+  "name": "Locura European Tour",
+  "count": 5
+ },
+ {
+  "slug": "ludovico-einaudi-in-zurich",
+  "name": "Ludovico Einaudi in Zurich",
+  "count": 5
+ },
+ {
+  "slug": "maneskin",
+  "name": "Maneskin",
+  "count": 5
+ },
+ {
+  "slug": "marco-mengoni-zurich",
+  "name": "Marco Mengoni Zürich",
+  "count": 5
+ },
+ {
+  "slug": "max-pezzali-tour-2026",
+  "name": "Max Pezzali Tour 2026",
+  "count": 5
+ },
+ {
+  "slug": "neapolitan-music-in-europe",
+  "name": "Neapolitan music in Europe",
+  "count": 5
+ },
+ {
+  "slug": "nerio-alessandri",
+  "name": "Nerio Alessandri",
+  "count": 5
+ },
+ {
+  "slug": "oper",
+  "name": "Oper",
+  "count": 5
+ },
+ {
+  "slug": "opera-lyrique",
+  "name": "Opéra lyrique",
+  "count": 5
+ },
+ {
+  "slug": "pathe-schweiz",
+  "name": "Pathé Schweiz",
+  "count": 5
+ },
+ {
+  "slug": "pathe-suisse",
+  "name": "Pathé Suisse",
+  "count": 5
+ },
+ {
+  "slug": "pathe-switzerland",
+  "name": "Pathé Switzerland",
+  "count": 5
+ },
+ {
+  "slug": "pio-e-amedeo-lugano",
+  "name": "Pio E Amedeo Lugano",
+  "count": 5
+ },
+ {
+  "slug": "riccardo-scamarcio",
+  "name": "Riccardo Scamarcio",
+  "count": 5
+ },
+ {
+  "slug": "ricchi-e-poveri",
+  "name": "Ricchi e Poveri",
+  "count": 5
+ },
+ {
+  "slug": "salento",
+  "name": "Salento",
+  "count": 5
+ },
+ {
+  "slug": "samsung-hall-dubendorf",
+  "name": "Samsung Hall Dübendorf",
+  "count": 5
+ },
+ {
+  "slug": "schweiz-tournee-2023",
+  "name": "Schweiz-Tournee 2023",
+  "count": 5
+ },
+ {
+  "slug": "sds-sports",
+  "name": "SDS Sports",
+  "count": 5
+ },
+ {
+  "slug": "silvio-mignano",
+  "name": "Silvio Mignano",
+  "count": 5
+ },
+ {
+  "slug": "singer-songwriter-in-zurich",
+  "name": "Singer-songwriter in Zurich",
+  "count": 5
+ },
+ {
+  "slug": "singer-songwriter-zurich",
+  "name": "Singer-Songwriter Zürich",
+  "count": 5
+ },
+ {
+  "slug": "swiss-tour-2023",
+  "name": "Swiss tour 2023",
+  "count": 5
+ },
+ {
+  "slug": "tiziano-ferro-tour-2020",
+  "name": "Tiziano Ferro Tour 2020",
+  "count": 5
+ },
+ {
+  "slug": "toni-servillo",
+  "name": "Toni Servillo",
+  "count": 5
+ },
+ {
+  "slug": "tournee-suisse-2023",
+  "name": "Tournée suisse 2023",
+  "count": 5
+ },
+ {
+  "slug": "trofeo-coni",
+  "name": "Trofeo Coni",
+  "count": 5
+ },
+ {
+  "slug": "turismo-delle-radici",
+  "name": "Turismo delle radici",
+  "count": 5
+ },
+ {
+  "slug": "umberto-tozzi-concert-zurich",
+  "name": "Umberto Tozzi concert Zurich",
+  "count": 5
+ },
+ {
+  "slug": "umberto-tozzi-suisse",
+  "name": "Umberto Tozzi Suisse",
+  "count": 5
+ },
+ {
+  "slug": "umberto-tozzi-zurich",
+  "name": "Umberto Tozzi Zürich",
+  "count": 5
+ },
+ {
+  "slug": "x-tra",
+  "name": "X-Tra",
   "count": 5
  },
  {
@@ -500,13 +1795,143 @@
   "count": 4
  },
  {
+  "slug": "abarth",
+  "name": "Abarth",
+  "count": 4
+ },
+ {
+  "slug": "accordo-trenitalia-sbb",
+  "name": "Accordo Trenitalia SBB",
+  "count": 4
+ },
+ {
+  "slug": "acqua-di-parma-mirto-di-panarea",
+  "name": "Acqua di Parma Mirto di Panarea",
+  "count": 4
+ },
+ {
+  "slug": "afterhours",
+  "name": "Afterhours",
+  "count": 4
+ },
+ {
+  "slug": "agata-christian",
+  "name": "Agata Christian",
+  "count": 4
+ },
+ {
+  "slug": "aire",
+  "name": "AIRE",
+  "count": 4
+ },
+ {
+  "slug": "aire-briefwahl",
+  "name": "AIRE Briefwahl",
+  "count": 4
+ },
+ {
+  "slug": "aire-postal-vote",
+  "name": "AIRE postal vote",
+  "count": 4
+ },
+ {
+  "slug": "aire-vote-par-correspondance",
+  "name": "AIRE vote par correspondance",
+  "count": 4
+ },
+ {
+  "slug": "alfa-romeo-junior",
+  "name": "Alfa Romeo Junior",
+  "count": 4
+ },
+ {
+  "slug": "alfonso-signorini",
+  "name": "Alfonso Signorini",
+  "count": 4
+ },
+ {
+  "slug": "ambassade-ditalie-a-berne",
+  "name": "Ambassade d'Italie à Berne",
+  "count": 4
+ },
+ {
+  "slug": "amitalia",
+  "name": "Amitalia",
+  "count": 4
+ },
+ {
+  "slug": "andrea-bocelli",
+  "name": "Andrea Bocelli",
+  "count": 4
+ },
+ {
+  "slug": "angelo-duro",
+  "name": "Angelo Duro",
+  "count": 4
+ },
+ {
+  "slug": "anitta",
+  "name": "Anitta",
+  "count": 4
+ },
+ {
+  "slug": "antonella-santuccione-chadha",
+  "name": "Antonella Santuccione Chadha",
+  "count": 4
+ },
+ {
+  "slug": "apulien",
+  "name": "Apulien",
+  "count": 4
+ },
+ {
+  "slug": "arcade",
+  "name": "Arcade",
+  "count": 4
+ },
+ {
+  "slug": "arturo-brachetti",
+  "name": "Arturo Brachetti",
+  "count": 4
+ },
+ {
+  "slug": "asolo-prosecco-superiore-docg",
+  "name": "Asolo Prosecco Superiore DOCG",
+  "count": 4
+ },
+ {
+  "slug": "assovini-sicilia",
+  "name": "Assovini Sicilia",
+  "count": 4
+ },
+ {
+  "slug": "atlantico-marco-mengoni",
+  "name": "Atlantico Marco Mengoni",
+  "count": 4
+ },
+ {
+  "slug": "atlas",
+  "name": "Atlas",
+  "count": 4
+ },
+ {
   "slug": "auditorium-stravinski",
   "name": "Auditorium Stravinski",
   "count": 4
  },
  {
+  "slug": "auteur-compositeur-a-zurich",
+  "name": "Auteur-compositeur à Zurich",
+  "count": 4
+ },
+ {
   "slug": "battipaglia",
   "name": "Battipaglia",
+  "count": 4
+ },
+ {
+  "slug": "battito-infinito-tour",
+  "name": "Battito Infinito Tour",
   "count": 4
  },
  {
@@ -520,6 +1945,21 @@
   "count": 4
  },
  {
+  "slug": "berlinguer-la-grande-ambizione",
+  "name": "Berlinguer. La grande ambizione",
+  "count": 4
+ },
+ {
+  "slug": "bindella",
+  "name": "Bindella",
+  "count": 4
+ },
+ {
+  "slug": "bolgheri",
+  "name": "Bolgheri",
+  "count": 4
+ },
+ {
   "slug": "buon-compleanno-elvis",
   "name": "Buon Compleanno Elvis",
   "count": 4
@@ -530,8 +1970,18 @@
   "count": 4
  },
  {
+  "slug": "caliente-2022",
+  "name": "Caliente 2022",
+  "count": 4
+ },
+ {
   "slug": "campovolo",
   "name": "Campovolo",
+  "count": 4
+ },
+ {
+  "slug": "carnia",
+  "name": "Carnia",
   "count": 4
  },
  {
@@ -540,23 +1990,68 @@
   "count": 4
  },
  {
+  "slug": "casaluci",
+  "name": "Casaluci",
+  "count": 4
+ },
+ {
   "slug": "certe-notti-in-europa",
   "name": "Certe Notti in Europa",
   "count": 4
  },
  {
-  "slug": "christmas-sessions",
-  "name": "Christmas Sessions",
+  "slug": "christmas-scandal",
+  "name": "Christmas Scandal",
   "count": 4
  },
  {
-  "slug": "city-garage",
-  "name": "City Garage",
+  "slug": "christmas-sessions-2024",
+  "name": "Christmas Sessions 2024",
+  "count": 4
+ },
+ {
+  "slug": "cinque-terre",
+  "name": "Cinque Terre",
+  "count": 4
+ },
+ {
+  "slug": "club-culturale-monsoretano-winterthur",
+  "name": "Club Culturale Monsoretano Winterthur",
+  "count": 4
+ },
+ {
+  "slug": "colazione-party",
+  "name": "Colazione & Party",
+  "count": 4
+ },
+ {
+  "slug": "comedy-theatre",
+  "name": "comedy theatre",
+  "count": 4
+ },
+ {
+  "slug": "concert-laura-pausini-zurich",
+  "name": "Concert Laura Pausini Zurich",
+  "count": 4
+ },
+ {
+  "slug": "concert-ludovico-einaudi",
+  "name": "Concert Ludovico Einaudi",
+  "count": 4
+ },
+ {
+  "slug": "concert-marco-masini-zurich",
+  "name": "Concert Marco Masini Zurich",
   "count": 4
  },
  {
   "slug": "concerto",
   "name": "concerto",
+  "count": 4
+ },
+ {
+  "slug": "concerts-italiens-a-zurich",
+  "name": "Concerts italiens à Zurich",
   "count": 4
  },
  {
@@ -570,13 +2065,53 @@
   "count": 4
  },
  {
-  "slug": "ennio-morricone",
-  "name": "Ennio Morricone",
+  "slug": "damiano-david",
+  "name": "Damiano David",
   "count": 4
  },
  {
-  "slug": "enrico-brignano",
-  "name": "Enrico Brignano",
+  "slug": "dantedi-2024",
+  "name": "Dantedì 2024",
+  "count": 4
+ },
+ {
+  "slug": "davide-livio",
+  "name": "Davide Livio",
+  "count": 4
+ },
+ {
+  "slug": "die-grosse-giuseppe-verdi-gala",
+  "name": "Die grosse Giuseppe Verdi Gala",
+  "count": 4
+ },
+ {
+  "slug": "du-theatre-bern",
+  "name": "Du Théâtre Bern",
+  "count": 4
+ },
+ {
+  "slug": "dua-lipa-milano-cotina-spot",
+  "name": "Dua Lipa Milano Cotina Spot",
+  "count": 4
+ },
+ {
+  "slug": "ducati-panigale-v4",
+  "name": "Ducati Panigale V4",
+  "count": 4
+ },
+ {
+  "slug": "elio-pace",
+  "name": "Elio Pace",
+  "count": 4
+ },
+ {
+  "slug": "elisa",
+  "name": "Elisa",
+  "count": 4
+ },
+ {
+  "slug": "enit",
+  "name": "Enit",
   "count": 4
  },
  {
@@ -585,8 +2120,38 @@
   "count": 4
  },
  {
-  "slug": "eros-ramazzotti-hallenstadion",
-  "name": "Eros Ramazzotti Hallenstadion",
+  "slug": "enrico-brignano-zurich",
+  "name": "Enrico Brignano Zürich",
+  "count": 4
+ },
+ {
+  "slug": "eros-ramazzotti-00934",
+  "name": "Eros Ramazzotti",
+  "count": 4
+ },
+ {
+  "slug": "eros-ramazzotti-2026",
+  "name": "Eros Ramazzotti 2026",
+  "count": 4
+ },
+ {
+  "slug": "eros-ramazzotti-in-geneva",
+  "name": "Eros Ramazzotti in Geneva",
+  "count": 4
+ },
+ {
+  "slug": "eros-ramazzotti-a-geneve",
+  "name": "Eros Ramazzotti à Genève",
+  "count": 4
+ },
+ {
+  "slug": "europa-tournee",
+  "name": "Europa-Tournee",
+  "count": 4
+ },
+ {
+  "slug": "fabrizio-corona",
+  "name": "Fabrizio Corona",
   "count": 4
  },
  {
@@ -600,8 +2165,23 @@
   "count": 4
  },
  {
+  "slug": "fratello-sole-sorella-luna",
+  "name": "Fratello sole, sorella luna",
+  "count": 4
+ },
+ {
+  "slug": "fred-de-palma",
+  "name": "Fred De Palma",
+  "count": 4
+ },
+ {
   "slug": "fresh-mula",
   "name": "Fresh Mula",
+  "count": 4
+ },
+ {
+  "slug": "friuli-venezia-giulia",
+  "name": "Friuli Venezia Giulia",
   "count": 4
  },
  {
@@ -610,8 +2190,48 @@
   "count": 4
  },
  {
-  "slug": "gambero-rosso",
-  "name": "Gambero Rosso",
+  "slug": "galleria-degli-uffizi",
+  "name": "Galleria Degli Uffizi",
+  "count": 4
+ },
+ {
+  "slug": "gambero-rosso-in-zurich",
+  "name": "Gambero Rosso in Zürich",
+  "count": 4
+ },
+ {
+  "slug": "gemma-andrianello",
+  "name": "Gemma Andrianello",
+  "count": 4
+ },
+ {
+  "slug": "gianna-nannini-in-genf",
+  "name": "Gianna Nannini in Genf",
+  "count": 4
+ },
+ {
+  "slug": "gianna-nannini-live-in-geneva",
+  "name": "Gianna Nannini live in Geneva",
+  "count": 4
+ },
+ {
+  "slug": "gianna-nannini-a-geneve",
+  "name": "Gianna Nannini à Genève",
+  "count": 4
+ },
+ {
+  "slug": "ginevra-elkann",
+  "name": "Ginevra Elkann",
+  "count": 4
+ },
+ {
+  "slug": "giorgio-armani",
+  "name": "Giorgio Armani",
+  "count": 4
+ },
+ {
+  "slug": "giovanni-allevi",
+  "name": "Giovanni Allevi",
   "count": 4
  },
  {
@@ -620,8 +2240,53 @@
   "count": 4
  },
  {
+  "slug": "gloria-forever-tour",
+  "name": "Gloria Forever Tour",
+  "count": 4
+ },
+ {
   "slug": "goldkuste",
   "name": "Goldküste",
+  "count": 4
+ },
+ {
+  "slug": "grand-tasting-masterclass-bolgheri",
+  "name": "Grand Tasting & Masterclass Bolgheri",
+  "count": 4
+ },
+ {
+  "slug": "grand-theatre-de-geneve",
+  "name": "Grand Théâtre de Genève",
+  "count": 4
+ },
+ {
+  "slug": "grand-theatre-geneva-opera",
+  "name": "Grand Théâtre Geneva opera",
+  "count": 4
+ },
+ {
+  "slug": "grand-theatre-genf-oper",
+  "name": "Grand Théâtre Genf Oper",
+  "count": 4
+ },
+ {
+  "slug": "grandi-vini-dabruzzo",
+  "name": "Grandi Vini D'Abruzzo",
+  "count": 4
+ },
+ {
+  "slug": "gtam",
+  "name": "GTAm",
+  "count": 4
+ },
+ {
+  "slug": "il-colore-del-dolore",
+  "name": "Il Colore del dolore",
+  "count": 4
+ },
+ {
+  "slug": "il-giardino-del-re",
+  "name": "Il giardino del Re",
   "count": 4
  },
  {
@@ -630,23 +2295,118 @@
   "count": 4
  },
  {
-  "slug": "italian-events-switzerland",
-  "name": "Italian events Switzerland",
+  "slug": "istituto-grandi-marchi",
+  "name": "Istituto Grandi Marchi",
   "count": 4
  },
  {
-  "slug": "jeep",
-  "name": "Jeep",
+  "slug": "italian-design-day",
+  "name": "Italian Design Day",
   "count": 4
  },
  {
-  "slug": "konzert",
-  "name": "Konzert",
+  "slug": "italian-fashion",
+  "name": "Italian fashion",
   "count": 4
  },
  {
-  "slug": "kursaal-bern",
-  "name": "Kursaal Bern",
+  "slug": "italian-movies-in-switzerland",
+  "name": "Italian movies in Switzerland",
+  "count": 4
+ },
+ {
+  "slug": "italian-music-in-geneva",
+  "name": "Italian music in Geneva",
+  "count": 4
+ },
+ {
+  "slug": "italian-rock-in-switzerland",
+  "name": "Italian rock in Switzerland",
+  "count": 4
+ },
+ {
+  "slug": "italians-abroad-voting",
+  "name": "Italians abroad voting",
+  "count": 4
+ },
+ {
+  "slug": "italiener-im-ausland-waehlen",
+  "name": "Italiener im Ausland wählen",
+  "count": 4
+ },
+ {
+  "slug": "italienische-mode",
+  "name": "Italienische Mode",
+  "count": 4
+ },
+ {
+  "slug": "italienische-restaurants-zurich",
+  "name": "Italienische Restaurants Zürich",
+  "count": 4
+ },
+ {
+  "slug": "italienisches-restaurant-zurich",
+  "name": "Italienisches Restaurant Zürich",
+  "count": 4
+ },
+ {
+  "slug": "ivana-spagna",
+  "name": "Ivana Spagna",
+  "count": 4
+ },
+ {
+  "slug": "jazzmi",
+  "name": "JAZZMI",
+  "count": 4
+ },
+ {
+  "slug": "jeep-avenger",
+  "name": "Jeep Avenger",
+  "count": 4
+ },
+ {
+  "slug": "jeep-compass-4xe",
+  "name": "Jeep Compass 4xe",
+  "count": 4
+ },
+ {
+  "slug": "jeep-schweiz",
+  "name": "Jeep Schweiz",
+  "count": 4
+ },
+ {
+  "slug": "jova-beach-party-2022",
+  "name": "Jova Beach Party 2022",
+  "count": 4
+ },
+ {
+  "slug": "jovanotti-mediterraneo",
+  "name": "Jovanotti Mediterraneo",
+  "count": 4
+ },
+ {
+  "slug": "justin-bieber",
+  "name": "Justin Bieber",
+  "count": 4
+ },
+ {
+  "slug": "justin-bieber-x-vespa",
+  "name": "Justin Bieber x Vespa",
+  "count": 4
+ },
+ {
+  "slug": "juventus-academy",
+  "name": "Juventus Academy",
+  "count": 4
+ },
+ {
+  "slug": "ketama126",
+  "name": "Ketama126",
+  "count": 4
+ },
+ {
+  "slug": "kunstausstellung",
+  "name": "Kunstausstellung",
   "count": 4
  },
  {
@@ -655,8 +2415,33 @@
   "count": 4
  },
  {
-  "slug": "laura-pausini",
-  "name": "Laura Pausini",
+  "slug": "la-grazia",
+  "name": "La Grazia",
+  "count": 4
+ },
+ {
+  "slug": "la-vita-va-cosi",
+  "name": "La vita va così",
+  "count": 4
+ },
+ {
+  "slug": "lac-lugano",
+  "name": "LAC Lugano",
+  "count": 4
+ },
+ {
+  "slug": "le-grand-gala-giuseppe-verdi",
+  "name": "Le grand Gala Giuseppe Verdi",
+  "count": 4
+ },
+ {
+  "slug": "leonardo-da-vinci",
+  "name": "Leonardo Da Vinci",
+  "count": 4
+ },
+ {
+  "slug": "lo-scatto-di-giotto",
+  "name": "Lo Scatto di Giotto",
   "count": 4
  },
  {
@@ -670,8 +2455,38 @@
   "count": 4
  },
  {
-  "slug": "luciano-ligabue",
-  "name": "Luciano Ligabue",
+  "slug": "lucio-corsi",
+  "name": "Lucio Corsi",
+  "count": 4
+ },
+ {
+  "slug": "ludovico-einaudi-in-zurich-c3fce",
+  "name": "Ludovico Einaudi in Zürich",
+  "count": 4
+ },
+ {
+  "slug": "ludovico-einaudi-konzert",
+  "name": "Ludovico Einaudi Konzert",
+  "count": 4
+ },
+ {
+  "slug": "ludovico-einaudi-live-concert",
+  "name": "Ludovico Einaudi live concert",
+  "count": 4
+ },
+ {
+  "slug": "ludovico-einaudi-a-zurich",
+  "name": "Ludovico Einaudi à Zurich",
+  "count": 4
+ },
+ {
+  "slug": "luigi-lo-cascio",
+  "name": "luigi lo cascio",
+  "count": 4
+ },
+ {
+  "slug": "made-in-napoli",
+  "name": "Made in Napoli",
   "count": 4
  },
  {
@@ -690,8 +2505,28 @@
   "count": 4
  },
  {
+  "slug": "mangiatore-di-pietre",
+  "name": "Mangiatore di Pietre",
+  "count": 4
+ },
+ {
+  "slug": "marco-masini",
+  "name": "Marco Masini",
+  "count": 4
+ },
+ {
+  "slug": "marco-masini-concert-zurich",
+  "name": "Marco Masini concert Zurich",
+  "count": 4
+ },
+ {
   "slug": "marco-masini-in-svizzera",
   "name": "Marco Masini in Svizzera",
+  "count": 4
+ },
+ {
+  "slug": "marco-masini-konzert-zuerich",
+  "name": "Marco Masini Konzert Zürich",
   "count": 4
  },
  {
@@ -700,8 +2535,28 @@
   "count": 4
  },
  {
+  "slug": "marco-mele-jeep-verkaufsberater",
+  "name": "Marco Mele Jeep Verkaufsberater",
+  "count": 4
+ },
+ {
+  "slug": "marco-mengoni-hallenstadion-zurich-2",
+  "name": "Marco Mengoni Hallenstadion Zurich",
+  "count": 4
+ },
+ {
+  "slug": "marco-mengoni-hallenstadion-zurich",
+  "name": "Marco Mengoni Hallenstadion Zürich",
+  "count": 4
+ },
+ {
   "slug": "marco-zippari",
   "name": "Marco Zippari",
+  "count": 4
+ },
+ {
+  "slug": "maria-montessori",
+  "name": "Maria Montessori",
   "count": 4
  },
  {
@@ -710,8 +2565,33 @@
   "count": 4
  },
  {
+  "slug": "matilda-de-angelis",
+  "name": "Matilda De Angelis",
+  "count": 4
+ },
+ {
+  "slug": "max-pezzali-forever-tour",
+  "name": "Max Pezzali Forever Tour",
+  "count": 4
+ },
+ {
   "slug": "meet-greet",
   "name": "Meet & Greet",
+  "count": 4
+ },
+ {
+  "slug": "michel-marsiglia",
+  "name": "Michel Marsiglia",
+  "count": 4
+ },
+ {
+  "slug": "milano-cortina",
+  "name": "Milano Cortina",
+  "count": 4
+ },
+ {
+  "slug": "milano-cortina-2026",
+  "name": "Milano Cortina 2026",
   "count": 4
  },
  {
@@ -720,18 +2600,43 @@
   "count": 4
  },
  {
+  "slug": "mode-italienne",
+  "name": "Mode italienne",
+  "count": 4
+ },
+ {
   "slug": "montreux-jazz-festival",
   "name": "Montreux Jazz Festival",
   "count": 4
  },
  {
-  "slug": "musique-italienne",
-  "name": "Musique italienne",
+  "slug": "moon-stars-locarno",
+  "name": "Moon & Stars Locarno",
+  "count": 4
+ },
+ {
+  "slug": "moto-guzzi",
+  "name": "Moto Guzzi",
+  "count": 4
+ },
+ {
+  "slug": "motos-italiennes",
+  "name": "Motos italiennes",
+  "count": 4
+ },
+ {
+  "slug": "musique-classique",
+  "name": "Musique classique",
   "count": 4
  },
  {
   "slug": "musique-italienne-2",
   "name": "musique italienne",
+  "count": 4
+ },
+ {
+  "slug": "musique-napolitaine",
+  "name": "Musique napolitaine",
   "count": 4
  },
  {
@@ -745,8 +2650,58 @@
   "count": 4
  },
  {
-  "slug": "pio-e-amedeo",
-  "name": "Pio E Amedeo",
+  "slug": "naj-oleari",
+  "name": "Naj Oleari",
+  "count": 4
+ },
+ {
+  "slug": "nanni-moretti",
+  "name": "Nanni Moretti",
+  "count": 4
+ },
+ {
+  "slug": "nathan-martelloni",
+  "name": "Nathan Martelloni",
+  "count": 4
+ },
+ {
+  "slug": "neapolitanische-musik",
+  "name": "Neapolitanische Musik",
+  "count": 4
+ },
+ {
+  "slug": "niccolo-fabi-lugano",
+  "name": "Niccolò Fabi Lugano",
+  "count": 4
+ },
+ {
+  "slug": "nicola-bellucci",
+  "name": "Nicola Bellucci",
+  "count": 4
+ },
+ {
+  "slug": "omar-sosa",
+  "name": "Omar Sosa",
+  "count": 4
+ },
+ {
+  "slug": "papiersaal",
+  "name": "Papiersaal",
+  "count": 4
+ },
+ {
+  "slug": "piazza-moretti",
+  "name": "Piazza Moretti",
+  "count": 4
+ },
+ {
+  "slug": "puglia",
+  "name": "Puglia",
+  "count": 4
+ },
+ {
+  "slug": "rapito-film",
+  "name": "Rapito Film",
   "count": 4
  },
  {
@@ -760,13 +2715,38 @@
   "count": 4
  },
  {
-  "slug": "sasa-salvaggio",
-  "name": "Sasà Salvaggio",
+  "slug": "rock-italien-en-suisse",
+  "name": "Rock italien en Suisse",
+  "count": 4
+ },
+ {
+  "slug": "rodi-garganico",
+  "name": "Rodi Garganico",
+  "count": 4
+ },
+ {
+  "slug": "romeo-epifanio",
+  "name": "Romeo Epifanio",
+  "count": 4
+ },
+ {
+  "slug": "sfera-ebbasta-hallenstadion",
+  "name": "Sfera Ebbasta Hallenstadion",
   "count": 4
  },
  {
   "slug": "slow-food",
   "name": "Slow Food",
+  "count": 4
+ },
+ {
+  "slug": "sono-un-grande-tiziano-ferro",
+  "name": "Sono Un Grande Tiziano Ferro",
+  "count": 4
+ },
+ {
+  "slug": "sparkling-foliage-naj-oleari",
+  "name": "Sparkling Foliage Naj-Oleari",
   "count": 4
  },
  {
@@ -785,8 +2765,38 @@
   "count": 4
  },
  {
+  "slug": "tananai-concerto-zurigo",
+  "name": "Tananai concerto Zurigo",
+  "count": 4
+ },
+ {
+  "slug": "tananai-volkshaus-zurigo",
+  "name": "Tananai Volkshaus Zurigo",
+  "count": 4
+ },
+ {
+  "slug": "taormina-film-festival",
+  "name": "Taormina Film Festival",
+  "count": 4
+ },
+ {
+  "slug": "technogym-schweiz",
+  "name": "Technogym Schweiz",
+  "count": 4
+ },
+ {
   "slug": "test-drive",
   "name": "Test-Drive",
+  "count": 4
+ },
+ {
+  "slug": "the-billy-joel-songbook",
+  "name": "The Billy Joel Songbook",
+  "count": 4
+ },
+ {
+  "slug": "the-grand-giuseppe-verdi-gala",
+  "name": "The Grand Giuseppe Verdi Gala",
   "count": 4
  },
  {
@@ -795,8 +2805,13 @@
   "count": 4
  },
  {
-  "slug": "theater-11",
-  "name": "Theater 11",
+  "slug": "the-kolors-zauberpark",
+  "name": "The Kolors Zauberpark",
+  "count": 4
+ },
+ {
+  "slug": "theatre-du-leman",
+  "name": "Théâtre du Léman",
   "count": 4
  },
  {
@@ -815,8 +2830,13 @@
   "count": 4
  },
  {
-  "slug": "tiziano-ferro",
-  "name": "Tiziano Ferro",
+  "slug": "tickets-laura-pausini-zurich",
+  "name": "Tickets Laura Pausini Zurich",
+  "count": 4
+ },
+ {
+  "slug": "time-in-jazz",
+  "name": "Time in Jazz",
   "count": 4
  },
  {
@@ -825,18 +2845,68 @@
   "count": 4
  },
  {
+  "slug": "tourism-italy",
+  "name": "Tourism Italy",
+  "count": 4
+ },
+ {
+  "slug": "tournee-europeenne",
+  "name": "tournée européenne",
+  "count": 4
+ },
+ {
   "slug": "triple-x-fitness",
   "name": "Triple X Fitness",
   "count": 4
  },
  {
-  "slug": "trofeo-coni",
-  "name": "Trofeo Coni",
+  "slug": "trofeo-coni-2025",
+  "name": "Trofeo CONI 2025",
+  "count": 4
+ },
+ {
+  "slug": "trofeo-coni-abroad",
+  "name": "Trofeo CONI abroad",
+  "count": 4
+ },
+ {
+  "slug": "trofeo-coni-im-ausland",
+  "name": "Trofeo CONI im Ausland",
+  "count": 4
+ },
+ {
+  "slug": "umberto-tozzi-concert-a-zurich",
+  "name": "Umberto Tozzi concert à Zurich",
+  "count": 4
+ },
+ {
+  "slug": "umberto-tozzi-kongresshaus",
+  "name": "Umberto Tozzi Kongresshaus",
+  "count": 4
+ },
+ {
+  "slug": "umberto-tozzi-kongresshaus-zurich",
+  "name": "Umberto Tozzi Kongresshaus Zürich",
+  "count": 4
+ },
+ {
+  "slug": "umberto-tozzi-schweiz",
+  "name": "Umberto Tozzi Schweiz",
   "count": 4
  },
  {
   "slug": "val-dagri",
   "name": "Val d'Agri",
+  "count": 4
+ },
+ {
+  "slug": "versace-eros-energy",
+  "name": "Versace Eros Energy",
+  "count": 4
+ },
+ {
+  "slug": "via-con-me",
+  "name": "Via Con Me",
   "count": 4
  },
  {
@@ -850,13 +2920,38 @@
   "count": 4
  },
  {
+  "slug": "vinicio-capossela",
+  "name": "Vinicio Capossela",
+  "count": 4
+ },
+ {
+  "slug": "vinum-suisse",
+  "name": "Vinum Suisse",
+  "count": 4
+ },
+ {
+  "slug": "vinum-switzerland",
+  "name": "Vinum Switzerland",
+  "count": 4
+ },
+ {
+  "slug": "vita-da-carlo",
+  "name": "Vita da Carlo",
+  "count": 4
+ },
+ {
   "slug": "vivo-concerti",
   "name": "Vivo Concerti",
   "count": 4
  },
  {
-  "slug": "winterthur",
-  "name": "Winterthur",
+  "slug": "wine-tasting-in-zurich",
+  "name": "Wine tasting in Zurich",
+  "count": 4
+ },
+ {
+  "slug": "womens-brain-project",
+  "name": "Women's Brain Project",
   "count": 4
  },
  {
@@ -880,8 +2975,13 @@
   "count": 4
  },
  {
-  "slug": "zurich-5854b",
-  "name": "Zurich",
+  "slug": "e-stata-la-mano-di-dio",
+  "name": "È stata la mano di Dio",
+  "count": 4
+ },
+ {
+  "slug": "evenements-italiens-suisse",
+  "name": "événements italiens Suisse",
   "count": 4
  },
  {
@@ -895,8 +2995,48 @@
   "count": 3
  },
  {
+  "slug": "500-dolcevita",
+  "name": "500 Dolcevita",
+  "count": 3
+ },
+ {
   "slug": "abc-production",
   "name": "Abc Production",
+  "count": 3
+ },
+ {
+  "slug": "ac-milan-c79bf",
+  "name": "AC Milan",
+  "count": 3
+ },
+ {
+  "slug": "acqua-di-parma-4d651",
+  "name": "Acqua di Parma",
+  "count": 3
+ },
+ {
+  "slug": "adriano-olivetti",
+  "name": "Adriano Olivetti",
+  "count": 3
+ },
+ {
+  "slug": "agriturismo-16a61",
+  "name": "Agriturismo",
+  "count": 3
+ },
+ {
+  "slug": "alberobello",
+  "name": "Alberobello",
+  "count": 3
+ },
+ {
+  "slug": "aldo-giovanni-e-giacomo",
+  "name": "Aldo, Giovanni e Giacomo",
+  "count": 3
+ },
+ {
+  "slug": "alfa-romeo-giulia",
+  "name": "Alfa Romeo Giulia",
   "count": 3
  },
  {
@@ -905,8 +3045,58 @@
   "count": 3
  },
  {
+  "slug": "amalfi-dinnershow-party-zurich",
+  "name": "Amalfi Dinnershow & Party Zürich",
+  "count": 3
+ },
+ {
+  "slug": "amalfi-halloween",
+  "name": "Amalfi Halloween",
+  "count": 3
+ },
+ {
   "slug": "amalfi-party",
   "name": "Amalfi Party",
+  "count": 3
+ },
+ {
+  "slug": "amalfi-zurich",
+  "name": "Amalfi Zürich",
+  "count": 3
+ },
+ {
+  "slug": "amazing-game",
+  "name": "Amazing Game",
+  "count": 3
+ },
+ {
+  "slug": "ambrogio-sparagna",
+  "name": "Ambrogio Sparagna",
+  "count": 3
+ },
+ {
+  "slug": "andrea-bocelli-ac139",
+  "name": "Andrea Bocelli",
+  "count": 3
+ },
+ {
+  "slug": "andrea-bocelli-hallenstadion",
+  "name": "Andrea Bocelli Hallenstadion",
+  "count": 3
+ },
+ {
+  "slug": "andrea-carta",
+  "name": "Andrea Carta",
+  "count": 3
+ },
+ {
+  "slug": "andrea-pucci-lugano",
+  "name": "Andrea Pucci Lugano",
+  "count": 3
+ },
+ {
+  "slug": "andrea-segre",
+  "name": "Andrea Segre",
   "count": 3
  },
  {
@@ -920,8 +3110,98 @@
   "count": 3
  },
  {
-  "slug": "bella-zio",
-  "name": "Bella zio",
+  "slug": "aprilia-shiver-900",
+  "name": "Aprilia Shiver 900",
+  "count": 3
+ },
+ {
+  "slug": "aprilia-shiver-900-abs",
+  "name": "Aprilia Shiver 900 ABS",
+  "count": 3
+ },
+ {
+  "slug": "aprilia-tuono-660",
+  "name": "Aprilia Tuono 660",
+  "count": 3
+ },
+ {
+  "slug": "aprilia-tuono-v4",
+  "name": "Aprilia Tuono V4",
+  "count": 3
+ },
+ {
+  "slug": "apulia",
+  "name": "Apulia",
+  "count": 3
+ },
+ {
+  "slug": "ariaferma",
+  "name": "Ariaferma",
+  "count": 3
+ },
+ {
+  "slug": "arteteca",
+  "name": "Arteteca",
+  "count": 3
+ },
+ {
+  "slug": "asolo-montello",
+  "name": "Asolo Montello",
+  "count": 3
+ },
+ {
+  "slug": "baby-gang",
+  "name": "Baby Gang",
+  "count": 3
+ },
+ {
+  "slug": "bachelorette-4a96f",
+  "name": "Bachelorette",
+  "count": 3
+ },
+ {
+  "slug": "balloon-museum",
+  "name": "Balloon Museum",
+  "count": 3
+ },
+ {
+  "slug": "bari-d89aa",
+  "name": "Bari",
+  "count": 3
+ },
+ {
+  "slug": "bel-canto-in-geneva",
+  "name": "Bel canto in Geneva",
+  "count": 3
+ },
+ {
+  "slug": "belcanto-in-genf",
+  "name": "Belcanto in Genf",
+  "count": 3
+ },
+ {
+  "slug": "benedetta-follia-74ecd",
+  "name": "Benedetta Follia",
+  "count": 3
+ },
+ {
+  "slug": "benedetta-pilato-944b7",
+  "name": "Benedetta Pilato",
+  "count": 3
+ },
+ {
+  "slug": "berna-arte-e-cultura-95721",
+  "name": "Berna Arte e Cultura",
+  "count": 3
+ },
+ {
+  "slug": "best-of-soul-tour",
+  "name": "Best of Soul Tour",
+  "count": 3
+ },
+ {
+  "slug": "biagio-antonacci",
+  "name": "Biagio Antonacci",
   "count": 3
  },
  {
@@ -930,8 +3210,58 @@
   "count": 3
  },
  {
-  "slug": "birra-moretti",
+  "slug": "billets-ludovico-einaudi-a-zurich",
+  "name": "Billets Ludovico Einaudi à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "billy-joel",
+  "name": "Billy Joel",
+  "count": 3
+ },
+ {
+  "slug": "birra-moretti-40aae",
   "name": "Birra Moretti",
+  "count": 3
+ },
+ {
+  "slug": "black-cat",
+  "name": "Black Cat",
+  "count": 3
+ },
+ {
+  "slug": "briefwahl-italien",
+  "name": "Briefwahl Italien",
+  "count": 3
+ },
+ {
+  "slug": "brunch-in-zurich",
+  "name": "Brunch in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "brunch-zuerich",
+  "name": "Brunch Zürich",
+  "count": 3
+ },
+ {
+  "slug": "brunch-a-zurich",
+  "name": "Brunch à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "budapest-2021-3d503",
+  "name": "Budapest 2021",
+  "count": 3
+ },
+ {
+  "slug": "calabre",
+  "name": "Calabre",
+  "count": 3
+ },
+ {
+  "slug": "calabria",
+  "name": "Calabria",
   "count": 3
  },
  {
@@ -940,13 +3270,78 @@
   "count": 3
  },
  {
+  "slug": "caliente-festival-zurich",
+  "name": "Caliente Festival Zurich",
+  "count": 3
+ },
+ {
+  "slug": "calmocobra-european-tour",
+  "name": "Calmocobra European Tour",
+  "count": 3
+ },
+ {
+  "slug": "carlo-verdone-d43ae",
+  "name": "Carlo Verdone",
+  "count": 3
+ },
+ {
+  "slug": "castello-sihlberg",
+  "name": "Castello Sihlberg",
+  "count": 3
+ },
+ {
+  "slug": "castle-on-air-01849",
+  "name": "Castle On Air",
+  "count": 3
+ },
+ {
   "slug": "cecchetto",
   "name": "Cecchetto",
   "count": 3
  },
  {
-  "slug": "checco-zalone",
-  "name": "Checco Zalone",
+  "slug": "channing-tatum",
+  "name": "Channing Tatum",
+  "count": 3
+ },
+ {
+  "slug": "christmas-sessions-schweiz",
+  "name": "Christmas Sessions Schweiz",
+  "count": 3
+ },
+ {
+  "slug": "christmas-sessions-suisse",
+  "name": "Christmas Sessions Suisse",
+  "count": 3
+ },
+ {
+  "slug": "christmas-sessions-switzerland",
+  "name": "Christmas Sessions Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "cinema-in-switzerland",
+  "name": "cinema in Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "cinema-en-suisse",
+  "name": "cinéma en Suisse",
+  "count": 3
+ },
+ {
+  "slug": "ciro-immobile",
+  "name": "Ciro Immobile",
+  "count": 3
+ },
+ {
+  "slug": "city-garage-en-wettingen",
+  "name": "City Garage en Wettingen",
+  "count": 3
+ },
+ {
+  "slug": "claudio-baglioni",
+  "name": "Claudio Baglioni",
   "count": 3
  },
  {
@@ -955,8 +3350,33 @@
   "count": 3
  },
  {
+  "slug": "claudio-baglioni-zurich",
+  "name": "Claudio Baglioni Zurich",
+  "count": 3
+ },
+ {
   "slug": "claudio-baglioni-zurigo",
   "name": "Claudio Baglioni Zurigo",
+  "count": 3
+ },
+ {
+  "slug": "claudio-baglioni-zuerich",
+  "name": "Claudio Baglioni Zürich",
+  "count": 3
+ },
+ {
+  "slug": "co2",
+  "name": "CO2",
+  "count": 3
+ },
+ {
+  "slug": "comiques-italiens",
+  "name": "comiques italiens",
+  "count": 3
+ },
+ {
+  "slug": "comites",
+  "name": "Comites",
   "count": 3
  },
  {
@@ -965,28 +3385,148 @@
   "count": 3
  },
  {
+  "slug": "comites-elections-in-switzerland",
+  "name": "Comites elections in Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "comites-wahlen-schweiz",
+  "name": "Comites Wahlen Schweiz",
+  "count": 3
+ },
+ {
+  "slug": "concert-de-jazz-a-geneve",
+  "name": "Concert de jazz à Genève",
+  "count": 3
+ },
+ {
+  "slug": "concert-de-ligabue-a-zurich",
+  "name": "Concert de Ligabue à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "concert-de-mahmood-a-zurich",
+  "name": "Concert de Mahmood à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "concert-italien-a-bienne",
+  "name": "Concert italien à Bienne",
+  "count": 3
+ },
+ {
+  "slug": "concert-photo-gallery",
+  "name": "Concert photo gallery",
+  "count": 3
+ },
+ {
+  "slug": "concert-zucchero-suisse",
+  "name": "Concert Zucchero Suisse",
+  "count": 3
+ },
+ {
+  "slug": "concession-jeep-argovie",
+  "name": "Concession JEEP Argovie",
+  "count": 3
+ },
+ {
   "slug": "consolato-italiano",
   "name": "Consolato Italiano",
   "count": 3
  },
  {
-  "slug": "ducati",
-  "name": "Ducati",
+  "slug": "coop-70738",
+  "name": "Coop",
   "count": 3
  },
  {
-  "slug": "eros-ramazzotti-2027",
-  "name": "Eros Ramazzotti 2027",
+  "slug": "crans-montana",
+  "name": "Crans-Montana",
   "count": 3
  },
  {
-  "slug": "eros-ramazzotti-schweiz",
-  "name": "Eros Ramazzotti Schweiz",
+  "slug": "culture-italienne-en-suisse",
+  "name": "Culture italienne en Suisse",
   "count": 3
  },
  {
-  "slug": "eros-ramazzotti-zurich",
-  "name": "Eros Ramazzotti Zürich",
+  "slug": "davide-rondoni",
+  "name": "Davide Rondoni",
+  "count": 3
+ },
+ {
+  "slug": "dietlikon",
+  "name": "Dietlikon",
+  "count": 3
+ },
+ {
+  "slug": "dove-comincia-il-sole",
+  "name": "Dove comincia il sole",
+  "count": 3
+ },
+ {
+  "slug": "ducati-panigale-v4-2025",
+  "name": "Ducati Panigale V4 2025",
+  "count": 3
+ },
+ {
+  "slug": "dynamo-zuerich",
+  "name": "Dynamo Zürich",
+  "count": 3
+ },
+ {
+  "slug": "edgardo-mortara",
+  "name": "Edgardo Mortara",
+  "count": 3
+ },
+ {
+  "slug": "edx-0ee28",
+  "name": "EDX",
+  "count": 3
+ },
+ {
+  "slug": "einrichtung-outlet-ch",
+  "name": "Einrichtung-outlet.ch",
+  "count": 3
+ },
+ {
+  "slug": "elections-comites-en-suisse",
+  "name": "Elections Comites en Suisse",
+  "count": 3
+ },
+ {
+  "slug": "elio-germano",
+  "name": "Elio Germano",
+  "count": 3
+ },
+ {
+  "slug": "enrico-brignano-zurich-switzerland",
+  "name": "Enrico Brignano Zurich Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "ernia-14fbe",
+  "name": "Ernia",
+  "count": 3
+ },
+ {
+  "slug": "euro-2020-in-zurich-switzerland",
+  "name": "Euro 2020 in Zurich Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "euro-2020-in-zurich",
+  "name": "Euro 2020 in Zürich",
+  "count": 3
+ },
+ {
+  "slug": "euro-2020-a-zurich",
+  "name": "Euro 2020 à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "european-tour",
+  "name": "European tour",
   "count": 3
  },
  {
@@ -995,8 +3535,28 @@
   "count": 3
  },
  {
+  "slug": "exposition-d-art",
+  "name": "Exposition d'art",
+  "count": 3
+ },
+ {
+  "slug": "fabian-cancellara",
+  "name": "Fabian Cancellara",
+  "count": 3
+ },
+ {
+  "slug": "fca",
+  "name": "FCA",
+  "count": 3
+ },
+ {
   "slug": "fiat-500",
   "name": "Fiat 500",
+  "count": 3
+ },
+ {
+  "slug": "figc",
+  "name": "FIGC",
   "count": 3
  },
  {
@@ -1005,8 +3565,48 @@
   "count": 3
  },
  {
-  "slug": "films-italiens-en-suisse",
-  "name": "Films italiens en Suisse",
+  "slug": "fiorello-89bcd",
+  "name": "Fiorello",
+  "count": 3
+ },
+ {
+  "slug": "fitness-switzerland",
+  "name": "fitness Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "florence",
+  "name": "Florence",
+  "count": 3
+ },
+ {
+  "slug": "fotogalerie-konzert",
+  "name": "Fotogalerie Konzert",
+  "count": 3
+ },
+ {
+  "slug": "francesca-archibugi",
+  "name": "Francesca Archibugi",
+  "count": 3
+ },
+ {
+  "slug": "francesco-benigno",
+  "name": "Francesco Benigno",
+  "count": 3
+ },
+ {
+  "slug": "franco-zeffirelli",
+  "name": "Franco Zeffirelli",
+  "count": 3
+ },
+ {
+  "slug": "fratelli-polli",
+  "name": "Fratelli Polli",
+  "count": 3
+ },
+ {
+  "slug": "future-dancers",
+  "name": "Future Dancers",
   "count": 3
  },
  {
@@ -1020,13 +3620,93 @@
   "count": 3
  },
  {
+  "slug": "gaetano-donizetti",
+  "name": "Gaetano Donizetti",
+  "count": 3
+ },
+ {
+  "slug": "galerie-photos-concert",
+  "name": "Galerie photos concert",
+  "count": 3
+ },
+ {
   "slug": "gambero-rosso-zurigo",
   "name": "Gambero Rosso Zurigo",
   "count": 3
  },
  {
-  "slug": "grand-theatre-de-geneve",
-  "name": "Grand Théâtre de Genève",
+  "slug": "gargano",
+  "name": "Gargano",
+  "count": 3
+ },
+ {
+  "slug": "gian-luca-rana",
+  "name": "Gian Luca Rana",
+  "count": 3
+ },
+ {
+  "slug": "gianna-nannini-e4828",
+  "name": "Gianna Nannini",
+  "count": 3
+ },
+ {
+  "slug": "gianna-nannini-hallenstadion",
+  "name": "Gianna Nannini Hallenstadion",
+  "count": 3
+ },
+ {
+  "slug": "gigi-d-alessio-concert-in-zurich",
+  "name": "Gigi D'Alessio concert in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "gigi-d-alessio-concert-zurich",
+  "name": "Gigi D'Alessio concert Zurich",
+  "count": 3
+ },
+ {
+  "slug": "gigi-d-alessio-konzert-zuerich",
+  "name": "Gigi D'Alessio Konzert Zürich",
+  "count": 3
+ },
+ {
+  "slug": "gioachino-rossini",
+  "name": "Gioachino Rossini",
+  "count": 3
+ },
+ {
+  "slug": "giotto",
+  "name": "Giotto",
+  "count": 3
+ },
+ {
+  "slug": "giovanni-floris",
+  "name": "Giovanni Floris",
+  "count": 3
+ },
+ {
+  "slug": "giovanni-rana-5285c",
+  "name": "Giovanni Rana",
+  "count": 3
+ },
+ {
+  "slug": "giuseppe-conte-19e31",
+  "name": "Giuseppe Conte",
+  "count": 3
+ },
+ {
+  "slug": "giuseppe-verdi-47856",
+  "name": "Giuseppe Verdi",
+  "count": 3
+ },
+ {
+  "slug": "giuseppe-verdi-gala-genf",
+  "name": "Giuseppe Verdi Gala Genf",
+  "count": 3
+ },
+ {
+  "slug": "giuseppe-verdi-gala-zurich",
+  "name": "Giuseppe Verdi Gala Zürich",
   "count": 3
  },
  {
@@ -1035,8 +3715,28 @@
   "count": 3
  },
  {
+  "slug": "gruppo-arcobaleno-591d9",
+  "name": "Gruppo Arcobaleno",
+  "count": 3
+ },
+ {
+  "slug": "guggenmusik",
+  "name": "Guggenmusik",
+  "count": 3
+ },
+ {
+  "slug": "halle-622",
+  "name": "Halle 622",
+  "count": 3
+ },
+ {
   "slug": "halle-622-zurigo",
   "name": "Halle 622 Zurigo",
+  "count": 3
+ },
+ {
+  "slug": "heineken-schweiz",
+  "name": "Heineken Schweiz",
   "count": 3
  },
  {
@@ -1045,18 +3745,58 @@
   "count": 3
  },
  {
-  "slug": "iic-zurigo",
-  "name": "IIC Zurigo",
+  "slug": "ichnusa",
+  "name": "Ichnusa",
   "count": 3
  },
  {
-  "slug": "istituto-italiano-di-cultura-zurigo",
-  "name": "Istituto Italiano di Cultura Zurigo",
+  "slug": "idealine",
+  "name": "Idealine",
   "count": 3
  },
  {
-  "slug": "italian-design-day",
-  "name": "Italian Design Day",
+  "slug": "il-colibri",
+  "name": "Il Colibrì",
+  "count": 3
+ },
+ {
+  "slug": "il-volo-world-tour-2024-2025",
+  "name": "Il Volo World Tour 2024 2025",
+  "count": 3
+ },
+ {
+  "slug": "ilaria-cosmetic-nails",
+  "name": "Ilaria Cosmetic & Nails",
+  "count": 3
+ },
+ {
+  "slug": "inflatable-art",
+  "name": "Inflatable Art",
+  "count": 3
+ },
+ {
+  "slug": "innovacomix",
+  "name": "InnovaComix",
+  "count": 3
+ },
+ {
+  "slug": "italian-concert-in-biel",
+  "name": "Italian concert in Biel",
+  "count": 3
+ },
+ {
+  "slug": "italian-concerts-in-zurich",
+  "name": "Italian concerts in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "italian-culture-in-switzerland",
+  "name": "Italian culture in Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "italian-events-in-switzerland",
+  "name": "Italian events in Switzerland",
   "count": 3
  },
  {
@@ -1070,13 +3810,38 @@
   "count": 3
  },
  {
-  "slug": "italian-movies-in-switzerland",
-  "name": "Italian movies in Switzerland",
+  "slug": "italian-food-festival-zuerich",
+  "name": "Italian Food Festival Zürich",
   "count": 3
  },
  {
-  "slug": "italiani-in-svizzera",
-  "name": "italiani in Svizzera",
+  "slug": "italian-language",
+  "name": "Italian language",
+  "count": 3
+ },
+ {
+  "slug": "italian-national-football-team-939ab",
+  "name": "Italian national football team",
+  "count": 3
+ },
+ {
+  "slug": "italian-nightlife-switzerland",
+  "name": "Italian nightlife Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "italian-rock",
+  "name": "Italian rock",
+  "count": 3
+ },
+ {
+  "slug": "italians-in-switzerland",
+  "name": "Italians in Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "italiener-in-der-schweiz",
+  "name": "Italiener in der Schweiz",
   "count": 3
  },
  {
@@ -1085,13 +3850,123 @@
   "count": 3
  },
  {
+  "slug": "italienische-konzerte",
+  "name": "Italienische Konzerte",
+  "count": 3
+ },
+ {
+  "slug": "italienische-motorraeder",
+  "name": "Italienische Motorräder",
+  "count": 3
+ },
+ {
+  "slug": "italienische-musik-genf",
+  "name": "Italienische Musik Genf",
+  "count": 3
+ },
+ {
+  "slug": "italienische-sprache",
+  "name": "italienische Sprache",
+  "count": 3
+ },
+ {
+  "slug": "italienische-veranstaltungen-in-der-schweiz",
+  "name": "Italienische Veranstaltungen in der Schweiz",
+  "count": 3
+ },
+ {
+  "slug": "italienischer-rock",
+  "name": "italienischer Rock",
+  "count": 3
+ },
+ {
+  "slug": "italienisches-fruehstueck-zuerich",
+  "name": "Italienisches Frühstück Zürich",
+  "count": 3
+ },
+ {
+  "slug": "italienisches-konsulat",
+  "name": "Italienisches Konsulat",
+  "count": 3
+ },
+ {
+  "slug": "italiens-en-suisse",
+  "name": "Italiens en Suisse",
+  "count": 3
+ },
+ {
+  "slug": "jack-savoretti-en-suisse",
+  "name": "Jack Savoretti en Suisse",
+  "count": 3
+ },
+ {
+  "slug": "jack-savoretti-in-zurich",
+  "name": "Jack Savoretti in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "jack-savoretti-konzert",
+  "name": "Jack Savoretti Konzert",
+  "count": 3
+ },
+ {
+  "slug": "jack-savoretti-switzerland",
+  "name": "Jack Savoretti Switzerland",
+  "count": 3
+ },
+ {
   "slug": "jack-savoretti-zurigo",
   "name": "Jack Savoretti Zurigo",
   "count": 3
  },
  {
-  "slug": "jovanotti-hallenstadion",
-  "name": "Jovanotti Hallenstadion",
+  "slug": "jack-savoretti-zurich",
+  "name": "Jack Savoretti Zürich",
+  "count": 3
+ },
+ {
+  "slug": "jack-savoretti-a-zurich",
+  "name": "Jack Savoretti à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "jasmine-trinca",
+  "name": "Jasmine Trinca",
+  "count": 3
+ },
+ {
+  "slug": "jazz-concert-in-geneva",
+  "name": "Jazz concert in Geneva",
+  "count": 3
+ },
+ {
+  "slug": "jazzkonzert-in-genf",
+  "name": "Jazzkonzert in Genf",
+  "count": 3
+ },
+ {
+  "slug": "jeep-dealership-aargau",
+  "name": "JEEP dealership Aargau",
+  "count": 3
+ },
+ {
+  "slug": "jeep-fiat-abarth-in-wurenlos",
+  "name": "JEEP FIAT Abarth in Würenlos",
+  "count": 3
+ },
+ {
+  "slug": "jovanotti-en-concert-a-zurich",
+  "name": "Jovanotti en concert à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "jovanotti-konzert-zuerich",
+  "name": "Jovanotti Konzert Zürich",
+  "count": 3
+ },
+ {
+  "slug": "jovanotti-live-in-zurich",
+  "name": "Jovanotti live in Zurich",
   "count": 3
  },
  {
@@ -1100,8 +3975,73 @@
   "count": 3
  },
  {
-  "slug": "klassische-musik",
-  "name": "Klassische Musik",
+  "slug": "kalabrien",
+  "name": "Kalabrien",
+  "count": 3
+ },
+ {
+  "slug": "komplex-457-terrace",
+  "name": "Komplex 457 Terrace",
+  "count": 3
+ },
+ {
+  "slug": "komplex-457-terrasse",
+  "name": "Komplex 457 Terrasse",
+  "count": 3
+ },
+ {
+  "slug": "kongresshaus-zurich-concert",
+  "name": "Kongresshaus Zurich concert",
+  "count": 3
+ },
+ {
+  "slug": "konservatorium-zuerich",
+  "name": "Konservatorium Zürich",
+  "count": 3
+ },
+ {
+  "slug": "konzert-laura-pausini-zurich",
+  "name": "Konzert Laura Pausini Zürich",
+  "count": 3
+ },
+ {
+  "slug": "l-ora-del-rosario",
+  "name": "L'ora del Rosario",
+  "count": 3
+ },
+ {
+  "slug": "la-grande-soiree",
+  "name": "La Grande Soirée",
+  "count": 3
+ },
+ {
+  "slug": "la-notte-italiana-3eb7f",
+  "name": "La Notte Italiana",
+  "count": 3
+ },
+ {
+  "slug": "la-sesion-cubana",
+  "name": "La Sesion Cubana",
+  "count": 3
+ },
+ {
+  "slug": "la7",
+  "name": "La7",
+  "count": 3
+ },
+ {
+  "slug": "lamborghini-db569",
+  "name": "Lamborghini",
+  "count": 3
+ },
+ {
+  "slug": "langue-italienne",
+  "name": "langue italienne",
+  "count": 3
+ },
+ {
+  "slug": "latin-festival-switzerland",
+  "name": "Latin festival Switzerland",
   "count": 3
  },
  {
@@ -1115,8 +4055,48 @@
   "count": 3
  },
  {
+  "slug": "laura-pausini-geneve",
+  "name": "Laura Pausini Geneve",
+  "count": 3
+ },
+ {
+  "slug": "laura-pausini-genf",
+  "name": "Laura Pausini Genf",
+  "count": 3
+ },
+ {
+  "slug": "laura-pausini-live-in-concert",
+  "name": "Laura Pausini live in concert",
+  "count": 3
+ },
+ {
+  "slug": "laura-pausini-schweiz",
+  "name": "Laura Pausini Schweiz",
+  "count": 3
+ },
+ {
+  "slug": "laura-pausini-st-jakobshalle",
+  "name": "Laura Pausini St. Jakobshalle",
+  "count": 3
+ },
+ {
   "slug": "laura-pausini-zurigo",
   "name": "Laura Pausini Zurigo",
+  "count": 3
+ },
+ {
+  "slug": "lazza-tour-2025",
+  "name": "Lazza Tour 2025",
+  "count": 3
+ },
+ {
+  "slug": "le-rose",
+  "name": "Le Rose",
+  "count": 3
+ },
+ {
+  "slug": "ligabue-concert-in-zurich",
+  "name": "Ligabue concert in Zurich",
   "count": 3
  },
  {
@@ -1125,8 +4105,48 @@
   "count": 3
  },
  {
+  "slug": "ligabue-konzert-zurich",
+  "name": "Ligabue Konzert Zürich",
+  "count": 3
+ },
+ {
+  "slug": "ligabue-live-in-zurich",
+  "name": "Ligabue live in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "ligabue-switzerland",
+  "name": "Ligabue Switzerland",
+  "count": 3
+ },
+ {
   "slug": "ligabue-zurigo",
   "name": "Ligabue Zurigo",
+  "count": 3
+ },
+ {
+  "slug": "ligabue-zurich",
+  "name": "Ligabue Zürich",
+  "count": 3
+ },
+ {
+  "slug": "ligabue-a-zurich",
+  "name": "Ligabue à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "live-tour-europe-2025",
+  "name": "Live Tour Europe 2025",
+  "count": 3
+ },
+ {
+  "slug": "live-show",
+  "name": "Live-Show",
+  "count": 3
+ },
+ {
+  "slug": "locarno",
+  "name": "Locarno",
   "count": 3
  },
  {
@@ -1135,18 +4155,88 @@
   "count": 3
  },
  {
+  "slug": "ludovico-einaudi-5096c",
+  "name": "Ludovico Einaudi",
+  "count": 3
+ },
+ {
   "slug": "ludovico-einaudi-solo-piano",
   "name": "Ludovico Einaudi Solo Piano",
   "count": 3
  },
  {
-  "slug": "mahmood",
-  "name": "Mahmood",
+  "slug": "lyric-opera",
+  "name": "Lyric opera",
   "count": 3
  },
  {
-  "slug": "maneskin",
-  "name": "Maneskin",
+  "slug": "mahmood-konzert-zuerich",
+  "name": "Mahmood Konzert Zürich",
+  "count": 3
+ },
+ {
+  "slug": "mahmood-live-in-zurich",
+  "name": "Mahmood live in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "maneskin-en-concert-au-hallenstadion",
+  "name": "Maneskin en concert au Hallenstadion",
+  "count": 3
+ },
+ {
+  "slug": "maneskin-hallenstadion",
+  "name": "Maneskin Hallenstadion",
+  "count": 3
+ },
+ {
+  "slug": "maneskin-hallenstadion-zurich",
+  "name": "Maneskin Hallenstadion Zurich",
+  "count": 3
+ },
+ {
+  "slug": "maneskin-konzert-in-zurich",
+  "name": "Maneskin Konzert in Zürich",
+  "count": 3
+ },
+ {
+  "slug": "maneskin-live-in-hallenstadion",
+  "name": "Maneskin Live in Hallenstadion",
+  "count": 3
+ },
+ {
+  "slug": "maneskin-zurich-2",
+  "name": "Maneskin Zurich",
+  "count": 3
+ },
+ {
+  "slug": "maneskin-a-zurich",
+  "name": "Maneskin à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "marco-bellocchio",
+  "name": "Marco Bellocchio",
+  "count": 3
+ },
+ {
+  "slug": "marco-mengoni-hallenstadion",
+  "name": "Marco Mengoni Hallenstadion",
+  "count": 3
+ },
+ {
+  "slug": "marco-mengoni-in-zurich",
+  "name": "Marco Mengoni in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "marco-mengoni-zurich-2",
+  "name": "Marco Mengoni Zurich",
+  "count": 3
+ },
+ {
+  "slug": "maria-stuarda",
+  "name": "Maria Stuarda",
   "count": 3
  },
  {
@@ -1155,13 +4245,23 @@
   "count": 3
  },
  {
-  "slug": "max-pezzali",
-  "name": "Max Pezzali",
+  "slug": "martix-f8c4d",
+  "name": "Martix",
   "count": 3
  },
  {
-  "slug": "max-pezzali-forever-tour",
-  "name": "Max Pezzali Forever Tour",
+  "slug": "maserati-10b77",
+  "name": "Maserati",
+  "count": 3
+ },
+ {
+  "slug": "maurizio-colella",
+  "name": "Maurizio Colella",
+  "count": 3
+ },
+ {
+  "slug": "max-pezzali-63c51",
+  "name": "Max Pezzali",
   "count": 3
  },
  {
@@ -1170,13 +4270,48 @@
   "count": 3
  },
  {
-  "slug": "max-pezzali-tour-2026",
-  "name": "Max Pezzali Tour 2026",
+  "slug": "meilen",
+  "name": "Meilen",
   "count": 3
  },
  {
-  "slug": "milano",
-  "name": "Milano",
+  "slug": "merano-wine-festival",
+  "name": "Merano Wine Festival",
+  "count": 3
+ },
+ {
+  "slug": "milan-junior-camp",
+  "name": "Milan Junior Camp",
+  "count": 3
+ },
+ {
+  "slug": "moto-guzzi-64eff",
+  "name": "Moto Guzzi",
+  "count": 3
+ },
+ {
+  "slug": "mr-rain",
+  "name": "Mr Rain",
+  "count": 3
+ },
+ {
+  "slug": "musique-latine-suisse",
+  "name": "Musique latine Suisse",
+  "count": 3
+ },
+ {
+  "slug": "maneskin-zurich",
+  "name": "Måneskin Zürich",
+  "count": 3
+ },
+ {
+  "slug": "mobelgeschaft-winterthur",
+  "name": "Möbelgeschäft Winterthur",
+  "count": 3
+ },
+ {
+  "slug": "napule-c63d8",
+  "name": "Napulè",
   "count": 3
  },
  {
@@ -1185,8 +4320,43 @@
   "count": 3
  },
  {
+  "slug": "neapolitan-pizza",
+  "name": "Neapolitan pizza",
+  "count": 3
+ },
+ {
+  "slug": "neapolitanische-pizza",
+  "name": "Neapolitanische Pizza",
+  "count": 3
+ },
+ {
+  "slug": "negramaro",
+  "name": "Negramaro",
+  "count": 3
+ },
+ {
   "slug": "nek-berna",
   "name": "Nek Berna",
+  "count": 3
+ },
+ {
+  "slug": "nek-concert-bern",
+  "name": "Nek concert Bern",
+  "count": 3
+ },
+ {
+  "slug": "nek-in-zurich",
+  "name": "Nek in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "nek-konzert-bern",
+  "name": "Nek Konzert Bern",
+  "count": 3
+ },
+ {
+  "slug": "nek-konzert-zurich",
+  "name": "Nek Konzert Zürich",
   "count": 3
  },
  {
@@ -1195,13 +4365,108 @@
   "count": 3
  },
  {
+  "slug": "nek-a-berne",
+  "name": "Nek à Berne",
+  "count": 3
+ },
+ {
+  "slug": "nek-a-zurich",
+  "name": "Nek à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "nevermind-music-festival",
+  "name": "Nevermind Music Festival",
+  "count": 3
+ },
+ {
   "slug": "nino-dangelo",
   "name": "Nino D'Angelo",
   "count": 3
  },
  {
-  "slug": "paolo-conte",
-  "name": "Paolo Conte",
+  "slug": "nino-d-angelo",
+  "name": "Nino D'Angelo",
+  "count": 3
+ },
+ {
+  "slug": "nino-d-angelo-concert-in-zurich",
+  "name": "Nino D'Angelo concert in Zurich",
+  "count": 3
+ },
+ {
+  "slug": "nino-d-angelo-en-concert-a-zurich",
+  "name": "Nino D'Angelo en concert à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "nino-d-angelo-konzert-zuerich",
+  "name": "Nino D'Angelo Konzert Zürich",
+  "count": 3
+ },
+ {
+  "slug": "oh-vita",
+  "name": "Oh Vita!",
+  "count": 3
+ },
+ {
+  "slug": "oi-vita-mia",
+  "name": "Oi Vita Mia",
+  "count": 3
+ },
+ {
+  "slug": "omar-sosa-64cc1",
+  "name": "Omar Sosa",
+  "count": 3
+ },
+ {
+  "slug": "one-love",
+  "name": "One Love",
+  "count": 3
+ },
+ {
+  "slug": "opera-polska",
+  "name": "Opera Polska",
+  "count": 3
+ },
+ {
+  "slug": "opera",
+  "name": "Opéra",
+  "count": 3
+ },
+ {
+  "slug": "palajova-2025-tour",
+  "name": "Palajova 2025 Tour",
+  "count": 3
+ },
+ {
+  "slug": "paolo-fresu-5f403",
+  "name": "Paolo Fresu",
+  "count": 3
+ },
+ {
+  "slug": "parma-bc658",
+  "name": "Parma",
+  "count": 3
+ },
+ {
+  "slug": "pastificio-rana",
+  "name": "Pastificio Rana",
+  "count": 3
+ },
+ {
+  "slug": "perfetto-tour",
+  "name": "Perfetto Tour",
+  "count": 3
+ },
+ {
+  "slug": "petit-dejeuner-italien-a-zurich",
+  "name": "Petit-déjeuner italien à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "piaggio",
+  "name": "Piaggio",
   "count": 3
  },
  {
@@ -1210,8 +4475,93 @@
   "count": 3
  },
  {
+  "slug": "pierfrancesco-favino-schauspieler",
+  "name": "Pierfrancesco Favino Schauspieler",
+  "count": 3
+ },
+ {
+  "slug": "pino-e-gli-anticorpi",
+  "name": "Pino e gli Anticorpi",
+  "count": 3
+ },
+ {
   "slug": "pintus-a-zurigo",
   "name": "Pintus a Zurigo",
+  "count": 3
+ },
+ {
+  "slug": "pizza-napolitaine",
+  "name": "Pizza napolitaine",
+  "count": 3
+ },
+ {
+  "slug": "pizzaiolo-swiss-cup",
+  "name": "Pizzaiolo Swiss Cup",
+  "count": 3
+ },
+ {
+  "slug": "polli-b80b6",
+  "name": "Polli",
+  "count": 3
+ },
+ {
+  "slug": "pooh-4cdd1",
+  "name": "Pooh",
+  "count": 3
+ },
+ {
+  "slug": "postal-voting-italy",
+  "name": "Postal voting Italy",
+  "count": 3
+ },
+ {
+  "slug": "pouilles",
+  "name": "Pouilles",
+  "count": 3
+ },
+ {
+  "slug": "puma",
+  "name": "Puma",
+  "count": 3
+ },
+ {
+  "slug": "pupi-avati",
+  "name": "Pupi Avati",
+  "count": 3
+ },
+ {
+  "slug": "quadrifoglio",
+  "name": "Quadrifoglio",
+  "count": 3
+ },
+ {
+  "slug": "quattroporte",
+  "name": "Quattroporte",
+  "count": 3
+ },
+ {
+  "slug": "raffaele-tromiro",
+  "name": "Raffaele Tromiro",
+  "count": 3
+ },
+ {
+  "slug": "reggaeton-zurich-switzerland",
+  "name": "Reggaeton Zurich Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "restaurant-italien-a-zurich",
+  "name": "Restaurant italien à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "riccardo-milani",
+  "name": "Riccardo Milani",
+  "count": 3
+ },
+ {
+  "slug": "ricchi-e-poveri-560ab",
+  "name": "Ricchi e Poveri",
   "count": 3
  },
  {
@@ -1225,13 +4575,48 @@
   "count": 3
  },
  {
-  "slug": "salento",
-  "name": "Salento",
+  "slug": "roberto-mancini",
+  "name": "Roberto Mancini",
   "count": 3
  },
  {
-  "slug": "sfera-ebbasta",
-  "name": "Sfera Ebbasta",
+  "slug": "rock-italien",
+  "name": "rock italien",
+  "count": 3
+ },
+ {
+  "slug": "rolf-benz",
+  "name": "Rolf Benz",
+  "count": 3
+ },
+ {
+  "slug": "rubrica-politica",
+  "name": "Rubrica Politica",
+  "count": 3
+ },
+ {
+  "slug": "salento-apulia",
+  "name": "Salento Apulia",
+  "count": 3
+ },
+ {
+  "slug": "samir",
+  "name": "Samir",
+  "count": 3
+ },
+ {
+  "slug": "sauber-f1-team",
+  "name": "Sauber F1 Team",
+  "count": 3
+ },
+ {
+  "slug": "sei-nell-anima-european-leg",
+  "name": "Sei nell'anima European Leg",
+  "count": 3
+ },
+ {
+  "slug": "sergio-marchionne",
+  "name": "Sergio Marchionne",
   "count": 3
  },
  {
@@ -1245,8 +4630,53 @@
   "count": 3
  },
  {
+  "slug": "sindi-arifi",
+  "name": "Sindi Arifi",
+  "count": 3
+ },
+ {
+  "slug": "soul-jazz",
+  "name": "Soul Jazz",
+  "count": 3
+ },
+ {
   "slug": "ssc-napoli-da549",
   "name": "SSC Napoli",
+  "count": 3
+ },
+ {
+  "slug": "stand-up-comedy-zuerich",
+  "name": "Stand-up Comedy Zürich",
+  "count": 3
+ },
+ {
+  "slug": "team-coni-28113",
+  "name": "Team CONI",
+  "count": 3
+ },
+ {
+  "slug": "technogym-48990",
+  "name": "Technogym",
+  "count": 3
+ },
+ {
+  "slug": "technogym-suisse",
+  "name": "Technogym Suisse",
+  "count": 3
+ },
+ {
+  "slug": "technogym-switzerland",
+  "name": "Technogym Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "technogym-zuerich",
+  "name": "Technogym Zürich",
+  "count": 3
+ },
+ {
+  "slug": "terrasse-komplex-457",
+  "name": "Terrasse Komplex 457",
   "count": 3
  },
  {
@@ -1255,13 +4685,73 @@
   "count": 3
  },
  {
-  "slug": "turismo-delle-radici",
-  "name": "Turismo delle radici",
+  "slug": "theatre-du-leman-geneve",
+  "name": "Théâtre du Léman Genève",
   "count": 3
  },
  {
-  "slug": "uccio-de-santis",
-  "name": "Uccio De Santis",
+  "slug": "tiziano-ferro-84959",
+  "name": "Tiziano Ferro",
+  "count": 3
+ },
+ {
+  "slug": "tiziano-ferro-zurich-b58da",
+  "name": "Tiziano Ferro Zurich",
+  "count": 3
+ },
+ {
+  "slug": "tom-walker",
+  "name": "Tom Walker",
+  "count": 3
+ },
+ {
+  "slug": "tourism-apulia",
+  "name": "Tourism Apulia",
+  "count": 3
+ },
+ {
+  "slug": "tourisme-des-racines",
+  "name": "Tourisme des racines",
+  "count": 3
+ },
+ {
+  "slug": "tourisme-pouilles",
+  "name": "Tourisme Pouilles",
+  "count": 3
+ },
+ {
+  "slug": "tourismus-apulien",
+  "name": "Tourismus Apulien",
+  "count": 3
+ },
+ {
+  "slug": "triathlon",
+  "name": "Triathlon",
+  "count": 3
+ },
+ {
+  "slug": "trofeo-coni-kinder-sport",
+  "name": "Trofeo CONI Kinder+Sport",
+  "count": 3
+ },
+ {
+  "slug": "trofeo-coni-a-letranger",
+  "name": "Trofeo CONI à l'étranger",
+  "count": 3
+ },
+ {
+  "slug": "uccio-de-santis-schweiz",
+  "name": "Uccio De Santis Schweiz",
+  "count": 3
+ },
+ {
+  "slug": "umberto-tozzi-tickets",
+  "name": "Umberto Tozzi Tickets",
+  "count": 3
+ },
+ {
+  "slug": "umberto-tozzi-zurich-tickets",
+  "name": "Umberto Tozzi Zurich tickets",
   "count": 3
  },
  {
@@ -1270,8 +4760,78 @@
   "count": 3
  },
  {
+  "slug": "valentina-rosamilia-91daa",
+  "name": "Valentina Rosamilia",
+  "count": 3
+ },
+ {
+  "slug": "vallettopoli",
+  "name": "Vallettopoli",
+  "count": 3
+ },
+ {
+  "slug": "vespa-lxv-125",
+  "name": "Vespa LXV 125",
+  "count": 3
+ },
+ {
+  "slug": "vespa-primavera",
+  "name": "Vespa Primavera",
+  "count": 3
+ },
+ {
+  "slug": "vini-d-italia-2025",
+  "name": "Vini d'Italia 2025",
+  "count": 3
+ },
+ {
+  "slug": "vinum-c69a2",
+  "name": "Vinum",
+  "count": 3
+ },
+ {
+  "slug": "vote-par-correspondance-italie",
+  "name": "Vote par correspondance Italie",
+  "count": 3
+ },
+ {
+  "slug": "voter-depuis-la-suisse",
+  "name": "Voter depuis la Suisse",
+  "count": 3
+ },
+ {
   "slug": "warner-music",
   "name": "Warner Music",
+  "count": 3
+ },
+ {
+  "slug": "wettbewerb-ca349",
+  "name": "Wettbewerb",
+  "count": 3
+ },
+ {
+  "slug": "wylandhalle-henggart",
+  "name": "Wylandhalle Henggart",
+  "count": 3
+ },
+ {
+  "slug": "xenix-film",
+  "name": "Xenix Film",
+  "count": 3
+ },
+ {
+  "slug": "yoga-7274c",
+  "name": "Yoga",
+  "count": 3
+ },
+ {
+  "slug": "zucchero-concert-switzerland",
+  "name": "Zucchero concert Switzerland",
+  "count": 3
+ },
+ {
+  "slug": "zucchero-hallenstadion-concert",
+  "name": "Zucchero Hallenstadion concert",
   "count": 3
  },
  {
@@ -1285,8 +4845,18 @@
   "count": 3
  },
  {
-  "slug": "evenements-italiens-suisse",
-  "name": "événements italiens Suisse",
+  "slug": "zucchero-a-zurich",
+  "name": "Zucchero à Zurich",
+  "count": 3
+ },
+ {
+  "slug": "equipe-nationale-italienne-de-football-8789a",
+  "name": "équipe nationale italienne de football",
+  "count": 3
+ },
+ {
+  "slug": "evenements-italiens-en-suisse",
+  "name": "Événements italiens en Suisse",
   "count": 3
  },
  {
@@ -1310,8 +4880,8 @@
   "count": 2
  },
  {
-  "slug": "acqua-di-parma",
-  "name": "Acqua di Parma",
+  "slug": "abgesagte-konzerte-schweiz",
+  "name": "Abgesagte Konzerte Schweiz",
   "count": 2
  },
  {
@@ -1320,28 +4890,53 @@
   "count": 2
  },
  {
-  "slug": "alessandro-siani-zurigo",
-  "name": "Alessandro Siani Zurigo",
+  "slug": "al-bano-and-romina-power",
+  "name": "Al Bano and Romina Power",
   "count": 2
  },
  {
-  "slug": "amalfi-dinnershow-party-zurich",
-  "name": "Amalfi Dinnershow & Party Zürich",
+  "slug": "al-bano-et-romina-power",
+  "name": "Al Bano et Romina Power",
   "count": 2
  },
  {
-  "slug": "amalfi-five-hotel",
-  "name": "Amalfi Five Hotel",
+  "slug": "alex-terzariol",
+  "name": "Alex Terzariol",
+  "count": 2
+ },
+ {
+  "slug": "alhambra-geneva",
+  "name": "Alhambra Geneva",
+  "count": 2
+ },
+ {
+  "slug": "alhambra-genf",
+  "name": "Alhambra Genf",
+  "count": 2
+ },
+ {
+  "slug": "alhambra-geneve",
+  "name": "Alhambra Genève",
+  "count": 2
+ },
+ {
+  "slug": "allblues-konzerte-zurich",
+  "name": "Allblues Konzerte Zürich",
+  "count": 2
+ },
+ {
+  "slug": "allianz-franco-carbotti",
+  "name": "Allianz Franco Carbotti",
+  "count": 2
+ },
+ {
+  "slug": "amalfi-party-in-zurich",
+  "name": "Amalfi party in Zurich",
   "count": 2
  },
  {
   "slug": "amalfi-party-zurich",
   "name": "Amalfi Party Zürich",
-  "count": 2
- },
- {
-  "slug": "amalfi-penthouse",
-  "name": "Amalfi Penthouse",
   "count": 2
  },
  {
@@ -1355,8 +4950,8 @@
   "count": 2
  },
  {
-  "slug": "amalfi-zurich",
-  "name": "Amalfi Zürich",
+  "slug": "amarone",
+  "name": "Amarone",
   "count": 2
  },
  {
@@ -1365,8 +4960,28 @@
   "count": 2
  },
  {
-  "slug": "andrea-bocelli",
-  "name": "Andrea Bocelli",
+  "slug": "amore-iva-tour-schweiz",
+  "name": "Amore + Iva Tour Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "amore-iva-tour-suisse",
+  "name": "Amore + Iva Tour Suisse",
+  "count": 2
+ },
+ {
+  "slug": "amore-iva-tour-switzerland",
+  "name": "Amore + Iva Tour Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "ancora-tenores",
+  "name": "Ancora Tenores",
+  "count": 2
+ },
+ {
+  "slug": "andrea-bocelli-in-zurich",
+  "name": "Andrea Bocelli in Zurich",
   "count": 2
  },
  {
@@ -1375,18 +4990,63 @@
   "count": 2
  },
  {
-  "slug": "andrea-pucci-lugano",
-  "name": "Andrea Pucci Lugano",
+  "slug": "andrea-bocelli-a-zurich",
+  "name": "Andrea Bocelli à Zurich",
   "count": 2
  },
  {
-  "slug": "angelo-pintus",
-  "name": "Angelo Pintus",
+  "slug": "andrea-morricone",
+  "name": "Andrea Morricone",
+  "count": 2
+ },
+ {
+  "slug": "andrea-pucci-in-lucerne",
+  "name": "Andrea Pucci in Lucerne",
+  "count": 2
+ },
+ {
+  "slug": "andrea-pucci-lucerne",
+  "name": "Andrea Pucci Lucerne",
+  "count": 2
+ },
+ {
+  "slug": "andrea-pucci-luzern",
+  "name": "Andrea Pucci Luzern",
+  "count": 2
+ },
+ {
+  "slug": "angelo-duro-kongresshaus",
+  "name": "Angelo Duro Kongresshaus",
+  "count": 2
+ },
+ {
+  "slug": "angelo-duro-lugano",
+  "name": "Angelo Duro Lugano",
+  "count": 2
+ },
+ {
+  "slug": "angelo-duro-palazzo-dei-congressi",
+  "name": "Angelo Duro Palazzo dei Congressi",
+  "count": 2
+ },
+ {
+  "slug": "antinori-zurich-a8113",
+  "name": "Antinori Zurich",
+  "count": 2
+ },
+ {
+  "slug": "antonello-venditti-basel",
+  "name": "Antonello Venditti Basel",
   "count": 2
  },
  {
   "slug": "antonello-venditti-svizzera",
   "name": "Antonello Venditti Svizzera",
+  "count": 2
+ },
+ {
+  "slug": "antonio-medugno-in-zurich-d6242",
+  "name": "Antonio Medugno in Zurich",
   "count": 2
  },
  {
@@ -1400,18 +5060,38 @@
   "count": 2
  },
  {
+  "slug": "antonio-medugno-a-zurich",
+  "name": "Antonio Medugno à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "aprilia-racers-days-2023",
+  "name": "Aprilia Racers Days",
+  "count": 2
+ },
+ {
+  "slug": "aprilia-schweiz",
+  "name": "Aprilia Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "aprilia-suisse",
+  "name": "Aprilia Suisse",
+  "count": 2
+ },
+ {
   "slug": "arena-ginevra",
   "name": "Arena Ginevra",
   "count": 2
  },
  {
-  "slug": "art-exhibition",
-  "name": "Art exhibition",
+  "slug": "asri-basel",
+  "name": "ASRI Basel",
   "count": 2
  },
  {
-  "slug": "artecult",
-  "name": "Artecult",
+  "slug": "asri-basel-switzerland",
+  "name": "ASRI Basel Switzerland",
   "count": 2
  },
  {
@@ -1420,8 +5100,58 @@
   "count": 2
  },
  {
+  "slug": "asri-bale",
+  "name": "ASRI Bâle",
+  "count": 2
+ },
+ {
+  "slug": "auslandsitaliener-vertretung",
+  "name": "Auslandsitaliener Vertretung",
+  "count": 2
+ },
+ {
+  "slug": "auteurs-compositeurs-italiens",
+  "name": "Auteurs-compositeurs italiens",
+  "count": 2
+ },
+ {
+  "slug": "bakunin",
+  "name": "Bakunin",
+  "count": 2
+ },
+ {
+  "slug": "bern",
+  "name": "Bern",
+  "count": 2
+ },
+ {
+  "slug": "berne",
+  "name": "Berne",
+  "count": 2
+ },
+ {
+  "slug": "best-italian-wines",
+  "name": "Best Italian wines",
+  "count": 2
+ },
+ {
+  "slug": "biagio-izzo-in-zurich",
+  "name": "Biagio Izzo in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "biagio-izzo-zurich",
+  "name": "Biagio Izzo Zurich",
+  "count": 2
+ },
+ {
   "slug": "biagio-izzo-zurigo",
   "name": "Biagio Izzo Zurigo",
+  "count": 2
+ },
+ {
+  "slug": "biagio-izzo-zuerich",
+  "name": "Biagio Izzo Zürich",
   "count": 2
  },
  {
@@ -1440,13 +5170,78 @@
   "count": 2
  },
  {
+  "slug": "billets-gala-verdi-a-bale",
+  "name": "Billets Gala Verdi à Bâle",
+  "count": 2
+ },
+ {
+  "slug": "billets-gala-verdi-a-geneve",
+  "name": "Billets Gala Verdi à Genève",
+  "count": 2
+ },
+ {
+  "slug": "billets-jack-savoretti",
+  "name": "Billets Jack Savoretti",
+  "count": 2
+ },
+ {
+  "slug": "billets-ligabue-zurich",
+  "name": "Billets Ligabue Zurich",
+  "count": 2
+ },
+ {
+  "slug": "billets-marco-mengoni",
+  "name": "Billets Marco Mengoni",
+  "count": 2
+ },
+ {
+  "slug": "billets-nek",
+  "name": "Billets Nek",
+  "count": 2
+ },
+ {
+  "slug": "billets-umberto-tozzi",
+  "name": "Billets Umberto Tozzi",
+  "count": 2
+ },
+ {
+  "slug": "billets-umberto-tozzi-zurich",
+  "name": "Billets Umberto Tozzi Zurich",
+  "count": 2
+ },
+ {
+  "slug": "biere-italienne",
+  "name": "Bière italienne",
+  "count": 2
+ },
+ {
+  "slug": "bodybuilding-switzerland",
+  "name": "bodybuilding Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "bodybuilding-zurich",
+  "name": "Bodybuilding Zürich",
+  "count": 2
+ },
+ {
+  "slug": "bologna",
+  "name": "Bologna",
+  "count": 2
+ },
+ {
   "slug": "borghi-piu-belli",
   "name": "Borghi più belli",
   "count": 2
  },
  {
-  "slug": "brunori-sas",
-  "name": "Brunori Sas",
+  "slug": "boutique-technogym-zurich",
+  "name": "Boutique Technogym Zurich",
+  "count": 2
+ },
+ {
+  "slug": "brunch-a-l-italienne",
+  "name": "Brunch à l'italienne",
   "count": 2
  },
  {
@@ -1465,13 +5260,18 @@
   "count": 2
  },
  {
-  "slug": "caliente-2022",
-  "name": "Caliente 2022",
+  "slug": "ca-del-bosco-vinum",
+  "name": "Ca' del Bosco Vinum",
   "count": 2
  },
  {
-  "slug": "canto-delle-creature",
-  "name": "Canto delle Creature",
+  "slug": "caliente-zurich",
+  "name": "Caliente Zürich",
+  "count": 2
+ },
+ {
+  "slug": "caliente-2023",
+  "name": "Caliente!",
   "count": 2
  },
  {
@@ -1480,8 +5280,13 @@
   "count": 2
  },
  {
-  "slug": "carlo-verdone",
-  "name": "Carlo Verdone",
+  "slug": "carmelo-taglialegami",
+  "name": "Carmelo Taglialegami",
+  "count": 2
+ },
+ {
+  "slug": "carnaval",
+  "name": "Carnaval",
   "count": 2
  },
  {
@@ -1500,8 +5305,8 @@
   "count": 2
  },
  {
-  "slug": "carnia",
-  "name": "Carnia",
+  "slug": "carnival",
+  "name": "Carnival",
   "count": 2
  },
  {
@@ -1515,8 +5320,28 @@
   "count": 2
  },
  {
+  "slug": "checco-zalone-suisse",
+  "name": "Checco Zalone Suisse",
+  "count": 2
+ },
+ {
+  "slug": "checco-zalone-zurich",
+  "name": "Checco Zalone Zurich",
+  "count": 2
+ },
+ {
   "slug": "checco-zalone-zurigo",
   "name": "Checco Zalone Zurigo",
+  "count": 2
+ },
+ {
+  "slug": "checco-zalone-zuerich",
+  "name": "Checco Zalone Zürich",
+  "count": 2
+ },
+ {
+  "slug": "chef-des-ventes-franco-epifanio",
+  "name": "Chef des ventes Franco Epifanio",
   "count": 2
  },
  {
@@ -1525,13 +5350,13 @@
   "count": 2
  },
  {
-  "slug": "christian-de-sica",
-  "name": "Christian De Sica",
+  "slug": "christian-dior",
+  "name": "Christian Dior",
   "count": 2
  },
  {
-  "slug": "christian-dior",
-  "name": "Christian Dior",
+  "slug": "christmas-comedy",
+  "name": "Christmas comedy",
   "count": 2
  },
  {
@@ -1545,13 +5370,18 @@
   "count": 2
  },
  {
-  "slug": "cinepanettone",
-  "name": "Cinepanettone",
+  "slug": "circoscrizione-estero",
+  "name": "Circoscrizione Estero",
   "count": 2
  },
  {
-  "slug": "city-garage-in-wettingen",
-  "name": "City Garage in Wettingen",
+  "slug": "ciro-giustiniani",
+  "name": "Ciro Giustiniani",
+  "count": 2
+ },
+ {
+  "slug": "classical-music",
+  "name": "Classical music",
   "count": 2
  },
  {
@@ -1560,8 +5390,33 @@
   "count": 2
  },
  {
+  "slug": "comites-elections-2026-switzerland",
+  "name": "Comites elections 2026 Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "comites-en-suisse",
+  "name": "Comites en Suisse",
+  "count": 2
+ },
+ {
+  "slug": "comites-in-switzerland",
+  "name": "Comites in Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "comites-postal-voting",
+  "name": "Comites postal voting",
+  "count": 2
+ },
+ {
   "slug": "comites-san-gallo",
   "name": "Comites San Gallo",
+  "count": 2
+ },
+ {
+  "slug": "comites-schweiz",
+  "name": "Comites Schweiz",
   "count": 2
  },
  {
@@ -1570,8 +5425,138 @@
   "count": 2
  },
  {
+  "slug": "comites-wahlen-2026",
+  "name": "Comites Wahlen 2026",
+  "count": 2
+ },
+ {
+  "slug": "comedie-de-noel",
+  "name": "comédie de Noël",
+  "count": 2
+ },
+ {
+  "slug": "comedie-napolitaine",
+  "name": "Comédie napolitaine",
+  "count": 2
+ },
+ {
   "slug": "concert",
   "name": "concert",
+  "count": 2
+ },
+ {
+  "slug": "concert-de-ligabue-en-suisse",
+  "name": "Concert de Ligabue en Suisse",
+  "count": 2
+ },
+ {
+  "slug": "concert-de-nek-a-zurich",
+  "name": "Concert de Nek à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "concert-de-pupo-a-zurich",
+  "name": "Concert de Pupo à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "concert-ludovico-einaudi-solo-piano",
+  "name": "Concert Ludovico Einaudi Solo Piano",
+  "count": 2
+ },
+ {
+  "slug": "concert-max-pezzali-geneve",
+  "name": "Concert Max Pezzali Genève",
+  "count": 2
+ },
+ {
+  "slug": "concert-max-pezzali-zurich",
+  "name": "Concert Max Pezzali Zurich",
+  "count": 2
+ },
+ {
+  "slug": "concert-tickets-nek",
+  "name": "Concert tickets Nek",
+  "count": 2
+ },
+ {
+  "slug": "concert-umberto-tozzi",
+  "name": "Concert Umberto Tozzi",
+  "count": 2
+ },
+ {
+  "slug": "concert-zucchero-geneve",
+  "name": "Concert Zucchero Genève",
+  "count": 2
+ },
+ {
+  "slug": "concerts-annules-suisse",
+  "name": "Concerts annulés Suisse",
+  "count": 2
+ },
+ {
+  "slug": "concerts-au-tessin",
+  "name": "Concerts au Tessin",
+  "count": 2
+ },
+ {
+  "slug": "concerts-in-ticino",
+  "name": "Concerts in Ticino",
+  "count": 2
+ },
+ {
+  "slug": "concerts-zurich-2026",
+  "name": "Concerts Zurich 2026",
+  "count": 2
+ },
+ {
+  "slug": "concours-eros-ramazzotti",
+  "name": "Concours Eros Ramazzotti",
+  "count": 2
+ },
+ {
+  "slug": "concours-laura-pausini",
+  "name": "Concours Laura Pausini",
+  "count": 2
+ },
+ {
+  "slug": "coni-delegate-switzerland",
+  "name": "CONI delegate Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "coni-delegierter-schweiz",
+  "name": "CONI Delegierter Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "coni-jugendprojekt",
+  "name": "CONI Jugendprojekt",
+  "count": 2
+ },
+ {
+  "slug": "coni-youth-project",
+  "name": "CONI youth project",
+  "count": 2
+ },
+ {
+  "slug": "consorzio-vini-asolo-montello",
+  "name": "Consorzio Vini Asolo Montello",
+  "count": 2
+ },
+ {
+  "slug": "consul-paolucci",
+  "name": "Consul Paolucci",
+  "count": 2
+ },
+ {
+  "slug": "consulat-d-italie-zurich",
+  "name": "Consulat d'Italie Zurich",
+  "count": 2
+ },
+ {
+  "slug": "consulat-italien",
+  "name": "Consulat italien",
   "count": 2
  },
  {
@@ -1580,13 +5565,108 @@
   "count": 2
  },
  {
-  "slug": "die-grosse-giuseppe-verdi-gala",
-  "name": "Die grosse Giuseppe Verdi Gala",
+  "slug": "cosmetiques-italiens",
+  "name": "Cosmétiques italiens",
   "count": 2
  },
  {
-  "slug": "enit",
-  "name": "Enit",
+  "slug": "dante-alighieri-schweiz",
+  "name": "Dante Alighieri Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "design-italien-en-suisse-a4d9d",
+  "name": "Design italien en Suisse",
+  "count": 2
+ },
+ {
+  "slug": "die-100-besten-italienischen-restaurants-der-schweiz",
+  "name": "Die 100 besten italienischen Restaurants der Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "die-besten-italienischen-weine",
+  "name": "Die besten italienischen Weine",
+  "count": 2
+ },
+ {
+  "slug": "dinnershow",
+  "name": "Dinnershow",
+  "count": 2
+ },
+ {
+  "slug": "diplomazia-dello-sport",
+  "name": "Diplomazia dello sport",
+  "count": 2
+ },
+ {
+  "slug": "documentaire",
+  "name": "Documentaire",
+  "count": 2
+ },
+ {
+  "slug": "documentary",
+  "name": "Documentary",
+  "count": 2
+ },
+ {
+  "slug": "documents-for-italians-abroad",
+  "name": "Documents for Italians abroad",
+  "count": 2
+ },
+ {
+  "slug": "documents-pour-italiens-a-letranger",
+  "name": "Documents pour Italiens à l'étranger",
+  "count": 2
+ },
+ {
+  "slug": "dokumente-fur-italiener-im-ausland",
+  "name": "Dokumente für Italiener im Ausland",
+  "count": 2
+ },
+ {
+  "slug": "dolce-vita-zurich",
+  "name": "Dolce Vita Zurich",
+  "count": 2
+ },
+ {
+  "slug": "dolomiten",
+  "name": "Dolomiten",
+  "count": 2
+ },
+ {
+  "slug": "dolomites",
+  "name": "Dolomites",
+  "count": 2
+ },
+ {
+  "slug": "delegue-coni-suisse",
+  "name": "Délégué CONI Suisse",
+  "count": 2
+ },
+ {
+  "slug": "elections-comites-2026-suisse",
+  "name": "Elections Comites 2026 Suisse",
+  "count": 2
+ },
+ {
+  "slug": "electric-car",
+  "name": "Electric car",
+  "count": 2
+ },
+ {
+  "slug": "elektroauto",
+  "name": "Elektroauto",
+  "count": 2
+ },
+ {
+  "slug": "elezioni-comites-2026",
+  "name": "Elezioni Comites 2026",
+  "count": 2
+ },
+ {
+  "slug": "energy-supplier-in-italy",
+  "name": "Energy supplier in Italy",
   "count": 2
  },
  {
@@ -1600,13 +5680,28 @@
   "count": 2
  },
  {
+  "slug": "enrico-brignano-basel",
+  "name": "Enrico Brignano Basel",
+  "count": 2
+ },
+ {
+  "slug": "enrico-brignano-basel-switzerland",
+  "name": "Enrico Brignano Basel Switzerland",
+  "count": 2
+ },
+ {
   "slug": "enrico-brignano-basilea",
   "name": "Enrico Brignano Basilea",
   "count": 2
  },
  {
-  "slug": "eros-ramazzotti-2026",
-  "name": "Eros Ramazzotti 2026",
+  "slug": "enrico-brignano-bale",
+  "name": "Enrico Brignano Bâle",
+  "count": 2
+ },
+ {
+  "slug": "eros-ramazzotti-contest",
+  "name": "Eros Ramazzotti contest",
   "count": 2
  },
  {
@@ -1615,23 +5710,28 @@
   "count": 2
  },
  {
+  "slug": "eros-ramazzotti-suisse",
+  "name": "Eros Ramazzotti Suisse",
+  "count": 2
+ },
+ {
+  "slug": "eros-ramazzotti-switzerland",
+  "name": "Eros Ramazzotti Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "essai-moto",
+  "name": "Essai moto",
+  "count": 2
+ },
+ {
   "slug": "eu-eco-tandem",
   "name": "EU ECO TANDEM",
   "count": 2
  },
  {
-  "slug": "euro-2020-in-zurich-switzerland",
-  "name": "Euro 2020 in Zurich Switzerland",
-  "count": 2
- },
- {
-  "slug": "euro-2020-in-zurich",
-  "name": "Euro 2020 in Zürich",
-  "count": 2
- },
- {
-  "slug": "euro-2020-a-zurich",
-  "name": "Euro 2020 à Zurich",
+  "slug": "eu-eco-tandem-a091e",
+  "name": "EU Eco-Tandem",
   "count": 2
  },
  {
@@ -1642,6 +5742,11 @@
  {
   "slug": "eventi-in-italia",
   "name": "Eventi in Italia",
+  "count": 2
+ },
+ {
+  "slug": "eventi-italiani-zurigo",
+  "name": "eventi italiani Zurigo",
   "count": 2
  },
  {
@@ -1660,8 +5765,68 @@
   "count": 2
  },
  {
+  "slug": "fast-it",
+  "name": "Fast It",
+  "count": 2
+ },
+ {
+  "slug": "fast-it-online-portal",
+  "name": "Fast It online portal",
+  "count": 2
+ },
+ {
+  "slug": "fast-it-portal",
+  "name": "Fast It Portal",
+  "count": 2
+ },
+ {
+  "slug": "fespo-zurich",
+  "name": "FESPO Zurich",
+  "count": 2
+ },
+ {
   "slug": "festa-della-repubblica-italiana",
   "name": "Festa della Repubblica Italiana",
+  "count": 2
+ },
+ {
+  "slug": "festival-caliente",
+  "name": "Festival Caliente",
+  "count": 2
+ },
+ {
+  "slug": "festival-latino-zurich",
+  "name": "Festival latino Zurich",
+  "count": 2
+ },
+ {
+  "slug": "fiat-in-wurenlos",
+  "name": "Fiat in Würenlos",
+  "count": 2
+ },
+ {
+  "slug": "fiat-wurenlos",
+  "name": "Fiat Würenlos",
+  "count": 2
+ },
+ {
+  "slug": "fitnessstudio-zurich",
+  "name": "Fitnessstudio Zürich",
+  "count": 2
+ },
+ {
+  "slug": "florenz",
+  "name": "Florenz",
+  "count": 2
+ },
+ {
+  "slug": "football",
+  "name": "Football",
+  "count": 2
+ },
+ {
+  "slug": "football-pour-enfants-suisse",
+  "name": "Football pour enfants Suisse",
   "count": 2
  },
  {
@@ -1675,18 +5840,83 @@
   "count": 2
  },
  {
-  "slug": "fotos-italienische-konzerte-in-der-schweiz",
-  "name": "Fotos italienische Konzerte in der Schweiz",
+  "slug": "fournisseur-d-energie-en-italie",
+  "name": "Fournisseur d'énergie en Italie",
   "count": 2
  },
  {
-  "slug": "friuli-venezia-giulia",
-  "name": "Friuli Venezia Giulia",
+  "slug": "francesco-favino-acteur",
+  "name": "Francesco Favino acteur",
   "count": 2
  },
  {
-  "slug": "geneve",
-  "name": "Genève",
+  "slug": "franco-epifanio-sales-manager",
+  "name": "Franco Epifanio sales manager",
+  "count": 2
+ },
+ {
+  "slug": "fete-au-kasernenareal",
+  "name": "Fête au Kasernenareal",
+  "count": 2
+ },
+ {
+  "slug": "fete-de-la-republique",
+  "name": "Fête de la République",
+  "count": 2
+ },
+ {
+  "slug": "gala-giuseppe-verdi-geneve",
+  "name": "Gala Giuseppe Verdi Genève",
+  "count": 2
+ },
+ {
+  "slug": "gala-giuseppe-verdi-a-zurich",
+  "name": "Gala Giuseppe Verdi à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "gala-lyrique-a-geneve",
+  "name": "Gala lyrique à Genève",
+  "count": 2
+ },
+ {
+  "slug": "gala-verdi-en-suisse",
+  "name": "Gala Verdi en Suisse",
+  "count": 2
+ },
+ {
+  "slug": "gala-verdi-a-zurich",
+  "name": "Gala Verdi à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "gambero-rosso-in-zurich-9b801",
+  "name": "Gambero Rosso in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "gambero-rosso-a-zurich",
+  "name": "Gambero Rosso à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "gastronomie",
+  "name": "Gastronomie",
+  "count": 2
+ },
+ {
+  "slug": "gc-events-schweiz",
+  "name": "GC Events Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "gc-events-suisse",
+  "name": "GC Events Suisse",
+  "count": 2
+ },
+ {
+  "slug": "gc-events-switzerland",
+  "name": "GC Events Switzerland",
   "count": 2
  },
  {
@@ -1695,8 +5925,23 @@
   "count": 2
  },
  {
+  "slug": "ghali-concert-zurich",
+  "name": "Ghali concert Zurich",
+  "count": 2
+ },
+ {
   "slug": "ghali-concerto-a-zurigo",
   "name": "Ghali concerto a Zurigo",
+  "count": 2
+ },
+ {
+  "slug": "ghali-en-concert-a-zurich",
+  "name": "Ghali en concert à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "ghali-konzert-zuerich",
+  "name": "Ghali Konzert Zürich",
   "count": 2
  },
  {
@@ -1715,18 +5960,13 @@
   "count": 2
  },
  {
-  "slug": "gigi-dalessio",
-  "name": "Gigi D'Alessio",
+  "slug": "gigi-dagostino",
+  "name": "Gigi D'Agostino",
   "count": 2
  },
  {
   "slug": "gigi-dalessio-2025",
   "name": "Gigi D'Alessio 2025",
-  "count": 2
- },
- {
-  "slug": "gigi-dalessio-kongresshaus",
-  "name": "Gigi D'Alessio Kongresshaus",
   "count": 2
  },
  {
@@ -1740,6 +5980,11 @@
   "count": 2
  },
  {
+  "slug": "giuseppe-tornatore",
+  "name": "Giuseppe Tornatore",
+  "count": 2
+ },
+ {
   "slug": "giuseppe-verdi-gala-basel",
   "name": "Giuseppe Verdi Gala Basel",
   "count": 2
@@ -1750,13 +5995,48 @@
   "count": 2
  },
  {
-  "slug": "giuseppe-verdi-gala-genf",
-  "name": "Giuseppe Verdi Gala Genf",
+  "slug": "giuseppe-verdi-gala-geneva",
+  "name": "Giuseppe Verdi Gala Geneva",
   "count": 2
  },
  {
-  "slug": "giuseppe-verdi-gala-zurich",
-  "name": "Giuseppe Verdi Gala Zürich",
+  "slug": "giuseppe-verdi-gala-in-zurich",
+  "name": "Giuseppe Verdi Gala in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "giuseppe-verdi-oper",
+  "name": "Giuseppe Verdi Oper",
+  "count": 2
+ },
+ {
+  "slug": "giuseppe-verdi-opera-3e6f3",
+  "name": "Giuseppe Verdi opera",
+  "count": 2
+ },
+ {
+  "slug": "giuseppe-verdi-opera",
+  "name": "Giuseppe Verdi opéra",
+  "count": 2
+ },
+ {
+  "slug": "giuseppe-verdi-zurich-8ede8",
+  "name": "Giuseppe Verdi Zurich",
+  "count": 2
+ },
+ {
+  "slug": "giuseppe-verdi-a-zurich",
+  "name": "Giuseppe Verdi à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "gladiator-ii",
+  "name": "Gladiator II",
+  "count": 2
+ },
+ {
+  "slug": "gloria-forever-tour-schweiz",
+  "name": "Gloria Forever Tour Schweiz",
   "count": 2
  },
  {
@@ -1765,8 +6045,48 @@
   "count": 2
  },
  {
+  "slug": "horang-music-suisse",
+  "name": "Horang Music Suisse",
+  "count": 2
+ },
+ {
   "slug": "imprese-italiane",
   "name": "Imprese Italiane",
+  "count": 2
+ },
+ {
+  "slug": "institut-culturel-italien-zurich",
+  "name": "Institut culturel italien Zurich",
+  "count": 2
+ },
+ {
+  "slug": "interview",
+  "name": "Interview",
+  "count": 2
+ },
+ {
+  "slug": "interview-de-marco-mengoni",
+  "name": "Interview de Marco Mengoni",
+  "count": 2
+ },
+ {
+  "slug": "interview-de-zucchero",
+  "name": "Interview de Zucchero",
+  "count": 2
+ },
+ {
+  "slug": "interview-mit-zucchero",
+  "name": "Interview mit Zucchero",
+  "count": 2
+ },
+ {
+  "slug": "interview-with-marco-mengoni",
+  "name": "Interview with Marco Mengoni",
+  "count": 2
+ },
+ {
+  "slug": "interview-with-zucchero",
+  "name": "Interview with Zucchero",
   "count": 2
  },
  {
@@ -1775,8 +6095,13 @@
   "count": 2
  },
  {
-  "slug": "italian-brunch",
-  "name": "Italian Brunch",
+  "slug": "italian-beer",
+  "name": "Italian beer",
+  "count": 2
+ },
+ {
+  "slug": "italian-brunch-komplex-terrasse",
+  "name": "Italian Brunch Komplex Terrasse",
   "count": 2
  },
  {
@@ -1785,18 +6110,188 @@
   "count": 2
  },
  {
-  "slug": "italians-in-switzerland",
-  "name": "Italians in Switzerland",
+  "slug": "italian-cars-in-switzerland",
+  "name": "Italian cars in Switzerland",
   "count": 2
  },
  {
-  "slug": "italiener-in-der-schweiz",
-  "name": "Italiener in der Schweiz",
+  "slug": "italian-comedy",
+  "name": "Italian comedy",
   "count": 2
  },
  {
-  "slug": "italiens-en-suisse",
-  "name": "Italiens en Suisse",
+  "slug": "italian-constitutional-referendum",
+  "name": "Italian constitutional referendum",
+  "count": 2
+ },
+ {
+  "slug": "italian-consulate",
+  "name": "Italian Consulate",
+  "count": 2
+ },
+ {
+  "slug": "italian-cosmetics",
+  "name": "Italian cosmetics",
+  "count": 2
+ },
+ {
+  "slug": "italian-cultural-institute-zurich",
+  "name": "Italian Cultural Institute Zurich",
+  "count": 2
+ },
+ {
+  "slug": "italian-design-in-switzerland-327e1",
+  "name": "Italian design in Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "italian-emigration-switzerland",
+  "name": "Italian emigration Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "italian-festival-winterthur",
+  "name": "Italian festival Winterthur",
+  "count": 2
+ },
+ {
+  "slug": "italian-furniture-winterthur",
+  "name": "Italian furniture Winterthur",
+  "count": 2
+ },
+ {
+  "slug": "italian-language-week",
+  "name": "Italian Language Week",
+  "count": 2
+ },
+ {
+  "slug": "italian-music-in-horgen",
+  "name": "Italian music in Horgen",
+  "count": 2
+ },
+ {
+  "slug": "italian-opera-switzerland",
+  "name": "Italian opera Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "italian-perfume",
+  "name": "Italian perfume",
+  "count": 2
+ },
+ {
+  "slug": "italian-republic-day",
+  "name": "Italian Republic Day",
+  "count": 2
+ },
+ {
+  "slug": "italian-singer-songwriters",
+  "name": "Italian singer-songwriters",
+  "count": 2
+ },
+ {
+  "slug": "italian-wine",
+  "name": "Italian wine",
+  "count": 2
+ },
+ {
+  "slug": "italians-abroad",
+  "name": "Italians abroad",
+  "count": 2
+ },
+ {
+  "slug": "italiener-im-ausland",
+  "name": "Italiener im Ausland",
+  "count": 2
+ },
+ {
+  "slug": "italiener-in-der-schweiz-wahlen",
+  "name": "Italiener in der Schweiz Wahlen",
+  "count": 2
+ },
+ {
+  "slug": "italienische-auswanderung-schweiz",
+  "name": "Italienische Auswanderung Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "italienische-cantautori",
+  "name": "Italienische Cantautori",
+  "count": 2
+ },
+ {
+  "slug": "italienische-konzerte-schweiz-2026",
+  "name": "Italienische Konzerte Schweiz 2026",
+  "count": 2
+ },
+ {
+  "slug": "italienische-kosmetik",
+  "name": "Italienische Kosmetik",
+  "count": 2
+ },
+ {
+  "slug": "italienische-kultur-in-der-schweiz",
+  "name": "Italienische Kultur in der Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "italienische-musik-38308",
+  "name": "italienische Musik",
+  "count": 2
+ },
+ {
+  "slug": "italienische-musik-in-horgen",
+  "name": "Italienische Musik in Horgen",
+  "count": 2
+ },
+ {
+  "slug": "italienische-oper-schweiz",
+  "name": "Italienische Oper Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "italienischer-wein",
+  "name": "Italienischer Wein",
+  "count": 2
+ },
+ {
+  "slug": "italienisches-bier",
+  "name": "Italienisches Bier",
+  "count": 2
+ },
+ {
+  "slug": "italienisches-fest-winterthur",
+  "name": "Italienisches Fest Winterthur",
+  "count": 2
+ },
+ {
+  "slug": "italienisches-konsulat-zurich",
+  "name": "Italienisches Konsulat Zürich",
+  "count": 2
+ },
+ {
+  "slug": "italienisches-kultur-institut",
+  "name": "Italienisches Kultur Institut ",
+  "count": 2
+ },
+ {
+  "slug": "italienisches-parfum",
+  "name": "Italienisches Parfum",
+  "count": 2
+ },
+ {
+  "slug": "italienisches-restaurant",
+  "name": "Italienisches Restaurant",
+  "count": 2
+ },
+ {
+  "slug": "italiens-a-letranger",
+  "name": "Italiens à l'étranger",
+  "count": 2
+ },
+ {
+  "slug": "italy-national-team-jersey",
+  "name": "Italy national team jersey",
   "count": 2
  },
  {
@@ -1805,13 +6300,128 @@
   "count": 2
  },
  {
-  "slug": "jeep-schweiz",
-  "name": "Jeep Schweiz",
+  "slug": "iva-zanicchi-schweiz",
+  "name": "Iva Zanicchi Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "iva-zanicchi-suisse",
+  "name": "Iva Zanicchi Suisse",
+  "count": 2
+ },
+ {
+  "slug": "iva-zanicchi-switzerland",
+  "name": "Iva Zanicchi Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "jack-savoretti-concert",
+  "name": "Jack Savoretti concert",
+  "count": 2
+ },
+ {
+  "slug": "kameha-grand-zurich",
+  "name": "Kameha Grand Zurich",
+  "count": 2
+ },
+ {
+  "slug": "karneval",
+  "name": "Karneval",
+  "count": 2
+ },
+ {
+  "slug": "karting-schweiz",
+  "name": "Karting Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "karting-suisse",
+  "name": "Karting Suisse",
+  "count": 2
+ },
+ {
+  "slug": "karting-switzerland",
+  "name": "Karting Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "kasernenareal-festival",
+  "name": "Kasernenareal festival",
+  "count": 2
+ },
+ {
+  "slug": "kasernenareal-zurich",
+  "name": "Kasernenareal Zürich",
+  "count": 2
+ },
+ {
+  "slug": "kaufleuten-club",
+  "name": "Kaufleuten Club",
+  "count": 2
+ },
+ {
+  "slug": "kaufleuten-zurich-1afe9",
+  "name": "Kaufleuten Zurich",
+  "count": 2
+ },
+ {
+  "slug": "kaufleuten-zurich",
+  "name": "Kaufleuten Zürich",
+  "count": 2
+ },
+ {
+  "slug": "kids-football-switzerland",
+  "name": "Kids football Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "komoedientheater",
+  "name": "Komödientheater",
+  "count": 2
+ },
+ {
+  "slug": "konzerte-im-tessin",
+  "name": "Konzerte im Tessin",
+  "count": 2
+ },
+ {
+  "slug": "konzerte-tonhalle-zurich",
+  "name": "Konzerte Tonhalle Zürich",
+  "count": 2
+ },
+ {
+  "slug": "konzerte-zurich-2026",
+  "name": "Konzerte Zürich 2026",
+  "count": 2
+ },
+ {
+  "slug": "latin-festival-zurich",
+  "name": "Latin Festival Zürich",
+  "count": 2
+ },
+ {
+  "slug": "latin-musik-schweiz",
+  "name": "Latin Musik Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "laura-pausini-arena-geneve",
+  "name": "Laura Pausini Arena Geneve",
+  "count": 2
+ },
+ {
+  "slug": "laura-pausini-basel-konzert",
+  "name": "Laura Pausini Basel Konzert",
   "count": 2
  },
  {
   "slug": "laura-pausini-basilea",
   "name": "Laura Pausini Basilea",
+  "count": 2
+ },
+ {
+  "slug": "laura-pausini-concert-a-bale",
+  "name": "Laura Pausini concert à Bâle",
   "count": 2
  },
  {
@@ -1830,8 +6440,58 @@
   "count": 2
  },
  {
-  "slug": "le-grand-gala-giuseppe-verdi",
-  "name": "Le grand Gala Giuseppe Verdi",
+  "slug": "laura-pausini-ticket-contest",
+  "name": "Laura Pausini ticket contest",
+  "count": 2
+ },
+ {
+  "slug": "lazza-en-suisse",
+  "name": "Lazza en Suisse",
+  "count": 2
+ },
+ {
+  "slug": "lazza-in-zurich",
+  "name": "Lazza in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "lazza-schweiz",
+  "name": "Lazza Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "lazza-switzerland",
+  "name": "Lazza Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "lazza-tour-schweiz-2025",
+  "name": "Lazza Tour Schweiz 2025",
+  "count": 2
+ },
+ {
+  "slug": "lazza-zurich",
+  "name": "Lazza Zürich",
+  "count": 2
+ },
+ {
+  "slug": "lazza-a-zurich",
+  "name": "Lazza à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "leo",
+  "name": "LEO",
+  "count": 2
+ },
+ {
+  "slug": "leo-restaurant-bar-in-zurich",
+  "name": "Leo Restaurant & Bar in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "leo-ristorante-bar",
+  "name": "LEO Ristorante & Bar",
   "count": 2
  },
  {
@@ -1840,18 +6500,23 @@
   "count": 2
  },
  {
-  "slug": "ligabue-konzert-zurich",
-  "name": "Ligabue Konzert Zürich",
+  "slug": "liaisons-ferroviaires-suisse-italie",
+  "name": "Liaisons ferroviaires Suisse Italie",
   "count": 2
  },
  {
-  "slug": "ligabue-zurich",
-  "name": "Ligabue Zürich",
+  "slug": "live-nation",
+  "name": "Live Nation",
   "count": 2
  },
  {
-  "slug": "lirenas-gas-luce",
-  "name": "Lirenas Gas & Luce",
+  "slug": "live-nation-schweiz",
+  "name": "Live Nation Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "live-nation-suisse",
+  "name": "Live Nation Suisse",
   "count": 2
  },
  {
@@ -1860,8 +6525,18 @@
   "count": 2
  },
  {
-  "slug": "locarno",
-  "name": "Locarno",
+  "slug": "live-nation-switzerland",
+  "name": "Live Nation Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "live-show-708b8",
+  "name": "live show",
+  "count": 2
+ },
+ {
+  "slug": "luca-sepe",
+  "name": "Luca Sepe",
   "count": 2
  },
  {
@@ -1870,18 +6545,43 @@
   "count": 2
  },
  {
+  "slug": "ludovico-einaudi-at-the-hallenstadion-zurich",
+  "name": "Ludovico Einaudi at the Hallenstadion Zurich",
+  "count": 2
+ },
+ {
+  "slug": "ludovico-einaudi-au-hallenstadion-de-zurich",
+  "name": "Ludovico Einaudi au Hallenstadion de Zurich",
+  "count": 2
+ },
+ {
+  "slug": "ludovico-einaudi-hallenstadion-zuerich",
+  "name": "Ludovico Einaudi Hallenstadion Zürich",
+  "count": 2
+ },
+ {
+  "slug": "ludovico-einaudi-solo-piano-konzert",
+  "name": "Ludovico Einaudi Solo Piano Konzert",
+  "count": 2
+ },
+ {
+  "slug": "ludovico-einaudi-solo-piano-tour",
+  "name": "Ludovico Einaudi Solo Piano tour",
+  "count": 2
+ },
+ {
   "slug": "ludovico-einaudi-tonhalle",
   "name": "Ludovico Einaudi Tonhalle",
   "count": 2
  },
  {
-  "slug": "lugano-schweiz",
-  "name": "Lugano Schweiz",
+  "slug": "ludovico-einaudi-tonhalle-zurich",
+  "name": "Ludovico Einaudi Tonhalle Zürich",
   "count": 2
  },
  {
-  "slug": "lyric-opera",
-  "name": "Lyric opera",
+  "slug": "lugana-d-o-c",
+  "name": "Lugana D.O.C.",
   "count": 2
  },
  {
@@ -1905,13 +6605,38 @@
   "count": 2
  },
  {
+  "slug": "maillot-de-la-nationale",
+  "name": "Maillot de la Nationale",
+  "count": 2
+ },
+ {
   "slug": "mainland-schweiz",
   "name": "Mainland Schweiz",
   "count": 2
  },
  {
-  "slug": "maneskin-hallenstadion",
-  "name": "Maneskin Hallenstadion",
+  "slug": "mandello-del-lario",
+  "name": "Mandello del Lario",
+  "count": 2
+ },
+ {
+  "slug": "maneskin-im-hallenstadion",
+  "name": "Maneskin im Hallenstadion",
+  "count": 2
+ },
+ {
+  "slug": "maneskin-live-in-zurich",
+  "name": "Maneskin LIVE in Zürich",
+  "count": 2
+ },
+ {
+  "slug": "maneskin-tour-2023-in-der-schweiz",
+  "name": "Maneskin Tour 2023 in der Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "maneskin-world-tour-2023",
+  "name": "Maneskin World Tour 2023",
   "count": 2
  },
  {
@@ -1925,6 +6650,16 @@
   "count": 2
  },
  {
+  "slug": "mantova-summer-festival-2024",
+  "name": "Mantova Summer Festival 2024",
+  "count": 2
+ },
+ {
+  "slug": "marco-bellocchio-regisseur",
+  "name": "Marco Bellocchio Regisseur",
+  "count": 2
+ },
+ {
   "slug": "marco-masini-2025",
   "name": "Marco Masini 2025",
   "count": 2
@@ -1935,18 +6670,38 @@
   "count": 2
  },
  {
-  "slug": "marco-mengoni-hallenstadion-zurich",
-  "name": "Marco Mengoni Hallenstadion Zürich",
+  "slug": "marco-mengoni-geneva",
+  "name": "Marco Mengoni Geneva",
   "count": 2
  },
  {
-  "slug": "marco-mengoni-zurich",
-  "name": "Marco Mengoni Zürich",
+  "slug": "marco-mengoni-genf",
+  "name": "Marco Mengoni Genf",
   "count": 2
  },
  {
-  "slug": "mario-biondi-zurich",
-  "name": "Mario Biondi Zürich",
+  "slug": "marco-mengoni-konzert-zuerich",
+  "name": "Marco Mengoni Konzert Zürich",
+  "count": 2
+ },
+ {
+  "slug": "marco-mengoni-switzerland",
+  "name": "Marco Mengoni Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "marco-mengoni-tickets",
+  "name": "Marco Mengoni tickets",
+  "count": 2
+ },
+ {
+  "slug": "marco-mengoni-tour-2025-schweiz",
+  "name": "Marco Mengoni Tour 2025 Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "marco-mengoni-a-geneve",
+  "name": "Marco Mengoni à Genève",
   "count": 2
  },
  {
@@ -1955,23 +6710,63 @@
   "count": 2
  },
  {
+  "slug": "massimo-ranieri",
+  "name": "Massimo Ranieri",
+  "count": 2
+ },
+ {
+  "slug": "max-angioni",
+  "name": "Max Angioni",
+  "count": 2
+ },
+ {
   "slug": "max-forever-goes-to-europe-tour-2026",
   "name": "Max Forever Goes to Europe Tour 2026",
   "count": 2
  },
  {
-  "slug": "michele-zarrillo",
-  "name": "Michele Zarrillo",
+  "slug": "max-pezzali-konzert-genf",
+  "name": "Max Pezzali Konzert Genf",
   "count": 2
  },
  {
-  "slug": "michele-zarrillo-horgen",
-  "name": "Michele Zarrillo Horgen",
+  "slug": "max-pezzali-konzert-zuerich",
+  "name": "Max Pezzali Konzert Zürich",
   "count": 2
  },
  {
-  "slug": "mindswiss",
-  "name": "mindswiss",
+  "slug": "max-pezzali-live-in-geneva",
+  "name": "Max Pezzali live in Geneva",
+  "count": 2
+ },
+ {
+  "slug": "max-pezzali-live-in-zurich",
+  "name": "Max Pezzali live in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "meilleurs-vins-italiens",
+  "name": "Meilleurs vins italiens",
+  "count": 2
+ },
+ {
+  "slug": "mercado-mundial-festival",
+  "name": "Mercado Mundial festival",
+  "count": 2
+ },
+ {
+  "slug": "mercado-mundial-street-food",
+  "name": "Mercado Mundial street food",
+  "count": 2
+ },
+ {
+  "slug": "meubles-italiens-winterthur",
+  "name": "Meubles italiens Winterthur",
+  "count": 2
+ },
+ {
+  "slug": "modena",
+  "name": "Modena",
   "count": 2
  },
  {
@@ -1980,8 +6775,23 @@
   "count": 2
  },
  {
-  "slug": "moto-guzzi",
-  "name": "Moto Guzzi",
+  "slug": "moto",
+  "name": "Moto",
+  "count": 2
+ },
+ {
+  "slug": "motor-village-zurich",
+  "name": "Motor Village Zurich",
+  "count": 2
+ },
+ {
+  "slug": "motorcycle",
+  "name": "Motorcycle",
+  "count": 2
+ },
+ {
+  "slug": "motorrad",
+  "name": "Motorrad",
   "count": 2
  },
  {
@@ -1990,13 +6800,88 @@
   "count": 2
  },
  {
-  "slug": "maneskin-zurich",
-  "name": "Måneskin Zürich",
+  "slug": "mudec-milan",
+  "name": "Mudec Milan",
+  "count": 2
+ },
+ {
+  "slug": "musical-theater-basel-switzerland",
+  "name": "Musical Theater Basel Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "musical-theater-bale",
+  "name": "Musical Theater Bâle",
+  "count": 2
+ },
+ {
+  "slug": "musique-italienne-a-horgen",
+  "name": "Musique italienne à Horgen",
+  "count": 2
+ },
+ {
+  "slug": "my-italy",
+  "name": "My Italy",
   "count": 2
  },
  {
   "slug": "nabucco",
   "name": "Nabucco",
+  "count": 2
+ },
+ {
+  "slug": "nach-italien-reisen",
+  "name": "Nach Italien reisen",
+  "count": 2
+ },
+ {
+  "slug": "naples",
+  "name": "Naples",
+  "count": 2
+ },
+ {
+  "slug": "neapolitan-comedy",
+  "name": "Neapolitan comedy",
+  "count": 2
+ },
+ {
+  "slug": "neapolitanische-komik",
+  "name": "Neapolitanische Komik",
+  "count": 2
+ },
+ {
+  "slug": "nek-concert-zurich",
+  "name": "Nek concert Zurich",
+  "count": 2
+ },
+ {
+  "slug": "nek-zurich",
+  "name": "Nek Zürich",
+  "count": 2
+ },
+ {
+  "slug": "neue-centrum-garage",
+  "name": "Neue Centrum Garage",
+  "count": 2
+ },
+ {
+  "slug": "neue-centrum-garage-wurenlos",
+  "name": "Neue Centrum Garage Würenlos",
+  "count": 2
+ },
+ {
+  "slug": "neues-album-jack-savoretti",
+  "name": "Neues Album Jack Savoretti",
+  "count": 2
+ },
+ {
+  "slug": "nevermind-music-festival-bellinzona",
+  "name": "Nevermind Music Festival Bellinzona",
+  "count": 2
+ },
+ {
+  "slug": "nightlife-italienne-suisse",
+  "name": "Nightlife italienne Suisse",
   "count": 2
  },
  {
@@ -2015,8 +6900,18 @@
   "count": 2
  },
  {
+  "slug": "notte-della-taranta",
+  "name": "Notte della Taranta",
+  "count": 2
+ },
+ {
   "slug": "notte-italiana-di-carnevale-dietikon",
   "name": "Notte italiana di carnevale Dietikon",
+  "count": 2
+ },
+ {
+  "slug": "nouvel-album-jack-savoretti",
+  "name": "Nouvel album Jack Savoretti",
   "count": 2
  },
  {
@@ -2030,8 +6925,18 @@
   "count": 2
  },
  {
-  "slug": "oper",
-  "name": "Oper",
+  "slug": "online-couples-therapy-switzerland",
+  "name": "Online couples therapy Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "opera-2579c",
+  "name": "Opera",
+  "count": 2
+ },
+ {
+  "slug": "opera-gala-geneva",
+  "name": "Opera gala Geneva",
   "count": 2
  },
  {
@@ -2040,13 +6945,28 @@
   "count": 2
  },
  {
+  "slug": "opera-polska-zurich-28518",
+  "name": "Opera Polska Zurich",
+  "count": 2
+ },
+ {
+  "slug": "opera-polska-a-zurich",
+  "name": "Opera Polska à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "operngala-genf",
+  "name": "Operngala Genf",
+  "count": 2
+ },
+ {
   "slug": "opus-one",
   "name": "Opus One",
   "count": 2
  },
  {
-  "slug": "opera-lyrique",
-  "name": "Opéra lyrique",
+  "slug": "paartherapie-online-schweiz",
+  "name": "Paartherapie online Schweiz",
   "count": 2
  },
  {
@@ -2055,43 +6975,38 @@
   "count": 2
  },
  {
+  "slug": "parfum-italien",
+  "name": "Parfum italien",
+  "count": 2
+ },
+ {
   "slug": "per-cosa-si-vota-al-referendum",
   "name": "Per cosa si vota al Referendum",
   "count": 2
  },
  {
-  "slug": "photos-concerts-italiens-en-suisse",
-  "name": "Photos concerts italiens en Suisse",
+  "slug": "piaggio-schweiz",
+  "name": "Piaggio Schweiz",
   "count": 2
  },
  {
-  "slug": "photos-italian-concerts-in-switzerland",
-  "name": "Photos Italian concerts in Switzerland",
+  "slug": "piaggio-suisse",
+  "name": "Piaggio Suisse",
   "count": 2
  },
  {
-  "slug": "photos-italian-events-in-switzerland",
-  "name": "Photos Italian events in Switzerland",
+  "slug": "piaggio-switzerland",
+  "name": "Piaggio Switzerland",
   "count": 2
  },
  {
-  "slug": "photos-evenements-italiens-en-suisse",
-  "name": "Photos événements italiens en Suisse",
+  "slug": "piazza-grande-locarno-konzerte",
+  "name": "Piazza Grande Locarno Konzerte",
   "count": 2
  },
  {
-  "slug": "pierfrancesco-favino-schauspieler",
-  "name": "Pierfrancesco Favino Schauspieler",
-  "count": 2
- },
- {
-  "slug": "pintus-bau-tour-2023",
-  "name": "Pintus Bau Tour 2023",
-  "count": 2
- },
- {
-  "slug": "pio-e-amedeo-lugano",
-  "name": "Pio E Amedeo Lugano",
+  "slug": "pino-campagna",
+  "name": "Pino Campagna",
   "count": 2
  },
  {
@@ -2105,13 +7020,48 @@
   "count": 2
  },
  {
+  "slug": "pizzica",
+  "name": "Pizzica",
+  "count": 2
+ },
+ {
   "slug": "placido-domingo",
   "name": "Plácido Domingo",
   "count": 2
  },
  {
+  "slug": "placido-domingo-geneva",
+  "name": "Plácido Domingo Geneva",
+  "count": 2
+ },
+ {
+  "slug": "placido-domingo-genf",
+  "name": "Plácido Domingo Genf",
+  "count": 2
+ },
+ {
+  "slug": "placido-domingo-a-geneve",
+  "name": "Plácido Domingo à Genève",
+  "count": 2
+ },
+ {
+  "slug": "portail-fast-it",
+  "name": "Portail Fast It",
+  "count": 2
+ },
+ {
+  "slug": "priefrancesco-favino-actor",
+  "name": "Priefrancesco Favino actor",
+  "count": 2
+ },
+ {
   "slug": "produits-made-in-italy",
   "name": "Produits Made in Italy",
+  "count": 2
+ },
+ {
+  "slug": "projet-jeunes-coni",
+  "name": "Projet jeunes CONI",
   "count": 2
  },
  {
@@ -2125,8 +7075,43 @@
   "count": 2
  },
  {
-  "slug": "puglia",
-  "name": "Puglia",
+  "slug": "psychologe-auf-italienisch",
+  "name": "Psychologe auf Italienisch",
+  "count": 2
+ },
+ {
+  "slug": "psychologist-in-italian",
+  "name": "Psychologist in Italian",
+  "count": 2
+ },
+ {
+  "slug": "psychologue-en-italien",
+  "name": "Psychologue en italien",
+  "count": 2
+ },
+ {
+  "slug": "pupo-concert-in-zurich",
+  "name": "Pupo concert in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "pupo-en-suisse",
+  "name": "Pupo en Suisse",
+  "count": 2
+ },
+ {
+  "slug": "pupo-in-der-schweiz",
+  "name": "Pupo in der Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "pupo-in-switzerland",
+  "name": "Pupo in Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "pupo-konzert-zuerich",
+  "name": "Pupo Konzert Zürich",
   "count": 2
  },
  {
@@ -2135,13 +7120,28 @@
   "count": 2
  },
  {
-  "slug": "riccardo-scamarcio",
-  "name": "Riccardo Scamarcio",
+  "slug": "raffaele-casarano",
+  "name": "Raffaele Casarano",
   "count": 2
  },
  {
-  "slug": "ricchi-e-poveri",
-  "name": "Ricchi e Poveri",
+  "slug": "reggaeton-en-suisse",
+  "name": "Reggaeton en Suisse",
+  "count": 2
+ },
+ {
+  "slug": "reggaeton-zurich",
+  "name": "Reggaeton Zürich",
+  "count": 2
+ },
+ {
+  "slug": "representation-of-italians-abroad",
+  "name": "Representation of Italians abroad",
+  "count": 2
+ },
+ {
+  "slug": "representation-des-italiens-de-letranger",
+  "name": "Représentation des Italiens de l'étranger",
   "count": 2
  },
  {
@@ -2155,6 +7155,11 @@
   "count": 2
  },
  {
+  "slug": "ristorante-vivace-zurich",
+  "name": "Ristorante Vivace Zurich",
+  "count": 2
+ },
+ {
   "slug": "roma",
   "name": "Roma",
   "count": 2
@@ -2165,13 +7170,68 @@
   "count": 2
  },
  {
-  "slug": "salute",
-  "name": "Salute",
+  "slug": "rooftop-restaurant-in-zurich",
+  "name": "Rooftop Restaurant in Zurich",
   "count": 2
  },
  {
-  "slug": "sbb",
-  "name": "SBB",
+  "slug": "rooftop-restaurant-zurich",
+  "name": "Rooftop Restaurant Zürich",
+  "count": 2
+ },
+ {
+  "slug": "rooftop-zurich",
+  "name": "Rooftop Zurich",
+  "count": 2
+ },
+ {
+  "slug": "roots-tourism-88b3c",
+  "name": "Roots tourism",
+  "count": 2
+ },
+ {
+  "slug": "residence-secondaire-en-italie",
+  "name": "Résidence secondaire en Italie",
+  "count": 2
+ },
+ {
+  "slug": "salento-apulien",
+  "name": "Salento Apulien",
+  "count": 2
+ },
+ {
+  "slug": "salento-pouilles",
+  "name": "Salento Pouilles",
+  "count": 2
+ },
+ {
+  "slug": "salle-des-fetes-thonex",
+  "name": "Salle des Fêtes Thônex",
+  "count": 2
+ },
+ {
+  "slug": "salle-metropole-losanna",
+  "name": "Salle Métropole, Losanna",
+  "count": 2
+ },
+ {
+  "slug": "salsa-in-zurich",
+  "name": "Salsa in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "salsa-zurich",
+  "name": "Salsa Zürich",
+  "count": 2
+ },
+ {
+  "slug": "salsa-a-zurich",
+  "name": "Salsa à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "salute",
+  "name": "Salute",
   "count": 2
  },
  {
@@ -2185,8 +7245,43 @@
   "count": 2
  },
  {
+  "slug": "second-home-in-italy",
+  "name": "Second home in Italy",
+  "count": 2
+ },
+ {
+  "slug": "semaine-de-la-langue-italienne",
+  "name": "Semaine de la langue italienne",
+  "count": 2
+ },
+ {
   "slug": "settimana-della-lingua-italiana",
   "name": "Settimana della lingua italiana",
+  "count": 2
+ },
+ {
+  "slug": "soiree-italienne-zurich",
+  "name": "Soirée italienne Zurich",
+  "count": 2
+ },
+ {
+  "slug": "stash-du-groupe-the-kolors",
+  "name": "Stash du groupe The Kolors",
+  "count": 2
+ },
+ {
+  "slug": "stash-from-the-kolors",
+  "name": "Stash from The Kolors",
+  "count": 2
+ },
+ {
+  "slug": "stash-von-the-kolors",
+  "name": "Stash von The Kolors",
+  "count": 2
+ },
+ {
+  "slug": "street-food-festival",
+  "name": "Street Food Festival",
   "count": 2
  },
  {
@@ -2200,8 +7295,23 @@
   "count": 2
  },
  {
-  "slug": "tananai",
-  "name": "Tananai",
+  "slug": "tag-der-republik",
+  "name": "Tag der Republik",
+  "count": 2
+ },
+ {
+  "slug": "tananai-en-concert-a-zurich",
+  "name": "Tananai en concert à Zurich",
+  "count": 2
+ },
+ {
+  "slug": "tananai-konzert-zuerich",
+  "name": "Tananai Konzert Zürich",
+  "count": 2
+ },
+ {
+  "slug": "tananai-live-in-zurich",
+  "name": "Tananai live in Zurich",
   "count": 2
  },
  {
@@ -2210,8 +7320,8 @@
   "count": 2
  },
  {
-  "slug": "technogym-schweiz",
-  "name": "Technogym Schweiz",
+  "slug": "technogym-zurich-store",
+  "name": "Technogym Zurich store",
   "count": 2
  },
  {
@@ -2220,13 +7330,53 @@
   "count": 2
  },
  {
+  "slug": "test-ride",
+  "name": "Test ride",
+  "count": 2
+ },
+ {
+  "slug": "test-drive-avec-jeep",
+  "name": "Test-Drive avec Jeep",
+  "count": 2
+ },
+ {
+  "slug": "test-drive-mit-jeep",
+  "name": "Test-Drive mit Jeep",
+  "count": 2
+ },
+ {
+  "slug": "test-drive-with-jeep",
+  "name": "Test-Drive with Jeep",
+  "count": 2
+ },
+ {
+  "slug": "testbericht",
+  "name": "Testbericht",
+  "count": 2
+ },
+ {
   "slug": "the-best-of-ennio-morricone-in-svizzera",
   "name": "The Best of Ennio Morricone in Svizzera",
   "count": 2
  },
  {
-  "slug": "the-grand-giuseppe-verdi-gala",
-  "name": "The Grand Giuseppe Verdi Gala",
+  "slug": "the-best-of-ennio-morricone-in-switzerland",
+  "name": "The best of Ennio Morricone in Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "the-best-of-ennio-morricone-schweiz",
+  "name": "The Best Of Ennio Morricone Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "the-best-of-ennio-morricone-suisse",
+  "name": "The best of Ennio Morricone Suisse",
+  "count": 2
+ },
+ {
+  "slug": "the-hall-in-zurich",
+  "name": "The Hall in Zurich",
   "count": 2
  },
  {
@@ -2235,8 +7385,28 @@
   "count": 2
  },
  {
+  "slug": "the-hall-zurich",
+  "name": "The Hall Zürich",
+  "count": 2
+ },
+ {
+  "slug": "the-hall-a-zurich",
+  "name": "The Hall à Zurich",
+  "count": 2
+ },
+ {
   "slug": "the-kolors",
   "name": "The Kolors",
+  "count": 2
+ },
+ {
+  "slug": "the-kolors-in-zurich",
+  "name": "The Kolors in Zürich",
+  "count": 2
+ },
+ {
+  "slug": "the-kolors-live-in-zurich",
+  "name": "The Kolors live in Zurich",
   "count": 2
  },
  {
@@ -2245,13 +7415,108 @@
   "count": 2
  },
  {
-  "slug": "toni-servillo",
-  "name": "Toni Servillo",
+  "slug": "the-kolors-a-zurich",
+  "name": "The Kolors à Zurich",
   "count": 2
  },
  {
-  "slug": "tourisme-des-racines",
-  "name": "Tourisme des racines",
+  "slug": "the-scorpionship",
+  "name": "The Scorpionship",
+  "count": 2
+ },
+ {
+  "slug": "therapie-de-couple-en-ligne-suisse",
+  "name": "Thérapie de couple en ligne Suisse",
+  "count": 2
+ },
+ {
+  "slug": "tickets-laura-pausini-geneva",
+  "name": "Tickets Laura Pausini Geneva",
+  "count": 2
+ },
+ {
+  "slug": "tickets-ligabue-zurich",
+  "name": "Tickets Ligabue Zurich",
+  "count": 2
+ },
+ {
+  "slug": "tickets-ludovico-einaudi-zurich",
+  "name": "Tickets Ludovico Einaudi Zürich",
+  "count": 2
+ },
+ {
+  "slug": "tilo",
+  "name": "TILO",
+  "count": 2
+ },
+ {
+  "slug": "tiziano-ferro-concert",
+  "name": "Tiziano Ferro concert",
+  "count": 2
+ },
+ {
+  "slug": "tiziano-ferro-zurich",
+  "name": "Tiziano Ferro Zürich",
+  "count": 2
+ },
+ {
+  "slug": "tonhalle-de-zurich",
+  "name": "Tonhalle de Zurich",
+  "count": 2
+ },
+ {
+  "slug": "tonhalle-zurich-951bc",
+  "name": "Tonhalle Zurich",
+  "count": 2
+ },
+ {
+  "slug": "tonhalle-zurich",
+  "name": "Tonhalle Zürich",
+  "count": 2
+ },
+ {
+  "slug": "tony-colombo",
+  "name": "Tony Colombo",
+  "count": 2
+ },
+ {
+  "slug": "tony-colombo-murg",
+  "name": "Tony Colombo Murg",
+  "count": 2
+ },
+ {
+  "slug": "tony-colombo-2",
+  "name": "Tony Colombo Tour 2025",
+  "count": 2
+ },
+ {
+  "slug": "top-italian-restaurants",
+  "name": "Top Italian Restaurants",
+  "count": 2
+ },
+ {
+  "slug": "tour-maneskin-2023-en-suisse",
+  "name": "Tour Maneskin 2023 en Suisse",
+  "count": 2
+ },
+ {
+  "slug": "tradizione-e-tradimento",
+  "name": "Tradizione e Tradimento",
+  "count": 2
+ },
+ {
+  "slug": "trikot-der-nationalmannschaft",
+  "name": "Trikot der Nationalmannschaft",
+  "count": 2
+ },
+ {
+  "slug": "uccio-de-santis-suisse",
+  "name": "Uccio De Santis Suisse",
+  "count": 2
+ },
+ {
+  "slug": "uccio-de-santis-switzerland",
+  "name": "Uccio De Santis Switzerland",
   "count": 2
  },
  {
@@ -2270,13 +7535,18 @@
   "count": 2
  },
  {
-  "slug": "umberto-tozzi-kongresshaus",
-  "name": "Umberto Tozzi Kongresshaus",
+  "slug": "umberto-tozzi-in-concert",
+  "name": "Umberto Tozzi in concert",
   "count": 2
  },
  {
-  "slug": "umberto-tozzi-schweiz",
-  "name": "Umberto Tozzi Schweiz",
+  "slug": "umberto-tozzi-in-zurich",
+  "name": "Umberto Tozzi in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "unesco-world-heritage",
+  "name": "UNESCO World Heritage",
   "count": 2
  },
  {
@@ -2290,8 +7560,58 @@
   "count": 2
  },
  {
+  "slug": "verdi-gala-in-der-schweiz",
+  "name": "Verdi Gala in der Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "verdi-gala-in-switzerland",
+  "name": "Verdi Gala in Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "verdi-gala-tickets-basel",
+  "name": "Verdi Gala tickets Basel",
+  "count": 2
+ },
+ {
+  "slug": "verdi-gala-tickets-geneva",
+  "name": "Verdi Gala tickets Geneva",
+  "count": 2
+ },
+ {
+  "slug": "verdi-gala-zurich-23a9d",
+  "name": "Verdi Gala Zurich",
+  "count": 2
+ },
+ {
+  "slug": "verfassungsreferendum-italien",
+  "name": "Verfassungsreferendum Italien",
+  "count": 2
+ },
+ {
+  "slug": "verkaufsleiter-franco-epifanio",
+  "name": "Verkaufsleiter Franco Epifanio",
+  "count": 2
+ },
+ {
   "slug": "vespa-946",
   "name": "Vespa 946",
+  "count": 2
+ },
+ {
+  "slug": "vespa-gts",
+  "name": "Vespa GTS",
+  "count": 2
+ },
+ {
+  "slug": "vin-italien",
+  "name": "Vin italien",
+  "count": 2
+ },
+ {
+  "slug": "vini-d-italia-2022",
+  "name": "Vini d'Italia 2022",
   "count": 2
  },
  {
@@ -2300,8 +7620,93 @@
   "count": 2
  },
  {
-  "slug": "xenix-film",
-  "name": "Xenix Film",
+  "slug": "voiture-electrique",
+  "name": "Voiture électrique",
+  "count": 2
+ },
+ {
+  "slug": "volkshaus-zuerich",
+  "name": "Volkshaus Zürich",
+  "count": 2
+ },
+ {
+  "slug": "vote-des-italiens-a-letranger",
+  "name": "Vote des Italiens à l'étranger",
+  "count": 2
+ },
+ {
+  "slug": "vote-par-correspondance-comites",
+  "name": "Vote par correspondance Comites",
+  "count": 2
+ },
+ {
+  "slug": "voting-from-switzerland",
+  "name": "Voting from Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "voto-per-corrispondenza",
+  "name": "Voto per corrispondenza",
+  "count": 2
+ },
+ {
+  "slug": "voyager-en-italie",
+  "name": "Voyager en Italie",
+  "count": 2
+ },
+ {
+  "slug": "webinar-c413e",
+  "name": "Webinar",
+  "count": 2
+ },
+ {
+  "slug": "weihnachtskomoedie",
+  "name": "Weihnachtskomödie",
+  "count": 2
+ },
+ {
+  "slug": "weinverkostung-zuerich",
+  "name": "Weinverkostung Zürich",
+  "count": 2
+ },
+ {
+  "slug": "wine-dine",
+  "name": "Wine & Dine",
+  "count": 2
+ },
+ {
+  "slug": "wine-event-in-zurich",
+  "name": "Wine event in Zurich",
+  "count": 2
+ },
+ {
+  "slug": "wine-tasting",
+  "name": "Wine tasting",
+  "count": 2
+ },
+ {
+  "slug": "woche-der-italienischen-sprache",
+  "name": "Woche der italienischen Sprache",
+  "count": 2
+ },
+ {
+  "slug": "wurzeltourismus",
+  "name": "Wurzeltourismus",
+  "count": 2
+ },
+ {
+  "slug": "xenix-film-schweiz",
+  "name": "Xenix Film Schweiz",
+  "count": 2
+ },
+ {
+  "slug": "xenix-film-switzerland",
+  "name": "Xenix Film Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "zucchero-geneva-concert",
+  "name": "Zucchero Geneva concert",
   "count": 2
  },
  {
@@ -2345,13 +7750,43 @@
   "count": 2
  },
  {
+  "slug": "zucchero-worldtour-2026-suisse",
+  "name": "Zucchero Worldtour 2026 Suisse",
+  "count": 2
+ },
+ {
+  "slug": "zucchero-worldtour-2026-switzerland",
+  "name": "Zucchero Worldtour 2026 Switzerland",
+  "count": 2
+ },
+ {
+  "slug": "zucchero-zurich-dad8e",
+  "name": "Zucchero Zurich",
+  "count": 2
+ },
+ {
   "slug": "zucchero-zurich-2026",
   "name": "Zucchero Zürich 2026",
   "count": 2
  },
  {
-  "slug": "zucchero-a-zurich",
-  "name": "Zucchero à Zurich",
+  "slug": "zucchero-a-zurich-2026",
+  "name": "Zucchero à Zurich 2026",
+  "count": 2
+ },
+ {
+  "slug": "zugverbindungen-schweiz-italien",
+  "name": "Zugverbindungen Schweiz Italien",
+  "count": 2
+ },
+ {
+  "slug": "zurich-concerts-2026",
+  "name": "Zurich concerts 2026",
+  "count": 2
+ },
+ {
+  "slug": "emigration-italienne-suisse",
+  "name": "Émigration italienne Suisse",
   "count": 2
  }
 ]
