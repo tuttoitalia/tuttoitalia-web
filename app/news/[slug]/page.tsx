@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData, articoliByLang, LEGGI, UI } from '@/lib/content'
+import { tuttiArticoli, articoloBySlug, correlati, fmtData, articoliByLang, tagConPagina, LEGGI, UI } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
 import ProgressBar from '@/components/ProgressBar'
@@ -32,6 +32,7 @@ const CORRELATI_T: Record<string, string> = {
 const CONTINUA: Record<string, string> = {
   it: 'Continua con la lettura', de: 'Weiterlesen', fr: 'Continuez la lecture', en: 'Continue reading',
 }
+const TAG_T: Record<string, string> = { it: 'Argomenti', de: 'Themen', fr: 'Sujets', en: 'Topics' }
 
 function iniziali(nome: string): string {
   return nome.split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
@@ -46,6 +47,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const autore = a.author?.replace(/\s*\(.*\)$/, '') || 'Redazione'
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
   const t = UI[a.lang]
+  const conPagina = tagConPagina()
 
   return (
     <div>
@@ -125,6 +127,26 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     {a.gallery.map((g, i) => (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img key={i} src={g} alt="" loading="lazy" className="w-full h-40 object-cover" />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}
+              {a.tags && a.tags.length > 0 && (
+                <div className="mt-10 pt-7 border-t border-line">
+                  <div className="meta-text mb-3">{TAG_T[a.lang]}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {a.tags.map(tg => conPagina.has(tg.slug) ? (
+                      <Link key={tg.slug} href={`/tag/${tg.slug}`}
+                        className="inline-block font-sans text-[13px] leading-5 px-3 py-1 rounded-full border border-line text-corpo hover:border-primary hover:text-primary transition-colors">
+                        {tg.name}
+                      </Link>
+                    ) : (
+                      <span key={tg.slug}
+                        className="inline-block font-sans text-[13px] leading-5 px-3 py-1 rounded-full border border-line text-adlabel">
+                        {tg.name}
+                      </span>
                     ))}
                   </div>
                 </div>

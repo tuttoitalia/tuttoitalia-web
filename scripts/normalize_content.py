@@ -15,6 +15,7 @@ schema = L("news_schema.json")
 news = L("news_items.json")
 cats = L("ref_category.json")["items"]
 authors = L("ref_author.json")["items"]
+tags_ref = L("ref_tags.json")["items"]
 
 # --- mappa opzione lingua (id -> codice it/de/fr/en) ---
 lang_map = {}
@@ -53,6 +54,13 @@ for c in cats:
 
 aut_by_id = {a["id"]: (a.get("fieldData", {}).get("name") or "") for a in authors}
 
+# --- tag: id -> {name, slug} (per pillole tag sull'articolo e pagine-tag) ---
+tag_by_id = {}
+for t in tags_ref:
+    fd = t.get("fieldData", {})
+    if fd.get("slug") and fd.get("name"):
+        tag_by_id[t["id"]] = {"name": fd["name"], "slug": fd["slug"]}
+
 # --- articoli ---
 articoli = []
 for it in news:
@@ -80,6 +88,7 @@ for it in news:
         "featured": bool(fd.get("featured-post")),
         "featured_mobile": bool(fd.get("pubblica-in-prima-pagina-su-mobile")),
         "cinema_cover": img(fd.get("foto-copertina-per-cinema")),
+        "tags": [tag_by_id[t] for t in (fd.get("tags") or []) if t in tag_by_id],
     })
 
 # ordina per data desc
@@ -89,6 +98,20 @@ articoli.sort(key=dkey, reverse=True)
 json.dump(articoli, open(os.path.join(OUT, "articoli.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(categorie, open(os.path.join(OUT, "categorie.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 json.dump(sorted(set(aut_by_id.values())), open(os.path.join(OUT, "autori.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+# --- indice tag: SOLO i tag con abbastanza articoli hanno una pagina-tag ---
+# (evita pagine "thin" con un solo articolo, che Google penalizza). Le pillole
+# sull'articolo si mostrano comunque tutte; solo quelle con pagina diventano link.
+SOGLIA_TAG = 2
+_tag_count, _tag_name = {}, {}
+for a in articoli:
+    for tg in a["tags"]:
+        _tag_count[tg["slug"]] = _tag_count.get(tg["slug"], 0) + 1
+        _tag_name.setdefault(tg["slug"], tg["name"])
+tags_index = [{"slug": s, "name": _tag_name[s], "count": c} for s, c in _tag_count.items() if c >= SOGLIA_TAG]
+tags_index.sort(key=lambda x: (-x["count"], x["name"].lower()))
+json.dump(tags_index, open(os.path.join(OUT, "tags.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print(f"Tag unici: {len(_tag_count)} | con pagina (>= {SOGLIA_TAG} articoli): {len(tags_index)}")
 
 from collections import Counter
 per_lang = Counter(a["lang"] for a in articoli)

@@ -24,9 +24,11 @@ export type Articolo = {
   featured: boolean
   featured_mobile: boolean
   cinema_cover: string | null
+  tags?: { name: string; slug: string }[]
 }
 
 export type Categoria = { id: string; name: string; slug: string; lang: Lang }
+export type Tag = { slug: string; name: string; count: number }
 
 const DIR = path.join(process.cwd(), 'content')
 function read<T>(f: string): T {
@@ -35,6 +37,7 @@ function read<T>(f: string): T {
 
 let _art: Articolo[] | null = null
 let _cat: Categoria[] | null = null
+let _tag: Tag[] | null = null
 
 export function tuttiArticoli(): Articolo[] {
   if (!_art) {
@@ -69,6 +72,24 @@ export function articoliByCategoria(catSlug: string): Articolo[] {
 }
 export function categoriaBySlug(slug: string): Categoria | undefined {
   return tutteCategorie().find(c => c.slug === slug)
+}
+
+// ─── Tag ────────────────────────────────────────────────────────────────────
+// Solo i tag con abbastanza articoli hanno una pagina (vedi SOGLIA_TAG nella
+// normalize). tags.json può non esistere finché il contenuto non è rigenerato.
+export function tutteTag(): Tag[] {
+  if (!_tag) { try { _tag = read<Tag[]>('tags.json') } catch { _tag = [] } }
+  return _tag
+}
+export function tagBySlug(slug: string): Tag | undefined {
+  return tutteTag().find(t => t.slug === slug)
+}
+export function articoliByTag(slug: string): Articolo[] {
+  return tuttiArticoli().filter(a => (a.tags || []).some(t => t.slug === slug))
+}
+// Slug dei tag che hanno una pagina propria (per decidere quali pillole linkare).
+export function tagConPagina(): Set<string> {
+  return new Set(tutteTag().map(t => t.slug))
 }
 
 export function articoliRecenti(lang: Lang, n = 12): Articolo[] {

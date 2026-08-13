@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { tuttiArticoli, tutteCategorie } from '@/lib/content'
+import { tuttiArticoli, tutteCategorie, tutteTag } from '@/lib/content'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
@@ -27,11 +27,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const rubriche: MetadataRoute.Sitemap = tutteCategorie().map(c => ({
     url: `${BASE}/rubrica/${c.slug}`, changeFrequency: 'daily', priority: 0.7,
   }))
+  const tag: MetadataRoute.Sitemap = tutteTag().map(t => ({
+    url: `${BASE}/tag/${t.slug}`, changeFrequency: 'weekly', priority: 0.5,
+  }))
   const articoli: MetadataRoute.Sitemap = tuttiArticoli().map(a => ({
     url: `${BASE}/news/${a.slug}`,
     lastModified: a.date ? new Date(a.date) : undefined,
     changeFrequency: 'weekly',
     priority: 0.8,
   }))
-  return [...statiche, ...rubriche, ...articoli]
+  return [...statiche, ...rubriche, ...tag, ...articoli]
 }
