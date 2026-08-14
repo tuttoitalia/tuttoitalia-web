@@ -58,6 +58,28 @@ function walk(dir) {
 }
 walk(DIST)
 
+// 4b) URL canonici con slash finale -> index.html (Apache li serve via DirectoryIndex).
+//     Necessario: l'export e' "flat" (eventi/<slug>.html, trailingSlash:false), ma
+//     canonical/OG/sitemap usano /eventi/<slug>/. Senza index.html nelle directory
+//     omonime (che Next crea per i payload RSC) Apache risponde 403 (Options -Indexes).
+let indicizzati = 0
+const eventiDir = path.join(DIST, 'eventi')
+// lista: /eventi/ -> eventi/index.html (copia della pagina lista eventi.html)
+const listaSrc = path.join(DIST, 'eventi.html')
+if (fs.existsSync(listaSrc)) {
+  fs.copyFileSync(listaSrc, path.join(eventiDir, 'index.html'))
+  indicizzati++
+}
+// eventi: /eventi/<slug>/ -> eventi/<slug>/index.html
+for (const e of fs.readdirSync(eventiDir, { withFileTypes: true })) {
+  if (!e.isFile() || !e.name.endsWith('.html') || e.name === 'index.html' || e.name === '404.html') continue
+  const slug = e.name.replace(/\.html$/, '')
+  const dir = path.join(eventiDir, slug)
+  fs.mkdirSync(dir, { recursive: true }) // la dir RSC di solito esiste gia'
+  fs.copyFileSync(path.join(eventiDir, e.name), path.join(dir, 'index.html'))
+  indicizzati++
+}
+
 // 5) sitemap.xml + robots.txt + llms.txt del sottodominio (URL native /eventi/<slug>/)
 const eventi = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'eventi.json'), 'utf-8'))
 const today = new Date().toISOString().slice(0, 10)
@@ -93,5 +115,5 @@ fs.writeFileSync(path.join(DIST, 'llms.txt'), llms, 'utf-8')
 fs.writeFileSync(path.join(DIST, '.htaccess'),
   `Options -Indexes\nDirectoryIndex index.html\nErrorDocument 404 /eventi/404.html\nRewriteEngine On\nRewriteRule ^$ /eventi/ [R=301,L]\n`, 'utf-8')
 
-console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine, ${rewritten} file con link-menu→www, sitemap(${smUrls.length}) + robots + .htaccess`)
+console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine, ${rewritten} file con link-menu→www, ${indicizzati} index.html (URL con slash→200), sitemap(${smUrls.length}) + robots + .htaccess`)
 process.exit(0)
