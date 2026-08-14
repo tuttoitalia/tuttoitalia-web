@@ -63,6 +63,7 @@ const eventi = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'eventi.jso
 const today = new Date().toISOString().slice(0, 10)
 const smUrls = [
   { loc: `${BASE}/eventi/`, prio: '1.0', freq: 'daily' },
+  { loc: `${BASE}/mediapartner/`, prio: '0.9', freq: 'daily' },
   ...eventi.map(e => ({ loc: `${BASE}/eventi/${e.slug}/`, prio: '0.8', freq: 'weekly' })),
 ]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
@@ -79,6 +80,7 @@ const strip = (h) => (h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').tri
 const llms = `# TuttoItalia — Eventi italiani in Svizzera\n\n`
   + `> Calendario degli eventi italiani in Svizzera e dintorni: concerti, opera, teatro, festival e feste della comunità italiana. Ogni evento ha una pagina con data, luogo, biglietti e dati strutturati.\n\n`
   + `Fonte: ${BASE}/eventi/ — parte di TuttoItalia.ch (https://www.tuttoitalia.ch), media italiana in Svizzera.\n\n`
+  + `Media Partner Wall (tutti gli eventi di cui TuttoItalia è, è stato e sarà media partner, dal 2008 a oggi): ${BASE}/mediapartner/\n\n`
   + `## Eventi in programma (${eventi.length})\n`
   + eventi.map(e => {
     const luogo = [e.city, e.country].filter(Boolean).join(', ')
