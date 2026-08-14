@@ -1,9 +1,20 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import localFont from 'next/font/local'
 import BookingForm from './BookingForm'
 import './pubblicita.css'
 
-const inter = Inter({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700', '800'], display: 'swap' })
+// Inter self-hosted (woff2 nel repo): evita il bug di Turbopack su next/font/google in output:export.
+const inter = localFont({
+  src: [
+    { path: '../fonts/Inter-300.woff2', weight: '300', style: 'normal' },
+    { path: '../fonts/Inter-400.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/Inter-500.woff2', weight: '500', style: 'normal' },
+    { path: '../fonts/Inter-600.woff2', weight: '600', style: 'normal' },
+    { path: '../fonts/Inter-700.woff2', weight: '700', style: 'normal' },
+    { path: '../fonts/Inter-800.woff2', weight: '800', style: 'normal' },
+  ],
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'Pubblicità',

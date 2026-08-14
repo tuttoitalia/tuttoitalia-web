@@ -1,15 +1,20 @@
 import type { Metadata } from 'next'
-import { Roboto } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import BannerSlot from '@/components/BannerSlot'
 import LangSync from '@/components/LangSync'
 
-// Roboto self-hosted al build (niente richiesta esterna a Google, niente FOUT)
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '700'],
+// Roboto self-hosted (woff2 nel repo): niente richiesta a Google al build,
+// evita il bug di Turbopack su next/font/google in output:export.
+const roboto = localFont({
+  src: [
+    { path: './fonts/Roboto-300.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/Roboto-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/Roboto-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/Roboto-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-roboto',
   display: 'swap',
 })
