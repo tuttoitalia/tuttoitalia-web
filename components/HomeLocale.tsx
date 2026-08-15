@@ -94,9 +94,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 {featured && (
                   <div>
                     <Link href={`/news/${featured.slug}`} className="block">
-                      {(featured.image || featured.thumb) && (
+                      {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={featured.image || featured.thumb!} alt={featured.title} fetchPriority="high"
+                        <img src={featured.thumb || featured.image!} alt={featured.title} fetchPriority="high"
                           className="w-full aspect-square max-h-[600px] object-cover bg-[#f2f2f2]" />
                       )}
                     </Link>

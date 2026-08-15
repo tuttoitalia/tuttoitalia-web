@@ -29,7 +29,7 @@ const PROSSIMI: Record<string, string> = {
 
 // Riga orizzontale "wide-post" come le rubriche del sito storico
 function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
-  const img = a.image || a.thumb
+  const img = a.thumb || a.image
   return (
     <div className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8 md:mt-10">
       <Link href={`/news/${a.slug}`} className="block">

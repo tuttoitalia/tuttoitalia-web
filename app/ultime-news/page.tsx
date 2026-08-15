@@ -20,9 +20,9 @@ export default function UltimeNewsPage() {
         {arts.slice(0, 6).map((a, i) => (
           <div key={a.id} className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8">
             <Link href={`/news/${a.slug}`} className="block">
-              {(a.image || a.thumb) && (
+              {(a.thumb || a.image) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.image || a.thumb!} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
+                <img src={a.thumb || a.image!} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
               )}
             </Link>
             <div>
@@ -53,9 +53,9 @@ export default function UltimeNewsPage() {
         {arts.slice(6).map(a => (
           <div key={a.id} className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8">
             <Link href={`/news/${a.slug}`} className="block">
-              {(a.image || a.thumb) && (
+              {(a.thumb || a.image) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" />
+                <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" />
               )}
             </Link>
             <div>
