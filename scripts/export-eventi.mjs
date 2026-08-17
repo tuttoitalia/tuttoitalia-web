@@ -41,7 +41,7 @@ const COLS = [
   'id', 'base44_id', 'title', 'date', 'data_inizio_iso', 'data_fine_iso', 'orario',
   'location', 'venue', 'indirizzo_venue', 'paese', 'geo_lat', 'geo_lng',
   'categoria', 'descrizione', 'poster_url', 'immagine_url', 'immagine_header_upload',
-  'ticket_url_esterno1', 'ticket_url_esterno2', 'ticket_info_altro',
+  'ticket_url_esterno1', 'ticket_url_esterno2', 'ticket_info_altro', 'prezzo_biglietto',
   'is_sold_out', 'is_ingresso_libero', 'is_media_partner', 'is_ultimi_biglietti',
   'stato_evento', 'seo_title', 'seo_description', 'created_at',
 ].join(',')
@@ -166,6 +166,7 @@ function toEvento(r, usedSlugs) {
     ticketUrl: clean(r.ticket_url_esterno1),
     ticketUrl2: clean(r.ticket_url_esterno2),
     ticketInfo: clean(r.ticket_info_altro),
+    price: clean(r.prezzo_biglietto), // testo libero ("CHF 25", "da 45.-"): parsato nel JSON-LD
     soldOut: bool(r.is_sold_out),
     freeEntry: bool(r.is_ingresso_libero),
     lastTickets: bool(r.is_ultimi_biglietti),

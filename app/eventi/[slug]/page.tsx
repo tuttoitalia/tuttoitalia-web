@@ -55,6 +55,48 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // Categorie che hanno un "performer" (per lo schema Event)
 const CON_PERFORMER = new Set(['Concerto', 'Opera lirica', 'Spettacolo comico', 'Teatro', 'Festival'])
 
+// --- Prezzo/valuta per lo schema Offer -------------------------------------
+// Google chiede priceCurrency (ISO 4217) dentro "offers". La ricaviamo dal paese
+// dell'evento (calcolato dalle coordinate in scripts/export-eventi.mjs).
+const VALUTE: Record<string, string> = {
+  Svizzera: 'CHF', Liechtenstein: 'CHF',
+  Italia: 'EUR', Germania: 'EUR', Austria: 'EUR', Francia: 'EUR', Belgio: 'EUR',
+  'Paesi Bassi': 'EUR', Lussemburgo: 'EUR', Spagna: 'EUR', Portogallo: 'EUR',
+  Irlanda: 'EUR', Finlandia: 'EUR', Grecia: 'EUR', Slovenia: 'EUR', Slovacchia: 'EUR',
+  Croazia: 'EUR', Estonia: 'EUR', Lettonia: 'EUR', Lituania: 'EUR', Malta: 'EUR',
+  Cipro: 'EUR', Monaco: 'EUR', 'San Marino': 'EUR', Andorra: 'EUR', Montenegro: 'EUR',
+  'Regno Unito': 'GBP', Svezia: 'SEK', Norvegia: 'NOK', Danimarca: 'DKK',
+  Polonia: 'PLN', 'Repubblica Ceca': 'CZK', Ungheria: 'HUF', Romania: 'RON',
+  Bulgaria: 'BGN', Serbia: 'RSD', Turchia: 'TRY', Russia: 'RUB', Ucraina: 'UAH',
+  USA: 'USD', 'Stati Uniti': 'USD', Canada: 'CAD', Messico: 'MXN',
+  'Costa Rica': 'CRC', Panama: 'USD', Ecuador: 'USD', Colombia: 'COP',
+  'Perù': 'PEN', Cile: 'CLP', Argentina: 'ARS', Brasile: 'BRL', Uruguay: 'UYU',
+  Venezuela: 'USD', Australia: 'AUD', 'Nuova Zelanda': 'NZD', Giappone: 'JPY',
+  Cina: 'CNY', 'Corea del Sud': 'KRW', Singapore: 'SGD', 'Hong Kong': 'HKD',
+  Thailandia: 'THB', India: 'INR', Israele: 'ILS', 'Emirati Arabi Uniti': 'AED',
+  Sudafrica: 'ZAR', Marocco: 'MAD', Tunisia: 'TND', Egitto: 'EGP',
+}
+function valutaPaese(paese: string | null): string {
+  return (paese && VALUTE[paese]) || 'CHF' // il sito e' svizzero: CHF come fallback
+}
+
+// Estrae il prezzo numerico piu' basso dal testo libero del campo prezzo
+// ("CHF 25", "da 45.-", "25-80 EUR", "gratuito"). Ritorna null se non si capisce:
+// meglio nessun prezzo che un prezzo inventato.
+function prezzoTesto(txt: string | null | undefined): number | null {
+  if (!txt) return null
+  const t = txt.toLowerCase()
+  if (/\b(gratis|gratuito|gratuita|libero|libera|free)\b/.test(t)) return 0
+  const numeri = (t.match(/\d+(?:[.,]\d{1,2})?/g) || [])
+    .map(n => parseFloat(n.replace(',', '.')))
+    .filter(n => Number.isFinite(n))
+  return numeri.length ? Math.min(...numeri) : null
+}
+function prezzoOfferta(e: Evento): number | null {
+  if (e.freeEntry) return 0
+  return prezzoTesto(e.price) ?? prezzoTesto(e.ticketInfo)
+}
+
 function jsonLd(e: Evento): string {
   const start = e.dateISO || e.date
   const status = e.stato === 'Rimandato' ? 'https://schema.org/EventPostponed'
@@ -91,9 +133,14 @@ function jsonLd(e: Evento): string {
     data.performer = { '@type': 'PerformingGroup', name: e.title }
   }
   if (e.ticketUrl) {
+    const prezzo = prezzoOfferta(e)
     data.offers = {
       '@type': 'Offer',
       url: e.ticketUrl,
+      // priceCurrency e' richiesto da Google dentro "offers" (altrimenti:
+      // "Campo mancante priceCurrency"). La valuta viene dal paese dell'evento.
+      priceCurrency: valutaPaese(e.country),
+      ...(prezzo !== null ? { price: prezzo } : {}),
       availability: e.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
       ...(e.dateISO ? { validFrom: e.dateISO } : {}),
     }

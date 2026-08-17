@@ -33,6 +33,7 @@ export type Evento = {
   ticketUrl: string | null
   ticketUrl2: string | null
   ticketInfo: string | null
+  price?: string | null          // prezzo biglietto come testo libero, se noto
   soldOut: boolean
   freeEntry: boolean
   lastTickets: boolean
