@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { fmtData } from '@/lib/i18n'
+import { bandieraSrc } from '@/lib/bandiere'
 import type { Evento } from '@/lib/eventi'
 
 // La mappa (Leaflet) va solo lato client: import dinamico senza SSR.
@@ -107,16 +108,25 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
   const giorniEvento = useMemo(() => new Set(filtrati.map(e => e.date).filter(Boolean) as string[]), [filtrati])
   const eventiCal = useMemo(() => giornoSel ? filtrati.filter(e => e.date === giornoSel) : filtrati, [filtrati, giornoSel])
   const mesi = useMemo(() => raggruppaPerMese(filtrati), [filtrati])
+  // Se quello che si vede sta tutto in un anno, l'anno va nel titolo: e' quello
+  // che fa il calendario di riferimento ("Eventi 2026").
+  const titoloElenco = useMemo(() => {
+    const anni = new Set(filtrati.map(e => (e.date || '').slice(0, 4)).filter(Boolean))
+    return anni.size === 1 ? `Eventi ${[...anni][0]}` : 'Eventi in programma'
+  }, [filtrati])
   const mesiCal = useMemo(() => raggruppaPerMese(eventiCal), [eventiCal])
 
+  // Colore, bordo e ombra presi di peso dal calendario di riferimento
+  // (bg-white/20, bordo bianco al 30%, angoli 6px, ombra leggera; acceso =
+  // bianco pieno con testo verde).
   const chip = (a: boolean) =>
-    `text-[13px] leading-none rounded-full px-3.5 py-2 transition-colors whitespace-nowrap ${a ? 'bg-white text-[#0a7343] font-semibold shadow-sm' : 'bg-white/15 text-white hover:bg-white/25'}`
-  const vBtn = (a: boolean) => `px-3 py-2 ${a ? 'bg-[#0e8a55] text-white' : 'bg-white text-adlabel hover:text-ink'}`
+    `inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap ${
+      a ? 'bg-white text-emerald-600 border-white' : 'bg-white/20 text-white border-white/30 hover:bg-white/30 shadow-sm'}`
 
   return (
     <div>
       {/* ===== HERO VERDE ===== */}
-      <div className="bg-gradient-to-b from-[#1aa06a] to-[#0a7343] text-white">
+      <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white">
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-9 pb-7">
           <h1 className="font-cooper font-bold text-[32px] sm:text-[46px] leading-[1.1] tracking-[-.02em]">Eventi Italiani in Svizzera</h1>
           <p className="text-white/85 text-[16px] sm:text-[18px] mt-2">Scopri concerti, spettacoli, feste e festival della comunità italiana</p>
@@ -175,18 +185,17 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
 
           {/* viste: dentro il verde, come sul calendario di riferimento */}
           <div className="mt-5 flex justify-center">
-            <div className="inline-flex items-center gap-1 rounded-full bg-white/15 p-1">
-              <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta="Vista elenco">
+            <div className="inline-flex items-center gap-2 flex-wrap justify-center">
+              <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta="Elenco">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
               </BottoneVista>
-              <BottoneVista attiva={vista === 'griglia'} onClick={() => setVista('griglia')} etichetta="Vista griglia">
+              <BottoneVista attiva={vista === 'griglia'} onClick={() => setVista('griglia')} etichetta="Foto grandi">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
               </BottoneVista>
-              <BottoneVista attiva={vista === 'calendario'} onClick={() => setVista('calendario')} etichetta="Vista calendario">
+              <BottoneVista attiva={vista === 'calendario'} onClick={() => setVista('calendario')} etichetta="Calendario">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
               </BottoneVista>
-              <button onClick={() => setVista('mappa')}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${vista === 'mappa' ? 'bg-white text-[#0a7343]' : 'text-white hover:bg-white/20'}`}>
+              <button onClick={() => setVista('mappa')} className={`${chip(vista === 'mappa')} font-semibold`}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
                 Mostra su cartina
               </button>
@@ -199,7 +208,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
       <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-8">
         <div className="flex items-baseline justify-between gap-4 mb-1">
           <h2 className="font-cooper font-bold text-ink text-[22px]">
-            Eventi in programma <span className="text-adlabel font-sans font-normal text-[16px]">({filtrati.length} appuntament{filtrati.length === 1 ? 'o' : 'i'})</span>
+            {titoloElenco} <span className="text-adlabel font-sans font-normal text-[16px]">({filtrati.length} appuntament{filtrati.length === 1 ? 'o' : 'i'})</span>
           </h2>
           {attivo && (
             <button onClick={azzera} className="flex-none font-sans text-[14px] text-[#0a7343] hover:underline">
@@ -226,8 +235,8 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
                 ? <p className="font-sans text-corpo py-10 text-center">Nessun evento in questa data.</p>
                 : mesiCal.map(m => (
                   <section key={m.k} className="mb-6">
-                    {!giornoSel && <h3 className="font-cooper font-semibold text-ink text-[17px] border-b border-line pb-2 mb-3">{m.label}</h3>}
-                    <div className="space-y-3">{m.ev.map(e => <CardCompatta key={e.id} e={e} />)}</div>
+                    {!giornoSel && <h3 className="font-sans font-semibold text-corpo text-[15px] mb-3">{m.label}</h3>}
+                    <div className="space-y-3">{m.ev.map(e => <CardRiga key={e.id} e={e} />)}</div>
                   </section>
                 ))}
             </div>
@@ -236,10 +245,12 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
           <p className="font-sans text-corpo py-14 text-center">Nessun evento trovato con questi filtri.</p>
         ) : mesi.map(m => (
           <section key={m.k} className="mt-6">
-            <h3 className="font-cooper font-semibold text-ink text-[17px] border-b border-line pb-2 mb-4">{m.label}</h3>
-            {vista === 'lista'
-              ? <div className="space-y-4">{m.ev.map(e => <CardLista key={e.id} e={e} />)}</div>
-              : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">{m.ev.map(e => <CardGriglia key={e.id} e={e} />)}</div>}
+            <h3 className="font-sans font-semibold text-corpo text-[15px] mb-4">{m.label}</h3>
+            <div className="space-y-3">
+              {m.ev.map(e => vista === 'lista'
+                ? <CardRiga key={e.id} e={e} />
+                : <CardFoto key={e.id} e={e} />)}
+            </div>
           </section>
         ))}
       </div>
@@ -271,9 +282,12 @@ function FilaFiltri({ titolo, voci, valore, scegli, chip }: {
 function BottoneVista({ attiva, onClick, etichetta, children }: {
   attiva: boolean; onClick: () => void; etichetta: string; children: React.ReactNode
 }) {
+  // Stessa pillola dei filtri: bordo bianco al 30% e ombra leggera, acceso =
+  // bianco pieno col simbolo verde.
   return (
     <button onClick={onClick} aria-label={etichetta} title={etichetta}
-      className={`rounded-full px-3.5 py-2 transition-colors ${attiva ? 'bg-white text-[#0a7343]' : 'text-white hover:bg-white/20'}`}>
+      className={`inline-flex items-center justify-center px-3 py-1.5 rounded-md border transition-colors ${
+        attiva ? 'bg-white text-emerald-600 border-white' : 'bg-white/20 text-white border-white/30 hover:bg-white/30 shadow-sm'}`}>
       {children}
     </button>
   )
@@ -322,16 +336,94 @@ function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, 
   )
 }
 
+// Data breve per la riga d'elenco: "domenica 4 ottobre" (l'anno lo dice gia'
+// il titoletto del mese).
+function dataRiga(e: Evento): string {
+  if (!e.date) return ''
+  const d = new Date(e.date + 'T00:00:00')
+  const g = d.toLocaleDateString('it-IT', { weekday: 'long' })
+  const r = d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })
+  return `${g} ${r}`
+}
+
+function Bandiera({ paese }: { paese: string | null }) {
+  const src = bandieraSrc(paese)
+  if (!src) return null
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" width={18} height={13} className="w-[18px] h-[13px] rounded-[2px] object-cover flex-none" />
+}
+
+// ---------------------------------------------------------------------------
+// Preferiti: il sito e' statico e senza login, quindi il cuore vive nel
+// browser di chi guarda (localStorage). Sul calendario di riferimento c'e' un
+// account dietro; qui la promessa e' piu' piccola e onesta — "me lo ricordo su
+// questo dispositivo" — ma il gesto e' lo stesso.
+// ---------------------------------------------------------------------------
+const CHIAVE_PREFERITI = 'tuttoitalia-eventi-preferiti'
+
+function leggiPreferiti(): Set<string> {
+  if (typeof window === 'undefined') return new Set()
+  try { return new Set(JSON.parse(localStorage.getItem(CHIAVE_PREFERITI) || '[]')) } catch { return new Set() }
+}
+function scriviPreferito(slug: string, salvato: boolean) {
+  const s = leggiPreferiti()
+  if (salvato) s.add(slug); else s.delete(slug)
+  try { localStorage.setItem(CHIAVE_PREFERITI, JSON.stringify([...s])) } catch { /* modalita' privata */ }
+}
+
+function Cuore({ e, sopraLaFoto }: { e: Evento; sopraLaFoto?: boolean }) {
+  const [salvato, setSalvato] = useState(false)
+  // Si legge dopo il montaggio: al server il preferito non e' noto e un valore
+  // diverso fra HTML e browser fa saltare l'idratazione.
+  useEffect(() => { setSalvato(leggiPreferiti().has(e.slug)) }, [e.slug])
+
+  const cambia = () => { const v = !salvato; setSalvato(v); scriviPreferito(e.slug, v) }
+  const base = 'flex-none inline-flex items-center justify-center rounded-full border transition-colors'
+  const posizione = sopraLaFoto ? 'absolute top-2.5 right-2.5 z-10 w-9 h-9 bg-white/95 border-white shadow-sm' : 'w-9 h-9 border-line bg-white hover:border-gray-300'
+
+  return (
+    <button type="button" onClick={cambia} aria-pressed={salvato}
+      aria-label={salvato ? 'Togli dai preferiti' : 'Salva fra i preferiti'}
+      title={salvato ? 'Salvato su questo dispositivo' : 'Salva fra i preferiti'}
+      className={`${base} ${posizione}`}>
+      <svg width="17" height="17" viewBox="0 0 24 24"
+        fill={salvato ? '#dc2626' : 'none'} stroke={salvato ? '#dc2626' : '#9ca3af'} strokeWidth="2">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z" />
+      </svg>
+    </button>
+  )
+}
+
+function BadgeMediaPartner({ compatto }: { compatto?: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 font-bold uppercase tracking-wide text-[#8a6400] bg-[#f7e3a1] rounded-full ${compatto ? 'text-[10px] px-2 py-0.5' : 'text-[11px] px-3 py-1'}`}>
+      <Stella /> Official Media Partner <Stella />
+    </span>
+  )
+}
+function Stella() {
+  return (
+    <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+    </svg>
+  )
+}
+
 function BadgePoster({ e }: { e: Evento }) {
   return (
     <>
-      {e.nuovo && <span className="absolute top-2 left-2 text-[10px] font-bold uppercase tracking-wide bg-[#0e8a55] text-white px-2 py-0.5 rounded-full shadow">New</span>}
+      {e.nuovo && (
+        <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-500 text-white shadow-[0_0_15px_0_rgba(251,191,36,.6)]">
+          NEW
+        </span>
+      )}
       {e.soldOut
-        ? <span className="absolute top-2 right-2 text-[10px] font-bold uppercase tracking-wide bg-ink text-white px-2 py-0.5 rounded-full">Sold out</span>
-        : e.lastTickets ? <span className="absolute top-2 right-2 text-[10px] font-bold uppercase tracking-wide bg-[#b8860b] text-white px-2 py-0.5 rounded-full">Ultimi biglietti</span> : null}
+        ? <span className="absolute bottom-2.5 left-2.5 z-10 text-[10px] font-bold uppercase tracking-wide bg-ink text-white px-2 py-0.5 rounded-full">Sold out</span>
+        : e.lastTickets ? <span className="absolute bottom-2.5 left-2.5 z-10 text-[10px] font-bold uppercase tracking-wide bg-[#b8860b] text-white px-2 py-0.5 rounded-full">Ultimi biglietti</span> : null}
     </>
   )
 }
+
 function Poster({ e, className }: { e: Evento; className: string }) {
   return e.image ? (
     // eslint-disable-next-line @next/next/no-img-element
@@ -341,58 +433,71 @@ function Poster({ e, className }: { e: Evento; className: string }) {
   )
 }
 
-function CardLista({ e }: { e: Evento }) {
+// --- Vista ELENCO: righe compatte, si scorre in fretta ----------------------
+function CardRiga({ e }: { e: Evento }) {
   const gold = e.mediaPartner
   return (
-    <article className={`rounded-2xl p-4 sm:p-5 ${gold ? 'border-2 border-[#d4a017] bg-[#fffdf4]' : 'border border-line bg-white'}`}>
-      {gold && <div className="mb-3"><span className="inline-block text-[11px] font-bold uppercase tracking-wide text-[#8a6400] bg-[#f6e5b0] rounded-full px-3 py-1">Official Media Partner</span></div>}
-      <div className="flex flex-col sm:flex-row gap-4 sm:gap-5">
-        <Link href={eventoPath(e.slug)} className="block w-full sm:w-[190px] h-[190px] flex-none rounded-xl overflow-hidden relative group bg-line"><Poster e={e} className="w-full h-full" /><BadgePoster e={e} /></Link>
+    <article className={`rounded-2xl p-3 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-white shadow-sm'}`}>
+      <div className="flex items-center gap-3 sm:gap-4">
+        <Cuore e={e} />
+        <Link href={eventoPath(e.slug)} className="group relative block w-[84px] h-[84px] sm:w-[104px] sm:h-[104px] flex-none rounded-xl overflow-hidden bg-line">
+          <Poster e={e} className="w-full h-full" />
+        </Link>
         <div className="min-w-0 flex-1">
-          {e.category && <span className="inline-block text-[11px] font-semibold uppercase tracking-wide text-[#0a7343] mb-1">{e.category}</span>}
-          <h4 className="font-cooper font-bold text-ink text-[21px] sm:text-[24px] leading-[1.15]"><Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link></h4>
-          <div className="font-sans font-semibold text-ink text-[15px] mt-1.5">{dataLunga(e)}{e.time ? `, ore ${e.time}` : ''}</div>
-          <div className="font-sans text-corpo text-[14px] mt-0.5">{[e.venue, e.city, e.country].filter(Boolean).join(', ')}</div>
-          {e.description && <p className="font-sans text-corpo text-[14px] leading-[22px] mt-2">{plain(e.description)}</p>}
-          <Link href={eventoPath(e.slug)} className={`inline-flex items-center gap-1.5 mt-3 rounded-full font-semibold text-[14px] px-5 py-2.5 text-white transition-colors ${gold ? 'bg-[#d4a017] hover:bg-[#b8890f]' : 'bg-[#0e8a55] hover:bg-[#0a7343]'}`}>
-            Scopri di più<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </Link>
+          {gold && <div className="mb-1"><BadgeMediaPartner compatto /></div>}
+          <h3 className={`font-cooper font-bold leading-tight text-[17px] sm:text-[20px] ${gold ? 'text-[#8a6400]' : 'text-ink'}`}>
+            <Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
+          </h3>
+          <div className="h-px bg-black/10 my-1.5" />
+          <p className="font-sans text-emerald-600 font-medium text-[13px]">{dataRiga(e)}{e.time ? `, ore ${e.time}` : ''}</p>
+          <p className="font-sans text-corpo text-[13px] mt-0.5 flex items-center gap-1.5">
+            <Bandiera paese={e.country} />
+            <span className="truncate">{[e.city, e.country].filter(Boolean).join(', ')}</span>
+          </p>
         </div>
+        <Link href={eventoPath(e.slug)}
+          className="hidden sm:inline-flex flex-none items-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold px-4 py-2.5 hover:bg-black transition-colors">
+          Dettagli
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </Link>
       </div>
+      <Link href={eventoPath(e.slug)}
+        className="sm:hidden mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold py-2.5">
+        Dettagli
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </Link>
     </article>
   )
 }
 
-function CardGriglia({ e }: { e: Evento }) {
+// --- Vista FOTO GRANDI: locandina piena, descrizione, invito a leggere ------
+function CardFoto({ e }: { e: Evento }) {
   const gold = e.mediaPartner
   return (
-    <Link href={eventoPath(e.slug)} className={`group flex flex-col rounded-2xl overflow-hidden transition-shadow hover:shadow-lg ${gold ? 'border-2 border-[#d4a017] bg-[#fffdf4]' : 'border border-line bg-white'}`}>
-      <div className="relative w-full h-[170px] overflow-hidden bg-line"><Poster e={e} className="w-full h-full" /><BadgePoster e={e} />{gold && <span className="absolute top-2 right-2 text-[10px] font-bold uppercase tracking-wide bg-[#d4a017] text-white px-2 py-0.5 rounded-full">Media Partner</span>}</div>
-      <div className="p-4 flex-1 flex flex-col">
-        {e.category && <span className="inline-block text-[11px] font-semibold uppercase tracking-wide text-[#0a7343] mb-1">{e.category}</span>}
-        <h4 className="font-cooper font-bold text-ink text-[17px] leading-[1.2] group-hover:text-[#0a7343] transition-colors">{e.title}</h4>
-        <div className="font-sans font-semibold text-ink text-[13px] mt-1.5">{dataLunga(e)}</div>
-        <div className="font-sans text-corpo text-[13px] mt-0.5">{[e.city, e.country].filter(Boolean).join(', ')}</div>
-      </div>
-    </Link>
-  )
-}
-
-function CardCompatta({ e }: { e: Evento }) {
-  const gold = e.mediaPartner
-  return (
-    <article className={`rounded-xl ${gold ? 'border-2 border-[#d4a017] bg-[#fffdf4]' : 'border border-line bg-white'}`}>
-      {gold && <div className="px-3 pt-3"><span className="inline-block text-[10px] font-bold uppercase tracking-wide text-[#8a6400] bg-[#f6e5b0] rounded-full px-2.5 py-0.5">Media Partner</span></div>}
-      <div className="flex items-center gap-3 p-3">
-        <Link href={eventoPath(e.slug)} className="block w-[70px] h-[70px] flex-none rounded-lg overflow-hidden relative group bg-line"><Poster e={e} className="w-full h-full" /></Link>
-        <div className="min-w-0 flex-1">
-          <h4 className={`font-cooper font-bold text-[16px] leading-[1.2] ${gold ? 'text-[#8a6400]' : 'text-ink'}`}><Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link></h4>
-          <div className="font-sans font-semibold text-[#0a7343] text-[13px] mt-0.5">{dataBreve(e)}</div>
-          <div className="font-sans text-corpo text-[13px]">{[e.city, e.country].filter(Boolean).join(', ')}</div>
-        </div>
-        <Link href={eventoPath(e.slug)} className="flex-none inline-flex items-center gap-1.5 rounded-full bg-ink text-white font-semibold text-[13px] px-4 py-2 hover:bg-[#0a7343] transition-colors">
-          Dettagli<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    <article className={`rounded-2xl p-3 sm:p-4 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-white shadow-sm'}`}>
+      <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
+        <Link href={eventoPath(e.slug)} className="group relative block w-full sm:w-[370px] h-[190px] sm:h-[210px] flex-none rounded-xl overflow-hidden bg-line">
+          <Poster e={e} className="w-full h-full" />
+          <BadgePoster e={e} />
+          <Cuore e={e} sopraLaFoto />
         </Link>
+        <div className="min-w-0 flex-1">
+          {gold && <div className="mb-2"><BadgeMediaPartner /></div>}
+          <h3 className={`font-cooper font-bold leading-[1.15] text-[23px] sm:text-[28px] ${gold ? 'text-[#8a6400]' : 'text-ink'}`}>
+            <Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
+          </h3>
+          <p className="font-sans font-semibold text-corpo text-[15px] mt-1.5">{dataLunga(e)}{e.time ? `, ore ${e.time}` : ''}</p>
+          <p className="font-sans text-corpo text-[14px] mt-1 flex items-center gap-1.5">
+            <Bandiera paese={e.country} />
+            <span>{[e.venue, e.city, e.country].filter(Boolean).join(', ')}</span>
+          </p>
+          {e.description && <p className="font-sans text-corpo text-[14px] leading-[22px] mt-2.5">{plain(e.description, 165)}</p>}
+          <Link href={eventoPath(e.slug)}
+            className={`inline-flex items-center gap-2 mt-4 rounded-lg font-semibold text-[14px] px-5 py-2.5 text-white transition-colors ${gold ? 'bg-[#d4a017] hover:bg-[#b8890f]' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
+            Scopri di più
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </Link>
+        </div>
       </div>
     </article>
   )
