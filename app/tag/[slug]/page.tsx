@@ -3,19 +3,27 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tutteTag, tagBySlug, articoliByTag, fmtData, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
+import { SOGLIA_TAG_INDEX } from '@/lib/tag'
 
 export function generateStaticParams() {
   return tutteTag().map(t => ({ slug: t.slug }))
 }
 
+
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const tag = tagBySlug(slug)
   if (!tag) return { title: 'Argomento' }
+  const indicizza = articoliByTag(slug).length >= SOGLIA_TAG_INDEX
   return {
     title: `${tag.name} — TuttoItalia.ch`,
     description: `Tutti gli articoli su ${tag.name}: notizie, eventi e approfondimenti per la comunità italiana in Svizzera.`,
     alternates: { canonical: `https://www.tuttoitalia.ch/tag/${slug}` },
+    // follow sempre: i link agli articoli devono essere seguiti comunque.
+    robots: indicizza
+      ? { index: true, follow: true, 'max-image-preview': 'large' }
+      : { index: false, follow: true },
   }
 }
 

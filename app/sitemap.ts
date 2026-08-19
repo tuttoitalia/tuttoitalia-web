@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
-import { tuttiArticoli, tutteCategorie, tutteTag } from '@/lib/content'
+import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag } from '@/lib/content'
+import { SOGLIA_TAG_INDEX } from '@/lib/tag'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
@@ -27,9 +28,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const rubriche: MetadataRoute.Sitemap = tutteCategorie().map(c => ({
     url: `${BASE}/rubrica/${c.slug}`, changeFrequency: 'daily', priority: 0.7,
   }))
-  const tag: MetadataRoute.Sitemap = tutteTag().map(t => ({
-    url: `${BASE}/tag/${t.slug}`, changeFrequency: 'weekly', priority: 0.5,
-  }))
+  // Solo le pagine tag che sono davvero indicizzabili: elencare in sitemap una
+  // pagina `noindex` significa mandare Google a scoprire URL che poi scarta, ed
+  // e' esattamente cosi' che sul sito live si erano accumulate 4.413 pagine
+  // "Rilevata, ma attualmente non indicizzata". La soglia sta in app/tag/[slug].
+  const tag: MetadataRoute.Sitemap = tutteTag()
+    .filter(t => articoliByTag(t.slug).length >= SOGLIA_TAG_INDEX)
+    .map(t => ({ url: `${BASE}/tag/${t.slug}`, changeFrequency: 'weekly', priority: 0.5 }))
   const articoli: MetadataRoute.Sitemap = tuttiArticoli().map(a => ({
     url: `${BASE}/news/${a.slug}`,
     lastModified: a.date ? new Date(a.date) : undefined,
