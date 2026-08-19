@@ -55,7 +55,8 @@
 /* ---- Stats ---- */
 .padv .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; text-align: center; }
 .padv .stat__num { font-weight: 900; font-size: 40px; color: var(--red); line-height: 1; }
-.padv .stat__num--txt { font-size: 26px; line-height: 40px; white-space: nowrap; }
+.padv .stat__num--txt { white-space: nowrap; }
+.padv .stat__pre { font-size: .4em; font-weight: 800; vertical-align: .34em; margin-right: .1em; letter-spacing: 0; }
 .padv .stat__lbl { font-size: 13px; color: var(--gray); margin-top: 6px; }
 
 /* ---- Card (lcard) ---- */
@@ -128,7 +129,7 @@
   .padv .grid--3 { grid-template-columns: 1fr; }
   .padv .stats { gap: 16px; }
   .padv .stat__num { font-size: 26px; }
-  .padv .stat__num--txt { font-size: clamp(13px, 4.1vw, 24px); line-height: 26px; }
+  .padv .stat__num--txt { font-size: 26px; }
   .padv .phero__sub { font-size: 16px; }
   .padv .fld--row { grid-template-columns: 1fr; }
 }
