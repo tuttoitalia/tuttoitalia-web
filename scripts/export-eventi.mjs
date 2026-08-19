@@ -116,18 +116,32 @@ function determinaPaese(lat, lng, paeseRaw) {
   return paeseDaCoord(lat, lng) || p || 'Svizzera'
 }
 
-async function fetchAll() {
+// Va online solo quello che e' stato approvato nel gestionale
+// (my.tuttoitalia.ch → Eventi → Da approvare). La colonna arriva con la
+// migration add_eventi_approvazione_promoter.sql: finche' non e' stata
+// lanciata, PostgREST risponde 400 e qui si ripiega sul comportamento
+// vecchio, cosi' il sito continua ad aggiornarsi lo stesso.
+async function fetchAll(conApprovazione = true) {
   const rows = []
   const pageSize = 1000
   for (let from = 0; ; from += pageSize) {
     const to = from + pageSize - 1
     const url = `${SB}/rest/v1/events?select=${COLS}`
       + `&date=gte.${today}&attivo=eq.True&deleted_at=is.null&stato_evento=neq.Annullato`
+      + (conApprovazione ? '&approvato=is.true' : '')
       + `&order=date.asc`
     const res = await fetch(url, {
       headers: { apikey: KEY, Range: `${from}-${to}`, Prefer: 'count=exact' },
     })
-    if (!res.ok) throw new Error(`Supabase ${res.status}: ${await res.text()}`)
+    if (!res.ok) {
+      const testo = await res.text()
+      if (conApprovazione && res.status === 400 && testo.includes('approvato')) {
+        console.warn('[export-eventi] La colonna "approvato" non esiste ancora: lancia '
+          + 'supabase/migrations/add_eventi_approvazione_promoter.sql. Per ora esporto senza il filtro.')
+        return fetchAll(false)
+      }
+      throw new Error(`Supabase ${res.status}: ${testo}`)
+    }
     const batch = await res.json()
     rows.push(...batch)
     if (batch.length < pageSize) break
