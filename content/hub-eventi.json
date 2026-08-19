@@ -1,0 +1,102 @@
+[
+  {
+    "tipo": "categoria",
+    "slug": "concerto",
+    "nome": "Concerto"
+  },
+  {
+    "tipo": "categoria",
+    "slug": "festa-associazione",
+    "nome": "Festa Associazione"
+  },
+  {
+    "tipo": "categoria",
+    "slug": "festival",
+    "nome": "Festival"
+  },
+  {
+    "tipo": "categoria",
+    "slug": "opera-lirica",
+    "nome": "Opera lirica"
+  },
+  {
+    "tipo": "categoria",
+    "slug": "spettacolo-comico",
+    "nome": "Spettacolo comico"
+  },
+  {
+    "tipo": "citta",
+    "slug": "basilea",
+    "nome": "Basilea"
+  },
+  {
+    "tipo": "citta",
+    "slug": "berna",
+    "nome": "Berna"
+  },
+  {
+    "tipo": "citta",
+    "slug": "ginevra",
+    "nome": "Ginevra"
+  },
+  {
+    "tipo": "citta",
+    "slug": "locarno",
+    "nome": "Locarno"
+  },
+  {
+    "tipo": "citta",
+    "slug": "lugano",
+    "nome": "Lugano"
+  },
+  {
+    "tipo": "citta",
+    "slug": "stuttgart",
+    "nome": "Stuttgart"
+  },
+  {
+    "tipo": "citta",
+    "slug": "wien",
+    "nome": "Wien"
+  },
+  {
+    "tipo": "citta",
+    "slug": "winterthur",
+    "nome": "Winterthur"
+  },
+  {
+    "tipo": "citta",
+    "slug": "zurigo",
+    "nome": "Zurigo"
+  },
+  {
+    "tipo": "paese",
+    "slug": "austria",
+    "nome": "Austria"
+  },
+  {
+    "tipo": "paese",
+    "slug": "belgio",
+    "nome": "Belgio"
+  },
+  {
+    "tipo": "paese",
+    "slug": "germania",
+    "nome": "Germania"
+  },
+  {
+    "tipo": "paese",
+    "slug": "messico",
+    "nome": "Messico"
+  },
+  {
+    "tipo": "paese",
+    "slug": "svizzera",
+    "nome": "Svizzera"
+  },
+  {
+    "tipo": "paese",
+    "slug": "usa",
+    "nome": "USA"
+  }
+]

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { tuttiEventi, eventoUrl, EVENTI_BASE } from '@/lib/eventi'
+import { tuttiHub, hubPath, titoloHub, eventiDelHub, type HubTipo } from '@/lib/eventi-hub'
 import EventiCalendario from '@/components/EventiCalendario'
 
 const TITLE = 'Eventi italiani in Svizzera — concerti, spettacoli e feste'
@@ -48,6 +50,43 @@ export default function EventiPage() {
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }} />
       <EventiCalendario eventi={eventi} />
+      <IndiceHub />
     </>
+  )
+}
+
+// I filtri del calendario vivono nel JavaScript del componente client: comodi per
+// chi legge, invisibili per chi indicizza. Questo indice è HTML normale, statico:
+// è la strada che porta i motori (e i lettori senza JS) alle pagine per città,
+// categoria e paese.
+const SEZIONI: { tipo: HubTipo; titolo: string }[] = [
+  { tipo: 'citta', titolo: 'Eventi italiani città per città' },
+  { tipo: 'categoria', titolo: 'Eventi italiani per categoria' },
+  { tipo: 'paese', titolo: 'Eventi italiani paese per paese' },
+]
+
+function IndiceHub() {
+  const sezioni = SEZIONI
+    .map(s => ({ ...s, hubs: tuttiHub(s.tipo).filter(h => eventiDelHub(h).length > 0) }))
+    .filter(s => s.hubs.length > 0)
+  if (!sezioni.length) return null
+
+  return (
+    <div className="container-tt mt-14 mb-10">
+      {sezioni.map(s => (
+        <section key={s.tipo} className="mb-10">
+          <div className="bordered-title"><h2 className="bt-heading">{s.titolo}</h2></div>
+          <div className="flex flex-wrap gap-2">
+            {s.hubs.map(h => (
+              <Link key={h.slug} href={hubPath(h)}
+                className="font-sans text-[14px] border border-line rounded-full px-4 py-2 text-ink hover:border-[#0a7343] hover:text-[#0a7343] transition-colors">
+                {titoloHub(h)}
+                <span className="text-corpo/60 ml-1.5">{eventiDelHub(h).length}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   )
 }

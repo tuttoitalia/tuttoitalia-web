@@ -70,22 +70,44 @@ if (fs.existsSync(listaSrc)) {
   fs.copyFileSync(listaSrc, path.join(eventiDir, 'index.html'))
   indicizzati++
 }
-// eventi: /eventi/<slug>/ -> eventi/<slug>/index.html
-for (const e of fs.readdirSync(eventiDir, { withFileTypes: true })) {
-  if (!e.isFile() || !e.name.endsWith('.html') || e.name === 'index.html' || e.name === '404.html') continue
-  const slug = e.name.replace(/\.html$/, '')
-  const dir = path.join(eventiDir, slug)
-  fs.mkdirSync(dir, { recursive: true }) // la dir RSC di solito esiste gia'
-  fs.copyFileSync(path.join(eventiDir, e.name), path.join(dir, 'index.html'))
-  indicizzati++
+// eventi + hub: ogni <pagina>.html sotto /eventi/ diventa anche <pagina>/index.html.
+// Ricorsivo perche' gli hub stanno in sottocartelle (/eventi/citta/zurigo/).
+function slashIndex(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) { slashIndex(path.join(dir, e.name)); continue }
+    if (!e.isFile() || !e.name.endsWith('.html') || e.name === 'index.html' || e.name === '404.html') continue
+    const slug = e.name.replace(/\.html$/, '')
+    const sub = path.join(dir, slug)
+    fs.mkdirSync(sub, { recursive: true }) // la dir RSC di solito esiste gia'
+    fs.copyFileSync(path.join(dir, e.name), path.join(sub, 'index.html'))
+    indicizzati++
+  }
 }
+slashIndex(eventiDir)
 
 // 5) sitemap.xml + robots.txt + llms.txt del sottodominio (URL native /eventi/<slug>/)
 const eventi = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'eventi.json'), 'utf-8'))
 const today = new Date().toISOString().slice(0, 10)
+// Hub per citta'/categoria/paese: in sitemap solo quelli che oggi hanno almeno
+// un evento (gli altri sono in noindex, elencarli sarebbe un segnale
+// contraddittorio). Stesso registro che legge lib/eventi-hub.ts.
+const REG = path.join(ROOT, 'content', 'hub-eventi.json')
+const hubs = fs.existsSync(REG) ? JSON.parse(fs.readFileSync(REG, 'utf-8')) : []
+const CAMPO = { citta: 'city', categoria: 'category', paese: 'country' }
+const slugify = (s) => (s || '')
+  .normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase()
+  .replace(/[‘’'`´]/g, '')
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+  .replace(/-{2,}/g, '-')
+const eventiHub = (h) => eventi.filter(e => slugify(e[CAMPO[h.tipo]]) === h.slug)
+const hubPieni = hubs.filter(h => eventiHub(h).length > 0)
+
 const smUrls = [
   { loc: `${BASE}/eventi/`, prio: '1.0', freq: 'daily' },
   { loc: `${BASE}/mediapartner/`, prio: '0.9', freq: 'daily' },
+  ...hubPieni.map(h => ({ loc: `${BASE}/eventi/${h.tipo}/${h.slug}/`, prio: '0.9', freq: 'daily' })),
   ...eventi.map(e => ({ loc: `${BASE}/eventi/${e.slug}/`, prio: '0.8', freq: 'weekly' })),
 ]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
@@ -103,6 +125,11 @@ const llms = `# TuttoItalia — Eventi italiani in Svizzera\n\n`
   + `> Calendario degli eventi italiani in Svizzera e dintorni: concerti, opera, teatro, festival e feste della comunità italiana. Ogni evento ha una pagina con data, luogo, biglietti e dati strutturati.\n\n`
   + `Fonte: ${BASE}/eventi/ — parte di TuttoItalia.ch (https://www.tuttoitalia.ch), media italiana in Svizzera.\n\n`
   + `Media Partner Wall (tutti gli eventi di cui TuttoItalia è, è stato e sarà media partner, dal 2008 a oggi): ${BASE}/mediapartner/\n\n`
+  + (hubPieni.length
+    ? `## Indici per città, categoria e paese\n`
+      + hubPieni.map(h => `- [${h.nome} (${h.tipo})](${BASE}/eventi/${h.tipo}/${h.slug}/): ${eventiHub(h).length} eventi in programma`).join('\n')
+      + '\n\n'
+    : '')
   + `## Eventi in programma (${eventi.length})\n`
   + eventi.map(e => {
     const luogo = [e.city, e.country].filter(Boolean).join(', ')
@@ -115,5 +142,5 @@ fs.writeFileSync(path.join(DIST, 'llms.txt'), llms, 'utf-8')
 fs.writeFileSync(path.join(DIST, '.htaccess'),
   `Options -Indexes\nDirectoryIndex index.html\nErrorDocument 404 /eventi/404.html\nRewriteEngine On\nRewriteRule ^$ /eventi/ [R=301,L]\n`, 'utf-8')
 
-console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine, ${rewritten} file con link-menu→www, ${indicizzati} index.html (URL con slash→200), sitemap(${smUrls.length}) + robots + .htaccess`)
+console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine + ${hubPieni.length} hub, ${rewritten} file con link-menu→www, ${indicizzati} index.html (URL con slash→200), sitemap(${smUrls.length}) + robots + .htaccess`)
 process.exit(0)

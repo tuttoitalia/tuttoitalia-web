@@ -5,6 +5,7 @@ import {
   tuttiEventi, eventoBySlug, eventiCorrelati, testoPiano, eventoUrl, eventoOgImage, EVENTI_BASE, type Evento,
 } from '@/lib/eventi'
 import { fmtData } from '@/lib/content'
+import { hubBySlug, hubPath, hubUrl, titoloHub, slugifyHub, type Hub } from '@/lib/eventi-hub'
 import BannerSlot from '@/components/BannerSlot'
 import EventoCard from '@/components/EventoCard'
 
@@ -153,14 +154,27 @@ function jsonLd(e: Evento): string {
   return JSON.stringify(data)
 }
 
+// Le pagine per citta'/categoria (se esistono) sono il gradino intermedio fra
+// il calendario e la singola data: linkarle da qui da' a chi legge la strada
+// per "tutti gli altri eventi a Zurigo", e ai motori una struttura di sezione.
+function hubCitta(e: Evento): Hub | undefined {
+  return e.city ? hubBySlug('citta', slugifyHub(e.city)) : undefined
+}
+function hubCategoria(e: Evento): Hub | undefined {
+  return e.category ? hubBySlug('categoria', slugifyHub(e.category)) : undefined
+}
+
 function breadcrumbLd(e: Evento): string {
+  const hc = hubCitta(e)
+  const voci: Record<string, unknown>[] = [
+    { '@type': 'ListItem', position: 1, name: 'Eventi italiani in Svizzera', item: `${EVENTI_BASE}/eventi/` },
+  ]
+  if (hc) voci.push({ '@type': 'ListItem', position: 2, name: titoloHub(hc), item: hubUrl(hc) })
+  voci.push({ '@type': 'ListItem', position: voci.length + 1, name: e.title, item: eventoUrl(e.slug) })
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Eventi italiani in Svizzera', item: `${EVENTI_BASE}/eventi/` },
-      { '@type': 'ListItem', position: 2, name: e.title, item: eventoUrl(e.slug) },
-    ],
+    itemListElement: voci,
   })
 }
 
@@ -188,9 +202,17 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
         <div className="max-w-[980px] mx-auto px-5 sm:px-10 pt-5 pb-8">
           <nav className="meta-text mb-3">
             <Link href="/eventi" className="hover:text-[#0a7343]">Eventi</Link>
-            {e.city && <> · <span>{e.city}</span></>}
+            {e.city && (
+              <> · {hubCitta(e)
+                ? <Link href={hubPath(hubCitta(e)!)} className="hover:text-[#0a7343]">{e.city}</Link>
+                : <span>{e.city}</span>}</>
+            )}
           </nav>
-          {e.category && <span className="uppercase-cat text-adlabel">{e.category}</span>}
+          {e.category && (
+            hubCategoria(e)
+              ? <Link href={hubPath(hubCategoria(e)!)} className="uppercase-cat text-adlabel hover:text-[#0a7343]">{e.category}</Link>
+              : <span className="uppercase-cat text-adlabel">{e.category}</span>
+          )}
           <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[45px] sm:leading-[55px] tracking-[-.02em] mt-2.5 mb-4">
             {e.title}
           </h1>
@@ -256,8 +278,20 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
                 <Riga t="Data">{dataLunga || '—'}{e.time ? `, ore ${e.time}` : ''}</Riga>
                 {e.venue && <Riga t="Luogo">{e.venue}</Riga>}
                 {(e.address || e.city) && <Riga t="Dove">{[e.address, e.city].filter(Boolean).join(', ')}</Riga>}
-                {e.category && <Riga t="Categoria">{e.category}</Riga>}
+                {e.category && (
+                  <Riga t="Categoria">
+                    {hubCategoria(e)
+                      ? <Link href={hubPath(hubCategoria(e)!)} className="text-[#0a7343] hover:underline">{e.category}</Link>
+                      : e.category}
+                  </Riga>
+                )}
               </dl>
+              {hubCitta(e) && (
+                <Link href={hubPath(hubCitta(e)!)}
+                  className="mt-4 block font-sans text-[14px] text-[#0a7343] hover:underline">
+                  Tutti gli eventi italiani a {e.city} →
+                </Link>
+              )}
               {maps && (
                 <a href={maps} target="_blank" rel="noopener noreferrer"
                   className="mt-4 inline-block font-sans text-[14px] text-[#0a7343] hover:underline">
