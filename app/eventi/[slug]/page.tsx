@@ -115,7 +115,11 @@ function jsonLd(e: Evento): string {
   }
   if (e.endISO) data.endDate = e.endISO
   if (e.description) data.description = testoPiano(e.description, 500)
-  if (e.image) data.image = [e.image]
+  // Google chiede un'immagine per ogni evento ("Campo mancante image"). Quando la
+  // locandina non c'e' a database usiamo la card social che generiamo noi per
+  // quell'evento: 1200x630, con titolo, data e luogo, quindi rappresenta davvero
+  // l'evento e non e' un'immagine di repertorio.
+  data.image = [e.image || eventoOgImage(e.slug)]
   if (e.venue || e.city) {
     data.location = {
       '@type': 'Place',
