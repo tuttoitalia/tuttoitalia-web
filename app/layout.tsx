@@ -36,6 +36,16 @@ export const metadata: Metadata = {
       'en': 'https://www.tuttoitalia.ch/en',
       'x-default': 'https://www.tuttoitalia.ch/',
     },
+    // Feed RSS, uno per lingua: e' cosi' che lettori, aggregatori e Listmonk
+    // li trovano senza che nessuno debba conoscere l'indirizzo a memoria.
+    types: {
+      'application/rss+xml': [
+        { url: 'https://www.tuttoitalia.ch/rss.xml', title: 'TuttoItalia.ch — Notizie' },
+        { url: 'https://www.tuttoitalia.ch/de/rss.xml', title: 'TuttoItalia.ch — Nachrichten' },
+        { url: 'https://www.tuttoitalia.ch/fr/rss.xml', title: 'TuttoItalia.ch — Actualités' },
+        { url: 'https://www.tuttoitalia.ch/en/rss.xml', title: 'TuttoItalia.ch — News' },
+      ],
+    },
   },
 }
 
