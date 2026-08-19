@@ -22,9 +22,9 @@ export const metadata: Metadata = {
     'Fai pubblicità su tuttoItalia.ch: banner, articoli redazionali in 4 lingue, newsletter profilate, social e media partnership. Raggiungi gli italiani in Svizzera.',
 }
 
-const STATS = [
+const STATS: { n: string; l: string; txt?: boolean }[] = [
   { n: "114'000", l: 'visitatori unici al mese' },
-  { n: 'oltre 2,1 milioni', l: 'pagine viste al mese' },
+  { n: 'oltre 2,1 milioni', l: 'pagine viste al mese', txt: true },
   { n: "82'000", l: 'contatti newsletter profilati' },
   { n: 'dal 2003', l: 'primo giornale italiano online in CH' },
 ]
@@ -82,7 +82,7 @@ export default function Pubblicita() {
           <div className="stats">
             {STATS.map(s => (
               <div key={s.l}>
-                <div className="stat__num">{s.n}</div>
+                <div className={`stat__num${s.txt ? ' stat__num--txt' : ''}`}>{s.n}</div>
                 <div className="stat__lbl">{s.l}</div>
               </div>
             ))}
