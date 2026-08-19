@@ -29,7 +29,11 @@ export default function Header() {
         <div className="flex items-end justify-between gap-3 pt-3 pb-2">
           <Link href={HOME_HREF[lang]} className="flex items-center select-none" aria-label="tuttoItalia.ch — home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="tuttoItalia.ch" className="h-12 sm:h-[70px] w-auto" />
+            {/* Sul sottosito eventi il logo e' piccolo come sul calendario di
+                riferimento: li' la testata e' una barra sottile e si vedono
+                subito gli eventi. Sul sito principale resta la misura storica. */}
+            <img src="/logo.svg" alt="tuttoItalia.ch"
+              className={isEventi ? 'h-9 sm:h-10 w-auto' : 'h-12 sm:h-[70px] w-auto'} />
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3 pb-1">

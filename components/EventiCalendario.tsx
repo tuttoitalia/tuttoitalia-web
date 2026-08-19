@@ -45,8 +45,15 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<string | null>(null)
   const [city, setCity] = useState<string | null>(null)
-  const [paese, setPaese] = useState<string | null>(null)
+  // La pagina si chiama "Eventi italiani in Svizzera": si apre sulla Svizzera.
+  // Le date all'estero (tour americani, tappe tedesche) restano a un clic —
+  // "Tutti" — e hanno le loro pagine per paese, ma non devono essere la prima
+  // cosa che si legge qui.
+  const [paese, setPaese] = useState<string | null>(
+    () => (eventi.some(e => e.country === 'Svizzera') ? 'Svizzera' : null)
+  )
   const [vista, setVista] = useState<'lista' | 'griglia' | 'calendario' | 'mappa'>('lista')
+  const [filtriAperti, setFiltriAperti] = useState(false)
   const [calMese, setCalMese] = useState((eventi[0]?.date || '2026-08').slice(0, 7))
   const [giornoSel, setGiornoSel] = useState<string | null>(null)
   const [oggi, setOggi] = useState<string | null>(null)
@@ -58,19 +65,44 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
     return [...m.entries()].sort((a, b) => b[1] - a[1])
   }
   const categorie = useMemo(() => conteggio('category'), [eventi])
-  const citta = useMemo(() => conteggio('city').slice(0, 12), [eventi])
-  const paesi = useMemo(() => conteggio('country').filter(([, n]) => n >= 2), [eventi])
+  const citta = useMemo(() => conteggio('city'), [eventi])
+  const paesi = useMemo(() => conteggio('country'), [eventi])
 
+  // Filtri in prima fila: quelli che servono a quasi tutti. Il resto sta sotto
+  // "Mostra filtri" — con quaranta pillole in testata gli eventi finivano sotto
+  // due schermate di verde, e su telefono era anche peggio.
+  const CITTA_MIN = 4 // sotto questa soglia la citta' va nei filtri estesi
+  const cittaPrincipali = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const e of eventi) if (e.country === 'Svizzera' && e.city) m.set(e.city, (m.get(e.city) || 0) + 1)
+    return [...m.entries()].filter(([, n]) => n >= CITTA_MIN).sort((a, b) => b[1] - a[1])
+  }, [eventi])
+  const setCitta = new Set(cittaPrincipali.map(([c]) => c))
+  const nConcerti = categorie.find(([c]) => c === 'Concerto')?.[1] || 0
+  const nSvizzera = paesi.find(([c]) => c === 'Svizzera')?.[1] || 0
+  const nNuovi = eventi.filter(e => e.nuovo).length
+  const [soloNuovi, setSoloNuovi] = useState(false)
+  const attivo = !!(cat || city || paese || soloNuovi || q.trim())
+  const azzera = () => { setCat(null); setCity(null); setPaese(null); setSoloNuovi(false); setQ('') }
+
+  // Quando si scrive nella ricerca si cerca in TUTTO il calendario: i filtri
+  // attivi vengono ignorati (e azzerati alla digitazione, cosi' le pillole non
+  // dicono una cosa e la lista un'altra). Cercare "lig" con Locarno acceso
+  // rispondeva "0 appuntamenti", che e' falso.
   const filtrati = useMemo(() => {
     const s = q.trim().toLowerCase()
     return eventi.filter(e => {
+      if (s) {
+        return `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''}`
+          .toLowerCase().includes(s)
+      }
       if (cat && e.category !== cat) return false
       if (city && e.city !== city) return false
       if (paese && e.country !== paese) return false
-      if (s && !`${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''}`.toLowerCase().includes(s)) return false
+      if (soloNuovi && !e.nuovo) return false
       return true
     })
-  }, [eventi, q, cat, city, paese])
+  }, [eventi, q, cat, city, paese, soloNuovi])
 
   const giorniEvento = useMemo(() => new Set(filtrati.map(e => e.date).filter(Boolean) as string[]), [filtrati])
   const eventiCal = useMemo(() => giornoSel ? filtrati.filter(e => e.date === giornoSel) : filtrati, [filtrati, giornoSel])
@@ -96,45 +128,84 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
 
           <div className="mt-6 relative">
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#0a7343]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Cerca per nome, città, artista…" aria-label="Cerca eventi"
+            <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCat(null); setCity(null); setPaese(null); setSoloNuovi(false) } }}
+              placeholder="Cerca per nome, città, artista…" aria-label="Cerca eventi"
               className="w-full rounded-full bg-white text-ink placeholder:text-adlabel py-3.5 pl-12 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-white/60" />
           </div>
 
+          {/* filtri essenziali: categoria principale, citta' svizzere grosse, Svizzera */}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button className={chip(!cat)} onClick={() => setCat(null)}>Tutte le categorie</button>
-            {categorie.map(([c, n]) => <button key={c} className={chip(cat === c)} onClick={() => setCat(cat === c ? null : c)}>{c}{cat === c ? ' ✕' : ` (${n})`}</button>)}
+            <button className={chip(!attivo)} onClick={azzera}>Tutti</button>
+            {nNuovi > 0 && (
+              <button className={chip(soloNuovi)} onClick={() => setSoloNuovi(!soloNuovi)}>
+                Novita{soloNuovi ? ' \u2715' : ` (${nNuovi})`}
+              </button>
+            )}
+            {nConcerti > 0 && (
+              <button className={chip(cat === 'Concerto')} onClick={() => setCat(cat === 'Concerto' ? null : 'Concerto')}>
+                Concerti{cat === 'Concerto' ? ' \u2715' : ` (${nConcerti})`}
+              </button>
+            )}
+            {cittaPrincipali.map(([c, n]) => (
+              <button key={c} className={chip(city === c)} onClick={() => setCity(city === c ? null : c)}>
+                {c}{city === c ? ' \u2715' : ` (${n})`}
+              </button>
+            ))}
+            {nSvizzera > 0 && (
+              <button className={chip(paese === 'Svizzera')} onClick={() => setPaese(paese === 'Svizzera' ? null : 'Svizzera')}>
+                Svizzera{paese === 'Svizzera' ? ' \u2715' : ` (${nSvizzera})`}
+              </button>
+            )}
+            <button onClick={() => setFiltriAperti(!filtriAperti)}
+              className="text-[13px] leading-none rounded-full px-3.5 py-2 border border-white/45 text-white hover:bg-white/15 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
+              {filtriAperti ? 'Nascondi filtri' : 'Mostra filtri'}
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
+                className={filtriAperti ? 'rotate-180 transition-transform' : 'transition-transform'}><path d="m6 9 6 6 6-6" /></svg>
+            </button>
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {citta.map(([c, n]) => <button key={c} className={chip(city === c)} onClick={() => setCity(city === c ? null : c)}>{c}{city === c ? ' ✕' : ` (${n})`}</button>)}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2 items-center">
-            <span className="text-white/70 text-[12px] uppercase tracking-wide mr-1">Paese:</span>
-            <button className={chip(!paese)} onClick={() => setPaese(null)}>Tutti i paesi</button>
-            {paesi.map(([c, n]) => <button key={c} className={chip(paese === c)} onClick={() => setPaese(paese === c ? null : c)}>{c}{paese === c ? ' ✕' : ` (${n})`}</button>)}
+
+          {/* tutto il resto, solo su richiesta */}
+          {filtriAperti && (
+            <div className="mt-3 rounded-2xl bg-white/10 p-4 space-y-3">
+              <FilaFiltri titolo="Categoria" voci={categorie} valore={cat} scegli={setCat} chip={chip} />
+              <FilaFiltri titolo="Citta" voci={citta} valore={city} scegli={setCity} chip={chip} />
+              <FilaFiltri titolo="Paese" voci={paesi} valore={paese} scegli={setPaese} chip={chip} />
+            </div>
+          )}
+
+          {/* viste: dentro il verde, come sul calendario di riferimento */}
+          <div className="mt-5 flex justify-center">
+            <div className="inline-flex items-center gap-1 rounded-full bg-white/15 p-1">
+              <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta="Vista elenco">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+              </BottoneVista>
+              <BottoneVista attiva={vista === 'griglia'} onClick={() => setVista('griglia')} etichetta="Vista griglia">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+              </BottoneVista>
+              <BottoneVista attiva={vista === 'calendario'} onClick={() => setVista('calendario')} etichetta="Vista calendario">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+              </BottoneVista>
+              <button onClick={() => setVista('mappa')}
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${vista === 'mappa' ? 'bg-white text-[#0a7343]' : 'text-white hover:bg-white/20'}`}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
+                Mostra su cartina
+              </button>
+            </div>
           </div>
         </div>
       </div>
 
       {/* ===== RISULTATI ===== */}
       <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-8">
-        <div className="flex items-center justify-between gap-4 mb-1">
+        <div className="flex items-baseline justify-between gap-4 mb-1">
           <h2 className="font-cooper font-bold text-ink text-[22px]">
             Eventi in programma <span className="text-adlabel font-sans font-normal text-[16px]">({filtrati.length} appuntament{filtrati.length === 1 ? 'o' : 'i'})</span>
           </h2>
-          <div className="flex-none flex rounded-full border border-line overflow-hidden">
-            <button aria-label="Vista lista" onClick={() => setVista('lista')} className={vBtn(vista === 'lista')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+          {attivo && (
+            <button onClick={azzera} className="flex-none font-sans text-[14px] text-[#0a7343] hover:underline">
+              Togli i filtri
             </button>
-            <button aria-label="Vista griglia" onClick={() => setVista('griglia')} className={vBtn(vista === 'griglia')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
-            </button>
-            <button aria-label="Vista calendario" onClick={() => setVista('calendario')} className={vBtn(vista === 'calendario')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
-            </button>
-            <button aria-label="Vista mappa" onClick={() => setVista('mappa')} className={vBtn(vista === 'mappa')}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
-            </button>
-          </div>
+          )}
         </div>
 
         {vista === 'mappa' ? (
@@ -173,6 +244,38 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
         ))}
       </div>
     </div>
+  )
+}
+
+// Una riga di pillole con l'etichetta davanti, usata nel pannello dei filtri estesi.
+function FilaFiltri({ titolo, voci, valore, scegli, chip }: {
+  titolo: string
+  voci: [string, number][]
+  valore: string | null
+  scegli: (v: string | null) => void
+  chip: (attivo: boolean) => string
+}) {
+  if (!voci.length) return null
+  return (
+    <div className="flex flex-wrap gap-2 items-center">
+      <span className="text-white/70 text-[12px] uppercase tracking-wide w-[72px] flex-none">{titolo}</span>
+      {voci.map(([v, n]) => (
+        <button key={v} className={chip(valore === v)} onClick={() => scegli(valore === v ? null : v)}>
+          {v}{valore === v ? ' \u2715' : ` (${n})`}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function BottoneVista({ attiva, onClick, etichetta, children }: {
+  attiva: boolean; onClick: () => void; etichetta: string; children: React.ReactNode
+}) {
+  return (
+    <button onClick={onClick} aria-label={etichetta} title={etichetta}
+      className={`rounded-full px-3.5 py-2 transition-colors ${attiva ? 'bg-white text-[#0a7343]' : 'text-white hover:bg-white/20'}`}>
+      {children}
+    </button>
   )
 }
 

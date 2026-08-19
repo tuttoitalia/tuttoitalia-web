@@ -27,6 +27,7 @@ const SB = process.env.NEXT_PUBLIC_SUPABASE_URL
 // Chiave PUBLISHABLE (pubblica, sola lettura via RLS): niente segreti nel build.
 const KEY = process.env.SUPABASE_PUBLISHABLE_KEY
 const OUT = path.join(ROOT, 'content', 'eventi.json')
+const OUT_APPROVAZIONE = path.join(ROOT, 'content', 'eventi-in-approvazione.json')
 
 if (!SB || !KEY) {
   console.error('[export-eventi] Mancano NEXT_PUBLIC_SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY')
@@ -134,20 +135,14 @@ async function fetchAll() {
   return rows
 }
 
-function toEvento(r, usedSlugs) {
-  // slug leggibile e unico: titolo-città-data
-  let base = slugify(`${r.title}-${r.location || ''}-${r.date || ''}`) || slugify(r.id)
-  let slug = base, n = 2
-  while (usedSlugs.has(slug)) slug = `${base}-${n++}`
-  usedSlugs.add(slug)
-
-  const image = clean(r.poster_url) || clean(r.immagine_url) || clean(r.immagine_header_upload)
+function toEvento(r) {
+  const image = normalizzaImmagine(clean(r.poster_url) || clean(r.immagine_url) || clean(r.immagine_header_upload))
   const lat = r.geo_lat != null && r.geo_lat !== '' ? Number(r.geo_lat) : null
   const lng = r.geo_lng != null && r.geo_lng !== '' ? Number(r.geo_lng) : null
   const country = determinaPaese(lat, lng, r.paese)
   return {
     id: r.id,
-    slug,
+    slug: '', // assegnato dopo lo scarto di doppioni e pacchetti (vedi assegnaSlug)
     base44Id: clean(r.base44_id),
     title: clean(r.title) || 'Evento',
     date: clean(r.date),
@@ -178,15 +173,135 @@ function toEvento(r, usedSlugs) {
   }
 }
 
+// Slug leggibile e unico: titolo-citta-data. Va assegnato SOLO sugli eventi che
+// restano: se lo si fa prima, un doppione poi scartato si porta via lo slug
+// buono e il vincitore finisce con la coda "-2", cioe' con un URL diverso da
+// quello gia' indicizzato.
+function assegnaSlug(list) {
+  const usati = new Set()
+  for (const e of list) {
+    const base = slugify(`${e.title}-${e.city || ''}-${e.date || ''}`) || slugify(e.id)
+    let slug = base, n = 2
+    while (usati.has(slug)) slug = `${base}-${n++}`
+    usati.add(slug)
+    e.slug = slug
+  }
+  return list
+}
+
+// Wikimedia: gli URL "thumb" copiati a mano rispondono 400 e sul sito diventano
+// un'immagine rotta (Zucchero, Il Volo). Special:FilePath e' l'indirizzo
+// ufficiale e stabile: gli si chiede la larghezza e reindirizza al thumb buono.
+function normalizzaImmagine(url) {
+  if (!url) return url
+  const m = url.match(/^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\/(\d+)px-/)
+  if (m) return `https://commons.wikimedia.org/wiki/Special:FilePath/${m[1]}?width=${m[2]}`
+  return url
+}
+
+// --- Doppioni e pacchetti biglietti ------------------------------------------
+// Le fonti di ticketing pubblicano, per lo stesso concerto, piu' righe: la data
+// vera piu' i "pacchetti" (hospitality, VIP, champagne). Sul calendario
+// diventavano due schede per lo stesso evento, una col bollino Media Partner e
+// una senza. Regola: i pacchetti non sono eventi e non si pubblicano; fra due
+// righe dello stesso concerto ne resta una sola.
+const PACCHETTO = /(hospitality|package|paket|zus(ä|ae)tz|upgrade|vip[\s-]|meet\s*&\s*greet|magnumflasche|gutschein|fanpaket|premium[\s-]?erlebnis)/i
+
+// Chiave del doppione: stessa data, stesso posto, stesso nome d'artista.
+// Il nome lo prendiamo da quello che sta PRIMA del primo trattino, cosi'
+// "Eros Ramazzotti - You Are Special Hospitality Package" e "Eros Ramazzotti"
+// cadono insieme. Il posto: il venue se c'e', se no la citta' — perche' la
+// stessa sala arriva scritta in due lingue (Lausanna / Losanna).
+function chiaveDoppione(e) {
+  const nome = slugify((e.title || '').split(/\s+[-–—]\s+/)[0])
+  const dove = slugify(e.venue || e.city || '')
+  return `${e.date || ''}|${dove}|${nome}`
+}
+
+// Fra due righe dello stesso concerto vince: il Media Partner (e' la scheda
+// che ci interessa mostrare), poi quella con la locandina, poi il titolo piu'
+// pulito, poi quella con la descrizione piu' ricca.
+function punteggio(e) {
+  return (e.mediaPartner ? 1000 : 0)
+       + (e.image ? 100 : 0)
+       + (PACCHETTO.test(e.title || '') ? -500 : 0)
+       + (e.description ? 10 : 0)
+       - Math.min((e.title || '').length / 20, 5)
+}
+
+// --- La locandina decide se l'evento va online -------------------------------
+// Regola di Cirano: un evento senza foto (o con la foto rotta, che sul sito
+// diventa un rettangolo nero col titolo sopra) NON si pubblica. Resta nel
+// gestionale in attesa che qualcuno gli metta un'immagine e lo approvi.
+// Qui separiamo i due mucchi: quelli con locandina vanno in eventi.json, gli
+// altri in eventi-in-approvazione.json (che il sito non legge: serve a noi per
+// sapere quanti sono e perche').
+async function locandinaViva(url) {
+  if (!url) return { ok: false, motivo: 'senza foto' }
+  try {
+    const r = await fetch(url, {
+      method: 'GET',
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; TuttoItaliaBot/1.0)', range: 'bytes=0-2048' },
+      signal: AbortSignal.timeout(15000),
+    })
+    // Solo un 4xx e' una risposta definitiva: "questa immagine non esiste".
+    // Su timeout o 5xx teniamo l'evento — un intoppo di rete non deve far
+    // sparire dal sito un concerto che c'e'.
+    if (r.status >= 400 && r.status < 500) return { ok: false, motivo: `foto ${r.status}` }
+    return { ok: true }
+  } catch {
+    return { ok: true } // rete ballerina: nel dubbio si pubblica
+  }
+}
+
 try {
   const raw = await fetchAll()
-  const used = new Set()
-  const eventi = raw
+  const grezzi = raw
     .filter(r => r.title && r.date)          // servono almeno titolo e data
-    .map(r => toEvento(r, used))
+    .map(r => toEvento(r))
+
+  // 1) via i pacchetti biglietti: non sono eventi
+  const pacchetti = grezzi.filter(e => PACCHETTO.test(e.title))
+  let tutti = grezzi.filter(e => !PACCHETTO.test(e.title))
+
+  // 2) via i doppioni: dello stesso concerto ne resta uno solo
+  const perChiave = new Map()
+  for (const e of tutti) {
+    const k = chiaveDoppione(e)
+    const gia = perChiave.get(k)
+    if (!gia || punteggio(e) > punteggio(gia)) perChiave.set(k, e)
+  }
+  const scartati = tutti.filter(e => perChiave.get(chiaveDoppione(e)) !== e)
+  tutti = assegnaSlug([...perChiave.values()].sort((a, b) => (a.date || '').localeCompare(b.date || '')))
+
+  if (pacchetti.length || scartati.length) {
+    console.log(`[export-eventi] Tolti ${pacchetti.length} pacchetti biglietti e ${scartati.length} doppioni:`)
+    for (const e of [...pacchetti, ...scartati].slice(0, 12)) {
+      console.log(`   · ${e.date}  ${e.title.slice(0, 70)}  (${e.city || '?'})`)
+    }
+  }
+
+  // una verifica per URL distinto, non per evento (gli artisti in tour ne condividono)
+  const urls = [...new Set(tutti.map(e => e.image).filter(Boolean))]
+  const esito = new Map()
+  await Promise.all(urls.map(async u => esito.set(u, await locandinaViva(u))))
+
+  const eventi = [], inApprovazione = []
+  for (const e of tutti) {
+    const v = e.image ? esito.get(e.image) : { ok: false, motivo: 'senza foto' }
+    if (v.ok) eventi.push(e)
+    else inApprovazione.push({ ...e, motivo: v.motivo })
+  }
+
   fs.mkdirSync(path.dirname(OUT), { recursive: true })
   fs.writeFileSync(OUT, JSON.stringify(eventi, null, 0), 'utf-8')
-  console.log(`[export-eventi] Scritti ${eventi.length} eventi futuri → content/eventi.json`)
+  fs.writeFileSync(OUT_APPROVAZIONE, JSON.stringify(inApprovazione, null, 2), 'utf-8')
+  console.log(`[export-eventi] Online ${eventi.length} eventi futuri → content/eventi.json`)
+  console.log(`[export-eventi] In approvazione ${inApprovazione.length} (senza locandina) → content/eventi-in-approvazione.json`)
+  for (const e of inApprovazione.slice(0, 15)) {
+    console.log(`   · ${e.motivo.padEnd(10)} ${e.date}  ${e.title.slice(0, 60)}`)
+  }
+  if (inApprovazione.length > 15) console.log(`   · … e altri ${inApprovazione.length - 15}`)
   process.exit(0) // uscita pulita (Node 24 su Windows crasha in teardown con fetch)
 } catch (e) {
   console.error('[export-eventi] Errore:', e.message)
