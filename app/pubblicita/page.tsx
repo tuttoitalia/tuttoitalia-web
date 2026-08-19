@@ -23,22 +23,22 @@ export const metadata: Metadata = {
 }
 
 const STATS = [
-  { n: "89'000", l: 'visitatori unici al mese' },
-  { n: "1'056'000", l: 'pagine viste al mese' },
-  { n: "73'800", l: 'contatti newsletter profilati' },
-  { n: 'dal 2003', l: 'il media italiano in CH' },
+  { n: "114'000", l: 'visitatori unici al mese' },
+  { n: 'oltre 2,1 milioni', l: 'pagine viste al mese' },
+  { n: "82'000", l: 'contatti newsletter profilati' },
+  { n: 'dal 2003', l: 'primo giornale italiano online in CH' },
 ]
 
 const WHY = [
   {
     k: 'Targeting',
     t: 'Per rubrica e per interesse',
-    d: 'Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Sport, Turismo, Wellness & Salute.',
+    d: 'Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Sport, Turismo, Wellness & Salute. Il 74% dei lettori è in Svizzera, il 14% fra Germania, Francia e Paesi Bassi.',
   },
   {
     k: 'First-party data',
     t: 'Community registrata',
-    d: "57'200 membri attivi, profili reali e consensi: campagne rilevanti, niente sprechi.",
+    d: "57'200 membri attivi, profili reali e consensi: campagne rilevanti, niente sprechi. Le newsletter segmentate vengono aperte dal 60%.",
   },
   {
     k: 'Multicanale',
@@ -52,7 +52,7 @@ const FORMATI = [
   { f: 'Banner Big', p: 'Sopra i contenuti, tutte le pagine', m: 'JPEG, PNG, GIF, video' },
   { f: 'Banner Right / Left', p: 'Colonne laterali, tutte le pagine', m: 'JPEG, PNG, GIF' },
   { f: 'Articolo redazionale', p: 'Portale, fino a 4 lingue, rilancio su newsletter e social', m: 'Testo + foto / video' },
-  { f: 'Newsletter dedicata', p: 'Invio al pubblico selezionato per età, zona e interessi', m: 'Contenuto su misura' },
+  { f: 'Newsletter dedicata', p: "Invio al pubblico selezionato per età, zona e interessi: da 1'800 a 3'000 letture reali per invio", m: 'Contenuto su misura' },
   { f: 'Social media', p: 'Facebook, Instagram, YouTube, TikTok, LinkedIn, Pinterest', m: 'Post e story' },
   { f: 'Media partnership', p: 'Sito + newsletter + presenza all’evento', m: 'Su misura' },
 ]
@@ -87,7 +87,7 @@ export default function Pubblicita() {
               </div>
             ))}
           </div>
-          <p className="fonte">Fonte: media data Tuttoitalia, novembre 2025.</p>
+          <p className="fonte">Fonte: media data Tuttoitalia, agosto 2026.</p>
         </div>
       </section>
 
@@ -99,7 +99,7 @@ export default function Pubblicita() {
             <h2 className="psection__title">Un pubblico che altrove non trovi.</h2>
             <p className="psection__lead">
               Italiani e italofoni residenti in Svizzera: alto potere d&apos;acquisto, legame forte
-              con l&apos;Italia, interessi precisi, da eventi e motori a viaggi, gastronomia e casa.
+              con l&apos;Italia, interessi precisi, da eventi e motori a viaggi, gastronomia e casa. E chi arriva resta: il coinvolgimento è fra il 78 e l&apos;81 per cento, tre volte la media dei media online.
             </p>
           </div>
           <div className="grid grid--3">
