@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 
+const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
+
 const FORMATI = [
   'Banner Background',
   'Banner Big',
@@ -15,35 +17,42 @@ const FORMATI = [
 
 export default function BookingForm() {
   const [sent, setSent] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [errore, setErrore] = useState(false)
 
-  function submit(e: React.FormEvent<HTMLFormElement>) {
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    const body = [
-      `Nome / Azienda: ${f.get('nome') || ''}`,
-      `Email: ${f.get('email') || ''}`,
-      `Agenzia: ${f.get('agenzia') || ''}`,
-      `Formato: ${f.get('formato') || ''}`,
-      `Dal: ${f.get('dal') || ''}`,
-      `Budget indicativo (CHF): ${f.get('budget') || ''}`,
-      '',
-      `${f.get('msg') || ''}`,
-    ].join('\n')
-    window.location.href =
-      'mailto:pubblicita@tuttoitalia.ch?subject=' +
-      encodeURIComponent('Richiesta spazio pubblicitario su tuttoItalia.ch') +
-      '&body=' + encodeURIComponent(body)
-    setSent(true)
+    const email = String(f.get('email') || '')
+    const campi = [
+      { label: 'Nome / Azienda', value: String(f.get('nome') || '') },
+      { label: 'Email', value: email },
+      { label: 'Agenzia', value: String(f.get('agenzia') || '') },
+      { label: 'Formato', value: String(f.get('formato') || '') },
+      { label: 'Dal', value: String(f.get('dal') || '') },
+      { label: 'Budget indicativo (CHF)', value: String(f.get('budget') || '') },
+      { label: 'Messaggio', value: String(f.get('msg') || '') },
+    ]
+    setSending(true); setErrore(false)
+    try {
+      const r = await fetch(`${ADMIN}/api/pubblico/form`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo: 'pubblicita', lang: 'it', replyTo: email, pagina: 'Pubblicità', campi }),
+      })
+      if (!r.ok) throw new Error()
+      setSent(true)
+    } catch {
+      setErrore(true)
+    } finally {
+      setSending(false)
+    }
   }
 
   if (sent) {
     return (
       <div className="book-done">
-        <b>Grazie, richiesta pronta.</b>
-        <p>
-          Si è aperta la bozza nel tuo programma di posta: controlla e invia. Se non si apre,
-          scrivici direttamente a <a href="mailto:pubblicita@tuttoitalia.ch">pubblicita@tuttoitalia.ch</a>.
-        </p>
+        <b>Grazie, richiesta inviata.</b>
+        <p>Ti risponderemo al più presto. Per qualsiasi cosa: <a href="mailto:pubblicita@tuttoitalia.ch">pubblicita@tuttoitalia.ch</a>.</p>
       </div>
     )
   }
@@ -89,7 +98,14 @@ export default function BookingForm() {
         <label htmlFor="b-msg">Messaggio</label>
         <textarea id="b-msg" name="msg" rows={3} placeholder="Obiettivi, rubriche d'interesse, periodo…" />
       </div>
-      <button className="btn btn--red btn--block" type="submit">Invia richiesta</button>
+      <button className="btn btn--red btn--block" type="submit" disabled={sending}>
+        {sending ? 'Invio…' : 'Invia richiesta'}
+      </button>
+      {errore && (
+        <p style={{ marginTop: 12, fontSize: 14, color: '#A4222C' }}>
+          Invio non riuscito. Scrivici direttamente a <a href="mailto:pubblicita@tuttoitalia.ch">pubblicita@tuttoitalia.ch</a>.
+        </p>
+      )}
     </form>
   )
 }

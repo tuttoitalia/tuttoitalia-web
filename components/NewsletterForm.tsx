@@ -21,10 +21,13 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
     if (!email.includes('@')) return
     setStato('sending')
     try {
-      const r = await fetch(`${ADMIN}/api/pubblico/newsletter`, {
+      const r = await fetch(`${ADMIN}/api/pubblico/form`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, lang, fonte: 'tuttoitalia.ch' }),
+        body: JSON.stringify({
+          tipo: 'newsletter', lang, replyTo: email, pagina: 'Newsletter (footer sito)',
+          campi: [{ label: 'Email', value: email }],
+        }),
       })
       setStato(r.ok ? 'ok' : 'err')
     } catch {

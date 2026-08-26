@@ -7,12 +7,13 @@ import { UI, langFromPath } from '@/lib/i18n'
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
+// Forma restituita dall'ad-server (/api/pubblico/banner?action=getBanners&position=…):
+// array di [{ id, imageUrl, clickUrl, cliente }].
 type Banner = {
   id: string
-  tipo: 'image' | 'video'
-  url: string          // jpeg/gif/png o mp4/webm
-  href: string         // link di destinazione (redirect tracciato)
-  alt?: string
+  imageUrl: string     // jpeg/gif/png o mp4/webm
+  clickUrl: string     // destinazione (link inserzionista)
+  cliente?: string
 }
 
 export type BannerVariant = 'leaderboard' | 'square' | 'vertical' | 'sidebar'
@@ -52,20 +53,24 @@ export default function BannerSlot({
 
   useEffect(() => {
     let alive = true
-    fetch(`${ADMIN}/api/pubblico/banner?slot=${encodeURIComponent(slot)}`)
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(slot)}`)
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (alive && d && d.url) setBanner(d) })
+      .then((arr: Banner[] | null) => {
+        if (!alive || !Array.isArray(arr) || arr.length === 0) return
+        // Rotazione: se più campagne attive sullo stesso slot, ne mostra una a caso.
+        setBanner(arr[Math.floor(Math.random() * arr.length)])
+      })
       .catch(() => {})
     return () => { alive = false }
   }, [slot])
 
-  // impression quando entra in viewport
+  // impression quando entra in viewport (GET ?action=impression&id=)
   useEffect(() => {
     if (!banner || !ref.current) return
     const el = ref.current
     const io = new IntersectionObserver((entries) => {
       if (entries.some(e => e.isIntersecting)) {
-        fetch(`${ADMIN}/api/pubblico/banner/impression?id=${banner.id}`, { method: 'POST', keepalive: true }).catch(() => {})
+        fetch(`${ADMIN}/api/pubblico/banner?action=impression&id=${banner.id}`, { keepalive: true }).catch(() => {})
         io.disconnect()
       }
     }, { threshold: 0.5 })
@@ -77,12 +82,16 @@ export default function BannerSlot({
 
   let content: React.ReactNode
   if (banner) {
-    const media = banner.tipo === 'video'
-      ? <video src={banner.url} autoPlay muted loop playsInline className={MEDIA_CLASS[variant]} />
+    const isVideo = /\.(mp4|webm)(\?|$)/i.test(banner.imageUrl)
+    const media = isVideo
+      ? <video src={banner.imageUrl} autoPlay muted loop playsInline className={MEDIA_CLASS[variant]} />
       // eslint-disable-next-line @next/next/no-img-element
-      : <img src={banner.url} alt={banner.alt || 'Pubblicità'} loading="lazy" className={MEDIA_CLASS[variant]} />
+      : <img src={banner.imageUrl} alt={banner.cliente || 'Pubblicità'} loading="lazy" className={MEDIA_CLASS[variant]} />
+    // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
+    // separato (?action=click&id=) — l'endpoint conta e basta, non redirige.
     content = (
-      <a href={`${ADMIN}/api/pubblico/banner/click?id=${banner.id}`} target="_blank" rel="noopener noreferrer sponsored"
+      <a href={banner.clickUrl || '#'} target="_blank" rel="noopener noreferrer sponsored"
+        onClick={() => { fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
         className="inline-block max-w-full">
         {media}
       </a>
