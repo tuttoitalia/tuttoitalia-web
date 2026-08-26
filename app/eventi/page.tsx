@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { tuttiEventi, eventoUrl, EVENTI_BASE } from '@/lib/eventi'
 import { tuttiHub, hubPath, titoloHub, eventiDelHub, type HubTipo } from '@/lib/eventi-hub'
+import { eventiArchivio } from '@/lib/eventi'
 import EventiCalendario from '@/components/EventiCalendario'
 
 const TITLE = 'Eventi italiani in Svizzera — concerti, spettacoli e feste'
@@ -69,10 +70,22 @@ function IndiceHub() {
   const sezioni = SEZIONI
     .map(s => ({ ...s, hubs: tuttiHub(s.tipo).filter(h => eventiDelHub(h).length > 0) }))
     .filter(s => s.hubs.length > 0)
-  if (!sezioni.length) return null
+  const archivio = eventiArchivio()
+  if (!sezioni.length && !archivio.length) return null
 
   return (
     <div className="container-tt mt-14 mb-10">
+      {archivio.length > 0 && (
+        // Collegamento vero, non solo voce di sitemap: e' da qui che un crawler
+        // (e un lettore) arriva alle schede degli eventi gia' svolti.
+        <section className="mb-10">
+          <div className="bordered-title"><h2 className="bt-heading">Eventi già svolti</h2></div>
+          <Link href="/eventi/archivio/"
+            className="font-sans text-[14px] border border-line rounded-full px-4 py-2 text-ink hover:border-[#0a7343] hover:text-[#0a7343] transition-colors inline-block">
+            Archivio eventi<span className="text-corpo/60 ml-1.5">{archivio.length}</span>
+          </Link>
+        </section>
+      )}
       {sezioni.map(s => (
         <section key={s.tipo} className="mb-10">
           <div className="bordered-title"><h2 className="bt-heading">{s.titolo}</h2></div>

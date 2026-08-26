@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import {
-  tuttiEventi, eventoBySlug, eventiCorrelati, testoPiano, eventoUrl, eventoOgImage, EVENTI_BASE, type Evento,
+  tuttiEventi, eventiConArchivio, eventoBySlug, eventiCorrelati, testoPiano, eventoUrl, eventoOgImage, EVENTI_BASE, type Evento,
 } from '@/lib/eventi'
 import { fmtData } from '@/lib/content'
 import { hubBySlug, hubPath, hubUrl, titoloHub, slugifyHub, type Hub } from '@/lib/eventi-hub'
@@ -12,20 +12,32 @@ import EventoCard from '@/components/EventoCard'
 const CALENDARIO = 'https://concorsi.tuttoitalia.ch/CalendarioEventi'
 
 export function generateStaticParams() {
-  return tuttiEventi().map(e => ({ slug: e.slug }))
+  // Anche l'archivio: una scheda gia' indicizzata non deve diventare 404 il
+  // giorno dopo l'evento, altrimenti si butta via il posizionamento costruito.
+  return eventiConArchivio().map(e => ({ slug: e.slug }))
 }
 
+// I campi seo_title/seo_description del gestionale sono scritti per vendere
+// ("Ligabue a Zurigo - Biglietti", "Acquista i biglietti su Tuttoitalia!").
+// Su un evento gia' svolto diventano una promessa che la pagina non mantiene:
+// chi cerca biglietti clicca e torna indietro. Per l'archivio si ricostruisce.
 function metaTitolo(e: Evento): string {
-  if (e.seoTitle) return e.seoTitle
+  if (e.seoTitle && !e.passato) return e.seoTitle
   const luogo = e.city ? ` a ${e.city}` : ''
-  return `${e.title}${luogo}${e.date ? ` — ${fmtData(e.date, 'it')}` : ''} | Biglietti ed eventi`
+  const data = e.date ? ` — ${fmtData(e.date, 'it')}` : ''
+  // Su un evento passato "Biglietti" e' una promessa che la pagina non mantiene:
+  // in SERP fa cliccare chi cerca di comprare, e quel clic torna indietro subito.
+  return `${e.title}${luogo}${data} | ${e.passato ? "L'evento" : 'Biglietti ed eventi'}`
 }
 function metaDescr(e: Evento): string {
-  if (e.seoDescription) return e.seoDescription
+  if (e.seoDescription && !e.passato) return e.seoDescription
   const d = testoPiano(e.description, 155)
   if (d) return d
   const parti = [e.title, e.venue, e.city].filter(Boolean).join(', ')
-  return `${parti}${e.date ? ` il ${fmtData(e.date, 'it')}` : ''}. Info, biglietti e dettagli dell'evento italiano in Svizzera.`
+  const quando = e.date ? ` il ${fmtData(e.date, 'it')}` : ''
+  return e.passato
+    ? `${parti}${quando}. La scheda dell'evento italiano in Svizzera: data, luogo e dettagli.`
+    : `${parti}${quando}. Info, biglietti e dettagli dell'evento italiano in Svizzera.`
 }
 function keywordsFor(e: Evento): string[] {
   const base = [e.title, e.city, e.venue, e.category, 'eventi italiani in Svizzera', 'biglietti']
@@ -137,7 +149,9 @@ function jsonLd(e: Evento): string {
   if (e.category && CON_PERFORMER.has(e.category)) {
     data.performer = { '@type': 'PerformingGroup', name: e.title }
   }
-  if (e.ticketUrl) {
+  // Nessuna "offerta" su un evento gia' avvenuto: i biglietti non sono piu' in
+  // vendita e dichiarare InStock sarebbe un dato strutturato falso.
+  if (e.ticketUrl && !e.passato) {
     const prezzo = prezzoOfferta(e)
     data.offers = {
       '@type': 'Offer',
@@ -221,9 +235,12 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
           </p>
           {/* badge di stato */}
           <div className="flex flex-wrap gap-2 mt-4">
+            {/* Chi arriva da una ricerca deve capire in un colpo d'occhio che
+                l'evento e' gia' passato, prima di cercare i biglietti. */}
+            {e.passato && <span className="text-[12px] font-semibold uppercase tracking-wide bg-corpo text-white px-2.5 py-1 rounded-full">Evento concluso</span>}
             {e.mediaPartner && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#d4a017] text-white px-2.5 py-1 rounded-full">Media Partner</span>}
-            {e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-ink text-white px-2.5 py-1 rounded-full">Sold out</span>}
-            {e.lastTickets && !e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#b8860b] text-white px-2.5 py-1 rounded-full">Ultimi biglietti</span>}
+            {!e.passato && e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-ink text-white px-2.5 py-1 rounded-full">Sold out</span>}
+            {!e.passato && e.lastTickets && !e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#b8860b] text-white px-2.5 py-1 rounded-full">Ultimi biglietti</span>}
             {e.freeEntry && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#0a7d33] text-white px-2.5 py-1 rounded-full">Ingresso libero</span>}
           </div>
         </div>
@@ -251,7 +268,14 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
                   {e.date ? ` — ${dataLunga}.` : '.'} Un evento italiano in Svizzera da non perdere.
                 </p>}
 
-            {(e.ticketUrl || e.ticketInfo) && (
+            {/* Su un evento concluso i bottoni "Acquista i biglietti" mandano su
+                pagine di rivendita morte: si sostituiscono con la riga di chiusura. */}
+            {e.passato ? (
+              <p className="mt-8 font-sans text-[15px] text-corpo border-l-2 border-line pl-4">
+                Questo evento si è svolto{dataLunga ? ` il ${dataLunga}` : ''}
+                {e.city ? ` a ${e.city}` : ''}. I biglietti non sono più in vendita.
+              </p>
+            ) : (e.ticketUrl || e.ticketInfo) && (
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 {e.ticketUrl && !e.soldOut && (
                   <a href={e.ticketUrl} target="_blank" rel="noopener noreferrer nofollow"

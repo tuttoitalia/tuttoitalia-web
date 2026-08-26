@@ -87,6 +87,8 @@ slashIndex(eventiDir)
 
 // 5) sitemap.xml + robots.txt + llms.txt del sottodominio (URL native /eventi/<slug>/)
 const eventi = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'eventi.json'), 'utf-8'))
+const FILE_ARCH = path.join(ROOT, 'content', 'eventi-archivio.json')
+const archivio = fs.existsSync(FILE_ARCH) ? JSON.parse(fs.readFileSync(FILE_ARCH, 'utf-8')) : []
 const today = new Date().toISOString().slice(0, 10)
 // Hub per citta'/categoria/paese: in sitemap solo quelli che oggi hanno almeno
 // un evento (gli altri sono in noindex, elencarli sarebbe un segnale
@@ -109,6 +111,11 @@ const smUrls = [
   { loc: `${BASE}/mediapartner/`, prio: '0.9', freq: 'daily' },
   ...hubPieni.map(h => ({ loc: `${BASE}/eventi/${h.tipo}/${h.slug}/`, prio: '0.9', freq: 'daily' })),
   ...eventi.map(e => ({ loc: `${BASE}/eventi/${e.slug}/`, prio: '0.8', freq: 'weekly' })),
+  // Archivio: le schede restano nel sitemap anche da passate. Priorita' e
+  // frequenza piu' basse (il contenuto non cambia piu'), ma la pagina c'e' e va
+  // dichiarata: sono le uniche pagine leggibili da un motore per quegli eventi.
+  ...(archivio.length ? [{ loc: `${BASE}/eventi/archivio/`, prio: '0.7', freq: 'weekly' }] : []),
+  ...archivio.map(e => ({ loc: `${BASE}/eventi/${e.slug}/`, prio: '0.5', freq: 'yearly' })),
 ]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
   + smUrls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${today}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.prio}</priority></url>`).join('\n')
@@ -136,11 +143,24 @@ const llms = `# TuttoItalia — Eventi italiani in Svizzera\n\n`
     const d = strip(e.description)
     return `- [${e.title} — ${luogo}, ${dataIt(e.date)}](${BASE}/eventi/${e.slug}/)${d ? ': ' + d : ''}`
   }).join('\n') + '\n'
-fs.writeFileSync(path.join(DIST, 'llms.txt'), llms, 'utf-8')
+// Gli eventi gia' svolti in coda: per un assistente AI "a che ora ha suonato
+// Jovanotti a Vaduz" e' una domanda come le altre, e la risposta sta qui.
+const llmsArchivio = archivio.length
+  ? `
+## Eventi gia' svolti (${archivio.length})
+Indice: ${BASE}/eventi/archivio/
+`
+    + archivio.map(e => {
+      const luogo = [e.city, e.country].filter(Boolean).join(', ')
+      const d = strip(e.description)
+      return `- [${e.title} — ${luogo}, ${dataIt(e.date)}](${BASE}/eventi/${e.slug}/)${d ? ': ' + d : ''}`
+    }).join('\n') + '\n'
+  : ''
+fs.writeFileSync(path.join(DIST, 'llms.txt'), llms + llmsArchivio, 'utf-8')
 
 // 6) .htaccess: la home del sottodominio è la lista eventi (/ → /eventi/)
 fs.writeFileSync(path.join(DIST, '.htaccess'),
   `Options -Indexes\nDirectoryIndex index.html\nErrorDocument 404 /eventi/404.html\nRewriteEngine On\nRewriteRule ^$ /eventi/ [R=301,L]\n`, 'utf-8')
 
-console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine + ${hubPieni.length} hub, ${rewritten} file con link-menu→www, ${indicizzati} index.html (URL con slash→200), sitemap(${smUrls.length}) + robots + .htaccess`)
+console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine + ${archivio.length} archivio + ${hubPieni.length} hub, ${rewritten} file con link-menu→www, ${indicizzati} index.html (URL con slash→200), sitemap(${smUrls.length}) + robots + .htaccess`)
 process.exit(0)

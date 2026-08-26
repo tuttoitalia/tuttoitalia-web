@@ -9,6 +9,10 @@ import path from 'path'
 const ROOT = process.cwd()
 const OUT = path.join(ROOT, 'public', 'og', 'eventi')
 const EVENTI = path.join(ROOT, 'content', 'eventi.json')
+// Anche l'archivio: le schede degli eventi gia' svolti restano online e hanno
+// og:image sulla stessa convenzione /og/eventi/<slug>.png. Senza la card, ogni
+// condivisione di una pagina d'archivio mostrerebbe un'immagine rotta.
+const EVENTI_ARCHIVIO = path.join(ROOT, 'content', 'eventi-archivio.json')
 
 const W = 1200, H = 630
 const BG = '#0E3B2E'
@@ -139,7 +143,10 @@ function buildSvg(e, hasPoster) {
 async function main() {
   fs.rmSync(OUT, { recursive: true, force: true }) // pulizia: via le card vecchie (slug diversi)
   fs.mkdirSync(OUT, { recursive: true })
-  const eventi = JSON.parse(fs.readFileSync(EVENTI, 'utf-8'))
+  const eventi = [
+    ...JSON.parse(fs.readFileSync(EVENTI, 'utf-8')),
+    ...(fs.existsSync(EVENTI_ARCHIVIO) ? JSON.parse(fs.readFileSync(EVENTI_ARCHIVIO, 'utf-8')) : []),
+  ]
   let ok = 0, conPoster = 0
   for (const e of eventi) {
     const poster = e.image ? await fetchPoster(e.image) : null

@@ -42,27 +42,54 @@ export type Evento = {
   stato: string | null
   seoTitle: string | null
   seoDescription: string | null
+  passato?: boolean              // true solo per le schede d'archivio
 }
 
 const FILE = path.join(process.cwd(), 'content', 'eventi.json')
+const FILE_ARCHIVIO = path.join(process.cwd(), 'content', 'eventi-archivio.json')
+
+function leggi(file: string): Evento[] {
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf-8')) as Evento[]) : []
+}
 
 let _ev: Evento[] | null = null
+/** Solo gli eventi in programma: è quello che vedono calendario, hub e liste. */
 export function tuttiEventi(): Evento[] {
   if (!_ev) {
-    _ev = fs.existsSync(FILE)
-      ? (JSON.parse(fs.readFileSync(FILE, 'utf-8')) as Evento[])
-      : []
+    _ev = leggi(FILE)
     // ordine cronologico crescente (i più imminenti prima)
     _ev.sort((a, b) => (a.date || '').localeCompare(b.date || ''))
   }
   return _ev
 }
 
-export function eventoBySlug(slug: string): Evento | undefined {
-  return tuttiEventi().find(e => e.slug === slug)
+let _arch: Evento[] | null = null
+/**
+ * Archivio: eventi già passati che hanno un testo redazionale vero.
+ * Tengono la stessa URL che avevano da futuri — una pagina che il giorno dopo
+ * il concerto diventa 404 butta via tutto il posizionamento che si era fatto.
+ * Non entrano nel calendario né negli hub: quelli restano "cosa c'è in giro".
+ */
+export function eventiArchivio(): Evento[] {
+  if (!_arch) {
+    _arch = leggi(FILE_ARCHIVIO)
+    _arch.sort((a, b) => (b.date || '').localeCompare(a.date || '')) // dal più recente
+  }
+  return _arch
 }
 
-// Correlati: stessa città o stessa categoria, futuri, escluso sé stesso.
+/** Futuri + archivio: serve a chi deve generare o risolvere le pagine. */
+export function eventiConArchivio(): Evento[] {
+  return [...tuttiEventi(), ...eventiArchivio()]
+}
+
+export function eventoBySlug(slug: string): Evento | undefined {
+  return tuttiEventi().find(e => e.slug === slug) ?? eventiArchivio().find(e => e.slug === slug)
+}
+
+// Correlati: stessa città o stessa categoria, sempre fra gli eventi FUTURI,
+// escluso sé stesso. Vale anche per una scheda d'archivio: chi arriva su un
+// concerto già passato deve trovare quello che può ancora andare a vedere.
 export function eventiCorrelati(e: Evento, n = 4): Evento[] {
   const others = tuttiEventi().filter(x => x.slug !== e.slug)
   const scored = others

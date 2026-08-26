@@ -28,6 +28,19 @@ const SB = process.env.NEXT_PUBLIC_SUPABASE_URL
 const KEY = process.env.SUPABASE_PUBLISHABLE_KEY
 const OUT = path.join(ROOT, 'content', 'eventi.json')
 const OUT_APPROVAZIONE = path.join(ROOT, 'content', 'eventi-in-approvazione.json')
+const OUT_ARCHIVIO = path.join(ROOT, 'content', 'eventi-archivio.json')
+
+// ARCHIVIO — perche' esiste.
+// Fino al 26 ago 2026 il sottosito pubblicava SOLO gli eventi futuri: il giorno
+// dopo il concerto la pagina diventava 404 e tutto il posizionamento costruito
+// su "Jovanotti Vaduz" veniva buttato via. In piu' 1106 eventi passati su 1243
+// non avevano nessuna pagina leggibile da un motore di ricerca (su Base44 il
+// prerender serve un guscio identico per tutti).
+// Non si pubblica pero' TUTTO l'archivio: di quei 1106 solo un centinaio ha un
+// testo redazionale vero, gli altri sono schede nude (titolo, data, locandina).
+// Mille pagine quasi identiche rifarebbero, con un'altra tecnologia, esattamente
+// l'errore di Base44. Quindi passa solo chi ha una descrizione vera.
+const SOGLIA_ARCHIVIO = 300 // caratteri di testo (HTML rimosso)
 
 if (!SB || !KEY) {
   console.error('[export-eventi] Mancano NEXT_PUBLIC_SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY')
@@ -121,13 +134,14 @@ function determinaPaese(lat, lng, paeseRaw) {
 // migration add_eventi_approvazione_promoter.sql: finche' non e' stata
 // lanciata, PostgREST risponde 400 e qui si ripiega sul comportamento
 // vecchio, cosi' il sito continua ad aggiornarsi lo stesso.
-async function fetchAll(conApprovazione = true) {
+async function fetchAll(conApprovazione = true, periodo = 'futuri') {
   const rows = []
   const pageSize = 1000
+  const quando = periodo === 'passati' ? `date=lt.${today}` : `date=gte.${today}`
   for (let from = 0; ; from += pageSize) {
     const to = from + pageSize - 1
     const url = `${SB}/rest/v1/events?select=${COLS}`
-      + `&date=gte.${today}&attivo=eq.True&deleted_at=is.null&stato_evento=neq.Annullato`
+      + `&${quando}&attivo=eq.True&deleted_at=is.null&stato_evento=neq.Annullato`
       + (conApprovazione ? '&approvato=is.true' : '')
       + `&order=date.asc`
     const res = await fetch(url, {
@@ -138,7 +152,7 @@ async function fetchAll(conApprovazione = true) {
       if (conApprovazione && res.status === 400 && testo.includes('approvato')) {
         console.warn('[export-eventi] La colonna "approvato" non esiste ancora: lancia '
           + 'supabase/migrations/add_eventi_approvazione_promoter.sql. Per ora esporto senza il filtro.')
-        return fetchAll(false)
+        return fetchAll(false, periodo)
       }
       throw new Error(`Supabase ${res.status}: ${testo}`)
     }
@@ -268,9 +282,24 @@ async function locandinaViva(url) {
   }
 }
 
+// Testo della descrizione senza HTML: serve per la soglia dell'archivio.
+const lunghezzaTesto = (html) =>
+  (html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().length
+
 try {
-  const raw = await fetchAll()
-  const grezzi = raw
+  const rawFuturi = await fetchAll()
+  // Gli eventi passati che hanno un testo redazionale vero restano online come
+  // archivio: la loro pagina non deve sparire il giorno dopo il concerto.
+  const rawPassati = (await fetchAll(true, 'passati'))
+    .filter(r => lunghezzaTesto(r.descrizione) >= SOGLIA_ARCHIVIO)
+  console.log(`[export-eventi] Dal database: ${rawFuturi.length} futuri, `
+    + `${rawPassati.length} passati con descrizione >= ${SOGLIA_ARCHIVIO} caratteri`)
+
+  // Futuri e passati passano nella STESSA pipeline: gli slug vanno assegnati
+  // sull'insieme completo, altrimenti un evento passato e uno futuro potrebbero
+  // ricevere lo stesso slug (o suffissi -2 diversi a ogni build, cambiando URL
+  // gia' indicizzate).
+  const grezzi = [...rawFuturi, ...rawPassati]
     .filter(r => r.title && r.date)          // servono almeno titolo e data
     .map(r => toEvento(r))
 
@@ -300,16 +329,21 @@ try {
   const esito = new Map()
   await Promise.all(urls.map(async u => esito.set(u, await locandinaViva(u))))
 
-  const eventi = [], inApprovazione = []
+  const eventi = [], archivio = [], inApprovazione = []
   for (const e of tutti) {
     const v = e.image ? esito.get(e.image) : { ok: false, motivo: 'senza foto' }
-    if (v.ok) eventi.push(e)
-    else inApprovazione.push({ ...e, motivo: v.motivo })
+    if (!v.ok) { inApprovazione.push({ ...e, motivo: v.motivo }); continue }
+    // il taglio e' sulla data, non su come e' stato letto: un evento esportato
+    // come futuro ieri stamattina e' archivio, e tiene la stessa URL.
+    if ((e.date || '') < today) archivio.push({ ...e, passato: true })
+    else eventi.push(e)
   }
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true })
   fs.writeFileSync(OUT, JSON.stringify(eventi, null, 0), 'utf-8')
+  fs.writeFileSync(OUT_ARCHIVIO, JSON.stringify(archivio, null, 0), 'utf-8')
   fs.writeFileSync(OUT_APPROVAZIONE, JSON.stringify(inApprovazione, null, 2), 'utf-8')
+  console.log(`[export-eventi] Archivio ${archivio.length} eventi passati → content/eventi-archivio.json`)
   console.log(`[export-eventi] Online ${eventi.length} eventi futuri → content/eventi.json`)
   console.log(`[export-eventi] In approvazione ${inApprovazione.length} (senza locandina) → content/eventi-in-approvazione.json`)
   for (const e of inApprovazione.slice(0, 15)) {
