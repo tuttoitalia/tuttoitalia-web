@@ -1,0 +1,25 @@
+# media.tuttoitalia.ch — cache immutable per i media riospitati + hardening minimo
+
+Options -Indexes
+
+# Cache lunga e immutable: i file sono versionati per hash del contenuto, non cambiano mai
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|avif|jpe?g|png|gif|svg|mp4|webm)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+  # Il ricevitore non va mai messo in cache
+  <FilesMatch "receiver\.php$">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>
+
+# Il token via env (in alternativa a modificarlo dentro receiver.php).
+# Togli il '#' e incolla il valore reale se preferisci tenerlo fuori dal codice:
+# SetEnv MEDIA_TOKEN incolla-qui-il-token-lungo
+
+# Content-type corretti se il server non li deduce
+<IfModule mod_mime.c>
+  AddType image/webp .webp
+  AddType image/avif .avif
+</IfModule>
