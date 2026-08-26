@@ -29,10 +29,20 @@ for (const dir of ['_next', 'og', 'fonts', 'flags']) {
   const src = path.join(OUT, dir)
   if (fs.existsSync(src)) fs.cpSync(src, path.join(DIST, dir), { recursive: true })
 }
+// Dalla radice dell'export si prendono gli ASSET (logo, immagini, json...),
+// non le pagine del sito principale.
+// Prima si copiava tutto tranne index/sitemap/robots, e cosi' finivano sul
+// sottodominio anche chi-siamo.html, contatti.html, ultime-news.html, de.html,
+// en.html, fr.html, chiedi.html, ricerca.html, pubblicita.html, concorsi.html:
+// dodici pagine del sito principale servite da eventi.tuttoitalia.ch, dove non
+// c'entrano niente. Restano solo quelle che appartengono al sottosito.
+const PAGINE_AMMESSE = new Set(['eventi.html', 'eventi.txt', '404.html', '_not-found.html'])
+const eUnaPagina = (nome) => nome.endsWith('.html') || nome.endsWith('.txt')
 for (const f of fs.readdirSync(OUT, { withFileTypes: true })) {
-  if (f.isFile() && !['index.html', 'sitemap.xml', 'robots.txt'].includes(f.name)) {
-    fs.copyFileSync(path.join(OUT, f.name), path.join(DIST, f.name))
-  }
+  if (!f.isFile()) continue
+  if (['index.html', 'sitemap.xml', 'robots.txt'].includes(f.name)) continue
+  if (eUnaPagina(f.name) && !PAGINE_AMMESSE.has(f.name)) continue
+  fs.copyFileSync(path.join(OUT, f.name), path.join(DIST, f.name))
 }
 
 // 4) riscrive SOLO i link al sito principale (menu, footer) in assoluto su www.
@@ -41,7 +51,11 @@ function rewriteHtml(html) {
   // link al sito principale -> assoluti su www (restano locali home, /eventi/, /_next/, /og/)
   // NB: "Chiedi all'AI" è nascosto sul sottosito lato componente (Header), non qui.
   return html.replace(/href="\/([^"#?]*)"/g, (m, p) => {
-    if (p === '' || p.startsWith('eventi/') || p.startsWith('_next/') || p.startsWith('og/')) return m
+    // href="/" e' la home del SITO, non del sottodominio: va su www. Questo
+    // sistema l'HTML servito prima dell'idratazione (crawler, JS spento); dopo
+    // ci pensa <LinkCasa> nel Header, perche' React qui rigenererebbe l'href.
+    if (p === '') return `href="${WWW}/"`
+    if (p.startsWith('eventi/') || p.startsWith('_next/') || p.startsWith('og/')) return m
     return `href="${WWW}/${p}"`
   })
 }

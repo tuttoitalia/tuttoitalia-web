@@ -18,6 +18,16 @@ export default function Header() {
   const pathname = usePathname()
   const lang = langFromPath(pathname || '/')
   const isEventi = (pathname || '').startsWith('/eventi') // sottosito eventi: niente "Chiedi all'AI"
+
+  // Sul sottosito eventi (eventi.tuttoitalia.ch) i link verso il sito
+  // principale devono essere ANCORE VERE su www, non <Link>.
+  // Con <Link href="/"> Next fa navigazione client-side e resta sul
+  // sottodominio: il visitatore si ritrova la home di tuttoitalia.ch servita
+  // da eventi.tuttoitalia.ch, con l'URL del sottodominio nella barra. Non
+  // basta riscrivere l'HTML in fase di pacchetto: React rigenera l'href
+  // all'idratazione e se lo riprende (stessa lezione del logo e di "Chiedi
+  // all'AI"). Va deciso qui, nel componente.
+  // (il link vero lo costruisce <LinkCasa>, in fondo al file)
   const t = UI[lang]
   const nav = NAV[lang]
   const cur = LANGS.find(l => l.code === lang) || LANGS[0]
@@ -27,14 +37,14 @@ export default function Header() {
       <div className="container-tt">
         {/* Riga logo + controlli (come il sito storico) */}
         <div className="flex items-end justify-between gap-3 pt-3 pb-2">
-          <Link href={HOME_HREF[lang]} className="flex items-center select-none" aria-label="tuttoItalia.ch — home">
+          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex items-center select-none" aria-label="tuttoItalia.ch — home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {/* Sul sottosito eventi il logo e' piccolo come sul calendario di
                 riferimento: li' la testata e' una barra sottile e si vedono
                 subito gli eventi. Sul sito principale resta la misura storica. */}
             <img src="/logo.svg" alt="tuttoItalia.ch"
               className={isEventi ? 'h-9 sm:h-10 w-auto' : 'h-12 sm:h-[70px] w-auto'} />
-          </Link>
+          </LinkCasa>
 
           <div className="flex items-center gap-2 sm:gap-3 pb-1">
             <a href="https://concorsi.tuttoitalia.ch" target="_blank" rel="noopener noreferrer"
@@ -53,12 +63,12 @@ export default function Header() {
               {langOpen && (
                 <div className="absolute right-0 top-full mt-2 z-50 bg-white border border-line shadow-lg py-1 min-w-[150px]">
                   {LANGS.map(l => (
-                    <Link key={l.code} href={l.href} onClick={() => setLangOpen(false)}
+                    <LinkCasa key={l.code} href={l.href} esterno={isEventi} onClick={() => setLangOpen(false)}
                       className={`flex items-center gap-2 px-4 py-2 hover:bg-gray-50 font-cooper text-[14px] ${l.code === lang ? 'text-primary font-semibold' : 'text-ink'}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={l.flag} alt="" className="w-5 h-5 rounded-full object-cover" />
                       {l.label}
-                    </Link>
+                    </LinkCasa>
                   ))}
                 </div>
               )}
@@ -90,7 +100,7 @@ export default function Header() {
 
         {/* Riga rubriche (desktop) — Cooper Hewitt 15px come il sito storico */}
         <nav className="hidden lg:flex items-center flex-wrap pb-1.5">
-          <Link href={HOME_HREF[lang]} className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary">{t.home}</Link>
+          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary">{t.home}</LinkCasa>
           {nav.map(r => (
             <Link key={r.slug} href={`/rubrica/${r.slug}`}
               className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary whitespace-nowrap">
@@ -104,7 +114,7 @@ export default function Header() {
       {open && (
         <div className="lg:hidden border-t border-line bg-white">
           <nav className="container-tt py-3 grid grid-cols-2 gap-x-4">
-            <Link href={HOME_HREF[lang]} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</Link>
+            <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</LinkCasa>
             {nav.map(r => (
               <Link key={r.slug} href={`/rubrica/${r.slug}`} onClick={() => setOpen(false)}
                 className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">
@@ -121,4 +131,13 @@ export default function Header() {
       )}
     </header>
   )
+}
+
+// <Link> dentro il sito, <a> verso www quando siamo sul sottosito eventi:
+// un'ancora normale fa uscire davvero dal sottodominio, il <Link> no.
+function LinkCasa({
+  href, esterno, children, ...resto
+}: { href: string; esterno: boolean; children: React.ReactNode } & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+  if (esterno) return <a href={`https://www.tuttoitalia.ch${href}`} {...resto}>{children}</a>
+  return <Link href={href} {...resto}>{children}</Link>
 }
