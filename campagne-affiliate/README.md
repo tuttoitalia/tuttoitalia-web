@@ -11,10 +11,13 @@ inventario alla vendita diretta: l'ad-server dà sempre la precedenza a chi paga
 
 | Cartella | Contenuto |
 |---|---|
-| `creativita/` | 15 banner italiani, 3 campagne per 5 formati. Fatti da noi. |
-| `creativita-ufficiali/` | Il materiale degli inserzionisti: Radisson solo in tedesco, Mondial TV solo in francese. |
+| `creativita/` | 15 banner italiani, 3 campagne per 5 formati. Disegnati da noi. |
+| `creativita-ufficiali/` | Il materiale originale degli inserzionisti, scaricato da Tradedoubler: Radisson in tedesco, Mondial TV in francese. Non modificato. |
+| `creativita-italiane/` | Gli stessi 12 file, con i testi tradotti in italiano e tutto il resto invariato. |
 | `testi.md` | Tutti i testi in italiano, tedesco, francese e inglese, più i blocchi nativi e le righe per la newsletter. |
 | `genera-creativita.mjs` | Rigenera i banner italiani dopo una modifica ai testi. |
+| `traduci-creativita.mjs` | Rigenera le versioni italiane delle creatività degli inserzionisti. |
+| `redazionali/` | Articoli redazionali pronti per la pubblicazione. |
 
 ### Perché i banner italiani ce li siamo fatti noi
 
@@ -30,6 +33,42 @@ cambia le sue grafiche.
 
 Le creatività ufficiali restano comunque utili: quelle tedesche di Radisson si possono
 usare così come sono sulle pagine `/de`, quelle francesi di Mondial TV sulle pagine `/fr`.
+
+### Le versioni italiane delle creatività degli inserzionisti
+
+In `creativita-italiane/` ci sono tutti e 12 i file originali con i soli testi tradotti:
+impaginazione, colori, fotografie, proporzioni e posizione di ogni elemento sono
+rimasti dove erano. Il metodo è coprire l'area della frase originale con il colore di
+fondo campionato dall'immagine, e riscrivere la stessa frase in italiano nello stesso
+punto, corpo e colore. Si rigenerano con `node campagne-affiliate/traduci-creativita.mjs`.
+
+Quattro cose da sapere prima di usarle:
+
+**I font non sono identici.** Radisson e Mondial TV usano caratteri proprietari che non
+abbiamo. Al loro posto c'è Arial, che è la sostituta più vicina come impronta ma non
+combacia lettera per lettera. A dimensione di banner la differenza si nota poco, a schermo
+intero si vede.
+
+**Qualche frase è più corta dell'originale.** L'italiano è più lungo del tedesco: dove non
+entrava nello spazio disponibile ho ridotto il corpo di qualche punto oppure accorciato la
+frase, invece di spostare o allargare il blocco. Esempi: il titolo Radisson è diventato
+"Vacanza al resort", e sul bollo sconto piccolo (780×170) c'è "Sconto" invece di
+"Di sconto", perché nel cerchio non ci stava.
+
+**Un banner ha una toppa visibile da vicino.** In `mondial-tv_IT_600x200_f.png` dietro al
+testo passano le linee curve chiare dello sfondo, e coprendole se ne perde un tratto.
+Guardando il banner a dimensione reale non si nota, ingrandendolo sì.
+
+**Le schermate dell'app restano in francese.** Nei mockup di telefono e tablet di Mondial TV
+si leggono "Chaînes", "Guide télévisé", "Se Déconnecter". Non le ho toccate: sono
+screenshot dell'app vera, che è in francese. Riscriverle significherebbe mostrare
+un'interfaccia che l'utente non troverà mai.
+
+**Prima di pubblicarle, chiedi il via libera.** Modificare la creatività di un inserzionista
+di solito richiede il suo consenso, anche quando la traduzione è fedele. Per Radisson il
+contatto è paula.ripoll@tradedoubler.com, per Mondial TV si passa dall'inMail nel pannello
+Tradedoubler. Nel frattempo i banner in `creativita/`, che sono roba nostra, si possono
+pubblicare senza chiedere niente a nessuno.
 
 ## Come metterle online
 
