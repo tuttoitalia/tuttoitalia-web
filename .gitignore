@@ -17,3 +17,6 @@ dist-eventi/
 
 # card OG generate (rigenerabili con scripts/generate-og-cards.mjs)
 public/og/
+
+# Rehost media (staging locale + mappa in corso)
+media-staging/
