@@ -24,6 +24,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/chi-siamo`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/contatti`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/concorsi`, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${BASE}/impressum`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/de/impressum`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/fr/impressum`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/en/impressum`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/de/privacy`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/fr/privacy`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/en/privacy`, changeFrequency: 'yearly', priority: 0.3 },
   ]
   const rubriche: MetadataRoute.Sitemap = tutteCategorie().map(c => ({
     url: `${BASE}/rubrica/${c.slug}`, changeFrequency: 'daily', priority: 0.7,

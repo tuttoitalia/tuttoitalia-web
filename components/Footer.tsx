@@ -46,6 +46,8 @@ export default function Footer() {
           <Link href="/contatti" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Contatti</Link>
           {/* URL assoluto: il packaging riscrive solo gli href relativi "/..." verso www */}
           <a href="https://eventi.tuttoitalia.ch/mediapartner/" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Media Partner</a>
+          <Link href="/impressum" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Impressum</Link>
+          <Link href="/privacy" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Privacy</Link>
         </div>
 
         {/* social */}
