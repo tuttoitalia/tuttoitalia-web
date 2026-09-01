@@ -41,11 +41,19 @@ const IMPRESSUM_BODY: Record<Lang, React.ReactNode> = {
     <h3>Contatto</h3>
     <p>E-mail: <strong>administration@tuttoitalia.ch</strong><br />Telefono: <strong>044 506 30 52</strong></p>
     <h3>Iscrizione e identificazione</h3>
-    <p>Registro di commercio del Cantone di Zurigo (GmbH, costituita l&apos;8.4.2005)<br />Numero d&apos;identificazione delle imprese (IDI): <strong>CHE-112.327.968</strong><br />Non assoggettata all&apos;IVA (MWST): cifra d&apos;affari annua inferiore a CHF 100&apos;000.</p>
+    <p>Registro di commercio del Cantone di Zurigo (GmbH, costituita l&apos;8.4.2005)<br />Numero d&apos;identificazione delle imprese (IDI): <strong>CHE-112.327.968</strong></p>
     <h3>Rappresentanza</h3>
     <p>Gerente con firma singola: <strong>Cirano Tondi</strong></p>
+    <h3>Basi legali dell&apos;informativa</h3>
+    <p>Le presenti indicazioni adempiono all&apos;obbligo di trasparenza per le offerte online previsto dall&apos;art. 3 cpv. 1 lett. s della Legge federale contro la concorrenza sleale (LCSl, RS 241).</p>
+    <h3>Diritto d&apos;autore</h3>
+    <p>I testi, le immagini, la grafica e gli altri contenuti di questo sito sono protetti dal diritto d&apos;autore ai sensi della Legge federale sul diritto d&apos;autore (LDA, RS 231.1). Ogni riproduzione, diffusione o utilizzo, anche parziale, richiede il consenso scritto di TuttoItalia GmbH o del titolare dei diritti.</p>
+    <h3>Protezione dei dati</h3>
+    <p>Il trattamento dei dati personali avviene nel rispetto della Legge federale sulla protezione dei dati (LPD, RS 235.1); i dettagli sono riportati nella nostra Informativa sulla privacy.</p>
     <h3>Esclusione di responsabilità</h3>
-    <p>L&apos;editore non si assume alcuna responsabilità per l&apos;attualità, la correttezza e la completezza delle informazioni pubblicate. I link a siti terzi sono fuori dal nostro controllo; la responsabilità è dei rispettivi gestori. I contenuti e le opere sono protetti dal diritto d&apos;autore: ogni riutilizzo richiede il consenso scritto dell&apos;editore o del titolare dei diritti.</p>
+    <p>Nonostante la massima cura, l&apos;editore non garantisce l&apos;attualità, la correttezza e la completezza delle informazioni pubblicate ed esclude ogni responsabilità per i danni derivanti dal loro utilizzo. Per i contenuti dei siti terzi collegati rispondono esclusivamente i rispettivi gestori.</p>
+    <h3>Diritto applicabile e foro</h3>
+    <p>Si applica esclusivamente il diritto svizzero. Foro competente: Zurigo.</p>
   </>),
   de: (<>
     <h3>Herausgeber und verantwortlich</h3>
@@ -53,11 +61,19 @@ const IMPRESSUM_BODY: Record<Lang, React.ReactNode> = {
     <h3>Kontakt</h3>
     <p>E-Mail: <strong>administration@tuttoitalia.ch</strong><br />Telefon: <strong>044 506 30 52</strong></p>
     <h3>Eintrag und Identifikation</h3>
-    <p>Handelsregister des Kantons Zürich (GmbH, gegründet am 8.4.2005)<br />Unternehmens-Identifikationsnummer (UID): <strong>CHE-112.327.968</strong><br />Nicht mehrwertsteuerpflichtig (MWST): Jahresumsatz unter CHF 100&apos;000.</p>
+    <p>Handelsregister des Kantons Zürich (GmbH, gegründet am 8.4.2005)<br />Unternehmens-Identifikationsnummer (UID): <strong>CHE-112.327.968</strong></p>
     <h3>Vertretung</h3>
     <p>Geschäftsführer mit Einzelunterschrift: <strong>Cirano Tondi</strong></p>
+    <h3>Rechtliche Grundlage der Angaben</h3>
+    <p>Diese Angaben erfüllen die Informationspflicht für Online-Angebote gemäss Art. 3 Abs. 1 lit. s des Bundesgesetzes gegen den unlauteren Wettbewerb (UWG, SR 241).</p>
+    <h3>Urheberrecht</h3>
+    <p>Texte, Bilder, Grafiken und weitere Inhalte dieser Website sind urheberrechtlich geschützt im Sinne des Bundesgesetzes über das Urheberrecht (URG, SR 231.1). Jede Vervielfältigung, Verbreitung oder Verwendung, auch auszugsweise, bedarf der schriftlichen Zustimmung der TuttoItalia GmbH oder des Rechteinhabers.</p>
+    <h3>Datenschutz</h3>
+    <p>Die Bearbeitung von Personendaten erfolgt gemäss dem Bundesgesetz über den Datenschutz (DSG, SR 235.1); Einzelheiten finden Sie in unserer Datenschutzerklärung.</p>
     <h3>Haftungsausschluss</h3>
-    <p>Der Herausgeber übernimmt keine Gewähr für Aktualität, Richtigkeit und Vollständigkeit der veröffentlichten Informationen. Für Links auf Websites Dritter wird keine Haftung übernommen; dafür sind ausschliesslich deren Betreiber verantwortlich. Inhalte und Werke sind urheberrechtlich geschützt; jede Verwendung bedarf der schriftlichen Zustimmung des Herausgebers oder des Rechteinhabers.</p>
+    <p>Trotz sorgfältiger Prüfung übernimmt der Herausgeber keine Gewähr für Aktualität, Richtigkeit und Vollständigkeit der veröffentlichten Informationen und schliesst jede Haftung für Schäden aus deren Nutzung aus. Für Inhalte verlinkter Websites Dritter sind ausschliesslich deren Betreiber verantwortlich.</p>
+    <h3>Anwendbares Recht und Gerichtsstand</h3>
+    <p>Es gilt ausschliesslich schweizerisches Recht. Gerichtsstand: Zürich.</p>
   </>),
   fr: (<>
     <h3>Éditeur et responsable</h3>
@@ -65,11 +81,19 @@ const IMPRESSUM_BODY: Record<Lang, React.ReactNode> = {
     <h3>Contact</h3>
     <p>E-mail : <strong>administration@tuttoitalia.ch</strong><br />Téléphone : <strong>044 506 30 52</strong></p>
     <h3>Inscription et identification</h3>
-    <p>Registre du commerce du canton de Zurich (Sàrl, constituée le 8.4.2005)<br />Numéro d&apos;identification des entreprises (IDE) : <strong>CHE-112.327.968</strong><br />Non assujettie à la TVA : chiffre d&apos;affaires annuel inférieur à CHF 100&apos;000.</p>
+    <p>Registre du commerce du canton de Zurich (Sàrl, constituée le 8.4.2005)<br />Numéro d&apos;identification des entreprises (IDE) : <strong>CHE-112.327.968</strong></p>
     <h3>Représentation</h3>
     <p>Gérant avec signature individuelle : <strong>Cirano Tondi</strong></p>
+    <h3>Base légale des informations</h3>
+    <p>Les présentes indications remplissent l&apos;obligation d&apos;information pour les offres en ligne prévue à l&apos;art. 3 al. 1 let. s de la Loi fédérale contre la concurrence déloyale (LCD, RS 241).</p>
+    <h3>Droit d&apos;auteur</h3>
+    <p>Les textes, images, graphiques et autres contenus de ce site sont protégés par le droit d&apos;auteur au sens de la Loi fédérale sur le droit d&apos;auteur (LDA, RS 231.1). Toute reproduction, diffusion ou utilisation, même partielle, requiert l&apos;accord écrit de TuttoItalia GmbH ou du titulaire des droits.</p>
+    <h3>Protection des données</h3>
+    <p>Le traitement des données personnelles est effectué conformément à la Loi fédérale sur la protection des données (LPD, RS 235.1) ; les détails figurent dans notre Politique de confidentialité.</p>
     <h3>Clause de non-responsabilité</h3>
-    <p>L&apos;éditeur n&apos;assume aucune responsabilité quant à l&apos;actualité, l&apos;exactitude et l&apos;exhaustivité des informations publiées. Les liens vers des sites tiers échappent à notre contrôle ; la responsabilité en incombe à leurs exploitants. Les contenus et œuvres sont protégés par le droit d&apos;auteur ; toute réutilisation requiert l&apos;accord écrit de l&apos;éditeur ou du titulaire des droits.</p>
+    <p>Malgré tout le soin apporté, l&apos;éditeur ne garantit pas l&apos;actualité, l&apos;exactitude ni l&apos;exhaustivité des informations publiées et décline toute responsabilité pour les dommages résultant de leur utilisation. Les exploitants des sites tiers liés sont seuls responsables de leur contenu.</p>
+    <h3>Droit applicable et for</h3>
+    <p>Le droit suisse est seul applicable. For : Zurich.</p>
   </>),
   en: (<>
     <h3>Publisher and responsible entity</h3>
@@ -77,11 +101,19 @@ const IMPRESSUM_BODY: Record<Lang, React.ReactNode> = {
     <h3>Contact</h3>
     <p>Email: <strong>administration@tuttoitalia.ch</strong><br />Phone: <strong>044 506 30 52</strong></p>
     <h3>Registration and identification</h3>
-    <p>Commercial Register of the Canton of Zurich (GmbH, incorporated on 8 April 2005)<br />Business Identification Number (UID): <strong>CHE-112.327.968</strong><br />Not liable for VAT: annual turnover below CHF 100,000.</p>
+    <p>Commercial Register of the Canton of Zurich (GmbH, incorporated on 8 April 2005)<br />Business Identification Number (UID): <strong>CHE-112.327.968</strong></p>
     <h3>Representation</h3>
     <p>Managing director with sole signature: <strong>Cirano Tondi</strong></p>
+    <h3>Legal basis of these details</h3>
+    <p>These particulars fulfil the information duty for online offerings under Art. 3 para. 1 let. s of the Federal Act against Unfair Competition (UCA, SR 241).</p>
+    <h3>Copyright</h3>
+    <p>The texts, images, graphics and other content on this website are protected by copyright under the Federal Act on Copyright (CopA, SR 231.1). Any reproduction, distribution or use, in whole or in part, requires the written consent of TuttoItalia GmbH or the rights holder.</p>
+    <h3>Data protection</h3>
+    <p>Personal data is processed in accordance with the Federal Act on Data Protection (FADP, SR 235.1); details are set out in our Privacy Policy.</p>
     <h3>Disclaimer</h3>
-    <p>The publisher accepts no liability for the timeliness, accuracy or completeness of the information published. Links to third-party websites are beyond our control; their operators are solely responsible. Content and works are protected by copyright; any reuse requires the written consent of the publisher or the rights holder.</p>
+    <p>Despite careful review, the publisher does not warrant the timeliness, accuracy or completeness of the information published and excludes any liability for damages arising from its use. The operators of linked third-party sites are solely responsible for their content.</p>
+    <h3>Applicable law and jurisdiction</h3>
+    <p>Swiss law applies exclusively. Place of jurisdiction: Zurich.</p>
   </>),
 }
 
