@@ -34,42 +34,40 @@
   font-display: swap;
 }
 
+/* Colori come CANALI RGB (spazio-separati): così Tailwind può applicare
+   l'opacità con rgb(var(--x) / <alpha-value>) e le classi tipo bg-primary/5
+   funzionano. Nel CSS diretto qui sotto i token vanno usati con rgb(var(--x)). */
 :root {
   color-scheme: light;
-  --primary: #c30d0d;
-  --ink: #131313;        /* titoli / testo forte */
-  --corpo: #2b2b2b;      /* corpo */
-  --meta: #62666d;       /* meta autore/data */
-  --line: #e6e6e6;       /* bordi / divisori */
-  --adlabel: #535353;    /* etichetta pubblicità */
-  --night: #1b1b1b;      /* sezioni scure (hero, newsletter): restano scure in entrambi i temi */
-  --bg: #ffffff;         /* sfondo pagina */
-  --card: #ffffff;       /* superfici (box, riquadri banner) */
-  --hairline: #000000;   /* riga sopra i titoli-sezione */
+  --primary: 195 13 13;   /* #c30d0d */
+  --ink: 19 19 19;        /* titoli / testo forte */
+  --corpo: 43 43 43;      /* corpo */
+  --meta: 98 102 109;     /* meta autore/data */
+  --line: 230 230 230;    /* bordi / divisori */
+  --adlabel: 83 83 83;    /* etichetta pubblicità */
+  --night: 27 27 27;      /* sezioni scure (hero, newsletter): restano scure in entrambi i temi */
+  --bg: 255 255 255;      /* sfondo pagina */
+  --card: 255 255 255;    /* superfici (box, riquadri banner) */
+  --hairline: 0 0 0;      /* riga sopra i titoli-sezione */
 }
 
-/* Tema scuro. Valori applicati sia col toggle (data-theme="dark") sia, se non è
-   stata scelta esplicitamente la modalità chiara, seguendo il sistema. Contrasti
-   pensati per restare leggibili (testo chiaro su fondo grigio-blu scuro). */
-:root[data-theme="dark"],
-:root:not([data-theme="light"]) {
-  /* nulla qui: placeholder per specificità */
-}
+/* Tema scuro: col toggle (data-theme="dark") o, se non è stata scelta la modalità
+   chiara, seguendo il sistema. Contrasti pensati per restare leggibili. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --primary: #ff5a5a; --ink: #f2f3f5; --corpo: #c8ccd2; --meta: #9aa0a8;
-    --line: #2c2f36; --adlabel: #8b9199; --bg: #121316; --card: #1b1d22; --hairline: #f2f3f5;
+    --primary: 255 90 90; --ink: 242 243 245; --corpo: 200 204 210; --meta: 154 160 168;
+    --line: 44 47 54; --adlabel: 139 145 153; --bg: 18 19 22; --card: 27 29 34; --hairline: 242 243 245;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --primary: #ff5a5a; --ink: #f2f3f5; --corpo: #c8ccd2; --meta: #9aa0a8;
-  --line: #2c2f36; --adlabel: #8b9199; --bg: #121316; --card: #1b1d22; --hairline: #f2f3f5;
+  --primary: 255 90 90; --ink: 242 243 245; --corpo: 200 204 210; --meta: 154 160 168;
+  --line: 44 47 54; --adlabel: 139 145 153; --bg: 18 19 22; --card: 27 29 34; --hairline: 242 243 245;
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { color: var(--corpo); background: var(--bg); }
+body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 
 /* ===== Elementi ricorrenti del design storico ===== */
 
@@ -78,53 +76,53 @@ body { color: var(--corpo); background: var(--bg); }
 @media (min-width: 768px) { .container-tt { padding-left: 30px; padding-right: 30px; } }
 
 /* titolo di sezione con riga nera sopra (bordered-title) */
-.bordered-title { border-top: 1.5px solid var(--hairline); padding-top: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.bordered-title .bt-heading { color: var(--ink); font-family: 'Cooper Hewitt', sans-serif; font-size: 22px; font-weight: 700; line-height: 29px; margin: 0; }
+.bordered-title { border-top: 1.5px solid rgb(var(--hairline)); padding-top: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bordered-title .bt-heading { color: rgb(var(--ink)); font-family: 'Cooper Hewitt', sans-serif; font-size: 22px; font-weight: 700; line-height: 29px; margin: 0; }
 .bordered-title-white { border-top: 1.5px solid rgba(255,255,255,.15); padding-top: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
 .bordered-title-white .bt-heading { color: #fff; font-family: Roboto, sans-serif; font-size: 22px; font-weight: 500; line-height: 29px; margin: 0; }
 
 /* categoria maiuscola sottolineata */
-.uppercase-cat { letter-spacing: .1em; text-transform: uppercase; font-family: 'Cooper Hewitt', sans-serif; font-size: 12px; font-weight: 700; line-height: 20px; text-decoration: underline; color: var(--ink); }
+.uppercase-cat { letter-spacing: .1em; text-transform: uppercase; font-family: 'Cooper Hewitt', sans-serif; font-size: 12px; font-weight: 700; line-height: 20px; text-decoration: underline; color: rgb(var(--ink)); }
 
 /* titolo card */
-.card-title { font-family: 'Cooper Hewitt', sans-serif; font-size: 17px; font-weight: 600; line-height: 20px; color: var(--ink); }
+.card-title { font-family: 'Cooper Hewitt', sans-serif; font-size: 17px; font-weight: 600; line-height: 20px; color: rgb(var(--ink)); }
 
 /* meta autore/data — grigio leggibile (contrasto AA su bianco, ~5:1) */
-.meta-text { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 14px; font-weight: 400; line-height: 16px; color: var(--meta); }
+.meta-text { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 14px; font-weight: 400; line-height: 16px; color: rgb(var(--meta)); }
 
 /* link "Leggi l'articolo" */
-.leggi { font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 15px; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
-.leggi:hover { color: var(--primary); }
+.leggi { font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 15px; color: rgb(var(--ink)); text-decoration: underline; text-underline-offset: 2px; }
+.leggi:hover { color: rgb(var(--primary)); }
 
 /* etichetta Pubblicità */
 /* etichetta Pubblicità: centrata, con filetti ai lati (stile "WERBUNG" 20min) */
-.ad-label { color: var(--adlabel); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.ad-label::before, .ad-label::after { content: ""; height: 1px; flex: 1; max-width: 90px; background: var(--line); }
+.ad-label { color: rgb(var(--adlabel)); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.ad-label::before, .ad-label::after { content: ""; height: 1px; flex: 1; max-width: 90px; background: rgb(var(--line)); }
 
 /* bottone rosso pieno (newsletter, CTA) */
-.btn-red { border: 2px solid var(--primary); background: var(--primary); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }
+.btn-red { border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }
 .btn-red:hover { background: #a50b0b; border-color: #a50b0b; }
 
 /* Corpo articolo (RichText importato da Webflow) — Roboto 16/24 come il sito live */
-.article-body { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 16px; line-height: 24px; color: var(--corpo); overflow-wrap: break-word; word-break: break-word; }
+.article-body { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 16px; line-height: 24px; color: rgb(var(--corpo)); overflow-wrap: break-word; word-break: break-word; }
 .article-body p { margin: 0 0 1.1rem; }
 .article-body a { overflow-wrap: anywhere; }
 .article-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .article-body pre { max-width: 100%; overflow-x: auto; }
-.article-body img { background: var(--line); }
-.article-body h2 { font-family: 'Cooper Hewitt', sans-serif; font-size: 26px; font-weight: 700; margin: 1.8rem 0 .7rem; line-height: 1.25; color: var(--ink); }
-.article-body h3 { font-family: 'Cooper Hewitt', sans-serif; font-size: 21px; font-weight: 700; margin: 1.5rem 0 .6rem; color: var(--ink); }
-.article-body h4 { font-family: 'Cooper Hewitt', sans-serif; font-size: 18px; font-weight: 600; margin: 1.3rem 0 .5rem; color: var(--ink); }
-.article-body a { color: var(--primary); text-decoration: underline; }
+.article-body img { background: rgb(var(--line)); }
+.article-body h2 { font-family: 'Cooper Hewitt', sans-serif; font-size: 26px; font-weight: 700; margin: 1.8rem 0 .7rem; line-height: 1.25; color: rgb(var(--ink)); }
+.article-body h3 { font-family: 'Cooper Hewitt', sans-serif; font-size: 21px; font-weight: 700; margin: 1.5rem 0 .6rem; color: rgb(var(--ink)); }
+.article-body h4 { font-family: 'Cooper Hewitt', sans-serif; font-size: 18px; font-weight: 600; margin: 1.3rem 0 .5rem; color: rgb(var(--ink)); }
+.article-body a { color: rgb(var(--primary)); text-decoration: underline; }
 .article-body img { max-width: 100%; height: auto; margin: 1.2rem auto; display: block; }
 .article-body figure { margin: 1.2rem 0; }
-.article-body figcaption { font-size: 13px; color: var(--meta); text-align: center; margin-top: .4rem; }
+.article-body figcaption { font-size: 13px; color: rgb(var(--meta)); text-align: center; margin-top: .4rem; }
 .article-body ul, .article-body ol { margin: 0 0 1.1rem 1.3rem; }
 .article-body ul { list-style: disc; }
 .article-body ol { list-style: decimal; }
-.article-body blockquote { border-left: 3px solid var(--primary); padding-left: 1rem; color: var(--corpo); font-style: italic; margin: 1.2rem 0; }
+.article-body blockquote { border-left: 3px solid rgb(var(--primary)); padding-left: 1rem; color: rgb(var(--corpo)); font-style: italic; margin: 1.2rem 0; }
 .article-body iframe { max-width: 100%; width: 100%; aspect-ratio: 16/9; border: 0; margin: 1.2rem 0; }
-.article-body strong { color: var(--ink); }
+.article-body strong { color: rgb(var(--ink)); }
 
 /* Su mobile le foto del corpo vanno a tutto schermo (edge-to-edge): escono dal
    padding della colonna e arrivano ai bordi. La didascalia resta con un margine

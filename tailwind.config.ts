@@ -5,16 +5,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Palette come variabili CSS: cambia col tema (chiaro/scuro), vedi globals.css.
-        primary: 'var(--primary)',
-        ink: 'var(--ink)',
-        night: 'var(--night)',
-        line: 'var(--line)',
-        corpo: 'var(--corpo)',
-        adlabel: 'var(--adlabel)',
-        meta: 'var(--meta)',
-        page: 'var(--bg)',    // sfondo pagina (theme-aware) — usa bg-page
-        card: 'var(--card)',  // superfici/box (theme-aware) — usa bg-card al posto di bg-white
+        // Palette come variabili CSS in canali RGB: cambia col tema (chiaro/scuro,
+        // vedi globals.css) e supporta l'opacità (bg-primary/5, bg-line/50, ...).
+        primary: 'rgb(var(--primary) / <alpha-value>)',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        night: 'rgb(var(--night) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+        corpo: 'rgb(var(--corpo) / <alpha-value>)',
+        adlabel: 'rgb(var(--adlabel) / <alpha-value>)',
+        meta: 'rgb(var(--meta) / <alpha-value>)',
+        page: 'rgb(var(--bg) / <alpha-value>)',    // sfondo pagina (theme-aware) — usa bg-page
+        card: 'rgb(var(--card) / <alpha-value>)',  // superfici/box (theme-aware) — usa bg-card al posto di bg-white
         // brand storico (badge, accenti secondari)
         brand: {
           green: '#009246',
