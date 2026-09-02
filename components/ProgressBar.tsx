@@ -19,7 +19,7 @@ export default function ProgressBar({ title }: { title: string }) {
   }, [])
 
   return (
-    <div className="sticky top-0 z-30 bg-white">
+    <div className="sticky top-0 z-30 bg-card">
       <div className="container-tt">
         <div className="text-center py-4 font-cooper font-semibold text-[14px] text-ink truncate">{title}</div>
       </div>

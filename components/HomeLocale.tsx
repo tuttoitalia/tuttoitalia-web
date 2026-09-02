@@ -98,7 +98,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                       {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={featured.thumb || featured.image!} alt={featured.title} fetchPriority="high"
-                          className="w-auto max-w-full max-h-[600px] mx-auto block bg-[#f2f2f2]" />
+                          className="w-auto max-w-full max-h-[600px] mx-auto block bg-line" />
                       )}
                     </Link>
                     <div className="mt-3">
@@ -201,7 +201,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" />
                         <div className="scrim" />
                         <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">
-                          <span className="w-[60px] h-[60px] rounded-full bg-white flex items-center justify-center flex-none group-hover:scale-105 transition-transform">
+                          <span className="w-[60px] h-[60px] rounded-full bg-card flex items-center justify-center flex-none group-hover:scale-105 transition-transform">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="#131313"><path d="M8 5v14l11-7z" /></svg>
                           </span>
                           <span className="font-cooper font-semibold text-white text-[18px] leading-6">{a.title}</span>

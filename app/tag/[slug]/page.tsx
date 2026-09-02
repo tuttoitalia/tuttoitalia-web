@@ -71,7 +71,7 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
 
   return (
     <div>
-      <div className="bg-[#cacaca78] py-5">
+      <div className="bg-line py-5">
         <div className="container-tt">
           <BannerSlot slot="tag-top" variant="square" lang={lang} label="bottom" />
         </div>

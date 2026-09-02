@@ -43,7 +43,7 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
         <input
           type="email" required value={email} onChange={e => setEmail(e.target.value)}
           placeholder={t.placeholder}
-          className="flex-1 h-[54px] px-5 font-sans text-[17px] text-ink bg-white border border-night outline-none focus:border-primary"
+          className="flex-1 h-[54px] px-5 font-sans text-[17px] text-ink bg-card border border-night outline-none focus:border-primary"
         />
         <button type="submit" disabled={stato === 'sending'} className="btn-red h-[54px] whitespace-nowrap disabled:opacity-60">
           {t.btn}

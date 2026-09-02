@@ -101,7 +101,7 @@ export default function ChiediChat({ lang = 'it' }: { lang?: Lang }) {
   return (
     <div className="max-w-2xl mx-auto w-full">
       {/* Input */}
-      <form onSubmit={e => { e.preventDefault(); chiedi(q) }} className="border border-line rounded-2xl bg-white shadow-sm p-3">
+      <form onSubmit={e => { e.preventDefault(); chiedi(q) }} className="border border-line rounded-2xl bg-card shadow-sm p-3">
         <textarea
           value={q} onChange={e => setQ(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chiedi(q) } }}
@@ -141,7 +141,7 @@ export default function ChiediChat({ lang = 'it' }: { lang?: Lang }) {
       {error && <p className="mt-3 text-sm text-primary bg-primary/5 border border-primary/20 rounded-xl px-3 py-2">{error}</p>}
 
       {answer && (
-        <div ref={boxRef} className="mt-2 border border-line rounded-2xl bg-white p-5">
+        <div ref={boxRef} className="mt-2 border border-line rounded-2xl bg-card p-5">
           <div className="text-ink">{renderRisposta(answer, sources)}</div>
 
           {daMostrare.length > 0 && (

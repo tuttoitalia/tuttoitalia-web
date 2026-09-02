@@ -39,12 +39,15 @@ export default function BannerSlot({
   lang: langProp,
   label = 'bottom',
   className = '',
+  boxed = false,
 }: {
   slot: string
   variant?: BannerVariant
   lang?: string
   label?: 'top' | 'bottom' | 'none'
   className?: string
+  /** riquadro distinto attorno all'inserto (come "WERBUNG" di 20min): usa nei banner dentro l'articolo */
+  boxed?: boolean
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
   const ref = useRef<HTMLDivElement>(null)
@@ -125,7 +128,7 @@ export default function BannerSlot({
       'w-full max-w-[500px] aspect-[2/1] sm:aspect-[5/2]'
     const t = UI[lang as keyof typeof UI] || UI.it
     content = (
-      <a href="/pubblicita" className={`${boxClass} border border-line bg-white flex flex-col items-center justify-center gap-2 px-6 text-center hover:border-adlabel transition-colors`}>
+      <a href="/pubblicita" className={`${boxClass} border border-line bg-card flex flex-col items-center justify-center gap-2 px-6 text-center hover:border-adlabel transition-colors`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.svg" alt="tuttoItalia.ch" className="h-6 sm:h-8 w-auto opacity-80" />
         <span className="font-cooper font-bold text-ink text-base sm:text-lg leading-tight">{t.adQui}</span>
@@ -137,9 +140,11 @@ export default function BannerSlot({
 
   return (
     <div ref={ref} className={`w-full ${className}`}>
-      {label === 'top' && <div className="mb-1">{adLabel}</div>}
-      <div className="flex justify-center">{content}</div>
-      {label === 'bottom' && <div className="mt-1">{adLabel}</div>}
+      <div className={boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''}>
+        {label === 'top' && <div className="mb-2">{adLabel}</div>}
+        <div className="flex justify-center">{content}</div>
+        {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
+      </div>
     </div>
   )
 }

@@ -77,7 +77,7 @@ export default async function AutorePage({ params }: { params: Promise<{ slug: s
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {a.email && (
             <a href={`mailto:${a.email}`}
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 font-cooper font-semibold text-[14px] text-ink hover:border-primary hover:text-primary transition-colors">
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 font-cooper font-semibold text-[14px] text-ink hover:border-primary hover:text-primary transition-colors">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" />
               </svg>
@@ -86,7 +86,7 @@ export default async function AutorePage({ params }: { params: Promise<{ slug: s
           )}
           {a.linkedin && (
             <a href={a.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-line bg-white text-ink hover:border-primary hover:text-primary transition-colors">
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-line bg-card text-ink hover:border-primary hover:text-primary transition-colors">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.4c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.08 1.4-2.08 2.85V21H9z" />
               </svg>

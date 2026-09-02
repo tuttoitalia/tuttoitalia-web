@@ -68,7 +68,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   return (
     <div>
       {/* ===== Banner in testa alla rubrica (sfondo grigio come il sito storico) ===== */}
-      <div className="bg-[#cacaca78] py-5">
+      <div className="bg-line py-5">
         <div className="container-tt">
           <BannerSlot slot={`rubrica-top`} variant="square" lang={lang} label="bottom" />
         </div>

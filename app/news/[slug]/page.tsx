@@ -24,7 +24,7 @@ function corpoConBanner(html: string, lang: string) {
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
       out.push(
         <div key={'b' + i} className="my-9">
-          <BannerSlot slot={`articolo-inline-${i + 1}`} variant="square" lang={lang} label="top" />
+          <BannerSlot slot={`articolo-inline-${i + 1}`} variant="square" lang={lang} label="top" boxed />
         </div>,
       )
       buf = ''
@@ -111,7 +111,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Banner leaderboard sotto la foto (come 20min) ===== */}
       <div className="container-tt mt-6">
-        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" />
+        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
       </div>
 
       {/* ===== Video (se presente) ===== */}
@@ -235,7 +235,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       </div>
 
       {/* ===== Banner articolo (sfondo grigio come il sito storico) ===== */}
-      <section className="bg-[#ececec] py-10 mt-12">
+      <section className="bg-line py-10 mt-12">
         <div className="container-tt">
           <BannerSlot slot="articolo-banner" variant="vertical" lang={a.lang} label="top" />
         </div>

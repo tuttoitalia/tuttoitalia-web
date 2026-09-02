@@ -53,6 +53,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="it" className={roboto.variable}>
       <head>
+        {/* Applica il tema scelto (chiaro/scuro) PRIMA del paint: niente flash.
+            Se l'utente non ha scelto, decide il sistema (prefers-color-scheme). */}
+        <script dangerouslySetInnerHTML={{ __html: "(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();" }} />
         {/* connessione anticipata alla piattaforma che serve i banner */}
         <link rel="preconnect" href="https://my.tuttoitalia.ch" />
         {/* preload dei pesi Cooper Hewitt più usati (titoli) per evitare il FOUT */}

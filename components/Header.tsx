@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 import { NAV, UI, HOME_HREF, langFromPath, type Lang } from '@/lib/i18n'
+import ThemeToggle from './ThemeToggle'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
   { code: 'it', label: 'Italiano', href: '/', flag: '/flags/it.png' },
@@ -53,7 +54,7 @@ export default function Header() {
   }, [])
 
   return (
-    <header ref={headerRef} className={`sticky top-0 z-50 bg-white transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
+    <header ref={headerRef} className={`sticky top-0 z-50 bg-card transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
       <div className="container-tt">
         {/* Riga logo + controlli (come il sito storico). Si compatta allo scroll. */}
         <div className={`flex items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
@@ -85,7 +86,7 @@ export default function Header() {
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
               </button>
               {langOpen && (
-                <div className="absolute right-0 top-full mt-2 z-50 bg-white border border-line shadow-lg py-1 min-w-[150px]">
+                <div className="absolute right-0 top-full mt-2 z-50 bg-card border border-line shadow-lg py-1 min-w-[150px]">
                   {LANGS.map(l => (
                     <LinkCasa key={l.code} href={l.href} esterno={isEventi} onClick={() => setLangOpen(false)}
                       className={`flex items-center gap-2 px-4 py-2 hover:bg-gray-50 font-cooper text-[14px] ${l.code === lang ? 'text-primary font-semibold' : 'text-ink'}`}>
@@ -105,6 +106,9 @@ export default function Header() {
                 {t.chiedi}
               </Link>
             )}
+
+            {/* toggle giorno/notte (sole/luna) */}
+            <ThemeToggle />
 
             {/* ricerca */}
             <Link href="/ricerca" aria-label={t.cerca} className="p-2 -m-1 text-ink hover:text-primary">
@@ -136,7 +140,7 @@ export default function Header() {
 
       {/* Menu mobile */}
       {open && (
-        <div className="lg:hidden border-t border-line bg-white">
+        <div className="lg:hidden border-t border-line bg-card">
           <nav className="container-tt py-3 grid grid-cols-2 gap-x-4">
             <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</LinkCasa>
             {nav.map(r => (

@@ -35,15 +35,41 @@
 }
 
 :root {
+  color-scheme: light;
   --primary: #c30d0d;
-  --ink: #131313;
-  --night: #1b1b1b;
-  --line: #e6e6e6;
-  --corpo: #2b2b2b;
+  --ink: #131313;        /* titoli / testo forte */
+  --corpo: #2b2b2b;      /* corpo */
+  --meta: #62666d;       /* meta autore/data */
+  --line: #e6e6e6;       /* bordi / divisori */
+  --adlabel: #535353;    /* etichetta pubblicità */
+  --night: #1b1b1b;      /* sezioni scure (hero, newsletter): restano scure in entrambi i temi */
+  --bg: #ffffff;         /* sfondo pagina */
+  --card: #ffffff;       /* superfici (box, riquadri banner) */
+  --hairline: #000000;   /* riga sopra i titoli-sezione */
+}
+
+/* Tema scuro. Valori applicati sia col toggle (data-theme="dark") sia, se non è
+   stata scelta esplicitamente la modalità chiara, seguendo il sistema. Contrasti
+   pensati per restare leggibili (testo chiaro su fondo grigio-blu scuro). */
+:root[data-theme="dark"],
+:root:not([data-theme="light"]) {
+  /* nulla qui: placeholder per specificità */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: #ff5a5a; --ink: #f2f3f5; --corpo: #c8ccd2; --meta: #9aa0a8;
+    --line: #2c2f36; --adlabel: #8b9199; --bg: #121316; --card: #1b1d22; --hairline: #f2f3f5;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #ff5a5a; --ink: #f2f3f5; --corpo: #c8ccd2; --meta: #9aa0a8;
+  --line: #2c2f36; --adlabel: #8b9199; --bg: #121316; --card: #1b1d22; --hairline: #f2f3f5;
 }
 
 html { -webkit-text-size-adjust: 100%; }
-body { color: var(--corpo); background: #fff; }
+body { color: var(--corpo); background: var(--bg); }
 
 /* ===== Elementi ricorrenti del design storico ===== */
 
@@ -52,8 +78,8 @@ body { color: var(--corpo); background: #fff; }
 @media (min-width: 768px) { .container-tt { padding-left: 30px; padding-right: 30px; } }
 
 /* titolo di sezione con riga nera sopra (bordered-title) */
-.bordered-title { border-top: 1.5px solid #000; padding-top: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.bordered-title .bt-heading { color: #000; font-family: 'Cooper Hewitt', sans-serif; font-size: 22px; font-weight: 700; line-height: 29px; margin: 0; }
+.bordered-title { border-top: 1.5px solid var(--hairline); padding-top: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bordered-title .bt-heading { color: var(--ink); font-family: 'Cooper Hewitt', sans-serif; font-size: 22px; font-weight: 700; line-height: 29px; margin: 0; }
 .bordered-title-white { border-top: 1.5px solid rgba(255,255,255,.15); padding-top: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
 .bordered-title-white .bt-heading { color: #fff; font-family: Roboto, sans-serif; font-size: 22px; font-weight: 500; line-height: 29px; margin: 0; }
 
@@ -64,14 +90,16 @@ body { color: var(--corpo); background: #fff; }
 .card-title { font-family: 'Cooper Hewitt', sans-serif; font-size: 17px; font-weight: 600; line-height: 20px; color: var(--ink); }
 
 /* meta autore/data — grigio leggibile (contrasto AA su bianco, ~5:1) */
-.meta-text { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 14px; font-weight: 400; line-height: 16px; color: #62666d; }
+.meta-text { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 14px; font-weight: 400; line-height: 16px; color: var(--meta); }
 
 /* link "Leggi l'articolo" */
 .leggi { font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 15px; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
 .leggi:hover { color: var(--primary); }
 
 /* etichetta Pubblicità */
-.ad-label { color: #535353; text-align: center; font-family: Roboto, sans-serif; font-size: 11px; line-height: 13px; }
+/* etichetta Pubblicità: centrata, con filetti ai lati (stile "WERBUNG" 20min) */
+.ad-label { color: var(--adlabel); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.ad-label::before, .ad-label::after { content: ""; height: 1px; flex: 1; max-width: 90px; background: var(--line); }
 
 /* bottone rosso pieno (newsletter, CTA) */
 .btn-red { border: 2px solid var(--primary); background: var(--primary); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }
@@ -83,18 +111,18 @@ body { color: var(--corpo); background: #fff; }
 .article-body a { overflow-wrap: anywhere; }
 .article-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .article-body pre { max-width: 100%; overflow-x: auto; }
-.article-body img { background: #f2f2f2; }
+.article-body img { background: var(--line); }
 .article-body h2 { font-family: 'Cooper Hewitt', sans-serif; font-size: 26px; font-weight: 700; margin: 1.8rem 0 .7rem; line-height: 1.25; color: var(--ink); }
 .article-body h3 { font-family: 'Cooper Hewitt', sans-serif; font-size: 21px; font-weight: 700; margin: 1.5rem 0 .6rem; color: var(--ink); }
 .article-body h4 { font-family: 'Cooper Hewitt', sans-serif; font-size: 18px; font-weight: 600; margin: 1.3rem 0 .5rem; color: var(--ink); }
 .article-body a { color: var(--primary); text-decoration: underline; }
 .article-body img { max-width: 100%; height: auto; margin: 1.2rem auto; display: block; }
 .article-body figure { margin: 1.2rem 0; }
-.article-body figcaption { font-size: 13px; color: #6b7280; text-align: center; margin-top: .4rem; }
+.article-body figcaption { font-size: 13px; color: var(--meta); text-align: center; margin-top: .4rem; }
 .article-body ul, .article-body ol { margin: 0 0 1.1rem 1.3rem; }
 .article-body ul { list-style: disc; }
 .article-body ol { list-style: decimal; }
-.article-body blockquote { border-left: 3px solid var(--primary); padding-left: 1rem; color: #4b5563; font-style: italic; margin: 1.2rem 0; }
+.article-body blockquote { border-left: 3px solid var(--primary); padding-left: 1rem; color: var(--corpo); font-style: italic; margin: 1.2rem 0; }
 .article-body iframe { max-width: 100%; width: 100%; aspect-ratio: 16/9; border: 0; margin: 1.2rem 0; }
 .article-body strong { color: var(--ink); }
 

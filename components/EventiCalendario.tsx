@@ -140,7 +140,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#0a7343]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
             <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCat(null); setCity(null); setPaese(null); setSoloNuovi(false) } }}
               placeholder="Cerca per nome, città, artista…" aria-label="Cerca eventi"
-              className="w-full rounded-full bg-white text-ink placeholder:text-adlabel py-3.5 pl-12 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-white/60" />
+              className="w-full rounded-full bg-card text-ink placeholder:text-adlabel py-3.5 pl-12 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-white/60" />
           </div>
 
           {/* filtri essenziali: categoria principale, citta' svizzere grosse, Svizzera */}
@@ -310,7 +310,7 @@ function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, 
     </button>
   )
   return (
-    <div className="border border-line rounded-2xl p-4 bg-white shadow-sm">
+    <div className="border border-line rounded-2xl p-4 bg-card shadow-sm">
       <div className="flex items-center justify-between mb-3">
         {nav(-1, 'Mese precedente')}
         <div className="font-cooper font-semibold text-ink text-[15px]">{label}</div>
@@ -379,7 +379,7 @@ function Cuore({ e, sopraLaFoto }: { e: Evento; sopraLaFoto?: boolean }) {
 
   const cambia = () => { const v = !salvato; setSalvato(v); scriviPreferito(e.slug, v) }
   const base = 'flex-none inline-flex items-center justify-center rounded-full border transition-colors'
-  const posizione = sopraLaFoto ? 'absolute top-2.5 right-2.5 z-10 w-9 h-9 bg-white/95 border-white shadow-sm' : 'w-9 h-9 border-line bg-white hover:border-gray-300'
+  const posizione = sopraLaFoto ? 'absolute top-2.5 right-2.5 z-10 w-9 h-9 bg-white/95 border-white shadow-sm' : 'w-9 h-9 border-line bg-card hover:border-gray-300'
 
   return (
     <button type="button" onClick={cambia} aria-pressed={salvato}
@@ -437,7 +437,7 @@ function Poster({ e, className }: { e: Evento; className: string }) {
 function CardRiga({ e }: { e: Evento }) {
   const gold = e.mediaPartner
   return (
-    <article className={`rounded-2xl p-3 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-white shadow-sm'}`}>
+    <article className={`rounded-2xl p-3 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
       <div className="flex items-center gap-3 sm:gap-4">
         <Cuore e={e} />
         <Link href={eventoPath(e.slug)} className="group relative block w-[84px] h-[84px] sm:w-[104px] sm:h-[104px] flex-none rounded-xl overflow-hidden bg-line">
@@ -474,7 +474,7 @@ function CardRiga({ e }: { e: Evento }) {
 function CardFoto({ e }: { e: Evento }) {
   const gold = e.mediaPartner
   return (
-    <article className={`rounded-2xl p-3 sm:p-4 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-white shadow-sm'}`}>
+    <article className={`rounded-2xl p-3 sm:p-4 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
         <Link href={eventoPath(e.slug)} className="group relative block w-full sm:w-[370px] h-[190px] sm:h-[210px] flex-none rounded-xl overflow-hidden bg-line">
           <Poster e={e} className="w-full h-full" />

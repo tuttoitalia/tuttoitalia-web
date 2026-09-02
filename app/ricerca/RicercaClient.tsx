@@ -29,7 +29,7 @@ export default function RicercaClient() {
         <input
           autoFocus type="search" value={q} onChange={e => setQ(e.target.value)}
           placeholder="Cerca articoli, rubriche…"
-          className="w-full h-[54px] px-5 font-sans text-[17px] text-ink bg-white border border-night outline-none focus:border-primary"
+          className="w-full h-[54px] px-5 font-sans text-[17px] text-ink bg-card border border-night outline-none focus:border-primary"
         />
         {q.trim().length >= 2 && (
           <p className="meta-text mt-3">{risultati.length} risultati</p>
