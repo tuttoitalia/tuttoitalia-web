@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tutteCategorie, categoriaBySlug, articoliByCategoria, fmtData, LEGGI, DI, type Articolo } from '@/lib/content'
+import { tutteCategorie, categoriaBySlug, articoliByCategoria, LEGGI, DI, type Articolo } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
 
 export function generateStaticParams() {
@@ -44,7 +44,6 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
             <span className="uppercase-cat">{a.category_name.replace(/\s*\(.*\)$/, '')}</span>
           )}
           {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
-          <span className="meta-text">{fmtData(a.date, a.lang)}</span>
         </div>
         <Link href={`/news/${a.slug}`} className="block group">
           <h3 className="font-cooper font-semibold text-ink text-[20px] leading-6 sm:text-[24px] sm:leading-7 mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>

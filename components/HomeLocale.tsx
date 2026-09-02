@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {
-  articoliByLang, fmtData, LEGGI, DI, articoliInEvidenza, articoliConVideo,
+  articoliByLang, LEGGI, DI, articoliInEvidenza, articoliConVideo,
   categoriePrincipali, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
@@ -26,7 +26,6 @@ function MetaRow({ a }: { a: Articolo }) {
         </Link>
       )}
       {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
-      <span className="meta-text">{fmtData(a.date, a.lang)}</span>
     </div>
   )
 }
@@ -50,7 +49,7 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
           <div className="container-tt pb-8 sm:pb-14">
             <div className="max-w-3xl">
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
-              <div className="text-white/80 font-sans text-[14px] mt-1">{a.author?.replace(/\s*\(.*\)$/, '')} · {fmtData(a.date, lang)}</div>
+              <div className="text-white/80 font-sans text-[14px] mt-1">{a.author?.replace(/\s*\(.*\)$/, '')}</div>
               <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-4">{a.title}</h2>
               <span className="inline-block font-cooper font-semibold text-[14px] text-white border border-white px-5 py-2.5 hover:bg-white hover:text-ink transition-colors">
                 {LEGGI[lang]}

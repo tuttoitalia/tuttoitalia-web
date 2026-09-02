@@ -160,7 +160,6 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 <div>
                   <div className="meta-text">{SCRITTO_DA[a.lang]}</div>
                   <div className="font-cooper font-semibold text-[17px] text-ink">{autore}</div>
-                  <div className="meta-text mt-0.5">{fmtData(a.date, a.lang)}</div>
                 </div>
               </div>
             </div>
