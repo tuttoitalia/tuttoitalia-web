@@ -31,6 +31,28 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   sidebar: 'w-full h-auto max-w-[420px]',
 }
 
+// Gli slot del sito e le posizioni vendibili del gestionale sono nati con due
+// vocabolari diversi ("home-mid-1" qui, "home_middle" in banner-inventory.ts della
+// piattaforma) e non combaciavano su nessun nome: l'ad-server rispondeva sempre
+// vuoto e ogni spazio mostrava il house banner. Qui si traduce, senza toccare
+// l'inventario commerciale, che resta la fonte di verità di cosa si vende.
+//
+// Gli slot che NON compaiono in questa tabella (tag-top, tag-mid, ultime-mid,
+// eventi-hub, evento-sidebar, chiedi-bottom) non hanno una posizione a listino:
+// restano volutamente senza corrispondenza, così un banner venduto per una
+// posizione non finisce anche in pagine che il cliente non ha comprato.
+const POSIZIONE_GESTIONALE: Record<string, string> = {
+  'top-leaderboard': 'home_leaderboard',
+  'home-sidebar': 'home_skyscraper',
+  'home-mid-1': 'home_middle',
+  'home-mid-2': 'home_manifesto',
+  'home-bottom': 'home_bottom',
+  'rubrica-top': 'rubrica_square_front',
+  'rubrica-mid': 'rubrica_square_middle',
+  'articolo-banner': 'articolo_leaderboard',
+  'articolo-sidebar': 'articolo_bottom_news',
+}
+
 // Spazio pubblicitario: chiede alla piattaforma un banner per lo slot indicato.
 // Se non c'è una campagna attiva mostra un "house banner" così lo spazio resta visibile.
 export default function BannerSlot({
@@ -66,7 +88,8 @@ export default function BannerSlot({
 
   useEffect(() => {
     let alive = true
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(slot)}`)
+    const posizione = POSIZIONE_GESTIONALE[slot] ?? slot
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}`)
       .then(r => (r.ok ? r.json() : null))
       .then((arr: Banner[] | null) => {
         if (!alive || !Array.isArray(arr) || arr.length === 0) return
