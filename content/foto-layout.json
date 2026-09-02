@@ -1,0 +1,7 @@
+{
+  "_nota": "Layout della foto in cima all'articolo. Default per tutti = a tutta pagina (full-bleed). Elenca qui solo gli slug che vuoi CONTENUTI nella larghezza del contenuto (come www), con valore \"contenuta\". Per riportarne uno a tutta pagina, togli la riga.",
+  "sound-of-wine-2026-l-hallenstadion-di-zurigo-diventa-un-salotto-milanese": "contenuta",
+  "sound-of-wine-2026-zurich-s-hallenstadion-becomes-a-milanese-lounge": "contenuta",
+  "sound-of-wine-2026-le-hallenstadion-de-zurich-devient-un-salon-milanais": "contenuta",
+  "sound-of-wine-2026-das-hallenstadion-zurich-wird-zum-mailander-salon": "contenuta"
+}

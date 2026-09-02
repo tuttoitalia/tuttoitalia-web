@@ -24,6 +24,9 @@ export type Articolo = {
   featured: boolean
   featured_mobile: boolean
   cinema_cover: string | null
+  /** true = foto in cima a tutta pagina (full-bleed); false = contenuta nella
+   *  larghezza del contenuto (come www). Default true; override in foto-layout.json. */
+  foto_full: boolean
   tags?: { name: string; slug: string }[]
 }
 
@@ -39,14 +42,26 @@ let _art: Articolo[] | null = null
 let _cat: Categoria[] | null = null
 let _tag: Tag[] | null = null
 
+// Scelta per-articolo del layout della foto in cima. La mappa {slug: "contenuta"}
+// marca gli articoli che NON vogliamo a tutta pagina (default = full-bleed).
+// Il file può non esistere: in quel caso vale il default per tutti.
+let _fotoLayout: Record<string, string> | null = null
+function fotoLayout(): Record<string, string> {
+  if (!_fotoLayout) {
+    try { _fotoLayout = read<Record<string, string>>('foto-layout.json') } catch { _fotoLayout = {} }
+  }
+  return _fotoLayout
+}
+
 export function tuttiArticoli(): Articolo[] {
   if (!_art) {
+    const fl = fotoLayout()
     _art = read<Articolo[]>('articoli.json')
       .filter(a => a.body && a.title)
       .map(a => {
         const catLang = a.category_slug ? CAT_LANG[a.category_slug] : undefined
         const lang = catLang && catLang !== a.lang ? catLang : a.lang
-        return { ...a, lang, video: youtubeEmbed(a.video) }
+        return { ...a, lang, video: youtubeEmbed(a.video), foto_full: fl[a.slug] !== 'contenuta' }
       })
   }
   return _art

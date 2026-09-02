@@ -69,11 +69,17 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         </div>
       </div>
 
-      {/* ===== Immagine principale a tutta larghezza ===== */}
-      {a.image && (
+      {/* ===== Immagine principale: a tutta pagina (full-bleed) o contenuta nella
+              larghezza del contenuto — scelta per-articolo in content/foto-layout.json ===== */}
+      {a.image && (a.foto_full ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={a.image} alt={a.title} className="w-full max-h-[850px] object-cover" />
-      )}
+      ) : (
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={a.image} alt={a.title} className="w-full max-h-[850px] object-cover" />
+        </div>
+      ))}
 
       {/* ===== Video (se presente) ===== */}
       {a.video && (
