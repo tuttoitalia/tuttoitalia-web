@@ -8,7 +8,7 @@ export function ChiediPage({ lang }: { lang: Lang }) {
   return (
     <div className="container-tt py-8 sm:py-12">
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <div className="inline-flex items-center gap-2 text-primary font-cooper font-bold text-sm mb-2">✨ TuttoItalia AI</div>
+        <div className="inline-flex items-center gap-2 text-primary font-cooper font-bold text-sm mb-2">Tuttoitalia intelligente</div>
         <h1 className="font-cooper font-bold text-ink text-[30px] sm:text-[40px] leading-tight">{t.titolo}</h1>
         <p className="mt-3 text-[16px] text-night/70">{t.sottotitolo}</p>
       </div>

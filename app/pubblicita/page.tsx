@@ -169,7 +169,7 @@ export default function Pubblicita() {
               <a className="btn btn--ghost-light btn--block" href="#prenota">Diventa partner</a>
             </div>
             <div className="plan plan--featured">
-              <div className="plan__name">Esclusiva di rubrica ✦</div>
+              <div className="plan__name">Esclusiva di rubrica</div>
               <div className="plan__price">su misura</div>
               <ul>
                 <li>Sponsor unico di una rubrica (es. Motori, Eventi)</li>

@@ -110,7 +110,7 @@ export default function ChiediChat({ lang = 'it' }: { lang?: Lang }) {
         <div className="flex justify-end mt-1">
           <button type="submit" disabled={loading || q.trim().length < 3}
             className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white text-sm font-cooper font-semibold px-5 py-2 hover:bg-primary/90 disabled:opacity-40 transition">
-            ✨ {t.invia}
+            {t.invia}
           </button>
         </div>
       </form>

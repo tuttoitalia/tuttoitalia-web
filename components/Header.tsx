@@ -78,7 +78,7 @@ export default function Header() {
             {!isEventi && (
               <Link href={`${HOME_HREF[lang]}chiedi/`}
                 className="hidden sm:inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 text-primary font-cooper font-semibold text-[13px] px-3 py-1 hover:bg-primary hover:text-white transition">
-                ✨ {t.chiedi}
+                {t.chiedi}
               </Link>
             )}
 
@@ -121,7 +121,7 @@ export default function Header() {
                 {r.label}
               </Link>
             ))}
-            {!isEventi && <Link href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">✨ {t.chiedi}</Link>}
+            {!isEventi && <Link href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.chiedi}</Link>}
             <a href="https://concorsi.tuttoitalia.ch" className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.concorsi}</a>
             <Link href="/chi-siamo" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</Link>
             <Link href="/pubblicita" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</Link>
