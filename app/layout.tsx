@@ -70,10 +70,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased">
         <LangSync />
-        {/* Leaderboard pubblicitario sopra la testata, attaccato in alto (niente margine bianco) */}
-        <div className="container-tt">
-          <BannerSlot slot="top-leaderboard" variant="leaderboard" label="bottom" />
-        </div>
+        {/* Leaderboard sopra la testata, in una fascia grigia come gli altri banner,
+            attaccata in alto (niente margine bianco sopra). */}
+        <section className="bg-line/60 py-3">
+          <div className="container-tt">
+            <BannerSlot slot="top-leaderboard" variant="leaderboard" label="bottom" />
+          </div>
+        </section>
         <Header />
         <main className="min-h-[60vh]">{children}</main>
         <Footer />

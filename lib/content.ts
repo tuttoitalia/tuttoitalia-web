@@ -24,9 +24,11 @@ export type Articolo = {
   featured: boolean
   featured_mobile: boolean
   cinema_cover: string | null
-  /** true = foto in cima a tutta pagina (full-bleed); false = contenuta nella
-   *  larghezza del contenuto (come www). Default true; override in foto-layout.json. */
-  foto_full: boolean
+  /** Dimensione della foto in cima: 'piena' (a tutta pagina/full-bleed, default),
+   *  'alta' | 'media' | 'bassa' (a tutta larghezza, altezze decrescenti) oppure
+   *  'contenuta' (nella larghezza del contenuto, come www). Override per-articolo
+   *  in content/foto-layout.json; il toggle nel gestionale scriverà questo valore. */
+  foto_size: string
   tags?: { name: string; slug: string }[]
 }
 
@@ -71,7 +73,7 @@ export function tuttiArticoli(): Articolo[] {
       .map(a => {
         const catLang = a.category_slug ? CAT_LANG[a.category_slug] : undefined
         const lang = catLang && catLang !== a.lang ? catLang : a.lang
-        return { ...a, lang, video: youtubeEmbed(a.video), foto_full: fl[a.slug] !== 'contenuta' }
+        return { ...a, lang, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena' }
       })
   }
   return _art

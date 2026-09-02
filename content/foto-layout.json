@@ -1,5 +1,5 @@
 {
-  "_nota": "Layout della foto in cima all'articolo. Default per tutti = a tutta pagina (full-bleed). Elenca qui solo gli slug che vuoi CONTENUTI nella larghezza del contenuto (come www), con valore \"contenuta\". Per riportarne uno a tutta pagina, togli la riga.",
+  "_nota": "Dimensione della foto in cima all'articolo, per slug. Valori: \"piena\" (a tutta pagina/full-bleed, default se lo slug non è elencato), \"alta\" (~760px), \"media\" (~560px), \"bassa\" (~380px) — tutte a tutta larghezza — oppure \"contenuta\" (dentro la larghezza del contenuto, come www). Il toggle nel gestionale my.tuttoitalia.ch scriverà questo stesso valore per articolo.",
   "sound-of-wine-2026-l-hallenstadion-di-zurigo-diventa-un-salotto-milanese": "contenuta",
   "sound-of-wine-2026-zurich-s-hallenstadion-becomes-a-milanese-lounge": "contenuta",
   "sound-of-wine-2026-le-hallenstadion-de-zurich-devient-un-salon-milanais": "contenuta",

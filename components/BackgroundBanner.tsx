@@ -65,7 +65,7 @@ export default function BackgroundBanner({ slot }: { slot: string }) {
 
   const sfondo = (
     <div
-      className="w-full h-[56vh] min-h-[320px] max-h-[660px] bg-center bg-cover sm:bg-fixed"
+      className="w-full h-screen min-h-[520px] bg-center bg-cover sm:bg-fixed"
       style={{ backgroundImage: `url("${img}")` }}
       role="img"
       aria-label={LABEL[lang] || LABEL.it}

@@ -78,6 +78,16 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const t = UI[a.lang]
   const conPagina = tagConPagina()
 
+  // Dimensione della foto hero (da content/foto-layout.json → a.foto_size).
+  // Classi LETTERALI: servono a Tailwind per generarle in fase di build.
+  const heroAltezza =
+    a.foto_size === 'bassa' ? 'max-h-[380px]' :
+    a.foto_size === 'media' ? 'max-h-[560px]' :
+    a.foto_size === 'alta' ? 'max-h-[760px]' :
+    a.foto_size === 'contenuta' ? 'max-h-[720px]' :
+    'max-h-[850px]'
+  const heroContenuta = a.foto_size === 'contenuta'
+
   return (
     <div>
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
@@ -99,14 +109,14 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Immagine principale: a tutta pagina (full-bleed) o contenuta nella
               larghezza del contenuto — scelta per-articolo in content/foto-layout.json ===== */}
-      {a.image && (a.foto_full ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.image} alt={a.title} className="w-full max-h-[850px] object-cover" />
-      ) : (
+      {a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.image} alt={a.title} className="w-full max-h-[850px] object-cover" />
+          <img src={a.image} alt={a.title} className={`w-full ${heroAltezza} object-cover`} />
         </div>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={a.image} alt={a.title} className={`w-full ${heroAltezza} object-cover`} />
       ))}
 
       {/* ===== Sottotitolo (lede) SOTTO la foto Hero ===== */}
