@@ -35,14 +35,32 @@ e mostra ciò che riceve. Se non c'è nulla, mostra un creativo **segnaposto**
    dal gestionale sullo slot desiderato. In alternativa, con AdSense "Auto ads",
    basta il loader globale.
 
-## Slot disponibili (nomi `position`)
+## Slot del sito → posizione nella timeline (my.tuttoitalia.ch)
 
-- `top-leaderboard` (layout, sopra la testata)
-- `home-sidebar`, `home-mid-1`, `home-mid-2`, `home-bottom` (home)
-- `rubrica-top`, `rubrica-mid` (pagine rubrica)
-- `articolo-top` (sotto la foto), `articolo-inline-N` (dentro il testo),
-  `articolo-sidebar`, `articolo-banner` (colonna articolo)
-- `chiedi-bottom` (pagina Chiedi/ricerca)
+I banner sul sito arrivano dalla **timeline campagne** del gestionale: ogni slot
+mappa una `position` dell'ad-server (`components/BannerSlot.tsx` → `POSIZIONE_GESTIONALE`,
+`components/BackgroundBanner.tsx` → `POSIZIONE`). Se una posizione non ha campagne
+attive per quella data, lo spazio mostra un creativo segnaposto.
+
+| slot sito | position timeline |
+|---|---|
+| top-leaderboard | home_leaderboard |
+| home-sidebar | home_skyscraper |
+| home-mid-1 | home_middle |
+| home-mid-2 | home_manifesto |
+| home-bottom | home_bottom |
+| home-bg-1 | home_background |
+| home-bg-2 | home_background_2 |
+| rubrica-top / rubrica-mid | rubrica_square_front / rubrica_square_middle |
+| articolo-banner | articolo_leaderboard |
+| articolo-sidebar | articolo_bottom_news |
+| articolo-bg | articolo_background |
+| articolo-top / articolo-inline-N / chiedi-bottom | (fallback al nome slot: da mappare lato ad-server se servono in timeline) |
+
+**Da fare lato gestionale:** aggiungere all'ad-server/timeline le posizioni
+`home_background`, `home_background_2`, `articolo_background` (formato wallpaper,
+immagine larga 16:9) e, se si vogliono in timeline, `articolo-top` / `articolo-inline` /
+`chiedi-bottom`.
 
 ## Da fare lato gestionale (repo tuttoitalia-platform)
 
