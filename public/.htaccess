@@ -10,9 +10,13 @@ DirectorySlash Off
 
 RewriteEngine On
 
-# 1) Forza HTTPS + www (una sola redirezione 301)
-RewriteCond %{HTTPS} off [OR]
-RewriteCond %{HTTP_HOST} !^www\.tuttoitalia\.ch$ [NC]
+# 1a) Forza HTTPS (sempre)
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 1b) Forza www SOLO dall'apex tuttoitalia.ch (NON da anteprima/altri sottodomini,
+#     altrimenti l'anteprima verrebbe rimbalzata al vecchio sito Webflow)
+RewriteCond %{HTTP_HOST} ^tuttoitalia\.ch$ [NC]
 RewriteRule ^ https://www.tuttoitalia.ch%{REQUEST_URI} [L,R=301]
 
 # 2) Togli lo slash finale (tranne la root): /news/slug/ -> /news/slug
