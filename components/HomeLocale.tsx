@@ -92,7 +92,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               <div className="grid md:grid-cols-[1fr_.45fr] gap-[27px] items-start">
                 {/* articolo in evidenza */}
                 {featured && (
-                  <div>
+                  <div className="lg:sticky lg:top-6 self-start">
                     <Link href={`/news/${featured.slug}`} className="block">
                       {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
