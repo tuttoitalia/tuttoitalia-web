@@ -53,13 +53,16 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     <div>
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
       <div className="border-t border-line">
-        <div className="max-w-[980px] mx-auto text-center px-5 sm:px-10 pt-5 pb-8">
+        {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'
+            allargarsi, cosi' una frase come quella dell'articolo sulla
+            settimana bianca ci sta su una riga sola invece di spezzarsi. */}
+        <div className="max-w-[1180px] mx-auto text-center px-5 sm:px-10 pt-5 pb-8">
           {a.category_name && a.category_slug && (
             <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
               {a.category_name.replace(/\s*\(.*\)$/, '')}
             </Link>
           )}
-          <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[45px] sm:leading-[55px] tracking-[-.02em] mt-2.5 mb-4">
+          <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[45px] sm:leading-[55px] tracking-[-.02em] mt-2.5 mb-4 max-w-[980px] mx-auto">
             {a.title}
           </h1>
           {a.subtitle && <p className="font-sans text-[18px] sm:text-[20px] leading-[30px] text-corpo">{a.subtitle}</p>}
