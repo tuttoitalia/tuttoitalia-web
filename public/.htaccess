@@ -1,21 +1,24 @@
 # tuttoitalia.ch — sito statico su Hostpoint (Apache)
 # URL IDENTICI al vecchio Webflow: /news/slug SENZA slash finale, cosi' Google
 # riconosce lo storico e non ci sono broken link.
-# Con trailingSlash:false la build Next crea file .html (news/slug.html):
-# qui li serviamo sull'URL senza estensione e senza slash.
+# NB: Next (trailingSlash:false) crea per ogni pagina SIA "pagina.html" SIA una
+# cartella "pagina/". Senza accorgimenti Apache servirebbe la cartella (che non ha
+# index) e risponderebbe 403: la regola #3 qui serve invece la pagina .html.
 
 Options -Indexes
 DirectoryIndex index.html
 DirectorySlash Off
 
 RewriteEngine On
+RewriteBase /
 
-# 1a) Forza HTTPS (sempre)
-RewriteCond %{HTTPS} off
+# 1a) Forza HTTPS. Hostpoint termina il TLS a monte: controlla anche X-Forwarded-Proto.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# 1b) Forza www SOLO dall'apex tuttoitalia.ch (NON da anteprima/altri sottodomini,
-#     altrimenti l'anteprima verrebbe rimbalzata al vecchio sito Webflow)
+# 1b) Forza www SOLO dall'apex tuttoitalia.ch (NON dai sottodomini come anteprima,
+#     altrimenti l'anteprima verrebbe rimbalzata al vecchio sito Webflow).
 RewriteCond %{HTTP_HOST} ^tuttoitalia\.ch$ [NC]
 RewriteRule ^ https://www.tuttoitalia.ch%{REQUEST_URI} [L,R=301]
 
@@ -23,11 +26,11 @@ RewriteRule ^ https://www.tuttoitalia.ch%{REQUEST_URI} [L,R=301]
 RewriteCond %{REQUEST_URI} !^/$
 RewriteRule ^(.+)/$ /$1 [L,R=301]
 
-# 3) Servi il file .html sull'URL senza estensione: /news/slug -> /news/slug.html
+# 3) Servi il file .html sull'URL senza estensione, ANCHE se esiste una cartella
+#    omonima: /news/slug -> news/slug.html (la pagina vince sulla cartella).
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteCond %{DOCUMENT_ROOT}/$1.html -f
-RewriteRule ^(.+?)/?$ /$1.html [L]
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+?)/?$ $1.html [L]
 
 # 4) Pagina 404 personalizzata
 ErrorDocument 404 /404.html

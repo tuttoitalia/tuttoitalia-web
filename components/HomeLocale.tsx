@@ -73,8 +73,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
   const usati = new Set<string>([featured?.slug, hero1?.slug, hero2?.slug].filter(Boolean) as string[])
   const resto = arts.filter(a => !usati.has(a.slug))
-  const ultime = resto.slice(0, 5)          // colonna "Ultime News" accanto al featured
-  const sidebarMini = resto.slice(5, 10)    // mini-articoli sidebar destra
+  const ultime = resto.slice(0, 7)          // colonna "Ultime News" accanto al featured (lunga come il sito storico, così il featured resta fisso a lungo)
+  const sidebarMini = resto.slice(7, 12)    // mini-articoli sidebar destra
 
   const video = articoliConVideo(lang, 2)
   const sezioni = categoriePrincipali(lang, 3)
@@ -87,12 +87,14 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
         <div className="container-tt">
           <div className="grid lg:grid-cols-[1fr_.33fr] gap-[30px]">
 
-            {/* colonna sinistra: featured grande + Ultime News */}
-            <div className="lg:px-5">
-              <div className="grid md:grid-cols-[1fr_.45fr] gap-[27px] items-start">
-                {/* articolo in evidenza */}
+            {/* colonna sinistra: featured grande + Ultime News.
+                flex-column stirata (dalla griglia esterna) all'altezza della colonna destra,
+                così la griglia interna può crescere e il featured resta fisso per tutto il digest. */}
+            <div className="lg:px-5 lg:flex lg:flex-col">
+              <div className="relative grid md:grid-cols-[1fr_.45fr] gap-[27px] items-start lg:grow">
+                {/* articolo in evidenza: resta fisso mentre le colonne scorrono, poi si sblocca alla fine (come il sito storico) */}
                 {featured && (
-                  <div className="lg:sticky lg:top-8">
+                  <div className="lg:self-start lg:sticky lg:top-8">
                     <Link href={`/news/${featured.slug}`} className="block">
                       {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -113,8 +115,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   </div>
                 )}
 
-                {/* colonna Ultime News */}
-                <div>
+                {/* colonna Ultime News: scorre (allineata in alto), non sticky */}
+                <div className="lg:self-start">
                   <div className="bordered-title !border-t-0 !pt-2.5 !mb-4">
                     <Link href="/ultime-news"><h3 className="bt-heading hover:text-primary">{t.ultime}</h3></Link>
                   </div>
