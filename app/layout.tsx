@@ -61,8 +61,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased">
         <LangSync />
-        {/* Leaderboard pubblicitario sopra la testata, come il sito storico */}
-        <div className="container-tt pt-3">
+        {/* Leaderboard pubblicitario sopra la testata, attaccato in alto (niente margine bianco) */}
+        <div className="container-tt">
           <BannerSlot slot="top-leaderboard" variant="leaderboard" label="bottom" />
         </div>
         <Header />

@@ -11,12 +11,19 @@ export const BANNER_SEGNAPOSTO: Record<string, string[]> = {
   "square": [
     "https://media.tuttoitalia.ch/banner/261014-jack-savoretti-tuttoitalia-1000x1000px.webp",
     "https://media.tuttoitalia.ch/banner/enniomorricone2027-banner-674x674.webp",
-    "https://media.tuttoitalia.ch/banner/gnp-afterhours-tuttoitalia-1000x1000.webp"
+    "https://media.tuttoitalia.ch/banner/gnp-afterhours-tuttoitalia-1000x1000.webp",
+    "https://media.tuttoitalia.ch/banner/enniomorricone2027-keyvisual-quad-tour.webp",
+    "https://media.tuttoitalia.ch/banner/gvg2026-instagramm-small.webp",
+    "https://media.tuttoitalia.ch/banner/gadget-erosramazotti-some-feed-zurich-2027-small.webp",
+    "https://media.tuttoitalia.ch/banner/gadget-laurapausini-some-feed-2026-tour.webp"
   ],
   "vertical": [
     "https://media.tuttoitalia.ch/banner/261014-jack-savoretti-tuttoitalia-230x740px.webp",
     "https://media.tuttoitalia.ch/banner/261014-jack-savoretti-tuttoitalia-450x800px.webp",
     "https://media.tuttoitalia.ch/banner/gnp-afterhours-tuttoitalia-230x740.webp",
-    "https://media.tuttoitalia.ch/banner/enniomorricone2027-banner-1080x1920.webp"
+    "https://media.tuttoitalia.ch/banner/enniomorricone2027-banner-1080x1920.webp",
+    "https://media.tuttoitalia.ch/banner/gadget-erosramazotti-some-story-zurich-2027.webp",
+    "https://media.tuttoitalia.ch/banner/gadget-laurapausini-some-story-2026-tour.webp",
+    "https://media.tuttoitalia.ch/banner/eros-ramazott-flyer-lausanne-2027-zurigo.webp"
   ]
 }
