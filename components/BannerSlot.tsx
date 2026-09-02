@@ -4,17 +4,22 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { UI, langFromPath } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
+import AdCode from '@/components/AdCode'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
 // Forma restituita dall'ad-server (/api/pubblico/banner?action=getBanners&position=…):
-// array di [{ id, imageUrl, clickUrl, cliente }].
+// - banner interni (caricati dal cliente col suo login): { id, tipo:"immagine", imageUrl, clickUrl, cliente }
+// - reti esterne (Google Ads/AdSense, TradeDoubler, GAM, affiliati): { id, tipo:"codice", codice }
+//   dove "codice" è lo snippet HTML/JS della rete, reso da <AdCode>.
 type Banner = {
   id: string
-  imageUrl: string     // jpeg/gif/png o mp4/webm
-  clickUrl: string     // destinazione (link inserzionista)
+  tipo?: 'immagine' | 'codice'
+  imageUrl?: string    // jpeg/gif/png o mp4/webm (tipo immagine)
+  clickUrl?: string    // destinazione inserzionista (tipo immagine)
   cliente?: string
+  codice?: string      // snippet della rete esterna (tipo codice)
 }
 
 export type BannerVariant = 'leaderboard' | 'square' | 'vertical' | 'sidebar'
@@ -117,7 +122,12 @@ export default function BannerSlot({
   const adLabel = <div className="ad-label">{LABEL[lang] || LABEL.it}</div>
 
   let content: React.ReactNode
-  if (banner) {
+  if (banner && banner.tipo === 'codice' && banner.codice) {
+    // Rete esterna (Google Ads/AdSense, TradeDoubler, Google Ad Manager, affiliati):
+    // lo snippet della rete viene reso ed eseguito. Impression/click li conta la
+    // rete stessa; niente wrapper link nostro.
+    content = <AdCode html={banner.codice} />
+  } else if (banner && banner.imageUrl) {
     const isVideo = /\.(mp4|webm)(\?|$)/i.test(banner.imageUrl)
     const media = isVideo
       ? <video src={banner.imageUrl} autoPlay muted loop playsInline className={MEDIA_CLASS[variant]} />
