@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from 'react'
 
-// Barra di avanzamento lettura sticky con il titolo dell'articolo,
-// identica a quella del sito storico (linea rossa su linea grigia).
-export default function ProgressBar({ title }: { title: string }) {
+// Sottile linea rossa di avanzamento lettura, fissa al bordo alto dello schermo
+// (sopra l'header): si riempie man mano che si scorre l'articolo. Nessun blocco
+// col titolo — l'header sticky mostra già menu e contesto, e due barre sticky
+// a top-0 si sovrapponevano.
+export default function ProgressBar() {
   const [pct, setPct] = useState(0)
 
   useEffect(() => {
-    function onScroll() {
+    const onScroll = () => {
       const h = document.documentElement
       const max = h.scrollHeight - h.clientHeight
       setPct(max > 0 ? Math.min(100, (h.scrollTop / max) * 100) : 0)
@@ -19,13 +21,8 @@ export default function ProgressBar({ title }: { title: string }) {
   }, [])
 
   return (
-    <div className="sticky top-0 z-30 bg-card">
-      <div className="container-tt">
-        <div className="text-center py-4 font-cooper font-semibold text-[14px] text-ink truncate">{title}</div>
-      </div>
-      <div className="w-full h-[2px] bg-line relative">
-        <div className="absolute top-0 left-0 h-[2px] bg-primary" style={{ width: `${pct}%` }} />
-      </div>
+    <div className="fixed top-0 left-0 right-0 z-[60] h-[3px] pointer-events-none">
+      <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
     </div>
   )
 }

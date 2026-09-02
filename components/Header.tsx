@@ -99,22 +99,18 @@ export default function Header() {
               )}
             </div>
 
-            {/* Chiedi all'AI (nascosto sul sottosito eventi) */}
-            {!isEventi && (
-              <Link href={`${HOME_HREF[lang]}chiedi/`}
-                className="hidden sm:inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/5 text-primary font-cooper font-semibold text-[13px] px-3 py-1 hover:bg-primary hover:text-white transition">
-                {t.chiedi}
-              </Link>
-            )}
-
             {/* toggle giorno/notte (sole/luna) */}
             <ThemeToggle />
 
-            {/* ricerca */}
-            <Link href="/ricerca" aria-label={t.cerca} className="p-2 -m-1 text-ink hover:text-primary">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            {/* Ricerca: un solo bottone (lente + "Cerca", bordo arrotondato) che
+                porta alla pagina ricerca — dove a sinistra c'è "Chiedi a Tuttoitalia"
+                e a destra la ricerca tra gli articoli. */}
+            <Link href="/ricerca" aria-label={t.cerca}
+              className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-ink hover:border-primary hover:text-primary transition-colors font-cooper font-semibold text-[13px]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
               </svg>
+              <span className="hidden sm:inline">{t.cerca}</span>
             </Link>
 
             {/* hamburger mobile */}

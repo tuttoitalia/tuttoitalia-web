@@ -418,7 +418,7 @@ function BadgePoster({ e }: { e: Evento }) {
         </span>
       )}
       {e.soldOut
-        ? <span className="absolute bottom-2.5 left-2.5 z-10 text-[10px] font-bold uppercase tracking-wide bg-ink text-white px-2 py-0.5 rounded-full">Sold out</span>
+        ? <span className="absolute bottom-2.5 left-2.5 z-10 text-[10px] font-bold uppercase tracking-wide bg-night text-white px-2 py-0.5 rounded-full">Sold out</span>
         : e.lastTickets ? <span className="absolute bottom-2.5 left-2.5 z-10 text-[10px] font-bold uppercase tracking-wide bg-[#b8860b] text-white px-2 py-0.5 rounded-full">Ultimi biglietti</span> : null}
     </>
   )

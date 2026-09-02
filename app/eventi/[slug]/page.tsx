@@ -239,7 +239,7 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
                 l'evento e' gia' passato, prima di cercare i biglietti. */}
             {e.passato && <span className="text-[12px] font-semibold uppercase tracking-wide bg-corpo text-white px-2.5 py-1 rounded-full">Evento concluso</span>}
             {e.mediaPartner && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#d4a017] text-white px-2.5 py-1 rounded-full">Media Partner</span>}
-            {!e.passato && e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-ink text-white px-2.5 py-1 rounded-full">Sold out</span>}
+            {!e.passato && e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-night text-white px-2.5 py-1 rounded-full">Sold out</span>}
             {!e.passato && e.lastTickets && !e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#b8860b] text-white px-2.5 py-1 rounded-full">Ultimi biglietti</span>}
             {e.freeEntry && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#0a7d33] text-white px-2.5 py-1 rounded-full">Ingresso libero</span>}
           </div>
@@ -285,7 +285,7 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
                 )}
                 {e.ticketUrl2 && !e.soldOut && (
                   <a href={e.ticketUrl2} target="_blank" rel="noopener noreferrer nofollow"
-                    className="inline-flex items-center gap-2 border border-ink text-ink font-semibold text-[15px] px-6 py-3 rounded-full hover:bg-ink hover:text-white transition-colors">
+                    className="inline-flex items-center gap-2 border border-ink text-ink font-semibold text-[15px] px-6 py-3 rounded-full hover:bg-night hover:text-white transition-colors">
                     Altra rivendita
                   </a>
                 )}

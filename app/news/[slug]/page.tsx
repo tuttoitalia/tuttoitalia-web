@@ -90,7 +90,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {a.category_name.replace(/\s*\(.*\)$/, '')}
             </Link>
           )}
-          <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[45px] sm:leading-[55px] tracking-[-.02em] mt-2.5 mb-4 max-w-[980px] mx-auto">
+          <h1 className="font-cooper font-bold text-ink text-[34px] leading-[40px] sm:text-[54px] sm:leading-[62px] tracking-[-.02em] mt-3 mb-4 max-w-[1000px] mx-auto">
             {a.title}
           </h1>
           {a.subtitle && <p className="font-sans text-[18px] sm:text-[20px] leading-[30px] text-corpo">{a.subtitle}</p>}
@@ -121,8 +121,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         </div>
       )}
 
-      {/* ===== Barra progresso lettura sticky ===== */}
-      <ProgressBar title={a.title} />
+      {/* ===== Barra progresso lettura (linea sottile in cima) ===== */}
+      <ProgressBar />
 
       {/* ===== Corpo: aside autore | testo | sidebar correlati ===== */}
       <div className="container-tt">

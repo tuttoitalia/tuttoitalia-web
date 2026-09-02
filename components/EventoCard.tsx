@@ -19,7 +19,7 @@ export default function EventoCard({ e }: { e: Evento }) {
           <span className="absolute top-2 left-2 text-[10px] font-semibold uppercase tracking-wide bg-primary text-white px-2 py-0.5 rounded-full">Media Partner</span>
         )}
         {e.soldOut && (
-          <span className="absolute top-2 right-2 text-[10px] font-semibold uppercase tracking-wide bg-ink text-white px-2 py-0.5 rounded-full">Sold out</span>
+          <span className="absolute top-2 right-2 text-[10px] font-semibold uppercase tracking-wide bg-night text-white px-2 py-0.5 rounded-full">Sold out</span>
         )}
       </div>
       {e.category && <span className="uppercase-cat text-adlabel mt-3 block">{e.category}</span>}

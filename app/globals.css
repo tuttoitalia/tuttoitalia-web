@@ -51,15 +51,8 @@
   --hairline: 0 0 0;      /* riga sopra i titoli-sezione */
 }
 
-/* Tema scuro: col toggle (data-theme="dark") o, se non è stata scelta la modalità
-   chiara, seguendo il sistema. Contrasti pensati per restare leggibili. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --primary: 255 90 90; --ink: 242 243 245; --corpo: 200 204 210; --meta: 154 160 168;
-    --line: 44 47 54; --adlabel: 139 145 153; --bg: 18 19 22; --card: 27 29 34; --hairline: 242 243 245;
-  }
-}
+/* Tema scuro: SOLO col toggle (data-theme="dark"). Di default il sito parte
+   chiaro (sfondo bianco), a prescindere dal tema di sistema. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --primary: 255 90 90; --ink: 242 243 245; --corpo: 200 204 210; --meta: 154 160 168;

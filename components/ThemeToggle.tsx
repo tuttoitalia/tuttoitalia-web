@@ -10,9 +10,8 @@ export default function ThemeToggle() {
   const [pronto, setPronto] = useState(false)
 
   useEffect(() => {
-    const attr = document.documentElement.getAttribute('data-theme')
-    const isDark = attr ? attr === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
-    setDark(isDark)
+    // Default chiaro: è scuro solo se scelto esplicitamente (data-theme="dark").
+    setDark(document.documentElement.getAttribute('data-theme') === 'dark')
     setPronto(true)
   }, [])
 
