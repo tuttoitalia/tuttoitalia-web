@@ -17,6 +17,13 @@ export const BANNER_SEGNAPOSTO: Record<string, string[]> = {
     "https://media.tuttoitalia.ch/banner/gadget-erosramazotti-some-feed-zurich-2027-small.webp",
     "https://media.tuttoitalia.ch/banner/gadget-laurapausini-some-feed-2026-tour.webp"
   ],
+  "background": [
+    "https://media.tuttoitalia.ch/banner/il-volo-slide-3840x2160.webp",
+    "https://media.tuttoitalia.ch/banner/verdi-3840-2160-slide.webp",
+    "https://media.tuttoitalia.ch/banner/gnp-afterhours-tuttoitalia-1920x1080.webp",
+    "https://media.tuttoitalia.ch/banner/enniomorricone2027-eboard-hd.webp",
+    "https://media.tuttoitalia.ch/banner/gvg2026-eboard-hd-tour.webp"
+  ],
   "vertical": [
     "https://media.tuttoitalia.ch/banner/261014-jack-savoretti-tuttoitalia-230x740px.webp",
     "https://media.tuttoitalia.ch/banner/261014-jack-savoretti-tuttoitalia-450x800px.webp",

@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { tuttiArticoli, articoloBySlug, correlati, fmtData, articoliByLang, tagConPagina, LEGGI, UI } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
+import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
 import type { ReactNode } from 'react'
 
@@ -239,6 +240,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           </aside>
         </div>
       </div>
+
+      {/* ===== Background banner a tutta larghezza: si rivela scrollando (come italians.ch) ===== */}
+      <BackgroundBanner slot={`articolo-bg-${a.slug}`} />
 
       {/* ===== Banner articolo (sfondo grigio come il sito storico) ===== */}
       <section className="bg-line py-10 mt-12">

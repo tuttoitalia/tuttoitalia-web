@@ -5,6 +5,7 @@ import {
 } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
+import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
 
 const L: Record<Lang, {
@@ -186,6 +187,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* ===== Hero a tutto schermo #1 ===== */}
       {hero1 && <FullscreenHero a={hero1} label={t.evidenza} lang={lang} />}
 
+      {/* ===== Background banner #1 a tutta larghezza (si rivela scrollando) ===== */}
+      <BackgroundBanner slot="home-bg-1" />
+
       {/* ===== Sezione scura: Video della settimana / Al cinema ===== */}
       {(video.length > 0 || cinemaArts.length > 0) && (
         <section className="bg-night py-10">
@@ -241,6 +245,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
           <BannerSlot slot="home-mid-2" variant="square" lang={lang} label="top" />
         </div>
       </section>
+
+      {/* ===== Background banner #2 a tutta larghezza (si rivela scrollando) ===== */}
+      <BackgroundBanner slot="home-bg-2" />
 
       {/* ===== Sezioni per rubrica (Motori / Eventi e concerti / Turismo del sito storico) ===== */}
       {sezioni[0] && (

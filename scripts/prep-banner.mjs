@@ -25,6 +25,13 @@ const POOL = {
     ['Gadget_ErosRamazotti_SoMe_Feed_Zurich_2027_small.jpg', 1000],
     ['Gadget_LauraPausini_SoMe_Feed_2026_Tour.jpg', 1000],
   ],
+  background: [
+    ['IL VOLO SLIDE 3840x2160.jpg', 1920],
+    ['Verdi_3840_2160_SLIDE.jpg', 1920],
+    ['GNP_Afterhours_TuttoItalia_1920x1080.jpg', 1920],
+    ['EnnioMorricone2027_eBoard_HD.jpg', 1920],
+    ['GVG2026_eBoard_HD_tour.jpg', 1920],
+  ],
   vertical: [
     ['261014_Jack-Savoretti_TuttoItalia_230x740px.jpg', 500],
     ['261014_Jack-Savoretti_TuttoItalia_450x800px.jpg', 500],

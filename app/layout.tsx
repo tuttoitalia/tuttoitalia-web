@@ -4,6 +4,7 @@ import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import BannerSlot from '@/components/BannerSlot'
+import CookieConsent from '@/components/CookieConsent'
 import LangSync from '@/components/LangSync'
 
 // Roboto self-hosted (woff2 nel repo): niente richiesta a Google al build,
@@ -56,15 +57,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Applica il tema scelto (chiaro/scuro) PRIMA del paint: niente flash.
             Se l'utente non ha scelto, decide il sistema (prefers-color-scheme). */}
         <script dangerouslySetInnerHTML={{ __html: "(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();" }} />
-        {/* Google Ads/AdSense: loader globale, attivo SOLO se è impostato l'ID
-            publisher (env NEXT_PUBLIC_ADSENSE_CLIENT = ca-pub-XXXX). Groundwork:
-            senza ID non carica nulla. Gli slot AdSense/reti esterne (TradeDoubler,
-            GAM, affiliati) arrivano come "codice" dall'ad-server e li rende <AdCode>. */}
-        {process.env.NEXT_PUBLIC_ADSENSE_CLIENT && (
-          // eslint-disable-next-line @next/next/no-sync-scripts
-          <script async crossOrigin="anonymous"
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`} />
-        )}
+        {/* Google Analytics + Ads/AdSense: solo preconnect qui. Il caricamento
+            vero (gtag + adsbygoogle) avviene SOLO dopo il consenso cookie, in
+            components/CookieConsent.tsx (env NEXT_PUBLIC_GA_ID / _ADSENSE_CLIENT). */}
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+        <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
         {/* connessione anticipata alla piattaforma che serve i banner */}
         <link rel="preconnect" href="https://my.tuttoitalia.ch" />
         {/* preload dei pesi Cooper Hewitt più usati (titoli) per evitare il FOUT */}
@@ -80,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main className="min-h-[60vh]">{children}</main>
         <Footer />
+        <CookieConsent />
       </body>
     </html>
   )
