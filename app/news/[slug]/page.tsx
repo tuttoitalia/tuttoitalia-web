@@ -90,10 +90,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {a.category_name.replace(/\s*\(.*\)$/, '')}
             </Link>
           )}
-          <h1 className="font-cooper font-bold text-ink text-[34px] leading-[40px] sm:text-[54px] sm:leading-[62px] tracking-[-.02em] mt-3 mb-4 max-w-[1000px] mx-auto">
+          <h1 className="font-cooper font-bold text-ink text-[30px] leading-[36px] sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance] line-clamp-2">
             {a.title}
           </h1>
-          {a.subtitle && <p className="font-sans text-[18px] sm:text-[20px] leading-[30px] text-corpo">{a.subtitle}</p>}
         </div>
       </div>
 
@@ -108,6 +107,13 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           <img src={a.image} alt={a.title} className="w-full max-h-[850px] object-cover" />
         </div>
       ))}
+
+      {/* ===== Sottotitolo (lede) SOTTO la foto Hero ===== */}
+      {a.subtitle && (
+        <div className="max-w-[860px] mx-auto text-center px-5 sm:px-8 mt-7">
+          <p className="font-sans text-[19px] sm:text-[21px] leading-[31px] text-corpo">{a.subtitle}</p>
+        </div>
+      )}
 
       {/* ===== Banner leaderboard sotto la foto (come 20min) ===== */}
       <div className="container-tt mt-6">
