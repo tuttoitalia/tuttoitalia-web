@@ -24,7 +24,7 @@ for fld in schema.get("fields", []):
         for opt in (fld.get("validations") or {}).get("options", []):
             n = (opt.get("name") or "").lower()
             code = ("it" if "ital" in n else "de" if ("deuts" in n or "german" in n or "tedes" in n)
-                    else "fr" if ("fran" in n) else "en" if ("engl" in n or "ingl" in n) else None)
+                    else "fr" if ("fran" in n or "french" in n) else "en" if ("engl" in n or "ingl" in n) else None)
             if code: lang_map[opt.get("id")] = code
 print("Lingue:", lang_map)
 

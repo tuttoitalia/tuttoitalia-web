@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { NAV, UI, HOME_HREF, langFromPath, type Lang } from '@/lib/i18n'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
@@ -15,6 +15,8 @@ const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
+  const [compact, setCompact] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
   const pathname = usePathname()
   const lang = langFromPath(pathname || '/')
   const isEventi = (pathname || '').startsWith('/eventi') // sottosito eventi: niente "Chiedi all'AI"
@@ -32,18 +34,40 @@ export default function Header() {
   const nav = NAV[lang]
   const cur = LANGS.find(l => l.code === lang) || LANGS[0]
 
+  // Header sticky che si compatta allo scroll (come conisvizzera.ch): logo e
+  // spaziature si riducono e la barra resta in alto. Pubblica --hdr-h così gli
+  // elementi sticky della home (articolo in evidenza, banner) si fermano SOTTO
+  // l'header e non finiscono dietro alla barra. Isteresi (10/2 px) per evitare
+  // che, accorciandosi la pagina, l'header rimbalzi tra grande e piccolo.
+  useEffect(() => {
+    const el = headerRef.current
+    const misura = () => {
+      if (el) document.documentElement.style.setProperty('--hdr-h', `${el.offsetHeight}px`)
+    }
+    const onScroll = () => setCompact(c => (c ? window.scrollY > 2 : window.scrollY > 10))
+    onScroll(); misura()
+    const ro = el ? new ResizeObserver(misura) : null
+    ro?.observe(el as Element)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
+  }, [])
+
   return (
-    <header className="bg-white">
+    <header ref={headerRef} className={`sticky top-0 z-50 bg-white transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
       <div className="container-tt">
-        {/* Riga logo + controlli (come il sito storico) */}
-        <div className="flex items-end justify-between gap-3 pt-3 pb-2">
+        {/* Riga logo + controlli (come il sito storico). Si compatta allo scroll. */}
+        <div className={`flex items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
           <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex items-center select-none" aria-label="tuttoItalia.ch — home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {/* Sul sottosito eventi il logo e' piccolo come sul calendario di
                 riferimento: li' la testata e' una barra sottile e si vedono
                 subito gli eventi. Sul sito principale resta la misura storica. */}
             <img src="/logo.svg" alt="tuttoItalia.ch"
-              className={isEventi ? 'h-9 sm:h-10 w-auto' : 'h-12 sm:h-[70px] w-auto'} />
+              className={`w-auto transition-[height] duration-200 ${
+                isEventi
+                  ? (compact ? 'h-7 sm:h-8' : 'h-9 sm:h-10')
+                  : (compact ? 'h-8 sm:h-[34px]' : 'h-9 sm:h-[45px]')
+              }`} />
           </LinkCasa>
 
           <div className="flex items-center gap-2 sm:gap-3 pb-1">
@@ -99,7 +123,7 @@ export default function Header() {
         </div>
 
         {/* Riga rubriche (desktop) — Cooper Hewitt 15px come il sito storico */}
-        <nav className="hidden lg:flex items-center flex-wrap pb-1.5">
+        <nav className={`hidden lg:flex items-center flex-wrap transition-all duration-200 ${compact ? 'pb-0.5' : 'pb-1.5'}`}>
           <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary">{t.home}</LinkCasa>
           {nav.map(r => (
             <Link key={r.slug} href={`/rubrica/${r.slug}`}

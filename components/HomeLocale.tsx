@@ -94,7 +94,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               <div className="relative grid md:grid-cols-[1fr_.45fr] gap-[27px] items-start lg:grow">
                 {/* articolo in evidenza: resta fisso mentre le colonne scorrono, poi si sblocca alla fine (come il sito storico) */}
                 {featured && (
-                  <div className="lg:self-start lg:sticky lg:top-8">
+                  <div className="lg:self-start lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
                     <Link href={`/news/${featured.slug}`} className="block">
                       {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -169,7 +169,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               </div>
 
               {/* banner sidebar (sticky come il sito storico) */}
-              <div className="mt-10 lg:sticky lg:top-8">
+              <div className="mt-10 lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
                 <BannerSlot slot="home-sidebar" variant="sidebar" lang={lang} label="top" />
               </div>
             </aside>
