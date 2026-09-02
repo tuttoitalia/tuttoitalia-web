@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { UI, langFromPath } from '@/lib/i18n'
+import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -51,6 +52,15 @@ export default function BannerSlot({
   // se non viene passata la lingua, la deriva dal percorso (componente montato una sola volta)
   const lang = langProp || langFromPath(pathname || '/')
 
+  // Segnaposto: finché non c'è una campagna vera dal gestionale, lo spazio mostra
+  // un creativo reale (dai banner caricati). Scelta DETERMINISTICA dallo slot, così
+  // il render server e client coincidono (niente flash né mismatch d'idratazione)
+  // e ogni spazio ha sempre lo stesso banner.
+  const pool = BANNER_SEGNAPOSTO[variant === 'sidebar' ? 'vertical' : variant] || []
+  const placeholder = pool.length
+    ? pool[Math.abs([...slot].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % pool.length]
+    : null
+
   useEffect(() => {
     let alive = true
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(slot)}`)
@@ -95,6 +105,16 @@ export default function BannerSlot({
         className="inline-block max-w-full">
         {media}
       </a>
+    )
+  } else if (placeholder) {
+    // Segnaposto: creativo reale al posto del box "la tua pubblicità qui".
+    const phClass =
+      variant === 'leaderboard' ? 'max-h-[160px] w-auto max-w-full' :
+      variant === 'square' ? 'max-h-[500px] w-auto max-w-full' :
+      'max-h-[600px] w-auto max-w-full'
+    content = (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={placeholder} alt={LABEL[lang] || LABEL.it} loading="lazy" className={phClass} />
     )
   } else {
     // House banner: lo spazio resta visibile e promuove la pubblicità sul portale

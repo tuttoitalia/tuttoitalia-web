@@ -5,6 +5,34 @@ import { tuttiArticoli, articoloBySlug, correlati, fmtData, articoliByLang, tagC
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
 import ProgressBar from '@/components/ProgressBar'
+import type { ReactNode } from 'react'
+
+// Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
+// (come 20min). Se il testo è corto non mette banner interni.
+function corpoConBanner(html: string, lang: string) {
+  const pezzi = html.split('</p>')
+  if (pezzi.length < 5) {
+    return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
+  }
+  const dopo = new Set([2, Math.min(6, pezzi.length - 2)]) // banner dopo il 2° e il 6° paragrafo
+  const out: ReactNode[] = []
+  let buf = ''
+  pezzi.forEach((p, i) => {
+    const chiuso = i < pezzi.length - 1
+    buf += p + (chiuso ? '</p>' : '')
+    if (chiuso && dopo.has(i + 1)) {
+      out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
+      out.push(
+        <div key={'b' + i} className="my-9">
+          <BannerSlot slot={`articolo-inline-${i + 1}`} variant="square" lang={lang} label="top" />
+        </div>,
+      )
+      buf = ''
+    }
+  })
+  if (buf.trim()) out.push(<div key="fine" className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
+  return <>{out}</>
+}
 
 export function generateStaticParams() {
   return tuttiArticoli().map(a => ({ slug: a.slug }))
@@ -81,6 +109,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         </div>
       ))}
 
+      {/* ===== Banner leaderboard sotto la foto (come 20min) ===== */}
+      <div className="container-tt mt-6">
+        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" />
+      </div>
+
       {/* ===== Video (se presente) ===== */}
       {a.video && (
         <div className="max-w-[900px] mx-auto px-4 mt-6">
@@ -127,7 +160,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           {/* corpo articolo */}
           <article className="min-w-0">
             <div className="max-w-[720px] mx-auto">
-              {a.body && <div className="article-body" dangerouslySetInnerHTML={{ __html: a.body }} />}
+              {a.body && corpoConBanner(a.body, a.lang)}
 
               {a.gallery && a.gallery.length > 0 && (
                 <div className="mt-10">

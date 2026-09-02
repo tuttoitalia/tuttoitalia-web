@@ -32,6 +32,16 @@ export type Articolo = {
 
 export type Categoria = { id: string; name: string; slug: string; lang: Lang }
 export type Tag = { slug: string; name: string; count: number }
+export type AutoreProfilo = {
+  slug: string
+  nome: string
+  position: string
+  picture: string | null
+  email: string | null
+  linkedin: string | null
+  twitter: string | null
+  bio: Partial<Record<Lang, string>>
+}
 
 const DIR = path.join(process.cwd(), 'content')
 function read<T>(f: string): T {
@@ -105,6 +115,27 @@ export function articoliByTag(slug: string): Articolo[] {
 // Slug dei tag che hanno una pagina propria (per decidere quali pillole linkare).
 export function tagConPagina(): Set<string> {
   return new Set(tutteTag().map(t => t.slug))
+}
+
+// ─── Autori (pagine /team/<slug>) ────────────────────────────────────────────
+let _aut: AutoreProfilo[] | null = null
+export function autoriProfili(): AutoreProfilo[] {
+  if (!_aut) { try { _aut = read<AutoreProfilo[]>('autori-profili.json') } catch { _aut = [] } }
+  return _aut
+}
+export function autoreBySlug(slug: string): AutoreProfilo | undefined {
+  return autoriProfili().find(a => a.slug === slug)
+}
+// Slug pulito dall'"author" di un articolo: "Cirano Tondi (ITA)" -> "cirano-tondi"
+export function autoreSlug(author: string | null | undefined): string | null {
+  if (!author) return null
+  const clean = author.replace(/\s*\([^)]*\)\s*$/, '')
+  const s = clean.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  return s || null
+}
+export function articoliByAutore(slug: string, lang?: Lang): Articolo[] {
+  return tuttiArticoli().filter(a => autoreSlug(a.author) === slug && (!lang || a.lang === lang))
 }
 
 export function articoliRecenti(lang: Lang, n = 12): Articolo[] {

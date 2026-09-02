@@ -1,0 +1,232 @@
+[
+ {
+  "slug": "la-redazione",
+  "nome": "La Redazione",
+  "position": "Tuttoitalia",
+  "picture": "https://media.tuttoitalia.ch/autori/la-redazione.webp",
+  "email": "redazione@tuttoitalia.ch",
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 1,
+  "bio": {
+   "fr": "",
+   "de": "",
+   "en": "",
+   "it": ""
+  }
+ },
+ {
+  "slug": "cirano-tondi",
+  "nome": "Cirano Tondi",
+  "position": "CEO",
+  "picture": "https://media.tuttoitalia.ch/autori/cirano-tondi.webp",
+  "email": "cirano@tuttoitalia.ch",
+  "linkedin": "https://www.linkedin.com/in/cirano-tondi/",
+  "twitter": null,
+  "ordine": 2,
+  "bio": {
+   "en": "Passion for sport, the environment and politics.",
+   "fr": "Passion pour le sport, l'environnement et la politique.",
+   "de": "Leidenschaft für Sport, Umwelt und Politik.",
+   "it": "Passione per lo sport, l'ambiente e la politica."
+  }
+ },
+ {
+  "slug": "michela-dal-toso",
+  "nome": "Michela Dal Toso",
+  "position": "Reporter",
+  "picture": "https://media.tuttoitalia.ch/autori/michela-dal-toso.webp",
+  "email": "redazione@tuttoitalia.ch",
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 3,
+  "bio": {
+   "en": "",
+   "fr": "",
+   "de": "",
+   "it": ""
+  }
+ },
+ {
+  "slug": "norberto-cioffi",
+  "nome": "Norberto Cioffi",
+  "position": "Head of French-speaking Switzerland",
+  "picture": "https://media.tuttoitalia.ch/autori/norberto-cioffi.webp",
+  "email": "norberto@tuttoitalia.ch",
+  "linkedin": "https://www.linkedin.com/in/norbertocioffi",
+  "twitter": null,
+  "ordine": 4,
+  "bio": {
+   "en": "I am an engineer with dual Italian and Swiss nationality. I have been living in Geneva since 2008. I have been collaborating with TuttoItalia since 2013 as Responsible for French-speaking Switzerland. I am passionate about jazz and classical music, theater and good Italian cuisine. I take care of giving voice to events with an Italian flavor in my region for the Italian-speaking (and non-Italian) community by creating articles, interviews, photos, events.",
+   "fr": "Je suis un ingénier avec double nationalité (suisse et italien). Depuis le 2008 j’habite à Genève et depuis le 2013 je collabore avec Tuttoitalia en tant que responsable pour la Suisse Romande. Je suis passionné par la musique jazz et classique, le théâtre, la bonne cousine italienne. Je m’occupe de donner la parole aux évènements avec un « Italian Touch » dans ma région, pour la communauté italophone (et pas) en réalisant articles, entretiens, photos, évènements. ",
+   "de": "Ich bin Ingenieur mit doppelter italienischer und schweizerischer Staatsangehörigkeit. Ich lebe seit 2008 in Genf. Ich arbeite seit 2013 mit TuttoItalia als Verantwortlicher für die französischsprachige Schweiz zusammen. Ich bin begeistert von Jazz und klassischer Musik, Theater und guter italienischer Küche. Ich beschäftige mich damit, Veranstaltungen mit italienischem Flair in meiner Region für die italienischsprachige (und nicht italienische) Community eine Stimme zu verleihen, indem ich Artikel, Interviews, Fotos und Veranstaltungen erstelle.",
+   "it": "Sono un ingegnere con doppia nazionalitá italiana e svizzera. Dal 2008 abito a Ginevra. Collaboro con TuttoItalia dal 2013 come Resposabile per la Svizzera Romanda. Sono appassionato di musica jazz e classica, di teatro e della buona cucina italiana. Mi occupo di dare voce agli eventi dal sapore italiano nella mia regione per la comunitá italofona (e non) realizzando articoli, interviste, foto, eventi."
+  }
+ },
+ {
+  "slug": "gloria-bressan",
+  "nome": "Gloria Bressan",
+  "position": "Reporter and professional photographer",
+  "picture": "https://media.tuttoitalia.ch/autori/gloria-bressan.webp",
+  "email": "info@byphotoz.com",
+  "linkedin": "https://ch.linkedin.com/in/gloria-elisa-bressan-6756534a/it-it?trk=people-guest_people_search-card",
+  "twitter": null,
+  "ordine": 5,
+  "bio": {
+   "en": "www.byphotoz.com",
+   "fr": "www.byphotoz.com",
+   "de": "www.byphotoz.com",
+   "it": "www.byphotoz.com"
+  }
+ },
+ {
+  "slug": "fabio-montini",
+  "nome": "Fabio Montini",
+  "position": "Motorcycle specialist",
+  "picture": "https://media.tuttoitalia.ch/autori/fabio-montini.webp",
+  "email": null,
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 6,
+  "bio": {
+   "en": "",
+   "fr": "",
+   "de": "",
+   "it": ""
+  }
+ },
+ {
+  "slug": "tatiana-gaudimonte",
+  "nome": "Tatiana Gaudimonte",
+  "position": "Nutritionist",
+  "picture": "https://media.tuttoitalia.ch/autori/tatiana-gaudimonte.webp",
+  "email": "tatiana.gaudimonte@gmail.com",
+  "linkedin": "https://www.linkedin.com/in/tatiana-gaudimonte-6a820831/",
+  "twitter": null,
+  "ordine": 7,
+  "bio": {
+   "en": "Dr. Tatiana Gaudimonte\nLove YourBody Nutrition",
+   "fr": "Dr. Tatiana Gaudimonte\nLove YourBody Nutrition",
+   "de": "Dr. Tatiana Gaudimonte\nLove YourBody Nutrition",
+   "it": "Dr. Tatiana Gaudimonte\nLove YourBody Nutrition"
+  }
+ },
+ {
+  "slug": "antonio-de-luca",
+  "nome": "Antonio De Luca",
+  "position": "Head of Events and Shows",
+  "picture": "https://media.tuttoitalia.ch/autori/antonio-de-luca.webp",
+  "email": null,
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 8,
+  "bio": {
+   "en": "",
+   "fr": "",
+   "de": "",
+   "it": ""
+  }
+ },
+ {
+  "slug": "federica-lupinu",
+  "nome": "Federica Lupinu",
+  "position": "Reporter",
+  "picture": "https://media.tuttoitalia.ch/autori/federica-lupinu.webp",
+  "email": null,
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 9,
+  "bio": {
+   "en": "",
+   "fr": "",
+   "de": "",
+   "it": ""
+  }
+ },
+ {
+  "slug": "rosa-de-vita",
+  "nome": "Rosa De Vita",
+  "position": "",
+  "picture": "https://media.tuttoitalia.ch/autori/rosa-de-vita.webp",
+  "email": null,
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 10,
+  "bio": {
+   "en": "",
+   "fr": "",
+   "it": ""
+  }
+ },
+ {
+  "slug": "giulia-greco",
+  "nome": "Giulia Greco",
+  "position": "Reporter",
+  "picture": "https://media.tuttoitalia.ch/autori/giulia-greco.webp",
+  "email": null,
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 11,
+  "bio": {
+   "en": "",
+   "fr": "",
+   "de": "",
+   "it": ""
+  }
+ },
+ {
+  "slug": "lorenzo-sini",
+  "nome": "Lorenzo Sini",
+  "position": "Responsabile Eventi Estero",
+  "picture": "https://media.tuttoitalia.ch/autori/lorenzo-sini.webp",
+  "email": "victor@tuttoitalia.ch",
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 999,
+  "bio": {
+   "it": "Victor ha vissuto a Londra per 10 anni ed ora si è trasferito a Zurigo, ma continua ad organizzare eventi culturali e di svago."
+  }
+ },
+ {
+  "slug": "giuseppe-elmo",
+  "nome": "Giuseppe Elmo",
+  "position": "Giornalista",
+  "picture": "https://media.tuttoitalia.ch/autori/giuseppe-elmo.webp",
+  "email": null,
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 999,
+  "bio": {
+   "it": ""
+  }
+ },
+ {
+  "slug": "eleonora-ciullo",
+  "nome": "Eleonora Ciullo",
+  "position": "Journalist",
+  "picture": "https://media.tuttoitalia.ch/autori/eleonora-ciullo.webp",
+  "email": "eleonora@tuttoitalia.ch",
+  "linkedin": "https://www.linkedin.com/in/eleonora-ciullo-a9384b19b/",
+  "twitter": null,
+  "ordine": 999,
+  "bio": {
+   "en": "",
+   "fr": "",
+   "de": "",
+   "it": ""
+  }
+ },
+ {
+  "slug": "silvia-locati",
+  "nome": "Silvia Locati",
+  "position": "Giornalista",
+  "picture": "https://media.tuttoitalia.ch/autori/silvia-locati.webp",
+  "email": null,
+  "linkedin": null,
+  "twitter": null,
+  "ordine": 999,
+  "bio": {
+   "it": "PhD in Italian Literature, Zurich University, Zurich, 2003\nMaster Degree in Italian Literature, Universita’ Cattolica, Milan, 1993"
+  }
+ }
+]
