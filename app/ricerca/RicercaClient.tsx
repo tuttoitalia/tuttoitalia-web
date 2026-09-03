@@ -29,8 +29,13 @@ export default function RicercaClient() {
   const risultati = useMemo(() => {
     if (!index || q.trim().length < 2) return []
     const term = q.trim().toLowerCase()
-    return index.filter(v => v.t.toLowerCase().includes(term) || v.c.toLowerCase().includes(term)).slice(0, 30)
-  }, [index, q])
+    // Solo articoli nella lingua corrente del sito, dal più recente al meno
+    // recente (la data d è ISO, quindi si ordina come stringa decrescente).
+    return index
+      .filter(v => v.l === lang && (v.t.toLowerCase().includes(term) || v.c.toLowerCase().includes(term)))
+      .sort((a, b) => (b.d || '').localeCompare(a.d || ''))
+      .slice(0, 30)
+  }, [index, q, lang])
 
   return (
     <div className="container-tt py-8 min-h-[60vh]">
