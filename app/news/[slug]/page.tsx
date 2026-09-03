@@ -6,6 +6,8 @@ import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
+import MeinungConta from '@/components/MeinungConta'
+import Commenti from '@/components/Commenti'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -250,6 +252,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           </aside>
         </div>
       </div>
+
+      {/* ===== La tua opinione conta (pollici, come 20min) ===== */}
+      <MeinungConta slug={a.slug} />
+
+      {/* ===== Commenti dei membri (spunto redazione + discussione moderata) ===== */}
+      <Commenti slug={a.slug} />
 
       {/* ===== Background banner a tutta larghezza: si rivela scrollando (come italians.ch) ===== */}
       <BackgroundBanner slot={`articolo-bg-${a.slug}`} />
