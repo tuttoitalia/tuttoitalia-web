@@ -106,29 +106,39 @@ export default function CookieConsent() {
     <div className="fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={t.titolo}>
       {/* backdrop scuro: mette a fuoco la scelta senza cancellare la lettura */}
       <div className="absolute inset-0 bg-black/45" />
-      {/* pannello grande (~mezza pagina), scorrevole se serve */}
-      <div className="relative w-full bg-card border-t border-line rounded-t-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.25)] max-h-[85vh] overflow-y-auto">
-        <div className="container-tt py-8 sm:py-10 min-h-[50vh] flex flex-col justify-center">
-          <div className="max-w-[820px] mx-auto">
-            <h2 className="font-cooper font-bold text-ink text-[26px] sm:text-[34px] leading-tight">{t.titolo}</h2>
-            <p className="font-sans text-[16px] leading-7 text-corpo mt-4">{t.intro}</p>
+      {/* pannello a fondo schermo: il testo scorre, i bottoni restano SEMPRE
+          visibili in basso (footer fisso), così su mobile "Accetta" si vede
+          subito senza scroll. */}
+      <div className="relative w-full bg-card border-t border-line rounded-t-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.25)] max-h-[88vh] flex flex-col">
+        {/* testo: prende lo spazio che resta e scorre se non entra */}
+        <div className="min-h-0 overflow-y-auto">
+          <div className="container-tt pt-7 pb-4 sm:pt-10">
+            <div className="max-w-[820px] mx-auto">
+              <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[34px] leading-tight">{t.titolo}</h2>
+              <p className="font-sans text-[15px] sm:text-[16px] leading-7 text-corpo mt-3">{t.intro}</p>
 
-            <div className="grid sm:grid-cols-2 gap-x-10 gap-y-5 mt-6">
-              <div>
-                <div className="uppercase-cat !no-underline text-primary">{t.leggeTitolo}</div>
-                <p className="font-sans text-[15px] leading-7 text-corpo mt-2">{t.legge}</p>
+              <div className="grid sm:grid-cols-2 gap-x-10 gap-y-4 mt-5">
+                <div>
+                  <div className="uppercase-cat !no-underline text-primary">{t.leggeTitolo}</div>
+                  <p className="font-sans text-[14px] sm:text-[15px] leading-7 text-corpo mt-2">{t.legge}</p>
+                </div>
+                <div>
+                  <div className="uppercase-cat !no-underline text-primary">{t.revocaTitolo}</div>
+                  <p className="font-sans text-[14px] sm:text-[15px] leading-7 text-corpo mt-2">{t.revoca}</p>
+                </div>
               </div>
-              <div>
-                <div className="uppercase-cat !no-underline text-primary">{t.revocaTitolo}</div>
-                <p className="font-sans text-[15px] leading-7 text-corpo mt-2">{t.revoca}</p>
-              </div>
+
+              <a href={PRIVACY_URL[lang]} className="inline-block mt-5 font-cooper font-semibold text-[14px] text-ink underline underline-offset-2 hover:text-primary">
+                {t.privacy}
+              </a>
             </div>
+          </div>
+        </div>
 
-            <a href={PRIVACY_URL[lang]} className="inline-block mt-6 font-cooper font-semibold text-[14px] text-ink underline underline-offset-2 hover:text-primary">
-              {t.privacy}
-            </a>
-
-            <div className="flex flex-col sm:flex-row gap-3 mt-8">
+        {/* footer fisso coi bottoni: non scorre, sempre a video */}
+        <div className="shrink-0 border-t border-line bg-card">
+          <div className="container-tt py-4">
+            <div className="max-w-[820px] mx-auto flex flex-col sm:flex-row gap-3">
               <button onClick={() => scegli(true)}
                 className="rounded-full bg-primary text-white px-8 py-3 font-cooper font-semibold text-[16px] hover:opacity-90 transition-opacity">
                 {t.accetta}
