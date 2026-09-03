@@ -8,6 +8,7 @@ import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
 import MeinungConta from '@/components/MeinungConta'
 import Commenti from '@/components/Commenti'
+import Galleria from '@/components/Galleria'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -182,15 +183,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {a.body && corpoConBanner(a.body, a.lang)}
 
               {a.gallery && a.gallery.length > 0 && (
-                <div className="mt-10">
-                  <h2 className="font-cooper font-semibold text-[16px] leading-8 text-ink mb-3">{t.galleria}</h2>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {a.gallery.map((g, i) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={i} src={g} alt="" loading="lazy" className="w-full h-40 object-cover" />
-                    ))}
-                  </div>
-                </div>
+                <Galleria images={a.gallery} titolo={t.galleria} />
               )}
 
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}
