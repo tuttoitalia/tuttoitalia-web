@@ -17,6 +17,7 @@ export default function Header() {
   const [open, setOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
   const [compact, setCompact] = useState(false)
+  const [nascosto, setNascosto] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const pathname = usePathname()
   const lang = langFromPath(pathname || '/')
@@ -35,17 +36,25 @@ export default function Header() {
   const nav = NAV[lang]
   const cur = LANGS.find(l => l.code === lang) || LANGS[0]
 
-  // Header sticky che si compatta allo scroll (come conisvizzera.ch): logo e
-  // spaziature si riducono e la barra resta in alto. Pubblica --hdr-h così gli
-  // elementi sticky della home (articolo in evidenza, banner) si fermano SOTTO
-  // l'header e non finiscono dietro alla barra. Isteresi (10/2 px) per evitare
-  // che, accorciandosi la pagina, l'header rimbalzi tra grande e piccolo.
+  // Header sticky che si compatta allo scroll (logo e spaziature si riducono) e
+  // che, come su 20min, SI NASCONDE scrollando in giù e RICOMPARE scrollando in
+  // su: così mentre leggi nulla resta incollato in cima e il banner sotto la
+  // foto scorre via pulito, senza finire "agganciato" sotto al menu. Pubblica
+  // --hdr-h per gli elementi sticky della home. Isteresi per evitare rimbalzi.
   useEffect(() => {
     const el = headerRef.current
     const misura = () => {
       if (el) document.documentElement.style.setProperty('--hdr-h', `${el.offsetHeight}px`)
     }
-    const onScroll = () => setCompact(c => (c ? window.scrollY > 2 : window.scrollY > 10))
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setCompact(c => (c ? y > 2 : y > 10))
+      // Direzione: soglia ±4px per non tremare. Vicino alla cima resta visibile.
+      if (y <= 200 || y < last - 4) setNascosto(false)      // su o quasi in cima → mostra
+      else if (y > last + 4) setNascosto(true)              // giù → nascondi
+      last = y
+    }
     onScroll(); misura()
     const ro = el ? new ResizeObserver(misura) : null
     ro?.observe(el as Element)
@@ -54,7 +63,7 @@ export default function Header() {
   }, [])
 
   return (
-    <header ref={headerRef} className={`sticky top-0 z-50 bg-card transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
+    <header ref={headerRef} className={`sticky top-0 z-50 bg-card transition-[transform,box-shadow] duration-300 will-change-transform ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''} ${(nascosto && !open && !langOpen) ? '-translate-y-full' : 'translate-y-0'}`}>
       <div className="container-tt">
         {/* Riga logo + controlli (come il sito storico). Si compatta allo scroll. */}
         <div className={`flex items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
