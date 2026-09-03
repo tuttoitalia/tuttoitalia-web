@@ -9,6 +9,7 @@ import ProgressBar from '@/components/ProgressBar'
 import MeinungConta from '@/components/MeinungConta'
 import Commenti from '@/components/Commenti'
 import Galleria from '@/components/Galleria'
+import BannerAgganciato from '@/components/BannerAgganciato'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -129,13 +130,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         </div>
       )}
 
-      {/* ===== Banner leaderboard sotto la foto: si AGGANCIA sotto al menu fisso
-              e resta visibile mentre l'articolo scorre (come richiesto) ===== */}
-      <div className="sticky top-[calc(var(--hdr-h,64px))] z-40 bg-page mt-6">
-        <div className="container-tt py-2">
-          <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
-        </div>
-      </div>
+      {/* ===== Banner leaderboard sotto la foto: si AGGANCIA sotto al menu fisso,
+              alzato di 15px, e si rimpicciolisce fino al 50% verso il centro
+              seguendo lo scroll (vedi BannerAgganciato) ===== */}
+      <BannerAgganciato>
+        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
+      </BannerAgganciato>
 
       {/* ===== Video (se presente) ===== */}
       {a.video && (
