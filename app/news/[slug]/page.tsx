@@ -129,9 +129,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         </div>
       )}
 
-      {/* ===== Banner leaderboard sotto la foto (come 20min) ===== */}
-      <div className="container-tt mt-6">
-        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
+      {/* ===== Banner leaderboard sotto la foto: si AGGANCIA sotto al menu fisso
+              e resta visibile mentre l'articolo scorre (come richiesto) ===== */}
+      <div className="sticky top-[calc(var(--hdr-h,64px))] z-40 bg-page mt-6">
+        <div className="container-tt py-2">
+          <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
+        </div>
       </div>
 
       {/* ===== Video (se presente) ===== */}
@@ -219,8 +222,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             </div>
           </article>
 
-          {/* sidebar correlati sticky */}
-          <aside className="lg:pl-[30px] lg:sticky lg:top-[95px]">
+          {/* sidebar correlati sticky — parte sotto al banner agganciato in cima */}
+          <aside className="lg:pl-[30px] lg:sticky lg:top-[calc(var(--hdr-h,64px)+238px)]">
             {rel.length > 0 && (
               <>
                 <div className="border-t-4 border-line pt-4 mb-7">
