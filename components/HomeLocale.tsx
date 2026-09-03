@@ -93,7 +93,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 flex-column stirata (dalla griglia esterna) all'altezza della colonna destra,
                 così la griglia interna può crescere e il featured resta fisso per tutto il digest. */}
             <div className="lg:px-5 lg:flex lg:flex-col">
-              <div className="relative grid md:grid-cols-[1fr_.45fr] gap-[27px] items-start lg:grow">
+              <div className="relative grid md:grid-cols-[.8fr_.55fr] gap-[27px] items-start lg:grow">
                 {/* articolo in evidenza: resta fisso mentre le colonne scorrono, poi si sblocca alla fine (come il sito storico) */}
                 {featured && (
                   <div className="lg:self-start lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
