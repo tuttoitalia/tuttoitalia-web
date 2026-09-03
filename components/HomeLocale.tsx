@@ -101,7 +101,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                       {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={featured.thumb || featured.image!} alt={featured.title} fetchPriority="high"
-                          className="w-auto max-w-full max-h-[600px] mx-auto block bg-line" />
+                          className="w-full h-auto block bg-line" />
                       )}
                     </Link>
                     <div className="mt-3">
