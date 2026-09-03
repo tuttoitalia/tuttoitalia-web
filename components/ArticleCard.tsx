@@ -11,10 +11,12 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
       <Link href={`/news/${a.slug}`} className="block">
         {img ? (
           cover ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={img} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" />
+            <span className="block zoom-foto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={img} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" />
+            </span>
           ) : (
-            <span className="flex justify-center">
+            <span className="flex justify-center zoom-foto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={img} alt={a.title} loading="lazy" className="max-h-[350px] w-auto max-w-full" />
             </span>

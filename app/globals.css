@@ -139,3 +139,14 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 
 /* scrim per hero a tutto schermo */
 .scrim { background-image: linear-gradient(rgba(0,0,0,0) 1%, rgba(0,0,0,.63) 86%); position: absolute; inset: 0; }
+
+/* Zoom-in leggero della foto al passaggio del mouse (card, liste, hero notizie).
+   Il contenitore .zoom-foto ritaglia; l'immagine dentro cresce dolcemente. */
+.zoom-foto { overflow: hidden; }
+.zoom-foto img { transition: transform .5s cubic-bezier(.2,.6,.2,1); will-change: transform; }
+.zoom-foto:hover img,
+.group:hover .zoom-foto img { transform: scale(1.05); }
+@media (prefers-reduced-motion: reduce) {
+  .zoom-foto img { transition: none; }
+  .zoom-foto:hover img, .group:hover .zoom-foto img { transform: none; }
+}

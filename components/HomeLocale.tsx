@@ -10,12 +10,12 @@ import NewsletterForm from '@/components/NewsletterForm'
 
 const L: Record<Lang, {
   ultime: string; evidenza: string; video: string; cinema: string;
-  eventiBox: string; nlTitolo: string; nlTesto: string;
+  eventiBox: string; nlTitolo: string; nlTesto: string; scopri: string;
 }> = {
-  it: { ultime: 'Ultime News', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', eventiBox: 'Scopri tutti gli eventi', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.' },
-  de: { ultime: 'Aktuelle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', eventiBox: 'Alle Veranstaltungen entdecken', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.' },
-  fr: { ultime: 'Dernières nouvelles', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', eventiBox: 'Découvrir tous les événements', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.' },
-  en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', eventiBox: 'Discover all events', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.' },
+  it: { ultime: 'Ultime News', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', eventiBox: 'Scopri tutti gli eventi', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
+  de: { ultime: 'Aktuelle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', eventiBox: 'Alle Veranstaltungen entdecken', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
+  fr: { ultime: 'Dernières nouvelles', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', eventiBox: 'Découvrir tous les événements', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
+  en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', eventiBox: 'Discover all events', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
 }
 
 function MetaRow({ a }: { a: Articolo }) {
@@ -31,18 +31,20 @@ function MetaRow({ a }: { a: Articolo }) {
   )
 }
 
-// Hero a tutto schermo "News in evidenza" (fullscreen-post del sito storico)
+// Hero a tutto schermo "News in evidenza" (fullscreen-post del sito storico).
+// Etichetta sopra la foto, meta + titolo + "Leggi l'articolo" sottolineato in
+// basso sopra lo scrim, come su www.tuttoitalia.ch.
 function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: Lang }) {
   const img = a.image || a.thumb
   if (!img) return null
   return (
-    <section className="relative bg-night my-10">
-      <div className="absolute top-0 left-0 z-10 container-tt w-full pt-4">
-        <div className="border-t-[1.5px] border-white/40 pt-2 inline-block">
+    <section className="bg-night pt-5 pb-0 my-10">
+      <div className="container-tt">
+        <div className="border-t-[1.5px] border-white/25 pt-2 mb-4">
           <span className="font-cooper font-bold text-[15px] text-white">{label}</span>
         </div>
       </div>
-      <Link href={`/news/${a.slug}`} className="block relative">
+      <Link href={`/news/${a.slug}`} className="block relative zoom-foto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={img} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" />
         <div className="scrim" />
@@ -50,9 +52,9 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
           <div className="container-tt pb-8 sm:pb-14">
             <div className="max-w-3xl">
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
-              <div className="text-white/80 font-sans text-[14px] mt-1">{a.author?.replace(/\s*\(.*\)$/, '')}</div>
-              <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-4">{a.title}</h2>
-              <span className="inline-block font-cooper font-semibold text-[14px] text-white border border-white px-5 py-2.5 hover:bg-white hover:text-ink transition-colors">
+              {a.author && <div className="text-white/80 font-sans text-[14px] mt-1">{DI[lang]} {a.author.replace(/\s*\(.*\)$/, '')}</div>}
+              <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-3">{a.title}</h2>
+              <span className="inline-block font-cooper font-semibold text-[15px] text-white underline underline-offset-4 decoration-1">
                 {LEGGI[lang]}
               </span>
             </div>
@@ -95,7 +97,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 {/* articolo in evidenza: resta fisso mentre le colonne scorrono, poi si sblocca alla fine (come il sito storico) */}
                 {featured && (
                   <div className="lg:self-start lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
-                    <Link href={`/news/${featured.slug}`} className="block">
+                    <Link href={`/news/${featured.slug}`} className="block zoom-foto">
                       {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={featured.thumb || featured.image!} alt={featured.title} fetchPriority="high"
@@ -123,10 +125,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <div className="space-y-6">
                     {ultime.map(a => (
                       <div key={a.id}>
-                        <Link href={`/news/${a.slug}`} className="block">
+                        <Link href={`/news/${a.slug}`} className="block zoom-foto">
                           {(a.thumb || a.image) && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[150px] object-cover" />
+                            <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[210px] sm:h-[240px] object-cover" />
                           )}
                         </Link>
                         <div className="mt-1.5">
@@ -159,8 +161,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <div key={a.id} className="border-b border-line pb-4 text-center">
                     <Link href={`/news/${a.slug}`} className="block group">
                       {(a.thumb || a.image) && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" />
+                        <span className="block zoom-foto">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" />
+                        </span>
                       )}
                       <h4 className="card-title mt-2 group-hover:text-primary transition-colors">{a.title}</h4>
                     </Link>
@@ -187,9 +191,6 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* ===== Hero a tutto schermo #1 ===== */}
       {hero1 && <FullscreenHero a={hero1} label={t.evidenza} lang={lang} />}
 
-      {/* ===== Background banner #1 a tutta larghezza (si rivela scrollando) ===== */}
-      <BackgroundBanner slot="home-bg-1" />
-
       {/* ===== Sezione scura: Video della settimana / Al cinema ===== */}
       {(video.length > 0 || cinemaArts.length > 0) && (
         <section className="bg-night py-10">
@@ -200,7 +201,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <div className="bordered-title-white"><h3 className="bt-heading">{t.video}</h3></div>
                   <div className="space-y-8">
                     {video.map(a => (
-                      <Link key={a.id} href={`/news/${a.slug}`} className="block relative group">
+                      <Link key={a.id} href={`/news/${a.slug}`} className="block relative group zoom-foto">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" />
                         <div className="scrim" />
@@ -208,7 +209,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                           <span className="w-[60px] h-[60px] rounded-full bg-card flex items-center justify-center flex-none group-hover:scale-105 transition-transform">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="#131313"><path d="M8 5v14l11-7z" /></svg>
                           </span>
-                          <span className="font-cooper font-semibold text-white text-[18px] leading-6">{a.title}</span>
+                          <span className="block">
+                            <span className="block font-cooper font-semibold text-white text-[18px] leading-6">{a.title}</span>
+                            <span className="inline-block font-cooper font-semibold text-[14px] text-white underline underline-offset-4 decoration-1 mt-1.5">{LEGGI[lang]}</span>
+                          </span>
                         </div>
                       </Link>
                     ))}
@@ -221,13 +225,16 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <div className="space-y-7">
                     {cinemaArts.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="flex items-start gap-5 border-b border-white/15 pb-7 group">
-                        {(a.thumb || a.image) && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-[42%] max-w-[220px] h-[110px] object-cover flex-none" />
+                        {(a.cinema_cover || a.thumb || a.image) && (
+                          <span className="w-[82px] h-[116px] flex-none block zoom-foto">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={a.cinema_cover || a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-full object-cover" />
+                          </span>
                         )}
                         <div>
-                          <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white/70">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
-                          <h4 className="font-cooper font-semibold text-white text-[17px] leading-[22px] mt-1 group-hover:underline">{a.title}</h4>
+                          <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-primary">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
+                          <h4 className="font-cooper font-semibold text-white text-[17px] leading-[22px] mt-1 mb-2 group-hover:underline">{a.title}</h4>
+                          <span className="inline-block font-cooper font-semibold text-[14px] text-white underline underline-offset-4 decoration-1">{t.scopri}</span>
                         </div>
                       </Link>
                     ))}

@@ -32,7 +32,7 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
   const img = a.thumb || a.image
   return (
     <div className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8 md:mt-10">
-      <Link href={`/news/${a.slug}`} className="block">
+      <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={img} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />

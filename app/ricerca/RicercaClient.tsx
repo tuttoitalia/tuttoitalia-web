@@ -57,8 +57,10 @@ export default function RicercaClient() {
             {risultati.map(v => (
               <Link key={v.s} href={`/news/${v.s}`} className="flex items-start gap-5 border-b border-line pb-5 group">
                 {v.i && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={v.i} alt="" loading="lazy" className="w-[120px] h-[90px] object-cover flex-none" />
+                  <span className="w-[120px] h-[90px] flex-none block zoom-foto">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={v.i} alt="" loading="lazy" className="w-full h-full object-cover" />
+                  </span>
                 )}
                 <span>
                   {v.c && <span className="uppercase-cat block !no-underline opacity-60">{v.c}</span>}

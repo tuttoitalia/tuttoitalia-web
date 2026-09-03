@@ -237,8 +237,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   {rel.map(r => (
                     <Link key={r.id} href={`/news/${r.slug}`} className="flex items-start gap-5 border-b border-line pb-5 group">
                       {(r.thumb || r.image) && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={r.thumb || r.image!} alt={r.title} loading="lazy" className="w-[120px] h-[90px] object-cover flex-none" />
+                        <span className="w-[120px] h-[90px] flex-none block zoom-foto">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={r.thumb || r.image!} alt={r.title} loading="lazy" className="w-full h-full object-cover" />
+                        </span>
                       )}
                       <span className="font-cooper font-semibold text-[15px] leading-5 text-ink group-hover:text-primary transition-colors">{r.title}</span>
                     </Link>

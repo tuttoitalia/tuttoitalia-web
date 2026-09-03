@@ -4,18 +4,64 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'
 
-// Consenso cookie (LPD/GDPR): Google Analytics e la pubblicità (AdSense/reti
-// esterne che profilano) si caricano SOLO dopo "Accetta". Scelta salvata in
-// localStorage['consenso'] = 'si' | 'no'. Gli ID sono env-gated: senza ID non
-// carica nulla comunque.
+// Consenso cookie (nLPD/LPD svizzera + GDPR): Google Analytics e la pubblicità
+// (AdSense/reti esterne che profilano) si caricano SOLO dopo "Accetta". Scelta
+// salvata in localStorage['consenso'] = 'si' | 'no'. Gli ID sono env-gated:
+// senza ID non carica nulla comunque.
 const GA = process.env.NEXT_PUBLIC_GA_ID
 const ADS = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
 
-const T: Record<Lang, { testo: string; accetta: string; rifiuta: string }> = {
-  it: { testo: 'Usiamo cookie di misurazione e pubblicità per capire cosa interessa ai lettori. Si attivano solo con il tuo consenso.', accetta: 'Accetta', rifiuta: 'Rifiuta' },
-  de: { testo: 'Wir verwenden Mess- und Werbe-Cookies, um zu verstehen, was Leserinnen und Leser interessiert. Nur mit deiner Zustimmung.', accetta: 'Akzeptieren', rifiuta: 'Ablehnen' },
-  fr: { testo: 'Nous utilisons des cookies de mesure et de publicité pour comprendre ce qui intéresse les lecteurs. Uniquement avec votre consentement.', accetta: 'Accepter', rifiuta: 'Refuser' },
-  en: { testo: 'We use measurement and advertising cookies to understand what interests readers. They activate only with your consent.', accetta: 'Accept', rifiuta: 'Decline' },
+type Testi = {
+  titolo: string; intro: string; leggeTitolo: string; legge: string
+  revocaTitolo: string; revoca: string; privacy: string; accetta: string; rifiuta: string
+}
+
+const T: Record<Lang, Testi> = {
+  it: {
+    titolo: 'Rispettiamo la tua privacy',
+    intro: 'Su tuttoItalia.ch usiamo due tipi di cookie: quelli di misurazione (per capire quali storie interessano di più) e quelli pubblicitari (per mostrarti inserzioni pertinenti e sostenere la redazione). I cookie tecnici necessari al funzionamento del sito ci sono sempre; misurazione e pubblicità si attivano solo se dici di sì.',
+    leggeTitolo: 'Perché ti chiediamo il consenso',
+    legge: 'La nuova Legge federale svizzera sulla protezione dei dati (nLPD, in vigore dal 1° settembre 2023) e, per chi ci legge dall’Unione Europea, il Regolamento europeo (GDPR) prevedono che i cookie non strettamente necessari possano essere installati solo con il tuo consenso libero e informato. Finché non scegli, non attiviamo né analisi né pubblicità profilata e i tuoi dati non vengono condivisi con terze parti a fini di marketing.',
+    revocaTitolo: 'Puoi cambiare idea',
+    revoca: 'Il consenso è facoltativo e revocabile in qualsiasi momento cancellando i cookie dal tuo browser. Rifiutare non limita in alcun modo la lettura degli articoli.',
+    privacy: 'Leggi l’informativa completa sulla privacy',
+    accetta: 'Accetta', rifiuta: 'Solo necessari',
+  },
+  de: {
+    titolo: 'Wir respektieren deine Privatsphäre',
+    intro: 'Auf tuttoItalia.ch verwenden wir zwei Arten von Cookies: Mess-Cookies (um zu verstehen, welche Geschichten am meisten interessieren) und Werbe-Cookies (um dir relevante Anzeigen zu zeigen und die Redaktion zu finanzieren). Technisch notwendige Cookies sind immer aktiv; Messung und Werbung nur, wenn du zustimmst.',
+    leggeTitolo: 'Warum wir dich um Zustimmung bitten',
+    legge: 'Das neue Schweizer Datenschutzgesetz (revDSG, in Kraft seit 1. September 2023) und – für Leserinnen und Leser aus der EU – die europäische Datenschutz-Grundverordnung (DSGVO) verlangen, dass nicht zwingend nötige Cookies nur mit deiner freien und informierten Einwilligung gesetzt werden. Bis du wählst, aktivieren wir weder Analyse noch profilierte Werbung, und deine Daten werden nicht zu Marketingzwecken an Dritte weitergegeben.',
+    revocaTitolo: 'Du kannst es dir anders überlegen',
+    revoca: 'Die Zustimmung ist freiwillig und jederzeit widerrufbar, indem du die Cookies in deinem Browser löschst. Eine Ablehnung schränkt das Lesen der Artikel in keiner Weise ein.',
+    privacy: 'Vollständige Datenschutzerklärung lesen',
+    accetta: 'Akzeptieren', rifiuta: 'Nur notwendige',
+  },
+  fr: {
+    titolo: 'Nous respectons votre vie privée',
+    intro: 'Sur tuttoItalia.ch, nous utilisons deux types de cookies: ceux de mesure (pour comprendre quelles histoires intéressent le plus) et ceux publicitaires (pour vous montrer des annonces pertinentes et soutenir la rédaction). Les cookies techniques nécessaires au fonctionnement du site sont toujours présents; la mesure et la publicité ne s’activent que si vous acceptez.',
+    leggeTitolo: 'Pourquoi nous demandons votre consentement',
+    legge: 'La nouvelle loi fédérale suisse sur la protection des données (nLPD, en vigueur depuis le 1er septembre 2023) et, pour nos lecteurs de l’Union européenne, le Règlement européen (RGPD) prévoient que les cookies non strictement nécessaires ne peuvent être installés qu’avec votre consentement libre et éclairé. Tant que vous ne choisissez pas, nous n’activons ni analyse ni publicité profilée et vos données ne sont pas partagées avec des tiers à des fins de marketing.',
+    revocaTitolo: 'Vous pouvez changer d’avis',
+    revoca: 'Le consentement est facultatif et révocable à tout moment en supprimant les cookies de votre navigateur. Le refus ne limite en rien la lecture des articles.',
+    privacy: 'Lire la politique de confidentialité complète',
+    accetta: 'Accepter', rifiuta: 'Seulement nécessaires',
+  },
+  en: {
+    titolo: 'We respect your privacy',
+    intro: 'On tuttoItalia.ch we use two kinds of cookies: measurement cookies (to understand which stories readers care about most) and advertising cookies (to show you relevant ads and support the newsroom). Technical cookies needed for the site to work are always on; measurement and advertising activate only if you say yes.',
+    leggeTitolo: 'Why we ask for your consent',
+    legge: 'Switzerland’s new Federal Act on Data Protection (revFADP, in force since 1 September 2023) and, for readers in the European Union, the General Data Protection Regulation (GDPR) require that cookies which are not strictly necessary may be set only with your free and informed consent. Until you choose, we activate neither analytics nor profiled advertising, and your data is not shared with third parties for marketing.',
+    revocaTitolo: 'You can change your mind',
+    revoca: 'Consent is optional and can be withdrawn at any time by clearing the cookies in your browser. Declining does not limit your reading of the articles in any way.',
+    privacy: 'Read the full privacy policy',
+    accetta: 'Accept', rifiuta: 'Necessary only',
+  },
+}
+
+// URL informativa privacy per lingua (le pagine esistono: /privacy, /de/privacy, …)
+const PRIVACY_URL: Record<Lang, string> = {
+  it: '/privacy', de: '/de/privacy', fr: '/fr/privacy', en: '/en/privacy',
 }
 
 function caricaTracker() {
@@ -38,7 +84,8 @@ function caricaTracker() {
 export default function CookieConsent() {
   const [show, setShow] = useState(false)
   const pathname = usePathname()
-  const t = T[langFromPath(pathname || '/')] || T.it
+  const lang = langFromPath(pathname || '/')
+  const t = T[lang] || T.it
 
   useEffect(() => {
     let c = ''
@@ -56,18 +103,42 @@ export default function CookieConsent() {
 
   if (!show) return null
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[80] bg-card border-t border-line shadow-[0_-4px_16px_rgba(0,0,0,0.12)]">
-      <div className="container-tt py-3 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
-        <p className="font-sans text-[14px] leading-[19px] text-corpo max-w-2xl">{t.testo}</p>
-        <div className="flex gap-2 flex-none">
-          <button onClick={() => scegli(false)}
-            className="rounded-full border border-line px-4 py-1.5 font-cooper font-semibold text-[14px] text-ink hover:border-ink transition-colors">
-            {t.rifiuta}
-          </button>
-          <button onClick={() => scegli(true)}
-            className="rounded-full bg-primary text-white px-5 py-1.5 font-cooper font-semibold text-[14px] hover:opacity-90 transition-opacity">
-            {t.accetta}
-          </button>
+    <div className="fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={t.titolo}>
+      {/* backdrop scuro: mette a fuoco la scelta senza cancellare la lettura */}
+      <div className="absolute inset-0 bg-black/45" />
+      {/* pannello grande (~mezza pagina), scorrevole se serve */}
+      <div className="relative w-full bg-card border-t border-line rounded-t-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.25)] max-h-[85vh] overflow-y-auto">
+        <div className="container-tt py-8 sm:py-10 min-h-[50vh] flex flex-col justify-center">
+          <div className="max-w-[820px] mx-auto">
+            <h2 className="font-cooper font-bold text-ink text-[26px] sm:text-[34px] leading-tight">{t.titolo}</h2>
+            <p className="font-sans text-[16px] leading-7 text-corpo mt-4">{t.intro}</p>
+
+            <div className="grid sm:grid-cols-2 gap-x-10 gap-y-5 mt-6">
+              <div>
+                <div className="uppercase-cat !no-underline text-primary">{t.leggeTitolo}</div>
+                <p className="font-sans text-[15px] leading-7 text-corpo mt-2">{t.legge}</p>
+              </div>
+              <div>
+                <div className="uppercase-cat !no-underline text-primary">{t.revocaTitolo}</div>
+                <p className="font-sans text-[15px] leading-7 text-corpo mt-2">{t.revoca}</p>
+              </div>
+            </div>
+
+            <a href={PRIVACY_URL[lang]} className="inline-block mt-6 font-cooper font-semibold text-[14px] text-ink underline underline-offset-2 hover:text-primary">
+              {t.privacy}
+            </a>
+
+            <div className="flex flex-col sm:flex-row gap-3 mt-8">
+              <button onClick={() => scegli(true)}
+                className="rounded-full bg-primary text-white px-8 py-3 font-cooper font-semibold text-[16px] hover:opacity-90 transition-opacity">
+                {t.accetta}
+              </button>
+              <button onClick={() => scegli(false)}
+                className="rounded-full border border-line px-8 py-3 font-cooper font-semibold text-[16px] text-ink hover:border-ink transition-colors">
+                {t.rifiuta}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
