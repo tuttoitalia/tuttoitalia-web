@@ -62,14 +62,15 @@ export default function Header() {
             {/* Sul sottosito eventi il logo e' piccolo come sul calendario di
                 riferimento: li' la testata e' una barra sottile e si vedono
                 subito gli eventi. Sul sito principale resta la misura storica. */}
-            {/* Logo: verde/rosso trasparente in chiaro; in scuro la versione con
-                plate bianco (logo-footer.png) che risalta sul fondo nero. */}
+            {/* Logo: verde/rosso trasparente di giorno; di notte lo stesso
+                marchio in due grigi su trasparente ("tuttoItalia" grigio scuro,
+                ".ch" grigio chiaro), niente plate bianco. */}
             <img src="/logo.svg" alt="tuttoItalia.ch"
               className={`w-auto transition-[height] duration-200 block dark:hidden ${
                 isEventi ? (compact ? 'h-7 sm:h-8' : 'h-9 sm:h-10') : (compact ? 'h-8 sm:h-[34px]' : 'h-9 sm:h-[45px]')
               }`} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-footer.png" alt="tuttoItalia.ch"
+            <img src="/logo-notte.png" alt="tuttoItalia.ch"
               className={`w-auto transition-[height] duration-200 hidden dark:block ${
                 isEventi ? (compact ? 'h-7 sm:h-8' : 'h-9 sm:h-10') : (compact ? 'h-8 sm:h-[34px]' : 'h-9 sm:h-[45px]')
               }`} />
