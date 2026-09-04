@@ -55,8 +55,10 @@
    chiaro (sfondo bianco), a prescindere dal tema di sistema. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --primary: 255 90 90; --ink: 242 243 245; --corpo: 200 204 210; --meta: 154 160 168;
-  --line: 44 47 54; --adlabel: 139 145 153; --bg: 18 19 22; --card: 27 29 34; --hairline: 242 243 245;
+  /* In modalità scura i titoli/testo NON sono bianco puro (contrasto troppo
+     duro) ma un grigio chiaro morbido. */
+  --primary: 255 90 90; --ink: 214 218 224; --corpo: 190 195 203; --meta: 150 156 166;
+  --line: 44 47 54; --adlabel: 139 145 153; --bg: 18 19 22; --card: 27 29 34; --hairline: 176 181 190;
 }
 
 html { -webkit-text-size-adjust: 100%; }
