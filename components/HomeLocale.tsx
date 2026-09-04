@@ -38,10 +38,10 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
   const img = a.image || a.thumb
   if (!img) return null
   return (
-    <section className="bg-night pt-5 pb-0 my-10">
+    <section className="bg-night pt-6 pb-0">
       <div className="container-tt">
-        <div className="border-t-[1.5px] border-white/25 pt-2 mb-4">
-          <span className="font-cooper font-bold text-[15px] text-white">{label}</span>
+        <div className="mb-4">
+          <span className="inline-block bg-[#ffd400] text-[#1b1b1b] font-cooper font-bold text-[17px] leading-none px-3.5 py-2 rounded">{label}</span>
         </div>
       </div>
       <Link href={`/news/${a.slug}`} className="block relative zoom-foto">
