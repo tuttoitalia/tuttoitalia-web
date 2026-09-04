@@ -2,28 +2,26 @@
 
 import { useEffect, useRef } from 'react'
 
-// Banner leaderboard in cima all'articolo: si AGGANCIA sotto al menu fisso e,
-// scrollando in giù, si rimpicciolisce in modo LINEARE fino al 50% verso il
-// centro (transform-origin: alto-centro), seguendo gradualmente lo scroll.
-// È alzato di 15px rispetto al bordo inferiore del menu.
+// Banner leaderboard in cima all'articolo. Si aggancia sotto al menu fisso
+// (alzato di 15px) e, scrollando, in modo LINEARE si rimpicciolisce e si sposta
+// ad "agganciarsi" sopra la colonna "Articoli correlati" (a destra), diventando
+// largo quanto quella colonna. La morph si completa entro circa 1/3 dello scroll
+// della pagina. Su mobile (una colonna) si rimpicciolisce verso il centro.
 //
-// La scala è su un elemento INTERNO (non sull'elemento sticky) perché applicare
-// una transform all'elemento sticky ne romperebbe l'aggancio. La transform non
-// cambia il flusso: il testo sotto non si sposta mentre il banner si stringe.
-const RANGE = 400 // px di scroll su cui il banner passa da 100% a 50%
-const ALZA = 15   // px di cui il banner è più in alto
+// La transform è su un elemento INTERNO (non sullo sticky) per non romperne
+// l'aggancio, e non altera il flusso: il testo sotto non si sposta.
+const ALZA = 15 // px di cui il banner è più in alto del bordo del menu
 
 export default function BannerAgganciato({ children }: { children: React.ReactNode }) {
   const outerRef = useRef<HTMLDivElement>(null)
-  const scaleRef = useRef<HTMLDivElement>(null)
+  const bannerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const outer = outerRef.current
-    const scale = scaleRef.current
-    if (!outer || !scale) return
+    const banner = bannerRef.current
+    if (!outer || !banner) return
 
-    // Posizione naturale del banner nel documento (stabile: offsetTop non è
-    // toccato né dallo sticky né dalla transform).
+    // Posizione naturale nel documento (offsetTop non è toccato da sticky/transform).
     const docTop = (el: HTMLElement) => {
       let y = 0
       let n: HTMLElement | null = el
@@ -33,38 +31,63 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
 
     let rafId = 0
     let ticking = false
+    // Geometria calcolata una volta (e su resize): niente letture di layout nel
+    // loop di scroll.
+    let inizio = 0     // scrollY a cui il banner si aggancia
+    let range = 800    // px di scroll su cui avviene la morph (~1/3 pagina)
+    let sFull = 0.5    // scala finale
+    let dxFull = 0     // spostamento orizzontale finale
+
+    const misura = () => {
+      banner.style.transform = 'none'
+      const b = banner.getBoundingClientRect()
+      const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
+      inizio = docTop(outer) - (hdr - ALZA)
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+      range = Math.max(300, maxScroll / 3 - inizio) // completa a ~1/3 dello scroll
+      const col = window.innerWidth >= 1024 ? document.getElementById('correlati-col') : null
+      if (col && b.width > 0) {
+        const c = col.getBoundingClientRect()
+        sFull = c.width / b.width          // largo quanto la colonna correlati
+        dxFull = c.left - b.left           // spostato sopra quella colonna
+      } else {
+        // mobile / niente colonna: rimpicciolisce verso il centro
+        sFull = 0.6
+        dxFull = (b.width * (1 - sFull)) / 2
+      }
+      applica()
+    }
+
     const applica = () => {
       ticking = false
-      const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
-      const stickTop = hdr - ALZA
-      const inizio = docTop(outer) - stickTop           // scrollY a cui si aggancia
-      const p = Math.min(1, Math.max(0, (window.scrollY - inizio) / RANGE))
-      scale.style.transform = `scale(${1 - 0.5 * p})`
-      // promuovi al compositor solo mentre si sta rimpicciolendo
-      scale.style.willChange = p > 0 && p < 1 ? 'transform' : 'auto'
+      const p = Math.min(1, Math.max(0, (window.scrollY - inizio) / range))
+      const s = 1 - p * (1 - sFull)
+      banner.style.transform = `translateX(${(p * dxFull).toFixed(1)}px) scale(${s.toFixed(4)})`
+      banner.style.willChange = p > 0 && p < 1 ? 'transform' : 'auto'
     }
+
     const onScroll = () => {
       if (ticking) return
       ticking = true
       rafId = requestAnimationFrame(applica)
     }
 
-    applica()
+    misura()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('resize', misura, { passive: true })
     return () => {
       cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', misura)
     }
   }, [])
 
   return (
     <div ref={outerRef} className="sticky top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6">
-      <div ref={scaleRef} className="bg-page origin-top will-change-transform">
-        <div className="container-tt py-2">
-          {children}
-        </div>
+      {/* bg-page opaco così, mentre si rimpicciolisce/sposta, dietro non traspare
+          il contenuto; origin alto-sinistra per ancorare l'angolo durante la morph. */}
+      <div ref={bannerRef} className="container-tt py-2 bg-page origin-top-left">
+        {children}
       </div>
     </div>
   )

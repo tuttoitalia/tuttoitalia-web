@@ -223,7 +223,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           </article>
 
           {/* sidebar correlati sticky — parte sotto al banner agganciato in cima */}
-          <aside className="lg:pl-[30px] lg:sticky lg:top-[calc(var(--hdr-h,64px)+238px)]">
+          <aside id="correlati-col" className="lg:pl-[30px] lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)]">
             {rel.length > 0 && (
               <>
                 <div className="border-t-4 border-line pt-4 mb-7">
