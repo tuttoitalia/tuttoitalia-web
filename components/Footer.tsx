@@ -24,7 +24,7 @@ const SOCIAL = [
 
 export default function Footer() {
   return (
-    <footer className="bg-night pt-[60px] sm:pt-[75px] pb-[45px] mt-16">
+    <footer className="bg-night pt-[60px] sm:pt-[75px] pb-[45px]">
       <div className="container-tt flex flex-col items-center text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-footer.png" alt="tuttoItalia.ch" className="h-14 sm:h-[70px] w-auto mb-10" />
