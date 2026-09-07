@@ -153,7 +153,10 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
     )
   }
 
-  const campoBase = 'w-full h-[54px] px-5 font-sans text-[17px] text-ink bg-card border border-night outline-none focus:border-primary'
+  // Campo chiaro (bianco, testo scuro): la sezione newsletter è SEMPRE scura, quindi
+  // un campo chiaro stacca netto sia di giorno sia di notte (prima di notte bg-card
+  // era scuro e il campo si confondeva col fondo).
+  const campoBase = 'w-full h-[54px] px-5 font-sans text-[17px] text-[#141414] bg-white placeholder:text-[#6b7280] border border-white/25 outline-none focus:border-primary'
 
   // ── Passo 1: email ──
   if (fase === 'email') {
@@ -204,12 +207,12 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
             placeholder={t.paesePh} className={campoBase}
           />
           {paeseOpen && suggerimenti.length > 0 && (
-            <ul className="absolute z-20 left-0 right-0 mt-1 bg-card border border-line rounded-lg shadow-lg overflow-hidden max-h-[240px] overflow-y-auto">
+            <ul className="absolute z-20 left-0 right-0 mt-1 bg-white border border-black/10 rounded-lg shadow-lg overflow-hidden max-h-[240px] overflow-y-auto">
               {suggerimenti.map(s => (
                 <li key={s.nome}>
                   <button type="button"
                     onMouseDown={() => { setPaeseInput(s.nome); setPaeseOpen(false) }}
-                    className="w-full text-left px-4 py-2 font-sans text-[15px] text-ink hover:bg-line/60">
+                    className="w-full text-left px-4 py-2 font-sans text-[15px] text-[#141414] hover:bg-gray-100">
                     {s.nome}
                   </button>
                 </li>
