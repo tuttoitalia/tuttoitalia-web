@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tutteCategorie, categoriaBySlug, articoliByCategoria, rubricheSorelle, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
+import TurismoGuida from '@/components/TurismoGuida'
 
 export function generateStaticParams() {
   return tutteCategorie().map(c => ({ slug: c.slug }))
@@ -132,6 +133,9 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
           <BannerSlot slot={`rubrica-top`} variant="square" lang={lang} label="bottom" />
         </div>
       </div>
+
+      {/* ===== Guida stagionale al turismo in Italia (solo rubrica Turismo IT) ===== */}
+      {slug === 'turismo' && <TurismoGuida />}
 
       <div className="container-tt">
         {/* titolo rubrica + link eventi */}
