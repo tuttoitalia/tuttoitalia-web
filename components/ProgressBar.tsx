@@ -2,21 +2,32 @@
 
 import { useEffect, useState } from 'react'
 
-// Barra di avanzamento lettura: una LINEA ROSSA in cima allo schermo che si
-// riempie man mano che si scorre l'articolo. È fissa (fixed) e sopra a tutto,
-// quindi NON crea blocchi che si "incollano" sotto l'header (quello era il bug
-// della vecchia versione sticky col titolo). Il resto della pagina — banner,
-// titolo — scorre normalmente.
+// Barra di avanzamento lettura: una LINEA ROSSA appena SOTTO l'header fisso, che
+// si riempie man mano che si scorre l'ARTICOLO. Lo 0% è all'inizio del corpo,
+// il 100% alla FINE dell'articolo (il box autore "Scritto da …"), non a fine
+// pagina. È fixed e sopra a tutto: non crea blocchi che si incollano.
 export default function ProgressBar() {
   const [pct, setPct] = useState(0)
 
   useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement
-      const max = h.scrollHeight - h.clientHeight
-      setPct(max > 0 ? Math.min(100, Math.max(0, (h.scrollTop / max) * 100)) : 0)
+    let ticking = false
+    const calcola = () => {
+      ticking = false
+      const inizioEl = document.getElementById('art-corpo')
+      const fineEl = document.getElementById('art-fine')
+      if (!inizioEl || !fineEl) { setPct(0); return }
+      const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
+      const y = window.scrollY
+      const startY = inizioEl.getBoundingClientRect().top + y          // inizio corpo
+      const endY = fineEl.getBoundingClientRect().top + y              // fine articolo (box autore)
+      // riferimento: il bordo inferiore dell'header (la linea rossa sta lì)
+      const start = startY - hdr
+      const end = endY - hdr
+      const p = end > start ? (y - start) / (end - start) : 0
+      setPct(Math.min(100, Math.max(0, p * 100)))
     }
-    onScroll()
+    const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(calcola) }
+    calcola()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
     return () => {
@@ -26,7 +37,7 @@ export default function ProgressBar() {
   }, [])
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[70] h-[4px] pointer-events-none">
+    <div className="fixed left-0 right-0 z-[70] h-[4px] pointer-events-none" style={{ top: 'var(--hdr-h, 64px)' }}>
       <div
         className="h-full bg-primary shadow-[0_0_8px_rgba(195,13,13,0.6)] transition-[width] duration-100 ease-out"
         style={{ width: `${pct}%` }}

@@ -148,7 +148,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       <ProgressBar />
 
       {/* ===== Corpo: aside autore | testo | sidebar correlati ===== */}
-      <div className="container-tt">
+      <div id="art-corpo" className="container-tt">
         <div className="grid lg:grid-cols-[.25fr_1fr_.5fr] gap-x-[11px] items-start pt-10">
 
           {/* aside autore */}
@@ -209,8 +209,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </div>
               )}
 
-              {/* box autore in fondo */}
-              <div className="border-t border-line mt-10 pt-7 pb-7 flex items-start gap-4">
+              {/* box autore in fondo — fine articolo (100% barra lettura) */}
+              <div id="art-fine" className="border-t border-line mt-10 pt-7 pb-7 flex items-start gap-4">
                 <span className="w-[70px] h-[70px] rounded-full bg-line flex items-center justify-center font-cooper font-bold text-[22px] text-night flex-none">
                   {iniziali(autore)}
                 </span>
