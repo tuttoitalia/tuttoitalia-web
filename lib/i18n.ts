@@ -32,6 +32,36 @@ export const CAT_LANG: Record<string, Lang> = {
   // inglese
   actuality: 'en', 'cinema-english': 'en', events: 'en', gastronomy: 'en', business: 'en',
   'car-motorcycle': 'en', music: 'en', 'sports-english': 'en', tourism: 'en', 'wellness-english': 'en',
+  // politica: la rubrica e' nata dopo, e nei dati sorgente le quattro versioni
+  // risultano tutte italiane. Senza queste righe gli articoli francesi, tedeschi
+  // e inglesi di politica venivano contati come italiani.
+  politica: 'it', politik: 'de', politique: 'fr', politics: 'en',
+}
+
+/**
+ * Le rubriche sono le stesse dieci (piu' politica) in quattro lingue, ma con
+ * slug che non seguono una regola sola (cinema/kino/cinema-french/cinema-english,
+ * sport/sport-german/sport-french/sports-english). Questa tabella dice quali
+ * pagine sono la stessa rubrica in lingue diverse: serve per l'hreflang, che
+ * senza un accoppiamento esplicito rischierebbe di collegare rubriche sbagliate.
+ */
+export const RUBRICHE_PARALLELE: { it: string; de: string; fr: string; en: string }[] = [
+  { it: 'attualita',         de: 'aktuell',            fr: 'actualite-french',   en: 'actuality' },
+  { it: 'cinema',            de: 'kino',               fr: 'cinema-french',      en: 'cinema-english' },
+  { it: 'eventi',            de: 'veranstaltungen',    fr: 'evenements',         en: 'events' },
+  { it: 'gastronomia',       de: 'gastronomie-german', fr: 'gastronomie-french', en: 'gastronomy' },
+  { it: 'imprese',           de: 'unternehmen',        fr: 'entreprises',        en: 'business' },
+  { it: 'motori',            de: 'motoren',            fr: 'moteurs',            en: 'car-motorcycle' },
+  { it: 'musica',            de: 'musik',              fr: 'musique',            en: 'music' },
+  { it: 'sport',             de: 'sport-german',       fr: 'sport-french',       en: 'sports-english' },
+  { it: 'turismo',           de: 'tourismus',          fr: 'tourisme',           en: 'tourism' },
+  { it: 'wellness-e-salute', de: 'wellness-deutsch',   fr: 'wellness-fr',        en: 'wellness-english' },
+  { it: 'politica',          de: 'politik',            fr: 'politique',          en: 'politics' },
+]
+
+/** Le altre lingue della stessa rubrica (vuoto se lo slug non e' in tabella). */
+export function rubricheSorelle(slug: string): { it: string; de: string; fr: string; en: string } | undefined {
+  return RUBRICHE_PARALLELE.find(r => r.it === slug || r.de === slug || r.fr === slug || r.en === slug)
 }
 
 export function fmtData(d: string | null, lang: Lang = 'it'): string {

@@ -1,19 +1,78 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tutteCategorie, categoriaBySlug, articoliByCategoria, LEGGI, DI, type Articolo } from '@/lib/content'
+import { tutteCategorie, categoriaBySlug, articoliByCategoria, rubricheSorelle, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
 
 export function generateStaticParams() {
   return tutteCategorie().map(c => ({ slug: c.slug }))
 }
 
+const SITO = 'https://www.tuttoitalia.ch'
+
+// La stessa rubrica esiste in quattro lingue e ognuna elenca i SUOI articoli
+// (nessuno in comune, verificato). Ma tutte e quattro si presentavano con lo
+// stesso <title> — "Sport" per /rubrica/sport, /rubrica/sport-french e
+// /rubrica/sport-german — e senza description: Google le ha lette come copie e
+// ne ha indicizzata una sola ("Pagina duplicata, canonica diversa", 54 pagine).
+// Titolo e descrizione nella lingua della pagina, piu' l'hreflang che dichiara
+// che sono versioni della stessa rubrica e non doppioni.
+const CODA_TITOLO: Record<Lang, (n: string) => string> = {
+  it: n => n,
+  de: n => `${n} — Nachrichten auf Deutsch`,
+  fr: n => `${n} — actualités en français`,
+  en: n => `${n} — news in English`,
+}
+const DESCRIZIONE: Record<Lang, (n: string) => string> = {
+  it: n => `Tutte le notizie di ${n} per gli italiani in Svizzera: articoli, approfondimenti e aggiornamenti da tuttoItalia.ch.`,
+  de: n => `Alle Nachrichten aus ${n} für die italienische Gemeinschaft in der Schweiz: Artikel und Aktuelles von tuttoItalia.ch.`,
+  fr: n => `Toute l'actualité ${n} pour la communauté italienne en Suisse : articles et mises à jour de tuttoItalia.ch.`,
+  en: n => `All ${n} news for the Italian community in Switzerland: articles and updates from tuttoItalia.ch.`,
+}
+
+/**
+ * Il nome pulito della rubrica: a database e' "Cinema (French)".
+ * Si taglia PRIMA lo spazio finale: alcuni nomi arrivano come "Sport (French) "
+ * e con l'ancora di fine riga la parentesi non veniva riconosciuta — il titolo
+ * usciva "Sport (French) — actualités en français".
+ */
+const nomeRubrica = (name: string) => name.trim().replace(/\s*\(.*\)\s*$/, '').trim()
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const cat = categoriaBySlug(slug)
+  if (!cat) return { title: 'Rubrica', alternates: { canonical: `${SITO}/rubrica/${slug}` } }
+
+  const nome = nomeRubrica(cat.name)
+  const lang = cat.lang
+  const sorelle = rubricheSorelle(slug)
+
   return {
-    title: cat ? cat.name.replace(/\s*\(.*\)$/, '') : 'Rubrica',
-    alternates: { canonical: `https://www.tuttoitalia.ch/rubrica/${slug}` },
+    title: CODA_TITOLO[lang](nome),
+    description: DESCRIZIONE[lang](nome),
+    alternates: {
+      canonical: `${SITO}/rubrica/${slug}`,
+      // Solo se la rubrica e' in tabella: un hreflang che accoppia rubriche
+      // sbagliate fa piu' danno che non averlo.
+      ...(sorelle
+        ? {
+            languages: {
+              it: `${SITO}/rubrica/${sorelle.it}`,
+              de: `${SITO}/rubrica/${sorelle.de}`,
+              fr: `${SITO}/rubrica/${sorelle.fr}`,
+              en: `${SITO}/rubrica/${sorelle.en}`,
+              'x-default': `${SITO}/rubrica/${sorelle.it}`,
+            },
+          }
+        : {}),
+    },
+    openGraph: {
+      title: CODA_TITOLO[lang](nome),
+      description: DESCRIZIONE[lang](nome),
+      url: `${SITO}/rubrica/${slug}`,
+      type: 'website',
+      siteName: 'TuttoItalia',
+    },
   }
 }
 

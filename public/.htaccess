@@ -32,6 +32,12 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
 
+# 3b) Vecchi URL dei tag: su Webflow erano /tags/<slug>, qui sono /tag/<slug>.
+#     Google se li porta dietro dal sito storico (compaiono nel rapporto
+#     "Pagina duplicata" della proprieta' www): senza questa riga, al passaggio
+#     dal vecchio sito diventerebbero altrettanti 404.
+RewriteRule ^tags/(.+?)/?$ /tag/$1 [L,R=301]
+
 # 4) Pagina 404 personalizzata
 ErrorDocument 404 /404.html
 
