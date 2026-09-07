@@ -1,55 +1,235 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
-const T: Record<string, { placeholder: string; btn: string; ok: string; err: string }> = {
-  it: { placeholder: 'Inserisci la tua e-mail', btn: 'Iscriviti', ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', err: 'Iscrizione al momento non disponibile — scrivici a info@tuttoitalia.ch' },
-  de: { placeholder: 'E-Mail-Adresse eingeben', btn: 'Abonnieren', ok: 'Danke! Wir haben deine Anmeldung erhalten.', err: 'Anmeldung derzeit nicht verfügbar — schreib uns an info@tuttoitalia.ch' },
-  fr: { placeholder: 'Saisis ton e-mail', btn: "S'inscrire", ok: 'Merci ! Nous avons bien reçu ton inscription.', err: 'Inscription momentanément indisponible — écris-nous à info@tuttoitalia.ch' },
-  en: { placeholder: 'Enter your e-mail', btn: 'Subscribe', ok: 'Thanks! We received your subscription.', err: 'Subscription temporarily unavailable — write to info@tuttoitalia.ch' },
+type Lang = 'it' | 'de' | 'fr' | 'en'
+
+const T: Record<Lang, {
+  placeholder: string; continua: string; iscriviti: string; ok: string; err: string
+  prefTitolo: string; prefSotto: string; paeseLabel: string; paesePh: string; capLabel: string; capPh: string
+}> = {
+  it: {
+    placeholder: 'Inserisci la tua e-mail', continua: 'Continua', iscriviti: 'Iscriviti',
+    ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', err: 'Iscrizione al momento non disponibile — scrivici a info@tuttoitalia.ch',
+    prefTitolo: 'Cosa ti interessa di più?', prefSotto: 'Scegli uno o più argomenti: ti manderemo soprattutto quelli.',
+    paeseLabel: 'Il tuo Paese', paesePh: 'Scrivi il tuo Paese…', capLabel: 'CAP / Codice postale', capPh: 'Es. 8048',
+  },
+  de: {
+    placeholder: 'E-Mail-Adresse eingeben', continua: 'Weiter', iscriviti: 'Abonnieren',
+    ok: 'Danke! Wir haben deine Anmeldung erhalten.', err: 'Anmeldung derzeit nicht verfügbar — schreib uns an info@tuttoitalia.ch',
+    prefTitolo: 'Was interessiert dich am meisten?', prefSotto: 'Wähle ein oder mehrere Themen: die schicken wir dir bevorzugt.',
+    paeseLabel: 'Dein Land', paesePh: 'Land eingeben…', capLabel: 'PLZ / Postleitzahl', capPh: 'z. B. 8048',
+  },
+  fr: {
+    placeholder: 'Saisis ton e-mail', continua: 'Continuer', iscriviti: "S'inscrire",
+    ok: 'Merci ! Nous avons bien reçu ton inscription.', err: 'Inscription momentanément indisponible — écris-nous à info@tuttoitalia.ch',
+    prefTitolo: "Qu'est-ce qui t'intéresse le plus ?", prefSotto: 'Choisis un ou plusieurs sujets : nous te les enverrons en priorité.',
+    paeseLabel: 'Ton pays', paesePh: 'Saisis ton pays…', capLabel: 'Code postal', capPh: 'Ex. 8048',
+  },
+  en: {
+    placeholder: 'Enter your e-mail', continua: 'Continue', iscriviti: 'Subscribe',
+    ok: 'Thanks! We received your subscription.', err: 'Subscription temporarily unavailable — write to info@tuttoitalia.ch',
+    prefTitolo: 'What interests you most?', prefSotto: 'Pick one or more topics: those are what we’ll send you first.',
+    paeseLabel: 'Your country', paesePh: 'Type your country…', capLabel: 'Postal code', capPh: 'e.g. 8048',
+  },
 }
 
-export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
-  const [email, setEmail] = useState('')
-  const [stato, setStato] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle')
-  const t = T[lang] || T.it
+// Preferenze (stesse chiavi per tutte le lingue; etichette localizzate)
+const PREFERENZE: { k: string; l: Record<Lang, string> }[] = [
+  { k: 'turismo', l: { it: 'Turismo', de: 'Tourismus', fr: 'Tourisme', en: 'Tourism' } },
+  { k: 'politica', l: { it: 'Politica', de: 'Politik', fr: 'Politique', en: 'Politics' } },
+  { k: 'eventi', l: { it: 'Eventi', de: 'Veranstaltungen', fr: 'Événements', en: 'Events' } },
+  { k: 'musica', l: { it: 'Musica', de: 'Musik', fr: 'Musique', en: 'Music' } },
+  { k: 'gastronomia', l: { it: 'Gastronomia', de: 'Gastronomie', fr: 'Gastronomie', en: 'Food & wine' } },
+]
 
-  async function invia(e: React.FormEvent) {
+// Paesi con alias multilingua (per l'autocomplete: "Ger" o "Deutsch" -> Germania).
+// nome = etichetta mostrata; alias = forme accettate (minuscolo, senza accenti).
+const PAESI: { nome: string; alias: string[] }[] = [
+  { nome: 'Svizzera', alias: ['svizzera', 'schweiz', 'suisse', 'svizra', 'switzerland'] },
+  { nome: 'Italia', alias: ['italia', 'italien', 'italie', 'italy'] },
+  { nome: 'Germania', alias: ['germania', 'deutschland', 'allemagne', 'germany'] },
+  { nome: 'Francia', alias: ['francia', 'frankreich', 'france'] },
+  { nome: 'Austria', alias: ['austria', 'osterreich', 'oesterreich', 'autriche'] },
+  { nome: 'Liechtenstein', alias: ['liechtenstein'] },
+  { nome: 'Spagna', alias: ['spagna', 'spanien', 'espagne', 'espana', 'spain'] },
+  { nome: 'Portogallo', alias: ['portogallo', 'portugal'] },
+  { nome: 'Regno Unito', alias: ['regno unito', 'united kingdom', 'uk', 'grossbritannien', 'royaume uni', 'inghilterra', 'england'] },
+  { nome: 'Irlanda', alias: ['irlanda', 'irland', 'irlande', 'ireland'] },
+  { nome: 'Paesi Bassi', alias: ['paesi bassi', 'olanda', 'niederlande', 'nederland', 'pays bas', 'netherlands', 'holland'] },
+  { nome: 'Belgio', alias: ['belgio', 'belgien', 'belgique', 'belgium'] },
+  { nome: 'Lussemburgo', alias: ['lussemburgo', 'luxemburg', 'luxembourg'] },
+  { nome: 'Danimarca', alias: ['danimarca', 'danemark', 'denmark', 'danemark'] },
+  { nome: 'Svezia', alias: ['svezia', 'schweden', 'suede', 'sweden'] },
+  { nome: 'Norvegia', alias: ['norvegia', 'norwegen', 'norvege', 'norway'] },
+  { nome: 'Finlandia', alias: ['finlandia', 'finnland', 'finlande', 'finland'] },
+  { nome: 'Polonia', alias: ['polonia', 'polen', 'pologne', 'poland', 'polska'] },
+  { nome: 'Repubblica Ceca', alias: ['repubblica ceca', 'cechia', 'tschechien', 'tchequie', 'czech', 'cesko'] },
+  { nome: 'Slovacchia', alias: ['slovacchia', 'slowakei', 'slovaquie', 'slovakia'] },
+  { nome: 'Ungheria', alias: ['ungheria', 'ungarn', 'hongrie', 'hungary', 'magyar'] },
+  { nome: 'Slovenia', alias: ['slovenia', 'slowenien', 'slovenie', 'slovenija'] },
+  { nome: 'Croazia', alias: ['croazia', 'kroatien', 'croatie', 'croatia', 'hrvatska'] },
+  { nome: 'Grecia', alias: ['grecia', 'griechenland', 'grece', 'greece'] },
+  { nome: 'Romania', alias: ['romania', 'rumanien', 'roumanie', 'romania'] },
+  { nome: 'Serbia', alias: ['serbia', 'serbien', 'serbie', 'srbija'] },
+  { nome: 'Turchia', alias: ['turchia', 'turkei', 'turquie', 'turkey', 'turkiye'] },
+  { nome: 'Stati Uniti', alias: ['stati uniti', 'usa', 'united states', 'america', 'vereinigte staaten', 'etats unis'] },
+  { nome: 'Canada', alias: ['canada', 'kanada'] },
+  { nome: 'Australia', alias: ['australia', 'australien', 'australie'] },
+  { nome: 'Argentina', alias: ['argentina', 'argentinien', 'argentine'] },
+  { nome: 'Brasile', alias: ['brasile', 'brasilien', 'bresil', 'brazil', 'brasil'] },
+]
+
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
+
+export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
+  const L = (['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang
+  const t = T[L]
+
+  const [fase, setFase] = useState<'email' | 'dettagli' | 'ok' | 'err'>('email')
+  const [invio, setInvio] = useState(false)
+  const [email, setEmail] = useState('')
+  const [prefs, setPrefs] = useState<string[]>([])
+  const [paeseInput, setPaeseInput] = useState('Svizzera')
+  const [paeseOpen, setPaeseOpen] = useState(false)
+  const [cap, setCap] = useState('')
+
+  const suggerimenti = useMemo(() => {
+    const q = norm(paeseInput)
+    if (!q) return []
+    const inizia = PAESI.filter(p => p.alias.some(a => a.startsWith(q)))
+    const contiene = PAESI.filter(p => !inizia.includes(p) && p.alias.some(a => a.includes(q)))
+    return [...inizia, ...contiene].slice(0, 6)
+  }, [paeseInput])
+
+  const togglePref = (k: string) =>
+    setPrefs(p => (p.includes(k) ? p.filter(x => x !== k) : [...p, k]))
+
+  function vaiAiDettagli(e: React.FormEvent) {
     e.preventDefault()
     if (!email.includes('@')) return
-    setStato('sending')
+    setFase('dettagli')
+  }
+
+  async function iscrivi(e: React.FormEvent) {
+    e.preventDefault()
+    if (invio) return
+    setInvio(true)
+    const etichettePref = prefs
+      .map(k => PREFERENZE.find(p => p.k === k)?.l.it)
+      .filter(Boolean)
+      .join(', ')
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/form`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          tipo: 'newsletter', lang, replyTo: email, pagina: 'Newsletter (footer sito)',
-          campi: [{ label: 'Email', value: email }],
+          tipo: 'newsletter', lang: L, replyTo: email, pagina: 'Newsletter (footer sito)',
+          campi: [
+            { label: 'Email', value: email },
+            { label: 'Preferenze', value: etichettePref || '(nessuna)' },
+            { label: 'Paese', value: paeseInput.trim() },
+            { label: 'CAP', value: cap.trim() },
+          ],
         }),
       })
-      setStato(r.ok ? 'ok' : 'err')
+      setFase(r.ok ? 'ok' : 'err')
     } catch {
-      setStato('err')
+      setFase('err')
+    } finally {
+      setInvio(false)
     }
   }
 
-  if (stato === 'ok') return <p className="text-white font-sans text-[16px]">{t.ok}</p>
+  // Messaggio di conferma: grande e verde, con contorno verde. Leggibile sia sul
+  // fondo scuro della sezione newsletter sia, per sicurezza, su fondo chiaro.
+  if (fase === 'ok') {
+    return (
+      <div className="mx-auto max-w-[560px] rounded-2xl border-2 border-[#22b455] bg-[#22b455]/10 px-6 py-7 text-center">
+        <p className="font-cooper font-bold text-[#2fce6a] text-[26px] sm:text-[32px] leading-tight">{t.ok}</p>
+      </div>
+    )
+  }
 
+  const campoBase = 'w-full h-[54px] px-5 font-sans text-[17px] text-ink bg-card border border-night outline-none focus:border-primary'
+
+  // ── Passo 1: email ──
+  if (fase === 'email') {
+    return (
+      <form onSubmit={vaiAiDettagli} className="w-full">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-0">
+          <input
+            type="email" required value={email} onChange={e => setEmail(e.target.value)}
+            placeholder={t.placeholder} className={`flex-1 ${campoBase}`}
+          />
+          <button type="submit" className="btn-red h-[54px] whitespace-nowrap">{t.continua}</button>
+        </div>
+      </form>
+    )
+  }
+
+  // ── Passo 2: preferenze + Paese + CAP ──
   return (
-    <form onSubmit={invia} className="w-full">
-      <div className="flex flex-col sm:flex-row gap-3 sm:gap-0">
-        <input
-          type="email" required value={email} onChange={e => setEmail(e.target.value)}
-          placeholder={t.placeholder}
-          className="flex-1 h-[54px] px-5 font-sans text-[17px] text-ink bg-card border border-night outline-none focus:border-primary"
-        />
-        <button type="submit" disabled={stato === 'sending'} className="btn-red h-[54px] whitespace-nowrap disabled:opacity-60">
-          {t.btn}
+    <form onSubmit={iscrivi} className="w-full text-left">
+      {/* preferenze */}
+      <div className="mb-6">
+        <div className="font-cooper font-semibold text-white text-[18px] text-center">{t.prefTitolo}</div>
+        <p className="text-white/70 font-sans text-[14px] text-center mt-1 mb-4">{t.prefSotto}</p>
+        <div className="flex flex-wrap justify-center gap-2.5">
+          {PREFERENZE.map(p => {
+            const on = prefs.includes(p.k)
+            return (
+              <button key={p.k} type="button" onClick={() => togglePref(p.k)} aria-pressed={on}
+                className={`font-cooper font-semibold text-[15px] px-4 py-2 rounded-full border transition-colors ${
+                  on ? 'bg-[#22b455] border-[#22b455] text-white' : 'border-white/35 text-white/85 hover:border-white'
+                }`}>
+                {p.l[L]}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Paese (autocomplete) + CAP */}
+      <div className="grid sm:grid-cols-2 gap-3 max-w-[620px] mx-auto">
+        <div className="relative">
+          <label className="block text-white/70 font-sans text-[13px] mb-1">{t.paeseLabel}</label>
+          <input
+            type="text" value={paeseInput} autoComplete="off"
+            onChange={e => { setPaeseInput(e.target.value); setPaeseOpen(true) }}
+            onFocus={() => setPaeseOpen(true)}
+            onBlur={() => setTimeout(() => setPaeseOpen(false), 150)}
+            placeholder={t.paesePh} className={campoBase}
+          />
+          {paeseOpen && suggerimenti.length > 0 && (
+            <ul className="absolute z-20 left-0 right-0 mt-1 bg-card border border-line rounded-lg shadow-lg overflow-hidden max-h-[240px] overflow-y-auto">
+              {suggerimenti.map(s => (
+                <li key={s.nome}>
+                  <button type="button"
+                    onMouseDown={() => { setPaeseInput(s.nome); setPaeseOpen(false) }}
+                    className="w-full text-left px-4 py-2 font-sans text-[15px] text-ink hover:bg-line/60">
+                    {s.nome}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div>
+          <label className="block text-white/70 font-sans text-[13px] mb-1">{t.capLabel}</label>
+          <input type="text" value={cap} onChange={e => setCap(e.target.value)} placeholder={t.capPh} className={campoBase} />
+        </div>
+      </div>
+
+      <div className="text-center mt-6">
+        <button type="submit" disabled={invio} className="btn-red h-[54px] px-10 disabled:opacity-60">
+          {t.iscriviti}
         </button>
       </div>
-      {stato === 'err' && <p className="mt-3 text-[14px] text-red-300 font-sans">{t.err}</p>}
+
+      {fase === 'err' && <p className="mt-3 text-[14px] text-red-300 font-sans text-center">{t.err}</p>}
     </form>
   )
 }
