@@ -30,7 +30,7 @@ export default function NotFound() {
   const suggeriti = [
     { label: HOME_LABEL[lang], href: home },
     ...rubriche.map(r => ({ label: r.label, href: `/rubrica/${r.slug}` })),
-    { label: t.cerca, href: '/ricerca' },
+    { label: t.cerca, href: `${home}ricerca` },
   ]
 
   return (

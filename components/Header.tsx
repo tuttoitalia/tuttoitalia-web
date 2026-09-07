@@ -110,7 +110,7 @@ export default function Header() {
             {/* Ricerca: un solo bottone (lente + "Cerca", bordo arrotondato) che
                 porta alla pagina ricerca — dove a sinistra c'è "Chiedi a Tuttoitalia"
                 e a destra la ricerca tra gli articoli. */}
-            <Link href="/ricerca" aria-label={t.cerca}
+            <Link href={`${HOME_HREF[lang]}ricerca`} aria-label={t.cerca}
               className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-ink hover:border-primary hover:text-primary transition-colors font-cooper font-semibold text-[13px]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
