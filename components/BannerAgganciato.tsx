@@ -55,6 +55,12 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         sFull = 0.6
         dxFull = (b.width * (1 - sFull)) / 2
       }
+      // Sicurezza: da agganciato il banner non deve MAI sforare il bordo destro
+      // della finestra (se per un istante la geometria fosse letta storta, il
+      // banner resterebbe intero ma tagliato dal margine: qui lo si rientra).
+      const destroFinale = b.left + dxFull + b.width * sFull
+      const sforo = destroFinale - (window.innerWidth - 8)
+      if (sforo > 0) dxFull -= sforo
       applica()
     }
 
@@ -73,10 +79,28 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     }
 
     misura()
+    // Le creatività dell'ad-server arrivano in modo ASINCRONO (fetch + load
+    // dell'immagine) e cambiano l'ingombro DOPO il mount: se non rimisuriamo, la
+    // geometria dell'aggancio resta quella iniziale e il banner finisce storto o
+    // tagliato fuori schermo. Rimisura quando qualcosa cambia misura o carica.
+    const ro = new ResizeObserver(() => misura())
+    ro.observe(outer)
+    ro.observe(document.body)
+    const col0 = document.getElementById('correlati-col')
+    if (col0) ro.observe(col0)
+    banner.querySelectorAll('img, video').forEach(m => {
+      m.addEventListener('load', misura, { once: true })
+      m.addEventListener('loadeddata', misura, { once: true })
+    })
+    const t1 = window.setTimeout(misura, 400)
+    const t2 = window.setTimeout(misura, 1500)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', misura, { passive: true })
     return () => {
       cancelAnimationFrame(rafId)
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+      ro.disconnect()
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', misura)
     }
