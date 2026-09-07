@@ -35,14 +35,6 @@ export default function NotFound() {
 
   return (
     <main className="container-tt py-16 sm:py-24 min-h-[70vh] flex flex-col items-center text-center">
-      {/* logo: verde/rosso di giorno, due grigi di notte */}
-      <Link href={home} aria-label="tuttoItalia.ch" className="inline-block mb-8">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="tuttoItalia.ch" className="h-9 sm:h-11 w-auto block dark:hidden" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-notte.png" alt="tuttoItalia.ch" className="h-9 sm:h-11 w-auto hidden dark:block" />
-      </Link>
-
       <div className="uppercase-cat !no-underline text-primary">{t.eyebrow}</div>
       <div className="font-cooper font-bold text-ink text-[86px] sm:text-[120px] leading-none mt-1">404</div>
       <h1 className="font-cooper font-bold text-ink text-[26px] sm:text-[34px] mt-2">{t.titolo}</h1>
