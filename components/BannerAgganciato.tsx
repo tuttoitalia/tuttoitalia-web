@@ -10,7 +10,13 @@ import { useEffect, useRef } from 'react'
 //
 // La transform è su un elemento INTERNO (non sullo sticky) per non romperne
 // l'aggancio, e non altera il flusso: il testo sotto non si sposta.
-const ALZA = 15 // px di cui il banner è più in alto del bordo del menu
+//
+// GAP: quanto il banner agganciato sta SOTTO il bordo del menu fisso. Deve essere
+// positivo: se il banner si incastrasse a filo (o sopra) il menu, da rimpicciolito
+// il bordo superiore finirebbe dietro al menu (z-index più alto) e sembrerebbe
+// tagliato. Tenendolo più in basso resta intero e più vicino ad "Articoli
+// correlati" (la cui colonna parte a hdr+96px, così sotto c'è spazio per lui).
+const GAP = 20
 
 export default function BannerAgganciato({ children }: { children: React.ReactNode }) {
   const outerRef = useRef<HTMLDivElement>(null)
@@ -42,7 +48,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       banner.style.transform = 'none'
       const b = banner.getBoundingClientRect()
       const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
-      inizio = docTop(outer) - (hdr - ALZA)
+      inizio = docTop(outer) - (hdr + GAP)
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
       range = Math.max(300, maxScroll / 3 - inizio) // completa a ~1/3 dello scroll
       const col = window.innerWidth >= 1024 ? document.getElementById('correlati-col') : null
@@ -107,7 +113,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
   }, [])
 
   return (
-    <div ref={outerRef} className="sticky top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6">
+    <div ref={outerRef} className="sticky top-[calc(var(--hdr-h,64px)+20px)] z-40 mt-6">
       {/* bg-page opaco così, mentre si rimpicciolisce/sposta, dietro non traspare
           il contenuto; origin alto-sinistra per ancorare l'angolo durante la morph. */}
       <div ref={bannerRef} className="container-tt py-2 bg-page origin-top-left">

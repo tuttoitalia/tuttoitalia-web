@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react'
 
 // Barra di avanzamento lettura: una LINEA ROSSA appena SOTTO l'header fisso, che
 // si riempie man mano che si scorre l'ARTICOLO. Lo 0% è all'inizio del corpo, il
-// 100% quando il box autore "Scritto da …" arriva a metà schermo (quando lo si
-// legge), non quando tocca il menu né a fine pagina. È fixed e sopra a tutto.
+// 100% (piena fino al bordo destro) quando il box autore "Scritto da …" arriva
+// IN BASSO allo schermo, non quando tocca il menu né a fine pagina. È fixed e
+// sopra a tutto.
 export default function ProgressBar() {
   const [pct, setPct] = useState(0)
 
@@ -22,10 +23,10 @@ export default function ProgressBar() {
       const startY = inizioEl.getBoundingClientRect().top + y          // inizio corpo
       const endY = fineEl.getBoundingClientRect().top + y              // fine articolo (box autore)
       // 0% quando il corpo entra sotto l'header; 100% quando il box autore
-      // "Scritto da …" arriva a metà schermo, cioè quando lo si sta leggendo
-      // (non quando tocca il menu in cima, né a fine pagina).
+      // "Scritto da …" arriva IN BASSO allo schermo, cioè quando lo si legge a
+      // fondo pagina (non quando tocca il menu, né a metà, né a fine pagina).
       const start = startY - hdr
-      const end = endY - vh * 0.5
+      const end = endY - vh * 0.85
       const p = end > start ? (y - start) / (end - start) : 0
       setPct(Math.min(100, Math.max(0, p * 100)))
     }
