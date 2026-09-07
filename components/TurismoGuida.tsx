@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-// Guida stagionale al turismo in Italia per la rubrica Turismo: a sinistra i
-// consigli della stagione (dove andare, cosa vedere/mangiare, fiere di settore),
-// a destra la cartina dell'Italia con la regione del consiglio evidenziata.
+// Guida stagionale al turismo in Italia per la rubrica Turismo: in alto la
+// cartina dell'Italia con le regioni della stagione evidenziate, sotto un
+// elenco tabellare e sintetico (una riga per meta) che si apre a tendina al
+// clic con dove andare, cosa vedere e mangiare e la fiera o l'evento.
 type Stagione = 'primavera' | 'estate' | 'autunno' | 'inverno'
 type Consiglio = {
   citta: string; regione: string; titolo: string; cosa: string; mangiare: string
@@ -344,15 +345,24 @@ const CONSIGLI: Record<Stagione, Consiglio[]> = {
 
 export default function TurismoGuida() {
   const [stagione, setStagione] = useState<Stagione>('autunno')
-  const [attivo, setAttivo] = useState(0)
+  const [aperto, setAperto] = useState<number | null>(null)
+  const [hover, setHover] = useState<number | null>(null)
   const mappaRef = useRef<HTMLDivElement>(null)
   const [svgPronta, setSvgPronta] = useState(false)
 
   useEffect(() => { setStagione(stagioneCorrente()) }, [])
 
   const consigli = CONSIGLI[stagione] || []
-  const regioneAttiva = consigli[attivo]?.regione
   const regioniStagione = useMemo(() => consigli.map(c => c.regione), [consigli])
+  // Regione da accendere sulla cartina: quella sotto il mouse, se c'è,
+  // altrimenti quella della voce aperta a tendina.
+  const regioneEvidenziata =
+    hover != null ? consigli[hover]?.regione
+    : aperto != null ? consigli[aperto]?.regione
+    : undefined
+
+  // cambiando stagione si richiude tutto
+  useEffect(() => { setAperto(null); setHover(null) }, [stagione])
 
   // carica la cartina una volta
   useEffect(() => {
@@ -370,7 +380,7 @@ export default function TurismoGuida() {
     return () => { alive = false }
   }, [])
 
-  // evidenzia le regioni della stagione + quella attiva
+  // evidenzia le regioni della stagione + quella in evidenza (hover o aperta)
   useEffect(() => {
     const c = mappaRef.current
     if (!c || !svgPronta) return
@@ -378,13 +388,13 @@ export default function TurismoGuida() {
       const r = el.getAttribute('data-region') || ''
       el.style.transition = 'fill .25s ease'
       el.style.cursor = regioniStagione.includes(r) ? 'pointer' : 'default'
-      if (r === regioneAttiva) el.style.fill = 'rgb(var(--primary))'
+      if (r === regioneEvidenziata) el.style.fill = 'rgb(var(--primary))'
       else if (regioniStagione.includes(r)) el.style.fill = 'rgb(var(--primary) / 0.28)'
       else el.style.fill = 'rgb(var(--line))'
     })
-  }, [svgPronta, regioneAttiva, regioniStagione])
+  }, [svgPronta, regioneEvidenziata, regioniStagione])
 
-  // click su una regione evidenziata → seleziona la card
+  // click su una regione evidenziata → apre la voce corrispondente
   useEffect(() => {
     const c = mappaRef.current
     if (!c || !svgPronta) return
@@ -393,7 +403,11 @@ export default function TurismoGuida() {
       const r = t?.getAttribute?.('data-region')
       if (!r) return
       const i = consigli.findIndex(x => x.regione === r)
-      if (i >= 0) setAttivo(i)
+      if (i < 0) return
+      setAperto(i)
+      // la riga aperta può stare sotto la piega (la cartina è in alto): portala
+      // in vista, così sul telefono si vede subito il consiglio che si è aperto.
+      c.ownerDocument.getElementById(`turismo-row-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
     c.addEventListener('click', onClick)
     return () => c.removeEventListener('click', onClick)
@@ -412,7 +426,7 @@ export default function TurismoGuida() {
         {STAGIONI.map(s => {
           const on = s.k === stagione
           return (
-            <button key={s.k} type="button" onClick={() => { setStagione(s.k); setAttivo(0) }}
+            <button key={s.k} type="button" onClick={() => { setStagione(s.k); setAperto(null); setHover(null) }}
               className={`font-cooper font-semibold text-[14px] px-4 py-2 rounded-full border transition-colors ${
                 on ? 'bg-primary border-primary text-white' : 'border-line text-corpo hover:border-primary hover:text-primary'
               }`}>
@@ -422,44 +436,62 @@ export default function TurismoGuida() {
         })}
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_.8fr] gap-8 items-start">
-        {/* sinistra: card consigli */}
-        <div className="space-y-3">
-          {consigli.map((c, i) => {
-            const on = i === attivo
-            return (
-              <button key={i} type="button"
-                onMouseEnter={() => setAttivo(i)} onFocus={() => setAttivo(i)} onClick={() => setAttivo(i)}
-                className={`block w-full text-left rounded-xl border p-4 transition-colors ${
-                  on ? 'border-primary bg-primary/5' : 'border-line bg-card hover:border-primary/60'
-                }`}>
-                <div className="flex items-baseline gap-2 flex-wrap">
-                  <span className="uppercase-cat !no-underline text-primary">{c.citta}</span>
-                  <span className="meta-text capitalize">{c.regione.replace(/-/g, ' ')}</span>
-                </div>
-                <div className="font-cooper font-semibold text-[17px] text-ink mt-1">{c.titolo}</div>
-                <p className="font-sans text-[14px] leading-6 text-corpo mt-1">{c.cosa}</p>
-                <p className="font-sans text-[14px] leading-6 text-corpo mt-1">
-                  <span className="font-semibold text-ink">A tavola: </span>{c.mangiare}
-                </p>
-                {c.evento && (
-                  <div className="mt-2 text-[13px] text-meta">
-                    <span className="font-cooper font-semibold text-ink">{c.evento.nome}</span>
-                    {c.evento.luogo ? ` · ${c.evento.luogo}` : ''}{c.evento.periodo ? ` · ${c.evento.periodo}` : ''}
-                    {c.evento.url ? (
-                      <> · <a href={c.evento.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2" onClick={e => e.stopPropagation()}>sito</a></>
-                    ) : null}
-                  </div>
-                )}
-              </button>
-            )
-          })}
-        </div>
+      {/* cartina dell'Italia in alto, regioni della stagione evidenziate */}
+      <div className="mb-7">
+        <div ref={mappaRef} className="w-full max-w-[320px] sm:max-w-[380px] mx-auto"
+          aria-label="Cartina dell'Italia con le regioni consigliate per la stagione" role="img" />
+        <p className="text-center meta-text mt-3">Tocca una regione, o una voce qui sotto, per aprire il consiglio</p>
+      </div>
 
-        {/* destra: cartina Italia */}
-        <div className="lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)]">
-          <div ref={mappaRef} className="w-full max-w-[440px] mx-auto" aria-label="Cartina dell'Italia" role="img" />
-        </div>
+      {/* elenco tabellare: una riga per meta, la descrizione si apre a tendina al clic */}
+      <div className="border-t border-line">
+        {consigli.map((c, i) => {
+          const on = i === aperto
+          return (
+            <div key={i} id={`turismo-row-${i}`} className="border-b border-line scroll-mt-[calc(var(--hdr-h,64px)+12px)]">
+              <h3 className="m-0 font-sans">
+                <button type="button"
+                  aria-expanded={on} aria-controls={`turismo-desc-${i}`}
+                  onClick={() => setAperto(prev => (prev === i ? null : i))}
+                  onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(i)} onBlur={() => setHover(null)}
+                  className={`group w-full text-left flex items-center gap-3 py-4 transition-colors ${on ? 'text-primary' : ''}`}>
+                  <span className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-baseline sm:gap-3">
+                    <span className="flex items-baseline gap-2 sm:w-[210px] sm:shrink-0 min-w-0">
+                      <span className="uppercase-cat !no-underline text-primary shrink-0">{c.citta}</span>
+                      <span className="meta-text capitalize truncate">{c.regione.replace(/-/g, ' ')}</span>
+                    </span>
+                    <span className={`font-cooper font-semibold text-[15px] sm:text-[16px] leading-6 sm:truncate transition-colors ${on ? 'text-primary' : 'text-ink group-hover:text-primary'}`}>{c.titolo}</span>
+                  </span>
+                  {c.evento?.nome && (
+                    <span className="hidden md:block meta-text truncate max-w-[190px] text-right">{c.evento.nome}</span>
+                  )}
+                  <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden
+                    className={`shrink-0 transition-transform duration-200 ${on ? 'rotate-180 text-primary' : 'text-meta'}`}>
+                    <path d="M5 7.5 10 12.5 15 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </h3>
+              {on && (
+                <div id={`turismo-desc-${i}`} className="pb-5">
+                  <p className="font-sans text-[15px] leading-[24px] text-corpo">{c.cosa}</p>
+                  <p className="font-sans text-[15px] leading-[24px] text-corpo mt-2">
+                    <span className="font-semibold text-ink">A tavola: </span>{c.mangiare}
+                  </p>
+                  {c.evento && (
+                    <div className="mt-3 text-[13px] text-meta">
+                      <span className="font-cooper font-semibold text-ink">{c.evento.nome}</span>
+                      {c.evento.luogo ? ` · ${c.evento.luogo}` : ''}{c.evento.periodo ? ` · ${c.evento.periodo}` : ''}
+                      {c.evento.url ? (
+                        <> · <a href={c.evento.url} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">sito</a></>
+                      ) : null}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
