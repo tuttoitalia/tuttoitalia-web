@@ -18,6 +18,7 @@ export default function Header() {
   const [langOpen, setLangOpen] = useState(false)
   const [compact, setCompact] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
+  const langRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const lang = langFromPath(pathname || '/')
   const isEventi = (pathname || '').startsWith('/eventi') // sottosito eventi: niente "Chiedi all'AI"
@@ -52,6 +53,20 @@ export default function Header() {
     return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
   }, [])
 
+  // Chiudi la tendina delle lingue cliccando fuori o con Esc (oltre che
+  // scegliendo una lingua o ricliccando il pulsante): senza questo, una volta
+  // aperta restava aperta.
+  useEffect(() => {
+    if (!langOpen) return
+    const fuori = (e: PointerEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false)
+    }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setLangOpen(false) }
+    document.addEventListener('pointerdown', fuori)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', fuori); document.removeEventListener('keydown', esc) }
+  }, [langOpen])
+
   return (
     <header ref={headerRef} className={`sticky top-0 z-50 bg-card transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
       <div className="container-tt">
@@ -83,7 +98,7 @@ export default function Header() {
             </a>
 
             {/* selettore lingua con bandierine — mostra la lingua corrente */}
-            <div className="relative">
+            <div className="relative" ref={langRef}>
               <button onClick={() => setLangOpen(v => !v)} className="flex items-center gap-1.5 p-2 -m-1" aria-label={cur.label} aria-expanded={langOpen}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={cur.flag} alt="" className="w-5 h-5 rounded-full object-cover" />
