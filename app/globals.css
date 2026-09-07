@@ -144,7 +144,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 
 /* Zoom-in leggero della foto al passaggio del mouse (card, liste, hero notizie).
    Il contenitore .zoom-foto ritaglia; l'immagine dentro cresce dolcemente. */
-.zoom-foto { overflow: hidden; }
+/* TEST: foto delle notizie con angoli arrotondati, così si distinguono a colpo
+   d'occhio dai banner pubblicitari (che restano squadrati). */
+.zoom-foto { overflow: hidden; border-radius: 14px; }
 /* In modalità scura le foto si confondono col fondo nero: un bordino lieve
    grigio chiaro le stacca. Box-shadow (ring) per non spostare il layout. */
 :root[data-theme="dark"] .zoom-foto { box-shadow: 0 0 0 1px rgb(255 255 255 / .13); }
