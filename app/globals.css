@@ -124,6 +124,11 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .article-body figure.w-richtext-figure-type-video { position: relative; width: 100%; aspect-ratio: 16 / 9; height: auto; padding-bottom: 0 !important; margin: 1.2rem 0; }
 .article-body figure.w-richtext-figure-type-video > div { position: absolute; inset: 0; }
 .article-body figure.w-richtext-figure-type-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border: 0; }
+/* Video nel corpo scritti dal gestionale (figure.video-embed): la figure porta
+   gia' inline position:relative + padding-bottom:56.25% + overflow:hidden; qui
+   posizioniamo l'iframe per riempirla, cosi' il video e' largo quanto la colonna. */
+.article-body figure.video-embed { width: 100%; margin: 1.2rem 0; }
+.article-body figure.video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; border: 0; }
 .article-body strong { color: rgb(var(--ink)); }
 
 /* Su mobile le foto del corpo vanno a tutto schermo (edge-to-edge): escono dal
