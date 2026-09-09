@@ -158,7 +158,10 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    Il contenitore .zoom-foto ritaglia; l'immagine dentro cresce dolcemente. */
 /* TEST: foto delle notizie con angoli arrotondati, così si distinguono a colpo
    d'occhio dai banner pubblicitari (che restano squadrati). */
-.zoom-foto { overflow: hidden; border-radius: 14px; }
+/* In modalità GIORNO un anello grigio chiaro (1px, colore --line) stacca le foto
+   con sfondo bianco dalla pagina bianca; sulle foto a colori è impercettibile.
+   In modalità notte l'anello diventa bianco tenue (regola sotto). */
+.zoom-foto { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px rgb(var(--line)); }
 /* In modalità scura le foto si confondono col fondo nero: un bordino lieve
    grigio chiaro le stacca. Box-shadow (ring) per non spostare il layout. */
 :root[data-theme="dark"] .zoom-foto { box-shadow: 0 0 0 1px rgb(255 255 255 / .13); }
