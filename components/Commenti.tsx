@@ -112,17 +112,17 @@ export default function Commenti({ slug }: { slug: string }) {
 
   return (
     <section className="bg-card">
-      <div className="container-tt py-12">
+      <div className="container-tt py-6">
         <div className="max-w-[760px] mx-auto">
-          <div className="flex items-baseline justify-between border-b border-line pb-4 mb-6">
-            <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px]">{t.titolo}</h2>
+          <div className="flex items-baseline justify-between border-b border-line pb-3 mb-4">
+            <h2 className="font-cooper font-bold text-ink text-[21px] sm:text-[24px]">{t.titolo}</h2>
             {stato === 'on' && <span className="meta-text">{lista.length}</span>}
           </div>
 
           {/* Spunto della redazione (sempre attribuito, mai un finto lettore) */}
-          <div className="rounded-2xl border border-line bg-page p-5 sm:p-6 mb-8">
+          <div className="rounded-xl border border-line bg-page p-4 mb-5">
             <div className="uppercase-cat !no-underline text-primary">{t.spunto}</div>
-            <p className="font-sans text-[17px] leading-7 text-corpo mt-2">
+            <p className="font-sans text-[15px] leading-6 text-corpo mt-1.5">
               {spunto || t.invitoTesto}
             </p>
           </div>
@@ -143,7 +143,7 @@ export default function Commenti({ slug }: { slug: string }) {
               )}
 
               {/* Lista commenti */}
-              <div className="mt-10 space-y-8">
+              <div className="mt-6 space-y-6">
                 {radici.length === 0 && <p className="meta-text">{t.nessuno}</p>}
                 {radici.map(c => (
                   <CommentoRiga key={c.id} c={c} figli={figli(c.id)} t={t} slug={slug} membro={membro} onCambia={carica} />
@@ -292,10 +292,10 @@ function AuthGate({ t, onEntra }: { t: Record<string, string>; onEntra: (m: { to
 
   if (!aperto) {
     return (
-      <div className="rounded-2xl border border-line bg-page p-5 text-center">
-        <p className="font-sans text-[15px] text-corpo">{t.soloMembri}</p>
+      <div className="rounded-xl border border-line bg-page px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-center sm:text-left">
+        <p className="font-sans text-[14px] text-corpo">{t.soloMembri}</p>
         <button type="button" onClick={() => setAperto(true)}
-          className="mt-3 rounded-full bg-primary text-white font-sans text-[14px] px-6 py-2 hover:bg-primary/90 transition-colors">
+          className="rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2 hover:bg-primary/90 transition-colors shrink-0">
           {t.accedi}
         </button>
       </div>

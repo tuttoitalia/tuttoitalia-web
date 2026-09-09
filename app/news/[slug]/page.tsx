@@ -210,13 +210,13 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               )}
 
               {/* box autore in fondo — fine articolo (100% barra lettura) */}
-              <div id="art-fine" className="border-t border-line mt-10 pt-7 pb-7 flex items-start gap-4">
-                <span className="w-[70px] h-[70px] rounded-full bg-line flex items-center justify-center font-cooper font-bold text-[22px] text-night flex-none">
+              <div id="art-fine" className="border-t border-line mt-8 pt-4 pb-2 flex items-center gap-3.5">
+                <span className="w-[52px] h-[52px] rounded-full bg-line flex items-center justify-center font-cooper font-bold text-[18px] text-night flex-none">
                   {iniziali(autore)}
                 </span>
                 <div>
                   <div className="meta-text">{SCRITTO_DA[a.lang]}</div>
-                  <div className="font-cooper font-semibold text-[17px] text-ink">{autore}</div>
+                  <div className="font-cooper font-semibold text-[16px] text-ink">{autore}</div>
                 </div>
               </div>
             </div>
