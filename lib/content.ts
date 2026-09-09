@@ -75,6 +75,10 @@ export function tuttiArticoli(): Articolo[] {
         const lang = catLang && catLang !== a.lang ? catLang : a.lang
         return { ...a, lang, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena' }
       })
+      // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
+      // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
+      // dall'ordine nel file (gli articoli aggiunti dal sync vanno in coda al file).
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
   }
   return _art
 }
