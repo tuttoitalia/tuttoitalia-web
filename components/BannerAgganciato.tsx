@@ -22,6 +22,8 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     const outer = outerRef.current
     const banner = bannerRef.current
     if (!outer || !banner) return
+    // Il fade (svanire prima di toccare lo skyscraper) è rapido e morbido.
+    banner.style.transition = 'opacity .18s ease'
 
     // Posizione naturale nel documento (offsetTop non è toccato da sticky/transform).
     const docTop = (el: HTMLElement) => {
@@ -40,6 +42,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     let sFull = 0.5    // scala finale
     let dxFull = 0     // spostamento orizzontale finale (verso la colonna correlati)
     let dyFull = 0     // spostamento verticale finale (scende sotto il menu)
+    let skyEl: HTMLElement | null = null  // skyscraper: ultimo elemento della colonna correlati
 
     const misura = () => {
       banner.style.transform = 'none'
@@ -47,6 +50,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
       const y = window.scrollY
       const vh = window.innerHeight
+      skyEl = (document.getElementById('correlati-col')?.lastElementChild as HTMLElement) || null
       // REGOLA: il rimpicciolimento PARTE quando spunta la linea rossa di lettura
       // (stessa soglia della ProgressBar: il corpo entra sotto l'header) e si
       // COMPLETA prima che la linea rossa arrivi sotto il bottone "Home", cioè entro
@@ -115,6 +119,15 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       const s = 1 - p * (1 - sFull)
       banner.style.transform = `translate(${(p * dxFull).toFixed(1)}px, ${(p * dyFull).toFixed(1)}px) scale(${s.toFixed(4)})`
       banner.style.willChange = p > 0 && p < 1 ? 'transform' : 'auto'
+      // Svanisci (fade rapido) PRIMA di toccare lo skyscraper: quando la base del
+      // banner si avvicina alla cima dello skyscraper, l'opacità cala a 0 negli
+      // ultimi ~26px, così non lo tocca mai.
+      let op = 1
+      if (skyEl) {
+        const gap = skyEl.getBoundingClientRect().top - banner.getBoundingClientRect().bottom
+        if (gap < 30) op = Math.max(0, Math.min(1, (gap - 4) / 26))
+      }
+      banner.style.opacity = op.toFixed(3)
     }
 
     const onScroll = () => {
