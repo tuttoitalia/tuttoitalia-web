@@ -3,10 +3,10 @@
 import { useEffect, useRef } from 'react'
 
 // Banner leaderboard in cima all'articolo. Da grande resta incollato SUBITO sotto
-// il menu fisso, a tutta larghezza (come il sito storico). Solo dopo aver scorso
-// circa 1/3 dell'ARTICOLO comincia, in modo lineare, a rimpicciolirsi e a spostarsi
-// in basso a DESTRA fino ad "agganciarsi" sopra la colonna "Articoli correlati",
-// largo quanto quella colonna; completa entro circa i 2/3 dell'articolo. Su mobile
+// il menu fisso, a tutta larghezza (come il sito storico). Comincia a rimpicciolirsi
+// e a spostarsi in basso a DESTRA appena SPUNTA la linea rossa di lettura, ed è
+// completamente agganciato sopra la colonna "Articoli correlati" (largo quanto
+// quella colonna) prima che la linea rossa raggiunga il bottone "Home". Su mobile
 // (una colonna) si rimpicciolisce verso il centro.
 //
 // La transform è su un elemento INTERNO (non sullo sticky) per non romperne
@@ -46,17 +46,26 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       const b = banner.getBoundingClientRect()
       const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
       const y = window.scrollY
-      // Il rimpicciolimento parte solo DOPO ~1/3 dell'ARTICOLO (dal corpo al box
-      // autore "Scritto da …"); fino a lì il banner resta grande, incollato sotto
-      // il menu. Riferimento: la riga di lettura è il bordo inferiore del menu.
+      const vh = window.innerHeight
+      // REGOLA: il rimpicciolimento PARTE quando spunta la linea rossa di lettura
+      // (stessa soglia della ProgressBar: il corpo entra sotto l'header) e si
+      // COMPLETA prima che la linea rossa arrivi sotto il bottone "Home", cioè entro
+      // una piccola frazione della barra. Fino a lì il banner resta grande.
       const corpo = document.getElementById('art-corpo')
       const fine = document.getElementById('art-fine')
       if (corpo && fine) {
-        const corpoTop = corpo.getBoundingClientRect().top + y
-        const fineTop = fine.getBoundingClientRect().top + y
-        const artLen = Math.max(1, fineTop - corpoTop)
-        inizio = (corpoTop - hdr) + artLen / 3   // 1/3 dell'articolo
-        range = Math.max(300, artLen / 3)        // completa entro ~2/3 dell'articolo
+        const startY = corpo.getBoundingClientRect().top + y   // qui SPUNTA la linea (pct=0)
+        const endY = fine.getBoundingClientRect().top + y
+        const redStart = startY - hdr
+        let redEnd = endY - vh * 0.85                          // pct=100 (come ProgressBar)
+        if (redEnd <= redStart) redEnd = endY - hdr
+        // frazione della barra a cui la linea rossa raggiunge il bottone "Home"
+        const home = document.querySelector('header nav a')
+        const hr = home ? home.getBoundingClientRect() : null
+        const homeRight = hr && hr.width > 0 ? hr.right : window.innerWidth * 0.14
+        const pHome = Math.min(0.9, Math.max(0.03, homeRight / window.innerWidth))
+        inizio = redStart                                      // parte quando spunta la linea
+        range = Math.max(60, (redEnd - redStart) * pHome * 0.9) // completo poco PRIMA di "Home"
       } else {
         // fallback (nessun articolo in pagina): si aggancia e si rimpicciolisce
         // come prima, entro ~1/3 dello scroll totale.
