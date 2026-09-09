@@ -5,8 +5,9 @@ import { useEffect, useState } from 'react'
 // Barra di avanzamento lettura: una LINEA ROSSA appena SOTTO l'header fisso, che
 // si riempie man mano che si scorre l'ARTICOLO. Lo 0% è all'inizio del corpo, il
 // 100% (piena fino al bordo destro) quando il box autore "Scritto da …" arriva
-// IN BASSO allo schermo, non quando tocca il menu né a fine pagina. È fixed e
-// sopra a tutto.
+// IN BASSO allo schermo, non quando tocca il menu né a fine pagina. Arrivata al
+// 100% (autore letto) la linea SVANISCE con un fade; tornando su riappare. È fixed
+// e sopra a tutto.
 export default function ProgressBar() {
   const [pct, setPct] = useState(0)
 
@@ -44,11 +45,14 @@ export default function ProgressBar() {
     }
   }, [])
 
+  // Quando la barra è piena (100%, cioè si è arrivati a leggere l'autore) la linea
+  // rossa SVANISCE con un fade; se si torna su, riappare.
+  const finita = pct >= 99.5
   return (
     <div className="fixed left-0 right-0 z-[70] h-[4px] pointer-events-none" style={{ top: 'var(--hdr-h, 64px)' }}>
       <div
-        className="h-full bg-primary shadow-[0_0_8px_rgba(195,13,13,0.6)] transition-[width] duration-100 ease-out"
-        style={{ width: `${pct}%` }}
+        className="h-full bg-primary shadow-[0_0_8px_rgba(195,13,13,0.6)] ease-out"
+        style={{ width: `${pct}%`, opacity: finita ? 0 : 1, transition: 'width .1s ease-out, opacity .6s ease' }}
       />
     </div>
   )

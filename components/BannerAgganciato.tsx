@@ -75,23 +75,37 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       }
       const col = window.innerWidth >= 1024 ? document.getElementById('correlati-col') : null
       if (col && b.width > 0) {
+        // Allinea il RIQUADRO del banner al CONTENUTO della colonna "Articoli
+        // correlati" (stesso bordo sinistro e destro delle notizie e dello
+        // skyscraper), scontando i padding di colonna e banner.
         const c = col.getBoundingClientRect()
-        sFull = c.width / b.width          // largo quanto la colonna correlati
-        dxFull = c.left - b.left           // spostato sopra quella colonna (a destra)
-        // Da piccolo scende da hdr-15 (posizione da grande) a hdr+16: così il bordo
-        // alto non finisce dietro al menu (niente taglio) e va verso i correlati.
+        const ccs = getComputedStyle(col)
+        const cPadL = parseFloat(ccs.paddingLeft) || 0
+        const cPadR = parseFloat(ccs.paddingRight) || 0
+        const bcs = getComputedStyle(banner)
+        const bPadL = parseFloat(bcs.paddingLeft) || 0
+        const bPadR = parseFloat(bcs.paddingRight) || 0
+        const contentLeft = c.left + cPadL
+        const contentW = Math.max(1, c.width - cPadL - cPadR)
+        const bContentW = Math.max(1, b.width - bPadL - bPadR)
+        sFull = contentW / bContentW       // largo quanto il CONTENUTO della colonna
+        dxFull = contentLeft - b.left - sFull * bPadL
+        // Da agganciato scende da hdr-15 a hdr+16: bordo alto sotto il menu, verso i correlati.
         dyFull = ALZA + DOCK_TOP
       } else {
-        // mobile / niente colonna: rimpicciolisce verso il centro, senza scendere
-        sFull = 0.6
-        dxFull = (b.width * (1 - sFull)) / 2
+        // mobile / niente colonna: NIENTE rimpicciolimento — resta a piena
+        // larghezza, già allineato al contenuto (notizie e skyscraper).
+        sFull = 1
+        dxFull = 0
         dyFull = 0
       }
-      // Sicurezza: da agganciato il banner non deve MAI sforare il bordo destro
-      // della finestra (se per un istante la geometria fosse letta storta).
-      const destroFinale = b.left + dxFull + b.width * sFull
-      const sforo = destroFinale - (window.innerWidth - 8)
-      if (sforo > 0) dxFull -= sforo
+      // Sicurezza: da agganciato (solo quando si rimpicciolisce) il banner non deve
+      // sforare il bordo destro della finestra.
+      if (sFull < 1) {
+        const destroFinale = b.left + dxFull + b.width * sFull
+        const sforo = destroFinale - (window.innerWidth - 8)
+        if (sforo > 0) dxFull -= sforo
+      }
       applica()
     }
 
