@@ -88,7 +88,14 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         const contentLeft = c.left + cPadL
         const contentW = Math.max(1, c.width - cPadL - cPadR)
         const bContentW = Math.max(1, b.width - bPadL - bPadR)
-        sFull = contentW / bContentW       // largo quanto il CONTENUTO della colonna
+        // Bordo sinistro allineato ai correlati; il riquadro è 100px più grande
+        // VERSO DESTRA (scala uniforme → mantiene la proporzione 16:9, cresce anche
+        // in altezza), sfruttando lo spazio bianco, senza uscire dallo schermo.
+        const EXTRA = 100
+        let targetW = contentW + EXTRA
+        const maxRight = window.innerWidth - 8
+        if (contentLeft + targetW > maxRight) targetW = Math.max(contentW, maxRight - contentLeft)
+        sFull = targetW / bContentW
         dxFull = contentLeft - b.left - sFull * bPadL
         // Da agganciato scende da hdr-15 a hdr+16: bordo alto sotto il menu, verso i correlati.
         dyFull = ALZA + DOCK_TOP
@@ -98,13 +105,6 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         sFull = 1
         dxFull = 0
         dyFull = 0
-      }
-      // Sicurezza: da agganciato (solo quando si rimpicciolisce) il banner non deve
-      // sforare il bordo destro della finestra.
-      if (sFull < 1) {
-        const destroFinale = b.left + dxFull + b.width * sFull
-        const sforo = destroFinale - (window.innerWidth - 8)
-        if (sforo > 0) dxFull -= sforo
       }
       applica()
     }
