@@ -71,8 +71,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased">
         <LangSync />
         {/* Leaderboard sopra la testata, in una fascia grigia come gli altri banner,
-            attaccata in alto (niente margine bianco sopra). */}
-        <section className="bg-line/60 py-3">
+            attaccata proprio in alto: nessuno spazio sopra (pt-0), solo un filo
+            di respiro sotto prima del menu. */}
+        <section className="bg-line/60 pt-0 pb-3">
           <div className="container-tt">
             <BannerSlot slot="top-leaderboard" variant="leaderboard" label="bottom" />
           </div>
