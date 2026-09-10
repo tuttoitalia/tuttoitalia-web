@@ -31,6 +31,8 @@ const T: Record<string, Record<string, string>> = {
     errCredenziali: 'Email o password non corretti.', errGenerico: 'Qualcosa non ha funzionato, riprova.',
     caricamento: 'Un attimo…', redazione: 'Redazione Tuttoitalia',
     invitoTitolo: 'La discussione è tua', invitoTesto: 'Cosa ne pensi? Raccontaci la tua esperienza e il tuo punto di vista.',
+    dimenticata: 'Password dimenticata?', recupera: 'Recupera la password', inviaLink: 'Invia il link', tornaAccesso: '← Torna all\'accesso',
+    resetInviato: 'Se l\'email è registrata, ti abbiamo inviato un link per reimpostare la password. Controlla la posta.',
   },
   de: {
     titolo: 'Kommentare', spunto: 'Der Anstoss der Redaktion', scrivi: 'Schreibe einen Kommentar…',
@@ -43,6 +45,8 @@ const T: Record<string, Record<string, string>> = {
     errCredenziali: 'E-Mail oder Passwort falsch.', errGenerico: 'Etwas ist schiefgelaufen, versuch es erneut.',
     caricamento: 'Einen Moment…', redazione: 'Redaktion Tuttoitalia',
     invitoTitolo: 'Die Diskussion gehört dir', invitoTesto: 'Was meinst du? Erzähl uns deine Erfahrung und deine Sicht.',
+    dimenticata: 'Passwort vergessen?', recupera: 'Passwort zurücksetzen', inviaLink: 'Link senden', tornaAccesso: '← Zurück zur Anmeldung',
+    resetInviato: 'Falls die E-Mail registriert ist, haben wir dir einen Link zum Zurücksetzen geschickt. Prüfe dein Postfach.',
   },
   fr: {
     titolo: 'Commentaires', spunto: 'Le point de départ de la rédaction', scrivi: 'Écrire un commentaire…',
@@ -55,6 +59,8 @@ const T: Record<string, Record<string, string>> = {
     errCredenziali: 'E-mail ou mot de passe incorrect.', errGenerico: "Une erreur s'est produite, réessayez.",
     caricamento: 'Un instant…', redazione: 'Rédaction Tuttoitalia',
     invitoTitolo: 'La discussion est à vous', invitoTesto: "Qu'en pensez-vous? Partagez votre expérience et votre point de vue.",
+    dimenticata: 'Mot de passe oublié?', recupera: 'Réinitialiser le mot de passe', inviaLink: 'Envoyer le lien', tornaAccesso: '← Retour à la connexion',
+    resetInviato: "Si l'e-mail est enregistrée, nous vous avons envoyé un lien pour réinitialiser le mot de passe. Vérifiez votre boîte.",
   },
   en: {
     titolo: 'Comments', spunto: "The newsroom's prompt", scrivi: 'Write a comment…',
@@ -67,6 +73,8 @@ const T: Record<string, Record<string, string>> = {
     errCredenziali: 'Wrong email or password.', errGenerico: 'Something went wrong, please try again.',
     caricamento: 'One moment…', redazione: 'Tuttoitalia newsroom',
     invitoTitolo: 'The discussion is yours', invitoTesto: 'What do you think? Tell us your experience and your point of view.',
+    dimenticata: 'Forgot your password?', recupera: 'Reset your password', inviaLink: 'Send the link', tornaAccesso: '← Back to sign in',
+    resetInviato: "If the email is registered, we've sent you a link to reset your password. Check your inbox.",
   },
 }
 
@@ -139,7 +147,7 @@ export default function Commenti({ slug }: { slug: string }) {
               {membro ? (
                 <Composer slug={slug} membro={membro} t={t} onNuovo={carica} onEsci={esci} />
               ) : (
-                <AuthGate t={t} onEntra={(m) => { setMembro(m); try { localStorage.setItem('membro', JSON.stringify(m)) } catch {} }} />
+                <AuthGate t={t} lang={lang} onEntra={(m) => { setMembro(m); try { localStorage.setItem('membro', JSON.stringify(m)) } catch {} }} />
               )}
 
               {/* Lista commenti */}
@@ -266,14 +274,27 @@ function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci }:
 }
 
 // ── Gate login/registrazione inline (resta sulla pagina) ────────────────────
-function AuthGate({ t, onEntra }: { t: Record<string, string>; onEntra: (m: { token: string; nome: string }) => void }) {
+function AuthGate({ t, lang, onEntra }: { t: Record<string, string>; lang: string; onEntra: (m: { token: string; nome: string }) => void }) {
   const [aperto, setAperto] = useState(false)
-  const [modo, setModo] = useState<'login' | 'registra'>('login')
+  const [modo, setModo] = useState<'login' | 'registra' | 'reset'>('login')
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [invio, setInvio] = useState(false)
   const [err, setErr] = useState('')
+  const [resetOk, setResetOk] = useState(false)
+
+  async function inviaReset() {
+    if (invio || !email.trim()) return
+    setInvio(true); setErr('')
+    try {
+      await fetch(`${ADMIN}/api/pubblico/auth`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reset-request', email: email.trim(), lang }),
+      })
+      setResetOk(true)   // risposta sempre "ok" per non rivelare se l'email esiste
+    } catch { setErr(t.errGenerico) } finally { setInvio(false) }
+  }
 
   async function submit() {
     if (invio) return
@@ -304,6 +325,32 @@ function AuthGate({ t, onEntra }: { t: Record<string, string>; onEntra: (m: { to
 
   const campo = 'w-full rounded-xl border border-line bg-card px-3 py-2 font-sans text-[15px] text-ink placeholder:text-meta focus:outline-none focus:border-primary'
 
+  if (modo === 'reset') {
+    return (
+      <div className="rounded-2xl border border-line bg-page p-5 sm:p-6">
+        {resetOk ? (
+          <>
+            <p className="font-sans text-[15px] leading-6 text-corpo">{t.resetInviato}</p>
+            <button type="button" onClick={() => { setModo('login'); setResetOk(false); setErr('') }}
+              className="mt-3 font-sans text-[13px] text-primary hover:underline">{t.tornaAccesso}</button>
+          </>
+        ) : (
+          <>
+            <div className="font-cooper font-semibold text-ink text-[16px] mb-3">{t.recupera}</div>
+            <input value={email} onChange={e => setEmail(e.target.value)} placeholder={t.email} type="email" className={campo} autoComplete="email" />
+            {err && <p className="text-[13px] text-primary mt-2">{err}</p>}
+            <button type="button" onClick={inviaReset} disabled={invio || !email.trim()}
+              className="mt-4 w-full rounded-full bg-primary text-white font-sans text-[15px] py-2.5 disabled:opacity-50 hover:bg-primary/90 transition-colors">
+              {t.inviaLink}
+            </button>
+            <button type="button" onClick={() => { setModo('login'); setErr('') }}
+              className="mt-3 block font-sans text-[13px] text-meta hover:text-ink">{t.tornaAccesso}</button>
+          </>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="rounded-2xl border border-line bg-page p-5 sm:p-6">
       <div className="flex gap-2 mb-4">
@@ -328,6 +375,10 @@ function AuthGate({ t, onEntra }: { t: Record<string, string>; onEntra: (m: { to
         className="mt-4 w-full rounded-full bg-primary text-white font-sans text-[15px] py-2.5 disabled:opacity-50 hover:bg-primary/90 transition-colors">
         {modo === 'login' ? t.login : t.registrati}
       </button>
+      {modo === 'login' && (
+        <button type="button" onClick={() => { setModo('reset'); setErr('') }}
+          className="mt-3 block mx-auto font-sans text-[13px] text-meta hover:text-primary">{t.dimenticata}</button>
+      )}
     </div>
   )
 }

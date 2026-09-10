@@ -18,6 +18,10 @@ const L: Record<Lang, {
   en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', eventiBox: 'Discover all events', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
 }
 
+// "di La Redazione" è un autore generico/redazionale: in prima pagina non lo
+// mostriamo (è rumore; le firme vere restano).
+const genericoReda = (n?: string | null) => !!n && /redazione|redaktion|rédaction|newsroom/i.test(n)
+
 function MetaRow({ a }: { a: Articolo }) {
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
@@ -26,7 +30,7 @@ function MetaRow({ a }: { a: Articolo }) {
           {a.category_name.replace(/\s*\(.*\)$/, '')}
         </Link>
       )}
-      {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
+      {a.author && !genericoReda(a.author) && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
     </div>
   )
 }
@@ -52,7 +56,7 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
           <div className="container-tt pb-8 sm:pb-14">
             <div className="max-w-3xl">
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
-              {a.author && <div className="text-white/80 font-sans text-[14px] mt-1">{DI[lang]} {a.author.replace(/\s*\(.*\)$/, '')}</div>}
+              {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{DI[lang]} {a.author.replace(/\s*\(.*\)$/, '')}</div>}
               <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-3">{a.title}</h2>
               <span className="inline-block font-cooper font-semibold text-[15px] text-white underline underline-offset-4 decoration-1">
                 {LEGGI[lang]}

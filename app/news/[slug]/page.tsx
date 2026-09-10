@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData, articoliByLang, tagConPagina, LEGGI, UI } from '@/lib/content'
-import ArticleCard from '@/components/ArticleCard'
+import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, LEGGI, UI } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
@@ -10,6 +9,7 @@ import MeinungConta from '@/components/MeinungConta'
 import Commenti from '@/components/Commenti'
 import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
+import ContinuaLettura from '@/components/ContinuaLettura'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -76,7 +76,6 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const a = articoloBySlug(slug)
   if (!a) notFound()
   const rel = correlati(a, 5)
-  const continua = articoliByLang(a.lang).filter(x => x.slug !== a.slug && !rel.some(r => r.slug === x.slug)).slice(0, 4)
   const autore = a.author?.replace(/\s*\(.*\)$/, '') || 'Redazione'
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
   const t = UI[a.lang]
@@ -267,15 +266,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         </div>
       </section>
 
-      {/* ===== Continua con la lettura ===== */}
-      {continua.length > 0 && (
-        <section className="container-tt mt-12 mb-6">
-          <div className="bordered-title"><h3 className="bt-heading">{CONTINUA[a.lang]}</h3></div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[37px] gap-y-10">
-            {continua.map(r => <ArticleCard key={r.id} a={r} cover />)}
-          </div>
-        </section>
-      )}
+      {/* ===== Continua con la lettura (caricamento progressivo: 12 + banner + 12
+              + bottone, poi pagine da 24 con pubblicità in mezzo) ===== */}
+      <ContinuaLettura lang={a.lang} escludi={[a.slug, ...rel.map(r => r.slug)]} titolo={CONTINUA[a.lang]} leggi={LEGGI[a.lang]} />
     </div>
   )
 }
