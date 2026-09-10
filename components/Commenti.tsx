@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
+import { leggiMembro, salvaMembro } from '@/lib/membro'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -92,12 +93,13 @@ export default function Commenti({ slug }: { slug: string }) {
   const [lista, setLista] = useState<Commento[]>([])
   const [membro, setMembro] = useState<Membro>(null)
 
-  // carica sessione membro dal browser
+  // sessione membro dal browser, sincronizzata con l'header (evento 'membro')
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem('membro')
-      if (raw) { const m = JSON.parse(raw); if (m?.token && m?.nome) setMembro(m) }
-    } catch {}
+    const agg = () => setMembro(leggiMembro())
+    agg()
+    window.addEventListener('membro', agg)
+    window.addEventListener('storage', agg)
+    return () => { window.removeEventListener('membro', agg); window.removeEventListener('storage', agg) }
   }, [])
 
   const carica = useCallback(() => {
@@ -113,7 +115,7 @@ export default function Commenti({ slug }: { slug: string }) {
 
   useEffect(() => { carica() }, [carica])
 
-  function esci() { try { localStorage.removeItem('membro') } catch {}; setMembro(null) }
+  function esci() { salvaMembro(null); setMembro(null) }
 
   const radici = lista.filter(c => !c.parent_id)
   const figli = (id: string) => lista.filter(c => c.parent_id === id)
@@ -147,7 +149,7 @@ export default function Commenti({ slug }: { slug: string }) {
               {membro ? (
                 <Composer slug={slug} membro={membro} t={t} onNuovo={carica} onEsci={esci} />
               ) : (
-                <AuthGate t={t} lang={lang} onEntra={(m) => { setMembro(m); try { localStorage.setItem('membro', JSON.stringify(m)) } catch {} }} />
+                <AuthGate t={t} lang={lang} onEntra={(m) => { setMembro(m); salvaMembro(m) }} />
               )}
 
               {/* Lista commenti */}

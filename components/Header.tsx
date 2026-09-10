@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 import { NAV, UI, HOME_HREF, langFromPath, type Lang } from '@/lib/i18n'
 import ThemeToggle from './ThemeToggle'
+import AccountMenu from './AccountMenu'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
   { code: 'it', label: 'Italiano', href: '/', flag: '/flags/it.png' },
@@ -96,6 +97,9 @@ export default function Header() {
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {t.concorsi}
             </a>
+
+            {/* Accedi / Registrati membri del sito (stato condiviso coi commenti) */}
+            <AccountMenu lang={lang} />
 
             {/* selettore lingua con bandierine — mostra la lingua corrente */}
             <div className="relative" ref={langRef}>
