@@ -173,5 +173,10 @@ export function langFromPath(pathname: string): Lang {
   if (pathname.startsWith('/de')) return 'de'
   if (pathname.startsWith('/fr')) return 'fr'
   if (pathname.startsWith('/en')) return 'en'
+  // Le rubriche NON hanno il prefisso di lingua: la lingua è nello SLUG della
+  // rubrica (es. /rubrica/sport-german = tedesco), come per gli articoli. Senza
+  // questo, l'header su una rubrica DE/FR/EN mostrava la bandiera italiana.
+  const m = pathname.match(/^\/rubrica\/([^/?#]+)/)
+  if (m && CAT_LANG[m[1]]) return CAT_LANG[m[1]]
   return 'it'
 }

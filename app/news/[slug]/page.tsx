@@ -11,6 +11,7 @@ import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
 import SalvaArticolo from '@/components/SalvaArticolo'
+import LangMark from '@/components/LangMark'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -113,6 +114,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
   return (
     <div>
+      <LangMark lang={a.lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
       <div className="border-t border-line">

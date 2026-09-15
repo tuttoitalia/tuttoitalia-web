@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
-import { NAV, UI, HOME_HREF, langFromPath, type Lang } from '@/lib/i18n'
+import { NAV, UI, HOME_HREF, type Lang } from '@/lib/i18n'
+import { usePageLang } from '@/lib/usePageLang'
 import ThemeToggle from './ThemeToggle'
 import AccountMenu from './AccountMenu'
 
@@ -21,7 +22,7 @@ export default function Header() {
   const headerRef = useRef<HTMLElement>(null)
   const langRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
-  const lang = langFromPath(pathname || '/')
+  const lang = usePageLang()
   const isEventi = (pathname || '').startsWith('/eventi') // sottosito eventi: niente "Chiedi all'AI"
 
   // Sul sottosito eventi (eventi.tuttoitalia.ch) i link verso il sito

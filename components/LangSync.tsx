@@ -10,7 +10,11 @@ import { langFromPath } from '@/lib/i18n'
 export default function LangSync() {
   const pathname = usePathname()
   useEffect(() => {
-    document.documentElement.lang = langFromPath(pathname || '/')
+    const p = pathname || '/'
+    // Gli articoli (/news/…) hanno la lingua nel dato, non nell'URL: la segna
+    // <LangMark> con la lingua vera. Qui non tocchiamo, per non sovrascriverla con "it".
+    if (p.startsWith('/news/')) return
+    document.documentElement.lang = langFromPath(p)
   }, [pathname])
   return null
 }

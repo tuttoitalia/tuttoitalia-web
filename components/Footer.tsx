@@ -1,17 +1,8 @@
-import Link from 'next/link'
+'use client'
 
-const RUBRICHE = [
-  { label: 'Attualità', slug: 'attualita' },
-  { label: 'Cinema', slug: 'cinema' },
-  { label: 'Eventi', slug: 'eventi' },
-  { label: 'Gastronomia', slug: 'gastronomia' },
-  { label: 'Imprese', slug: 'imprese' },
-  { label: 'Motori', slug: 'motori' },
-  { label: 'Musica', slug: 'musica' },
-  { label: 'Sport', slug: 'sport' },
-  { label: 'Turismo', slug: 'turismo' },
-  { label: 'Wellness & Salute', slug: 'wellness-e-salute' },
-]
+import Link from 'next/link'
+import { NAV, UI, HOME_HREF, type Lang } from '@/lib/i18n'
+import { usePageLang } from '@/lib/usePageLang'
 
 const SOCIAL = [
   { name: 'LinkedIn', href: 'https://www.linkedin.com/company/tuttoitalia-gmbh', d: 'M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z' },
@@ -22,32 +13,44 @@ const SOCIAL = [
   { name: 'Pinterest', href: 'https://ch.pinterest.com/tuttoitalia_ch/', d: 'M12 0a12 12 0 0 0-4.37 23.17c-.1-.94-.2-2.4.04-3.44.22-.93 1.4-5.94 1.4-5.94s-.36-.71-.36-1.77c0-1.66.96-2.9 2.16-2.9 1.02 0 1.51.76 1.51 1.68 0 1.02-.65 2.55-.99 3.97-.28 1.19.6 2.16 1.77 2.16 2.12 0 3.76-2.24 3.76-5.47 0-2.86-2.06-4.86-5-4.86a5.18 5.18 0 0 0-5.4 5.19c0 1.03.4 2.13.89 2.73a.36.36 0 0 1 .08.34l-.33 1.36c-.05.22-.17.27-.4.16-1.5-.7-2.43-2.89-2.43-4.65 0-3.78 2.75-7.26 7.93-7.26 4.16 0 7.4 2.97 7.4 6.93 0 4.14-2.6 7.47-6.22 7.47-1.21 0-2.36-.63-2.75-1.38l-.75 2.85c-.27 1.04-1 2.35-1.49 3.14A12 12 0 1 0 12 0z' },
 ]
 
+const LAB: Record<Lang, { chi: string; pub: string; con: string; imp: string; priv: string; paese: string; scrivici: string }> = {
+  it: { chi: 'Chi siamo', pub: 'Pubblicità', con: 'Contatti', imp: 'Impressum', priv: 'Privacy', paese: 'Svizzera', scrivici: 'scrivici' },
+  de: { chi: 'Über uns', pub: 'Werbung', con: 'Kontakt', imp: 'Impressum', priv: 'Datenschutz', paese: 'Schweiz', scrivici: 'schreib uns' },
+  fr: { chi: 'À propos', pub: 'Publicité', con: 'Contact', imp: 'Impressum', priv: 'Confidentialité', paese: 'Suisse', scrivici: 'écrivez-nous' },
+  en: { chi: 'About us', pub: 'Advertising', con: 'Contact', imp: 'Impressum', priv: 'Privacy', paese: 'Switzerland', scrivici: 'write to us' },
+}
+
 export default function Footer() {
+  const lang = usePageLang()
+  const home = HOME_HREF[lang]
+  const t = LAB[lang]
+  const linkC = 'text-white/50 hover:text-white/80 text-[17px] leading-[30px]'
+
   return (
     <footer className="bg-night pt-[60px] sm:pt-[75px] pb-[45px]">
       <div className="container-tt flex flex-col items-center text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-footer.png" alt="tuttoItalia.ch" className="h-14 sm:h-[70px] w-auto mb-10" />
 
-        {/* rubriche */}
+        {/* rubriche (localizzate) */}
         <nav className="flex flex-wrap justify-center items-center gap-x-[17px] gap-y-1 mb-5">
-          <Link href="/" className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70">Home</Link>
-          {RUBRICHE.map(r => (
+          <Link href={home} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70">{UI[lang].home}</Link>
+          {NAV[lang].map(r => (
             <Link key={r.slug} href={`/rubrica/${r.slug}`} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70 whitespace-nowrap">
               {r.label}
             </Link>
           ))}
         </nav>
 
-        {/* link istituzionali */}
+        {/* link istituzionali (localizzati) */}
         <div className="flex flex-wrap justify-center gap-x-4 mb-6">
-          <Link href="/chi-siamo" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Chi siamo</Link>
-          <Link href="/pubblicita" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Pubblicità</Link>
-          <Link href="/contatti" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Contatti</Link>
+          <Link href={`${home}chi-siamo`} className={linkC}>{t.chi}</Link>
+          <Link href="/pubblicita" className={linkC}>{t.pub}</Link>
+          <Link href={`${home}contatti`} className={linkC}>{t.con}</Link>
           {/* URL assoluto: il packaging riscrive solo gli href relativi "/..." verso www */}
-          <a href="https://eventi.tuttoitalia.ch/mediapartner/" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Media Partner</a>
-          <Link href="/impressum" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Impressum</Link>
-          <Link href="/privacy" className="text-white/50 hover:text-white/80 text-[17px] leading-[30px]">Privacy</Link>
+          <a href="https://eventi.tuttoitalia.ch/mediapartner/" className={linkC}>Media Partner</a>
+          <Link href={`${home}impressum`} className={linkC}>{t.imp}</Link>
+          <Link href={`${home}privacy`} className={linkC}>{t.priv}</Link>
         </div>
 
         {/* social */}
@@ -62,9 +65,9 @@ export default function Footer() {
 
         {/* copyright */}
         <div className="mt-12 font-cooper text-[15px] sm:text-[17px] leading-[30px] text-[#b8b8b8] max-w-3xl">
-          © Copyright Tuttoitalia GmbH • Hermetschloostrasse 77, 8048 Zürich, Svizzera •{' '}
+          © Copyright Tuttoitalia GmbH • Hermetschloostrasse 77, 8048 Zürich, {t.paese} •{' '}
           <a href="tel:+41445063052" className="hover:text-white">+41 (0)44 506 30 52</a> •{' '}
-          <a href="mailto:info@tuttoitalia.ch" className="underline hover:text-white">scrivici</a> •{' '}
+          <a href="mailto:info@tuttoitalia.ch" className="underline hover:text-white">{t.scrivici}</a> •{' '}
           <a href="https://www.tuttoitalia.ch" className="hover:text-white">www.tuttoitalia.ch</a>
         </div>
       </div>
