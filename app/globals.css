@@ -159,12 +159,11 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 /* TEST: foto delle notizie con angoli arrotondati, così si distinguono a colpo
    d'occhio dai banner pubblicitari (che restano squadrati). */
 /* In modalità GIORNO un anello grigio chiaro (1px, colore --line) stacca le foto
-   con sfondo bianco dalla pagina bianca; sulle foto a colori è impercettibile.
-   In modalità notte l'anello diventa bianco tenue (regola sotto). */
+   con sfondo bianco dalla pagina bianca; sulle foto a colori è impercettibile. */
 .zoom-foto { overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px rgb(var(--line)); }
-/* In modalità scura le foto si confondono col fondo nero: un bordino lieve
-   grigio chiaro le stacca. Box-shadow (ring) per non spostare il layout. */
-:root[data-theme="dark"] .zoom-foto { box-shadow: 0 0 0 1px rgb(255 255 255 / .13); }
+/* In modalità notte NIENTE anello: il contorno chiaro attorno alle foto (video
+   della settimana, al cinema, news in evidenza) dava fastidio. */
+:root[data-theme="dark"] .zoom-foto { box-shadow: none; }
 .zoom-foto img { transition: transform .5s cubic-bezier(.2,.6,.2,1); will-change: transform; }
 .zoom-foto:hover img,
 .group:hover .zoom-foto img { transform: scale(1.05); }
