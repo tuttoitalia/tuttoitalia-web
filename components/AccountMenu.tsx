@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
+import { HOME_HREF } from '@/lib/i18n'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -96,13 +97,14 @@ export default function AccountMenu({ lang }: { lang: string }) {
             <UserIcon /><span className="hidden sm:inline max-w-[120px] truncate">{membro.nome.split(' ')[0] || membro.nome}</span>
           </button>
           {menu && (
-            <div className="absolute right-0 top-full mt-2 z-[60] bg-card border border-line shadow-lg rounded-xl py-1 min-w-[180px]">
+            <div className="absolute right-0 top-full mt-2 z-[60] bg-card border border-line shadow-lg rounded-xl py-1 min-w-[190px]">
               <div className="px-4 py-2 border-b border-line">
-                <div className="meta-text">{t.area}</div>
                 <div className="font-cooper font-semibold text-[14px] text-ink truncate">{membro.nome}</div>
               </div>
+              <a href={`${HOME_HREF[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]}account`} onClick={() => setMenu(false)}
+                className="block px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{t.area}</a>
               <button type="button" onClick={() => { salvaMembro(null); setMenu(false) }}
-                className="w-full text-left px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{t.esci}</button>
+                className="w-full text-left px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary border-t border-line">{t.esci}</button>
             </div>
           )}
         </>
