@@ -45,43 +45,66 @@ ftp = connect()
 made = set()
 
 
+def riconnetti(attesa=2):
+    """Rifa' la sessione FTPS dopo una caduta. Le cartelle gia' create restano create."""
+    global ftp
+    try:
+        ftp.close()
+    except Exception:
+        pass
+    for tentativo in range(5):
+        time.sleep(attesa + tentativo * 3)
+        try:
+            ftp = connect()
+            return True
+        except Exception as e:
+            print("   ! riconnessione fallita (%s)" % e)
+    return False
+
+
 def ensure_dir(remote_dir):
-    """Crea la cartella remota e tutte le intermedie, ricordando quelle gia' fatte."""
+    """Crea la cartella remota e tutte le intermedie, ricordando quelle gia' fatte.
+
+    Il server chiude la connessione ogni tanto durante una sessione lunga: qui va
+    gestito come nell'upload, altrimenti un MKD sfortunato fa morire tutto il deploy.
+    """
     global ftp
     parts, cur = remote_dir.split("/"), ""
     for p in parts:
         cur = p if not cur else cur + "/" + p
         if cur in made:
             continue
-        try:
-            ftp.mkd(cur)
-        except error_perm:
-            pass  # esiste gia'
+        for tentativo in range(3):
+            try:
+                ftp.mkd(cur)
+                break
+            except error_perm:
+                break  # esiste gia'
+            except Exception as e:
+                print("   ! mkd %s (%s), riconnetto" % (cur, e))
+                if not riconnetti():
+                    break
         made.add(cur)
 
 
 def elenco_remoto(remote_dir):
     """{nome_file: dimensione} della cartella remota. {} se la cartella non c'e'."""
     global ftp
-    out = {}
-    try:
-        for nome, fatti in ftp.mlsd(remote_dir, facts=["type", "size"]):
-            if fatti.get("type") == "file":
-                out[nome] = int(fatti.get("size", -1))
-    except error_perm:
-        return {}          # cartella inesistente: tutto da caricare
-    except Exception:
-        # MLSD non disponibile: ripiego su SIZE file per file (piu' lento)
+    for tentativo in range(3):
+        out = {}
         try:
-            for nome in ftp.nlst(remote_dir):
-                base = nome.rsplit("/", 1)[-1]
-                try:
-                    out[base] = ftp.size(remote_dir + "/" + base) or -1
-                except Exception:
-                    pass
-        except Exception:
-            return {}
-    return out
+            for nome, fatti in ftp.mlsd(remote_dir, facts=["type", "size"]):
+                if fatti.get("type") == "file":
+                    out[nome] = int(fatti.get("size", -1))
+            return out
+        except error_perm:
+            return {}      # cartella inesistente: tutto da caricare
+        except Exception as e:
+            # connessione caduta (sessioni lunghe) o MLSD non disponibile
+            print("   ! elenco %s (%s), riconnetto" % (remote_dir, e))
+            if not riconnetti():
+                return {}
+    return {}
 
 
 def carica(locale, remoto):
