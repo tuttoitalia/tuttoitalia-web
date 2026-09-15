@@ -262,5 +262,29 @@
   "name": "Attualità",
   "slug": "attualita",
   "lang": "it"
+ },
+ {
+  "id": "gest-kino-de",
+  "name": "Kino",
+  "slug": "kino",
+  "lang": "de"
+ },
+ {
+  "id": "gest-veranstaltungen-de",
+  "name": "Veranstaltungen",
+  "slug": "veranstaltungen",
+  "lang": "de"
+ },
+ {
+  "id": "gest-evenements-fr",
+  "name": "Evenements",
+  "slug": "evenements",
+  "lang": "fr"
+ },
+ {
+  "id": "gest-events-en",
+  "name": "Events",
+  "slug": "events",
+  "lang": "en"
  }
 ]
