@@ -164,6 +164,10 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 /* In modalità notte NIENTE anello: il contorno chiaro attorno alle foto (video
    della settimana, al cinema, news in evidenza) dava fastidio. */
 :root[data-theme="dark"] .zoom-foto { box-shadow: none; }
+/* La sezione "Video della settimana / Al cinema" ha sfondo SEMPRE scuro
+   (bg-night), anche in modalità giorno. Lì l'anello grigio chiaro di --line
+   sembra un contorno bianco attorno ai poster: va tolto a prescindere dal tema. */
+.bg-night .zoom-foto { box-shadow: none; }
 .zoom-foto img { transition: transform .5s cubic-bezier(.2,.6,.2,1); will-change: transform; }
 .zoom-foto:hover img,
 .group:hover .zoom-foto img { transform: scale(1.05); }
