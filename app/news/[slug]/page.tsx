@@ -53,6 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: a.title,
     description: desc,
     openGraph: { title: a.title, description: desc, images: a.image ? [a.image] : [], type: 'article' },
+    twitter: { card: 'summary_large_image', title: a.title, description: desc, images: a.image ? [a.image] : [] },
     alternates: { canonical: `https://www.tuttoitalia.ch/news/${a.slug}` },
   }
 }
@@ -92,8 +93,27 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     'max-h-[850px]'
   const heroContenuta = a.foto_size === 'contenuta'
 
+  // Dati strutturati NewsArticle: danno a Google titolo, data, autore, editore e
+  // soprattutto l'ELENCO delle immagini (hero + galleria) associate all'articolo →
+  // migliore comprensione e resa nella ricerca (anche immagini).
+  const descLd = (a.subtitle || '').slice(0, 250)
+  const immaginiLd = [...new Set([a.image, ...(a.gallery || [])].filter((u): u is string => !!u && /^https?:\/\//i.test(u)))]
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: a.title,
+    ...(descLd ? { description: descLd } : {}),
+    ...(immaginiLd.length ? { image: immaginiLd } : {}),
+    ...(a.date ? { datePublished: a.date, dateModified: a.date } : {}),
+    inLanguage: a.lang,
+    author: { '@type': a.author ? 'Person' : 'Organization', name: autore },
+    publisher: { '@type': 'Organization', name: 'tuttoItalia.ch', logo: { '@type': 'ImageObject', url: 'https://www.tuttoitalia.ch/logo.svg' } },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': shareUrl },
+  }
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
       <div className="border-t border-line">
         {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'
@@ -190,7 +210,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {a.body && corpoConBanner(a.body, a.lang)}
 
               {a.gallery && a.gallery.length > 0 && (
-                <Galleria images={a.gallery} titolo={t.galleria} />
+                <Galleria images={a.gallery} titolo={t.galleria} soggetto={a.title} />
               )}
 
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}

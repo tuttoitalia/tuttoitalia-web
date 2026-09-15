@@ -43,11 +43,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const tag: MetadataRoute.Sitemap = tutteTag()
     .filter(t => articoliByTag(t.slug).length >= SOGLIA_TAG_INDEX)
     .map(t => ({ url: `${BASE}/tag/${t.slug}`, changeFrequency: 'weekly', priority: 0.5 }))
-  const articoli: MetadataRoute.Sitemap = tuttiArticoli().map(a => ({
-    url: `${BASE}/news/${a.slug}`,
-    lastModified: a.date ? new Date(a.date) : undefined,
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }))
+  // Ogni articolo porta con sé le sue foto (hero + galleria) come <image:image>
+  // nella sitemap: è il modo con cui Google Immagini scopre e indicizza TUTTE le
+  // foto del sito (massima copertura). Solo URL http(s), deduplicati, max 1000/pagina.
+  const articoli: MetadataRoute.Sitemap = tuttiArticoli().map(a => {
+    const imgs = [...new Set([a.image, ...(a.gallery || [])].filter((u): u is string => !!u && /^https?:\/\//i.test(u)))].slice(0, 1000)
+    return {
+      url: `${BASE}/news/${a.slug}`,
+      lastModified: a.date ? new Date(a.date) : undefined,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+      ...(imgs.length ? { images: imgs } : {}),
+    }
+  })
   return [...statiche, ...rubriche, ...tag, ...articoli]
 }
