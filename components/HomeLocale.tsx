@@ -27,10 +27,10 @@ function MetaRow({ a }: { a: Articolo }) {
     <div className="flex items-center gap-1.5 flex-wrap">
       {a.category_name && a.category_slug && (
         <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
-          {a.category_name.replace(/\s*\(.*\)$/, '')}
+          {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
         </Link>
       )}
-      {a.author && !genericoReda(a.author) && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
+      {a.author && !genericoReda(a.author) && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
     </div>
   )
 }
@@ -55,8 +55,8 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="container-tt pb-8 sm:pb-14">
             <div className="max-w-3xl">
-              <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
-              {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{DI[lang]} {a.author.replace(/\s*\(.*\)$/, '')}</div>}
+              <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
+              {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{DI[lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
               <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-3">{a.title}</h2>
               <span className="inline-block font-cooper font-semibold text-[15px] text-white underline underline-offset-4 decoration-1">
                 {LEGGI[lang]}
@@ -236,7 +236,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                           </span>
                         )}
                         <div>
-                          <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-primary">{a.category_name?.replace(/\s*\(.*\)$/, '')}</span>
+                          <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-primary">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
                           <h4 className="font-cooper font-semibold text-white text-[17px] leading-[22px] mt-1 mb-2 group-hover:underline">{a.title}</h4>
                           <span className="inline-block font-cooper font-semibold text-[14px] text-white underline underline-offset-4 decoration-1">{t.scopri}</span>
                         </div>
@@ -263,7 +263,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* ===== Sezioni per rubrica (Motori / Eventi e concerti / Turismo del sito storico) ===== */}
       {sezioni[0] && (
         <section className="container-tt mb-14">
-          <div className="bordered-title"><h3 className="bt-heading">{sezioni[0].cat.name.replace(/\s*\(.*\)$/, '')}</h3></div>
+          <div className="bordered-title"><h3 className="bt-heading">{sezioni[0].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
             {sezioni[0].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>
@@ -272,7 +272,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
       {sezioni[1] && (
         <section className="container-tt mb-14">
-          <div className="bordered-title"><h3 className="bt-heading">{sezioni[1].cat.name.replace(/\s*\(.*\)$/, '')}</h3></div>
+          <div className="bordered-title"><h3 className="bt-heading">{sezioni[1].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
             {sezioni[1].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>
@@ -284,7 +284,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
       {sezioni[2] && (
         <section className="container-tt mb-14">
-          <div className="bordered-title"><h3 className="bt-heading">{sezioni[2].cat.name.replace(/\s*\(.*\)$/, '')}</h3></div>
+          <div className="bordered-title"><h3 className="bt-heading">{sezioni[2].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
             {sezioni[2].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>

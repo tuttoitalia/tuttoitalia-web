@@ -44,8 +44,8 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
       </Link>
       <div>
         <div className="flex items-center gap-1.5 flex-wrap">
-          {a.category_name && <span className="uppercase-cat">{a.category_name.replace(/\s*\(.*\)$/, '')}</span>}
-          {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
+          {a.category_name && <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+          {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
           <span className="meta-text">{fmtData(a.date, a.lang)}</span>
         </div>
         <Link href={`/news/${a.slug}`} className="block group">

@@ -28,9 +28,9 @@ export default function UltimeNewsPage() {
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {a.category_name && a.category_slug && (
-                  <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
+                  <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</Link>
                 )}
-                {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
+                {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
                 <span className="meta-text">{fmtData(a.date, a.lang)}</span>
               </div>
               <Link href={`/news/${a.slug}`} className="block group">
@@ -61,9 +61,9 @@ export default function UltimeNewsPage() {
             <div>
               <div className="flex items-center gap-1.5 flex-wrap">
                 {a.category_name && a.category_slug && (
-                  <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\(.*\)$/, '')}</Link>
+                  <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</Link>
                 )}
-                {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
+                {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
                 <span className="meta-text">{fmtData(a.date, a.lang)}</span>
               </div>
               <Link href={`/news/${a.slug}`} className="block group">

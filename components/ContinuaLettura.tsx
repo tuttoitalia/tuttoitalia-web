@@ -52,7 +52,7 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
                   <img src={v.i} alt={v.t} loading="lazy" className="w-full aspect-[3/2] object-cover" />
                 )}
               </Link>
-              {v.c && <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\(.*\)$/, '')}</span>}
+              {v.c && <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
               <Link href={`/news/${v.s}`} className="block group">
                 <h4 className="font-cooper font-semibold text-ink text-[18px] leading-6 mt-1.5 mb-2 group-hover:text-primary transition-colors line-clamp-3">{v.t}</h4>
               </Link>

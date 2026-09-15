@@ -101,9 +101,9 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
       <div>
         <div className="flex items-center gap-1.5 flex-wrap">
           {a.category_name && (
-            <span className="uppercase-cat">{a.category_name.replace(/\s*\(.*\)$/, '')}</span>
+            <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
           )}
-          {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\(.*\)$/, '')}</span>}
+          {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
         </div>
         <Link href={`/news/${a.slug}`} className="block group">
           <h3 className="font-cooper font-semibold text-ink text-[20px] leading-6 sm:text-[24px] sm:leading-7 mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
@@ -121,7 +121,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   if (!cat) notFound()
   const arts = articoliByCategoria(slug)
   const lang = cat.lang
-  const nome = cat.name.replace(/\s*\(.*\)$/, '')
+  const nome = cat.name.replace(/\s*\([^)]*\)\s*$/, '')
   const primi = arts.slice(0, 4)
   const resto = arts.slice(4, 44)
 

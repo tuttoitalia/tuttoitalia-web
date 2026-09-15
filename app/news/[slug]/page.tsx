@@ -79,7 +79,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const a = articoloBySlug(slug)
   if (!a) notFound()
   const rel = correlati(a, 5)
-  const autore = a.author?.replace(/\s*\(.*\)$/, '') || 'Redazione'
+  const autore = a.author?.replace(/\s*\([^)]*\)\s*$/, '') || 'Redazione'
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
   const t = UI[a.lang]
   const conPagina = tagConPagina()
@@ -124,7 +124,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         <div className="max-w-[1180px] mx-auto text-center px-5 sm:px-10 pt-5 pb-8">
           {a.category_name && a.category_slug && (
             <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
-              {a.category_name.replace(/\s*\(.*\)$/, '')}
+              {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
             </Link>
           )}
           <h1 className="font-cooper font-bold text-ink text-[30px] leading-[36px] sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance] line-clamp-2">
