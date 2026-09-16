@@ -39,49 +39,49 @@ if ($op === 'del') {
   exit;
 }
 
-// ── UPLOAD A BLOCCHI ────────────────────────────────────────────────────────────
-$size  = (int)($p['s'] ?? 0);
+// ── UPLOAD A BLOCCHI (per OFFSET: idempotente e ripetibile) ──────────────────────
+// Ogni blocco porta il proprio offset di byte e si scrive esattamente lì (fseek+fwrite):
+// così un blocco ritentato dopo un buco di rete riscrive gli stessi byte senza corrompere
+// il file (niente doppia append). L'ultimo blocco (X-Chunk-Last: 1) sposta il file a posto.
+$size = (int)($p['s'] ?? 0);
 if ($size <= 0 || $size > $VIDEO_MAX) jfail(413, 'Dimensione non ammessa');
-$idx   = (int)($_SERVER['HTTP_X_CHUNK_INDEX'] ?? -1);
-$tot   = (int)($_SERVER['HTTP_X_CHUNK_TOTAL'] ?? -1);
-if ($idx < 0 || $tot < 1 || $idx >= $tot) jfail(400, 'Indice blocco non valido');
+$offset = isset($_SERVER['HTTP_X_CHUNK_OFFSET']) ? (int)$_SERVER['HTTP_X_CHUNK_OFFSET'] : -1;
+$last   = ($_SERVER['HTTP_X_CHUNK_LAST'] ?? '') === '1';
+if ($offset < 0) jfail(400, 'Offset non valido');
+
+$data = file_get_contents('php://input');
+if ($data === false || strlen($data) === 0) jfail(400, 'Corpo mancante');
+$len = strlen($data);
+if ($offset + $len > $size || $offset + $len > $VIDEO_MAX) jfail(413, 'Supera la dimensione dichiarata');
 
 $tmpDir = $VIDEO_BASE_DIR . '/.tmp';
 if (!is_dir($tmpDir) && !@mkdir($tmpDir, 0755, true) && !is_dir($tmpDir)) jfail(500, 'Temp non creabile');
 $key  = hash('sha256', $rel);
 $part = $tmpDir . '/' . $key . '.part';
-$nfile = $tmpDir . '/' . $key . '.n';
 
-// Ordinamento rigoroso: si accetta il blocco solo se è quello atteso.
-$have = ($idx === 0) ? 0 : (is_file($nfile) ? (int)file_get_contents($nfile) : -1);
-if ($idx === 0) { @unlink($part); @unlink($nfile); }
-elseif ($idx !== $have) jfail(409, 'Blocco fuori sequenza');
+$cur = is_file($part) ? filesize($part) : 0;
+if ($offset > $cur) jfail(409, 'Blocco fuori sequenza (manca un pezzo precedente)');
 
-$data = file_get_contents('php://input');
-if ($data === false) jfail(400, 'Corpo mancante');
-$chunkLen = strlen($data);
-
-$already = ($idx === 0) ? 0 : (is_file($part) ? filesize($part) : 0);
-if ($already + $chunkLen > $size || $already + $chunkLen > $VIDEO_MAX) jfail(413, 'Supera la dimensione dichiarata');
-
-$fh = fopen($part, $idx === 0 ? 'wb' : 'ab');
+$fh = fopen($part, 'c+b');
 if (!$fh) jfail(500, 'Apertura temp fallita');
-if (flock($fh, LOCK_EX)) { fwrite($fh, $data); fflush($fh); flock($fh, LOCK_UN); }
-else { fclose($fh); jfail(500, 'Lock fallito'); }
+if (!flock($fh, LOCK_EX)) { fclose($fh); jfail(500, 'Lock fallito'); }
+if ($offset === 0) ftruncate($fh, 0);   // primo blocco: si riparte puliti
+fseek($fh, $offset);
+fwrite($fh, $data);
+fflush($fh);
+flock($fh, LOCK_UN);
 fclose($fh);
-file_put_contents($nfile, (string)($idx + 1));
 
-// Ultimo blocco → sposta in posizione definitiva.
-if ($idx === $tot - 1) {
-  $final = filesize($part);
-  if ($final !== $size) { @unlink($part); @unlink($nfile); jfail(400, 'Byte totali diversi dal dichiarato'); }
+if ($last) {
+  clearstatcache();
+  $final = is_file($part) ? filesize($part) : 0;
+  if ($final !== $size) { @unlink($part); jfail(400, 'Byte totali diversi dal dichiarato'); }
   $dir = dirname($dest);
   if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) { @unlink($part); jfail(500, 'Cartella non creabile'); }
   if (!@rename($part, $dest)) { @unlink($part); jfail(500, 'Spostamento fallito'); }
   @chmod($dest, 0644);
-  @unlink($nfile);
   echo json_encode(['ok' => true, 'done' => true, 'bytes' => $final]);
   exit;
 }
 
-echo json_encode(['ok' => true, 'received' => $idx + 1, 'of' => $tot]);
+echo json_encode(['ok' => true, 'received' => $offset + $len, 'of' => $size]);
