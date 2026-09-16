@@ -14,6 +14,11 @@ Options -Indexes
   </FilesMatch>
 </IfModule>
 
+# File di sola-inclusione: mai raggiungibili via HTTP (contengono/leggono la chiave di firma).
+<FilesMatch "^(video-secret|video-config)\.php$">
+  Require all denied
+</FilesMatch>
+
 # Il token via env (in alternativa a modificarlo dentro receiver.php).
 # Togli il '#' e incolla il valore reale se preferisci tenerlo fuori dal codice:
 # SetEnv MEDIA_TOKEN incolla-qui-il-token-lungo

@@ -1,0 +1,4 @@
+# La chiave di firma non deve MAI finire nel repo: vive solo su Hostpoint.
+video-secret.php
+*.key
+video/
