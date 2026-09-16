@@ -35,6 +35,9 @@ $area = strtok($rel, '/');             // 'pub' | 'prot'
 // ── CANCELLAZIONE ──────────────────────────────────────────────────────────────
 if ($op === 'del') {
   if (is_file($dest)) @unlink($dest);
+  // Pulisci anche l'eventuale blocco temporaneo di un upload incompleto (stesso key).
+  $tmpPart = $VIDEO_BASE_DIR . '/.tmp/' . hash('sha256', $rel) . '.part';
+  if (is_file($tmpPart)) @unlink($tmpPart);
   echo json_encode(['ok' => true, 'deleted' => true]);
   exit;
 }
