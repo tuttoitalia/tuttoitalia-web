@@ -25,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') jfail(405, 'Solo POST');
 
 // status usa il ticket di upload ('up'); gli altri hanno il proprio op.
 $opParam = $_GET['op'] ?? '';
-$verifyOp = $opParam === 'delete' ? 'del' : ($opParam === 'complete' ? 'complete' : 'up');
+$verifyOp = $opParam === 'delete' ? 'del' : ($opParam === 'complete' ? 'complete' : ($opParam === 'poster' ? 'poster' : 'up'));
 $ticket = $_SERVER['HTTP_X_VIDEO_TICKET'] ?? '';
 $p = v_verify_ticket($ticket, $verifyOp);
 if (!$p) jfail(401, 'Ticket non valido o scaduto');
@@ -70,6 +70,30 @@ if ($opParam === 'complete') {
   @chmod($dest, 0644);
   if (is_file($doneFile)) @unlink($doneFile);
   echo json_encode(['ok' => true, 'done' => true, 'bytes' => $final]);
+  exit;
+}
+
+// ── ANTEPRIMA (fotogramma) via ffmpeg ───────────────────────────────────────────
+// Estrae un frame dal video (a ~1s) e lo salva come JPEG in video/poster/<id>.jpg,
+// mantenendo le proporzioni (un reel 9:16 resta verticale). Funziona con qualsiasi
+// formato, .mov compresi. Serve per l'anteprima nella lista del gestionale.
+if ($opParam === 'poster') {
+  if (!is_file($dest)) jfail(404, 'Video non trovato');
+  $base = pathinfo($rel, PATHINFO_FILENAME);
+  $posterDir = $VIDEO_BASE_DIR . '/poster';
+  if (!is_dir($posterDir) && !@mkdir($posterDir, 0755, true) && !is_dir($posterDir)) jfail(500, 'Cartella poster non creabile');
+  $out = $posterDir . '/' . $base . '.jpg';
+  $vf = "scale='min(640,iw)':-2";
+  $mk = function ($seek) use ($dest, $out, $vf) {
+    $cmd = 'ffmpeg -y ' . ($seek ? '-ss ' . $seek . ' ' : '') . '-i ' . escapeshellarg($dest)
+      . ' -frames:v 1 -vf ' . escapeshellarg($vf) . ' -q:v 3 ' . escapeshellarg($out) . ' 2>&1';
+    @shell_exec($cmd);
+    clearstatcache();
+    return is_file($out) && filesize($out) > 100;
+  };
+  if (!$mk(1) && !$mk(0)) jfail(500, 'Estrazione fotogramma fallita');
+  @chmod($out, 0644);
+  echo json_encode(['ok' => true, 'url' => $VIDEO_BASE_URL . '/poster/' . $base . '.jpg']);
   exit;
 }
 
