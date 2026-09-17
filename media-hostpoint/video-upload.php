@@ -23,29 +23,43 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204);
 function jfail($code, $msg) { http_response_code($code); echo json_encode(['ok' => false, 'error' => $msg]); exit; }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') jfail(405, 'Solo POST');
 
+// status usa il ticket di upload ('up'); gli altri hanno il proprio op.
 $opParam = $_GET['op'] ?? '';
-$op = $opParam === 'delete' ? 'del' : ($opParam === 'complete' ? 'complete' : 'up');
+$verifyOp = $opParam === 'delete' ? 'del' : ($opParam === 'complete' ? 'complete' : 'up');
 $ticket = $_SERVER['HTTP_X_VIDEO_TICKET'] ?? '';
-$p = v_verify_ticket($ticket, $op);
+$p = v_verify_ticket($ticket, $verifyOp);
 if (!$p) jfail(401, 'Ticket non valido o scaduto');
 
 $rel  = $p['p'];                       // già validato da v_path_ok dentro il verify
 $dest = $VIDEO_BASE_DIR . '/' . $rel;
 $area = strtok($rel, '/');             // 'pub' | 'prot'
 $part = $VIDEO_BASE_DIR . '/.tmp/' . hash('sha256', $rel) . '.part';
+$doneFile = $part . '.done';           // registro degli offset già ricevuti (per riprendere)
 
 // ── CANCELLAZIONE ──────────────────────────────────────────────────────────────
-if ($op === 'del') {
+if ($opParam === 'delete') {
   if (is_file($dest)) @unlink($dest);
   if (is_file($part)) @unlink($part); // pulisci anche il temp di un upload incompleto
+  if (is_file($doneFile)) @unlink($doneFile);
   echo json_encode(['ok' => true, 'deleted' => true]);
+  exit;
+}
+
+// ── STATO (per riprendere): elenco degli offset già ricevuti ────────────────────
+if ($opParam === 'status') {
+  clearstatcache();
+  $offs = [];
+  if (is_file($doneFile)) {
+    foreach (file($doneFile, FILE_IGNORE_NEW_LINES) as $l) { if ($l !== '') $offs[(int)$l] = true; }
+  }
+  echo json_encode(['ok' => true, 'offsets' => array_map('intval', array_keys($offs))]);
   exit;
 }
 
 // ── COMPLETAMENTO (upload in parallelo) ─────────────────────────────────────────
 // Il client carica i blocchi in parallelo, ognuno al proprio offset; qui, a blocchi
 // finiti, si verifica la dimensione totale e si sposta il file in posizione.
-if ($op === 'complete') {
+if ($opParam === 'complete') {
   clearstatcache();
   $size  = (int)($p['s'] ?? 0);
   $final = is_file($part) ? filesize($part) : -1;
@@ -54,6 +68,7 @@ if ($op === 'complete') {
   if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) jfail(500, 'Cartella non creabile');
   if (!@rename($part, $dest)) jfail(500, 'Spostamento fallito');
   @chmod($dest, 0644);
+  if (is_file($doneFile)) @unlink($doneFile);
   echo json_encode(['ok' => true, 'done' => true, 'bytes' => $final]);
   exit;
 }
@@ -88,6 +103,10 @@ fflush($fh);
 flock($fh, LOCK_UN);
 fclose($fh);
 
+// Registra l'offset ricevuto (per poter riprendere dopo un'uscita dalla pagina).
+$dh = fopen($doneFile, 'ab');
+if ($dh) { if (flock($dh, LOCK_EX)) { fwrite($dh, $offset . "\n"); flock($dh, LOCK_UN); } fclose($dh); }
+
 // Compatibilità col vecchio client sequenziale: se manda X-Chunk-Last, sposta ora.
 if ($last) {
   clearstatcache();
@@ -97,6 +116,7 @@ if ($last) {
   if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) { @unlink($part); jfail(500, 'Cartella non creabile'); }
   if (!@rename($part, $dest)) { @unlink($part); jfail(500, 'Spostamento fallito'); }
   @chmod($dest, 0644);
+  if (is_file($doneFile)) @unlink($doneFile);
   echo json_encode(['ok' => true, 'done' => true, 'bytes' => $final]);
   exit;
 }
