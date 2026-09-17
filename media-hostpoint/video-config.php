@@ -75,6 +75,6 @@ function v_cors($methods) {
   header('Access-Control-Allow-Origin: ' . $allow);
   header('Vary: Origin');
   header('Access-Control-Allow-Methods: ' . $methods);
-  header('Access-Control-Allow-Headers: Content-Type, X-Video-Ticket, X-Chunk-Index, X-Chunk-Total');
+  header('Access-Control-Allow-Headers: Content-Type, X-Video-Ticket, X-Chunk-Offset, X-Chunk-Last');
   header('Access-Control-Max-Age: 600');
 }
