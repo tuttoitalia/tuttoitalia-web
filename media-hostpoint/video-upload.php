@@ -23,7 +23,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') { http_response_code(204);
 function jfail($code, $msg) { http_response_code($code); echo json_encode(['ok' => false, 'error' => $msg]); exit; }
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') jfail(405, 'Solo POST');
 
-$op = ($_GET['op'] ?? '') === 'delete' ? 'del' : 'up';
+$opParam = $_GET['op'] ?? '';
+$op = $opParam === 'delete' ? 'del' : ($opParam === 'complete' ? 'complete' : 'up');
 $ticket = $_SERVER['HTTP_X_VIDEO_TICKET'] ?? '';
 $p = v_verify_ticket($ticket, $op);
 if (!$p) jfail(401, 'Ticket non valido o scaduto');
@@ -31,14 +32,29 @@ if (!$p) jfail(401, 'Ticket non valido o scaduto');
 $rel  = $p['p'];                       // già validato da v_path_ok dentro il verify
 $dest = $VIDEO_BASE_DIR . '/' . $rel;
 $area = strtok($rel, '/');             // 'pub' | 'prot'
+$part = $VIDEO_BASE_DIR . '/.tmp/' . hash('sha256', $rel) . '.part';
 
 // ── CANCELLAZIONE ──────────────────────────────────────────────────────────────
 if ($op === 'del') {
   if (is_file($dest)) @unlink($dest);
-  // Pulisci anche l'eventuale blocco temporaneo di un upload incompleto (stesso key).
-  $tmpPart = $VIDEO_BASE_DIR . '/.tmp/' . hash('sha256', $rel) . '.part';
-  if (is_file($tmpPart)) @unlink($tmpPart);
+  if (is_file($part)) @unlink($part); // pulisci anche il temp di un upload incompleto
   echo json_encode(['ok' => true, 'deleted' => true]);
+  exit;
+}
+
+// ── COMPLETAMENTO (upload in parallelo) ─────────────────────────────────────────
+// Il client carica i blocchi in parallelo, ognuno al proprio offset; qui, a blocchi
+// finiti, si verifica la dimensione totale e si sposta il file in posizione.
+if ($op === 'complete') {
+  clearstatcache();
+  $size  = (int)($p['s'] ?? 0);
+  $final = is_file($part) ? filesize($part) : -1;
+  if ($size <= 0 || $final !== $size) jfail(400, 'Upload incompleto (' . $final . '/' . $size . ' byte)');
+  $dir = dirname($dest);
+  if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) jfail(500, 'Cartella non creabile');
+  if (!@rename($part, $dest)) jfail(500, 'Spostamento fallito');
+  @chmod($dest, 0644);
+  echo json_encode(['ok' => true, 'done' => true, 'bytes' => $final]);
   exit;
 }
 
@@ -59,22 +75,20 @@ if ($offset + $len > $size || $offset + $len > $VIDEO_MAX) jfail(413, 'Supera la
 
 $tmpDir = $VIDEO_BASE_DIR . '/.tmp';
 if (!is_dir($tmpDir) && !@mkdir($tmpDir, 0755, true) && !is_dir($tmpDir)) jfail(500, 'Temp non creabile');
-$key  = hash('sha256', $rel);
-$part = $tmpDir . '/' . $key . '.part';
 
-$cur = is_file($part) ? filesize($part) : 0;
-if ($offset > $cur) jfail(409, 'Blocco fuori sequenza (manca un pezzo precedente)');
-
+// Scrittura per offset: ogni blocco va esattamente al suo posto (fseek+fwrite). Niente
+// controllo di sequenza né truncate: così i blocchi possono arrivare in PARALLELO e in
+// qualsiasi ordine (ogni upload ha un .part unico per uuid, quindi nessun residuo).
 $fh = fopen($part, 'c+b');
 if (!$fh) jfail(500, 'Apertura temp fallita');
 if (!flock($fh, LOCK_EX)) { fclose($fh); jfail(500, 'Lock fallito'); }
-if ($offset === 0) ftruncate($fh, 0);   // primo blocco: si riparte puliti
 fseek($fh, $offset);
 fwrite($fh, $data);
 fflush($fh);
 flock($fh, LOCK_UN);
 fclose($fh);
 
+// Compatibilità col vecchio client sequenziale: se manda X-Chunk-Last, sposta ora.
 if ($last) {
   clearstatcache();
   $final = is_file($part) ? filesize($part) : 0;
