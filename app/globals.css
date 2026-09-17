@@ -175,3 +175,14 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
   .zoom-foto img { transition: none; }
   .zoom-foto:hover img, .group:hover .zoom-foto img { transform: none; }
 }
+
+/* iOS Safari fa lo ZOOM automatico su un campo se il testo e' < 16px al focus:
+   sui dispositivi touch imponiamo almeno 16px, cosi' lo schermo resta fermo.
+   (Non tocchiamo il pinch-to-zoom.) */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
