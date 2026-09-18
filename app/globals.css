@@ -117,6 +117,10 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .article-body ol { list-style: decimal; }
 .article-body blockquote { border-left: 3px solid rgb(var(--primary)); padding-left: 1rem; color: rgb(var(--corpo)); font-style: italic; margin: 1.2rem 0; }
 .article-body iframe { max-width: 100%; width: 100%; aspect-ratio: 16/9; border: 0; margin: 1.2rem 0; }
+/* Video caricati dal gestionale (figure.video-file > video nativo): larghi quanto la
+   colonna, mai oltre. Gli stili sono anche inline, questa è una rete di sicurezza. */
+.article-body figure.video-file { margin: 1.2rem 0; }
+.article-body video { max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px; background: #000; }
 /* Video nel corpo (embed YouTube di Webflow): riquadro 16:9 largo quanto la
    colonna, come le foto. La figure di Webflow, senza il suo CSS, collasserebbe a
    larghezza 0 (l'iframe spariva); qui la forziamo a piena larghezza e ci mettiamo
