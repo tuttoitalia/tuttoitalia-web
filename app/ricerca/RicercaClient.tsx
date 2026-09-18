@@ -21,6 +21,9 @@ export default function RicercaClient() {
   const t = L[lang] || L.it
   const [q, setQ] = useState('')
   const [index, setIndex] = useState<Voce[] | null>(null)
+  // Quando c'è una conversazione in corso la chat occupa tutta la pagina e la
+  // ricerca articoli si nasconde (la chat resta montata: cambiano solo le classi).
+  const [chatActive, setChatActive] = useState(false)
 
   useEffect(() => {
     fetch('/search-index.json').then(r => r.json()).then(setIndex).catch(() => setIndex([]))
@@ -39,16 +42,16 @@ export default function RicercaClient() {
 
   return (
     <div className="container-tt py-8 min-h-[60vh]">
-      {/* Due colonne divise da una linea grigia chiara con ombra */}
-      <div className="grid lg:grid-cols-2 gap-y-12">
+      {/* Due colonne (chat + ricerca); a tutta pagina quando si dialoga */}
+      <div className={chatActive ? 'block' : 'grid lg:grid-cols-2 gap-y-12'}>
         {/* ── Sinistra: Chiedi a Tuttoitalia (chat) ── */}
-        <section className="lg:pr-12">
+        <section className={chatActive ? '' : 'lg:pr-12'}>
           <div className="bordered-title"><h1 className="bt-heading text-[24px]">{t.chiedi}</h1></div>
-          <ChiediChat lang={lang} />
+          <ChiediChat lang={lang} onActiveChange={setChatActive} />
         </section>
 
-        {/* ── Destra: ricerca tra gli articoli (bordo-divisore con ombretta) ── */}
-        <section className="lg:pl-12 lg:border-l lg:border-line lg:shadow-[-18px_0_24px_-22px_rgba(0,0,0,0.35)]">
+        {/* ── Destra: ricerca tra gli articoli (nascosta durante la conversazione) ── */}
+        <section className={`lg:pl-12 lg:border-l lg:border-line lg:shadow-[-18px_0_24px_-22px_rgba(0,0,0,0.35)] ${chatActive ? 'hidden' : ''}`}>
           <div className="bordered-title"><h2 className="bt-heading text-[24px]">{t.cerca}</h2></div>
           <input
             type="search" value={q} onChange={e => setQ(e.target.value)}

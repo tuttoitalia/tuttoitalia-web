@@ -7,6 +7,7 @@ import { CHAT, type Lang } from '@/lib/i18n'
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
 type Source = { n: number; title: string; url: string; cat: string; lang: string; cited: boolean }
+type Turn = { q: string; answer: string; sources: Source[] }
 
 // Render markdown-leggero (## titoli, **grassetto**, liste, paragrafi) con i
 // riferimenti [n] trasformati in badge cliccabili verso la fonte.
@@ -66,22 +67,49 @@ function renderRisposta(testo: string, sources: Source[]): React.ReactNode {
   return blocks
 }
 
-export default function ChiediChat({ lang = 'it' }: { lang?: Lang }) {
+// Blocco fonti "Per approfondire" sotto una risposta.
+function Fonti({ sources, label }: { sources: Source[]; label: string }) {
+  const citate = sources.filter(s => s.cited)
+  const daMostrare = citate.length ? citate : sources.slice(0, 4)
+  if (daMostrare.length === 0) return null
+  return (
+    <div className="mt-5 pt-4 border-t border-line">
+      <h4 className="font-cooper font-bold text-[13px] uppercase tracking-wide text-adlabel mb-2">{label}</h4>
+      <ul className="space-y-1.5">
+        {daMostrare.map(s => (
+          <li key={s.n} className="flex gap-2 items-baseline">
+            <span className="text-[11px] font-bold text-primary min-w-[16px]">{s.n}</span>
+            <Link href={s.url.replace('https://www.tuttoitalia.ch', '')} className="text-[14px] text-ink hover:text-primary leading-snug">
+              {s.title} <span className="text-gray-400 text-[12px]">· {s.cat}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export default function ChiediChat({ lang = 'it', onActiveChange }: { lang?: Lang; onActiveChange?: (active: boolean) => void }) {
   const t = CHAT[lang]
   const [q, setQ] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [answer, setAnswer] = useState<string | null>(null)
-  const [sources, setSources] = useState<Source[]>([])
-  const [asked, setAsked] = useState('')
-  const boxRef = useRef<HTMLDivElement>(null)
+  const [turns, setTurns] = useState<Turn[]>([])
+  const [pending, setPending] = useState('')   // domanda in attesa di risposta
+  const endRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { if (answer && boxRef.current) boxRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [answer])
+  // Una conversazione è "attiva" appena c'è una domanda (in corso o già data):
+  // il genitore usa questo per passare la chat a tutta pagina.
+  const active = turns.length > 0 || loading || !!pending
+  useEffect(() => { onActiveChange?.(active) }, [active, onActiveChange])
+
+  // Scorre in fondo all'arrivo di una nuova risposta o domanda in corso.
+  useEffect(() => { if (active) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [turns.length, loading, active])
 
   async function chiedi(domanda: string) {
     const dom = domanda.trim()
     if (dom.length < 3 || loading) return
-    setLoading(true); setError(''); setAnswer(null); setSources([]); setAsked(dom)
+    setLoading(true); setError(''); setPending(dom); setQ('')
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/chat`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -89,80 +117,84 @@ export default function ChiediChat({ lang = 'it' }: { lang?: Lang }) {
       })
       const d = await r.json()
       if (!r.ok) { setError(d?.error || 'Errore'); return }
-      setAnswer(d.answer || ''); setSources(d.sources || [])
+      setTurns(prev => [...prev, { q: dom, answer: d.answer || '', sources: d.sources || [] }])
+      setPending('')
     } catch {
       setError('Connessione non riuscita. Riprova.')
     } finally { setLoading(false) }
   }
 
-  const citate = sources.filter(s => s.cited)
-  const daMostrare = citate.length ? citate : sources.slice(0, 4)
+  function nuova() {
+    setTurns([]); setPending(''); setError(''); setQ('')
+  }
+
+  // Il box di scrittura: in cima nello stato iniziale, in fondo quando si dialoga.
+  const composer = (
+    <form onSubmit={e => { e.preventDefault(); chiedi(q) }} className="border border-line rounded-2xl bg-card shadow-sm p-3">
+      <textarea
+        value={q} onChange={e => setQ(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chiedi(q) } }}
+        rows={2} maxLength={500} placeholder={t.placeholder}
+        className="w-full resize-none outline-none text-[15px] text-ink placeholder:text-gray-400 px-2 py-1 bg-transparent" />
+      <div className="flex justify-end mt-1">
+        <button type="submit" disabled={loading || q.trim().length < 3}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white text-sm font-cooper font-semibold px-5 py-2 hover:bg-primary/90 disabled:opacity-40 transition">
+          {t.invia}
+        </button>
+      </div>
+    </form>
+  )
 
   return (
-    <div className="max-w-2xl mx-auto w-full">
-      {/* Input */}
-      <form onSubmit={e => { e.preventDefault(); chiedi(q) }} className="border border-line rounded-2xl bg-card shadow-sm p-3">
-        <textarea
-          value={q} onChange={e => setQ(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chiedi(q) } }}
-          rows={2} maxLength={500} placeholder={t.placeholder}
-          className="w-full resize-none outline-none text-[15px] text-ink placeholder:text-gray-400 px-2 py-1 bg-transparent" />
-        <div className="flex justify-end mt-1">
-          <button type="submit" disabled={loading || q.trim().length < 3}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-white text-sm font-cooper font-semibold px-5 py-2 hover:bg-primary/90 disabled:opacity-40 transition">
-            {t.invia}
-          </button>
-        </div>
-      </form>
-
-      {/* Esempi (solo prima della prima domanda) */}
-      {!answer && !loading && !error && (
-        <div className="mt-5">
-          <div className="grid sm:grid-cols-3 gap-2">
-            {t.esempi.map((es, i) => (
-              <button key={i} onClick={() => { setQ(es); chiedi(es) }}
-                className="text-left text-[13px] text-ink border border-line rounded-xl px-3 py-2.5 hover:border-primary hover:bg-primary/5 transition leading-snug">
-                {es} <span className="text-primary">↗</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Domanda posta */}
-      {asked && (loading || answer || error) && (
-        <div className="mt-6 mb-2 text-right">
-          <span className="inline-block bg-gray-100 rounded-2xl px-4 py-2 text-[15px] text-ink text-left max-w-full">{asked}</span>
-        </div>
-      )}
-
-      {/* Stato / risposta */}
-      {loading && <p className="mt-3 text-sm text-gray-500 animate-pulse">{t.pensando}</p>}
-      {error && <p className="mt-3 text-sm text-primary bg-primary/5 border border-primary/20 rounded-xl px-3 py-2">{error}</p>}
-
-      {answer && (
-        <div ref={boxRef} className="mt-2 border border-line rounded-2xl bg-card p-5">
-          <div className="text-ink">{renderRisposta(answer, sources)}</div>
-
-          {daMostrare.length > 0 && (
-            <div className="mt-5 pt-4 border-t border-line">
-              <h4 className="font-cooper font-bold text-[13px] uppercase tracking-wide text-adlabel mb-2">{t.approfondire}</h4>
-              <ul className="space-y-1.5">
-                {daMostrare.map(s => (
-                  <li key={s.n} className="flex gap-2 items-baseline">
-                    <span className="text-[11px] font-bold text-primary min-w-[16px]">{s.n}</span>
-                    <Link href={s.url.replace('https://www.tuttoitalia.ch', '')} className="text-[14px] text-ink hover:text-primary leading-snug">
-                      {s.title} <span className="text-gray-400 text-[12px]">· {s.cat}</span>
-                    </Link>
-                  </li>
+    <div className={active ? 'w-full' : 'max-w-2xl mx-auto w-full'}>
+      {/* Stato iniziale: box in cima + esempi */}
+      {!active && (
+        <>
+          {composer}
+          {!error && (
+            <div className="mt-5">
+              <div className="grid sm:grid-cols-3 gap-2">
+                {t.esempi.map((es, i) => (
+                  <button key={i} onClick={() => chiedi(es)}
+                    className="text-left text-[13px] text-ink border border-line rounded-xl px-3 py-2.5 hover:border-primary hover:bg-primary/5 transition leading-snug">
+                    {es} <span className="text-primary">↗</span>
+                  </button>
                 ))}
-              </ul>
+              </div>
             </div>
           )}
+        </>
+      )}
 
-          <div className="mt-4 flex justify-between items-center">
-            <button onClick={() => { setAnswer(null); setSources([]); setAsked(''); setQ('') }}
-              className="text-sm text-primary font-semibold hover:underline">+ {t.nuova}</button>
+      {/* Conversazione: filo di domande e risposte */}
+      {active && (
+        <div className="space-y-6">
+          {turns.map((turn, i) => (
+            <div key={i} className="space-y-2">
+              <div className="text-right">
+                <span className="inline-block bg-gray-100 rounded-2xl px-4 py-2 text-[15px] text-ink text-left max-w-[85%]">{turn.q}</span>
+              </div>
+              <div className="border border-line rounded-2xl bg-card p-5">
+                <div className="text-ink">{renderRisposta(turn.answer, turn.sources)}</div>
+                <Fonti sources={turn.sources} label={t.approfondire} />
+              </div>
+            </div>
+          ))}
+
+          {/* Domanda in corso + stato */}
+          {pending && (
+            <div className="text-right">
+              <span className="inline-block bg-gray-100 rounded-2xl px-4 py-2 text-[15px] text-ink text-left max-w-[85%]">{pending}</span>
+            </div>
+          )}
+          {loading && <p className="text-sm text-gray-500 animate-pulse">{t.pensando}</p>}
+          {error && <p className="text-sm text-primary bg-primary/5 border border-primary/20 rounded-xl px-3 py-2">{error}</p>}
+
+          {/* Box per continuare a dialogare, in fondo */}
+          <div ref={endRef} className="pt-1">{composer}</div>
+
+          <div className="flex justify-end">
+            <button onClick={nuova} className="text-sm text-primary font-semibold hover:underline">+ {t.nuova}</button>
           </div>
         </div>
       )}
