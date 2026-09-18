@@ -1,18 +1,15 @@
-# Automazione "gestionale → nuovo sito".
-# Cirano: rinomina/copia questo file in  .github/workflows/rebuild-nuovo-sito.yml  e committalo
-# (il token di Claude non ha lo scope 'workflow' per pusharlo). Poi aggiungi i Secret del repo
-# tuttoitalia-web (Settings → Secrets and variables → Actions):
-#   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_PUBLISHABLE_KEY,
-#   FTP_SERVER, FTP_USER, FTP_PASSWORD
-# (gli stessi valori già usati per deploy-eventi + la service key per leggere web_articoli).
-# Nessun altro passo: il gestionale la avvia da solo quando pubblichi un articolo col flag
-# "Nuovo tuttoitalia.ch" (endpoint /api/admin/sito/rebuild → workflow_dispatch), e c'è comunque
-# una ricostruzione notturna di sicurezza.
-
 name: Rebuild nuovo sito
+
+# Ricostruisce e pubblica il nuovo tuttoitalia.ch (statico) su Hostpoint.
+# Avviato dal gestionale quando pubblichi un articolo col flag "Nuovo tuttoitalia.ch"
+# (endpoint /api/admin/sito/rebuild -> workflow_dispatch), con una ricostruzione
+# notturna di sicurezza. Usa gli stessi Secret di deploy-eventi + la service key per
+# leggere gli articoli del gestionale.
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [pubblica-nuovo-sito]
   schedule:
     - cron: '0 4 * * *'   # rete di sicurezza notturna
 
@@ -44,7 +41,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
-        run: npm run build   # export in ./out
+        run: npm run build   # export statico in ./out
 
       - name: Deploy su Hostpoint via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -59,3 +56,4 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
+            **/unzip.php
