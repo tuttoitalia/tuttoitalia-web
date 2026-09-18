@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+# Carica pochi file su Hostpoint via FTPS in una cartella remota.
+# Hostpoint richiede il RIUSO della sessione TLS sul canale dati, altrimenti il
+# trasferimento si appende: l'azione FTP standard non lo fa (per questo il deploy
+# dei ~4000 file del sito restava bloccato). Qui carichiamo UN solo pacchetto zip
+# (+ unzip.php) che poi viene estratto server-side.
+#
+# Uso: python3 ftps_put.py <cartella_remota> <file1> [file2 ...]
+# Env: FTP_SERVER, FTP_USER, FTP_PASSWORD
+import os, sys, ssl
+from ftplib import FTP, FTP_TLS
+
+
+class ReusedFTP_TLS(FTP_TLS):
+    def ntransfercmd(self, cmd, rest=None):
+        conn, size = FTP.ntransfercmd(self, cmd, rest)
+        if self._prot_p:
+            conn = self.context.wrap_socket(
+                conn, server_hostname=self.host, session=self.sock.session)
+        return conn, size
+
+
+def main():
+    if len(sys.argv) < 3:
+        print("Uso: ftps_put.py <cartella_remota> <file...>", file=sys.stderr)
+        sys.exit(2)
+    remote_dir = sys.argv[1].strip("/")
+    files = sys.argv[2:]
+
+    host = os.environ["FTP_SERVER"]
+    user = os.environ["FTP_USER"]
+    pwd = os.environ["FTP_PASSWORD"]
+
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+
+    ftp = ReusedFTP_TLS(context=ctx)
+    ftp.connect(host, 21, timeout=120)
+    ftp.login(user, pwd)
+    ftp.prot_p()
+    print("Connesso a", host)
+
+    for part in remote_dir.split("/"):
+        if not part:
+            continue
+        try:
+            ftp.cwd(part)
+        except Exception:
+            ftp.mkd(part)
+            ftp.cwd(part)
+
+    for f in files:
+        name = os.path.basename(f)
+        size = os.path.getsize(f)
+        with open(f, "rb") as fh:
+            ftp.storbinary("STOR " + name, fh, blocksize=1024 * 1024)
+        print(f"caricato {name} ({size} byte)")
+
+    ftp.quit()
+    print("Upload completato.")
+
+
+if __name__ == "__main__":
+    main()
