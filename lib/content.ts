@@ -23,6 +23,9 @@ export type Articolo = {
   gallery: string[]
   featured: boolean
   featured_mobile: boolean
+  /** Posizione fissata a mano fra le "News in evidenza": 1 = grande in cima,
+   *  2 e 3 = hero a tutto schermo. null = automatico (per data). Pilotabile dal gestionale. */
+  evidenza_pos: number | null
   cinema_cover: string | null
   /** Dimensione della foto in cima: 'piena' (a tutta pagina/full-bleed, default),
    *  'alta' | 'media' | 'bassa' (a tutta larghezza, altezze decrescenti) oppure
@@ -73,7 +76,8 @@ export function tuttiArticoli(): Articolo[] {
       .map(a => {
         const catLang = a.category_slug ? CAT_LANG[a.category_slug] : undefined
         const lang = catLang && catLang !== a.lang ? catLang : a.lang
-        return { ...a, lang, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena' }
+        const pos = Number((a as { evidenza_pos?: unknown }).evidenza_pos)
+        return { ...a, lang, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -100,6 +104,17 @@ export function articoloBySlug(slug: string): Articolo | undefined {
 }
 export function articoliByCategoria(catSlug: string): Articolo[] {
   return tuttiArticoli().filter(a => a.category_slug === catSlug)
+}
+
+// ─── Traduzioni fra versioni dello stesso articolo ────────────────────────────
+// content/traduzioni.json (generato da scripts/build-traduzioni.mjs) mappa lo slug
+// di un articolo agli slug delle sue versioni nelle altre lingue. Serve al
+// selettore lingua dell'header per portare, da un articolo, allo STESSO articolo
+// nella lingua scelta invece che alla home. Il file può mancare: fallback vuoto.
+let _trad: Record<string, Partial<Record<Lang, string>>> | null = null
+export function traduzioniDi(slug: string): Partial<Record<Lang, string>> | null {
+  if (!_trad) { try { _trad = read<Record<string, Partial<Record<Lang, string>>>>('traduzioni.json') } catch { _trad = {} } }
+  return _trad[slug] || null
 }
 export function categoriaBySlug(slug: string): Categoria | undefined {
   return tutteCategorie().find(c => c.slug === slug)
@@ -157,11 +172,25 @@ export function correlati(a: Articolo, n = 4): Articolo[] {
     .slice(0, n)
 }
 
-// Articoli in evidenza (per gli hero a tutto schermo): featured, con immagine
+// Articoli in evidenza (per gli hero a tutto schermo). Prima gli articoli con una
+// POSIZIONE fissata a mano dal gestionale (evidenza_pos 1..n: 1 = grande in cima),
+// poi si riempiono gli slot liberi coi featured più recenti e, se non bastano, con
+// gli altri articoli. Sempre solo articoli con immagine.
 export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
-  const l = articoliByLang(lang)
-  const feat = l.filter(a => a.featured && (a.image || a.thumb))
-  return (feat.length >= n ? feat : [...feat, ...l.filter(a => !a.featured && (a.image || a.thumb))]).slice(0, n)
+  const l = articoliByLang(lang).filter(a => a.image || a.thumb)
+  const slot: (Articolo | null)[] = new Array(n).fill(null)
+  const usati = new Set<string>()
+  for (const a of l) {
+    const p = a.evidenza_pos
+    if (p && p >= 1 && p <= n && !slot[p - 1]) { slot[p - 1] = a; usati.add(a.slug) }
+  }
+  const pool = [
+    ...l.filter(a => a.featured && !usati.has(a.slug)),
+    ...l.filter(a => !a.featured && !usati.has(a.slug)),
+  ]
+  let k = 0
+  for (let i = 0; i < n; i++) { if (!slot[i]) slot[i] = pool[k++] || null }
+  return slot.filter(Boolean) as Articolo[]
 }
 
 // Articoli con video (per la sezione "Video della settimana")
