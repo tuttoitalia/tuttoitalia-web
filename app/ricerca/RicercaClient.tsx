@@ -6,7 +6,10 @@ import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'
 import ChiediChat from '@/components/ChiediChat'
 
-type Voce = { s: string; t: string; c: string; d: string; l: string; i: string }
+type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; k?: string }
+
+// Minuscolo e SENZA accenti, così "caffè" e "caffe" combaciano.
+const norm = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 const L: Record<Lang, { chiedi: string; cerca: string; ph: string; ris: (n: number) => string; nessuno: string }> = {
   it: { chiedi: 'Chiedi a Tuttoitalia', cerca: 'Cerca tra gli articoli', ph: 'Cerca articoli, rubriche…', ris: n => `${n} risultati`, nessuno: 'Nessun risultato' },
@@ -31,13 +34,22 @@ export default function RicercaClient() {
 
   const risultati = useMemo(() => {
     if (!index || q.trim().length < 2) return []
-    const term = q.trim().toLowerCase()
-    // Solo articoli nella lingua corrente del sito, dal più recente al meno
-    // recente (la data d è ISO, quindi si ordina come stringa decrescente).
-    return index
-      .filter(v => v.l === lang && (v.t.toLowerCase().includes(term) || v.c.toLowerCase().includes(term)))
-      .sort((a, b) => (b.d || '').localeCompare(a.d || ''))
-      .slice(0, 30)
+    // Ogni parola della domanda deve comparire nel TESTO CERCABILE dell'articolo
+    // (titolo + sottotitolo + tag + categoria + estratto del corpo). Così "caffè"
+    // trova tutti gli articoli che parlano di caffè, non solo quelli col titolo.
+    const parole = norm(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2)
+    if (!parole.length) return []
+    const out: { v: Voce; score: number }[] = []
+    for (const v of index) {
+      if (v.l !== lang) continue
+      const cercabile = v.k || norm(`${v.t} ${v.c}`)
+      if (!parole.every(w => cercabile.includes(w))) continue
+      // punteggio: le parole che compaiono nel TITOLO contano di più (risultati più pertinenti in alto)
+      const nt = norm(v.t)
+      out.push({ v, score: parole.filter(w => nt.includes(w)).length })
+    }
+    out.sort((a, b) => (b.score - a.score) || (b.v.d || '').localeCompare(a.v.d || ''))
+    return out.slice(0, 30).map(x => x.v)
   }, [index, q, lang])
 
   return (

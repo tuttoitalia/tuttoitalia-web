@@ -1,4 +1,8 @@
-// Genera public/search-index.json per la ricerca client-side (titolo, categoria, data, lingua).
+// Genera public/search-index.json per la ricerca client-side.
+// Oltre a titolo/categoria/data/lingua/immagine, include un TESTO CERCABILE (campo k)
+// normalizzato — titolo + sottotitolo + tag + categoria + estratto del corpo, senza
+// accenti — così la ricerca trova gli articoli per CONTENUTO e non solo per titolo
+// (es. "caffè" trova l'intervista a Caffeonline, "salento" trova gli articoli sul Salento).
 import fs from 'fs'
 import path from 'path'
 
@@ -17,16 +21,39 @@ const CAT_LANG = {
   'car-motorcycle': 'en', music: 'en', 'sports-english': 'en', tourism: 'en', 'wellness-english': 'en',
 }
 
+// Quanti caratteri di corpo indicizzare: l'introduzione copre di norma le parole
+// chiave dell'articolo, e tiene l'indice di dimensioni ragionevoli.
+const CORPO_MAX = 1500
+
+// Testo normalizzato per la ricerca: niente HTML, minuscolo, SENZA accenti
+// ("caffè" → "caffe"), solo lettere/numeri separati da spazi.
+function testo(s) {
+  return String(s || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ')
+    .toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 const index = arts
   .filter(a => a.title && a.body)
-  .map(a => ({
-    s: a.slug,
-    t: a.title,
-    c: a.category_name ? a.category_name.replace(/\s*\(.*\)$/, '') : '',
-    d: a.date || '',
-    l: (a.category_slug && CAT_LANG[a.category_slug]) || a.lang,
-    i: a.thumb || a.image || '',
-  }))
+  .map(a => {
+    const tagTxt = Array.isArray(a.tags) ? a.tags.map(t => (t && t.name) || t || '').join(' ') : ''
+    const corpo = testo(a.body).slice(0, CORPO_MAX)
+    const k = (testo([a.title, a.subtitle, tagTxt, a.category_name].join(' ')) + ' ' + corpo).trim()
+    return {
+      s: a.slug,
+      t: a.title,
+      c: a.category_name ? a.category_name.replace(/\s*\(.*\)$/, '') : '',
+      d: a.date || '',
+      l: (a.category_slug && CAT_LANG[a.category_slug]) || a.lang,
+      i: a.thumb || a.image || '',
+      k,
+    }
+  })
 
 fs.writeFileSync(path.join(root, 'public', 'search-index.json'), JSON.stringify(index))
-console.log(`search-index.json: ${index.length} voci`)
+console.log(`search-index.json: ${index.length} voci (con testo cercabile nel corpo)`)
