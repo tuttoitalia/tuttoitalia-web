@@ -65,8 +65,8 @@ jobs:
         run: |
           echo "Estrazione del pacchetto sul server, a lotti…"
           start=0
-          for i in $(seq 1 80); do
-            OUT=$(curl -fsS --max-time 120 "https://anteprima.tuttoitalia.ch/unzip.php?k=ttdeploy2026&start=$start") \
+          for i in $(seq 1 200); do
+            OUT=$(curl -fsS --max-time 180 "https://anteprima.tuttoitalia.ch/unzip.php?k=ttdeploy2026&start=$start") \
               || { echo "::error::richiesta di estrazione non riuscita"; exit 1; }
             echo "lotto da $start -> $OUT"
             case "$OUT" in

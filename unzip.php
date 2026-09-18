@@ -13,7 +13,7 @@ $zip = $dir . '/site.zip';
 if (!file_exists($zip)) { echo 'NO_ZIP'; exit; }
 
 $start = max(0, (int)($_GET['start'] ?? 0));
-$batch = 300;
+$batch = 1000;   // file per richiesta: alto quanto basta per finire in poche decine di lotti, ma lontano dal 503
 
 $z = new ZipArchive;
 if ($z->open($zip) !== TRUE) { echo 'OPEN_FAIL'; exit; }
