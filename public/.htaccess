@@ -26,6 +26,11 @@ RewriteRule ^ https://www.tuttoitalia.ch%{REQUEST_URI} [L,R=301]
 RewriteCond %{REQUEST_URI} !^/$
 RewriteRule ^(.+)/$ /$1 [L,R=301]
 
+# === REDIRECT ARTICOLI (generati dal gestionale, non modificare a mano) ===
+# Le regole 301 qui sotto le scrive scripts/genera-redirect.mjs a ogni rebuild,
+# leggendole dalla tabella web_redirect. Modificale da /admin/sito/redirect.
+# === FINE REDIRECT ARTICOLI ===
+
 # 3) Servi il file .html sull'URL senza estensione, ANCHE se esiste una cartella
 #    omonima: /news/slug -> news/slug.html (la pagina vince sulla cartella).
 RewriteCond %{REQUEST_FILENAME} !-f

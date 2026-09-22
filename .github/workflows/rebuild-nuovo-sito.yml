@@ -44,6 +44,12 @@ jobs:
           NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
         run: npm run build   # export statico in ./out
 
+      - name: Scrivi le regole di redirect nell'.htaccess
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/genera-redirect.mjs
+
       # Deploy robusto: invece di caricare ~4000 file uno a uno via FTPS (che su
       # Hostpoint si appende), impacchettiamo tutto in UN site.zip, lo carichiamo con
       # unzip.php e lo estraiamo server-side. Veloce e affidabile.
