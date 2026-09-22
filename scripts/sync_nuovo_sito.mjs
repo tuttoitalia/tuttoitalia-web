@@ -65,7 +65,10 @@ function convert(r) {
     thumb: r.foto_piccola || null,
     image: r.foto_grande || null,
     video: r.video_link ? embedUrl(r.video_link) : null,
-    gallery: (r.fotogallery && Array.isArray(r.foto_gallery)) ? r.foto_gallery : [],
+    // La galleria si mostra quando ci sono foto in foto_gallery, come su Webflow:
+    // il flag booleano `fotogallery` è solo un toggle e spesso non è impostato, quindi
+    // NON deve far sparire le foto (prima gate-ava e 24 gallerie su 28 non uscivano).
+    gallery: Array.isArray(r.foto_gallery) ? r.foto_gallery.filter(u => typeof u === 'string' && u) : [],
     featured: !!r.prima_pagina,
     featured_mobile: !!r.prima_pagina_mobile,
     evidenza_pos: Number.isFinite(Number(r.evidenza_pos)) && Number(r.evidenza_pos) > 0 ? Number(r.evidenza_pos) : null,
