@@ -33,7 +33,7 @@ const WHY = [
   {
     k: 'Targeting',
     t: 'Per rubrica e per interesse',
-    d: 'Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Sport, Turismo, Wellness & Salute. Il 74% dei lettori è in Svizzera, il 14% fra Germania, Francia e Paesi Bassi.',
+    d: 'Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Politica, Sport, Turismo, Wellness & Salute. Il 74% dei lettori è in Svizzera, il 14% fra Germania, Francia e Paesi Bassi.',
   },
   {
     k: 'First-party data',

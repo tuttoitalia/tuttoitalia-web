@@ -90,34 +90,38 @@ export const CINEMA_SLUG: Record<Lang, string> = {
   it: 'cinema', de: 'kino', fr: 'cinema-french', en: 'cinema-english',
 }
 
-// Navigazione (10 rubriche) localizzata: slug reale della CMS + etichetta per lingua.
+// Navigazione (11 rubriche) localizzata: slug reale della CMS + etichetta per lingua.
 export const NAV: Record<Lang, { label: string; slug: string }[]> = {
   it: [
     { label: 'Attualità', slug: 'attualita' }, { label: 'Cinema', slug: 'cinema' },
     { label: 'Eventi', slug: 'eventi' }, { label: 'Gastronomia', slug: 'gastronomia' },
     { label: 'Imprese', slug: 'imprese' }, { label: 'Motori', slug: 'motori' },
-    { label: 'Musica', slug: 'musica' }, { label: 'Sport', slug: 'sport' },
+    { label: 'Musica', slug: 'musica' }, { label: 'Politica', slug: 'politica' },
+    { label: 'Sport', slug: 'sport' },
     { label: 'Turismo', slug: 'turismo' }, { label: 'Wellness & Salute', slug: 'wellness-e-salute' },
   ],
   de: [
     { label: 'Aktuell', slug: 'aktuell' }, { label: 'Kino', slug: 'kino' },
     { label: 'Veranstaltungen', slug: 'veranstaltungen' }, { label: 'Gastronomie', slug: 'gastronomie-german' },
     { label: 'Unternehmen', slug: 'unternehmen' }, { label: 'Motoren', slug: 'motoren' },
-    { label: 'Musik', slug: 'musik' }, { label: 'Sport', slug: 'sport-german' },
+    { label: 'Musik', slug: 'musik' }, { label: 'Politik', slug: 'politik' },
+    { label: 'Sport', slug: 'sport-german' },
     { label: 'Tourismus', slug: 'tourismus' }, { label: 'Wellness', slug: 'wellness-deutsch' },
   ],
   fr: [
     { label: 'Actualité', slug: 'actualite-french' }, { label: 'Cinéma', slug: 'cinema-french' },
     { label: 'Événements', slug: 'evenements' }, { label: 'Gastronomie', slug: 'gastronomie-french' },
     { label: 'Entreprises', slug: 'entreprises' }, { label: 'Moteurs', slug: 'moteurs' },
-    { label: 'Musique', slug: 'musique' }, { label: 'Sport', slug: 'sport-french' },
+    { label: 'Musique', slug: 'musique' }, { label: 'Politique', slug: 'politique' },
+    { label: 'Sport', slug: 'sport-french' },
     { label: 'Tourisme', slug: 'tourisme' }, { label: 'Wellness', slug: 'wellness-fr' },
   ],
   en: [
     { label: 'Actuality', slug: 'actuality' }, { label: 'Cinema', slug: 'cinema-english' },
     { label: 'Events', slug: 'events' }, { label: 'Gastronomy', slug: 'gastronomy' },
     { label: 'Business', slug: 'business' }, { label: 'Motors', slug: 'car-motorcycle' },
-    { label: 'Music', slug: 'music' }, { label: 'Sports', slug: 'sports-english' },
+    { label: 'Music', slug: 'music' }, { label: 'Politics', slug: 'politics' },
+    { label: 'Sports', slug: 'sports-english' },
     { label: 'Tourism', slug: 'tourism' }, { label: 'Wellness', slug: 'wellness-english' },
   ],
 }
