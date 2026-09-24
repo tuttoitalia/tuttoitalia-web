@@ -1,0 +1,75 @@
+import { RUBRICHE_PARALLELE, HOME_HREF, type Lang } from './i18n'
+import { tuttiSpeciali } from './impostazioni'
+
+/**
+ * Dove porta il selettore di lingua.
+ *
+ * Regola: si resta dove si e', cambiando lingua. Solo se la pagina non esiste
+ * nell'altra lingua si finisce sulla home, e dovrebbe capitare di rado.
+ *
+ *   /rubrica/politik   -> /rubrica/politica     (tabella delle rubriche sorelle)
+ *   /news/<slug>       -> /news/<slug tradotto> (mappa appesa al documento)
+ *   /speciale/<slug>   -> lo speciale con lo stesso tag nell'altra lingua
+ *   /de/contatti       -> /contatti             (pagine fisse)
+ *   /tag/<slug>        -> resta dov'e' (i tag sono comuni alle quattro lingue)
+ */
+
+// Pagine fisse che esistono in tutte e quattro le lingue: in italiano alla
+// radice, nelle altre sotto il prefisso di lingua.
+const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'ricerca']
+
+const PREFISSI: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
+
+/** Toglie il prefisso di lingua da un percorso: /de/contatti -> contatti */
+function senzaPrefisso(p: string): string {
+  const pulito = p.replace(/^\/(de|fr|en)(?=\/|$)/, '')
+  return pulito.replace(/^\/+|\/+$/g, '')
+}
+
+/** Le altre lingue di un articolo, lasciate sul documento da <LangMark>. */
+function traduzioniDalDocumento(): Record<string, string> {
+  if (typeof document === 'undefined') return {}
+  try { return JSON.parse(document.documentElement.dataset.traduzioni || '{}') } catch { return {} }
+}
+
+export function urlInLingua(pathname: string, target: Lang): string {
+  const p = (pathname || '/').replace(/\/+$/, '') || '/'
+  const casa = HOME_HREF[target]
+
+  // Articolo: la traduzione e' appesa al documento dalla pagina stessa.
+  if (p.startsWith('/news/')) {
+    const altro = traduzioniDalDocumento()[target]
+    return altro ? `/news/${altro}` : casa
+  }
+
+  // Rubrica: la sorella nell'altra lingua.
+  if (p.startsWith('/rubrica/')) {
+    const slug = p.slice('/rubrica/'.length)
+    const riga = RUBRICHE_PARALLELE.find(r => r.it === slug || r.de === slug || r.fr === slug || r.en === slug)
+    return riga ? `/rubrica/${riga[target]}` : casa
+  }
+
+  // Speciale: quello con lo stesso tag nell'altra lingua.
+  if (p.startsWith('/speciale/')) {
+    const slug = p.slice('/speciale/'.length)
+    const qui = tuttiSpeciali().find(s => s.slug === slug)
+    const la = qui && tuttiSpeciali().find(s => s.tag === qui.tag && s.lang === target)
+    return la ? `/speciale/${la.slug}` : casa
+  }
+
+  // Tag ed eventi: sono comuni alle quattro lingue, si resta dove si e'.
+  if (p.startsWith('/tag/') || p.startsWith('/eventi')) return p
+
+  // Pagine fisse tradotte.
+  const base = senzaPrefisso(p)
+  if (!base) return casa
+  const primo = base.split('/')[0]
+  if (PAGINE_TRADOTTE.includes(primo)) {
+    const resto = base.slice(primo.length)
+    return `${PREFISSI[target]}/${primo}${resto}` || casa
+  }
+
+  // Tutto il resto (concorsi, pubblicita, team, ultime-news...) esiste in una
+  // lingua sola: si cambia lingua andando a casa.
+  return casa
+}

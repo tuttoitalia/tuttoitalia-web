@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 import { NAV, UI, HOME_HREF, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
+import { urlInLingua } from '@/lib/urlLingua'
 import ThemeToggle from './ThemeToggle'
 import AccountMenu from './AccountMenu'
 
@@ -113,7 +114,7 @@ export default function Header() {
               {langOpen && (
                 <div className="absolute right-0 top-full mt-2 z-50 bg-card border border-line shadow-lg py-1 min-w-[150px]">
                   {LANGS.map(l => (
-                    <LinkCasa key={l.code} href={l.href} esterno={isEventi} onClick={() => setLangOpen(false)}
+                    <LinkCasa key={l.code} href={urlInLingua(pathname || '/', l.code)} esterno={isEventi} onClick={() => setLangOpen(false)}
                       className={`flex items-center gap-2 px-4 py-2 hover:bg-gray-50 font-cooper text-[14px] ${l.code === lang ? 'text-primary font-semibold' : 'text-ink'}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={l.flag} alt="" className="w-5 h-5 rounded-full object-cover" />

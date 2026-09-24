@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, LEGGI, UI } from '@/lib/content'
+import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, LEGGI, UI, traduzioniDi } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
@@ -114,7 +114,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
   return (
     <div>
-      <LangMark lang={a.lang} />
+      <LangMark lang={a.lang} traduzioni={traduzioniDi(a.slug)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
       <div className="border-t border-line">
