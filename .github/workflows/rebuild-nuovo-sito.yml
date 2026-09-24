@@ -31,11 +31,13 @@ jobs:
       - name: Installa dipendenze
         run: npm install --no-audit --no-fund
 
-      - name: Sincronizza gli articoli marcati dal gestionale
+      - name: Sincronizza dal gestionale gli articoli e le impostazioni del sito
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: node scripts/sync_nuovo_sito.mjs
+        run: |
+          node scripts/sync_nuovo_sito.mjs
+          node scripts/sync-impostazioni.mjs
 
       - name: Build del sito statico
         env:

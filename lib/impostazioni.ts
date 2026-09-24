@@ -1,0 +1,72 @@
+/**
+ * impostazioni.ts
+ *
+ * Menu, home e speciali arrivano dal gestionale (my.tuttoitalia.ch, tabella
+ * sito_impostazioni). Durante la ricostruzione `scripts/sync-impostazioni.mjs`
+ * li scarica dentro `content/impostazioni.json`, che qui viene importato come
+ * un qualsiasi modulo: cosi' funziona anche nei componenti client, dove non si
+ * puo' leggere dal disco.
+ *
+ * Se il gestionale non risponde, resta l'ultimo file scaricato (o quello
+ * versionato nel repo): il sito non si costruisce mai senza menu.
+ */
+import dati from '@/content/impostazioni.json'
+
+export type Lang = 'it' | 'de' | 'fr' | 'en'
+
+export type VoceMenu = { slug: string; label: string; visibile?: boolean }
+export type Speciale = {
+  slug: string
+  lang: Lang
+  titolo: string
+  sottotitolo?: string
+  tag: string
+  visibile?: boolean
+  inMenu?: boolean
+}
+export type BlocchiHome = {
+  heroEvidenza: boolean
+  sezioneVideo: boolean
+  boxEventi: boolean
+  newsletter: boolean
+}
+
+type Impostazioni = {
+  menu?: Partial<Record<Lang, VoceMenu[]>>
+  home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome> }
+  speciali?: Speciale[]
+}
+
+const I = dati as Impostazioni
+
+const BLOCCHI_BASE: BlocchiHome = {
+  heroEvidenza: true, sezioneVideo: true, boxEventi: true, newsletter: true,
+}
+
+/** Voci di menu visibili di una lingua, gia' in ordine. */
+export function menuDi(lang: Lang): VoceMenu[] {
+  const voci = I.menu?.[lang] ?? []
+  return voci.filter(v => v.slug && v.visibile !== false)
+}
+
+/** Rubriche scelte per la home; vuoto = decide il sito (le piu' ricche di articoli). */
+export function rubricheHome(lang: Lang): string[] {
+  return (I.home?.rubriche?.[lang] ?? []).filter(Boolean)
+}
+
+export function blocchiHome(): BlocchiHome {
+  return { ...BLOCCHI_BASE, ...(I.home?.blocchi ?? {}) }
+}
+
+/** Speciali pubblicati, di tutte le lingue. */
+export function tuttiSpeciali(): Speciale[] {
+  return (I.speciali ?? []).filter(s => s.slug && s.tag && s.visibile !== false)
+}
+
+export function specialiDi(lang: Lang): Speciale[] {
+  return tuttiSpeciali().filter(s => s.lang === lang)
+}
+
+export function specialeBySlug(slug: string): Speciale | undefined {
+  return tuttiSpeciali().find(s => s.slug === slug)
+}

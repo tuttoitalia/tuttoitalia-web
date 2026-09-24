@@ -3,6 +3,8 @@
 // fs) re-esporta tutto da qui, così i server component possono continuare a
 // importare da '@/lib/content'.
 
+import { menuDi, specialiDi } from './impostazioni'
+
 export type Lang = 'it' | 'de' | 'fr' | 'en'
 
 // Il campo `video` dell'export Webflow è un oggetto { url, metadata } con un link
@@ -90,8 +92,10 @@ export const CINEMA_SLUG: Record<Lang, string> = {
   it: 'cinema', de: 'kino', fr: 'cinema-french', en: 'cinema-english',
 }
 
-// Navigazione (11 rubriche) localizzata: slug reale della CMS + etichetta per lingua.
-export const NAV: Record<Lang, { label: string; slug: string }[]> = {
+// Navigazione: l'elenco vero arriva dal gestionale (vedi lib/impostazioni.ts e
+// NAV piu' sotto). Questo e' il menu con cui il sito e' nato, usato come riserva
+// se le impostazioni non contengono niente per quella lingua.
+const NAV_DI_PARTENZA: Record<Lang, { label: string; slug: string }[]> = {
   it: [
     { label: 'Attualità', slug: 'attualita' }, { label: 'Cinema', slug: 'cinema' },
     { label: 'Eventi', slug: 'eventi' }, { label: 'Gastronomia', slug: 'gastronomia' },
@@ -125,6 +129,22 @@ export const NAV: Record<Lang, { label: string; slug: string }[]> = {
     { label: 'Tourism', slug: 'tourism' }, { label: 'Wellness', slug: 'wellness-english' },
   ],
 }
+
+// Menu effettivo: quello salvato nel gestionale, con in coda gli speciali che
+// hanno chiesto di comparire nel menu. Se per una lingua non c'e' niente,
+// resta il menu di partenza.
+export const NAV: Record<Lang, { label: string; slug: string; href?: string }[]> = (() => {
+  const out = {} as Record<Lang, { label: string; slug: string; href?: string }[]>
+  for (const lang of ['it', 'de', 'fr', 'en'] as Lang[]) {
+    const dal_gestionale = menuDi(lang).map(v => ({ label: v.label, slug: v.slug }))
+    const base = dal_gestionale.length ? dal_gestionale : NAV_DI_PARTENZA[lang]
+    const speciali = specialiDi(lang)
+      .filter(s => s.inMenu)
+      .map(s => ({ label: s.titolo, slug: s.slug, href: `/speciale/${s.slug}` }))
+    out[lang] = [...base, ...speciali]
+  }
+  return out
+})()
 
 // Etichette UI localizzate (header, articolo, ecc.)
 export const UI: Record<Lang, {

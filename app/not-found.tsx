@@ -29,7 +29,7 @@ export default function NotFound() {
   const rubriche = NAV[lang].slice(0, 4)
   const suggeriti = [
     { label: HOME_LABEL[lang], href: home },
-    ...rubriche.map(r => ({ label: r.label, href: `/rubrica/${r.slug}` })),
+    ...rubriche.map(r => ({ label: r.label, href: r.href ?? `/rubrica/${r.slug}` })),
     { label: t.cerca, href: `${home}ricerca` },
   ]
 

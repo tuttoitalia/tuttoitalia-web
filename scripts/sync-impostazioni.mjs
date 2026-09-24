@@ -1,0 +1,100 @@
+#!/usr/bin/env node
+/**
+ * Impostazioni del sito: gestionale -> sito statico.
+ *
+ * Scarica da Supabase (tabella sito_impostazioni) menu, home e speciali e li
+ * scrive in content/impostazioni.json, che il sito importa a build time.
+ * Nello stesso giro RIMANDA INDIETRO il catalogo delle rubriche esistenti, cosi'
+ * il gestionale sa quali rubriche proporre senza doverle sapere a memoria.
+ *
+ *   node scripts/sync-impostazioni.mjs [--dry]
+ *
+ * Se il database non risponde o la tabella non c'e' ancora, lascia il file
+ * com'e' ed esce senza errore: il sito si ricostruisce con le ultime
+ * impostazioni conosciute invece di restare senza menu.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const CONTENT = path.join(ROOT, 'content')
+const FILE = path.join(CONTENT, 'impostazioni.json')
+const DRY = process.argv.includes('--dry')
+
+function creds() {
+  let url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  let key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) {
+    const p = process.env.PLATFORM_ENV || path.resolve(ROOT, '..', 'tuttoitalia-platform', '.env.local')
+    if (fs.existsSync(p)) {
+      for (const line of fs.readFileSync(p, 'utf8').split('\n')) {
+        const i = line.indexOf('=')
+        if (i < 0) continue
+        const k = line.slice(0, i).trim()
+        const v = line.slice(i + 1).trim().replace(/^"|"$/g, '')
+        if (k === 'NEXT_PUBLIC_SUPABASE_URL' && !url) url = v
+        if (k === 'SUPABASE_SERVICE_ROLE_KEY' && !key) key = v
+      }
+    }
+  }
+  return url && key ? { url: url.replace(/\/$/, ''), key } : null
+}
+
+const leggiJson = f => JSON.parse(fs.readFileSync(path.join(CONTENT, f), 'utf8'))
+
+async function main() {
+  const c = creds()
+  if (!c) {
+    console.log('Impostazioni: nessuna credenziale Supabase, tengo content/impostazioni.json com’è.')
+    return
+  }
+
+  const head = { apikey: c.key, Authorization: `Bearer ${c.key}`, 'Content-Type': 'application/json' }
+
+  // ── 1. scarica le impostazioni ──────────────────────────────────────────
+  let righe = []
+  try {
+    const r = await fetch(`${c.url}/rest/v1/sito_impostazioni?select=chiave,valore`, { headers: head })
+    if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)
+    righe = await r.json()
+  } catch (e) {
+    console.log(`Impostazioni: non lette (${e.message}). Tengo il file attuale.`)
+    return
+  }
+
+  const attuale = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {}
+  const valore = k => righe.find(x => x.chiave === k)?.valore
+  const nuovo = {
+    menu: valore('menu') ?? attuale.menu ?? {},
+    home: valore('home') ?? attuale.home ?? {},
+    speciali: valore('speciali') ?? attuale.speciali ?? [],
+  }
+
+  const voci = Object.values(nuovo.menu).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0)
+  console.log(`Impostazioni: ${voci} voci di menu, ${(nuovo.speciali || []).length} speciali.`)
+
+  if (!DRY) fs.writeFileSync(FILE, JSON.stringify(nuovo, null, 1) + '\n')
+
+  // ── 2. rimanda al gestionale il catalogo delle rubriche ─────────────────
+  try {
+    const cats = leggiJson('categorie.json')
+      .map(x => ({ slug: x.slug, nome: x.name, lang: x.lang }))
+      .sort((a, b) => a.lang.localeCompare(b.lang) || a.nome.localeCompare(b.nome))
+    if (!DRY) {
+      const r = await fetch(`${c.url}/rest/v1/sito_impostazioni?on_conflict=chiave`, {
+        method: 'POST',
+        headers: { ...head, Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify([{ chiave: 'rubriche-catalogo', valore: cats, aggiornato_il: new Date().toISOString() }]),
+      })
+      if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)
+    }
+    console.log(`Catalogo rubriche rimandato al gestionale: ${cats.length} voci.`)
+  } catch (e) {
+    console.log(`Catalogo rubriche non aggiornato (${e.message}): non blocca la ricostruzione.`)
+  }
+}
+
+main().catch(e => {
+  console.log(`Impostazioni: errore non bloccante (${e.message}).`)
+})

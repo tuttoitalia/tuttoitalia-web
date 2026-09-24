@@ -151,7 +151,7 @@ export default function Header() {
         <nav className={`hidden lg:flex items-center flex-wrap transition-all duration-200 ${compact ? 'pb-0.5' : 'pb-1.5'}`}>
           <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary">{t.home}</LinkCasa>
           {nav.map(r => (
-            <Link key={r.slug} href={`/rubrica/${r.slug}`}
+            <Link key={r.slug} href={r.href ?? `/rubrica/${r.slug}`}
               className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary whitespace-nowrap">
               {r.label}
             </Link>
@@ -165,7 +165,7 @@ export default function Header() {
           <nav className="container-tt py-3 grid grid-cols-2 gap-x-4">
             <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</LinkCasa>
             {nav.map(r => (
-              <Link key={r.slug} href={`/rubrica/${r.slug}`} onClick={() => setOpen(false)}
+              <Link key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} onClick={() => setOpen(false)}
                 className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">
                 {r.label}
               </Link>

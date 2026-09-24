@@ -36,7 +36,7 @@ export default function Footer() {
         <nav className="flex flex-wrap justify-center items-center gap-x-[17px] gap-y-1 mb-5">
           <Link href={home} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70">{UI[lang].home}</Link>
           {NAV[lang].map(r => (
-            <Link key={r.slug} href={`/rubrica/${r.slug}`} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70 whitespace-nowrap">
+            <Link key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70 whitespace-nowrap">
               {r.label}
             </Link>
           ))}

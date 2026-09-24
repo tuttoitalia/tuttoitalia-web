@@ -1,12 +1,21 @@
 import Link from 'next/link'
 import {
   articoliByLang, LEGGI, DI, articoliInEvidenza, articoliConVideo,
-  categoriePrincipali, CINEMA_SLUG, type Lang, type Articolo,
+  categoriePrincipali, categoriaBySlug, articoliByCategoria, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
+import { rubricheHome, blocchiHome } from '@/lib/impostazioni'
+
+// Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
+function sezioneDaSlug(slug: string) {
+  const cat = categoriaBySlug(slug)
+  if (!cat) return null
+  const articoli = articoliByCategoria(slug).slice(0, 4)
+  return articoli.length ? { cat, articoli } : null
+}
 
 const L: Record<Lang, {
   ultime: string; evidenza: string; video: string; cinema: string;
@@ -83,7 +92,14 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const sidebarMini = resto.slice(7, 12)    // mini-articoli sidebar destra
 
   const video = articoliConVideo(lang, 2)
-  const sezioni = categoriePrincipali(lang, 3)
+  // Rubriche in home: quelle scelte nel gestionale (in quell'ordine); se non
+  // ne e' stata scelta nessuna, restano le tre con piu' articoli.
+  const blocchi = blocchiHome()
+  const scelte = rubricheHome(lang)
+  const automatiche = categoriePrincipali(lang, 3)
+  const sezioni = scelte.length
+    ? scelte.map(slug => automatiche.find(x => x.cat.slug === slug) ?? sezioneDaSlug(slug)).filter(Boolean) as typeof automatiche
+    : automatiche
   const cinemaArts = arts.filter(a => a.category_slug === CINEMA_SLUG[lang]).slice(0, 3)
 
   return (
@@ -151,6 +167,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
             {/* colonna destra: eventi + mini articoli + banner (ad-sidebar) */}
             <aside>
               {/* box "Scopri tutti gli eventi" */}
+              {blocchi.boxEventi && (
               <div className="text-center mb-8">
                 <a href="https://concorsi.tuttoitalia.ch/CalendarioEventi" target="_blank" rel="noopener noreferrer" className="block group">
                   <h3 className="bt-heading font-cooper text-[22px] font-bold text-ink group-hover:text-primary mb-4">{t.eventiBox}</h3>
@@ -158,6 +175,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <img src="/eventi-svizzera.jpg" alt="Eventi italiani in Svizzera" loading="lazy" className="w-full max-w-[380px] mx-auto" />
                 </a>
               </div>
+
+              )}
 
               {/* mini articoli sidebar */}
               <div className="space-y-5">
@@ -193,10 +212,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       </section>
 
       {/* ===== Hero a tutto schermo #1 ===== */}
-      {hero1 && <FullscreenHero a={hero1} label={t.evidenza} lang={lang} />}
+      {blocchi.heroEvidenza && hero1 && <FullscreenHero a={hero1} label={t.evidenza} lang={lang} />}
 
       {/* ===== Sezione scura: Video della settimana / Al cinema ===== */}
-      {(video.length > 0 || cinemaArts.length > 0) && (
+      {blocchi.sezioneVideo && (video.length > 0 || cinemaArts.length > 0) && (
         <section className="bg-night py-10">
           <div className="container-tt">
             <div className="grid lg:grid-cols-[.75fr_.6fr] gap-x-[54px] gap-y-10">
@@ -280,7 +299,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       )}
 
       {/* ===== Hero a tutto schermo #2 ===== */}
-      {hero2 && <FullscreenHero a={hero2} label={t.evidenza} lang={lang} />}
+      {blocchi.heroEvidenza && hero2 && <FullscreenHero a={hero2} label={t.evidenza} lang={lang} />}
 
       {sezioni[2] && (
         <section className="container-tt mb-14">
@@ -299,6 +318,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       </section>
 
       {/* ===== Newsletter (sezione scura come il sito storico) ===== */}
+      {blocchi.newsletter && (
       <section className="bg-night py-24 sm:py-[150px]">
         <div className="container-tt">
           <div className="max-w-[635px] mx-auto text-center">
@@ -308,6 +328,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
           </div>
         </div>
       </section>
+      )}
     </div>
   )
 }

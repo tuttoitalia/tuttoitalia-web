@@ -1,0 +1,247 @@
+{
+ "menu": {
+  "it": [
+   {
+    "slug": "attualita",
+    "label": "Attualità",
+    "visibile": true
+   },
+   {
+    "slug": "cinema",
+    "label": "Cinema",
+    "visibile": true
+   },
+   {
+    "slug": "eventi",
+    "label": "Eventi",
+    "visibile": true
+   },
+   {
+    "slug": "gastronomia",
+    "label": "Gastronomia",
+    "visibile": true
+   },
+   {
+    "slug": "imprese",
+    "label": "Imprese",
+    "visibile": true
+   },
+   {
+    "slug": "motori",
+    "label": "Motori",
+    "visibile": true
+   },
+   {
+    "slug": "musica",
+    "label": "Musica",
+    "visibile": true
+   },
+   {
+    "slug": "politica",
+    "label": "Politica",
+    "visibile": true
+   },
+   {
+    "slug": "sport",
+    "label": "Sport",
+    "visibile": true
+   },
+   {
+    "slug": "turismo",
+    "label": "Turismo",
+    "visibile": true
+   },
+   {
+    "slug": "wellness-e-salute",
+    "label": "Wellness & Salute",
+    "visibile": true
+   }
+  ],
+  "de": [
+   {
+    "slug": "aktuell",
+    "label": "Aktuell",
+    "visibile": true
+   },
+   {
+    "slug": "kino",
+    "label": "Kino",
+    "visibile": true
+   },
+   {
+    "slug": "veranstaltungen",
+    "label": "Veranstaltungen",
+    "visibile": true
+   },
+   {
+    "slug": "gastronomie-german",
+    "label": "Gastronomie",
+    "visibile": true
+   },
+   {
+    "slug": "unternehmen",
+    "label": "Unternehmen",
+    "visibile": true
+   },
+   {
+    "slug": "motoren",
+    "label": "Motoren",
+    "visibile": true
+   },
+   {
+    "slug": "musik",
+    "label": "Musik",
+    "visibile": true
+   },
+   {
+    "slug": "politik",
+    "label": "Politik",
+    "visibile": true
+   },
+   {
+    "slug": "sport-german",
+    "label": "Sport",
+    "visibile": true
+   },
+   {
+    "slug": "tourismus",
+    "label": "Tourismus",
+    "visibile": true
+   },
+   {
+    "slug": "wellness-deutsch",
+    "label": "Wellness",
+    "visibile": true
+   }
+  ],
+  "fr": [
+   {
+    "slug": "actualite-french",
+    "label": "Actualité",
+    "visibile": true
+   },
+   {
+    "slug": "cinema-french",
+    "label": "Cinéma",
+    "visibile": true
+   },
+   {
+    "slug": "evenements",
+    "label": "Événements",
+    "visibile": true
+   },
+   {
+    "slug": "gastronomie-french",
+    "label": "Gastronomie",
+    "visibile": true
+   },
+   {
+    "slug": "entreprises",
+    "label": "Entreprises",
+    "visibile": true
+   },
+   {
+    "slug": "moteurs",
+    "label": "Moteurs",
+    "visibile": true
+   },
+   {
+    "slug": "musique",
+    "label": "Musique",
+    "visibile": true
+   },
+   {
+    "slug": "politique",
+    "label": "Politique",
+    "visibile": true
+   },
+   {
+    "slug": "sport-french",
+    "label": "Sport",
+    "visibile": true
+   },
+   {
+    "slug": "tourisme",
+    "label": "Tourisme",
+    "visibile": true
+   },
+   {
+    "slug": "wellness-fr",
+    "label": "Wellness",
+    "visibile": true
+   }
+  ],
+  "en": [
+   {
+    "slug": "actuality",
+    "label": "Actuality",
+    "visibile": true
+   },
+   {
+    "slug": "cinema-english",
+    "label": "Cinema",
+    "visibile": true
+   },
+   {
+    "slug": "events",
+    "label": "Events",
+    "visibile": true
+   },
+   {
+    "slug": "gastronomy",
+    "label": "Gastronomy",
+    "visibile": true
+   },
+   {
+    "slug": "business",
+    "label": "Business",
+    "visibile": true
+   },
+   {
+    "slug": "car-motorcycle",
+    "label": "Motors",
+    "visibile": true
+   },
+   {
+    "slug": "music",
+    "label": "Music",
+    "visibile": true
+   },
+   {
+    "slug": "politics",
+    "label": "Politics",
+    "visibile": true
+   },
+   {
+    "slug": "sports-english",
+    "label": "Sports",
+    "visibile": true
+   },
+   {
+    "slug": "tourism",
+    "label": "Tourism",
+    "visibile": true
+   },
+   {
+    "slug": "wellness-english",
+    "label": "Wellness",
+    "visibile": true
+   }
+  ]
+ },
+ "home": {
+  "rubriche": {
+   "it": [],
+   "de": [],
+   "fr": [],
+   "en": []
+  },
+  "blocchi": {
+   "heroEvidenza": true,
+   "sezioneVideo": true,
+   "boxEventi": true,
+   "newsletter": true
+  }
+ },
+ "speciali": []
+}
