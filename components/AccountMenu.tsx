@@ -49,6 +49,15 @@ export default function AccountMenu({ lang }: { lang: string }) {
     return () => { window.removeEventListener('membro', agg); window.removeEventListener('storage', agg) }
   }, [])
 
+  // altre pagine (es. /membri) aprono la modale con: dispatchEvent(new CustomEvent('apri-accesso', { detail: 'registra' }))
+  useEffect(() => {
+    const apri = (e: Event) => {
+      setModo((e as CustomEvent).detail === 'registra' ? 'registra' : 'login'); setErr(''); setOpen(true)
+    }
+    window.addEventListener('apri-accesso', apri)
+    return () => window.removeEventListener('apri-accesso', apri)
+  }, [])
+
   // chiudi il dropdown utente cliccando fuori
   useEffect(() => {
     if (!menu) return
