@@ -30,7 +30,7 @@ function corpoConBanner(html: string, lang: string) {
     if (chiuso && dopo.has(i + 1)) {
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
       out.push(
-        <div key={'b' + i} className="my-9">
+        <div key={'b' + i} className="my-16">
           <BannerSlot slot={`articolo-inline-${i + 1}`} variant="square" lang={lang} label="top" boxed />
         </div>,
       )
