@@ -6,8 +6,14 @@ import { HOME_HREF } from '@/lib/i18n'
 import { leggiMembro, type Membro } from '@/lib/membro'
 
 // Pagina informativa /membri: cosa si ottiene registrandosi e cosa aggiunge la membership.
-// Quando un servizio va online basta togliere `presto: true` qui sotto.
+// Un servizio non ancora pronto si segna con `presto: true` (etichetta "In arrivo").
 type Servizio = { k: string; icona: string; presto?: boolean }
+// pagina del servizio (relativa alla home della lingua); account = area membri
+const LINK: Record<string, string> = {
+  profilo: 'account', salvati: 'account', commenti: 'ultime-news', concorsi: 'account?tab=concorsi', newsletter: 'account?tab=newsletter', votazioni: 'account?tab=newsletter',
+  incontri: 'incontri', lavoro: 'lavoro', mercatino: 'mercatino', immobiliare: 'immobiliare', sport: 'sport-coni',
+  benessere: 'benessere', alimentazione: 'alimentazione', beauty: 'beauty',
+}
 const GRUPPI: { k: 'account' | 'community' | 'stile'; servizi: Servizio[] }[] = [
   { k: 'account', servizi: [
     { k: 'profilo', icona: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-3.87 3.58-7 8-7s8 3.13 8 7' },
@@ -18,16 +24,16 @@ const GRUPPI: { k: 'account' | 'community' | 'stile'; servizi: Servizio[] }[] = 
     { k: 'votazioni', icona: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11' },
   ] },
   { k: 'community', servizi: [
-    { k: 'incontri', icona: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z', presto: true },
-    { k: 'lavoro', icona: 'M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16', presto: true },
-    { k: 'mercatino', icona: 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01', presto: true },
-    { k: 'immobiliare', icona: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10', presto: true },
-    { k: 'sport', icona: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10zM2 12h20', presto: true },
+    { k: 'incontri', icona: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z' },
+    { k: 'lavoro', icona: 'M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16' },
+    { k: 'mercatino', icona: 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01' },
+    { k: 'immobiliare', icona: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10' },
+    { k: 'sport', icona: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10zM2 12h20' },
   ] },
   { k: 'stile', servizi: [
-    { k: 'benessere', icona: 'M22 12h-4l-3 9L9 3l-3 9H2', presto: true },
-    { k: 'alimentazione', icona: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zM21 15v7', presto: true },
-    { k: 'beauty', icona: 'M12 22c4-3 7-6.5 7-11a7 7 0 0 0-14 0c0 4.5 3 8 7 11zM12 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', presto: true },
+    { k: 'benessere', icona: 'M22 12h-4l-3 9L9 3l-3 9H2' },
+    { k: 'alimentazione', icona: 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zM21 15v7' },
+    { k: 'beauty', icona: 'M12 22c4-3 7-6.5 7-11a7 7 0 0 0-14 0c0 4.5 3 8 7 11zM12 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6z' },
   ] },
 ]
 
@@ -46,12 +52,12 @@ type Testi = {
 const T: Record<Lang, Testi> = {
   it: {
     kicker: 'Area membri', titolo: 'Registrati a tuttoItalia.ch',
-    intro: 'Con un account gratuito entri nella community degli italiani in Svizzera: concorsi, newsletter, articoli salvati, commenti. Presto anche incontri, lavoro, mercatino e casa in Italia. Tutto in un unico account.',
+    intro: 'Con un account gratuito entri nella community degli italiani in Svizzera: incontri, lavoro, mercatino, casa in Italia, concorsi e newsletter. Tutto in un unico account.',
     statN: "57'200", statL: 'membri fanno già parte della community',
     ctaReg: 'Registrati gratis', ctaAccount: 'Vai al tuo account', ctaPiani: 'Confronta i piani', attivo: 'Disponibile', presto: 'In arrivo',
     gruppi: {
       account: { titolo: 'Subito disponibili', sub: 'Li usi dal primo giorno, appena crei il tuo account.' },
-      community: { titolo: 'Servizi per la community', sub: 'Gratuiti per chi è registrato. Li attiviamo uno alla volta nei prossimi mesi.' },
+      community: { titolo: 'Servizi per la community', sub: 'Gratuiti per chi è registrato. Ogni annuncio e ogni profilo viene controllato dalla redazione.' },
       stile: { titolo: 'Stile di vita', sub: 'Contenuti e guide per vivere bene alla maniera italiana.' },
     },
     servizi: {
@@ -78,18 +84,18 @@ const T: Record<Lang, Testi> = {
       ['La registrazione costa qualcosa?', 'No. Registrarsi è gratuito e lo resta. La membership a pagamento è facoltativa: aggiunge solo vantaggi extra.'],
       ['Quali dati mi chiedete?', 'Bastano nome, email e una password. Il comune di origine è facoltativo: serve solo per gli avvisi di voto.'],
       ['Posso cancellarmi quando voglio?', 'Sì. Dal tuo account puoi disattivare la newsletter in ogni momento oppure eliminare l\'account in modo definitivo.'],
-      ['Quando arrivano i nuovi servizi?', 'Li attiviamo uno alla volta nei prossimi mesi. Chi è registrato riceve un avviso via email quando un servizio va online.'],
+      ['Chi controlla annunci e profili?', 'La redazione. Ogni annuncio, profilo o club viene approvato prima di andare online. Puoi segnalare in ogni momento un contenuto sospetto.'],
     ],
     finaleH: 'Entra nella community', finaleP: 'Bastano pochi secondi: nome, email e password.',
   },
   de: {
     kicker: 'Mitgliederbereich', titolo: 'Registriere dich bei tuttoItalia.ch',
-    intro: 'Mit einem kostenlosen Konto wirst du Teil der Community der Italiener in der Schweiz: Gewinnspiele, Newsletter, gespeicherte Artikel, Kommentare. Bald auch Kontakte, Jobs, Marktplatz und Immobilien in Italien. Alles in einem Konto.',
+    intro: 'Mit einem kostenlosen Konto wirst du Teil der Community der Italiener in der Schweiz: Kontakte, Jobs, Marktplatz, Immobilien in Italien, Gewinnspiele und Newsletter. Alles in einem Konto.',
     statN: "57'200", statL: 'Mitglieder sind bereits dabei',
     ctaReg: 'Kostenlos registrieren', ctaAccount: 'Zu deinem Konto', ctaPiani: 'Pläne vergleichen', attivo: 'Verfügbar', presto: 'Demnächst',
     gruppi: {
       account: { titolo: 'Sofort verfügbar', sub: 'Ab dem ersten Tag nutzbar, sobald du dein Konto erstellt hast.' },
-      community: { titolo: 'Dienste für die Community', sub: 'Kostenlos für registrierte Mitglieder. Wir schalten sie in den kommenden Monaten nach und nach frei.' },
+      community: { titolo: 'Dienste für die Community', sub: 'Kostenlos für registrierte Mitglieder. Jedes Inserat und jedes Profil wird von der Redaktion geprüft.' },
       stile: { titolo: 'Lifestyle', sub: 'Inhalte und Ratgeber für ein Leben auf italienische Art.' },
     },
     servizi: {
@@ -116,18 +122,18 @@ const T: Record<Lang, Testi> = {
       ['Kostet die Registrierung etwas?', 'Nein. Die Registrierung ist und bleibt kostenlos. Die kostenpflichtige Mitgliedschaft ist freiwillig und bietet zusätzliche Vorteile.'],
       ['Welche Daten braucht ihr?', 'Name, E-Mail und ein Passwort genügen. Die Herkunftsgemeinde ist freiwillig und dient nur den Abstimmungshinweisen.'],
       ['Kann ich mich jederzeit abmelden?', 'Ja. In deinem Konto kannst du den Newsletter jederzeit abbestellen oder das Konto endgültig löschen.'],
-      ['Wann kommen die neuen Dienste?', 'Wir schalten sie in den kommenden Monaten nach und nach frei. Registrierte Mitglieder erhalten eine E-Mail, sobald ein Dienst online ist.'],
+      ['Wer prüft Inserate und Profile?', 'Die Redaktion. Jedes Inserat, Profil oder jeder Club wird vor der Veröffentlichung freigegeben. Verdächtige Inhalte kannst du jederzeit melden.'],
     ],
     finaleH: 'Werde Teil der Community', finaleP: 'Dauert nur wenige Sekunden: Name, E-Mail und Passwort.',
   },
   fr: {
     kicker: 'Espace membres', titolo: 'Inscrivez-vous sur tuttoItalia.ch',
-    intro: 'Avec un compte gratuit, vous rejoignez la communauté des Italiens en Suisse : concours, newsletter, articles enregistrés, commentaires. Bientôt aussi rencontres, emploi, petites annonces et immobilier en Italie. Tout dans un seul compte.',
+    intro: 'Avec un compte gratuit, vous rejoignez la communauté des Italiens en Suisse : rencontres, emploi, petites annonces, immobilier en Italie, concours et newsletter. Tout dans un seul compte.',
     statN: "57'200", statL: 'membres font déjà partie de la communauté',
     ctaReg: 'Inscription gratuite', ctaAccount: 'Accéder à votre compte', ctaPiani: 'Comparer les offres', attivo: 'Disponible', presto: 'Bientôt',
     gruppi: {
       account: { titolo: 'Disponibles tout de suite', sub: 'Vous les utilisez dès le premier jour, une fois votre compte créé.' },
-      community: { titolo: 'Services pour la communauté', sub: 'Gratuits pour les membres inscrits. Nous les activons un par un au cours des prochains mois.' },
+      community: { titolo: 'Services pour la communauté', sub: 'Gratuits pour les membres inscrits. Chaque annonce et chaque profil est vérifié par la rédaction.' },
       stile: { titolo: 'Art de vivre', sub: 'Contenus et guides pour bien vivre à l\'italienne.' },
     },
     servizi: {
@@ -154,18 +160,18 @@ const T: Record<Lang, Testi> = {
       ['L\'inscription est-elle payante ?', 'Non. L\'inscription est gratuite et le reste. L\'adhésion payante est facultative : elle ajoute seulement des avantages.'],
       ['Quelles données demandez-vous ?', 'Un nom, une adresse e-mail et un mot de passe suffisent. La commune d\'origine est facultative : elle sert uniquement aux alertes de vote.'],
       ['Puis-je me désinscrire à tout moment ?', 'Oui. Depuis votre compte, vous pouvez désactiver la newsletter ou supprimer définitivement votre compte.'],
-      ['Quand arrivent les nouveaux services ?', 'Nous les activons un par un au cours des prochains mois. Les membres inscrits reçoivent un e-mail dès qu\'un service est en ligne.'],
+      ['Qui vérifie les annonces et les profils ?', 'La rédaction. Chaque annonce, profil ou club est approuvé avant sa mise en ligne. Vous pouvez signaler à tout moment un contenu suspect.'],
     ],
     finaleH: 'Rejoignez la communauté', finaleP: 'Quelques secondes suffisent : nom, e-mail et mot de passe.',
   },
   en: {
     kicker: 'Members area', titolo: 'Join tuttoItalia.ch',
-    intro: 'A free account makes you part of the community of Italians in Switzerland: contests, newsletter, saved articles, comments. Soon also dating, jobs, marketplace and property in Italy. All in one account.',
+    intro: 'A free account makes you part of the community of Italians in Switzerland: dating, jobs, marketplace, property in Italy, contests and newsletter. All in one account.',
     statN: "57'200", statL: 'members are already part of the community',
     ctaReg: 'Register for free', ctaAccount: 'Go to your account', ctaPiani: 'Compare plans', attivo: 'Available', presto: 'Coming soon',
     gruppi: {
       account: { titolo: 'Available right away', sub: 'Use them from day one, as soon as you create your account.' },
-      community: { titolo: 'Community services', sub: 'Free for registered members. We are rolling them out one by one over the coming months.' },
+      community: { titolo: 'Community services', sub: 'Free for registered members. Every listing and profile is checked by the editorial team.' },
       stile: { titolo: 'Lifestyle', sub: 'Content and guides for living well the Italian way.' },
     },
     servizi: {
@@ -192,7 +198,7 @@ const T: Record<Lang, Testi> = {
       ['Does registration cost anything?', 'No. Registration is free and will stay free. The paid membership is optional and only adds extra benefits.'],
       ['What data do you ask for?', 'Just your name, email and a password. Your home town is optional and is only used for voting alerts.'],
       ['Can I leave whenever I want?', 'Yes. From your account you can turn off the newsletter at any time or delete your account permanently.'],
-      ['When will the new services arrive?', 'We are rolling them out one by one over the coming months. Registered members get an email as soon as a service goes live.'],
+      ['Who checks listings and profiles?', 'The editorial team. Every listing, profile or club is approved before it goes live. You can report suspicious content at any time.'],
     ],
     finaleH: 'Join the community', finaleP: 'It takes a few seconds: name, email and password.',
   },
@@ -264,7 +270,7 @@ export default function Membri({ lang }: { lang: Lang }) {
             {g.servizi.map(s => {
               const [titolo, testo] = t.servizi[s.k]
               return (
-                <div key={s.k} className="rounded-xl border border-line bg-card p-5 flex flex-col">
+                <a key={s.k} href={`${home}${LINK[s.k] || ''}`} className="rounded-xl border border-line bg-card p-5 flex flex-col hover:border-primary transition-colors">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <span className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-none"><Icona d={s.icona} /></span>
                     <span className={`font-cooper font-semibold text-[11px] uppercase tracking-[.08em] rounded-full px-2.5 py-1 ${s.presto ? 'bg-line/60 text-meta' : 'bg-brand-green/10 text-brand-green'}`}>
@@ -273,7 +279,7 @@ export default function Membri({ lang }: { lang: Lang }) {
                   </div>
                   <h3 className="card-title">{titolo}</h3>
                   <p className="font-sans text-[14px] leading-[22px] text-corpo mt-1.5">{testo}</p>
-                </div>
+                </a>
               )
             })}
           </div>

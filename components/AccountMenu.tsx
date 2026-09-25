@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { HOME_HREF } from '@/lib/i18n'
+import { TC } from '@/lib/community-testi'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -112,6 +113,10 @@ export default function AccountMenu({ lang }: { lang: string }) {
               </div>
               <a href={`${HOME_HREF[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]}account`} onClick={() => setMenu(false)}
                 className="block px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{t.area}</a>
+              {(['annunci', 'messaggi'] as const).map(k => (
+                <a key={k} href={`${HOME_HREF[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]}account?tab=${k}`} onClick={() => setMenu(false)}
+                  className="block px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{TC[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang].acc[k]}</a>
+              ))}
               <button type="button" onClick={() => { salvaMembro(null); setMenu(false) }}
                 className="w-full text-left px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary border-t border-line">{t.esci}</button>
             </div>

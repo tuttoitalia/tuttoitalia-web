@@ -4,10 +4,13 @@ import { useEffect, useState, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, HOME_HREF } from '@/lib/i18n'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
+import { TC } from '@/lib/community-testi'
+import { MieiAnnunci, Messaggi, Membership } from '@/components/community/AccountCommunity'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 type Lang = 'it' | 'de' | 'fr' | 'en'
-type Tab = 'profilo' | 'salvati' | 'concorsi' | 'newsletter'
+type Tab = 'profilo' | 'salvati' | 'concorsi' | 'newsletter' | 'annunci' | 'messaggi' | 'membership'
+const TABS: Tab[] = ['profilo', 'salvati', 'concorsi', 'newsletter', 'annunci', 'messaggi', 'membership']
 
 type Salvato = { slug: string; titolo: string | null; url: string | null; foto: string | null; lang: string | null; salvato_at: string }
 type Partecipazione = { concorso: string; evento: string | null; esito: string; premio: string | null; data: string }
@@ -94,6 +97,11 @@ export default function AccountPanel() {
   const [pronto, setPronto] = useState(false)
   const [tab, setTab] = useState<Tab>('profilo')
 
+  // ?tab=messaggi (link dalle email di avviso e dalle pagine community)
+  useEffect(() => {
+    try { const q = new URLSearchParams(window.location.search).get('tab') as Tab | null; if (q && TABS.includes(q)) setTab(q) } catch { /* */ }
+  }, [])
+
   useEffect(() => {
     const agg = () => { setMembro(leggiMembro()); setPronto(true) }
     agg()
@@ -127,6 +135,8 @@ export default function AccountPanel() {
   const tabs: { id: Tab; label: string }[] = [
     { id: 'profilo', label: t.profilo }, { id: 'salvati', label: t.salvati },
     { id: 'concorsi', label: t.concorsi }, { id: 'newsletter', label: t.newsletter },
+    { id: 'annunci', label: TC[lang].acc.annunci }, { id: 'messaggi', label: TC[lang].acc.messaggi },
+    { id: 'membership', label: TC[lang].acc.membership },
   ]
 
   return (
@@ -150,6 +160,9 @@ export default function AccountPanel() {
       {tab === 'salvati' && <Salvati t={t} lang={lang} auth={auth} />}
       {tab === 'concorsi' && <Concorsi t={t} auth={auth} />}
       {tab === 'newsletter' && <Newsletter t={t} lang={lang} auth={auth} />}
+      {tab === 'annunci' && <MieiAnnunci lang={lang} />}
+      {tab === 'messaggi' && <Messaggi lang={lang} />}
+      {tab === 'membership' && <Membership lang={lang} />}
     </div>
   )
 }
