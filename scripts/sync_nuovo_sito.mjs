@@ -109,7 +109,54 @@ for (const r of righe) {
 }
 console.log(`Riepilogo: nuovi ${nuovi}, aggiornati ${aggiornati}, categorie nuove ${catNuove}`)
 
+// ── Collegamenti fra lingue decisi nel gestionale ──────────────────────────
+// «Traduci + collega» salva sulle righe versione_it/de/fr/en (id delle sorelle).
+// Sono il collegamento ESATTO: build-traduzioni.mjs li preferisce agli indizi
+// (foto, data, numeri del titolo), che sbagliano quando una versione ha
+// un'altra copertina o un'altra data.
+const perId = new Map(righe.map(r => [r.id, r]))
+// Si seguono i rimandi per qualche giro: una versione DE puo' puntare solo alla IT
+// e la IT alle altre.
+for (let giro = 0; giro < 3; giro++) {
+  const daCercare = new Set()
+  for (const r of perId.values()) for (const l of ['it', 'de', 'fr', 'en']) {
+    const v = r['versione_' + l]
+    if (v && !perId.has(v)) daCercare.add(v)
+  }
+  if (!daCercare.size) break
+  const lista = [...daCercare]
+  for (let i = 0; i < lista.length; i += 80) {
+    const lotto = lista.slice(i, i + 80).map(id => `"${id}"`).join(',')
+    const r2 = await fetch(`${url}/rest/v1/web_articoli?id=in.(${encodeURIComponent(lotto)})&select=id,slug,lang,stato,pubblica_nuovo_sito,versione_it,versione_de,versione_fr,versione_en`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+    if (r2.ok) for (const x of await r2.json()) perId.set(x.id, x)
+    else console.log(`   ! collegamenti: lettura versioni non riuscita (${r2.status})`)
+  }
+}
+// Gruppi: un articolo e tutte le versioni che punta (o che lo puntano).
+const capo = new Map()
+const trova = id => { while (capo.get(id) && capo.get(id) !== id) id = capo.get(id); return id }
+const unisci = (a, b) => { capo.set(a, capo.get(a) || a); capo.set(b, capo.get(b) || b); const ra = trova(a), rb = trova(b); if (ra !== rb) capo.set(rb, ra) }
+for (const r of perId.values()) {
+  capo.set(r.id, capo.get(r.id) || r.id)
+  for (const l of ['it', 'de', 'fr', 'en']) { const v = r['versione_' + l]; if (v && perId.has(v)) unisci(r.id, v) }
+}
+const gruppiGest = new Map()
+for (const r of perId.values()) {
+  if (!r.slug || !r.lang || r.stato !== 'pubblicato' || !r.pubblica_nuovo_sito) continue   // solo cio' che sta sul sito
+  const k = trova(r.id)
+  if (!gruppiGest.has(k)) gruppiGest.set(k, [])
+  gruppiGest.get(k).push(r)
+}
+const collegamenti = {}
+for (const g of gruppiGest.values()) {
+  if (g.length < 2) continue
+  if (new Set(g.map(r => r.lang)).size !== g.length) continue          // due versioni nella stessa lingua: ambiguo
+  for (const a of g) collegamenti[a.slug] = Object.fromEntries(g.filter(b => b.slug !== a.slug).map(b => [b.lang, b.slug]))
+}
+console.log(`Collegamenti fra lingue dal gestionale: ${Object.keys(collegamenti).length} articoli`)
+
 if (DRY) { console.log('DRY: nessuna scrittura.'); process.exit(0) }
 writeJson('articoli.json', articoli)
 if (catNuove) writeJson('categorie.json', categorie)
+fs.writeFileSync(path.join(CONTENT, 'traduzioni-gestionale.json'), JSON.stringify(collegamenti) + '\n')
 console.log('Scritto content/articoli.json' + (catNuove ? ' + content/categorie.json' : '') + '. Ora: build + deploy.')

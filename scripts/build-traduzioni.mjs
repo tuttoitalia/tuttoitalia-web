@@ -132,5 +132,22 @@ for (const g of gruppi) {
   }
 }
 
+// ── Collegamenti esatti dal gestionale («Traduci + collega») ────────────────
+// Scritti da sync_nuovo_sito.mjs: valgono piu' degli indizi. Si tengono solo le
+// versioni che esistono davvero sul sito.
+let esatti = 0
+try {
+  const gest = JSON.parse(fs.readFileSync(path.join(CONTENT, 'traduzioni-gestionale.json'), 'utf8'))
+  const sulSito = new Set(articoli.map(a => a.slug))
+  for (const [slug, altre] of Object.entries(gest)) {
+    if (!sulSito.has(slug)) continue
+    const valide = Object.fromEntries(Object.entries(altre).filter(([, s]) => sulSito.has(s)))
+    if (!Object.keys(valide).length) continue
+    if (!mappa[slug]) legati++
+    mappa[slug] = { ...(mappa[slug] || {}), ...valide }
+    esatti++
+  }
+} catch { /* file assente: si usano solo gli indizi */ }
+
 fs.writeFileSync(path.join(CONTENT, 'traduzioni.json'), JSON.stringify(mappa) + '\n')
-console.log(`traduzioni.json: ${legati} articoli collegati (${perFoto.size} gruppi per foto, ${divisi} divisi per titolo, ${uniti} riuniti per notizia, ${scartati} scartati).`)
+console.log(`traduzioni.json: ${legati} articoli collegati (${perFoto.size} gruppi per foto, ${divisi} divisi per titolo, ${uniti} riuniti per notizia, ${scartati} scartati, ${esatti} dal gestionale).`)
