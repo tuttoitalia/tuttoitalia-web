@@ -270,7 +270,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                             style={{ backgroundImage: `url("${r.thumb || r.image}")` }} />
                         </span>
                       )}
-                      <span className="font-cooper font-semibold text-[15px] leading-5 text-ink group-hover:text-primary transition-colors">{r.title}</span>
+                      <span className="block">
+                        <span className="block font-cooper font-semibold text-[15px] leading-5 text-ink group-hover:text-primary transition-colors">{r.title}</span>
+                        <span className="leggi mt-2 inline-block">{LEGGI[a.lang]}</span>
+                      </span>
                     </Link>
                   ))}
                 </div>
