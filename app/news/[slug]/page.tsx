@@ -130,7 +130,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
             </Link>
           )}
-          <h1 className="font-cooper font-bold text-ink text-[30px] leading-[36px] sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance] line-clamp-2">
+          <h1 className="font-cooper font-bold text-ink text-[28px] leading-[33px] sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance]">
             {a.title}
           </h1>
         </div>
@@ -151,7 +151,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {/* ===== Sottotitolo (lede) SOTTO la foto Hero ===== */}
       {a.subtitle && (
         <div className="max-w-[860px] mx-auto text-center px-5 sm:px-8 mt-7">
-          <p className="font-sans text-[19px] sm:text-[21px] leading-[31px] text-corpo">{a.subtitle}</p>
+          <p className="font-sans text-[18px] leading-[25px] sm:text-[21px] sm:leading-[29px] text-corpo">{a.subtitle}</p>
         </div>
       )}
 
