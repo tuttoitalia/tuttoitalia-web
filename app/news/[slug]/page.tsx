@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, LEGGI, UI, traduzioniDi } from '@/lib/content'
+import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, UI, traduzioniDi } from '@/lib/content'
+import { tagVisibili } from '@/lib/tag'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
@@ -101,6 +102,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
   const t = UI[a.lang]
   const conPagina = tagConPagina()
+  // Tag: 4-6 visibili sotto l'articolo, TUTTI nei dati strutturati (keywords)
+  const contaTag = new Map(tutteTag().map(tg => [tg.slug, tg.count]))
+  const tagMostrati = tagVisibili(a.tags || [], slug => contaTag.get(slug) ?? 0)
+  const keywordsLd = [...new Set((a.tags || []).map(tg => tg.name.trim()).filter(Boolean))]
 
   // Dimensione della foto hero (da content/foto-layout.json → a.foto_size).
   // Classi LETTERALI: servono a Tailwind per generarle in fase di build.
@@ -128,6 +133,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     author: { '@type': a.author ? 'Person' : 'Organization', name: autore },
     publisher: { '@type': 'Organization', name: 'tuttoItalia.ch', logo: { '@type': 'ImageObject', url: 'https://www.tuttoitalia.ch/logo.svg' } },
     mainEntityOfPage: { '@type': 'WebPage', '@id': shareUrl },
+    ...(keywordsLd.length ? { keywords: keywordsLd.join(', ') } : {}),
   }
 
   return (
@@ -234,11 +240,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               )}
 
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}
-              {a.tags && a.tags.length > 0 && (
+              {tagMostrati.length > 0 && (
                 <div className="mt-10 pt-7 border-t border-line">
                   <div className="meta-text mb-3">{TAG_T[a.lang]}</div>
                   <div className="flex flex-wrap gap-2">
-                    {a.tags.map(tg => conPagina.has(tg.slug) ? (
+                    {tagMostrati.map(tg => conPagina.has(tg.slug) ? (
                       <Link key={tg.slug} href={`/tag/${tg.slug}`}
                         className="inline-block font-sans text-[13px] leading-5 px-3 py-1 rounded-full border border-line text-corpo hover:border-primary hover:text-primary transition-colors">
                         {tg.name}

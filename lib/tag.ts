@@ -16,3 +16,43 @@
 // Vale sia per il <meta robots> (app/tag/[slug]) sia per la sitemap
 // (app/sitemap.ts): le due cose devono dire la stessa identica cosa.
 export const SOGLIA_TAG_INDEX = Infinity
+
+// ─── Tag visibili sotto l'articolo ────────────────────────────────────────────
+// Sotto l'articolo se ne mostrano pochi (4-6), quelli che portano a pagine utili:
+// artista, locale, citta', tour. Gli altri NON si cancellano: restano nel tag
+// dell'articolo e finiscono nei dati strutturati (JSON-LD `keywords`), invisibili
+// al lettore ma letti da motori di ricerca e AI. Un muro di 20+ etichette quasi
+// uguali ("Concerto Zurigo, Losanna", "concerti italiani Zurigo, Losanna") e'
+// rumore per chi legge e sa di keyword stuffing per i motori.
+export const TAG_VISIBILI_MAX = 6
+export const TAG_VISIBILI_MIN = 4
+
+// Etichette SEO generiche o composte: mai tra le visibili.
+const RUMORE = /,|^(biglietti|tickets?|billets?|eventi|events?|concerti|concert[io]?|musica|tuttoitalia)\b|\btuttoitalia\b/i
+const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+
+export function tagVisibili<T extends { slug: string; name: string }>(tags: T[], conteggio: (slug: string) => number): T[] {
+  const puliti = tags.filter(t => !RUMORE.test(t.name.trim()))
+  // Piu' articoli = pagina tag piu' ricca = soggetto vero; a parita', nome piu' corto.
+  const ordinati = [...puliti].sort((a, b) => (conteggio(b.slug) - conteggio(a.slug)) || (a.name.length - b.name.length))
+  const scelti: T[] = []
+  const gemello = (t: T) => { const n = norm(t.name); return scelti.some(s => { const m = norm(s.name); return n.includes(m) || m.includes(n) }) }
+  // Prima i tag con una pagina (almeno un articolo), fino a 6; poi, solo per
+  // arrivare a 4, anche quelli senza pagina. Niente quasi-gemelli
+  // ("Hallenstadion Zurigo" se c'e' gia' "Hallenstadion").
+  for (const t of ordinati) {
+    if (scelti.length >= TAG_VISIBILI_MAX) break
+    if (conteggio(t.slug) > 0 && !gemello(t)) scelti.push(t)
+  }
+  for (const t of ordinati) {
+    if (scelti.length >= TAG_VISIBILI_MIN) break
+    if (!scelti.includes(t) && !gemello(t)) scelti.push(t)
+  }
+  // Se i "puliti" non bastano, si completa fino a 4 con gli altri, nell'ordine originale.
+  for (const t of tags) {
+    if (scelti.length >= TAG_VISIBILI_MIN) break
+    if (!scelti.includes(t)) scelti.push(t)
+  }
+  // Nell'ordine in cui la redazione li ha scritti
+  return tags.filter(t => scelti.includes(t))
+}
