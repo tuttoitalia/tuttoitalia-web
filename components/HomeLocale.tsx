@@ -84,13 +84,6 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
 
 export default function HomeLocale({ lang }: { lang: Lang }) {
   const t = L[lang]
-  // Fascia «Dalla tua regione»: notizie della macrozona del visitatore (risolta nel browser).
-  const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name })
-  const perZona = {
-    italiana: articoliPerZona(lang, 'italiana', 4).map(slimCard),
-    francese: articoliPerZona(lang, 'francese', 4).map(slimCard),
-    tedesca: articoliPerZona(lang, 'tedesca', 4).map(slimCard),
-  } as Record<Zona, CardRegione[]>
   // Digest di prima pagina nell'ordine deciso dal pannello «Anteprima Home»
   // (home_pos a mano, poi per data). Gli hero in evidenza restano su evidenza_pos.
   const arts = articoliHome(lang)
@@ -103,6 +96,14 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const resto = arts.filter(a => !usati.has(a.slug))
   const ultime = resto.slice(0, 7)          // colonna "Ultime News" accanto al featured (lunga come il sito storico, così il featured resta fisso a lungo)
   const sidebarMini = resto.slice(7, 12)    // mini-articoli sidebar destra
+
+  // Fascia «Dalla tua regione»: notizie della macrozona del visitatore (risolta nel browser).
+  // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
+  // si prendono le successive notizie locali non ancora mostrate.
+  const inPrimaPagina = new Set<string>([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
+  const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name })
+  const locali = (z: Zona) => articoliPerZona(lang, z, 60).filter(a => !inPrimaPagina.has(a.slug)).slice(0, 4).map(slimCard)
+  const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca') } as Record<Zona, CardRegione[]>
 
   const video = articoliConVideo(lang, 2)
   // Rubriche in home: quelle scelte nel gestionale (in quell'ordine); se non

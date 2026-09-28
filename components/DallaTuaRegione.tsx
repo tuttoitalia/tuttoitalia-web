@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import type { Lang } from '@/lib/i18n'
+import { LEGGI, type Lang } from '@/lib/i18n'
 import { type Zona, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, LA_TUA_ZONA, zonaDaProfilo, isZona } from '@/lib/regioni'
 import { leggiMembro } from '@/lib/membro'
 
@@ -96,6 +96,7 @@ export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona
               <Link href={`/news/${a.slug}`} className="block group">
                 <h4 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
               </Link>
+              <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{LEGGI[lang]}</Link>
             </div>
           </div>
         ))}
