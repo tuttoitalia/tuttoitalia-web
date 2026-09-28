@@ -94,7 +94,7 @@ export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona
                 <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
               )}
               <Link href={`/news/${a.slug}`} className="block group">
-                <h4 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
+                <h4 className="card-title !font-normal mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
               </Link>
               <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{LEGGI[lang]}</Link>
             </div>
