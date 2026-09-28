@@ -26,6 +26,9 @@ export type Articolo = {
   /** Posizione fissata a mano fra le "News in evidenza": 1 = grande in cima,
    *  2 e 3 = hero a tutto schermo. null = automatico (per data). Pilotabile dal gestionale. */
   evidenza_pos: number | null
+  /** Ordine manuale in prima pagina (digest home): numero piccolo = più in alto.
+   *  null = automatico per data (dopo quelli fissati). Impostato dal pannello «Anteprima Home». */
+  home_pos: number | null
   cinema_cover: string | null
   /** Dimensione della foto in cima: 'piena' (a tutta pagina/full-bleed, default),
    *  'alta' | 'media' | 'bassa' (a tutta larghezza, altezze decrescenti) oppure
@@ -77,7 +80,8 @@ export function tuttiArticoli(): Articolo[] {
         const catLang = a.category_slug ? CAT_LANG[a.category_slug] : undefined
         const lang = catLang && catLang !== a.lang ? catLang : a.lang
         const pos = Number((a as { evidenza_pos?: unknown }).evidenza_pos)
-        return { ...a, lang, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null }
+        const hp = Number((a as { home_pos?: unknown }).home_pos)
+        return { ...a, lang, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -98,6 +102,16 @@ export function tutteCategorie(): Categoria[] {
 
 export function articoliByLang(lang: Lang): Articolo[] {
   return tuttiArticoli().filter(a => a.lang === lang)
+}
+// Ordine della PRIMA PAGINA (digest home): prima gli articoli con `home_pos`
+// fissato a mano dal pannello «Anteprima Home» (numero piccolo = più in alto),
+// poi tutti gli altri per data (come già fa articoliByLang). Usata solo dalla home,
+// così rubriche/tag/autori restano ordinati per data.
+export function articoliHome(lang: Lang): Articolo[] {
+  const l = articoliByLang(lang)
+  const fissati = l.filter(a => a.home_pos != null).sort((a, b) => (a.home_pos! - b.home_pos!))
+  const resto = l.filter(a => a.home_pos == null)
+  return [...fissati, ...resto]
 }
 export function articoloBySlug(slug: string): Articolo | undefined {
   return tuttiArticoli().find(a => a.slug === slug)

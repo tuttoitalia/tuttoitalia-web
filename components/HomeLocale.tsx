@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {
-  articoliByLang, LEGGI, DI, articoliInEvidenza, articoliConVideo,
+  articoliByLang, articoliHome, LEGGI, DI, articoliInEvidenza, articoliConVideo,
   categoriePrincipali, categoriaBySlug, articoliByCategoria, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
@@ -80,7 +80,9 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
 
 export default function HomeLocale({ lang }: { lang: Lang }) {
   const t = L[lang]
-  const arts = articoliByLang(lang)
+  // Digest di prima pagina nell'ordine deciso dal pannello «Anteprima Home»
+  // (home_pos a mano, poi per data). Gli hero in evidenza restano su evidenza_pos.
+  const arts = articoliHome(lang)
   const evid = articoliInEvidenza(lang, 3)
   const featured = evid[0] ?? arts[0]
   const hero1 = evid[1]

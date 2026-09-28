@@ -72,6 +72,7 @@ function convert(r) {
     featured: !!r.prima_pagina,
     featured_mobile: !!r.prima_pagina_mobile,
     evidenza_pos: Number.isFinite(Number(r.evidenza_pos)) && Number(r.evidenza_pos) > 0 ? Number(r.evidenza_pos) : null,
+    home_pos: Number.isFinite(Number(r.home_pos)) && Number(r.home_pos) > 0 ? Number(r.home_pos) : null,
     cinema_cover: r.foto_cinema || null,
     tags: Array.isArray(r.tags) ? r.tags.map(n => ({ name: n, slug: slugify(n) })) : [],
   }
