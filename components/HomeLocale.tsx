@@ -35,7 +35,7 @@ const L: Record<Lang, {
 // mostriamo (è rumore; le firme vere restano).
 const genericoReda = (n?: string | null) => !!n && /redazione|redaktion|rédaction|newsroom/i.test(n)
 
-function MetaRow({ a }: { a: Articolo }) {
+function MetaRow({ a, mostraReda = false }: { a: Articolo; mostraReda?: boolean }) {
   return (
     <div className="flex items-center gap-1.5 flex-wrap">
       {a.category_name && a.category_slug && (
@@ -43,7 +43,7 @@ function MetaRow({ a }: { a: Articolo }) {
           {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
         </Link>
       )}
-      {a.author && !genericoReda(a.author) && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+      {a.author && (mostraReda || !genericoReda(a.author)) && <span className="meta-text">{DI[a.lang]} {(genericoReda(a.author) ? a.author.replace(/^La\s+/i, '') : a.author).replace(/\s*\([^)]*\)\s*$/, '')}</span>}
     </div>
   )
 }
@@ -170,10 +170,11 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                           )}
                         </Link>
                         <div className="mt-1.5">
-                          <MetaRow a={a} />
+                          <MetaRow a={a} mostraReda />
                           <Link href={`/news/${a.slug}`} className="block group">
                             <h4 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
                           </Link>
+                          <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{LEGGI[lang]}</Link>
                         </div>
                       </div>
                     ))}
