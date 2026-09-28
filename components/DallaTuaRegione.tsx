@@ -86,7 +86,7 @@ export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona
             <Link href={`/news/${a.slug}`} className="block zoom-foto">
               {a.thumb && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.thumb} alt={a.title} loading="lazy" className="w-full h-[210px] object-cover" />
+                <img src={a.thumb} alt={a.title} loading="lazy" className="w-full h-[158px] object-cover" />
               )}
             </Link>
             <div className="mt-1.5">
