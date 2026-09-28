@@ -20,11 +20,21 @@ if ($z->open($zip) !== TRUE) { echo 'OPEN_FAIL'; exit; }
 $total = $z->numFiles;
 $end = min($start + $batch, $total);
 
-$names = [];
-for ($i = $start; $i < $end; $i++) {
+// ORDINE per non rompere mai il sito durante il deploy: PRIMA le risorse (js/css/
+// immagini/font: nomi con hash, si aggiungono accanto alle vecchie senza toglierle),
+// POI le pagine (.html, .txt RSC, .htaccess). Così ogni pagina online, vecchia o
+// nuova, trova sempre i file che le servono. L'ordine è deterministico tra i lotti.
+$pagina = function ($n) { return (bool)preg_match('/(\.html|\.txt|\.htaccess)$/i', $n); };
+$risorse = []; $pagine = [];
+for ($i = 0; $i < $total; $i++) {
   $n = $z->getNameIndex($i);
-  if ($n !== false) $names[] = $n;
+  if ($n === false) continue;
+  if ($pagina($n)) $pagine[] = $n; else $risorse[] = $n;
 }
+$ordinati = array_merge($risorse, $pagine);
+$total = count($ordinati);
+$end = min($start + $batch, $total);
+$names = array_slice($ordinati, $start, $end - $start);
 $ok = empty($names) ? true : $z->extractTo($dir, $names);
 $z->close();
 if (!$ok) { echo 'EXTRACT_FAIL'; exit; }

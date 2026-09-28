@@ -15,7 +15,7 @@ on:
 
 concurrency:
   group: rebuild-nuovo-sito
-  cancel-in-progress: true   # una nuova pubblicazione annulla il build in corso e riparte con tutto
+  cancel-in-progress: false  # MAI annullare a metà: un deploy interrotto lasciava il sito mezzo aggiornato (pagine senza stile). La nuova pubblicazione aspetta in coda (GitHub tiene solo l'ultima in attesa) e riparte con tutto.
 
 jobs:
   build-deploy:
