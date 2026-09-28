@@ -18,10 +18,10 @@ import type { ReactNode } from 'react'
 // (come 20min). Se il testo è corto non mette banner interni.
 function corpoConBanner(html: string, lang: string) {
   const pezzi = html.split('</p>')
-  if (pezzi.length < 5) {
+  if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
   }
-  const dopo = new Set([3, Math.min(6, pezzi.length - 2)]) // banner dopo il 3° e il 6° paragrafo (più testo prima del primo)
+  const dopo = new Set([4, Math.min(6, pezzi.length - 2)]) // primo banner dopo il 4° paragrafo (più testo prima), poi verso il 6°
   const out: ReactNode[] = []
   let buf = ''
   pezzi.forEach((p, i) => {
