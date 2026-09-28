@@ -15,26 +15,41 @@ import LangMark from '@/components/LangMark'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
-// (come 20min). Se il testo è corto non mette banner interni.
+// (come 20min). Conta il TESTO letto, non solo i paragrafi (un titoletto + un
+// paragrafo corto non bastano a separare due banner):
+//   - primo banner dopo almeno 4 paragrafi e ~900 caratteri di testo;
+//   - il secondo solo dopo altri 6 paragrafi e ~1800 caratteri dal primo;
+//   - mai un banner se dopo restano meno di 2 paragrafi (niente banner in coda).
+// Se il testo e' corto non mette banner interni.
+const PRIMO = { paragrafi: 4, caratteri: 900 }
+const SUCCESSIVI = { paragrafi: 6, caratteri: 1800 }
+const MAX_BANNER_CORPO = 2
+const testoDi = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().length
+
 function corpoConBanner(html: string, lang: string) {
   const pezzi = html.split('</p>')
   if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
   }
-  const dopo = new Set([4, Math.min(6, pezzi.length - 2)]) // primo banner dopo il 4° paragrafo (più testo prima), poi verso il 6°
+  const totParagrafi = pezzi.length - 1
   const out: ReactNode[] = []
   let buf = ''
+  let par = 0, car = 0, messi = 0
   pezzi.forEach((p, i) => {
     const chiuso = i < pezzi.length - 1
     buf += p + (chiuso ? '</p>' : '')
-    if (chiuso && dopo.has(i + 1)) {
+    if (!chiuso) return
+    par++; car += testoDi(p)
+    const soglia = messi === 0 ? PRIMO : SUCCESSIVI
+    const restano = totParagrafi - (i + 1)
+    if (messi < MAX_BANNER_CORPO && par >= soglia.paragrafi && car >= soglia.caratteri && restano >= 2) {
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
       out.push(
         <div key={'b' + i} className="my-16">
-          <BannerSlot slot={`articolo-inline-${i + 1}`} variant="square" lang={lang} label="top" boxed />
+          <BannerSlot slot={`articolo-inline-${messi + 1}`} variant="square" lang={lang} label="top" boxed />
         </div>,
       )
-      buf = ''
+      buf = ''; par = 0; car = 0; messi++
     }
   })
   if (buf.trim()) out.push(<div key="fine" className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
