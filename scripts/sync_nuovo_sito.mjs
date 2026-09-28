@@ -82,10 +82,22 @@ const readJson = f => JSON.parse(fs.readFileSync(path.join(CONTENT, f), 'utf8'))
 const writeJson = (f, data) => fs.writeFileSync(path.join(CONTENT, f), JSON.stringify(data, null, 1).replace(/\n/g, '\r\n'))
 
 const { url, key } = loadCreds()
-const q = `${url}/rest/v1/web_articoli?pubblica_nuovo_sito=eq.true&stato=eq.pubblicato&select=*`
-const res = await fetch(q, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
-if (!res.ok) { console.error('Supabase', res.status, await res.text()); process.exit(1) }
-const righe = await res.json()
+// PAGINAZIONE: PostgREST ritorna max 1000 righe per richiesta. Con tutti gli articoli
+// gestiti dal gestionale (>2000) un fetch singolo troncava a 1000 e gli altri non si
+// aggiornavano piu'. Qui si scorre a pagine finche' non arrivano tutti.
+async function fetchTutti() {
+  const out = []; const page = 1000
+  for (let offset = 0; ; offset += page) {
+    const q = `${url}/rest/v1/web_articoli?pubblica_nuovo_sito=eq.true&stato=eq.pubblicato&select=*&order=id&limit=${page}&offset=${offset}`
+    const res = await fetch(q, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+    if (!res.ok) { console.error('Supabase', res.status, await res.text()); process.exit(1) }
+    const d = await res.json()
+    out.push(...d)
+    if (d.length < page) break
+  }
+  return out
+}
+const righe = await fetchTutti()
 console.log(`Articoli marcati "nuovo sito" e pubblicati: ${righe.length}`)
 if (righe.length === 0) { console.log('Niente da sincronizzare.'); process.exit(0) }
 
@@ -105,7 +117,6 @@ for (const r of righe) {
     catSet.add(ck); catNuove++
     console.log(`   + categoria nuova: ${a.category_slug} (${a.lang})`)
   }
-  console.log(`   - [${a.lang}] ${a.slug} ${bySlug.has(a.slug) ? '' : ''}`)
 }
 console.log(`Riepilogo: nuovi ${nuovi}, aggiornati ${aggiornati}, categorie nuove ${catNuove}`)
 
