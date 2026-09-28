@@ -196,8 +196,8 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .group:hover .zoom-foto img, .group:hover .zoom-foto .foto-bg { transform: scale(1.05); }
 /* Ritaglio delle foto-card ancorato verso l'alto (le teste stanno in alto): così non
    si tagliano i volti. Solo CSS, nessun JS, nessun rallentamento. */
-.zoom-foto img { object-position: center 25%; }
-.zoom-foto .foto-bg { background-position: center 25%; }
+.zoom-foto img { object-position: center 18%; }
+.zoom-foto .foto-bg { background-position: center 18%; }
 @media (prefers-reduced-motion: reduce) {
   .zoom-foto img, .zoom-foto .foto-bg { transition: none; }
   .zoom-foto:hover img, .group:hover .zoom-foto img,

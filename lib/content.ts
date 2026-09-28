@@ -158,7 +158,12 @@ export function articoliByLang(lang: Lang): Articolo[] {
 }
 // Articoli di una macrozona per lingua (per la fascia «Dalla tua regione»), piu' recenti prima.
 export function articoliPerZona(lang: Lang, zona: Zona, n = 6): Articolo[] {
-  return articoliByLang(lang).filter(a => a.zone.includes(zona) && !a.scaduto).slice(0, n)
+  // Solo notizie regionali RECENTI (ultimi ~4 mesi): un articolo su un evento di mesi fa
+  // non deve occupare la fascia in prima pagina, anche se resta online in rubrica/ricerca.
+  const limite = Date.now() - 120 * 86400000
+  return articoliByLang(lang)
+    .filter(a => a.zone.includes(zona) && !a.scaduto && !!a.date && new Date(a.date).getTime() >= limite)
+    .slice(0, n)
 }
 // Ordine della PRIMA PAGINA (digest home): prima gli articoli con `home_pos`
 // fissato a mano dal pannello «Anteprima Home» (numero piccolo = più in alto),
