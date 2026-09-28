@@ -14,7 +14,7 @@ const TABS: Tab[] = ['profilo', 'salvati', 'concorsi', 'newsletter', 'annunci', 
 
 type Salvato = { slug: string; titolo: string | null; url: string | null; foto: string | null; lang: string | null; salvato_at: string }
 type Partecipazione = { concorso: string; evento: string | null; esito: string; premio: string | null; data: string }
-type Prefs = { newsletter: boolean; avvisi_politici: boolean; comune: string; lingua: string }
+type Prefs = { newsletter: boolean; avvisi_politici: boolean; comune: string; lingua: string; cap?: string; cantone?: string }
 type Profilo = { email: string; nome: string; dal: string; origine: string | null; contatori: { salvati: number; partecipazioni: number } }
 
 const T: Record<Lang, Record<string, string>> = {
@@ -171,6 +171,14 @@ type Tt = Record<string, string>
 type Auth = (path: string, init?: RequestInit) => Promise<Response>
 const box = 'rounded-2xl border border-line bg-card p-5 sm:p-6'
 const campo = 'w-full rounded-xl border border-line bg-card px-3 py-2 font-sans text-[15px] text-ink placeholder:text-meta focus:outline-none focus:border-primary'
+// Residenza in Svizzera per l'edizione regionale (vedere prima le notizie della propria zona).
+const CANTONI_CH = ['AG', 'AI', 'AR', 'BE', 'BL', 'BS', 'FR', 'GE', 'GL', 'GR', 'JU', 'LU', 'NE', 'NW', 'OW', 'SG', 'SH', 'SO', 'SZ', 'TG', 'TI', 'UR', 'VD', 'VS', 'ZG', 'ZH']
+const RESID: Record<string, { titolo: string; sub: string; cap: string; cantone: string }> = {
+  it: { titolo: 'Dove abiti in Svizzera', sub: 'Per vedere prima le notizie della tua regione.', cap: 'CAP', cantone: 'Cantone' },
+  de: { titolo: 'Wo du in der Schweiz wohnst', sub: 'Um zuerst die News aus deiner Region zu sehen.', cap: 'PLZ', cantone: 'Kanton' },
+  fr: { titolo: 'Où tu habites en Suisse', sub: 'Pour voir d’abord les actus de ta région.', cap: 'NPA', cantone: 'Canton' },
+  en: { titolo: 'Where you live in Switzerland', sub: 'To see your region’s news first.', cap: 'Postcode', cantone: 'Canton' },
+}
 const btn = 'rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2.5 disabled:opacity-50 hover:bg-primary/90 transition-colors'
 
 function Msg({ ok, err }: { ok?: string; err?: string }) {
@@ -361,6 +369,20 @@ function Newsletter({ t, lang, auth }: { t: Tt; lang: Lang; auth: Auth }) {
           <label className="block"><span className="meta-text block mb-1">{t.comune}</span>
             <input value={p.comune} onChange={e => setP({ ...p, comune: e.target.value })} className={campo} /></label>
         )}
+      </div>
+      <div className="border-t border-line pt-4 mt-4">
+        <div className="font-cooper font-semibold text-ink text-[15px]">{(RESID[lang] || RESID.it).titolo}</div>
+        <div className="text-[13px] text-meta mt-0.5 mb-2">{(RESID[lang] || RESID.it).sub}</div>
+        <div className="flex gap-3">
+          <label className="block w-28"><span className="meta-text block mb-1">{(RESID[lang] || RESID.it).cap}</span>
+            <input value={p.cap || ''} inputMode="numeric" maxLength={4}
+              onChange={e => setP({ ...p, cap: e.target.value.replace(/\D/g, '').slice(0, 4) })} className={campo} /></label>
+          <label className="block flex-1"><span className="meta-text block mb-1">{(RESID[lang] || RESID.it).cantone}</span>
+            <select value={p.cantone || ''} onChange={e => setP({ ...p, cantone: e.target.value })} className={campo}>
+              <option value="">—</option>
+              {CANTONI_CH.map(c => <option key={c} value={c}>{c}</option>)}
+            </select></label>
+        </div>
       </div>
       <button type="button" onClick={salva} disabled={busy} className={`${btn} mt-5`}>{t.salva}</button>
       <Msg {...msg} />

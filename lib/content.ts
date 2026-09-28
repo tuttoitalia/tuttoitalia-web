@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { CAT_LANG, rubricheSorelle, youtubeEmbed, type Lang } from './i18n'
+import { type Zona, isZona, zonaDaTesto } from './regioni'
 
 // Re-esporta le costanti/helper puri (Lang, fmtData, LEGGI, DI, NAV, UI, ...)
 // così i Server Component possono continuare a importare da '@/lib/content'.
@@ -36,6 +37,9 @@ export type Articolo = {
    *  in content/foto-layout.json; il toggle nel gestionale scriverà questo valore. */
   foto_size: string
   tags?: { name: string; slug: string }[]
+  /** Macrozona svizzera: 'italiana' | 'francese' | 'tedesca', oppure null = nazionale.
+   *  Esplicita dal gestionale, o dedotta dalla citta nel titolo/tag. */
+  regione: Zona | null
 }
 
 export type Categoria = { id: string; name: string; slug: string; lang: Lang }
@@ -96,7 +100,12 @@ export function tuttiArticoli(): Articolo[] {
         }
         const pos = Number((a as { evidenza_pos?: unknown }).evidenza_pos)
         const hp = Number((a as { home_pos?: unknown }).home_pos)
-        return { ...a, lang, category_slug, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
+        // Zona: esplicita dal gestionale, altrimenti dedotta dalla citta nel titolo/tag/sottotitolo
+        // (cosi anche gli articoli gia pubblicati, non taggati, popolano l'edizione regionale).
+        const rawReg = (a as { regione?: unknown }).regione
+        const regione: Zona | null = isZona(rawReg) ? rawReg
+          : zonaDaTesto(a.title, (a.tags || []).map(t => t.name).join(' '), a.subtitle)
+        return { ...a, lang, category_slug, regione, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -117,6 +126,10 @@ export function tutteCategorie(): Categoria[] {
 
 export function articoliByLang(lang: Lang): Articolo[] {
   return tuttiArticoli().filter(a => a.lang === lang)
+}
+// Articoli di una macrozona per lingua (per la fascia «Dalla tua regione»), piu' recenti prima.
+export function articoliPerZona(lang: Lang, zona: Zona, n = 6): Articolo[] {
+  return articoliByLang(lang).filter(a => a.regione === zona).slice(0, n)
 }
 // Ordine della PRIMA PAGINA (digest home): prima gli articoli con `home_pos`
 // fissato a mano dal pannello «Anteprima Home» (numero piccolo = più in alto),

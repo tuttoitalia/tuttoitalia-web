@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import {
   articoliByLang, articoliHome, LEGGI, DI, articoliInEvidenza, articoliConVideo,
-  categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, CINEMA_SLUG, type Lang, type Articolo,
+  categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
+import type { Zona } from '@/lib/regioni'
+import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
@@ -82,6 +84,13 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
 
 export default function HomeLocale({ lang }: { lang: Lang }) {
   const t = L[lang]
+  // Fascia «Dalla tua regione»: notizie della macrozona del visitatore (risolta nel browser).
+  const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name })
+  const perZona = {
+    italiana: articoliPerZona(lang, 'italiana', 4).map(slimCard),
+    francese: articoliPerZona(lang, 'francese', 4).map(slimCard),
+    tedesca: articoliPerZona(lang, 'tedesca', 4).map(slimCard),
+  } as Record<Zona, CardRegione[]>
   // Digest di prima pagina nell'ordine deciso dal pannello «Anteprima Home»
   // (home_pos a mano, poi per data). Gli hero in evidenza restano su evidenza_pos.
   const arts = articoliHome(lang)
@@ -108,6 +117,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
   return (
     <div>
+      {/* ===== Fascia «Dalla tua regione» (personalizzata lato browser) ===== */}
+      <div className="pt-3"><DallaTuaRegione lang={lang} perZona={perZona} /></div>
+
       {/* ===== Digest principale (frront-page del sito storico) ===== */}
       <div className="border-t-[1.5px] border-line pt-3">
         <div className="container-tt">
