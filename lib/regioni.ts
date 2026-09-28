@@ -88,6 +88,33 @@ export function zonaDaTesto(...parti: (string | null | undefined)[]): Zona | nul
   return null
 }
 
+// Nomi di REGIONE/cantone (non citta): indizio debole. "Pro Ticino Zurigo" e' un'associazione
+// ticinese A ZURIGO: la citta vince sempre sul nome di regione.
+const NOMI_REGIONE = new Set(['ticino', 'romandia'])
+// Articoli nazionali ("arriva in tutta la Svizzera"): non appartengono a nessuna edizione.
+const NAZIONALE = /\b(tutta la svizzera|in tutta svizzera|ganze[nr]? schweiz|toute la suisse|all of switzerland|across switzerland)\b/iu
+
+function zoneIn(testo: string, soloCitta: boolean): Zona[] {
+  const t = testo.toLowerCase().replace(/\bpro ticino\b/g, ' ') // nome dell'associazione, non un luogo
+  const out = new Set<Zona>()
+  for (const [nome, zona] of Object.entries(CITTA_ZONA)) {
+    if (NOMI_REGIONE.has(nome) === soloCitta) continue
+    if (new RegExp(`(^|[^\\p{L}])${esc(nome)}([^\\p{L}]|$)`, 'iu').test(t)) out.add(zona)
+  }
+  return Array.from(out)
+}
+
+// Zone di un articolo dedotte dal testo: prima le CITTA nel titolo, poi nel sottotitolo;
+// il nome di regione ("in Ticino") solo se sta nel titolo e nessuna citta e' citata.
+// I tag NON contano: sono liste SEO piene di "Zurigo" anche per articoli nazionali.
+// Se il livello decisivo cita citta di zone diverse (es. "a Lugano e Zurigo") l'articolo
+// appartiene a tutte. Titolo "in tutta la Svizzera" = nazionale, nessuna zona.
+export function zoneDaArticolo(titolo?: string | null, sottotitolo?: string | null): Zona[] {
+  if (NAZIONALE.test(titolo || '')) return []
+  for (const l of [titolo, sottotitolo]) { const z = zoneIn(l || '', true); if (z.length) return z }
+  return zoneIn(titolo || '', false)
+}
+
 export function isZona(v: unknown): v is Zona {
   return v === 'italiana' || v === 'francese' || v === 'tedesca'
 }
