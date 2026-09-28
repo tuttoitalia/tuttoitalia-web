@@ -137,7 +137,12 @@ function jsonLd(e: Evento): string {
     url: eventoUrl(e.slug),
   }
   if (e.endISO) data.endDate = e.endISO
-  if (e.description) data.description = testoPiano(e.description, 500)
+  // "Campo mancante description": 34 eventi su 187 la descrizione a database non
+  // ce l'hanno (i tour esteri arrivano dalle biglietterie con solo data e luogo).
+  // Si ripiega sulla stessa frase che finisce nel meta description della pagina,
+  // costruita da titolo, sala, citta' e data: cosi' i due testi dicono la stessa
+  // cosa invece di contraddirsi, e il campo c'e' sempre.
+  data.description = testoPiano(e.description, 500) || metaDescr(e)
   // Google chiede un'immagine per ogni evento ("Campo mancante image"). Quando la
   // locandina non c'e' a database usiamo la card social che generiamo noi per
   // quell'evento: 1200x630, con titolo, data e luogo, quindi rappresenta davvero

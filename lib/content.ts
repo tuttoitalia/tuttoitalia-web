@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { CAT_LANG, youtubeEmbed, type Lang } from './i18n'
+import { CAT_LANG, rubricheSorelle, youtubeEmbed, type Lang } from './i18n'
 
 // Re-esporta le costanti/helper puri (Lang, fmtData, LEGGI, DI, NAV, UI, ...)
 // così i Server Component possono continuare a importare da '@/lib/content'.
@@ -77,11 +77,26 @@ export function tuttiArticoli(): Articolo[] {
     _art = read<Articolo[]>('articoli.json')
       .filter(a => a.body && a.title)
       .map(a => {
+        const own = (a.lang as string) || ''
         const catLang = a.category_slug ? CAT_LANG[a.category_slug] : undefined
-        const lang = catLang && catLang !== a.lang ? catLang : a.lang
+        // Lingua: fidati del `lang` dell'articolo. Ricadi sullo slug della rubrica SOLO
+        // quando il lang manca, oppure è 'it' ma lo slug è di un'altra lingua (caso storico:
+        // le traduzioni di "politica" arrivavano tutte marcate 'it'). Senza questo, una
+        // versione tradotta che ha ereditato lo slug ITALIANO della rubrica (es. 'gastronomia')
+        // verrebbe forzata a italiano e finirebbe sulla home IT.
+        const lang: Lang = (!own || (own === 'it' && !!catLang && catLang !== 'it'))
+          ? ((catLang || own || 'it') as Lang) : (own as Lang)
+        // Slug rubrica localizzato: se lo slug appartiene a un'altra lingua rispetto
+        // all'articolo (traduzione che ha tenuto lo slug italiano), rimappalo allo slug
+        // della SUA lingua, così l'articolo compare nella sezione giusta.
+        let category_slug = a.category_slug
+        if (category_slug && CAT_LANG[category_slug] && CAT_LANG[category_slug] !== lang) {
+          const sorelle = rubricheSorelle(category_slug)
+          if (sorelle && sorelle[lang]) category_slug = sorelle[lang]
+        }
         const pos = Number((a as { evidenza_pos?: unknown }).evidenza_pos)
         const hp = Number((a as { home_pos?: unknown }).home_pos)
-        return { ...a, lang, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
+        return { ...a, lang, category_slug, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere

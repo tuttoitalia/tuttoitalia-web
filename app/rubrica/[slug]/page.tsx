@@ -119,7 +119,9 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params
   const cat = categoriaBySlug(slug)
   if (!cat) notFound()
-  const arts = articoliByCategoria(slug)
+  // Filtro per lingua della rubrica: una pagina rubrica non mostra mai versioni di
+  // altre lingue (difesa anche per slug rubrica non standard).
+  const arts = articoliByCategoria(slug).filter(a => a.lang === cat.lang)
   const lang = cat.lang
   const nome = cat.name.replace(/\s*\([^)]*\)\s*$/, '')
   const primi = arts.slice(0, 4)

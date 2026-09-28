@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
   articoliByLang, articoliHome, LEGGI, DI, articoliInEvidenza, articoliConVideo,
-  categoriePrincipali, categoriaBySlug, articoliByCategoria, CINEMA_SLUG, type Lang, type Articolo,
+  categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import BannerSlot from '@/components/BannerSlot'
@@ -10,10 +10,12 @@ import NewsletterForm from '@/components/NewsletterForm'
 import { rubricheHome, blocchiHome } from '@/lib/impostazioni'
 
 // Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
-function sezioneDaSlug(slug: string) {
+function sezioneDaSlug(slug: string, lang: Lang) {
   const cat = categoriaBySlug(slug)
   if (!cat) return null
-  const articoli = articoliByCategoria(slug).slice(0, 4)
+  // Filtra SEMPRE per lingua: una rubrica scelta a mano non deve mai mischiare le
+  // versioni tradotte dello stesso articolo sulla home di un'altra lingua.
+  const articoli = articoliByCategoriaLang(slug, lang, 4)
   return articoli.length ? { cat, articoli } : null
 }
 
@@ -100,7 +102,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const scelte = rubricheHome(lang)
   const automatiche = categoriePrincipali(lang, 3)
   const sezioni = scelte.length
-    ? scelte.map(slug => automatiche.find(x => x.cat.slug === slug) ?? sezioneDaSlug(slug)).filter(Boolean) as typeof automatiche
+    ? scelte.map(slug => automatiche.find(x => x.cat.slug === slug) ?? sezioneDaSlug(slug, lang)).filter(Boolean) as typeof automatiche
     : automatiche
   const cinemaArts = arts.filter(a => a.category_slug === CINEMA_SLUG[lang]).slice(0, 3)
 
