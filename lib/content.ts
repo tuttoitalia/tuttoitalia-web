@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { CAT_LANG, rubricheSorelle, youtubeEmbed, type Lang } from './i18n'
 import { type Zona, isZona, zoneDaArticolo } from './regioni'
+import { articoloScaduto } from './scadenze'
 
 // Re-esporta le costanti/helper puri (Lang, fmtData, LEGGI, DI, NAV, UI, ...)
 // così i Server Component possono continuare a importare da '@/lib/content'.
@@ -42,6 +43,8 @@ export type Articolo = {
   regione: Zona | null
   /** Tutte le edizioni regionali dell'articolo (es. "a Lugano e Zurigo" = italiana + tedesca). */
   zone: Zona[]
+  /** Annunciava un appuntamento ormai passato (evento, scadenza): fuori dalla prima pagina. */
+  scaduto: boolean
   /** Portata (edizione estero tuttoitalia.de): 'estero' | 'ch' | null (automatico). */
   portata: string | null
 }
@@ -128,7 +131,7 @@ export function tuttiArticoli(): Articolo[] {
         const regione: Zona | null = zone[0] ?? null
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, lang, category_slug, regione, zone, portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
+        return { ...a, lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, date: a.date || "", category_slug }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -155,14 +158,16 @@ export function articoliByLang(lang: Lang): Articolo[] {
 }
 // Articoli di una macrozona per lingua (per la fascia «Dalla tua regione»), piu' recenti prima.
 export function articoliPerZona(lang: Lang, zona: Zona, n = 6): Articolo[] {
-  return articoliByLang(lang).filter(a => a.zone.includes(zona)).slice(0, n)
+  return articoliByLang(lang).filter(a => a.zone.includes(zona) && !a.scaduto).slice(0, n)
 }
 // Ordine della PRIMA PAGINA (digest home): prima gli articoli con `home_pos`
 // fissato a mano dal pannello «Anteprima Home» (numero piccolo = più in alto),
 // poi tutti gli altri per data (come già fa articoliByLang). Usata solo dalla home,
 // così rubriche/tag/autori restano ordinati per data.
 export function articoliHome(lang: Lang): Articolo[] {
-  const l = articoliByLang(lang)
+  // Mai in prima pagina un annuncio di un appuntamento gia' passato (vedi lib/scadenze.ts),
+  // nemmeno se fissato a mano: resta online, raggiungibile da rubriche e ricerca.
+  const l = articoliByLang(lang).filter(a => !a.scaduto)
   const fissati = l.filter(a => a.home_pos != null).sort((a, b) => (a.home_pos! - b.home_pos!))
   const resto = l.filter(a => a.home_pos == null)
   return [...fissati, ...resto]
@@ -245,7 +250,7 @@ export function correlati(a: Articolo, n = 4): Articolo[] {
 // poi si riempiono gli slot liberi coi featured più recenti e, se non bastano, con
 // gli altri articoli. Sempre solo articoli con immagine.
 export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
-  const l = articoliByLang(lang).filter(a => a.image || a.thumb)
+  const l = articoliByLang(lang).filter(a => (a.image || a.thumb) && !a.scaduto)
   const slot: (Articolo | null)[] = new Array(n).fill(null)
   const usati = new Set<string>()
   for (const a of l) {
@@ -263,7 +268,7 @@ export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
 
 // Articoli con video (per la sezione "Video della settimana")
 export function articoliConVideo(lang: Lang, n = 2): Articolo[] {
-  return articoliByLang(lang).filter(a => a.video && (a.image || a.thumb)).slice(0, n)
+  return articoliByLang(lang).filter(a => a.video && (a.image || a.thumb) && !a.scaduto).slice(0, n)
 }
 
 // Ultimi articoli di una categoria per una data lingua

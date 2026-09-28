@@ -17,7 +17,7 @@ function sezioneDaSlug(slug: string, lang: Lang) {
   if (!cat) return null
   // Filtra SEMPRE per lingua: una rubrica scelta a mano non deve mai mischiare le
   // versioni tradotte dello stesso articolo sulla home di un'altra lingua.
-  const articoli = articoliByCategoriaLang(slug, lang, 4)
+  const articoli = articoliByCategoriaLang(slug, lang, 20).filter(a => !a.scaduto).slice(0, 4)
   return articoli.length ? { cat, articoli } : null
 }
 
@@ -111,9 +111,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const blocchi = blocchiHome()
   const scelte = rubricheHome(lang)
   const automatiche = categoriePrincipali(lang, 3)
-  const sezioni = scelte.length
+  const sezioni = (scelte.length
     ? scelte.map(slug => automatiche.find(x => x.cat.slug === slug) ?? sezioneDaSlug(slug, lang)).filter(Boolean) as typeof automatiche
     : automatiche
+  ).map(x => ({ ...x, articoli: x.articoli.filter(a => !a.scaduto) })) // niente appuntamenti gia' passati in home
   const cinemaArts = arts.filter(a => a.category_slug === CINEMA_SLUG[lang]).slice(0, 3)
 
   return (
