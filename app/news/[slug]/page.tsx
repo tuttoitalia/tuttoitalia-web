@@ -21,7 +21,7 @@ function corpoConBanner(html: string, lang: string) {
   if (pezzi.length < 5) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
   }
-  const dopo = new Set([2, Math.min(6, pezzi.length - 2)]) // banner dopo il 2° e il 6° paragrafo
+  const dopo = new Set([3, Math.min(6, pezzi.length - 2)]) // banner dopo il 3° e il 6° paragrafo (più testo prima del primo)
   const out: ReactNode[] = []
   let buf = ''
   pezzi.forEach((p, i) => {
