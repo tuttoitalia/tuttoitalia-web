@@ -78,6 +78,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 
 /* categoria maiuscola sottolineata */
 .uppercase-cat { letter-spacing: .1em; text-transform: uppercase; font-family: 'Cooper Hewitt', sans-serif; font-size: 12px; font-weight: 700; line-height: 20px; text-decoration: underline; color: rgb(var(--primary)); }
+/* in modalità notte la categoria è grigio chiaro, non rossa (il rosso resta solo al passaggio del mouse) */
+:root[data-theme="dark"] .uppercase-cat { color: rgb(var(--ink)); }
+:root[data-theme="dark"] .uppercase-cat:hover { color: rgb(var(--primary)); }
 
 /* titolo card */
 .card-title { font-family: 'Cooper Hewitt', sans-serif; font-size: 17px; font-weight: 600; line-height: 20px; color: rgb(var(--ink)); }
