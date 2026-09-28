@@ -2,6 +2,16 @@
 
 Options -Indexes
 
+# La radice non e' una pagina: qui ci stanno solo i file. Senza questa regola
+# Apache rispondeva 403 (niente indice e niente listing), e Search Console lo
+# segnalava come "Bloccata a causa di un accesso non autorizzato". Un 301 verso
+# il sito e' una risposta sensata: chi ci capita va dove c'e' qualcosa da
+# leggere, e Google smette di ritentare.
+# NB: vale SOLO per la radice. I file (immagini degli articoli comprese) devono
+# restare raggiungibili, se no Google non puo' piu' scaricarli.
+RewriteEngine On
+RewriteRule ^$ https://www.tuttoitalia.ch/ [R=301,L]
+
 # Cache lunga e immutable: i file sono versionati per hash del contenuto, non cambiano mai
 <IfModule mod_headers.c>
   <FilesMatch "\.(webp|avif|jpe?g|png|gif|svg|mp4|webm)$">
