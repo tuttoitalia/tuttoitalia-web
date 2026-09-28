@@ -56,6 +56,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     openGraph: { title: a.title, description: desc, images: a.image ? [a.image] : [], type: 'article' },
     twitter: { card: 'summary_large_image', title: a.title, description: desc, images: a.image ? [a.image] : [] },
     alternates: { canonical: `https://www.tuttoitalia.ch/news/${a.slug}` },
+    // Anteprima grande in Google (risultati, Discover): senza, Google tende a
+    // usare miniature piccole e a volte pesca la foto di un altro articolo.
+    robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   }
 }
 
@@ -138,11 +141,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.image} alt={a.title} className={`w-full ${heroAltezza} object-cover`} />
+          <img src={a.image} alt={a.title} fetchPriority="high" className={`w-full ${heroAltezza} object-cover`} />
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.image} alt={a.title} className={`w-full ${heroAltezza} object-cover`} />
+        <img src={a.image} alt={a.title} fetchPriority="high" className={`w-full ${heroAltezza} object-cover`} />
       ))}
 
       {/* ===== Sottotitolo (lede) SOTTO la foto Hero ===== */}
@@ -259,9 +262,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   {rel.map(r => (
                     <Link key={r.id} href={`/news/${r.slug}`} className="flex items-start gap-5 border-b border-line pb-5 group">
                       {(r.thumb || r.image) && (
+                        // Sfondo CSS e non <img>: Google non deve poter scegliere la
+                        // foto di un articolo correlato come miniatura di QUESTO
+                        // articolo nei risultati (successo con Brignano → foto Tozzi).
                         <span className="w-[120px] h-[90px] flex-none block zoom-foto">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={r.thumb || r.image!} alt={r.title} loading="lazy" className="w-full h-full object-cover" />
+                          <span role="img" aria-label={r.title} className="foto-bg block w-full h-full bg-cover bg-center"
+                            style={{ backgroundImage: `url("${r.thumb || r.image}")` }} />
                         </span>
                       )}
                       <span className="font-cooper font-semibold text-[15px] leading-5 text-ink group-hover:text-primary transition-colors">{r.title}</span>

@@ -176,12 +176,13 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    (bg-night), anche in modalità giorno. Lì l'anello grigio chiaro di --line
    sembra un contorno bianco attorno ai poster: va tolto a prescindere dal tema. */
 .bg-night .zoom-foto { box-shadow: none; }
-.zoom-foto img { transition: transform .5s cubic-bezier(.2,.6,.2,1); will-change: transform; }
-.zoom-foto:hover img,
-.group:hover .zoom-foto img { transform: scale(1.05); }
+.zoom-foto img, .zoom-foto .foto-bg { transition: transform .5s cubic-bezier(.2,.6,.2,1); will-change: transform; }
+.zoom-foto:hover img, .zoom-foto:hover .foto-bg,
+.group:hover .zoom-foto img, .group:hover .zoom-foto .foto-bg { transform: scale(1.05); }
 @media (prefers-reduced-motion: reduce) {
-  .zoom-foto img { transition: none; }
-  .zoom-foto:hover img, .group:hover .zoom-foto img { transform: none; }
+  .zoom-foto img, .zoom-foto .foto-bg { transition: none; }
+  .zoom-foto:hover img, .group:hover .zoom-foto img,
+  .zoom-foto:hover .foto-bg, .group:hover .zoom-foto .foto-bg { transform: none; }
 }
 
 /* iOS Safari fa lo ZOOM automatico su un campo se il testo e' < 16px al focus:
