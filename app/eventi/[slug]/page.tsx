@@ -65,8 +65,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-// Categorie che hanno un "performer" (per lo schema Event)
-const CON_PERFORMER = new Set(['Concerto', 'Opera lirica', 'Spettacolo comico', 'Teatro', 'Festival'])
+// Chi sale sul palco, per lo schema Event: si mette SEMPRE.
+// Prima era un elenco chiuso di categorie ammesse ('Concerto', 'Opera lirica',
+// 'Spettacolo comico', 'Teatro', 'Festival') e tutto il resto restava senza
+// performer: i 36 eventi futuri senza categoria, e le categorie arrivate dopo
+// come 'Musica classica'. Search Console se n'e' accorta ("Campo mancante
+// performer" sul Tributo a Ennio Morricone, che ha categoria vuota).
+// Provato poi a rovesciare la regola escludendo le categorie non-spettacolo:
+// l'unico evento che cadeva nell'esclusione era "Andrea Zeta", categoria
+// 'Festa Associazione' ma in descrizione "ANDREA Zeta live a Uster, energia e
+// grandi hit" — cioe' un concerto. La categoria dice CHI organizza, non se c'e'
+// qualcuno che si esibisce: non e' un criterio affidabile, e filtrarci sopra
+// sbagliava proprio il caso che voleva prendere.
 
 // --- Prezzo/valuta per lo schema Offer -------------------------------------
 // Google chiede priceCurrency (ISO 4217) dentro "offers". La ricaviamo dal paese
@@ -146,9 +156,7 @@ function jsonLd(e: Evento): string {
       ...(e.lat && e.lng ? { geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lng } } : {}),
     }
   }
-  if (e.category && CON_PERFORMER.has(e.category)) {
-    data.performer = { '@type': 'PerformingGroup', name: e.title }
-  }
+  data.performer = { '@type': 'PerformingGroup', name: e.title }
   // Nessuna "offerta" su un evento gia' avvenuto: i biglietti non sono piu' in
   // vendita e dichiarare InStock sarebbe un dato strutturato falso.
   if (e.ticketUrl && !e.passato) {
