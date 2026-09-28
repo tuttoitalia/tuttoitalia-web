@@ -75,6 +75,8 @@ function convert(r) {
     home_pos: Number.isFinite(Number(r.home_pos)) && Number(r.home_pos) > 0 ? Number(r.home_pos) : null,
     // Macrozona svizzera (edizione regionale): italiana | francese | tedesca | null (nazionale).
     regione: (typeof r.regione === 'string' && r.regione.trim()) ? r.regione.trim() : null,
+    // Portata (edizione estero tuttoitalia.de): 'estero' | 'ch' | null (automatico).
+    portata: (typeof r.portata === 'string' && r.portata.trim()) ? r.portata.trim() : null,
     cinema_cover: r.foto_cinema || null,
     tags: Array.isArray(r.tags) ? r.tags.map(n => ({ name: n, slug: slugify(n) })) : [],
   }

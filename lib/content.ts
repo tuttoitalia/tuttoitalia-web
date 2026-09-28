@@ -42,6 +42,24 @@ export type Articolo = {
   regione: Zona | null
   /** Tutte le edizioni regionali dell'articolo (es. "a Lugano e Zurigo" = italiana + tedesca). */
   zone: Zona[]
+  /** Portata (edizione estero tuttoitalia.de): 'estero' | 'ch' | null (automatico). */
+  portata: string | null
+}
+
+// Edizione del build. '' = tuttoitalia.ch (completa); 'de' = tuttoitalia.de (estero).
+// Impostata a build time con NEXT_PUBLIC_EDITION nel workflow del sito .de.
+export const EDITION = (process.env.NEXT_PUBLIC_EDITION || '').toLowerCase()
+export const IS_ESTERO = EDITION === 'de'
+
+// Una notizia interessa gli italiani FUORI dalla Svizzera (edizione .de)?
+// `portata` è l'override manuale; vuoto = automatico (esclude gli articoli legati a una
+// zona svizzera e le rubriche solo-CH). Stessa logica del gestionale (src/lib/regioni.ts).
+const CAT_SOLO_CH = /politic|votazion|abstimmung|elezion|cronaca|svizzer|schweiz|suisse/i
+export function interessaEstero(a: { portata?: string | null; regione?: string | null; category_slug?: string | null; category_name?: string | null }): boolean {
+  if (a.portata === 'estero') return true
+  if (a.portata === 'ch') return false
+  if (a.regione) return false
+  return !CAT_SOLO_CH.test(`${a.category_slug || ''} ${a.category_name || ''}`)
 }
 
 export type Categoria = { id: string; name: string; slug: string; lang: Lang }
@@ -108,12 +126,17 @@ export function tuttiArticoli(): Articolo[] {
         const zone: Zona[] = isZona(rawReg) ? [rawReg]
           : zoneDaArticolo(a.title, a.subtitle)
         const regione: Zona | null = zone[0] ?? null
-        return { ...a, lang, category_slug, regione, zone, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
+        const rawPortata = (a as { portata?: unknown }).portata
+        const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
+        return { ...a, lang, category_slug, regione, zone, portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
       // dall'ordine nel file (gli articoli aggiunti dal sync vanno in coda al file).
       .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    // Edizione estero (.de): tiene solo le notizie che interessano fuori dalla Svizzera.
+    // Sul .ch (EDITION vuoto) non filtra nulla.
+    if (IS_ESTERO) _art = _art.filter(a => interessaEstero(a))
   }
   return _art
 }
