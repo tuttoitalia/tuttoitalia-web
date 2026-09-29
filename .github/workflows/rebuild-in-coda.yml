@@ -1,0 +1,41 @@
+name: Rebuild in coda
+
+# Avvia "Rebuild nuovo sito" quando dal gestionale si pubblica un articolo.
+# Il gestionale scrive la richiesta nel database (impostazioni.rebuild_richiesto) e
+# questa Action la raccoglie ogni 5 minuti: non serve nessun token GitHub su Vercel.
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: rebuild-in-coda
+  cancel-in-progress: false
+
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: C'e' una pubblicazione in attesa?
+        id: coda
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/rebuild-coda.mjs
+      - name: Avvia il rebuild del sito
+        if: steps.coda.outputs.avvia == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run rebuild-nuovo-sito.yml --repo ${{ github.repository }} --ref master
