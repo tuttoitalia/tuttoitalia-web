@@ -58,6 +58,9 @@ function corpoConBanner(html: string, lang: string) {
   return <>{out}</>
 }
 
+// Proporzione standard della foto hero (larghezza / altezza).
+const HERO_STANDARD_RATIO = 2.89
+
 export function generateStaticParams() {
   return tuttiArticoli().map(a => ({ slug: a.slug }))
 }
@@ -121,10 +124,18 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // Altezza scelta nel gestionale (vince sul file foto-layout.json):
   //  - numero: altezza fissa su schermo largo (1440 px), su schermi piu' stretti in proporzione;
   //  - 'auto': la hero prende l'altezza della foto (niente tagli), massimo 850 px.
+  //  - nessuna scelta: STANDARD = proporzione 2.89:1 (la hero del Grand Tasting, 1300x450,
+  //    indicata da Cirano come misura giusta): le foto piu' alte si tagliano a quella forma,
+  //    quelle piu' larghe restano intere. Le vecchie scelte in foto-layout.json restano valide.
   const heroPx = typeof a.foto_altezza === 'number' ? a.foto_altezza : null
-  const heroClasse = heroPx ? 'w-full object-cover' : a.foto_altezza === 'auto' ? 'w-full h-auto max-h-[850px] object-cover' : `w-full ${heroAltezza} object-cover`
+  const heroStandard = a.foto_altezza == null && (a.foto_size === 'piena' || !a.foto_size)
+  const heroClasse = heroPx ? 'w-full object-cover'
+    : a.foto_altezza === 'auto' ? 'w-full h-auto max-h-[850px] object-cover'
+    : heroStandard ? 'w-full h-auto object-cover'
+    : `w-full ${heroAltezza} object-cover`
   const heroStile = {
     ...(heroPx ? { height: `min(${heroPx}px, calc(100vw * ${heroPx} / 1440))` } : {}),
+    ...(heroStandard ? { maxHeight: `calc(100vw / ${HERO_STANDARD_RATIO})` } : {}),
     ...(a.foto_pos_y != null ? { objectPosition: `50% ${a.foto_pos_y}%` } : {}),
   }
 
