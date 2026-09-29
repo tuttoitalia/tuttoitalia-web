@@ -3,6 +3,7 @@ import path from 'path'
 import { CAT_LANG, rubricheSorelle, youtubeEmbed, type Lang } from './i18n'
 import { type Zona, isZona, zoneDaArticolo } from './regioni'
 import { articoloScaduto } from './scadenze'
+import { tagArtistaCitta, parlaDi } from './tag-artista'
 
 // Re-esporta le costanti/helper puri (Lang, fmtData, LEGGI, DI, NAV, UI, ...)
 // così i Server Component possono continuare a importare da '@/lib/content'.
@@ -202,13 +203,45 @@ export function categoriaBySlug(slug: string): Categoria | undefined {
 // Solo i tag con abbastanza articoli hanno una pagina (vedi SOGLIA_TAG nella
 // normalize). tags.json può non esistere finché il contenuto non è rigenerato.
 export function tutteTag(): Tag[] {
-  if (!_tag) { try { _tag = read<Tag[]>('tags.json') } catch { _tag = [] } }
+  if (!_tag) {
+    let base: Tag[] = []
+    try { base = read<Tag[]>('tags.json') } catch { base = [] }
+    // + i tag "artista + citta'" (lib/tag-artista.ts) che non esistono gia': anche loro
+    // hanno una pagina, con tutti gli articoli su quell'artista.
+    const esistenti = new Set(base.map(t => t.slug))
+    const nuovi: Tag[] = []
+    for (const [slug, info] of registroArtistaCitta()) {
+      if (!esistenti.has(slug)) nuovi.push({ slug, name: info.name, count: articoliByTag(slug).length })
+    }
+    _tag = [...base, ...nuovi]
+  }
   return _tag
 }
 export function tagBySlug(slug: string): Tag | undefined {
   return tutteTag().find(t => t.slug === slug)
 }
+
+// slug -> { nome, soggetto, lingua } dei tag "artista + citta'" di tutti gli articoli.
+let _regAC: Map<string, { name: string; soggetto: string; lang: Lang }> | null = null
+export function registroArtistaCitta() {
+  if (!_regAC) {
+    _regAC = new Map()
+    for (const a of tuttiArticoli()) {
+      for (const t of tagArtistaCitta(a)) if (!_regAC.has(t.slug)) _regAC.set(t.slug, { name: t.name, soggetto: t.soggetto, lang: t.lang as Lang })
+    }
+  }
+  return _regAC
+}
+/** Lingua fissa di una pagina tag "artista + citta'" (le altre la deducono dagli articoli). */
+export function linguaTag(slug: string): Lang | undefined {
+  return registroArtistaCitta().get(slug)?.lang
+}
+
 export function articoliByTag(slug: string): Articolo[] {
+  const ac = registroArtistaCitta().get(slug)
+  // Tag "artista + citta'": TUTTI gli articoli su quell'artista in quella lingua,
+  // pubblicati negli anni (non solo quelli con esattamente quel tag).
+  if (ac) return tuttiArticoli().filter(a => a.lang === ac.lang && ((a.tags || []).some(t => t.slug === slug) || parlaDi(a, ac.soggetto)))
   return tuttiArticoli().filter(a => (a.tags || []).some(t => t.slug === slug))
 }
 // Slug dei tag che hanno una pagina propria (per decidere quali pillole linkare).

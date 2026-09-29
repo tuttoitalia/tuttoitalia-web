@@ -31,11 +31,13 @@ export const TAG_VISIBILI_MIN = 4
 const RUMORE = /,|^(biglietti|tickets?|billets?|eventi|events?|concerti|concert[io]?|musica|tuttoitalia)\b|\btuttoitalia\b/i
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
-export function tagVisibili<T extends { slug: string; name: string }>(tags: T[], conteggio: (slug: string) => number): T[] {
-  const puliti = tags.filter(t => !RUMORE.test(t.name.trim()))
+export function tagVisibili<T extends { slug: string; name: string }>(tags: T[], conteggio: (slug: string) => number, forzati: T[] = []): T[] {
+  // forzati = tag "artista + citta'" (lib/tag-artista.ts): sempre per primi.
+  const slugForzati = new Set(forzati.map(t => t.slug))
+  const puliti = tags.filter(t => !RUMORE.test(t.name.trim()) && !slugForzati.has(t.slug))
   // Piu' articoli = pagina tag piu' ricca = soggetto vero; a parita', nome piu' corto.
   const ordinati = [...puliti].sort((a, b) => (conteggio(b.slug) - conteggio(a.slug)) || (a.name.length - b.name.length))
-  const scelti: T[] = []
+  const scelti: T[] = forzati.slice(0, TAG_VISIBILI_MAX)
   const gemello = (t: T) => { const n = norm(t.name); return scelti.some(s => { const m = norm(s.name); return n.includes(m) || m.includes(n) }) }
   // Prima i tag con una pagina (almeno un articolo), fino a 6; poi, solo per
   // arrivare a 4, anche quelli senza pagina. Niente quasi-gemelli
@@ -51,8 +53,8 @@ export function tagVisibili<T extends { slug: string; name: string }>(tags: T[],
   // Se i "puliti" non bastano, si completa fino a 4 con gli altri, nell'ordine originale.
   for (const t of tags) {
     if (scelti.length >= TAG_VISIBILI_MIN) break
-    if (!scelti.includes(t)) scelti.push(t)
+    if (!scelti.includes(t) && !slugForzati.has(t.slug)) scelti.push(t)
   }
-  // Nell'ordine in cui la redazione li ha scritti
-  return tags.filter(t => scelti.includes(t))
+  // Prima artista + citta', poi gli altri nell'ordine in cui la redazione li ha scritti
+  return [...scelti.filter(t => slugForzati.has(t.slug)), ...tags.filter(t => scelti.includes(t) && !slugForzati.has(t.slug))]
 }

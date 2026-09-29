@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, UI, traduzioniDi } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
+import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
@@ -104,8 +105,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const conPagina = tagConPagina()
   // Tag: 4-6 visibili sotto l'articolo, TUTTI nei dati strutturati (keywords)
   const contaTag = new Map(tutteTag().map(tg => [tg.slug, tg.count]))
-  const tagMostrati = tagVisibili(a.tags || [], slug => contaTag.get(slug) ?? 0)
-  const keywordsLd = [...new Set((a.tags || []).map(tg => tg.name.trim()).filter(Boolean))]
+  const tagAC = tagArtistaCitta(a).map(t => ({ slug: t.slug, name: t.name }))
+  const tagMostrati = tagVisibili(a.tags || [], slug => contaTag.get(slug) ?? 0, tagAC)
+  const keywordsLd = [...new Set([...tagArtistaCitta(a).map(t => t.name), ...(a.tags || []).map(tg => tg.name.trim())].filter(Boolean))]
 
   // Dimensione della foto hero (da content/foto-layout.json → a.foto_size).
   // Classi LETTERALI: servono a Tailwind per generarle in fase di build.

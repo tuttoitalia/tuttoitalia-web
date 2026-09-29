@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tutteTag, tagBySlug, articoliByTag, fmtData, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
+import { tutteTag, tagBySlug, articoliByTag, linguaTag, fmtData, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
 import { SOGLIA_TAG_INDEX } from '@/lib/tag'
 
@@ -65,7 +65,7 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
   const tagArts = articoliByTag(slug)
   // lingua della pagina: quella più frequente tra gli articoli del tag (default it)
   const conteggio = tagArts.reduce<Record<string, number>>((m, a) => { m[a.lang] = (m[a.lang] || 0) + 1; return m }, {})
-  const lang = (Object.entries(conteggio).sort((a, b) => b[1] - a[1])[0]?.[0] as Lang) || 'it'
+  const lang = linguaTag(slug) ?? ((Object.entries(conteggio).sort((a, b) => b[1] - a[1])[0]?.[0] as Lang) || 'it')
   // Una pagina tag non mischia le lingue: mostra solo gli articoli della lingua scelta.
   const arts = tagArts.filter(a => a.lang === lang)
   const primi = arts.slice(0, 4)
