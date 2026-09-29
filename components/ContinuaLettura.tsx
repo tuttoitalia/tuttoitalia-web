@@ -39,36 +39,59 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
 
   const visibili = lista.slice(0, mostrati)
 
+  // Le notizie vengono spezzate in blocchi separati da un banner a TUTTA LARGHEZZA
+  // (fascia grigia edge-to-edge, come il banner dell'articolo), invece di infilare
+  // il banner dentro la griglia dove il grigio resterebbe stretto quanto le colonne.
+  // Un banner dopo la 12ª notizia di ogni pagina da 24 (indici 12, 36, 60…).
+  const blocchi: Voce[][] = []
+  {
+    let start = 0
+    for (let taglio = META; taglio < visibili.length; taglio += PAGINA) {
+      blocchi.push(visibili.slice(start, taglio))
+      start = taglio
+    }
+    blocchi.push(visibili.slice(start))
+  }
+
   return (
-    <section className="container-tt mt-12 mb-6">
-      <div className="bordered-title"><h3 className="bt-heading">{titolo}</h3></div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[37px] gap-y-10">
-        {visibili.map((v, i) => (
-          <Fragment key={v.s}>
-            <article>
-              <Link href={`/news/${v.s}`} className="block zoom-foto">
-                {v.i && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={v.i} alt={v.t} loading="lazy" className="w-full aspect-[3/2] object-cover" />
-                )}
-              </Link>
-              {v.c && <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-              <Link href={`/news/${v.s}`} className="block group">
-                <h4 className="font-cooper font-semibold text-ink text-[18px] leading-6 mt-1.5 mb-2 group-hover:text-primary transition-colors line-clamp-3">{v.t}</h4>
-              </Link>
-              <Link href={`/news/${v.s}`} className="leggi">{leggi}</Link>
-            </article>
-            {/* pubblicità in mezzo a ogni pagina da 24 (dopo la 12ª di ogni pagina) */}
-            {(i + 1) % PAGINA === META && (i + 1) < visibili.length && (
-              <div className="sm:col-span-2 lg:col-span-4 bg-line py-8 my-2">
+    <section className="mt-12 mb-6">
+      <div className="container-tt">
+        <div className="bordered-title"><h3 className="bt-heading">{titolo}</h3></div>
+      </div>
+      {blocchi.map((blocco, bi) => (
+        <Fragment key={bi}>
+          <div className="container-tt">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[37px] gap-y-10">
+              {blocco.map(v => (
+                <article key={v.s}>
+                  <Link href={`/news/${v.s}`} className="block zoom-foto">
+                    {v.i && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={v.i} alt={v.t} loading="lazy" className="w-full aspect-[3/2] object-cover" />
+                    )}
+                  </Link>
+                  {v.c && <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                  <Link href={`/news/${v.s}`} className="block group">
+                    <h4 className="font-cooper font-semibold text-ink text-[18px] leading-6 mt-1.5 mb-2 group-hover:text-primary transition-colors line-clamp-3">{v.t}</h4>
+                  </Link>
+                  <Link href={`/news/${v.s}`} className="leggi">{leggi}</Link>
+                </article>
+              ))}
+            </div>
+          </div>
+          {/* Banner tra un blocco e l'altro: fascia grigia a tutta pagina, con
+              parecchio spazio sopra e sotto per staccarlo bene dalle notizie. */}
+          {bi < blocchi.length - 1 && (
+            <section className="bg-line py-10 my-14">
+              <div className="container-tt">
                 <BannerSlot slot="articolo-continua" variant="leaderboard" lang={lang} label="bottom" />
               </div>
-            )}
-          </Fragment>
-        ))}
-      </div>
+            </section>
+          )}
+        </Fragment>
+      ))}
       {mostrati < lista.length && (
-        <div className="text-center mt-10">
+        <div className="container-tt text-center mt-10">
           <button type="button" onClick={() => setMostrati(m => m + PAGINA)} className="btn-red">
             {BTN[lang] || BTN.it}
           </button>
