@@ -48,6 +48,12 @@ function MetaRow({ a, mostraReda = false }: { a: Articolo; mostraReda?: boolean 
   )
 }
 
+// Crop della foto grande: quello scelto nel gestionale o quello automatico (volti in
+// alto, scripts/hero-crop.mjs), lo stesso della hero dell'articolo. Vale solo quando
+// si mostra proprio la foto grande (la copertina e' un'altra immagine).
+const posFoto = (a: Articolo, src?: string | null) =>
+  a.foto_pos_y != null && src && src === a.image ? { objectPosition: `50% ${a.foto_pos_y}%` } : undefined
+
 // Hero a tutto schermo "News in evidenza" (fullscreen-post del sito storico).
 // Etichetta sopra la foto, meta + titolo + "Leggi l'articolo" sottolineato in
 // basso sopra lo scrim, come su www.tuttoitalia.ch.
@@ -63,7 +69,7 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
       </div>
       <Link href={`/news/${a.slug}`} className="block relative zoom-foto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" />
+        <img src={img} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" style={posFoto(a, img)} />
         <div className="scrim" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="container-tt pb-8 sm:pb-14">
@@ -254,7 +260,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     {video.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="block relative group zoom-foto">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" />
+                        <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.image || a.thumb)} />
                         <div className="scrim" />
                         <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">
                           <span className="w-[60px] h-[60px] rounded-full bg-card flex items-center justify-center flex-none group-hover:scale-105 transition-transform">
