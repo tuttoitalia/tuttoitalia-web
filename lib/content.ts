@@ -158,10 +158,10 @@ export function articoliByLang(lang: Lang): Articolo[] {
   return tuttiArticoli().filter(a => a.lang === lang)
 }
 // Articoli di una macrozona per lingua (per la fascia «Dalla tua regione»), piu' recenti prima.
-export function articoliPerZona(lang: Lang, zona: Zona, n = 6): Articolo[] {
-  // Solo notizie regionali RECENTI (ultimi ~4 mesi): un articolo su un evento di mesi fa
+export function articoliPerZona(lang: Lang, zona: Zona, n = 6, giorni = 120): Articolo[] {
+  // Di norma solo notizie regionali RECENTI (ultimi ~4 mesi): un articolo su un evento di mesi fa
   // non deve occupare la fascia in prima pagina, anche se resta online in rubrica/ricerca.
-  const limite = Date.now() - 120 * 86400000
+  const limite = Date.now() - giorni * 86400000
   return articoliByLang(lang)
     .filter(a => a.zone.includes(zona) && !a.scaduto && !!a.date && new Date(a.date).getTime() >= limite)
     .slice(0, n)

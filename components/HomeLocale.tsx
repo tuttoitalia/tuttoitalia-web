@@ -102,7 +102,16 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // si prendono le successive notizie locali non ancora mostrate.
   const inPrimaPagina = new Set<string>([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
   const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name })
-  const locali = (z: Zona) => articoliPerZona(lang, z, 60).filter(a => !inPrimaPagina.has(a.slug)).slice(0, 4).map(slimCard)
+  // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
+  // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
+  // altrimenti la fascia sparirebbe del tutto per chi abita in quella zona.
+  const locali = (z: Zona) => {
+    const scegli = (giorni: number) => articoliPerZona(lang, z, 60, giorni).filter(a => !inPrimaPagina.has(a.slug))
+    const recenti = scegli(120)
+    const visti = new Set(recenti.map(a => a.slug))
+    const tutte = recenti.length >= 4 ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
+    return tutte.slice(0, 4).map(slimCard)
+  }
   const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca') } as Record<Zona, CardRegione[]>
 
   const video = articoliConVideo(lang, 2)
