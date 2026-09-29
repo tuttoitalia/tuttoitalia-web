@@ -117,7 +117,16 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     a.foto_size === 'alta' ? 'max-h-[760px]' :
     a.foto_size === 'contenuta' ? 'max-h-[720px]' :
     'max-h-[850px]'
-  const heroContenuta = a.foto_size === 'contenuta'
+  const heroContenuta = a.foto_size === 'contenuta' && a.foto_altezza == null
+  // Altezza scelta nel gestionale (vince sul file foto-layout.json):
+  //  - numero: altezza fissa su schermo largo (1440 px), su schermi piu' stretti in proporzione;
+  //  - 'auto': la hero prende l'altezza della foto (niente tagli), massimo 850 px.
+  const heroPx = typeof a.foto_altezza === 'number' ? a.foto_altezza : null
+  const heroClasse = heroPx ? 'w-full object-cover' : a.foto_altezza === 'auto' ? 'w-full h-auto max-h-[850px] object-cover' : `w-full ${heroAltezza} object-cover`
+  const heroStile = {
+    ...(heroPx ? { height: `min(${heroPx}px, calc(100vw * ${heroPx} / 1440))` } : {}),
+    ...(a.foto_pos_y != null ? { objectPosition: `50% ${a.foto_pos_y}%` } : {}),
+  }
 
   // Dati strutturati NewsArticle: danno a Google titolo, data, autore, editore e
   // soprattutto l'ELENCO delle immagini (hero + galleria) associate all'articolo →
@@ -164,11 +173,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.image} alt={a.title} fetchPriority="high" className={`w-full ${heroAltezza} object-cover`} />
+          <img src={a.image} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} />
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.image} alt={a.title} fetchPriority="high" className={`w-full ${heroAltezza} object-cover`} />
+        <img src={a.image} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} />
       ))}
 
       {/* ===== Sottotitolo (lede) SOTTO la foto Hero ===== */}

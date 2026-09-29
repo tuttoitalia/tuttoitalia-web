@@ -38,6 +38,10 @@ export type Articolo = {
    *  'contenuta' (nella larghezza del contenuto, come www). Override per-articolo
    *  in content/foto-layout.json; il toggle nel gestionale scriverà questo valore. */
   foto_size: string
+  /** Altezza hero scelta nel gestionale: px (schermo largo, su mobile in proporzione) o 'auto'. Vince su foto_size. */
+  foto_altezza?: number | 'auto' | null
+  /** Parte della foto da tenere quando la hero la taglia: 0 = alto, 50 = centro, 100 = basso. */
+  foto_pos_y?: number | null
   tags?: { name: string; slug: string }[]
   /** Macrozona svizzera: 'italiana' | 'francese' | 'tedesca', oppure null = nazionale.
    *  Esplicita dal gestionale, o dedotta dalla citta nel titolo/tag. */

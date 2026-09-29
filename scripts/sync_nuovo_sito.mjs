@@ -64,6 +64,10 @@ function convert(r) {
     author: r.autore || null,
     thumb: r.foto_piccola || null,
     image: r.foto_grande || null,
+    // Altezza della hero scelta nel gestionale (foto_meta.grande): numero = px su schermo
+    // largo, 'auto' = segue la foto; pos_y = parte della foto da tenere se tagliata (0-100).
+    foto_altezza: (() => { const v = r.foto_meta?.grande?.altezza; return v === 'auto' ? 'auto' : (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null) })(),
+    foto_pos_y: Number.isFinite(Number(r.foto_meta?.grande?.pos_y)) ? Number(r.foto_meta.grande.pos_y) : null,
     video: r.video_link ? embedUrl(r.video_link) : null,
     // La galleria si mostra quando ci sono foto in foto_gallery, come su Webflow:
     // il flag booleano `fotogallery` è solo un toggle e spesso non è impostato, quindi
