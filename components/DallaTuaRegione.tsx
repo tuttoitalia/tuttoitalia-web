@@ -10,12 +10,15 @@ import { leggiMembro } from '@/lib/membro'
 export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null }
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
-const LS_KEY = 'zona-scelta'
+// La scelta fatta a mano dal menu vale solo per la sessione in corso: alla visita
+// successiva torna la zona reale del visitatore (chi si collega da Zurigo vede la
+// Svizzera tedesca). La vecchia chiave permanente 'zona-scelta' non viene piu' letta.
+const SS_KEY = 'zona-sessione'
 
 // Fascia «Dalla tua regione» in cima alla home. La zona del visitatore si risolve nel
-// browser, in ordine di priorita': (0) parametro URL ?zona= (link regionale condivisibile),
-// (1) scelta manuale salvata, (2) profilo dell'utente loggato (CAP/cantone), (3) geo IP.
-// Se non si risolve nessuna zona, o non ci sono notizie locali, la fascia non compare.
+// browser, in ordine di priorita': (0) parametro URL ?zona= (solo per quella pagina),
+// (1) scelta manuale fatta in questa sessione, (2) profilo dell'utente loggato (CAP/cantone),
+// (3) geo IP. Se non si risolve nessuna zona, o non ci sono notizie locali, la fascia non compare.
 export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona: Record<Zona, CardRegione[]> }) {
   const [zona, setZona] = useState<Zona | null>(null)
   const [pronto, setPronto] = useState(false)
@@ -28,11 +31,12 @@ export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona
       // 0) link regionale ?zona=
       try {
         const q = new URLSearchParams(window.location.search).get('zona')
-        if (isZona(q)) { try { localStorage.setItem(LS_KEY, q) } catch {}; applica(q); return }
+        if (isZona(q)) { applica(q); return }
       } catch {}
-      // 1) scelta manuale salvata
+      // 1) scelta manuale fatta in questa sessione
       try {
-        const s = localStorage.getItem(LS_KEY)
+        try { localStorage.removeItem('zona-scelta') } catch {}
+        const s = sessionStorage.getItem(SS_KEY)
         if (isZona(s)) { applica(s); return }
       } catch {}
       // 2) profilo loggato (CAP/cantone di residenza)
@@ -61,7 +65,7 @@ export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona
 
   function scegli(z: Zona) {
     setZona(z)
-    try { localStorage.setItem(LS_KEY, z) } catch {}
+    try { sessionStorage.setItem(SS_KEY, z) } catch {}
   }
 
   if (!pronto || !zona) return null
