@@ -3,6 +3,7 @@ import path from 'path'
 import { CAT_LANG, rubricheSorelle, youtubeEmbed, type Lang } from './i18n'
 import { type Zona, isZona, zoneDaArticolo } from './regioni'
 import { articoloScaduto } from './scadenze'
+import type { Focus } from './foto-focus'
 import { tagArtistaCitta, parlaDi } from './tag-artista'
 
 // Re-esporta le costanti/helper puri (Lang, fmtData, LEGGI, DI, NAV, UI, ...)
@@ -42,6 +43,9 @@ export type Articolo = {
   foto_altezza?: number | 'auto' | null
   /** Parte della foto da tenere quando la hero la taglia: 0 = alto, 50 = centro, 100 = basso. */
   foto_pos_y?: number | null
+  /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
+  focus_image?: Focus | null
+  focus_thumb?: Focus | null
   tags?: { name: string; slug: string }[]
   /** Macrozona svizzera: 'italiana' | 'francese' | 'tedesca', oppure null = nazionale.
    *  Esplicita dal gestionale, o dedotta dalla citta nel titolo/tag. */

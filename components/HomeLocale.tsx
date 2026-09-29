@@ -6,6 +6,7 @@ import {
 import type { Zona } from '@/lib/regioni'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
+import { stileFoto } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
@@ -51,8 +52,13 @@ function MetaRow({ a, mostraReda = false }: { a: Articolo; mostraReda?: boolean 
 // Crop della foto grande: quello scelto nel gestionale o quello automatico (volti in
 // alto, scripts/hero-crop.mjs), lo stesso della hero dell'articolo. Vale solo quando
 // si mostra proprio la foto grande (la copertina e' un'altra immagine).
-const posFoto = (a: Articolo, src?: string | null) =>
-  a.foto_pos_y != null && src && src === a.image ? { objectPosition: `50% ${a.foto_pos_y}%` } : undefined
+// Ogni spazio passa la SUA proporzione (larghezza/altezza su schermo largo): il crop
+// si calcola dal punto focale della foto mostrata (grande o copertina).
+const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
+  !src ? undefined
+  : src === a.image ? stileFoto(a.focus_image, ratio, a.foto_pos_y)
+  : src === a.thumb ? stileFoto(a.focus_thumb, ratio)
+  : undefined
 
 // Hero a tutto schermo "News in evidenza" (fullscreen-post del sito storico).
 // Etichetta sopra la foto, meta + titolo + "Leggi l'articolo" sottolineato in
@@ -69,7 +75,7 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
       </div>
       <Link href={`/news/${a.slug}`} className="block relative zoom-foto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" style={posFoto(a, img)} />
+        <img src={img} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" style={posFoto(a, img, 2.57)} />
         <div className="scrim" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="container-tt pb-8 sm:pb-14">
@@ -107,7 +113,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
   // si prendono le successive notizie locali non ancora mostrate.
   const inPrimaPagina = new Set<string>([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
-  const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name })
+  const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name , pos: stileFoto(a.thumb ? a.focus_thumb : a.focus_image, 1.9)?.objectPosition ?? null })
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
   // altrimenti la fascia sparirebbe del tutto per chi abita in quella zona.
@@ -181,7 +187,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         <Link href={`/news/${a.slug}`} className="block zoom-foto">
                           {(a.thumb || a.image) && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[210px] sm:h-[240px] object-cover" />
+                            <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[210px] sm:h-[240px] object-cover" style={posFoto(a, a.thumb || a.image, 1.45)} />
                           )}
                         </Link>
                         <div className="mt-1.5">
@@ -220,7 +226,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                       {(a.thumb || a.image) && (
                         <span className="block zoom-foto">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" />
+                          <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" style={posFoto(a, a.thumb || a.image, 2.54)} />
                         </span>
                       )}
                       <h4 className="card-title mt-2 group-hover:text-primary transition-colors">{a.title}</h4>
@@ -260,7 +266,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     {video.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="block relative group zoom-foto">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.image || a.thumb)} />
+                        <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.image || a.thumb, 1.67)} />
                         <div className="scrim" />
                         <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">
                           <span className="w-[60px] h-[60px] rounded-full bg-card flex items-center justify-center flex-none group-hover:scale-105 transition-transform">

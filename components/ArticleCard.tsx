@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Articolo } from '@/lib/content'
 import { LEGGI, DI } from '@/lib/content'
+import { stileFoto } from '@/lib/foto-focus'
 
 // Card in stile "grid-post" del sito storico: immagine, categoria maiuscola,
 // autore/data, titolo Cooper Hewitt 17px, "Leggi l'articolo".
@@ -13,7 +14,7 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
           cover ? (
             <span className="block zoom-foto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" />
+              <img src={img} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" style={stileFoto(img === a.image ? a.focus_image : a.focus_thumb, 1.35)} />
             </span>
           ) : (
             <span className="flex justify-center zoom-foto">

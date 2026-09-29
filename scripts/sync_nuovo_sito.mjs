@@ -67,9 +67,10 @@ function convert(r) {
     // Altezza della hero scelta nel gestionale (foto_meta.grande): numero = px su schermo
     // largo, 'auto' = segue la foto; pos_y = parte della foto da tenere se tagliata (0-100).
     foto_altezza: (() => { const v = r.foto_meta?.grande?.altezza; return v === 'auto' ? 'auto' : (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : null) })(),
-    // crop scelto a mano nel gestionale, altrimenti quello automatico (scripts/hero-crop.mjs)
-    foto_pos_y: Number.isFinite(Number(r.foto_meta?.grande?.pos_y)) ? Number(r.foto_meta.grande.pos_y)
-      : (r.foto_grande && Number.isFinite(Number(HERO_CROP[r.foto_grande])) ? cropAuto(Number(HERO_CROP[r.foto_grande])) : null),
+    // crop della hero scelto a mano nel gestionale (vince sempre sul punto focale automatico)
+    foto_pos_y: Number.isFinite(Number(r.foto_meta?.grande?.pos_y)) ? Number(r.foto_meta.grande.pos_y) : null,
+    focus_image: (r.foto_grande && FOCUS[r.foto_grande]) || null,
+    focus_thumb: (r.foto_piccola && FOCUS[r.foto_piccola]) || null,
     video: r.video_link ? embedUrl(r.video_link) : null,
     // La galleria si mostra quando ci sono foto in foto_gallery, come su Webflow:
     // il flag booleano `fotogallery` è solo un toggle e spesso non è impostato, quindi
@@ -94,16 +95,14 @@ const writeJson = (f, data) => fs.writeFileSync(path.join(CONTENT, f), JSON.stri
 
 const { url, key } = loadCreds()
 // Crop automatico delle foto hero (scripts/hero-crop.mjs): { <url foto>: pos_y 0-100 }
-let HERO_CROP = {}
-// Il crop automatico si muove solo fra il centro e quasi l'alto (10-50): verificato su
-// ~900 foto, quando smartcrop scendeva sotto il centro sbagliava spesso (attirato da
-// mani, corpi, tatuaggi) tagliando volti e scritte; le teste stanno quasi sempre in alto.
-const cropAuto = v => Math.max(10, Math.min(50, v))
+// Punto focale delle foto (scripts/foto-focus.mjs): volti + analisi del contenuto,
+// per non tagliare le teste negli spazi del sito. { <url>: { w, h, ft, fb, pa } }
+let FOCUS = {}
 try {
-  const r = await fetch(`${url}/rest/v1/impostazioni?chiave=eq.hero_crop_cache&select=valore`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+  const r = await fetch(`${url}/rest/v1/impostazioni?chiave=eq.foto_focus_cache&select=valore`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
   const j = r.ok ? await r.json() : []
-  HERO_CROP = (j[0]?.valore && typeof j[0].valore === 'object') ? j[0].valore : {}
-} catch { /* senza cache: taglio al centro */ }
+  FOCUS = (j[0]?.valore && typeof j[0].valore === 'object') ? j[0].valore : {}
+} catch { /* senza dati: taglio al centro */ }
 // PAGINAZIONE: PostgREST ritorna max 1000 righe per richiesta. Con tutti gli articoli
 // gestiti dal gestionale (>2000) un fetch singolo troncava a 1000 e gli altri non si
 // aggiornavano piu'. Qui si scorre a pagine finche' non arrivano tutti.

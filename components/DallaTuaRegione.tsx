@@ -7,7 +7,7 @@ import { type Zona, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, LA_TUA_ZONA, zonaDaProf
 import { leggiMembro } from '@/lib/membro'
 
 // Card leggera (niente body): solo cio' che serve alla fascia.
-export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null }
+export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null }
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 // La scelta fatta a mano dal menu vale solo per la sessione in corso: alla visita
@@ -90,7 +90,7 @@ export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona
             <Link href={`/news/${a.slug}`} className="block zoom-foto">
               {a.thumb && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.thumb} alt={a.title} loading="lazy" className="w-full h-[158px] object-cover" />
+                <img src={a.thumb} alt={a.title} loading="lazy" className="w-full h-[158px] object-cover" style={a.pos ? { objectPosition: a.pos } : undefined} />
               )}
             </Link>
             <div className="mt-1.5">

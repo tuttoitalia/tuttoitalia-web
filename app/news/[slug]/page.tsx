@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, UI, traduzioniDi } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
+import { stileFoto } from '@/lib/foto-focus'
 import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
@@ -136,7 +137,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const heroStile = {
     ...(heroPx ? { height: `min(${heroPx}px, calc(100vw * ${heroPx} / 1440))` } : {}),
     ...(heroStandard ? { maxHeight: `calc(100vw / ${HERO_STANDARD_RATIO})` } : {}),
-    ...(a.foto_pos_y != null ? { objectPosition: `50% ${a.foto_pos_y}%` } : {}),
+    ...(stileFoto(a.focus_image, heroPx ? 1440 / heroPx : HERO_STANDARD_RATIO, a.foto_pos_y) ?? {}),
   }
 
   // Dati strutturati NewsArticle: danno a Google titolo, data, autore, editore e

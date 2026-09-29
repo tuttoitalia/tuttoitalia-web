@@ -36,7 +36,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          node scripts/hero-crop.mjs || echo 'hero-crop non riuscito: si usa il taglio al centro'
+          node scripts/foto-focus.mjs || echo 'foto-focus non riuscito: si usa il taglio al centro'
           node scripts/sync_nuovo_sito.mjs
           node scripts/sync-impostazioni.mjs
 
