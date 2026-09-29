@@ -102,9 +102,14 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .btn-red { border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }
 .btn-red:hover { background: #a50b0b; border-color: #a50b0b; }
 
-/* Corpo articolo (RichText importato da Webflow) — Roboto 16/24 come il sito live */
-.article-body { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 16px; line-height: 24px; color: rgb(var(--corpo)); overflow-wrap: break-word; word-break: break-word; }
-.article-body p { margin: 0 0 1.1rem; }
+/* Corpo articolo (RichText importato da Webflow): stessa tipografia di .article-it
+   sul sito live, con gli stessi scalini (14/20 · 15/21 · 16/24 · 17/25) e 30px tra i paragrafi. */
+.article-body { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 14px; line-height: 20px; color: rgb(var(--corpo)); overflow-wrap: break-word; word-break: break-word; }
+@media (min-width: 768px) { .article-body { font-size: 15px; line-height: 21px; } }
+@media (min-width: 992px) { .article-body { font-size: 16px; line-height: 24px; } }
+@media (min-width: 1280px) { .article-body { font-size: 17px; line-height: 25px; } }
+.article-body p { margin: 0 0 28px; }
+@media (min-width: 480px) { .article-body p { margin-bottom: 30px; } }
 .article-body a { overflow-wrap: anywhere; }
 .article-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .article-body pre { max-width: 100%; overflow-x: auto; }

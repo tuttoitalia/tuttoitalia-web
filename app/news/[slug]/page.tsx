@@ -234,7 +234,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
           {/* corpo articolo */}
           <article className="min-w-0">
-            <div className="max-w-[720px] mx-auto">
+            <div className="max-w-[600px] mx-auto">
               {a.body && corpoConBanner(a.body, a.lang)}
 
               {a.gallery && a.gallery.length > 0 && (
