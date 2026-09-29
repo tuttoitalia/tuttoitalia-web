@@ -9,13 +9,11 @@ import LangSync from '@/components/LangSync'
 
 // Roboto self-hosted (woff2 nel repo): niente richiesta a Google al build,
 // evita il bug di Turbopack su next/font/google in output:export.
+// Il file è il Roboto VARIABILE (asse wght 100-900, stessa versione 3.015 di Google Fonts
+// usata da Webflow): va dichiarato con il range di pesi, altrimenti il browser usa sempre
+// l'istanza 400 e simula grassetti e medium invece di usare quelli veri.
 const roboto = localFont({
-  src: [
-    { path: './fonts/Roboto-300.woff2', weight: '300', style: 'normal' },
-    { path: './fonts/Roboto-400.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/Roboto-500.woff2', weight: '500', style: 'normal' },
-    { path: './fonts/Roboto-700.woff2', weight: '700', style: 'normal' },
-  ],
+  src: [{ path: './fonts/Roboto-400.woff2', weight: '100 900', style: 'normal' }],
   variable: '--font-roboto',
   display: 'swap',
 })
