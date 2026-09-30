@@ -3,7 +3,8 @@ import type { Config } from 'tailwindcss'
 const config: Config = {
   // La variante dark: segue il toggle (data-theme="dark"), non il tema di sistema.
   darkMode: ['selector', '[data-theme="dark"]'],
-  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
+  // anche lib/: ci sono classi scritte per intero (es. lib/griglia.ts), se no Tailwind non le genera
+  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
