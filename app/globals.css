@@ -231,14 +231,16 @@ html[data-zona="francese"] .zona-band[data-z="francese"],
 html[data-zona="tedesca"] .zona-band[data-z="tedesca"] { display: block; }
 
 /* ===== Menu rubriche in stile Corriere Style (PROVA 30.09.2026) =====
-   Voci maiuscole in grassetto, piccole e spaziate; riquadro colorato sulla rubrica
-   aperta e al passaggio del mouse. Colore del riquadro = rosso del marchio schiarito
-   (il rosa di Corriere Style), in tema notte piu' scuro per restare leggibile. */
+   Misure prese dalla pagina di style.corriere.it: voce alta 40px, 10px ai lati, testo
+   14px semi-grassetto nero senza spaziatura aggiunta, carattere Gotham (qui Montserrat,
+   il suo gemello libero). Rosa del riquadro #F1869F, misurato sullo screenshot, sulla
+   rubrica aperta e al passaggio del mouse. In tema notte il testo resta chiaro. */
 .voce-menu {
-  font-family: 'Cooper Hewitt', sans-serif; font-weight: 700; font-size: 13px; line-height: 1;
-  letter-spacing: .06em; text-transform: uppercase; color: rgb(var(--ink));
-  padding: 9px 10px; margin-right: 2px; transition: background-color .15s, color .15s;
+  font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 600; font-size: 14px;
+  line-height: 1; letter-spacing: normal; text-transform: uppercase; color: #000;
+  height: 40px; padding: 0 10px; display: inline-flex; align-items: center;
 }
 .voce-menu:first-child { margin-left: -10px; }
-.voce-menu:hover, .voce-menu-attiva { background: #f4b6c2; color: #1b1b1b; }
-:root[data-theme="dark"] .voce-menu:hover, :root[data-theme="dark"] .voce-menu-attiva { background: #7a2f3c; color: #fff; }
+.voce-menu:hover, .voce-menu-attiva { background: #F1869F; color: #000; }
+:root[data-theme="dark"] .voce-menu { color: rgb(var(--ink)); }
+:root[data-theme="dark"] .voce-menu:hover, :root[data-theme="dark"] .voce-menu-attiva { background: #F1869F; color: #000; }

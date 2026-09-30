@@ -19,6 +19,14 @@ const roboto = localFont({
   display: 'swap',
 })
 
+// Montserrat semi-grassetto (OFL, app/fonts/Montserrat-OFL.txt): il gemello libero del
+// Gotham di Corriere Style, usato SOLO per le voci del menu rubriche (.voce-menu).
+const montserrat = localFont({
+  src: [{ path: './fonts/Montserrat-600.woff2', weight: '600', style: 'normal' }],
+  variable: '--font-menu',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.tuttoitalia.ch'),
   title: {
@@ -51,7 +59,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={roboto.variable}>
+    <html lang="it" className={`${roboto.variable} ${montserrat.variable}`}>
       <head>
         {/* Applica il tema scelto (chiaro/scuro) PRIMA del paint: niente flash.
             Se l'utente non ha scelto, decide il sistema (prefers-color-scheme). */}

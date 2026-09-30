@@ -153,7 +153,7 @@ export default function Header() {
             riquadro colorato. Stile in globals.css (.voce-menu). Per tornare a prima: togliere
             la classe voce-menu e rimettere "font-cooper font-medium text-[15px] leading-[30px]
             text-ink mr-[17px] hover:text-primary". */}
-        <nav className={`hidden lg:flex items-center flex-wrap gap-y-1 transition-all duration-200 ${compact ? 'pb-0.5' : 'pb-1.5'}`}>
+        <nav className={`hidden lg:flex items-center flex-wrap transition-all duration-200 ${compact ? 'pb-0.5' : 'pb-1.5'}`}>
           <LinkCasa href={HOME_HREF[lang]} esterno={isEventi}
             className={`voce-menu ${pathname === HOME_HREF[lang] || pathname === '/' ? 'voce-menu-attiva' : ''}`}>{t.home}</LinkCasa>
           {nav.map(r => {
