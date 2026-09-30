@@ -39,6 +39,8 @@ export type Articolo = {
    *  'contenuta' (nella larghezza del contenuto, come www). Override per-articolo
    *  in content/foto-layout.json; il toggle nel gestionale scriverà questo valore. */
   foto_size: string
+  /** Scelto per la sezione «Video della settimana» della home (gestionale). */
+  video_settimana?: boolean
   /** Altezza hero scelta nel gestionale: px (schermo largo, su mobile in proporzione) o 'auto'. Vince su foto_size. */
   foto_altezza?: number | 'auto' | null
   /** Parte della foto da tenere quando la hero la taglia: 0 = alto, 50 = centro, 100 = basso. */
@@ -313,8 +315,13 @@ export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
 }
 
 // Articoli con video (per la sezione "Video della settimana")
+// Prima quelli scelti nel gestionale (Articoli > Video della settimana), i piu' recenti;
+// se sono meno di n si completa con gli ultimi video pubblicati.
 export function articoliConVideo(lang: Lang, n = 2): Articolo[] {
-  return articoliByLang(lang).filter(a => a.video && (a.image || a.thumb) && !a.scaduto).slice(0, n)
+  const conVideo = articoliByLang(lang).filter(a => a.video && (a.image || a.thumb))
+  const scelti = conVideo.filter(a => a.video_settimana)
+  const altri = conVideo.filter(a => !a.video_settimana && !a.scaduto)
+  return [...scelti, ...altri].slice(0, n)
 }
 
 // Ultimi articoli di una categoria per una data lingua
