@@ -43,17 +43,33 @@ export default function RicercaClient() {
     // trova tutti gli articoli che parlano di caffè, non solo quelli col titolo.
     const parole = norm(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2)
     if (!parole.length) return []
+    // Parole INTERE, non pezzi di parola ("piero" non trova "pierobon").
+    const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const intera = (w: string) => new RegExp(`(^|[^a-z0-9])${esc(w)}([^a-z0-9]|$)`)
+    const reParole = parole.map(intera)
+    // Frase esatta (con 2+ parole): "del piero" deve trovare Del Piero, non ogni articolo
+    // che contiene "del" e un "Piero" qualsiasi (es. Piero Barone de Il Volo).
+    const reFrase = parole.length > 1 ? new RegExp(`(^|[^a-z0-9])${parole.map(esc).join('[^a-z0-9]+')}([^a-z0-9]|$)`) : null
+    const conFrase: { v: Voce; score: number }[] = []
     const out: { v: Voce; score: number }[] = []
     for (const v of index) {
       if (v.l !== lang) continue
       const cercabile = v.k || norm(`${v.t} ${v.c}`)
-      if (!parole.every(w => cercabile.includes(w))) continue
-      // punteggio: le parole che compaiono nel TITOLO contano di più (risultati più pertinenti in alto)
       const nt = norm(v.t)
-      out.push({ v, score: parole.filter(w => nt.includes(w)).length })
+      if (reFrase && reFrase.test(cercabile)) {
+        // frase nel TITOLO = piu' pertinente
+        conFrase.push({ v, score: reFrase.test(nt) ? 100 : 50 })
+        continue
+      }
+      if (!reParole.every(r => r.test(cercabile))) continue
+      // punteggio: le parole che compaiono nel TITOLO contano di più (risultati più pertinenti in alto)
+      out.push({ v, score: reParole.filter(r => r.test(nt)).length })
     }
-    out.sort((a, b) => (b.score - a.score) || (b.v.d || '').localeCompare(a.v.d || ''))
-    return out.slice(0, 30).map(x => x.v)
+    const ordina = (l: { v: Voce; score: number }[]) => l.sort((a, b) => (b.score - a.score) || (b.v.d || '').localeCompare(a.v.d || ''))
+    // 2 parole (di solito un nome: "Del Piero", "Il Volo"): se il nome esatto c'e', SOLO quelli.
+    // 3+ parole ("eros ramazzotti zurigo"): prima la frase esatta, poi gli articoli con tutte le parole.
+    const scelti = conFrase.length && parole.length === 2 ? ordina(conFrase) : [...ordina(conFrase), ...ordina(out)]
+    return scelti.slice(0, 30).map(x => x.v)
   }, [index, q, lang])
 
   return (
