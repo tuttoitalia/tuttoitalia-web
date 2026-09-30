@@ -235,7 +235,8 @@ html[data-zona="tedesca"] .zona-band[data-z="tedesca"] { display: block; }
    Carattere: loro usano Gotham (a pagamento, licenza Hoefler&Co): qui Montserrat in
    grassetto, il gemello libero piu' vicino. Se si compra la licenza web di Gotham,
    basta mettere i file in app/fonts e cambiare la font-family qui sotto.
-   Rubrica aperta: riquadro rosa #F1869F. Passaggio del mouse: grigio chiaro.
+   Rubrica aperta: riquadro grigio chiaro #e2e2e2 (prima rosa #F1869F, cambiato su richiesta).
+   Passaggio del mouse: grigio ancora piu' chiaro #ececec.
    La voce HOME non si colora mai (richiesta di Cirano). */
 .voce-menu {
   font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 700; font-size: 14px;
@@ -244,7 +245,7 @@ html[data-zona="tedesca"] .zona-band[data-z="tedesca"] { display: block; }
 }
 .voce-menu:first-child { margin-left: -10px; }
 .voce-menu:hover { background: #ececec; color: #000; }
-.voce-menu-attiva, .voce-menu-attiva:hover { background: #F1869F; color: #000; }
+.voce-menu-attiva, .voce-menu-attiva:hover { background: #e2e2e2; color: #000; }
 :root[data-theme="dark"] .voce-menu { color: rgb(var(--ink)); }
-:root[data-theme="dark"] .voce-menu:hover { background: #3a3d44; color: #fff; }
-:root[data-theme="dark"] .voce-menu-attiva, :root[data-theme="dark"] .voce-menu-attiva:hover { background: #F1869F; color: #000; }
+:root[data-theme="dark"] .voce-menu:hover { background: #2c2f35; color: #fff; }
+:root[data-theme="dark"] .voce-menu-attiva, :root[data-theme="dark"] .voce-menu-attiva:hover { background: #3a3d44; color: #fff; }
