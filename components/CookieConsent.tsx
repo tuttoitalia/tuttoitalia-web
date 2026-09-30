@@ -4,10 +4,13 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'
 
-// Consenso cookie (nLPD/LPD svizzera + GDPR): Google Analytics e la pubblicità
-// (AdSense/reti esterne che profilano) si caricano SOLO dopo "Accetta". Scelta
-// salvata in localStorage['consenso'] = 'si' | 'no'. Gli ID sono env-gated:
-// senza ID non carica nulla comunque.
+// Statistiche e consenso (30.09.2026, scelta di Cirano: «voglio contare tutti gli utenti»):
+// - Google Analytics parte per TUTTI i visitatori, come faceva il vecchio Webflow
+//   (nLPD svizzera: statistiche per interesse legittimo, dichiarate nell'informativa).
+// - La PUBBLICITA' personalizzata (cookie pubblicitari, remarketing, AdSense) parte solo
+//   dopo "Accetta": Google Consent Mode con ad_storage/ad_user_data/ad_personalization
+//   negati di default. Scelta salvata in localStorage['consenso'] = 'si' | 'no'.
+// Gli ID sono env-gated: senza ID non carica nulla.
 const GA = process.env.NEXT_PUBLIC_GA_ID
 const ADS = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
 
@@ -19,41 +22,41 @@ type Testi = {
 const T: Record<Lang, Testi> = {
   it: {
     titolo: 'Rispettiamo la tua privacy',
-    intro: 'Su tuttoItalia.ch usiamo due tipi di cookie: quelli di misurazione (per capire quali storie interessano di più) e quelli pubblicitari (per mostrarti inserzioni pertinenti e sostenere la redazione). I cookie tecnici necessari al funzionamento del sito ci sono sempre; misurazione e pubblicità si attivano solo se dici di sì.',
-    leggeTitolo: 'Perché ti chiediamo il consenso',
-    legge: 'La nuova Legge federale svizzera sulla protezione dei dati (nLPD, in vigore dal 1° settembre 2023) e, per chi ci legge dall’Unione Europea, il Regolamento europeo (GDPR) prevedono che i cookie non strettamente necessari possano essere installati solo con il tuo consenso libero e informato. Finché non scegli, non attiviamo né analisi né pubblicità profilata e i tuoi dati non vengono condivisi con terze parti a fini di marketing.',
+    intro: 'Su tuttoItalia.ch misuriamo in forma statistica quante persone leggono il sito e quali storie interessano di più: ci serve per migliorare il giornale e per presentarlo agli inserzionisti. I cookie pubblicitari, che servono a mostrarti inserzioni pertinenti e a sostenere la redazione, si attivano solo se dici di sì.',
+    leggeTitolo: 'Cosa succede se accetti o no',
+    legge: 'Le statistiche di visita sono aggregate, con indirizzo IP abbreviato, e non servono a profilarti: la Legge federale svizzera sulla protezione dei dati (nLPD) le consente per interesse legittimo. La pubblicità personalizzata invece parte solo con il tuo consenso: con «Solo necessari» non attiviamo cookie pubblicitari e non condividiamo i tuoi dati con terze parti a fini di marketing.',
     revocaTitolo: 'Puoi cambiare idea',
-    revoca: 'Il consenso è facoltativo e revocabile in qualsiasi momento cancellando i cookie dal tuo browser. Rifiutare non limita in alcun modo la lettura degli articoli.',
+    revoca: 'Il consenso è facoltativo e revocabile in qualsiasi momento cancellando i cookie dal tuo browser. Puoi anche opporti alle statistiche con le impostazioni del browser. Rifiutare non limita in alcun modo la lettura degli articoli.',
     privacy: 'Leggi l’informativa completa sulla privacy',
     accetta: 'Accetta', rifiuta: 'Solo necessari',
   },
   de: {
     titolo: 'Wir respektieren deine Privatsphäre',
-    intro: 'Auf tuttoItalia.ch verwenden wir zwei Arten von Cookies: Mess-Cookies (um zu verstehen, welche Geschichten am meisten interessieren) und Werbe-Cookies (um dir relevante Anzeigen zu zeigen und die Redaktion zu finanzieren). Technisch notwendige Cookies sind immer aktiv; Messung und Werbung nur, wenn du zustimmst.',
-    leggeTitolo: 'Warum wir dich um Zustimmung bitten',
-    legge: 'Das neue Schweizer Datenschutzgesetz (revDSG, in Kraft seit 1. September 2023) und – für Leserinnen und Leser aus der EU – die europäische Datenschutz-Grundverordnung (DSGVO) verlangen, dass nicht zwingend nötige Cookies nur mit deiner freien und informierten Einwilligung gesetzt werden. Bis du wählst, aktivieren wir weder Analyse noch profilierte Werbung, und deine Daten werden nicht zu Marketingzwecken an Dritte weitergegeben.',
+    intro: 'Auf tuttoItalia.ch messen wir statistisch, wie viele Menschen die Seite lesen und welche Geschichten am meisten interessieren: So verbessern wir das Magazin und können es Werbekunden vorstellen. Werbe-Cookies, die dir passende Anzeigen zeigen und die Redaktion finanzieren, werden nur aktiviert, wenn du zustimmst.',
+    leggeTitolo: 'Was passiert, wenn du zustimmst oder nicht',
+    legge: 'Die Besuchsstatistik ist zusammengefasst, mit gekürzter IP-Adresse, und dient nicht dazu, ein Profil von dir zu erstellen: Das Schweizer Datenschutzgesetz (revDSG) erlaubt sie aus berechtigtem Interesse. Personalisierte Werbung startet dagegen nur mit deiner Zustimmung: Mit «Nur notwendige» aktivieren wir keine Werbe-Cookies und geben deine Daten nicht zu Marketingzwecken an Dritte weiter.',
     revocaTitolo: 'Du kannst es dir anders überlegen',
-    revoca: 'Die Zustimmung ist freiwillig und jederzeit widerrufbar, indem du die Cookies in deinem Browser löschst. Eine Ablehnung schränkt das Lesen der Artikel in keiner Weise ein.',
+    revoca: 'Die Zustimmung ist freiwillig und jederzeit widerrufbar, indem du die Cookies in deinem Browser löschst. Der Statistik kannst du über die Browser-Einstellungen widersprechen. Eine Ablehnung schränkt das Lesen der Artikel in keiner Weise ein.',
     privacy: 'Vollständige Datenschutzerklärung lesen',
     accetta: 'Akzeptieren', rifiuta: 'Nur notwendige',
   },
   fr: {
     titolo: 'Nous respectons votre vie privée',
-    intro: 'Sur tuttoItalia.ch, nous utilisons deux types de cookies: ceux de mesure (pour comprendre quelles histoires intéressent le plus) et ceux publicitaires (pour vous montrer des annonces pertinentes et soutenir la rédaction). Les cookies techniques nécessaires au fonctionnement du site sont toujours présents; la mesure et la publicité ne s’activent que si vous acceptez.',
-    leggeTitolo: 'Pourquoi nous demandons votre consentement',
-    legge: 'La nouvelle loi fédérale suisse sur la protection des données (nLPD, en vigueur depuis le 1er septembre 2023) et, pour nos lecteurs de l’Union européenne, le Règlement européen (RGPD) prévoient que les cookies non strictement nécessaires ne peuvent être installés qu’avec votre consentement libre et éclairé. Tant que vous ne choisissez pas, nous n’activons ni analyse ni publicité profilée et vos données ne sont pas partagées avec des tiers à des fins de marketing.',
+    intro: 'Sur tuttoItalia.ch, nous mesurons de façon statistique combien de personnes lisent le site et quelles histoires intéressent le plus: cela nous aide à améliorer le journal et à le présenter aux annonceurs. Les cookies publicitaires, qui servent à vous montrer des annonces pertinentes et à soutenir la rédaction, ne s’activent que si vous acceptez.',
+    leggeTitolo: 'Ce qui se passe si vous acceptez ou non',
+    legge: 'Les statistiques de visite sont agrégées, avec une adresse IP raccourcie, et ne servent pas à vous profiler: la loi fédérale suisse sur la protection des données (nLPD) les permet au titre de l’intérêt légitime. La publicité personnalisée, elle, ne démarre qu’avec votre consentement: avec «Seulement nécessaires», nous n’activons aucun cookie publicitaire et ne partageons pas vos données avec des tiers à des fins de marketing.',
     revocaTitolo: 'Vous pouvez changer d’avis',
-    revoca: 'Le consentement est facultatif et révocable à tout moment en supprimant les cookies de votre navigateur. Le refus ne limite en rien la lecture des articles.',
+    revoca: 'Le consentement est facultatif et révocable à tout moment en supprimant les cookies de votre navigateur. Vous pouvez aussi vous opposer aux statistiques via les réglages du navigateur. Le refus ne limite en rien la lecture des articles.',
     privacy: 'Lire la politique de confidentialité complète',
     accetta: 'Accepter', rifiuta: 'Seulement nécessaires',
   },
   en: {
     titolo: 'We respect your privacy',
-    intro: 'On tuttoItalia.ch we use two kinds of cookies: measurement cookies (to understand which stories readers care about most) and advertising cookies (to show you relevant ads and support the newsroom). Technical cookies needed for the site to work are always on; measurement and advertising activate only if you say yes.',
-    leggeTitolo: 'Why we ask for your consent',
-    legge: 'Switzerland’s new Federal Act on Data Protection (revFADP, in force since 1 September 2023) and, for readers in the European Union, the General Data Protection Regulation (GDPR) require that cookies which are not strictly necessary may be set only with your free and informed consent. Until you choose, we activate neither analytics nor profiled advertising, and your data is not shared with third parties for marketing.',
+    intro: 'On tuttoItalia.ch we measure, in statistical form, how many people read the site and which stories interest them most: it helps us improve the magazine and present it to advertisers. Advertising cookies, which show you relevant ads and support the newsroom, are activated only if you say yes.',
+    leggeTitolo: 'What happens if you accept or not',
+    legge: 'Visit statistics are aggregated, with a shortened IP address, and are not used to profile you: Switzerland’s Federal Act on Data Protection (revFADP) allows them on the basis of legitimate interest. Personalised advertising, on the other hand, starts only with your consent: with «Necessary only» we activate no advertising cookies and do not share your data with third parties for marketing.',
     revocaTitolo: 'You can change your mind',
-    revoca: 'Consent is optional and can be withdrawn at any time by clearing the cookies in your browser. Declining does not limit your reading of the articles in any way.',
+    revoca: 'Consent is optional and can be withdrawn at any time by clearing the cookies in your browser. You can also object to statistics through your browser settings. Declining does not limit your reading of the articles in any way.',
     privacy: 'Read the full privacy policy',
     accetta: 'Accept', rifiuta: 'Necessary only',
   },
@@ -64,19 +67,32 @@ const PRIVACY_URL: Record<Lang, string> = {
   it: '/privacy', de: '/de/privacy', fr: '/fr/privacy', en: '/en/privacy',
 }
 
-function caricaTracker() {
-  const w = window as unknown as { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void }
-  // GA puo' contenere piu' codici separati da virgola (sul vecchio Webflow ce n'erano due:
-  // vanno tenuti entrambi, cosi' le statistiche continuano sulle stesse proprieta').
+type Gtag = (...a: unknown[]) => void
+function gtagDi(): Gtag {
+  const w = window as unknown as { dataLayer?: unknown[]; gtag?: Gtag }
+  w.dataLayer = w.dataLayer || []
+  if (!w.gtag) w.gtag = function gtag() { w.dataLayer!.push(arguments) }
+  return w.gtag
+}
+
+// Statistiche per TUTTI (a ogni pagina, una volta sola). La pubblicita' personalizzata
+// resta negata finche' non c'e' "Accetta" (Consent Mode di Google).
+function avviaStatistiche(pubblicitaOk: boolean) {
   const codiciGA = (GA || '').split(',').map(x => x.trim()).filter(Boolean)
-  if (codiciGA.length && !document.getElementById('ga-src')) {
-    const s = document.createElement('script'); s.id = 'ga-src'; s.async = true
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${codiciGA[0]}`; document.head.appendChild(s)
-    w.dataLayer = w.dataLayer || []
-    w.gtag = function gtag() { w.dataLayer!.push(arguments) }
-    w.gtag('js', new Date())
-    for (const id of codiciGA) w.gtag('config', id)
-  }
+  if (!codiciGA.length || document.getElementById('ga-src')) return
+  const gtag = gtagDi()
+  const pub = pubblicitaOk ? 'granted' : 'denied'
+  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: pub, ad_user_data: pub, ad_personalization: pub })
+  const s = document.createElement('script'); s.id = 'ga-src'; s.async = true
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${codiciGA[0]}`; document.head.appendChild(s)
+  gtag('js', new Date())
+  // piu' codici separati da virgola: sul vecchio Webflow erano due, si tengono entrambi
+  for (const id of codiciGA) gtag('config', id)
+}
+
+// Dopo "Accetta": pubblicita' personalizzata + AdSense.
+function attivaPubblicita() {
+  if (GA) gtagDi()('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' })
   if (ADS && !document.getElementById('ads-src')) {
     const s = document.createElement('script'); s.id = 'ads-src'; s.async = true
     s.crossOrigin = 'anonymous'
@@ -94,14 +110,15 @@ export default function CookieConsent() {
   useEffect(() => {
     let c = ''
     try { c = localStorage.getItem('consenso') || '' } catch { /* private mode */ }
-    if (c === 'si') { caricaTracker(); return }
+    avviaStatistiche(c === 'si') // statistiche per tutti i visitatori
+    if (c === 'si') { attivaPubblicita(); return }
     if (c === 'no') return
     setShow(true)
   }, [])
 
   const scegli = (ok: boolean) => {
     try { localStorage.setItem('consenso', ok ? 'si' : 'no') } catch { /* private mode */ }
-    if (ok) caricaTracker()
+    if (ok) attivaPubblicita()
     setShow(false)
   }
 
