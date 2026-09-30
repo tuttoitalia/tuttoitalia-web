@@ -43,6 +43,7 @@ export type Evento = {
   seoTitle: string | null
   seoDescription: string | null
   passato?: boolean              // true solo per le schede d'archivio
+  breve?: boolean                // archivio senza testo vero: pagina viva ma noindex, fuori dal sitemap
 }
 
 const FILE = path.join(process.cwd(), 'content', 'eventi.json')

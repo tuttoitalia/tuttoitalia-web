@@ -40,6 +40,11 @@ const OUT_ARCHIVIO = path.join(ROOT, 'content', 'eventi-archivio.json')
 // testo redazionale vero, gli altri sono schede nude (titolo, data, locandina).
 // Mille pagine quasi identiche rifarebbero, con un'altra tecnologia, esattamente
 // l'errore di Base44. Quindi passa solo chi ha una descrizione vera.
+// AGGIORNAMENTO 30.09.2026: Base44 si spegne a meta ottobre e TUTTE le date
+// devono restare consultabili (chi cerca "Nek" vuole vedere anche i concerti
+// passati). Quindi ora passano tutti gli eventi passati con locandina, ma quelli
+// sotto soglia sono schede "brevi": pagina viva per chi legge, noindex per i
+// motori, fuori dal sitemap. Cosi' non si rifa' l'errore delle mille pagine nude.
 const SOGLIA_ARCHIVIO = 300 // caratteri di testo (HTML rimosso)
 
 if (!SB || !KEY) {
@@ -290,10 +295,10 @@ try {
   const rawFuturi = await fetchAll()
   // Gli eventi passati che hanno un testo redazionale vero restano online come
   // archivio: la loro pagina non deve sparire il giorno dopo il concerto.
-  const rawPassati = (await fetchAll(true, 'passati'))
-    .filter(r => lunghezzaTesto(r.descrizione) >= SOGLIA_ARCHIVIO)
+  const rawPassati = await fetchAll(true, 'passati')
+  const nLunghi = rawPassati.filter(r => lunghezzaTesto(r.descrizione) >= SOGLIA_ARCHIVIO).length
   console.log(`[export-eventi] Dal database: ${rawFuturi.length} futuri, `
-    + `${rawPassati.length} passati con descrizione >= ${SOGLIA_ARCHIVIO} caratteri`)
+    + `${rawPassati.length} passati (${nLunghi} con descrizione >= ${SOGLIA_ARCHIVIO} caratteri)`)
 
   // Futuri e passati passano nella STESSA pipeline: gli slug vanno assegnati
   // sull'insieme completo, altrimenti un evento passato e uno futuro potrebbero
@@ -302,6 +307,7 @@ try {
   const grezzi = [...rawFuturi, ...rawPassati]
     .filter(r => r.title && r.date)          // servono almeno titolo e data
     .map(r => toEvento(r))
+    .map(e => ({ ...e, breve: lunghezzaTesto(e.description) < SOGLIA_ARCHIVIO }))
 
   // 1) via i pacchetti biglietti: non sono eventi
   const pacchetti = grezzi.filter(e => PACCHETTO.test(e.title))
@@ -327,21 +333,34 @@ try {
   // una verifica per URL distinto, non per evento (gli artisti in tour ne condividono)
   const urls = [...new Set(tutti.map(e => e.image).filter(Boolean))]
   const esito = new Map()
-  await Promise.all(urls.map(async u => esito.set(u, await locandinaViva(u))))
+  // a gruppi di 25: con l'archivio completo sono piu' di mille URL, tutti insieme
+  // intasavano la rete del build (e qualche server di immagini risponde 429)
+  for (let i = 0; i < urls.length; i += 25) {
+    await Promise.all(urls.slice(i, i + 25).map(async u => esito.set(u, await locandinaViva(u))))
+  }
 
   const eventi = [], archivio = [], inApprovazione = []
   for (const e of tutti) {
     const v = e.image ? esito.get(e.image) : { ok: false, motivo: 'senza foto' }
-    if (!v.ok) { inApprovazione.push({ ...e, motivo: v.motivo }); continue }
+    const passato = (e.date || '') < today
+    // una scheda d'archivio breve senza foto non serve a nessuno: si salta e basta
+    // (non va nemmeno in approvazione, sarebbe rumore di anni fa)
+    if (!v.ok) { if (!(passato && e.breve)) inApprovazione.push({ ...e, motivo: v.motivo }); continue }
     // il taglio e' sulla data, non su come e' stato letto: un evento esportato
     // come futuro ieri stamattina e' archivio, e tiene la stessa URL.
-    if ((e.date || '') < today) archivio.push({ ...e, passato: true })
-    else eventi.push(e)
+    if (passato) archivio.push({ ...e, passato: true })
+    else { const { breve, ...f } = e; eventi.push(f) }
   }
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true })
   fs.writeFileSync(OUT, JSON.stringify(eventi, null, 0), 'utf-8')
   fs.writeFileSync(OUT_ARCHIVIO, JSON.stringify(archivio, null, 0), 'utf-8')
+  // Indice leggero per la ricerca della pagina /eventi (caricato solo quando si
+  // scrive): mille eventi dentro la pagina la appesantirebbero per tutti.
+  fs.mkdirSync(path.join(ROOT, 'public'), { recursive: true })
+  fs.writeFileSync(path.join(ROOT, 'public', 'eventi-archivio-ricerca.json'), JSON.stringify(
+    archivio.map(e => ({ id: e.id, slug: e.slug, title: e.title, date: e.date, time: e.time, city: e.city, venue: e.venue,
+      country: e.country, category: e.category, image: e.image, mediaPartner: e.mediaPartner }))), 'utf-8')
   fs.writeFileSync(OUT_APPROVAZIONE, JSON.stringify(inApprovazione, null, 2), 'utf-8')
   console.log(`[export-eventi] Archivio ${archivio.length} eventi passati → content/eventi-archivio.json`)
   console.log(`[export-eventi] Online ${eventi.length} eventi futuri → content/eventi.json`)

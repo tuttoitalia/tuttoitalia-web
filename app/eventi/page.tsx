@@ -50,7 +50,7 @@ export default function EventiPage() {
     <div className="eventi-sistema">
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }} />
-      <EventiCalendario eventi={eventi} archivio={eventiArchivio().map(e => ({ ...e, description: null }))} />
+      <EventiCalendario eventi={eventi} />
       <IndiceHub />
     </div>
   )

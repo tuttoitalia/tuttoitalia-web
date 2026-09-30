@@ -47,7 +47,7 @@ type Notizia = { s: string; t: string; c: string; d: string; l: string; i: strin
 const normTesto = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export default function EventiCalendario({ eventi, archivio = [] }: { eventi: Evento[]; archivio?: Evento[] }) {
+export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<string | null>(null)
   const [city, setCity] = useState<string | null>(null)
@@ -112,11 +112,22 @@ export default function EventiCalendario({ eventi, archivio = [] }: { eventi: Ev
 
   // Chi cerca un artista vuole sapere tutto: oltre alle date in programma si
   // mostrano le date gia' svolte (archivio) e poi le notizie che ne parlano.
+  // L'archivio completo (oltre mille date dal 2008) arriva solo quando si scrive
+  // nella ricerca: dentro la pagina la appesantirebbe per tutti.
+  const [archivio, setArchivio] = useState<Evento[] | null>(null)
+  useEffect(() => {
+    if (archivio || q.trim().length < 2) return
+    fetch('/eventi-archivio-ricerca.json').then(r => r.json()).then(setArchivio).catch(() => setArchivio([]))
+  }, [q, archivio])
   const passati = useMemo(() => {
     const s = q.trim().toLowerCase()
-    if (!s) return []
-    return archivio.filter(e => `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''}`.toLowerCase().includes(s))
+    if (!s || !archivio) return []
+    return archivio
+      .filter(e => `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''}`.toLowerCase().includes(s))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '')) // dalla piu' recente
   }, [archivio, q])
+  const [passatiTutti, setPassatiTutti] = useState(false)
+  useEffect(() => { setPassatiTutti(false) }, [q])
   const [indice, setIndice] = useState<Notizia[] | null>(null)
   useEffect(() => {
     if (indice || q.trim().length < 2) return
@@ -288,7 +299,13 @@ export default function EventiCalendario({ eventi, archivio = [] }: { eventi: Ev
             <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">
               Date già svolte <span className="text-adlabel font-sans font-normal text-[16px]">({passati.length})</span>
             </h2>
-            <div className="space-y-3">{passati.map(e => <CardRiga key={e.id} e={e} conAnno />)}</div>
+            <div className="space-y-3">{(passatiTutti ? passati : passati.slice(0, 20)).map(e => <CardRiga key={e.id} e={e} conAnno />)}</div>
+            {!passatiTutti && passati.length > 20 && (
+              <button onClick={() => setPassatiTutti(true)}
+                className="mt-4 font-sans text-[14px] font-semibold text-[#0a7343] border border-[#0a7343] rounded-lg px-4 py-2 hover:bg-[#0a7343] hover:text-white transition-colors">
+                Mostra tutte le {passati.length} date
+              </button>
+            )}
           </section>
         )}
 

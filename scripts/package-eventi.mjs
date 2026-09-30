@@ -129,7 +129,8 @@ const smUrls = [
   // frequenza piu' basse (il contenuto non cambia piu'), ma la pagina c'e' e va
   // dichiarata: sono le uniche pagine leggibili da un motore per quegli eventi.
   ...(archivio.length ? [{ loc: `${BASE}/eventi/archivio/`, prio: '0.7', freq: 'weekly' }] : []),
-  ...archivio.map(e => ({ loc: `${BASE}/eventi/${e.slug}/`, prio: '0.5', freq: 'yearly' })),
+  // le schede brevi sono noindex: fuori dal sitemap (segnali coerenti)
+  ...archivio.filter(e => !e.breve).map(e => ({ loc: `${BASE}/eventi/${e.slug}/`, prio: '0.5', freq: 'yearly' })),
 ]
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
   + smUrls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${today}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.prio}</priority></url>`).join('\n')

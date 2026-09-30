@@ -56,12 +56,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description,
     keywords: keywordsFor(e),
     alternates: { canonical: eventoUrl(e.slug) },
-    robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+    // schede d'archivio brevi (solo titolo, data, locandina): utili a chi legge,
+    // ma mille pagine quasi uguali in Google farebbero danno a tutto il sito
+    robots: e.breve ? { index: false, follow: true } : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
     openGraph: {
       title, description, url: eventoUrl(e.slug), type: 'website', siteName: 'TuttoItalia', locale: 'it_IT',
-      images: [{ url: eventoOgImage(e.slug), width: 1200, height: 630 }],
+      images: e.breve && e.image ? [e.image] : [{ url: eventoOgImage(e.slug), width: 1200, height: 630 }],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [eventoOgImage(e.slug)] },
+    twitter: { card: 'summary_large_image', title, description, images: [e.breve && e.image ? e.image : eventoOgImage(e.slug)] },
   }
 }
 

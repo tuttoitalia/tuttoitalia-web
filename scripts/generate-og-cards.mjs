@@ -145,7 +145,8 @@ async function main() {
   fs.mkdirSync(OUT, { recursive: true })
   const eventi = [
     ...JSON.parse(fs.readFileSync(EVENTI, 'utf-8')),
-    ...(fs.existsSync(EVENTI_ARCHIVIO) ? JSON.parse(fs.readFileSync(EVENTI_ARCHIVIO, 'utf-8')) : []),
+    // le schede brevi usano la locandina come og:image: niente card (sarebbero mille in piu' a ogni build)
+    ...(fs.existsSync(EVENTI_ARCHIVIO) ? JSON.parse(fs.readFileSync(EVENTI_ARCHIVIO, 'utf-8')).filter(e => !e.breve) : []),
   ]
   let ok = 0, conPoster = 0
   for (const e of eventi) {

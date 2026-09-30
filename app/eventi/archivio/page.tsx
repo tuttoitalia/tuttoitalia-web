@@ -13,7 +13,7 @@ const URL_ARCHIVIO = `${EVENTI_BASE}/eventi/archivio/`
 export const metadata: Metadata = {
   title: 'Archivio eventi italiani in Svizzera | TuttoItalia',
   description:
-    'Gli eventi italiani in Svizzera già svolti: concerti, spettacoli e feste della comunità italiana, anno per anno, con foto, luogo e racconto.',
+    'Gli eventi italiani in Svizzera già svolti dal 2008 a oggi: concerti, spettacoli e feste della comunità italiana, anno per anno, con data e luogo.',
   keywords: ['archivio eventi italiani', 'concerti italiani Svizzera', 'eventi passati', 'comunità italiana'],
   alternates: { canonical: URL_ARCHIVIO },
   robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
@@ -55,7 +55,7 @@ export default function ArchivioPagina() {
           </h1>
           <p className="font-sans text-[17px] sm:text-[19px] leading-[28px] text-corpo max-w-[720px]">
             {eventi.length > 0
-              ? <>Gli eventi italiani che abbiamo raccontato e che si sono già svolti. Per quelli in programma
+              ? <>Gli eventi italiani già svolti, dal 2008 a oggi: {eventi.length} date anno per anno. Per quelli in programma
                   c&apos;è il <Link href="/eventi" className="underline hover:text-[#0a7343]">calendario</Link>.</>
               : <>Qui finiranno gli eventi già svolti. Per ora ci sono solo quelli in
                   programma, nel <Link href="/eventi" className="underline hover:text-[#0a7343]">calendario</Link>.</>}
@@ -67,9 +67,28 @@ export default function ArchivioPagina() {
         {anni.map(([anno, lista]) => (
           <section key={anno} className="pt-10">
             <h2 className="font-cooper font-semibold text-ink text-[22px] sm:text-[26px] mb-5">{anno}</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[30px] gap-y-[36px]">
-              {lista.map(e => <EventoCard key={e.slug} e={e} />)}
-            </div>
+            {/* Gli eventi raccontati hanno la card con la foto; le altre date (dal 2008,
+                importate da Base44) stanno in un elenco compatto: sono centinaia e con la
+                foto la pagina peserebbe megabyte. */}
+            {lista.some(e => !e.breve) && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[30px] gap-y-[36px]">
+                {lista.filter(e => !e.breve).map(e => <EventoCard key={e.slug} e={e} />)}
+              </div>
+            )}
+            {lista.some(e => e.breve) && (
+              <ul className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 ${lista.some(e => !e.breve) ? 'mt-8' : ''}`}>
+                {lista.filter(e => e.breve).map(e => (
+                  <li key={e.slug} className="border-b border-line py-2.5">
+                    <Link href={`/eventi/${e.slug}/`} className="group block">
+                      <span className="block font-sans font-semibold text-[15px] text-ink group-hover:text-[#0a7343] transition-colors">{e.title}</span>
+                      <span className="block font-sans text-[13px] text-corpo">
+                        {[e.date ? new Date(e.date + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : '', e.venue, e.city].filter(Boolean).join(' · ')}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         ))}
       </div>
