@@ -23,6 +23,10 @@ export default function RicercaClient() {
   const lang = langFromPath(pathname || '/')
   const t = L[lang] || L.it
   const [q, setQ] = useState('')
+  // ?q=parola nell'indirizzo (redirect delle vecchie pagine Webflow, link esterni)
+  useEffect(() => {
+    try { const v = new URLSearchParams(window.location.search).get('q'); if (v) setQ(v) } catch { /* niente */ }
+  }, [])
   const [index, setIndex] = useState<Voce[] | null>(null)
   // Quando c'è una conversazione in corso la chat occupa tutta la pagina e la
   // ricerca articoli si nasconde (la chat resta montata: cambiano solo le classi).

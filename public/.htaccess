@@ -43,6 +43,34 @@ RewriteRule ^(.+?)/?$ $1.html [L]
 #     dal vecchio sito diventerebbero altrettanti 404.
 RewriteRule ^tags/(.+?)/?$ /tag/$1 [L,R=301]
 
+# 3c) Indirizzi del vecchio sito Webflow che qui hanno un altro nome (30.09.2026: dei 2.100
+#     indirizzi della sitemap Webflow, questi 66 davano 404 sul nuovo sito). 301 = Google
+#     trasferisce il posizionamento alla pagina nuova.
+# autori: su Webflow una pagina per lingua (-ita/-eng/-fra/-ger), qui una sola per autore
+RewriteRule ^team/(les-redacteurs|die-redaktion|the-editors)/?$ /team/la-redazione [L,R=301]
+RewriteRule ^team/(.+?)-(ita|eng|fra|ger|ted|iger)/?$ /team/$1 [L,R=301]
+# pagine istituzionali tradotte
+RewriteRule ^(de|fr|en)/home/?$ /$1 [L,R=301]
+RewriteRule ^de/(kontakte|kontakt)/?$ /de/contatti [L,R=301]
+RewriteRule ^fr/contacts?/?$ /fr/contatti [L,R=301]
+RewriteRule ^en/contacts?/?$ /en/contatti [L,R=301]
+RewriteRule ^de/wer-wir-sind/?$ /de/chi-siamo [L,R=301]
+RewriteRule ^fr/qui-nous-sommes/?$ /fr/chi-siamo [L,R=301]
+RewriteRule ^en/who-we-are/?$ /en/chi-siamo [L,R=301]
+RewriteRule ^de/suche/?$ /de/ricerca [L,R=301]
+RewriteRule ^fr/chercher/?$ /fr/ricerca [L,R=301]
+RewriteRule ^en/article-search/?$ /en/ricerca [L,R=301]
+RewriteRule ^(de/aktuelle-nachrichten|fr/dernieres-nouvelles|en/latest-news)/?$ /ultime-news [L,R=301]
+RewriteRule ^(de/werbung|fr/la-publicite|en/advertising)/?$ /pubblicita [L,R=301]
+RewriteRule ^(de/wettbewerbe?|fr/concours|en/contests)/?$ /concorsi [L,R=301]
+RewriteRule ^privacy-policy/?$ /privacy [L,R=301]
+RewriteRule ^termini-di-utilizzo/?$ /impressum [L,R=301]
+RewriteRule ^mediapartner/?$ https://eventi.tuttoitalia.ch/mediapartner [L,R=301]
+# vecchie pagine partner / pagine gia' vuote su Webflow
+RewriteRule ^colonia-libera-italiana-dietikon/?$ /ricerca?q=colonia\%20libera\%20dietikon [L,R=301,NE]
+RewriteRule ^carmelo-taglialegami/?$ /ricerca?q=taglialegami [L,R=301,NE]
+RewriteRule ^altro/?$ / [L,R=301]
+
 # 4) Pagina 404 personalizzata
 ErrorDocument 404 /404.html
 
