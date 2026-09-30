@@ -131,6 +131,12 @@ const CSS = `
   @media(max-width:900px){.fgrid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
   .fbrand img{height:30px;margin-bottom:14px;filter:brightness(0) invert(1)}.fbrand p{font-size:13px;line-height:1.7;color:#a49e93;max-width:340px}
   .fbrand .fnl{display:inline-block;margin-top:16px;background:var(--green);color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:11px 18px;border-radius:3px}
+  .nlform{display:flex;gap:8px;margin-top:16px;max-width:380px}
+  .nlform input{flex:1;min-width:0;border:0;border-radius:4px;padding:12px 14px;font-size:14px;font-family:var(--sans);background:#fff;color:#151515}
+  .nlform input:focus{outline:2px solid var(--green)}
+  .nlform button{border:0;border-radius:4px;background:var(--green);color:#fff;font-family:var(--sans);font-weight:700;font-size:13px;letter-spacing:.03em;text-transform:uppercase;padding:0 18px;cursor:pointer}
+  .nlform button:hover{background:var(--green-d)}.nlform button:disabled{opacity:.6}
+  .nlmsg{margin-top:10px;font-size:13.5px;min-height:18px}.nlmsg.ok{color:#7fe0a2}.nlmsg.err{color:#ff9b93}
   .fsoc{display:flex;gap:16px;margin-top:18px;color:#cfcabf}.fsoc svg{width:18px;height:18px}
   .fcol h5{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:0 0 14px}.fcol a{display:block;font-size:14px;color:#c7c1b6;padding:5px 0}.fcol a:hover{color:#fff}
   .legal{border-top:1px solid rgba(255,255,255,.12);padding:20px 0 40px;font-size:12px;color:#8a857b;line-height:1.8}.legal a{color:#a49e93}.legal .sep{margin:0 7px;color:#4a463e}`
@@ -148,7 +154,7 @@ const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
 <div class="sticky" id="sticky"><div class="in"><span style="font-family:var(--serif);font-weight:700;font-size:20px;color:#fff"><a href="/">tuttoItalia<span style="color:var(--red)">.de</span></a></span><ul>${NAV.map(c => `<li><a href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')}</ul></div></div>
 <div class="wrap"><div class="util">
   <div class="brand"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span><a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a></div>
-  <div class="u-right"><a class="nlbtn" href="${ML}%20-%20newsletter">Iscriviti alla newsletter</a>
+  <div class="u-right"><a class="nlbtn" href="#nlfooter">Iscriviti alla newsletter</a>
     <span class="soc"><a href="${S}" target="_blank" rel="noopener" aria-label="Facebook">${FB}</a><a href="${S}" target="_blank" rel="noopener" aria-label="Instagram">${IG}</a><a href="${S}" target="_blank" rel="noopener" aria-label="X">${XI}</a></span></div>
 </div></div>
 <nav class="mainnav"><div class="wrap"><ul>${navHtml(active)}</ul></div></nav>
@@ -156,19 +162,21 @@ const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
   <span class="x" id="mobx" role="button" aria-label="Chiudi">×</span>
   <span class="mlogo">tuttoItalia<b>.de</b></span>
   <nav><a href="/">Home</a>${NAV.map(c => `<a href="${catUrl(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>
-  <a class="mnl" href="${ML}%20-%20newsletter">Iscriviti alla newsletter</a>
+  <a class="mnl" href="#nlfooter">Iscriviti alla newsletter</a>
 </div>`
 
 const foot = () => `<footer><div class="wrap"><div class="fgrid">
   <div class="fbrand"><a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a><p>Il portale degli italiani in Germania: eventi, viaggi e servizi per la più grande comunità italiana all'estero. Un progetto di Tuttoitalia GmbH.</p>
-    <a class="fnl" href="${ML}%20-%20newsletter">Iscriviti alla newsletter</a>
+    <form class="nlform" id="nlfooter"><input type="email" name="email" placeholder="La tua e-mail" required aria-label="La tua e-mail"><button type="submit">Iscriviti</button></form>
+    <div class="nlmsg" id="nlmsg" role="status"></div>
     <div class="fsoc"><a href="${S}" target="_blank" rel="noopener" aria-label="Facebook">${FB}</a><a href="${S}" target="_blank" rel="noopener" aria-label="Instagram">${IG}</a><a href="${S}" target="_blank" rel="noopener" aria-label="X">${XI}</a></div></div>
   ${NAV.slice(0, 3).map(c => `<div class="fcol"><h5>${esc(c.name)}</h5>${c.arts.slice(0, 4).map(a => `<a href="${artUrl(a)}">${esc(a.title.slice(0, 42))}</a>`).join('')}</div>`).join('')}
 </div>
 <div class="legal">© ${new Date().getFullYear()} Tuttoitalia GmbH · Media &amp; Marketing · Hermetschloostrasse 77 · 8048 Zürich <span class="sep">·</span> <a href="${S}" target="_blank" rel="noopener">tuttoitalia.ch</a><br>Contatti <span class="sep">·</span> Impressum <span class="sep">·</span> Privacy</div>
 </div></footer>
 <script>var st=document.getElementById('sticky');addEventListener('scroll',function(){scrollY>460?st.classList.add('show'):st.classList.remove('show')},{passive:true});
-(function(){var b=document.querySelector('.burger'),m=document.getElementById('mobmenu'),x=document.getElementById('mobx');if(!b||!m)return;function close(){m.classList.remove('open');document.body.classList.remove('noscroll');}b.addEventListener('click',function(){m.classList.add('open');document.body.classList.add('noscroll');});if(x)x.addEventListener('click',close);m.addEventListener('click',function(e){if(e.target===m)close();});})();</script>
+(function(){var b=document.querySelector('.burger'),m=document.getElementById('mobmenu'),x=document.getElementById('mobx');if(!b||!m)return;function close(){m.classList.remove('open');document.body.classList.remove('noscroll');}b.addEventListener('click',function(){m.classList.add('open');document.body.classList.add('noscroll');});if(x)x.addEventListener('click',close);m.addEventListener('click',function(e){if(e.target===m)close();});Array.prototype.forEach.call(m.querySelectorAll('a'),function(a){a.addEventListener('click',close);});})();
+(function(){var f=document.getElementById('nlfooter'),msg=document.getElementById('nlmsg');if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var email=(f.email.value||'').trim();if(!email)return;var btn=f.querySelector('button');btn.disabled=true;msg.className='nlmsg';msg.textContent='Invio…';fetch('https://my.tuttoitalia.ch/api/pubblico/form',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'newsletter',lang:'it',replyTo:email,pagina:'tuttoitalia.de',campi:[{label:'Email',value:email}]})}).then(function(r){return r.json().catch(function(){return{success:r.ok};});}).then(function(j){if(j&&j.success!==false){msg.className='nlmsg ok';msg.textContent='Grazie! Iscrizione ricevuta.';f.reset();}else{msg.className='nlmsg err';msg.textContent=(j&&j.error)||'Iscrizione non riuscita, riprova.';}}).catch(function(){msg.className='nlmsg err';msg.textContent='Iscrizione non riuscita, riprova.';}).finally(function(){btn.disabled=false;});});})();</script>
 </body></html>`
 
 const card = a => `
@@ -191,7 +199,7 @@ const home = head('tuttoItalia.de — Il portale degli italiani in Germania', 'I
   </div></section>
   <div class="circle"><span class="dark">In primo<br>piano</span></div>
   <section class="grid g2p">${card(pp[0])}${card(pp[1])}
-    <aside class="promo"><div class="pimg" style="background-image:url('${esc(promoBg)}')"></div><div class="pin"><h4>Tutti gli <b>eventi</b> della settimana</h4><p>Concerti, film e feste italiane in Germania, nella tua casella.</p><a href="${ML}%20-%20avvisami">Iscriviti alla newsletter</a></div></aside>
+    <aside class="promo"><div class="pimg" style="background-image:url('${esc(promoBg)}')"></div><div class="pin"><h4>Tutti gli <b>eventi</b> della settimana</h4><p>Concerti, film e feste italiane in Germania, nella tua casella.</p><a href="#nlfooter">Iscriviti alla newsletter</a></div></aside>
   </section>
 </div>
 <div class="band"><div class="wrap"><h2 class="bt">In evidenza</h2><div class="grid g3">${ev.map(card).join('')}</div></div></div>
