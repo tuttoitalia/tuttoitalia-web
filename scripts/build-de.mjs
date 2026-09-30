@@ -61,8 +61,20 @@ try {
 const MESI = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC']
 const evRow = e => `<a class="ev" href="${esc(e.ticket)}" target="_blank" rel="noopener">
     <span class="evd"><b>${e.date.slice(8, 10)}</b><i>${MESI[parseInt(e.date.slice(5, 7), 10) - 1]}</i><s>${e.date.slice(0, 4)}</s></span>
+    <span class="evpic">${e.img ? `<img src="${esc(e.img)}" alt="" loading="lazy">` : ''}</span>
     <span class="evi"><span class="eva">${esc(e.artist)}</span><span class="evv">${esc(e.city)} · ${esc(e.venue)}</span></span>
     <span class="evb">Biglietti →</span></a>`
+
+// Cartina Germania: puntini per città con concerto + tooltip (artista + data).
+const byCity = {}
+for (const e of eventiDE) (byCity[e.city] ??= []).push(e)
+const COORD = { 'Amburgo': [45, 19.4], 'Berlino': [82.1, 32.9], 'Lipsia': [70.9, 47.8], 'Francoforte': [30.6, 63.5], 'Düsseldorf': [9.8, 49.2], 'Colonia': [11.9, 52.9], 'Stoccarda': [36.1, 80.6], 'Monaco di Baviera': [62.3, 88.8], 'Norimberga': [56.8, 72] }
+const mapDots = Object.entries(byCity).map(([city, evs]) => {
+  const c = COORD[city]; if (!c) return ''
+  const items = evs.map(e => `<span class="tl"><b>${esc(e.artist)}</b> · ${e.date.slice(8, 10)}.${e.date.slice(5, 7)}.${e.date.slice(0, 4)}</span>`).join('')
+  return `<span class="pin" style="left:${c[0]}%;top:${c[1]}%"><span class="pdot"></span><span class="plab">${esc(city)}</span><span class="tip"><b class="tc">${esc(city)}</b>${items}</span></span>`
+}).join('')
+const mapHtml = eventiDE.length ? `<div class="map"><img class="mapimg" src="/img/de-map.png" alt="Germania" width="520" height="589">${mapDots}</div>` : ''
 
 // ── chrome condiviso ─────────────────────────────────────────────────────────
 const S = 'https://www.tuttoitalia.ch'
@@ -152,7 +164,16 @@ const CSS = `
   .evi{flex:1;min-width:0}.eva{display:block;font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.15}
   .evv{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
   .evb{flex:none;font-family:var(--sans);font-weight:700;font-size:13px;color:var(--green)}
-  @media(max-width:600px){.evb{display:none}.ev{gap:14px}}
+  @media(max-width:600px){.evb{display:none}.ev{gap:12px}}
+  .evpic{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#eee}.evpic img{width:100%;height:100%;object-fit:cover}
+  .stlogo{background:#fff;border-radius:8px;padding:5px 9px;display:flex;flex:none}.stlogo img{height:22px;width:auto;display:block}
+  .map{position:relative;width:100%;max-width:440px;margin:26px auto 4px;aspect-ratio:1607/1820}
+  .mapimg{width:100%;height:100%;object-fit:contain;opacity:.11}
+  .pin{position:absolute;transform:translate(-50%,-50%);z-index:1}.pin:hover{z-index:5}
+  .pdot{display:block;width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35);cursor:pointer;transition:.15s}.pin:hover .pdot{transform:scale(1.3)}
+  .plab{position:absolute;left:50%;top:15px;transform:translateX(-50%);font-family:var(--sans);font-size:9.5px;font-weight:700;color:#555;white-space:nowrap;pointer-events:none}
+  .tip{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:9px 12px;border-radius:7px;font-size:12px;line-height:1.5;white-space:nowrap;opacity:0;visibility:hidden;transition:.15s;box-shadow:0 8px 24px rgba(0,0,0,.32);z-index:6}
+  .tip .tc{display:block;color:#7fe0a2;margin-bottom:3px}.tip .tl{display:block}.pin:hover .tip{opacity:1;visibility:visible}
   footer{background:#0d0d0d;color:#cfcabf;margin-top:60px}
   .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px;padding:48px 0 30px}
   @media(max-width:900px){.fgrid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
@@ -178,11 +199,10 @@ const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body>
-<div class="sticky" id="sticky"><div class="in"><span style="font-family:var(--serif);font-weight:700;font-size:20px;color:#fff"><a href="/">tuttoItalia<span style="color:var(--red)">.de</span></a></span><ul>${NAV.map(c => `<li><a href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')}</ul></div></div>
+<div class="sticky" id="sticky"><div class="in"><a class="stlogo" href="/"><img src="/logo.png" alt="tuttoItalia.de"></a><ul>${NAV.map(c => `<li><a href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')}</ul></div></div>
 <div class="wrap"><div class="util">
   <div class="brand"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span><a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a></div>
-  <div class="u-right"><a class="nlbtn" href="#nlfooter">Iscriviti alla newsletter</a>
-    <span class="soc"><a href="${S}" target="_blank" rel="noopener" aria-label="Facebook">${FB}</a><a href="${S}" target="_blank" rel="noopener" aria-label="Instagram">${IG}</a><a href="${S}" target="_blank" rel="noopener" aria-label="X">${XI}</a></span></div>
+  <div class="u-right"><a class="nlbtn" href="#nlfooter">Iscriviti alla newsletter</a></div>
 </div></div>
 <nav class="mainnav"><div class="wrap"><ul>${navHtml(active)}</ul></div></nav>
 <div class="mobmenu" id="mobmenu">
@@ -192,14 +212,14 @@ const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
   <a class="mnl" href="#nlfooter">Iscriviti alla newsletter</a>
 </div>`
 
-const foot = () => `<footer><div class="wrap"><div class="fgrid">
-  <div class="fbrand"><a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a><p>Il portale degli italiani in Germania: eventi, viaggi e servizi per la più grande comunità italiana all'estero. Un progetto di Tuttoitalia GmbH.</p>
+const foot = () => `<footer><div class="wrap">
+  <div class="fbrand" style="padding:42px 0 24px;max-width:520px">
+    <a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a>
+    <p>Il portale degli italiani in Germania: eventi, viaggi e servizi per la più grande comunità italiana all'estero. Un progetto di Tuttoitalia GmbH.</p>
     <form class="nlform" id="nlfooter"><input type="email" name="email" placeholder="La tua e-mail" required aria-label="La tua e-mail"><button type="submit">Iscriviti</button></form>
     <div class="nlmsg" id="nlmsg" role="status"></div>
-    <div class="fsoc"><a href="${S}" target="_blank" rel="noopener" aria-label="Facebook">${FB}</a><a href="${S}" target="_blank" rel="noopener" aria-label="Instagram">${IG}</a><a href="${S}" target="_blank" rel="noopener" aria-label="X">${XI}</a></div></div>
-  ${NAV.slice(0, 3).map(c => `<div class="fcol"><h5>${esc(c.name)}</h5>${c.arts.slice(0, 4).map(a => `<a href="${artUrl(a)}">${esc(a.title.slice(0, 42))}</a>`).join('')}</div>`).join('')}
-</div>
-<div class="legal">© ${new Date().getFullYear()} Tuttoitalia GmbH · Media &amp; Marketing · Hermetschloostrasse 77 · 8048 Zürich <span class="sep">·</span> <a href="${S}" target="_blank" rel="noopener">tuttoitalia.ch</a><br>Contatti <span class="sep">·</span> Impressum <span class="sep">·</span> Privacy</div>
+  </div>
+  <div class="legal">© ${new Date().getFullYear()} Tuttoitalia GmbH · Media &amp; Marketing · Hermetschloostrasse 77 · 8048 Zürich <span class="sep">·</span> <a href="${S}" target="_blank" rel="noopener">tuttoitalia.ch</a><br>Contatti <span class="sep">·</span> Impressum <span class="sep">·</span> Privacy</div>
 </div></footer>
 <script>var st=document.getElementById('sticky');addEventListener('scroll',function(){scrollY>460?st.classList.add('show'):st.classList.remove('show')},{passive:true});
 (function(){var b=document.querySelector('.burger'),m=document.getElementById('mobmenu'),x=document.getElementById('mobx');if(!b||!m)return;function close(){m.classList.remove('open');document.body.classList.remove('noscroll');}b.addEventListener('click',function(){m.classList.add('open');document.body.classList.add('noscroll');});if(x)x.addEventListener('click',close);m.addEventListener('click',function(e){if(e.target===m)close();});Array.prototype.forEach.call(m.querySelectorAll('a'),function(a){a.addEventListener('click',close);});})();
@@ -281,17 +301,30 @@ if (eventiDE.length) {
   const page = head('Concerti ed eventi italiani in Germania — tuttoItalia.de', 'Calendario dei concerti italiani in Germania: date, città, venue e biglietti.', imgOf(slides[0]), 'eventi-de') + `
 <div class="wrap">
   <div class="cathead"><div class="k">Agenda</div><h1>Concerti italiani in Germania</h1></div>
-  <div class="agenda" style="max-width:840px;margin:38px auto 0">${eventiDE.map(evRow).join('')}</div>
+  ${mapHtml}
+  <div class="agenda" style="max-width:840px;margin:20px auto 0">${eventiDE.map(evRow).join('')}</div>
   <p style="text-align:center;color:var(--muted);font-size:13px;margin:26px 0 40px">Aggiornato di continuo · biglietti tramite Eventim.</p>
 </div>
 ` + foot()
   write('eventi/index.html', page)
 }
 
-// ── asset (logo + favicon dal materiale sorgente) ────────────────────────────
+// ── asset (logo, favicon, cartina, miniature artisti) ────────────────────────
+const ASSET = path.join(ROOT, 'de-assets')
 for (const f of ['logo.png', 'favicon.svg']) {
-  const src = path.join('C:/Users/User/AppData/Local/Temp/claude/G--Meine-Ablage-Claude-Code/50f18542-e9a1-4b6d-b20b-1f4a4df87736/scratchpad/de-site', f)
+  const src = path.join(ASSET, f)
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(OUT, f))
+}
+// cartina Germania
+if (fs.existsSync(path.join(ASSET, 'de-map.png'))) {
+  fs.mkdirSync(path.join(OUT, 'img'), { recursive: true })
+  fs.copyFileSync(path.join(ASSET, 'de-map.png'), path.join(OUT, 'img/de-map.png'))
+}
+// miniature artisti
+const artDir = path.join(ASSET, 'artisti')
+if (fs.existsSync(artDir)) {
+  const dst = path.join(OUT, 'img/artisti'); fs.mkdirSync(dst, { recursive: true })
+  for (const f of fs.readdirSync(artDir)) fs.copyFileSync(path.join(artDir, f), path.join(dst, f))
 }
 
 console.log(`OK — homepage + ${lista.length} articoli + ${cats.length} rubriche. Menu: ${NAV.map(c => c.name).join(', ')}`)

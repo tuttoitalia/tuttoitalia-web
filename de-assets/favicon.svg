@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="tuttoItalia.de">
+  <defs><clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect x="0" width="21.33" height="64" fill="#159a4c"/>
+    <rect x="21.33" width="21.33" height="64" fill="#ffffff"/>
+    <rect x="42.66" width="21.34" height="64" fill="#e2231a"/>
+  </g>
+</svg>
