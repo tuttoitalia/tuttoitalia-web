@@ -101,7 +101,11 @@ export default function CookieConsent() {
     setShow(false)
   }
 
-  if (!show) return null
+  // Sulla pagina dell'informativa privacy la finestra NON copre il testo: il link
+  // «Leggi l'informativa completa» deve portare a una pagina leggibile. La finestra
+  // torna sulla prima altra pagina (senza scelta non parte nessuna misurazione).
+  const suPrivacy = /\/privacy\/?$/.test(pathname || '')
+  if (!show || suPrivacy) return null
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={t.titolo}>
       {/* backdrop scuro: mette a fuoco la scelta senza cancellare la lettura */}
