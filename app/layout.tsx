@@ -5,6 +5,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import BannerSlot from '@/components/BannerSlot'
 import CookieConsent from '@/components/CookieConsent'
+import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
 import LangSync from '@/components/LangSync'
 
 // Roboto self-hosted (woff2 nel repo): niente richiesta a Google al build,
@@ -62,6 +63,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
         {/* connessione anticipata alla piattaforma che serve i banner */}
         <link rel="preconnect" href="https://my.tuttoitalia.ch" />
+        {/* stessa origine per le fetch CORS (geo zona, banner JSON): senza crossOrigin il
+            browser non riusa la connessione anticipata sopra per le richieste fetch() */}
+        <link rel="preconnect" href="https://my.tuttoitalia.ch" crossOrigin="anonymous" />
+        {/* Zona del visitatore (fascia «Dalla tua regione») decisa PRIMA del paint */}
+        <script dangerouslySetInnerHTML={{ __html: ZONA_HEAD_SCRIPT }} />
         {/* preload dei pesi Cooper Hewitt più usati (titoli) per evitare il FOUT */}
         <link rel="preload" href="/fonts/CooperHewitt-Bold.otf" as="font" type="font/otf" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/CooperHewitt-Semibold.otf" as="font" type="font/otf" crossOrigin="anonymous" />

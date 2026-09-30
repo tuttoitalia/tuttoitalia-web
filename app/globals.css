@@ -219,3 +219,10 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
     font-size: 16px !important;
   }
 }
+
+/* Fascia «Dalla tua regione»: le tre zone sono nell'HTML statico, si vede solo quella
+   scritta su <html data-zona> dallo script nel <head> (lib/zona-head.ts). */
+.zona-band { display: none; }
+html[data-zona="italiana"] .zona-band[data-z="italiana"],
+html[data-zona="francese"] .zona-band[data-z="francese"],
+html[data-zona="tedesca"] .zona-band[data-z="tedesca"] { display: block; }
