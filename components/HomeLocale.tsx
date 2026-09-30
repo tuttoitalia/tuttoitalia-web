@@ -156,7 +156,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
             {/* colonna sinistra: featured grande + Ultime News.
                 flex-column stirata (dalla griglia esterna) all'altezza della colonna destra,
                 così la griglia interna può crescere e il featured resta fisso per tutto il digest. */}
-            <div className="lg:px-5 lg:flex lg:flex-col">
+            <div className="lg:flex lg:flex-col">{/* senza rientro: la notizia principale parte allineata a logo, menu e «Dalla tua regione» */}
               <div className="relative grid md:grid-cols-[.8fr_.55fr] gap-[27px] items-start lg:grow">
                 {/* articolo in evidenza: resta fisso mentre le colonne scorrono, poi si sblocca alla fine (come il sito storico) */}
                 {featured && (
