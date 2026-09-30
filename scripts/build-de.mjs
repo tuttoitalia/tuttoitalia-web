@@ -78,6 +78,7 @@ const mapHtml = eventiDE.length ? `<div class="map"><img class="mapimg" src="/im
 
 // ── chrome condiviso ─────────────────────────────────────────────────────────
 const S = 'https://www.tuttoitalia.ch'
+const GA = '' // Measurement ID GA4 di tuttoitalia.de (es. G-XXXXXXXXXX). Vuoto = nessun tag.
 const ML = 'mailto:administration@tuttoitalia.ch?subject=tuttoItalia.de'
 const IG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>`
 const FB = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.1h-3.1V8.9c0-.9.3-1.5 1.6-1.5h1.6V4.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.3H7.8V14h2.6v8h3.1Z"/></svg>`
@@ -102,7 +103,7 @@ const CSS = `
   .mobmenu{position:fixed;inset:0;z-index:100;background:#0d0d0d;color:#fff;transform:translateX(-100%);transition:transform .28s ease;overflow-y:auto;padding:26px 24px;visibility:hidden}
   .mobmenu.open{transform:none;visibility:visible}
   .mobmenu .x{position:absolute;top:14px;right:22px;font-size:36px;line-height:1;cursor:pointer;color:#fff}
-  .mobmenu .mlogo{font-family:var(--serif);font-weight:700;font-size:22px;color:#fff}.mobmenu .mlogo b{color:var(--red)}
+  .mobmenu .mlogo{display:inline-block;background:#fff;border-radius:8px;padding:7px 12px}.mobmenu .mlogo img{height:26px;width:auto;display:block}
   .mobmenu nav{margin-top:46px;display:block}
   .mobmenu nav a{display:block;font-family:var(--serif);font-weight:700;font-size:25px;color:#fff;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12)}
   .mobmenu nav a:hover{color:#7fe0a2}
@@ -191,14 +192,16 @@ const CSS = `
 
 const navHtml = (active) => `<li><a class="${active === 'eventi-de' ? 'on' : ''}" href="/eventi/">Agenda</a></li>` + NAV.map(c => `<li><a class="${active === c.slug ? 'on' : ''}" href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')
 
-const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
+const head = (title, desc, og, active, extra) => `<!doctype html><html lang="it"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:image" content="${esc(og || '')}"><meta property="og:locale" content="it_IT">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>${CSS}</style></head><body>
+${GA ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA}');</script>` : ''}
+<style>${CSS}</style>${extra || ''}</head><body>
 <div class="sticky" id="sticky"><div class="in"><a class="stlogo" href="/"><img src="/logo.png" alt="tuttoItalia.de"></a><ul>${NAV.map(c => `<li><a href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')}</ul></div></div>
 <div class="wrap"><div class="util">
   <div class="brand"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span><a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a></div>
@@ -207,7 +210,7 @@ const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
 <nav class="mainnav"><div class="wrap"><ul>${navHtml(active)}</ul></div></nav>
 <div class="mobmenu" id="mobmenu">
   <span class="x" id="mobx" role="button" aria-label="Chiudi">×</span>
-  <span class="mlogo">tuttoItalia<b>.de</b></span>
+  <a class="mlogo" href="/"><img src="/logo.png" alt="tuttoItalia.de"></a>
   <nav><a href="/">Home</a><a href="/eventi/">Agenda</a>${NAV.map(c => `<a href="${catUrl(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>
   <a class="mnl" href="#nlfooter">Iscriviti alla newsletter</a>
 </div>`
@@ -298,7 +301,97 @@ for (const c of cats) {
 
 // ── PAGINA AGENDA /eventi/ ────────────────────────────────────────────────────
 if (eventiDE.length) {
-  const page = head('Concerti ed eventi italiani in Germania — tuttoItalia.de', 'Calendario dei concerti italiani in Germania: date, città, venue e biglietti.', imgOf(slides[0]), 'eventi-de') + `
+  const BASE = 'https://tuttoitalia.de'
+  // Città con nome tedesco ufficiale + coordinate reali (per schema.org e geo-tag).
+  const CITYDE = {
+    'Amburgo': { de: 'Hamburg', lat: 53.5511, lon: 9.9937 },
+    'Berlino': { de: 'Berlin', lat: 52.52, lon: 13.405 },
+    'Lipsia': { de: 'Leipzig', lat: 51.3397, lon: 12.3731 },
+    'Francoforte': { de: 'Frankfurt am Main', lat: 50.1109, lon: 8.6821 },
+    'Düsseldorf': { de: 'Düsseldorf', lat: 51.2277, lon: 6.7735 },
+    'Colonia': { de: 'Köln', lat: 50.9375, lon: 6.9603 },
+    'Stoccarda': { de: 'Stuttgart', lat: 48.7758, lon: 9.1829 },
+    'Monaco di Baviera': { de: 'München', lat: 48.1351, lon: 11.582 },
+    'Norimberga': { de: 'Nürnberg', lat: 49.4521, lon: 11.0767 },
+  }
+  const artisti = [...new Set(eventiDE.map(e => e.artist))]
+  const anni = [...new Set(eventiDE.map(e => e.date.slice(0, 4)))].sort()
+  const annoR = anni.length > 1 ? `${anni[0]}–${anni[anni.length - 1]}` : (anni[0] || '')
+  const evTitle = `Concerti italiani in Germania${annoR ? ' ' + annoR : ''} — tuttoItalia.de`
+  const evDesc = `Calendario dei concerti italiani in Germania${annoR ? ' ' + annoR : ''}: ${artisti.slice(0, 6).join(', ')}${artisti.length > 6 ? ' e altri' : ''}. Date, città, venue e biglietti.`
+  const evOg = imgOf(slides[0])
+
+  // JSON-LD: ogni concerto come MusicEvent (rich result "Eventi" di Google + motori AI),
+  // più BreadcrumbList e CollectionPage. Le stringhe si mettono in sicurezza (\u003c).
+  const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`
+  const eventiLd = eventiDE.map(e => {
+    const c = CITYDE[e.city] || {}
+    const o = {
+      '@context': 'https://schema.org', '@type': 'MusicEvent',
+      name: `${e.artist} — ${e.city}${e.tour ? ' · ' + e.tour : ''}`,
+      startDate: e.date,
+      eventStatus: 'https://schema.org/EventScheduled',
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      url: e.ticket, inLanguage: 'it',
+      performer: { '@type': e.performerType || 'PerformingGroup', name: e.artist },
+      location: {
+        '@type': 'Place', name: e.venue,
+        address: { '@type': 'PostalAddress', addressLocality: c.de || e.city, addressCountry: 'DE' },
+      },
+      offers: { '@type': 'Offer', url: e.ticket, availability: 'https://schema.org/InStock', category: 'primary' },
+      organizer: { '@type': 'Organization', name: 'tuttoItalia.de', url: BASE },
+    }
+    if (e.img) o.image = [`${BASE}${e.img}`]
+    if (c.lat) o.location.geo = { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon }
+    return o
+  })
+  const breadcrumbLd = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: BASE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Concerti italiani in Germania', item: BASE + '/eventi/' },
+    ],
+  }
+  const pageLd = {
+    '@context': 'https://schema.org', '@type': 'CollectionPage',
+    name: 'Concerti italiani in Germania', description: evDesc,
+    url: BASE + '/eventi/', inLanguage: 'it',
+    isPartOf: { '@type': 'WebSite', name: 'tuttoItalia.de', url: BASE },
+    about: artisti.map(a => ({ '@type': 'PerformingGroup', name: a })),
+    publisher: { '@type': 'Organization', name: 'Tuttoitalia GmbH', url: BASE },
+  }
+
+  const annoKw = anni.length ? ' ' + anni[anni.length - 1] : ''
+  const kw = `concerti italiani in Germania, eventi italiani in Germania, ${artisti.map(a => `${a} Germania${annoKw}`).join(', ')}, biglietti concerti italiani, musica italiana in Germania, italienische Konzerte Deutschland, agenda eventi italiani Germania, tour italiani Germania`
+  const nkw = `concerti italiani, eventi italiani in Germania, ${artisti.slice(0, 5).join(', ')}, biglietti Eventim`
+  const extra = `
+<link rel="canonical" href="${BASE}/eventi/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="keywords" content="${esc(kw)}">
+<meta name="news_keywords" content="${esc(nkw)}">
+<meta name="author" content="tuttoItalia.de">
+<meta name="publisher" content="Tuttoitalia GmbH">
+<meta name="geo.region" content="DE">
+<meta name="geo.placename" content="Germania">
+<meta name="geo.position" content="51.1657;10.4515">
+<meta name="ICBM" content="51.1657, 10.4515">
+<meta name="rating" content="general">
+<link rel="alternate" hreflang="it" href="${BASE}/eventi/">
+<link rel="alternate" hreflang="x-default" href="${BASE}/eventi/">
+<meta property="og:url" content="${BASE}/eventi/">
+<meta property="og:site_name" content="tuttoItalia.de">
+<meta property="og:image:alt" content="Concerti italiani in Germania">
+<meta property="og:updated_time" content="${new Date().toISOString()}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(evTitle)}">
+<meta name="twitter:description" content="${esc(evDesc)}">
+<meta name="twitter:image" content="${esc(evOg)}">
+${ld(pageLd)}
+${ld(breadcrumbLd)}
+${ld(eventiLd)}`
+
+  const page = head(evTitle, evDesc, evOg, 'eventi-de', extra) + `
 <div class="wrap">
   <div class="cathead"><div class="k">Agenda</div><h1>Concerti italiani in Germania</h1></div>
   ${mapHtml}

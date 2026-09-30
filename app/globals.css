@@ -93,6 +93,13 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .leggi { font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 15px; color: rgb(var(--ink)); text-decoration: underline; text-underline-offset: 2px; }
 .leggi:hover { color: rgb(var(--primary)); }
 
+/* Pagina /eventi: stesso font del Calendario Eventi di Base44 (concorsi.tuttoitalia.ch),
+   che NON carica webfont e usa il font di sistema. Sovrascrive font-cooper/font-sans/
+   .bt-heading su tutta la pagina, cosi' la tipografia e' identica a Base44. */
+.eventi-sistema, .eventi-sistema * {
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !important;
+}
+
 /* etichetta Pubblicità */
 /* etichetta Pubblicità: centrata, con filetti ai lati (stile "WERBUNG" 20min) */
 .ad-label { color: rgb(var(--adlabel)); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; }

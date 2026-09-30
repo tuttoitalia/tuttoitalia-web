@@ -128,7 +128,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
       {/* ===== HERO VERDE ===== */}
       <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white">
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-9 pb-7">
-          <h1 className="font-cooper font-bold text-[32px] sm:text-[46px] leading-[1.1] tracking-[-.02em]">Eventi Italiani in Svizzera</h1>
+          <h1 className="font-cooper font-bold text-[32px] sm:text-[46px] leading-[1.1]">Eventi Italiani in Svizzera</h1>
           <p className="text-white/85 text-[16px] sm:text-[18px] mt-2">Scopri concerti, spettacoli, feste e festival della comunità italiana</p>
           <a href="https://concorsi.tuttoitalia.ch/SegnalaEvento" target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 mt-3 border border-white/40 rounded-full px-4 py-1.5 text-white text-[14px] font-semibold hover:bg-white/15 transition-colors">
