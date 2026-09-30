@@ -5,7 +5,9 @@ import { usePathname } from 'next/navigation'
 import { UI, langFromPath } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import AdCode from '@/components/AdCode'
+import Link from 'next/link'
 import { pescaBanner } from '@/lib/pesca-banner'
+import { linkSegnaposto } from '@/lib/banner-link'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -152,10 +154,13 @@ export default function BannerSlot({
       variant === 'leaderboard' ? 'max-h-[160px] w-auto max-w-full' :
       variant === 'square' ? 'max-h-[500px] w-auto max-w-full' :
       'max-h-[600px] w-auto max-w-full'
-    content = (
+    // Il riempimento porta alla landing page dell'evento (lib/banner-link.ts)
+    const img = (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={placeholder} alt={LABEL[lang] || LABEL.it} loading="lazy" className={phClass} />
     )
+    const href = linkSegnaposto(placeholder)
+    content = href ? <Link href={href} className="inline-block max-w-full">{img}</Link> : img
   } else {
     // House banner: lo spazio resta visibile e promuove la pubblicità sul portale
     const boxClass =
