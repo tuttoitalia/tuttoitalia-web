@@ -22,6 +22,14 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^tuttoitalia\.ch$ [NC]
 RewriteRule ^ https://www.tuttoitalia.ch%{REQUEST_URI} [L,R=301]
 
+# 1c) Dopo lo switch (30.09.2026) il sito ufficiale e' www.tuttoitalia.ch: anteprima
+#     rimanda alla stessa pagina su www (301), cosi' non esistono due copie del sito per
+#     Google e i motori AI. Resta aperto SOLO unzip.php, che il deploy (GitHub Action)
+#     chiama su anteprima per estrarre il sito.
+RewriteCond %{HTTP_HOST} ^(www\.)?anteprima\.tuttoitalia\.ch$ [NC]
+RewriteCond %{REQUEST_URI} !^/unzip\.php
+RewriteRule ^ https://www.tuttoitalia.ch%{REQUEST_URI} [L,R=301]
+
 # 2) Togli lo slash finale (tranne la root): /news/slug/ -> /news/slug
 RewriteCond %{REQUEST_URI} !^/$
 RewriteRule ^(.+)/$ /$1 [L,R=301]
