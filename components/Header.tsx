@@ -148,15 +148,23 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Riga rubriche (desktop) — Cooper Hewitt 15px come il sito storico */}
-        <nav className={`hidden lg:flex items-center flex-wrap transition-all duration-200 ${compact ? 'pb-0.5' : 'pb-1.5'}`}>
-          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary">{t.home}</LinkCasa>
-          {nav.map(r => (
-            <Link key={r.slug} href={r.href ?? `/rubrica/${r.slug}`}
-              className="font-cooper font-medium text-[15px] leading-[30px] text-ink mr-[17px] hover:text-primary whitespace-nowrap">
-              {r.label}
-            </Link>
-          ))}
+        {/* Riga rubriche (desktop) — PROVA stile Corriere Style (30.09.2026): voci maiuscole,
+            grassetto e spaziate; la rubrica in cui si e' (e quella sotto il mouse) in un
+            riquadro colorato. Stile in globals.css (.voce-menu). Per tornare a prima: togliere
+            la classe voce-menu e rimettere "font-cooper font-medium text-[15px] leading-[30px]
+            text-ink mr-[17px] hover:text-primary". */}
+        <nav className={`hidden lg:flex items-center flex-wrap gap-y-1 transition-all duration-200 ${compact ? 'pb-0.5' : 'pb-1.5'}`}>
+          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi}
+            className={`voce-menu ${pathname === HOME_HREF[lang] || pathname === '/' ? 'voce-menu-attiva' : ''}`}>{t.home}</LinkCasa>
+          {nav.map(r => {
+            const href = r.href ?? `/rubrica/${r.slug}`
+            const attiva = !!pathname && (pathname === href || pathname.startsWith(href.replace(/\/$/, '') + '/'))
+            return (
+              <Link key={r.slug} href={href} className={`voce-menu whitespace-nowrap ${attiva ? 'voce-menu-attiva' : ''}`}>
+                {r.label}
+              </Link>
+            )
+          })}
         </nav>
       </div>
 
