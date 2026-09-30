@@ -273,8 +273,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.image || a.thumb, 1.67)} />
                         <div className="scrim" />
-                        {/* scritte dal lato opposto ai volti */}
-                        <div className={`absolute bottom-0 p-6 z-10 flex items-center gap-4 ${latoTesto((a.image || a.thumb) === a.image ? a.focus_image : a.focus_thumb, 1.67) === 'destra' ? 'right-0 flex-row-reverse text-right' : 'left-0'}`}>
+                        {/* titolo e «Leggi l'articolo» sempre a sinistra, col tasto play (richiesta di Cirano) */}
+                        <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">
                           <span className="w-[60px] h-[60px] rounded-full bg-card flex items-center justify-center flex-none group-hover:scale-105 transition-transform">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="#131313"><path d="M8 5v14l11-7z" /></svg>
                           </span>
