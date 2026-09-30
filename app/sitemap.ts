@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag } from '@/lib/content'
 import { SOGLIA_TAG_INDEX } from '@/lib/tag'
+import { offerteStatiche } from '@/lib/lavoro-dati'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
@@ -33,6 +34,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/de/lavoro`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${BASE}/fr/lavoro`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${BASE}/en/lavoro`, changeFrequency: 'daily', priority: 0.6 },
+    { url: `${BASE}/lavoro/pubblica`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${BASE}/de/lavoro/pubblica`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${BASE}/fr/lavoro/pubblica`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${BASE}/en/lavoro/pubblica`, changeFrequency: 'monthly', priority: 0.4 },
+    // una pagina per ogni offerta di lavoro online al momento del build
+    ...offerteStatiche().map(o => ({ url: `${BASE}/lavoro/${o.slug}`, lastModified: o.pubblicato_at || undefined, changeFrequency: 'daily' as const, priority: 0.7 })),
     { url: `${BASE}/mercatino`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${BASE}/de/mercatino`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${BASE}/fr/mercatino`, changeFrequency: 'daily', priority: 0.6 },

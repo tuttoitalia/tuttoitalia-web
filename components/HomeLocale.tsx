@@ -6,6 +6,7 @@ import {
 import type { Zona } from '@/lib/regioni'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
+import HomeLavoro from '@/components/lavoro/HomeLavoro'
 import { stileFoto, latoTesto } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
@@ -334,6 +335,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
           </div>
         </section>
       )}
+
+      {/* ===== Offerte di lavoro (bacheca /lavoro), solo se ce ne sono ===== */}
+      <HomeLavoro lang={lang} />
 
       {sezioni[1] && (
         <section className="container-tt mb-14">

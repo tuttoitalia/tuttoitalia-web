@@ -97,4 +97,9 @@ async function main() {
 
 main().catch(e => {
   console.log(`Impostazioni: errore non bloccante (${e.message}).`)
+}).then(async () => {
+  // Offerte di lavoro (pagine /lavoro/<slug>): stesso passo della GitHub Action, così
+  // non serve toccare il workflow. Vedi scripts/sync-lavoro.mjs.
+  const { syncLavoro } = await import('./sync-lavoro.mjs')
+  await syncLavoro()
 })

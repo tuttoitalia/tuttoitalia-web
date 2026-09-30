@@ -256,3 +256,7 @@ html[data-zona="tedesca"] .zona-band[data-z="tedesca"] { display: block; }
 :root[data-theme="dark"] .voce-menu { color: rgb(var(--ink)); }
 :root[data-theme="dark"] .voce-menu:hover { background: #2c2f35; color: #fff; }
 :root[data-theme="dark"] .voce-menu-attiva, :root[data-theme="dark"] .voce-menu-attiva:hover { background: #3a3d44; color: #fff; }
+
+/* Righe di filtri scorrevoli in orizzontale (bacheca Lavoro): niente barra visibile. */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
