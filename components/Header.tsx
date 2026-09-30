@@ -155,7 +155,7 @@ export default function Header() {
             text-ink mr-[17px] hover:text-primary". */}
         <nav className={`hidden lg:flex items-center flex-wrap transition-all duration-200 ${compact ? 'pb-0.5' : 'pb-1.5'}`}>
           <LinkCasa href={HOME_HREF[lang]} esterno={isEventi}
-            className={`voce-menu ${pathname === HOME_HREF[lang] || pathname === '/' ? 'voce-menu-attiva' : ''}`}>{t.home}</LinkCasa>
+            className="voce-menu">{t.home}</LinkCasa>
           {nav.map(r => {
             const href = r.href ?? `/rubrica/${r.slug}`
             const attiva = !!pathname && (pathname === href || pathname.startsWith(href.replace(/\/$/, '') + '/'))

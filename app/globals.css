@@ -230,17 +230,21 @@ html[data-zona="italiana"] .zona-band[data-z="italiana"],
 html[data-zona="francese"] .zona-band[data-z="francese"],
 html[data-zona="tedesca"] .zona-band[data-z="tedesca"] { display: block; }
 
-/* ===== Menu rubriche in stile Corriere Style (PROVA 30.09.2026) =====
-   Misure prese dalla pagina di style.corriere.it: voce alta 40px, 10px ai lati, testo
-   14px semi-grassetto nero senza spaziatura aggiunta, carattere Gotham (qui Montserrat,
-   il suo gemello libero). Rosa del riquadro #F1869F, misurato sullo screenshot, sulla
-   rubrica aperta e al passaggio del mouse. In tema notte il testo resta chiaro. */
+/* ===== Menu rubriche in stile Corriere Style (30.09.2026) =====
+   Misure prese da style.corriere.it: voce alta 40px, 10px ai lati, testo 14px nero.
+   Carattere: loro usano Gotham (a pagamento, licenza Hoefler&Co): qui Montserrat in
+   grassetto, il gemello libero piu' vicino. Se si compra la licenza web di Gotham,
+   basta mettere i file in app/fonts e cambiare la font-family qui sotto.
+   Rubrica aperta: riquadro rosa #F1869F. Passaggio del mouse: grigio chiaro.
+   La voce HOME non si colora mai (richiesta di Cirano). */
 .voce-menu {
-  font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 600; font-size: 14px;
+  font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 700; font-size: 14px;
   line-height: 1; letter-spacing: normal; text-transform: uppercase; color: #000;
   height: 40px; padding: 0 10px; display: inline-flex; align-items: center;
 }
 .voce-menu:first-child { margin-left: -10px; }
-.voce-menu:hover, .voce-menu-attiva { background: #F1869F; color: #000; }
+.voce-menu:hover { background: #ececec; color: #000; }
+.voce-menu-attiva, .voce-menu-attiva:hover { background: #F1869F; color: #000; }
 :root[data-theme="dark"] .voce-menu { color: rgb(var(--ink)); }
-:root[data-theme="dark"] .voce-menu:hover, :root[data-theme="dark"] .voce-menu-attiva { background: #F1869F; color: #000; }
+:root[data-theme="dark"] .voce-menu:hover { background: #3a3d44; color: #fff; }
+:root[data-theme="dark"] .voce-menu-attiva, :root[data-theme="dark"] .voce-menu-attiva:hover { background: #F1869F; color: #000; }

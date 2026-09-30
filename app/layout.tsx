@@ -22,7 +22,10 @@ const roboto = localFont({
 // Montserrat semi-grassetto (OFL, app/fonts/Montserrat-OFL.txt): il gemello libero del
 // Gotham di Corriere Style, usato SOLO per le voci del menu rubriche (.voce-menu).
 const montserrat = localFont({
-  src: [{ path: './fonts/Montserrat-600.woff2', weight: '600', style: 'normal' }],
+  src: [
+    { path: './fonts/Montserrat-600.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/Montserrat-700.woff2', weight: '700', style: 'normal' },
+  ],
   variable: '--font-menu',
   display: 'swap',
 })
