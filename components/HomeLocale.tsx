@@ -10,7 +10,8 @@ import { stileFoto, latoTesto } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
-import { rubricheHome, blocchiHome } from '@/lib/impostazioni'
+import { rubricheHome, blocchiHome, quantitaHome } from '@/lib/impostazioni'
+import { colonneGriglia } from '@/lib/griglia'
 
 // Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
 function sezioneDaSlug(slug: string, lang: Lang) {
@@ -18,7 +19,7 @@ function sezioneDaSlug(slug: string, lang: Lang) {
   if (!cat) return null
   // Filtra SEMPRE per lingua: una rubrica scelta a mano non deve mai mischiare le
   // versioni tradotte dello stesso articolo sulla home di un'altra lingua.
-  const articoli = articoliByCategoriaLang(slug, lang, 20).filter(a => !a.scaduto).slice(0, 4)
+  const articoli = articoliByCategoriaLang(slug, lang, 30).filter(a => !a.scaduto).slice(0, quantitaHome().rubrica)
   return articoli.length ? { cat, articoli } : null
 }
 
@@ -108,8 +109,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
   const usati = new Set<string>([featured?.slug, hero1?.slug, hero2?.slug].filter(Boolean) as string[])
   const resto = arts.filter(a => !usati.has(a.slug))
-  const ultime = resto.slice(0, 7)          // colonna "Ultime News" accanto al featured (lunga come il sito storico, così il featured resta fisso a lungo)
-  const sidebarMini = resto.slice(7, 12)    // mini-articoli sidebar destra
+  // Quante notizie per sezione: si decide nell'Anteprima Home del gestionale (lib/impostazioni.ts)
+  const Q = quantitaHome()
+  const ultime = resto.slice(0, Q.ultime)                        // colonna "Ultime News" accanto alla notizia principale
+  const sidebarMini = resto.slice(Q.ultime, Q.ultime + Q.colonna) // mini-articoli colonna destra
 
   // Fascia «Dalla tua regione»: notizie della macrozona del visitatore (risolta nel browser).
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
@@ -123,12 +126,12 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     const scegli = (giorni: number) => articoliPerZona(lang, z, 60, giorni).filter(a => !inPrimaPagina.has(a.slug))
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
-    const tutte = recenti.length >= 4 ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
-    return tutte.slice(0, 4).map(slimCard)
+    const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
+    return tutte.slice(0, Q.regione).map(slimCard)
   }
   const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca') } as Record<Zona, CardRegione[]>
 
-  const video = articoliConVideo(lang, 2)
+  const video = articoliConVideo(lang, Q.video)
   // Rubriche in home: quelle scelte nel gestionale (in quell'ordine); se non
   // ne e' stata scelta nessuna, restano le tre con piu' articoli.
   const blocchi = blocchiHome()
@@ -138,12 +141,12 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     ? scelte.map(slug => automatiche.find(x => x.cat.slug === slug) ?? sezioneDaSlug(slug, lang)).filter(Boolean) as typeof automatiche
     : automatiche
   ).map(x => ({ ...x, articoli: x.articoli.filter(a => !a.scaduto) })) // niente appuntamenti gia' passati in home
-  const cinemaArts = arts.filter(a => a.category_slug === CINEMA_SLUG[lang]).slice(0, 3)
+  const cinemaArts = arts.filter(a => a.category_slug === CINEMA_SLUG[lang]).slice(0, Q.cinema)
 
   return (
     <div>
       {/* ===== Fascia «Dalla tua regione» (personalizzata lato browser) ===== */}
-      <div className="pt-3"><DallaTuaRegione lang={lang} perZona={perZona} /></div>
+      <div className="pt-3"><DallaTuaRegione lang={lang} perZona={perZona} quante={Q.regione} /></div>
 
       {/* ===== Digest principale (frront-page del sito storico) ===== */}
       <div className="border-t-[1.5px] border-line pt-3">
@@ -326,8 +329,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {sezioni[0] && (
         <section className="container-tt mb-14">
           <div className="bordered-title"><h3 className="bt-heading">{sezioni[0].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
-            {sezioni[0].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
+          <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
+            {sezioni[0].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>
         </section>
       )}
@@ -335,8 +338,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {sezioni[1] && (
         <section className="container-tt mb-14">
           <div className="bordered-title"><h3 className="bt-heading">{sezioni[1].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
-            {sezioni[1].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
+          <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
+            {sezioni[1].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>
         </section>
       )}
@@ -347,8 +350,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {sezioni[2] && (
         <section className="container-tt mb-14">
           <div className="bordered-title"><h3 className="bt-heading">{sezioni[2].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
-            {sezioni[2].articoli.slice(0, 4).map(a => <ArticleCard key={a.id} a={a} cover />)}
+          <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
+            {sezioni[2].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>
         </section>
       )}

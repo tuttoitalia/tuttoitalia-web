@@ -31,9 +31,19 @@ export type BlocchiHome = {
   newsletter: boolean
 }
 
+/** Quante notizie mostra ogni sezione della home (si decide nell'Anteprima Home del gestionale). */
+export type QuantitaHome = {
+  regione: number   // Dalla tua regione
+  ultime: number    // Ultime News (accanto alla notizia principale)
+  colonna: number   // colonna destra
+  video: number     // Video della settimana
+  cinema: number    // Al cinema
+  rubrica: number   // ogni rubrica in home
+}
+
 type Impostazioni = {
   menu?: Partial<Record<Lang, VoceMenu[]>>
-  home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome> }
+  home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome>; quantita?: Partial<QuantitaHome> }
   speciali?: Speciale[]
 }
 
@@ -52,6 +62,20 @@ export function menuDi(lang: Lang): VoceMenu[] {
 /** Rubriche scelte per la home; vuoto = decide il sito (le piu' ricche di articoli). */
 export function rubricheHome(lang: Lang): string[] {
   return (I.home?.rubriche?.[lang] ?? []).filter(Boolean)
+}
+
+// Valori con cui la home e' nata; limiti per non rompere l'impaginazione.
+export const QUANTITA_BASE: QuantitaHome = { regione: 4, ultime: 7, colonna: 5, video: 2, cinema: 3, rubrica: 4 }
+const QUANTITA_MAX: QuantitaHome = { regione: 8, ultime: 15, colonna: 10, video: 4, cinema: 6, rubrica: 8 }
+
+export function quantitaHome(): QuantitaHome {
+  const q = I.home?.quantita ?? {}
+  const out = { ...QUANTITA_BASE }
+  for (const k of Object.keys(QUANTITA_BASE) as (keyof QuantitaHome)[]) {
+    const v = Number(q[k])
+    if (Number.isFinite(v)) out[k] = Math.max(0, Math.min(QUANTITA_MAX[k], Math.round(v)))
+  }
+  return out
 }
 
 export function blocchiHome(): BlocchiHome {

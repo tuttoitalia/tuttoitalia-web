@@ -1,5 +1,6 @@
 'use client'
 
+import { colonneGriglia } from '@/lib/griglia'
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { LEGGI, type Lang } from '@/lib/i18n'
@@ -21,7 +22,7 @@ function mostra(z: Zona) {
 // Fascia «Dalla tua regione» in cima alla home. Le tre zone sono gia' nell'HTML
 // statico; quale si vede lo decide l'attributo data-zona messo dallo script nel <head> (lib/zona-head.ts).
 // Se non si risolve nessuna zona, o una zona non ha notizie locali, non compare nulla.
-export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona: Record<Zona, CardRegione[]> }) {
+export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: Lang; perZona: Record<Zona, CardRegione[]>; quante?: number }) {
   // Il profilo dell'utente loggato (CAP/cantone) vale piu' del geo IP, ma meno di
   // ?zona= e della scelta manuale di sessione: si controlla dopo il caricamento.
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona
   return (
     <>
       {ZONE.map(zona => {
-        const cards = (perZona[zona] || []).slice(0, 4)
+        const cards = (perZona[zona] || []).slice(0, quante)
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-14">
@@ -67,7 +68,7 @@ export default function DallaTuaRegione({ lang, perZona }: { lang: Lang; perZona
                 </select>
               </label>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-x-[37px] gap-y-10">
+            <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[37px] gap-y-10`}>
               {cards.map(a => (
                 <div key={a.id}>
                   <Link href={`/news/${a.slug}`} className="block zoom-foto">
