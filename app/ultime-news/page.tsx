@@ -6,7 +6,7 @@ import BannerSlot from '@/components/BannerSlot'
 export const metadata: Metadata = {
   title: 'Ultime News',
   description: 'Tutte le ultime notizie italiane in Svizzera su tuttoItalia.ch.',
-  alternates: { canonical: 'https://www.tuttoitalia.ch/ultime-news/' },
+  alternates: { canonical: 'https://www.tuttoitalia.ch/ultime-news' },
 }
 
 export default function UltimeNewsPage() {

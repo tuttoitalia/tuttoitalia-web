@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'Pubblicità',
   description:
     'Fai pubblicità su tuttoItalia.ch: banner, articoli redazionali in 4 lingue, newsletter profilate, social e media partnership. Raggiungi gli italiani in Svizzera.',
+  alternates: { canonical: 'https://www.tuttoitalia.ch/pubblicita' },
 }
 
 const STATS: { n: string; l: string; pre?: string; txt?: boolean }[] = [

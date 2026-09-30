@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-export const metadata: Metadata = { title: 'Concorsi' }
+export const metadata: Metadata = { title: 'Concorsi', alternates: { canonical: 'https://www.tuttoitalia.ch/concorsi' } }
 
 export default function Concorsi() {
   return (

@@ -39,14 +39,9 @@ export const metadata: Metadata = {
   description: 'Attualità, eventi, cultura, gastronomia e servizi per gli italiani in Svizzera.',
   openGraph: { type: 'website', siteName: 'tuttoItalia.ch', locale: 'it_CH' },
   alternates: {
-    canonical: 'https://www.tuttoitalia.ch/',
-    languages: {
-      'it-CH': 'https://www.tuttoitalia.ch/',
-      'de-CH': 'https://www.tuttoitalia.ch/de',
-      'fr-CH': 'https://www.tuttoitalia.ch/fr',
-      'en': 'https://www.tuttoitalia.ch/en',
-      'x-default': 'https://www.tuttoitalia.ch/',
-    },
+    // Niente canonical/hreflang qui: il layout li passerebbe a ogni pagina che non
+    // dichiara i suoi, e Google le leggerebbe come duplicati della home. Ogni pagina
+    // indicizzabile ha il proprio (lib/seo.ts); la home li mette in app/page.tsx.
     // Feed RSS, uno per lingua: e' cosi' che lettori, aggregatori e Listmonk
     // li trovano senza che nessuno debba conoscere l'indirizzo a memoria.
     types: {

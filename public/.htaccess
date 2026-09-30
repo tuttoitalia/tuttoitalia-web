@@ -78,9 +78,23 @@ RewriteRule ^mediapartner/?$ https://eventi.tuttoitalia.ch/mediapartner [L,R=301
 RewriteRule ^colonia-libera-italiana-dietikon/?$ /ricerca?q=colonia\%20libera\%20dietikon [L,R=301,NE]
 RewriteRule ^carmelo-taglialegami/?$ /ricerca?q=taglialegami [L,R=301,NE]
 RewriteRule ^altro/?$ / [L,R=301]
+# ricerca Webflow: /search?query=X -> /ricerca?q=X (Search Console le aveva fra le 404)
+RewriteCond %{QUERY_STRING} (^|&)query=([^&]*)
+RewriteRule ^search/?$ /ricerca?q=%2 [L,R=301,NE]
+RewriteRule ^search/?$ /ricerca? [L,R=301]
+# area membri Webflow -> account del nuovo sito
+RewriteRule ^(sign-up|log-in|user-account|access-denied)/?$ /account? [L,R=301]
 
-# 4) Pagina 404 personalizzata
+# 3d) Tag senza pagina: sul nuovo sito una pagina /tag/ esiste solo per i tag in
+#     content/tags.json (~1.600); gli altri ~3.000 di Webflow (erano gia' noindex)
+#     rispondono 410 "non esiste piu'", cosi' Google li toglie in fretta dai rapporti
+#     invece di riprovarli per mesi come 404. Anche /tags/<slug> arriva qui dopo la 3b.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^tag/[^/]+$ - [G]
+
+# 4) Pagina 404 personalizzata (anche per i 410 della 3d)
 ErrorDocument 404 /404.html
+ErrorDocument 410 /404.html
 
 # Cache statica lunga per gli asset con hash (Next /_next/static)
 <IfModule mod_expires.c>
