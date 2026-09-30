@@ -55,7 +55,7 @@ export default function ArchivioPagina() {
           </h1>
           <p className="font-sans text-[17px] sm:text-[19px] leading-[28px] text-corpo max-w-[720px]">
             {eventi.length > 0
-              ? <>Gli eventi italiani già svolti, dal 2008 a oggi: {eventi.length} date anno per anno. Per quelli in programma
+              ? <>Gli eventi italiani già svolti, dal 2008 a oggi: {`${eventi.length} date anno per anno.`} Per quelli in programma
                   c&apos;è il <Link href="/eventi" className="underline hover:text-[#0a7343]">calendario</Link>.</>
               : <>Qui finiranno gli eventi già svolti. Per ora ci sono solo quelli in
                   programma, nel <Link href="/eventi" className="underline hover:text-[#0a7343]">calendario</Link>.</>}
