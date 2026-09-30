@@ -42,7 +42,12 @@ function raggruppaPerMese(list: Evento[]) {
   })
 }
 
-export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
+// Voce dell'indice notizie del sito (public/search-index.json)
+type Notizia = { s: string; t: string; c: string; d: string; l: string; i: string; k?: string }
+const normTesto = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+export default function EventiCalendario({ eventi, archivio = [] }: { eventi: Evento[]; archivio?: Evento[] }) {
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<string | null>(null)
   const [city, setCity] = useState<string | null>(null)
@@ -104,6 +109,30 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
       return true
     })
   }, [eventi, q, cat, city, paese, soloNuovi])
+
+  // Chi cerca un artista vuole sapere tutto: oltre alle date in programma si
+  // mostrano le date gia' svolte (archivio) e poi le notizie che ne parlano.
+  const passati = useMemo(() => {
+    const s = q.trim().toLowerCase()
+    if (!s) return []
+    return archivio.filter(e => `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''}`.toLowerCase().includes(s))
+  }, [archivio, q])
+  const [indice, setIndice] = useState<Notizia[] | null>(null)
+  useEffect(() => {
+    if (indice || q.trim().length < 2) return
+    fetch('/search-index.json').then(r => r.json()).then(setIndice).catch(() => setIndice([]))
+  }, [q, indice])
+  const notizie = useMemo(() => {
+    const parole = normTesto(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2)
+    if (!indice || !parole.length) return []
+    // parole intere: "nek" non deve trovare "Nekropole" o simili
+    const re = parole.map(w => new RegExp(`(^|[^a-z0-9])${escRe(w)}([^a-z0-9]|$)`))
+    return indice
+      .filter(v => v.l === 'it' && re.every(r => r.test(v.k || normTesto(v.t))))
+      .map(v => ({ v, titolo: re.every(r => r.test(normTesto(v.t))) ? 1 : 0 }))
+      .sort((a, b) => (b.titolo - a.titolo) || (b.v.d || '').localeCompare(a.v.d || ''))
+      .slice(0, 12).map(x => x.v)
+  }, [indice, q])
 
   const giorniEvento = useMemo(() => new Set(filtrati.map(e => e.date).filter(Boolean) as string[]), [filtrati])
   const eventiCal = useMemo(() => giornoSel ? filtrati.filter(e => e.date === giornoSel) : filtrati, [filtrati, giornoSel])
@@ -242,7 +271,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
             </div>
           </div>
         ) : filtrati.length === 0 ? (
-          <p className="font-sans text-corpo py-14 text-center">Nessun evento trovato con questi filtri.</p>
+          <p className={`font-sans text-corpo text-center ${q.trim() ? 'py-8' : 'py-14'}`}>{q.trim() ? 'Nessuna data in programma per questa ricerca.' : 'Nessun evento trovato con questi filtri.'}</p>
         ) : mesi.map(m => (
           <section key={m.k} className="mt-6">
             <h3 className="font-sans font-semibold text-corpo text-[15px] mb-4">{m.label}</h3>
@@ -253,6 +282,41 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
             </div>
           </section>
         ))}
+
+        {q.trim() && passati.length > 0 && (
+          <section className="mt-12">
+            <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">
+              Date già svolte <span className="text-adlabel font-sans font-normal text-[16px]">({passati.length})</span>
+            </h2>
+            <div className="space-y-3">{passati.map(e => <CardRiga key={e.id} e={e} conAnno />)}</div>
+          </section>
+        )}
+
+        {q.trim() && notizie.length > 0 && (
+          <section className="mt-12">
+            <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">
+              Notizie <span className="text-adlabel font-sans font-normal text-[16px]">({notizie.length})</span>
+            </h2>
+            <div className="space-y-4">
+              {notizie.map(v => (
+                <Link key={v.s} href={`/news/${v.s}`} className="flex items-start gap-4 border-b border-line pb-4 group">
+                  {v.i && (
+                    <span className="w-[104px] h-[78px] flex-none block rounded-lg overflow-hidden bg-line">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={v.i} alt="" loading="lazy" className="w-full h-full object-cover" />
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block font-sans text-[12px] uppercase tracking-wide text-corpo/70">
+                      {[v.c, v.d ? new Date(v.d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''].filter(Boolean).join(' · ')}
+                    </span>
+                    <span className="font-cooper font-semibold text-[17px] leading-[22px] text-ink group-hover:text-[#0a7343] transition-colors">{v.t}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   )
@@ -434,7 +498,7 @@ function Poster({ e, className }: { e: Evento; className: string }) {
 }
 
 // --- Vista ELENCO: righe compatte, si scorre in fretta ----------------------
-function CardRiga({ e }: { e: Evento }) {
+function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
   const gold = e.mediaPartner
   return (
     <article className={`rounded-2xl p-3 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
@@ -449,7 +513,7 @@ function CardRiga({ e }: { e: Evento }) {
             <Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
           </h3>
           <div className="h-px bg-black/10 my-1.5" />
-          <p className="font-sans text-emerald-600 font-medium text-[13px]">{dataRiga(e)}{e.time ? `, ore ${e.time}` : ''}</p>
+          <p className="font-sans text-emerald-600 font-medium text-[13px]">{dataRiga(e)}{conAnno && e.date ? ` ${e.date.slice(0, 4)}` : ''}{e.time ? `, ore ${e.time}` : ''}</p>
           <p className="font-sans text-corpo text-[13px] mt-0.5 flex items-center gap-1.5">
             <Bandiera paese={e.country} />
             <span className="truncate">{[e.city, e.country].filter(Boolean).join(', ')}</span>
