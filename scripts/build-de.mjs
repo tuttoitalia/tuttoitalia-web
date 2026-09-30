@@ -47,11 +47,12 @@ const card = (a, kls = '') => `
         <div class="by">di ${esc(autore(a))}</div>
       </a>`
 
-const hero = lista[0]
-const pp = lista.slice(1, 3)
-const ev = lista.slice(3, 6)
-const st = lista.slice(6, 9)
-const promoBg = lista[9] ? img(lista[9]) : img(ev[0])
+const slides = lista.slice(0, 5)      // carosello in apertura
+const pp = lista.slice(5, 7)          // in primo piano
+const promoBg = img(lista[7])
+const ev = lista.slice(7, 10)         // in evidenza
+const st = lista.slice(10, 13)        // storie e radici
+const hero = slides[0]
 
 const CSS = `
   :root{--paper:#fff;--ink:#151515;--soft:#454545;--muted:#8c8c8c;--line:#e6e4e0;--green:#12833f;--green-d:#0e6c34;--red:#c4211a;--black:#111;--yellow:#ffdf4a;--sky:#bfe6ea;--serif:"Fraunces",Georgia,serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
@@ -73,12 +74,25 @@ const CSS = `
   .sticky.show{transform:none}.sticky .in{display:flex;align-items:center;gap:22px;padding:12px 24px;max-width:1200px;margin:0 auto}
   .sticky ul{list-style:none;margin:0;padding:0;display:flex;gap:16px;flex:1}.sticky a{font-size:13px;font-weight:700;text-transform:uppercase;color:#fff}.sticky a:hover{color:#7fe0a2}
   @media(max-width:820px){.sticky ul{display:none}}
-  .hero{position:relative;margin-top:20px}.hero .ph{position:relative;border-radius:2px;overflow:hidden;background:#000;aspect-ratio:16/8;}
-  .hero .ph img{width:100%;height:100%;object-fit:cover}
-  .hero .arw{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border:1px solid rgba(255,255,255,.7);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}.hero .arw.l{left:20px}.hero .arw.r{right:20px}
-  .hero .dots{position:absolute;bottom:16px;left:0;right:0;display:flex;gap:7px;justify-content:center}.hero .dots i{width:20px;height:3px;background:rgba(255,255,255,.55);border-radius:2px}.hero .dots i.on{background:#fff}
-  .hcap{text-align:center;padding:22px 0 6px}.hcap .k{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:12px}
-  .hcap h1{font-family:var(--serif);font-weight:900;font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 auto 12px;max-width:24ch}.hcap .by{font-size:13px;color:var(--muted)}
+  .adslot{margin:22px auto 0;max-width:980px;min-height:110px;display:flex;align-items:center;justify-content:center;background:#f4f3f0;border:1px solid var(--line);color:#bab5ab;font-size:11px;letter-spacing:.18em;text-transform:uppercase;overflow:hidden}
+  .adslot a,.adslot img{display:block;max-width:100%;height:auto}
+  .carousel{margin-top:22px;position:relative}
+  .stage{position:relative;aspect-ratio:16/8;background:#000;border-radius:2px;overflow:hidden}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity .5s ease;pointer-events:none}
+  .slide.on{opacity:1;pointer-events:auto}
+  .slide img{width:100%;height:100%;object-fit:cover;display:block}
+  .arw{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border:1px solid rgba(255,255,255,.75);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(0,0,0,.05);cursor:pointer;z-index:6;transition:.15s}
+  .arw.l{left:20px}.arw.r{right:20px}.arw:hover{background:rgba(0,0,0,.32)}
+  @media(max-width:600px){.arw{width:42px;height:42px}.arw.l{left:8px}.arw.r{right:8px}}
+  .dots{position:absolute;bottom:16px;left:0;right:0;display:flex;gap:7px;justify-content:center;z-index:6}
+  .dots i{width:22px;height:3px;background:rgba(255,255,255,.5);border-radius:2px;cursor:pointer;transition:.15s}.dots i.on{background:#fff}
+  .caps{position:relative;min-height:120px}
+  .cap{display:none;text-align:center;padding:22px 0 6px}.cap.on{display:block;animation:fade .4s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .cap .k{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:12px}
+  .cap h1{font-family:var(--serif);font-weight:900;font-size:clamp(26px,4.2vw,44px);line-height:1.08;margin:0 auto 12px;max-width:26ch}
+  .cap h1 a{color:var(--ink)}.cap h1 a:hover{color:var(--green)}
+  .cap .by{font-size:13px;color:var(--muted)}
   .circle{display:flex;justify-content:center;margin:52px 0 40px}.circle span{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:17px;line-height:1.2;padding:10px}.circle .dark{background:#111;color:#fff}.circle .green{background:var(--green);color:#fff}
   .grid{display:grid;gap:34px 30px}.g3{grid-template-columns:repeat(3,1fr)}.g2p{grid-template-columns:1fr 1fr 300px}
   @media(max-width:900px){.g3,.g2p{grid-template-columns:1fr}}
@@ -133,12 +147,17 @@ const html = `<!doctype html>
   <li><a class="on" href="#">Eventi</a></li><li><a href="#">Viaggi e radici</a></li><li><a href="#">Attualità</a></li><li><a href="#">Servizi</a></li><li><a href="#">Comunità</a></li>
 </ul></div></nav>
 <div class="wrap">
-  <section class="hero">
-    <a class="ph" href="${esc(url(hero))}" target="_blank" rel="noopener"><img src="${esc(img(hero))}" alt=""></a>
-    <span class="arw l" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 6l-6 6 6 6"/></svg></span>
-    <span class="arw r" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6l6 6-6 6"/></svg></span>
-    <span class="dots"><i class="on"></i><i></i><i></i><i></i></span>
-    <div class="hcap"><div class="k">${esc(cat(hero))}</div><h1>${esc(hero.title)}</h1><div class="by">di ${esc(autore(hero))}</div></div>
+  <div class="adslot" id="adtop">Spazio pubblicitario</div>
+  <section class="carousel">
+    <div class="stage">
+      ${slides.map((a, x) => `<a class="slide${x === 0 ? ' on' : ''}" href="${esc(url(a))}" target="_blank" rel="noopener"><img src="${esc(img(a))}" alt=""${x === 0 ? '' : ' loading="lazy"'}></a>`).join('')}
+      <span class="arw l" data-dir="-1" role="button" aria-label="Precedente"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 6l-6 6 6 6"/></svg></span>
+      <span class="arw r" data-dir="1" role="button" aria-label="Successivo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 6l6 6-6 6"/></svg></span>
+      <div class="dots">${slides.map((_, x) => `<i class="${x === 0 ? 'on' : ''}" data-i="${x}"></i>`).join('')}</div>
+    </div>
+    <div class="caps">
+      ${slides.map((a, x) => `<div class="cap${x === 0 ? ' on' : ''}"><div class="k">${esc(cat(a))}</div><h1><a href="${esc(url(a))}" target="_blank" rel="noopener">${esc(a.title)}</a></h1><div class="by">di ${esc(autore(a))}</div></div>`).join('')}
+    </div>
   </section>
   <div class="circle"><span class="dark">In primo<br>piano</span></div>
   <section class="grid g2p">
@@ -167,7 +186,16 @@ const html = `<!doctype html>
   </div>
   <div class="legal">© ${new Date().getFullYear()} Tuttoitalia GmbH · Media &amp; Marketing · Hermetschloostrasse 77 · 8048 Zürich <span class="sep">·</span> <a href="${S}" target="_blank" rel="noopener">tuttoitalia.ch</a><br>Contatti <span class="sep">·</span> Impressum <span class="sep">·</span> Privacy</div>
 </div></footer>
-<script>var st=document.getElementById('sticky');addEventListener('scroll',function(){scrollY>460?st.classList.add('show'):st.classList.remove('show')},{passive:true});</script>
+<script>
+var st=document.getElementById('sticky');addEventListener('scroll',function(){scrollY>460?st.classList.add('show'):st.classList.remove('show')},{passive:true});
+(function(){var sl=document.querySelectorAll('.stage .slide'),ca=document.querySelectorAll('.caps .cap'),dt=document.querySelectorAll('.dots i'),n=sl.length,i=0,t;
+ function go(k){i=(k%n+n)%n;for(var x=0;x<n;x++){sl[x].classList.toggle('on',x===i);ca[x].classList.toggle('on',x===i);if(dt[x])dt[x].classList.toggle('on',x===i);}}
+ function reset(){clearInterval(t);t=setInterval(function(){go(i+1)},6000);}
+ Array.prototype.forEach.call(document.querySelectorAll('.arw'),function(a){a.addEventListener('click',function(){go(i+parseInt(a.getAttribute('data-dir'),10));reset();});});
+ Array.prototype.forEach.call(dt,function(d){d.addEventListener('click',function(){go(parseInt(d.getAttribute('data-i'),10));reset();});});
+ if(n){go(0);reset();}})();
+(function(){var s=document.getElementById('adtop');if(!s)return;try{fetch('https://my.tuttoitalia.ch/api/pubblico/banner?action=getBanners&position=de-top',{cache:'no-store'}).then(function(r){return r.json();}).then(function(l){if(Array.isArray(l)&&l.length){var b=l[0];s.style.background='transparent';s.style.border='0';s.innerHTML='<a href="'+b.clickUrl+'" target="_blank" rel="noopener"><img src="'+b.imageUrl+'" alt=""></a>';var im=new Image();im.src='https://my.tuttoitalia.ch/api/pubblico/banner?action=impression&id='+encodeURIComponent(b.id);}}).catch(function(){});}catch(e){}})();
+</script>
 </body></html>`
 
 fs.writeFileSync(path.join(OUT, 'index.html'), html)

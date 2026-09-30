@@ -63,13 +63,13 @@ export default function BackgroundBanner({ slot }: { slot: string }) {
   const img = banner?.imageUrl || placeholder
   if (!codice && !img) return null
 
-  // Banner a tutto sfondo: la grafica sta INTERA e centrata (bg-contain, niente
-  // ritaglio) dentro un riquadro a piena altezza, con un margine del 10% su tutti
-  // i lati. Il margine mostra lo sfondo pagina, così il banner resta incorniciato.
+  // Banner a tutto sfondo. Su MOBILE resta a tutto schermo, da bordo a bordo
+  // (bg-cover, inset-0). Da tablet in su la grafica è mostrata INTERA e centrata
+  // (bg-contain, niente ritaglio) con un margine del 10% su tutti i lati.
   const sfondo = (
     <div className="relative w-full h-screen min-h-[520px]">
       <div
-        className="absolute inset-[10%] bg-center bg-contain bg-no-repeat"
+        className="absolute inset-0 bg-center bg-cover bg-no-repeat sm:inset-[10%] sm:bg-contain"
         style={{ backgroundImage: `url("${img}")` }}
         role="img"
         aria-label={LABEL[lang] || LABEL.it}
