@@ -30,7 +30,7 @@ export default function Contatti({ lang }: { lang: Lang }) {
             <div className="font-cooper font-bold text-ink text-[16px] mb-1.5">Tuttoitalia GmbH</div>
             <p className="font-sans text-[15px] leading-6 text-corpo">Hermetschloostrasse 77<br />8048 Zürich · {t.paese}</p>
             <p className="font-sans text-[15px] leading-6 text-corpo mt-3">{t.telefono}<br /><a href="tel:+41445063052" className="text-primary hover:underline">+41 (0)44 506 30 52</a></p>
-            <p className="font-sans text-[15px] leading-6 text-corpo mt-3">{t.email}<br /><a href="mailto:cirano@tuttoitalia.ch" className="text-primary hover:underline">cirano@tuttoitalia.ch</a></p>
+            <p className="font-sans text-[15px] leading-6 text-corpo mt-3">{t.email}<br /><a href="mailto:info@tuttoitalia.ch" className="text-primary hover:underline">info@tuttoitalia.ch</a></p>
           </div>
           <div className="rounded-xl border border-line bg-card p-6">
             <div className="font-cooper font-semibold text-ink text-[15px] mb-1">{t.pubbT}</div>

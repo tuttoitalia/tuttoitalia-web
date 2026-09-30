@@ -71,7 +71,7 @@ export default function ContattiForm({ lang }: { lang: Lang }) {
         <label htmlFor="c-msg" className="meta-text block mb-1 normal-case tracking-normal">{t.messaggio}</label>
         <textarea id="c-msg" name="msg" required rows={5} className={`${campo} resize-y`} placeholder={t.phMsg} />
       </div>
-      {errore && <p className="text-[13px] text-primary">{t.err1} <a href="mailto:cirano@tuttoitalia.ch" className="underline">cirano@tuttoitalia.ch</a>{t.err2}</p>}
+      {errore && <p className="text-[13px] text-primary">{t.err1} <a href="mailto:info@tuttoitalia.ch" className="underline">info@tuttoitalia.ch</a>{t.err2}</p>}
       <button type="submit" disabled={sending}
         className="rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-7 py-2.5 disabled:opacity-50 hover:bg-primary/90 transition-colors">
         {sending ? t.invio : t.invia}
