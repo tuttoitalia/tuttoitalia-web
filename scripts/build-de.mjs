@@ -100,6 +100,7 @@ const CSS = `
   .mainnav a{font-size:14px;font-weight:700;letter-spacing:.02em;padding:15px 15px;display:inline-block;text-transform:uppercase}
   .mainnav a.on{background:var(--green);color:#fff}.mainnav a:hover:not(.on){color:var(--green)}
   @media(max-width:820px){.soc,.mainnav ul{display:none}.mainnav{border:0}.nlbtn{font-size:11px;letter-spacing:0;padding:9px 12px}}
+  .nlshort{display:none}@media(max-width:480px){.nlfull{display:none}.nlshort{display:inline}.brand img{height:30px}.brand{gap:10px}}
   .mobmenu{position:fixed;inset:0;z-index:100;background:#0d0d0d;color:#fff;transform:translateX(-100%);transition:transform .28s ease;overflow-y:auto;padding:26px 24px;visibility:hidden}
   .mobmenu.open{transform:none;visibility:visible}
   .mobmenu .x{position:absolute;top:14px;right:22px;font-size:36px;line-height:1;cursor:pointer;color:#fff}
@@ -133,7 +134,7 @@ const CSS = `
   .card .k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin:16px 0 8px}
   .card h3{font-family:var(--serif);font-weight:700;font-size:clamp(19px,2.2vw,23px);line-height:1.14;margin:0 0 10px;color:var(--ink)}.card .by{font-size:13px;color:var(--muted)}
   .promo{background:#0f0f0f;color:#fff;border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
-  .promo .pimg{aspect-ratio:1/1;background-position:center;background-size:cover}.promo .pin{padding:20px;text-align:center}
+  .promo .pimg{aspect-ratio:1/1;background-position:center;background-size:cover}.promo .pbody{padding:20px;text-align:center}
   .promo h4{font-family:var(--serif);font-weight:700;font-size:23px;margin:0 0 8px;line-height:1.15}.promo h4 b{color:#3bd177}.promo p{font-size:13.5px;color:#c9c4bc;margin:0 0 14px}
   .promo a{display:block;background:var(--green);color:#fff;font-weight:700;font-size:14px;padding:12px;border-radius:3px}.promo a:hover{background:var(--green-d)}
   .band{padding:44px 0 52px;margin:56px 0;background:var(--yellow)}.band .bt{font-family:var(--serif);font-weight:900;font-size:clamp(28px,4vw,40px);text-align:center;margin:0 0 36px}
@@ -205,7 +206,7 @@ ${GA ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA}"></
 <div class="sticky" id="sticky"><div class="in"><a class="stlogo" href="/"><img src="/logo.png" alt="tuttoItalia.de"></a><ul>${NAV.map(c => `<li><a href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')}</ul></div></div>
 <div class="wrap"><div class="util">
   <div class="brand"><span class="burger" aria-hidden="true"><span></span><span></span><span></span></span><a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a></div>
-  <div class="u-right"><a class="nlbtn" href="#nlfooter">Iscriviti alla newsletter</a></div>
+  <div class="u-right"><a class="nlbtn" href="#nlfooter"><span class="nlfull">Iscriviti alla newsletter</span><span class="nlshort">Newsletter</span></a></div>
 </div></div>
 <nav class="mainnav"><div class="wrap"><ul>${navHtml(active)}</ul></div></nav>
 <div class="mobmenu" id="mobmenu">
@@ -250,7 +251,7 @@ const home = head('tuttoItalia.de — Il portale degli italiani in Germania', 'I
   ${eventiDE.length ? `<section class="evhead"><h2>Concerti italiani in Germania</h2><a href="/eventi/">Tutti gli eventi →</a></section><div class="agenda">${eventiDE.slice(0, 6).map(evRow).join('')}</div>` : ''}
   <div class="circle"><span class="dark">In primo<br>piano</span></div>
   <section class="grid g2p">${card(pp[0])}${card(pp[1])}
-    <aside class="promo"><div class="pimg" style="background-image:url('${esc(promoBg)}')"></div><div class="pin"><h4>Tutti gli <b>eventi</b> della settimana</h4><p>Concerti, film e feste italiane in Germania, nella tua casella.</p><a href="#nlfooter">Iscriviti alla newsletter</a></div></aside>
+    <aside class="promo"><div class="pimg" style="background-image:url('${esc(promoBg)}')"></div><div class="pbody"><h4>Tutti gli <b>eventi</b> della settimana</h4><p>Concerti, film e feste italiane in Germania, nella tua casella.</p><a href="#nlfooter">Iscriviti alla newsletter</a></div></aside>
   </section>
 </div>
 <div class="band"><div class="wrap"><h2 class="bt">In evidenza</h2><div class="grid g3">${ev.map(card).join('')}</div></div></div>
