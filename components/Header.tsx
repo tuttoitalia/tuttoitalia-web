@@ -71,7 +71,7 @@ export default function Header() {
   }, [langOpen])
 
   return (
-    <header ref={headerRef} className={`sticky top-0 z-50 bg-card transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
+    <header ref={headerRef} className={`sticky top-0 z-50 bg-[rgb(var(--bg))] transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
       <div className="container-tt">
         {/* Riga logo + controlli (come il sito storico). Si compatta allo scroll. */}
         <div className={`flex items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
@@ -170,7 +170,7 @@ export default function Header() {
 
       {/* Menu mobile */}
       {open && (
-        <div className="lg:hidden border-t border-line bg-card">
+        <div className="lg:hidden border-t border-line bg-[rgb(var(--bg))]">
           <nav className="container-tt py-3 grid grid-cols-2 gap-x-4">
             <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</LinkCasa>
             {nav.map(r => (
