@@ -65,7 +65,7 @@ const CSS = `
   a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
   .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
   .util{display:flex;align-items:center;justify-content:space-between;padding:20px 0 14px;gap:16px}
-  .brand{display:flex;align-items:center;gap:16px}.burger{display:flex;flex-direction:column;gap:4px;cursor:pointer}.burger span{width:24px;height:2px;background:var(--ink)}.brand img{height:36px}
+  .brand{display:flex;align-items:center;gap:14px;flex-shrink:0;min-width:0}.brand a{display:flex;flex:none}.burger{display:flex;flex-direction:column;gap:4px;cursor:pointer;flex:none;padding:4px 0}.burger span{width:24px;height:2px;background:var(--ink)}.brand img{height:36px;width:auto;flex:none}
   .u-right{display:flex;align-items:center;gap:18px}
   .nlbtn{font-size:12px;font-weight:700;letter-spacing:.04em;background:var(--ink);color:#fff;padding:11px 17px;border-radius:22px;white-space:nowrap}.nlbtn:hover{background:#000}
   .soc{display:flex;align-items:center;gap:14px;color:#333}.soc svg{width:18px;height:18px}
@@ -73,7 +73,16 @@ const CSS = `
   .mainnav ul{list-style:none;margin:0;padding:0;display:flex;justify-content:flex-end;flex-wrap:wrap}
   .mainnav a{font-size:14px;font-weight:700;letter-spacing:.02em;padding:15px 15px;display:inline-block;text-transform:uppercase}
   .mainnav a.on{background:var(--green);color:#fff}.mainnav a:hover:not(.on){color:var(--green)}
-  @media(max-width:820px){.soc,.mainnav ul{display:none}.mainnav{border:0}}
+  @media(max-width:820px){.soc,.mainnav ul{display:none}.mainnav{border:0}.nlbtn{font-size:11px;letter-spacing:0;padding:9px 12px}}
+  .mobmenu{position:fixed;inset:0;z-index:100;background:#0d0d0d;color:#fff;transform:translateX(-100%);transition:transform .28s ease;overflow-y:auto;padding:26px 24px;visibility:hidden}
+  .mobmenu.open{transform:none;visibility:visible}
+  .mobmenu .x{position:absolute;top:14px;right:22px;font-size:36px;line-height:1;cursor:pointer;color:#fff}
+  .mobmenu .mlogo{font-family:var(--serif);font-weight:700;font-size:22px;color:#fff}.mobmenu .mlogo b{color:var(--red)}
+  .mobmenu nav{margin-top:46px;display:block}
+  .mobmenu nav a{display:block;font-family:var(--serif);font-weight:700;font-size:25px;color:#fff;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .mobmenu nav a:hover{color:#7fe0a2}
+  .mobmenu .mnl{display:inline-block;margin-top:26px;background:var(--green);color:#fff;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding:13px 20px;border-radius:4px}
+  body.noscroll{overflow:hidden}
   .sticky{position:fixed;top:0;left:0;right:0;z-index:60;background:#0d0d0d;color:#fff;transform:translateY(-100%);transition:transform .25s ease}
   .sticky.show{transform:none}.sticky .in{display:flex;align-items:center;gap:22px;padding:12px 24px;max-width:1200px;margin:0 auto}
   .sticky ul{list-style:none;margin:0;padding:0;display:flex;gap:16px;flex:1}.sticky a{font-size:13px;font-weight:700;text-transform:uppercase;color:#fff}.sticky a:hover{color:#7fe0a2}
@@ -142,7 +151,13 @@ const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
   <div class="u-right"><a class="nlbtn" href="${ML}%20-%20newsletter">Iscriviti alla newsletter</a>
     <span class="soc"><a href="${S}" target="_blank" rel="noopener" aria-label="Facebook">${FB}</a><a href="${S}" target="_blank" rel="noopener" aria-label="Instagram">${IG}</a><a href="${S}" target="_blank" rel="noopener" aria-label="X">${XI}</a></span></div>
 </div></div>
-<nav class="mainnav"><div class="wrap"><ul>${navHtml(active)}</ul></div></nav>`
+<nav class="mainnav"><div class="wrap"><ul>${navHtml(active)}</ul></div></nav>
+<div class="mobmenu" id="mobmenu">
+  <span class="x" id="mobx" role="button" aria-label="Chiudi">×</span>
+  <span class="mlogo">tuttoItalia<b>.de</b></span>
+  <nav><a href="/">Home</a>${NAV.map(c => `<a href="${catUrl(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>
+  <a class="mnl" href="${ML}%20-%20newsletter">Iscriviti alla newsletter</a>
+</div>`
 
 const foot = () => `<footer><div class="wrap"><div class="fgrid">
   <div class="fbrand"><a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a><p>Il portale degli italiani in Germania: eventi, viaggi e servizi per la più grande comunità italiana all'estero. Un progetto di Tuttoitalia GmbH.</p>
@@ -152,7 +167,8 @@ const foot = () => `<footer><div class="wrap"><div class="fgrid">
 </div>
 <div class="legal">© ${new Date().getFullYear()} Tuttoitalia GmbH · Media &amp; Marketing · Hermetschloostrasse 77 · 8048 Zürich <span class="sep">·</span> <a href="${S}" target="_blank" rel="noopener">tuttoitalia.ch</a><br>Contatti <span class="sep">·</span> Impressum <span class="sep">·</span> Privacy</div>
 </div></footer>
-<script>var st=document.getElementById('sticky');addEventListener('scroll',function(){scrollY>460?st.classList.add('show'):st.classList.remove('show')},{passive:true});</script>
+<script>var st=document.getElementById('sticky');addEventListener('scroll',function(){scrollY>460?st.classList.add('show'):st.classList.remove('show')},{passive:true});
+(function(){var b=document.querySelector('.burger'),m=document.getElementById('mobmenu'),x=document.getElementById('mobx');if(!b||!m)return;function close(){m.classList.remove('open');document.body.classList.remove('noscroll');}b.addEventListener('click',function(){m.classList.add('open');document.body.classList.add('noscroll');});if(x)x.addEventListener('click',close);m.addEventListener('click',function(e){if(e.target===m)close();});})();</script>
 </body></html>`
 
 const card = a => `
