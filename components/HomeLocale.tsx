@@ -6,7 +6,7 @@ import {
 import type { Zona } from '@/lib/regioni'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
-import { stileFoto } from '@/lib/foto-focus'
+import { stileFoto, latoTesto } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
@@ -66,6 +66,8 @@ const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
 function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: Lang }) {
   const img = a.image || a.thumb
   if (!img) return null
+  // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
+  const destra = latoTesto(img === a.image ? a.focus_image : a.focus_thumb, 2.57) === 'destra'
   return (
     <section className="bg-night pt-6 pb-0">
       <div className="container-tt">
@@ -79,7 +81,7 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
         <div className="scrim" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="container-tt pb-8 sm:pb-14">
-            <div className="max-w-3xl">
+            <div className={`max-w-3xl ${destra ? 'sm:ml-auto sm:text-right' : ''}`}>
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
               {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{DI[lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
               <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-3">{a.title}</h2>
@@ -268,7 +270,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.image || a.thumb, 1.67)} />
                         <div className="scrim" />
-                        <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">
+                        {/* scritte dal lato opposto ai volti */}
+                        <div className={`absolute bottom-0 p-6 z-10 flex items-center gap-4 ${latoTesto((a.image || a.thumb) === a.image ? a.focus_image : a.focus_thumb, 1.67) === 'destra' ? 'right-0 flex-row-reverse text-right' : 'left-0'}`}>
                           <span className="w-[60px] h-[60px] rounded-full bg-card flex items-center justify-center flex-none group-hover:scale-105 transition-transform">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="#131313"><path d="M8 5v14l11-7z" /></svg>
                           </span>

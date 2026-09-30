@@ -6,8 +6,9 @@
 //      (verificato su ~900 foto: quando scendeva sotto il centro sbagliava spesso).
 // Tutto calcolato qui, durante l'aggiornamento del sito: la pagina riceve solo un
 // object-position CSS per foto, nessun costo per chi visita.
-// Risultato in impostazioni.foto_focus_cache = { <url>: { w, h, ft, fb, pa } }
-//   ft/fb = alto/basso dei volti (0-1, null se nessun volto), pa = crop automatico 10-50.
+// Risultato in impostazioni.foto_focus_cache = { <url>: { w, h, ft, fb, fl, fr, pa } }
+//   ft/fb = alto/basso dei volti, fl/fr = sinistra/destra dei volti (0-1, null se nessun
+//   volto), pa = crop automatico 10-50.
 // Ogni foto si analizza una volta sola; gli articoli non vengono toccati.
 import { createRequire } from 'module'
 import path from 'path'
@@ -55,6 +56,9 @@ async function analizza(src) {
   volti = volti.filter(d => d.box.height / Ht >= 0.03)
   const ft = volti.length ? Math.min(...volti.map(d => d.box.y)) / Ht : null
   const fb = volti.length ? Math.max(...volti.map(d => d.box.y + d.box.height)) / Ht : null
+  // posizione orizzontale dei volti: serve a mettere le scritte sopra la foto dal lato libero
+  const fl = volti.length ? Math.min(...volti.map(d => d.box.x)) / W : null
+  const fr = volti.length ? Math.max(...volti.map(d => d.box.x + d.box.width)) / W : null
   // 2. contenuto (per le foto senza volti), calcolato sulla forma della hero
   let pa = 50
   const cropH = Math.round(W / RATIO_HERO)
@@ -63,7 +67,7 @@ async function analizza(src) {
     pa = Math.max(10, Math.min(50, Math.round(r.topCrop.y / (Ht - cropH) * 100)))
   }
   const q = v => v == null ? null : Math.round(v * 1000) / 1000
-  return { w: meta.autoOrient?.width || meta.width, h: meta.autoOrient?.height || meta.height, ft: q(ft), fb: q(fb), pa }
+  return { w: meta.autoOrient?.width || meta.width, h: meta.autoOrient?.height || meta.height, ft: q(ft), fb: q(fb), fl: q(fl), fr: q(fr), pa }
 }
 
 const leggi = async () => {
@@ -77,7 +81,8 @@ for (let offset = 0; ; offset += 1000) {
   const r = await fetch(`${url}/rest/v1/web_articoli?pubblica_nuovo_sito=eq.true&stato=eq.pubblicato&select=foto_grande,foto_piccola&order=data.desc&limit=1000&offset=${offset}`, { headers: H })
   if (!r.ok) break
   const righe = await r.json()
-  for (const x of righe) for (const u of [x.foto_grande, x.foto_piccola]) if (u && !(u in cache)) urls.add(u)
+  // nuove, oppure con volti ma analizzate prima che si salvasse la posizione orizzontale
+  for (const x of righe) for (const u of [x.foto_grande, x.foto_piccola]) if (u && (!(u in cache) || (cache[u].ft != null && cache[u].fl === undefined))) urls.add(u)
   if (righe.length < 1000) break
 }
 const coda = [...urls].slice(0, MAX_PER_GIRO)
