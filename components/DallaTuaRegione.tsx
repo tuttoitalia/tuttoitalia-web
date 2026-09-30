@@ -12,7 +12,9 @@ export type CardRegione = { id: string; slug: string; title: string; thumb: stri
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
+// Zona decisa (menu o profilo): da qui in poi il geo IP ancora in volo non la tocca piu'.
 function mostra(z: Zona) {
+  document.documentElement.removeAttribute('data-zona-provvisoria')
   document.documentElement.setAttribute('data-zona', z)
 }
 
