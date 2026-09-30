@@ -66,10 +66,9 @@ export default function Footer() {
         </div>
 
         {/* copyright */}
-        <div className="mt-12 font-cooper text-[15px] sm:text-[17px] leading-[30px] text-[#b8b8b8] max-w-3xl">
+        <div className="mt-12 font-cooper font-medium text-[15px] leading-[30px] text-[#b8b8b8]">
           © Copyright Tuttoitalia GmbH • Hermetschloostrasse 77, 8048 Zürich, {t.paese} •{' '}
           <a href="tel:+41445063052" className="hover:text-white">+41 (0)44 506 30 52</a> •{' '}
-          <a href="mailto:info@tuttoitalia.ch" className="underline hover:text-white">{t.scrivici}</a> •{' '}
           <a href="https://www.tuttoitalia.ch" className="hover:text-white">www.tuttoitalia.ch</a>
         </div>
       </div>

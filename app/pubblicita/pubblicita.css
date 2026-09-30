@@ -10,12 +10,30 @@
   --maxw: 1200px;
   --pad: 20px;
   color: var(--ink);
+  font-family: var(--font-roboto), Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-size: 16px;
   line-height: 1.5;
 }
 .padv .container { max-width: var(--maxw); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+
+/* Font del sito: Roboto per il testo (ereditato da .padv), Cooper Hewitt per
+   titoli, occhielli, numeri e bottoni — come nel resto di tuttoItalia.ch. */
+.padv .phero__eyebrow,
+.padv .phero__title,
+.padv .psection__eyebrow,
+.padv .psection__title,
+.padv .section-head-row h2,
+.padv .kicker,
+.padv .lcard__title,
+.padv .stat__num,
+.padv .plan__name,
+.padv .plan__price,
+.padv .book-done b,
+.padv .btn {
+  font-family: 'Cooper Hewitt', sans-serif;
+}
 
 /* ---- Hero (phero) ---- */
 .padv .phero { background: var(--ink); color: #fff; padding: 72px 0 80px; text-align: center; }

@@ -2,7 +2,7 @@ import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
 
 // Numeri e nomi non cambiano tra le lingue.
-const STATS_N = ["89'000", "1'056'000", "57'200", "73'800", '14 min']
+const STATS_N = ["114'000", "2,1 mio", "57'200", "82'000", '14 min']
 const TEAM = ['Cirano Tondi', 'Silvia Locati', 'Eleonora Ciullo', 'Giuseppe Elmo', 'Victor', 'Michela Dal Toso', 'Norberto Cioffi', 'Gloria Bressan', 'Fabio Montini', 'Tatiana Gaudimonte', 'Antonio De Luca', 'Federica Lupinu', 'Rosa De Vita', 'Giulia Greco']
 
 type Testi = {

@@ -151,10 +151,10 @@ export const UI: Record<Lang, {
   home: string; concorsi: string; chiSiamo: string; pubblicita: string; contatti: string;
   cerca: string; galleria: string; adQui: string; adSub: string; adCta: string; menu: string; chiedi: string;
 }> = {
-  it: { home: 'Home', concorsi: 'Concorsi', chiSiamo: 'Chi siamo', pubblicita: 'Pubblicità', contatti: 'Contatti', cerca: 'Cerca', galleria: 'Galleria foto', adQui: 'La tua pubblicità qui', adSub: "Raggiungi ogni mese 95'000 lettori italiani in Svizzera", adCta: 'Scopri le offerte', menu: 'Menu', chiedi: 'Fai una ricerca intelligente' },
-  de: { home: 'Home', concorsi: 'Wettbewerbe', chiSiamo: 'Über uns', pubblicita: 'Werbung', contatti: 'Kontakt', cerca: 'Suche', galleria: 'Fotogalerie', adQui: 'Ihre Werbung hier', adSub: "Erreiche monatlich 95'000 italienische Leser in der Schweiz", adCta: 'Angebote entdecken', menu: 'Menü', chiedi: 'Intelligente Suche' },
-  fr: { home: 'Accueil', concorsi: 'Concours', chiSiamo: 'À propos', pubblicita: 'Publicité', contatti: 'Contact', cerca: 'Recherche', galleria: 'Galerie photo', adQui: 'Votre publicité ici', adSub: "Atteignez chaque mois 95'000 lecteurs italiens en Suisse", adCta: 'Découvrir les offres', menu: 'Menu', chiedi: 'Recherche intelligente' },
-  en: { home: 'Home', concorsi: 'Contests', chiSiamo: 'About us', pubblicita: 'Advertising', contatti: 'Contact', cerca: 'Search', galleria: 'Photo gallery', adQui: 'Your ad here', adSub: "Reach 95'000 Italian readers in Switzerland every month", adCta: 'See our offers', menu: 'Menu', chiedi: 'Smart search' },
+  it: { home: 'Home', concorsi: 'Concorsi', chiSiamo: 'Chi siamo', pubblicita: 'Pubblicità', contatti: 'Contatti', cerca: 'Cerca', galleria: 'Galleria foto', adQui: 'La tua pubblicità qui', adSub: "Raggiungi ogni mese 114'000 lettori italiani in Svizzera", adCta: 'Scopri le offerte', menu: 'Menu', chiedi: 'Fai una ricerca intelligente' },
+  de: { home: 'Home', concorsi: 'Wettbewerbe', chiSiamo: 'Über uns', pubblicita: 'Werbung', contatti: 'Kontakt', cerca: 'Suche', galleria: 'Fotogalerie', adQui: 'Ihre Werbung hier', adSub: "Erreiche monatlich 114'000 italienische Leser in der Schweiz", adCta: 'Angebote entdecken', menu: 'Menü', chiedi: 'Intelligente Suche' },
+  fr: { home: 'Accueil', concorsi: 'Concours', chiSiamo: 'À propos', pubblicita: 'Publicité', contatti: 'Contact', cerca: 'Recherche', galleria: 'Galerie photo', adQui: 'Votre publicité ici', adSub: "Atteignez chaque mois 114'000 lecteurs italiens en Suisse", adCta: 'Découvrir les offres', menu: 'Menu', chiedi: 'Recherche intelligente' },
+  en: { home: 'Home', concorsi: 'Contests', chiSiamo: 'About us', pubblicita: 'Advertising', contatti: 'Contact', cerca: 'Search', galleria: 'Photo gallery', adQui: 'Your ad here', adSub: "Reach 114'000 Italian readers in Switzerland every month", adCta: 'See our offers', menu: 'Menu', chiedi: 'Smart search' },
 }
 
 // Etichette della pagina "Chiedi a TuttoItalia" (assistente AI)
