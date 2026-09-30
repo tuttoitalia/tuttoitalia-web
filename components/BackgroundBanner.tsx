@@ -19,10 +19,10 @@ const POSIZIONE: Record<string, string> = {
 
 type Banner = { id: string; tipo?: 'immagine' | 'codice'; imageUrl?: string; clickUrl?: string; cliente?: string; codice?: string }
 
-// Background banner (wallpaper) a tutta larghezza che si RIVELA scorrendo:
-// immagine fissa (parallasse, sm:bg-fixed) mentre il contenuto scorre; su mobile
-// scorre normale. Il creativo arriva dall'ad-server (timeline campagne); se non
-// c'è una campagna attiva mostra un creativo segnaposto dal pool "background".
+// Background banner (wallpaper) a tutto sfondo: la grafica è mostrata intera e
+// centrata (bg-contain, niente ritaglio) con un margine del 10% su tutti i lati.
+// Il creativo arriva dall'ad-server (timeline campagne); se non c'è una campagna
+// attiva mostra un creativo segnaposto dal pool "background".
 export default function BackgroundBanner({ slot }: { slot: string }) {
   const [banner, setBanner] = useState<Banner | null>(null)
   const ref = useRef<HTMLDivElement>(null)
@@ -63,13 +63,18 @@ export default function BackgroundBanner({ slot }: { slot: string }) {
   const img = banner?.imageUrl || placeholder
   if (!codice && !img) return null
 
+  // Banner a tutto sfondo: la grafica sta INTERA e centrata (bg-contain, niente
+  // ritaglio) dentro un riquadro a piena altezza, con un margine del 10% su tutti
+  // i lati. Il margine mostra lo sfondo pagina, così il banner resta incorniciato.
   const sfondo = (
-    <div
-      className="w-full h-screen min-h-[520px] bg-center bg-cover sm:bg-fixed"
-      style={{ backgroundImage: `url("${img}")` }}
-      role="img"
-      aria-label={LABEL[lang] || LABEL.it}
-    />
+    <div className="relative w-full h-screen min-h-[520px]">
+      <div
+        className="absolute inset-[10%] bg-center bg-contain bg-no-repeat"
+        style={{ backgroundImage: `url("${img}")` }}
+        role="img"
+        aria-label={LABEL[lang] || LABEL.it}
+      />
+    </div>
   )
 
   return (
