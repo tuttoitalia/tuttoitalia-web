@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import Pubblica from '@/components/lavoro/Pubblica'
 import { TL, PREF } from '@/lib/lavoro'
 
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Stellenangebot kostenlos veröffentlichen',
   description: 'Sie suchen italienischsprachiges Personal in der Schweiz? Veröffentlichen Sie Ihr Angebot kostenlos auf tuttoItalia.ch.',
   alternates: { canonical: `${B}/de/lavoro/pubblica`, languages: { 'it-CH': `${B}/lavoro/pubblica`, 'de-CH': `${B}/de/lavoro/pubblica`, 'fr-CH': `${B}/fr/lavoro/pubblica`, 'en': `${B}/en/lavoro/pubblica`, 'x-default': `${B}/lavoro/pubblica` } },
+  ...(LAVORO_PUBBLICO ? {} : { robots: { index: false } }),
 }
 
 export default function Page() {

@@ -10,6 +10,7 @@ import ThemeToggle from './ThemeToggle'
 
 // Voce «Lavoro» in testata (bacheca www.tuttoitalia.ch/lavoro). Etichetta qui e non da
 // lib/lavoro: la testata è in ogni pagina e deve restare leggera.
+import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 const LAVORO: Record<Lang, string> = { it: 'Lavoro', de: 'Jobs', fr: 'Emploi', en: 'Jobs' }
 import AccountMenu from './AccountMenu'
 
@@ -99,10 +100,10 @@ export default function Header() {
           </LinkCasa>
 
           <div className="flex items-center gap-2 sm:gap-3 pb-1">
-            <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
+            {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {LAVORO[lang]}
-            </LinkCasa>
+            </LinkCasa>}
             <a href="https://concorsi.tuttoitalia.ch" target="_blank" rel="noopener noreferrer"
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {t.concorsi}
@@ -188,7 +189,7 @@ export default function Header() {
               </Link>
             ))}
             {!isEventi && <Link href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.chiedi}</Link>}
-            <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{LAVORO[lang]}</LinkCasa>
+            {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{LAVORO[lang]}</LinkCasa>}
             <a href="https://concorsi.tuttoitalia.ch" className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.concorsi}</a>
             <Link href="/chi-siamo" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</Link>
             <Link href="/pubblicita" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Dettaglio from '@/components/lavoro/Dettaglio'
+import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { offerteStatiche, offertaPerSlug } from '@/lib/lavoro-dati'
 import { blocchiDescrizione, TL, type Offerta } from '@/lib/lavoro'
 import type { Lang } from '@/lib/i18n'
@@ -28,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: titolo.slice(0, 70),
     description: descr,
     alternates: { canonical: `${B}/lavoro/${o.slug}` },
+    ...(LAVORO_PUBBLICO ? {} : { robots: { index: false } }),
     openGraph: { title: titolo, description: descr, url: `${B}/lavoro/${o.slug}`, type: 'website', ...(o.logo ? { images: [o.logo] } : {}) },
   }
 }

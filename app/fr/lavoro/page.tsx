@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import Bacheca from '@/components/lavoro/Bacheca'
 import { offerteLista } from '@/lib/lavoro-dati'
 
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   title: 'Emploi en Suisse pour les italophones',
   description: "Offres d'emploi en Suisse pour les italophones : restauration, vente, construction, santé et plus. Gratuit, candidature en quelques clics.",
   alternates: { canonical: `${B}/fr/lavoro`, languages: HREF },
+  ...(LAVORO_PUBBLICO ? {} : { robots: { index: false } }),
 }
 
 export default function Page() { return <Bacheca lang="fr" iniziali={offerteLista()} /> }

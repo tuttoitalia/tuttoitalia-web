@@ -3,13 +3,14 @@
 import type { Lang } from '@/lib/i18n'
 import { offerteLista } from '@/lib/lavoro-dati'
 import { TL, PREF, fmtLuogo, fmtPerc } from '@/lib/lavoro'
+import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 
 const TITOLO: Record<Lang, string> = { it: 'Offerte di lavoro', de: 'Stellenangebote', fr: "Offres d'emploi", en: 'Job offers' }
 
 export default function HomeLavoro({ lang }: { lang: Lang }) {
   const t = TL[lang]
   const offerte = offerteLista().slice(0, 4)
-  if (!offerte.length) return null
+  if (!LAVORO_PUBBLICO || !offerte.length) return null
   return (
     <section className="container-tt mb-14">
       <div className="bordered-title flex items-center justify-between gap-3 flex-wrap">
