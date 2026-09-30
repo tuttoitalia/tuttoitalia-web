@@ -24,7 +24,17 @@ type Banner = { id: string; tipo?: 'immagine' | 'codice'; imageUrl?: string; cli
 // centrata (bg-contain, niente ritaglio) con un margine del 10% su tutti i lati.
 // Il creativo arriva dall'ad-server (timeline campagne); se non c'è una campagna
 // attiva mostra un creativo segnaposto dal pool "background".
+// IN PAUSA (30.09.2026, richiesta di Cirano): i banner di sfondo non si mostrano, ne' in
+// home ne' negli articoli (niente spazio vuoto, niente richieste all'ad-server).
+// Per riattivarli: SFONDO_IN_PAUSA = false e ricostruire il sito.
+const SFONDO_IN_PAUSA = true
+
 export default function BackgroundBanner({ slot }: { slot: string }) {
+  if (SFONDO_IN_PAUSA) return null
+  return <BackgroundBannerAttivo slot={slot} />
+}
+
+function BackgroundBannerAttivo({ slot }: { slot: string }) {
   const [banner, setBanner] = useState<Banner | null>(null)
   const ref = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
