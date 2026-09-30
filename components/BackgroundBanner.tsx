@@ -1,5 +1,6 @@
 'use client'
 
+import { pescaBanner } from '@/lib/pesca-banner'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
@@ -17,7 +18,7 @@ const POSIZIONE: Record<string, string> = {
   'home-bg-2': 'home_background_2',
 }
 
-type Banner = { id: string; tipo?: 'immagine' | 'codice'; imageUrl?: string; clickUrl?: string; cliente?: string; codice?: string }
+type Banner = { id: string; tipo?: 'immagine' | 'codice'; imageUrl?: string; clickUrl?: string; cliente?: string; codice?: string; peso?: number }
 
 // Background banner (wallpaper) a tutto sfondo: la grafica è mostrata intera e
 // centrata (bg-contain, niente ritaglio) con un margine del 10% su tutti i lati.
@@ -40,7 +41,7 @@ export default function BackgroundBanner({ slot }: { slot: string }) {
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}`)
       .then(r => (r.ok ? r.json() : null))
       .then((arr: Banner[] | null) => {
-        if (alive && Array.isArray(arr) && arr.length) setBanner(arr[Math.floor(Math.random() * arr.length)])
+        if (alive && Array.isArray(arr) && arr.length) { const b = pescaBanner(arr); if (b) setBanner(b) }
       })
       .catch(() => {})
     return () => { alive = false }

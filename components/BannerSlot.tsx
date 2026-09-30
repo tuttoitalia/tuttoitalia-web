@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { UI, langFromPath } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import AdCode from '@/components/AdCode'
+import { pescaBanner } from '@/lib/pesca-banner'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -20,6 +21,7 @@ type Banner = {
   clickUrl?: string    // destinazione inserzionista (tipo immagine)
   cliente?: string
   codice?: string      // snippet della rete esterna (tipo codice)
+  peso?: number        // quota di caricamenti in cui esce (rotazione), default 1
 }
 
 export type BannerVariant = 'leaderboard' | 'square' | 'vertical' | 'sidebar'
@@ -98,8 +100,10 @@ export default function BannerSlot({
       .then(r => (r.ok ? r.json() : null))
       .then((arr: Banner[] | null) => {
         if (!alive || !Array.isArray(arr) || arr.length === 0) return
-        // Rotazione: se più campagne attive sullo stesso slot, ne mostra una a caso.
-        setBanner(arr[Math.floor(Math.random() * arr.length)])
+        // Rotazione a ogni caricamento, secondo la quota (peso) di ogni campagna;
+        // se non esce nessuna campagna resta il banner di riempimento.
+        const b = pescaBanner(arr)
+        if (b) setBanner(b)
       })
       .catch(() => {})
     return () => { alive = false }
