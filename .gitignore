@@ -21,3 +21,4 @@ public/og/
 # Rehost media (staging locale + mappa in corso)
 media-staging/
 .next-prod/
+de-build/
