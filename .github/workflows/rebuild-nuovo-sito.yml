@@ -45,6 +45,10 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
+          # Statistiche e pubblicita': gli stessi codici del vecchio Webflow (pubblici, visibili
+          # in ogni pagina). Mancavano: dopo lo switch del 30.09.2026 Analytics non riceveva nulla.
+          NEXT_PUBLIC_GA_ID: G-EHRWQYQJLF,G-QN9N03MQL4
+          NEXT_PUBLIC_ADSENSE_CLIENT: ca-pub-8957876484257067
         run: npm run build   # export statico in ./out
 
       - name: Scrivi le regole di redirect nell'.htaccess

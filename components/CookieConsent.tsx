@@ -66,12 +66,16 @@ const PRIVACY_URL: Record<Lang, string> = {
 
 function caricaTracker() {
   const w = window as unknown as { dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void }
-  if (GA && !document.getElementById('ga-src')) {
+  // GA puo' contenere piu' codici separati da virgola (sul vecchio Webflow ce n'erano due:
+  // vanno tenuti entrambi, cosi' le statistiche continuano sulle stesse proprieta').
+  const codiciGA = (GA || '').split(',').map(x => x.trim()).filter(Boolean)
+  if (codiciGA.length && !document.getElementById('ga-src')) {
     const s = document.createElement('script'); s.id = 'ga-src'; s.async = true
-    s.src = `https://www.googletagmanager.com/gtag/js?id=${GA}`; document.head.appendChild(s)
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${codiciGA[0]}`; document.head.appendChild(s)
     w.dataLayer = w.dataLayer || []
     w.gtag = function gtag() { w.dataLayer!.push(arguments) }
-    w.gtag('js', new Date()); w.gtag('config', GA)
+    w.gtag('js', new Date())
+    for (const id of codiciGA) w.gtag('config', id)
   }
   if (ADS && !document.getElementById('ads-src')) {
     const s = document.createElement('script'); s.id = 'ads-src'; s.async = true
