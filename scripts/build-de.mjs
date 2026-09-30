@@ -402,6 +402,23 @@ ${ld(eventiLd)}`
   write('eventi/index.html', page)
 }
 
+// ── sitemap.xml + robots.txt ─────────────────────────────────────────────────
+{
+  const B = 'https://tuttoitalia.de'
+  const oggi = new Date().toISOString().slice(0, 10)
+  const urls = [{ loc: B + '/', mod: oggi, pri: '1.0', freq: 'daily' }]
+  if (eventiDE.length) urls.push({ loc: B + '/eventi/', mod: oggi, pri: '0.9', freq: 'daily' })
+  for (const c of cats) urls.push({ loc: `${B}/rubrica/${c.slug}/`, mod: oggi, pri: '0.7', freq: 'daily' })
+  for (const a of lista) urls.push({ loc: `${B}/news/${a.slug}/`, mod: (a.date || oggi).slice(0, 10), pri: '0.6', freq: 'monthly' })
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.mod}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.pri}</priority></url>`).join('\n')}
+</urlset>
+`
+  write('sitemap.xml', sitemap)
+  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${B}/sitemap.xml\n`)
+}
+
 // ── asset (logo, favicon, cartina, miniature artisti) ────────────────────────
 const ASSET = path.join(ROOT, 'de-assets')
 for (const f of ['logo.png', 'favicon.svg']) {
