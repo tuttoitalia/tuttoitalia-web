@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { HOME_HREF } from '@/lib/i18n'
 import { TC } from '@/lib/community-testi'
+import { ACCESSO_MEMBRI } from '@/lib/flags'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -122,11 +123,11 @@ export default function AccountMenu({ lang }: { lang: string }) {
             </div>
           )}
         </>
-      ) : (
+      ) : ACCESSO_MEMBRI ? (
         <button type="button" onClick={() => { setOpen(true); setModo('login') }} className={pill} aria-label={t.entra}>
           <UserIcon /><span className="hidden sm:inline">{t.entra}</span>
         </button>
-      )}
+      ) : null}
 
       {open && (
         <div className="fixed inset-0 z-[90] bg-black/50 flex items-start sm:items-center justify-center p-4 pt-20 sm:pt-4" onClick={chiudi}>
