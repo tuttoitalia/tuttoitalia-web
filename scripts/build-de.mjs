@@ -51,6 +51,19 @@ for (const a of lista) {
 const cats = [...catMap.values()].sort((a, b) => b.arts.length - a.arts.length)
 const NAV = cats.slice(0, 6)   // voci di menu = le 6 rubriche più ricche
 
+// Eventi italiani in Germania (curati, da content/eventi-de.json): solo futuri, per data.
+let eventiDE = []
+try {
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/eventi-de.json'), 'utf8'))
+  const oggi = new Date().toISOString().slice(0, 10)
+  eventiDE = raw.filter(e => (e.date || '') >= oggi).sort((a, b) => (a.date).localeCompare(b.date))
+} catch { /* nessun file eventi */ }
+const MESI = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC']
+const evRow = e => `<a class="ev" href="${esc(e.ticket)}" target="_blank" rel="noopener">
+    <span class="evd"><b>${e.date.slice(8, 10)}</b><i>${MESI[parseInt(e.date.slice(5, 7), 10) - 1]}</i><s>${e.date.slice(0, 4)}</s></span>
+    <span class="evi"><span class="eva">${esc(e.artist)}</span><span class="evv">${esc(e.city)} · ${esc(e.venue)}</span></span>
+    <span class="evb">Biglietti →</span></a>`
+
 // ── chrome condiviso ─────────────────────────────────────────────────────────
 const S = 'https://www.tuttoitalia.ch'
 const ML = 'mailto:administration@tuttoitalia.ch?subject=tuttoItalia.de'
@@ -126,6 +139,20 @@ const CSS = `
   .leggi{max-width:1200px;margin:56px auto 0;padding:0 24px}.leggi .lt{font-family:var(--serif);font-weight:700;font-size:26px;text-align:center;margin:0 0 30px;padding-top:30px;border-top:2px solid var(--ink)}
   .cathead{text-align:center;padding:46px 0 6px}.cathead .k{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
   .cathead h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,6vw,58px);margin:8px 0 0}
+  .evhead{border-top:3px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;margin-top:24px}
+  .evhead h2{font-family:var(--serif);font-weight:900;font-size:clamp(22px,3vw,30px);margin:0}
+  .evhead a{font-family:var(--sans);font-weight:700;font-size:13px;color:var(--green);white-space:nowrap}
+  .agenda{margin-top:6px}
+  .ev{display:flex;align-items:center;gap:18px;padding:16px 8px;border-bottom:1px solid var(--line);transition:.12s}
+  .ev:hover{background:#fafafa}
+  .evd{flex:none;width:60px;text-align:center;line-height:1.02}
+  .evd b{display:block;font-family:var(--serif);font-weight:900;font-size:26px;color:var(--ink)}
+  .evd i{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--green)}
+  .evd s{display:block;text-decoration:none;font-size:11px;color:var(--muted)}
+  .evi{flex:1;min-width:0}.eva{display:block;font-family:var(--serif);font-weight:700;font-size:19px;line-height:1.15}
+  .evv{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+  .evb{flex:none;font-family:var(--sans);font-weight:700;font-size:13px;color:var(--green)}
+  @media(max-width:600px){.evb{display:none}.ev{gap:14px}}
   footer{background:#0d0d0d;color:#cfcabf;margin-top:60px}
   .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px;padding:48px 0 30px}
   @media(max-width:900px){.fgrid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.fgrid{grid-template-columns:1fr}}
@@ -141,7 +168,7 @@ const CSS = `
   .fcol h5{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin:0 0 14px}.fcol a{display:block;font-size:14px;color:#c7c1b6;padding:5px 0}.fcol a:hover{color:#fff}
   .legal{border-top:1px solid rgba(255,255,255,.12);padding:20px 0 40px;font-size:12px;color:#8a857b;line-height:1.8}.legal a{color:#a49e93}.legal .sep{margin:0 7px;color:#4a463e}`
 
-const navHtml = (active) => NAV.map(c => `<li><a class="${active === c.slug ? 'on' : ''}" href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')
+const navHtml = (active) => `<li><a class="${active === 'eventi-de' ? 'on' : ''}" href="/eventi/">Agenda</a></li>` + NAV.map(c => `<li><a class="${active === c.slug ? 'on' : ''}" href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')
 
 const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -161,7 +188,7 @@ const head = (title, desc, og, active) => `<!doctype html><html lang="it"><head>
 <div class="mobmenu" id="mobmenu">
   <span class="x" id="mobx" role="button" aria-label="Chiudi">×</span>
   <span class="mlogo">tuttoItalia<b>.de</b></span>
-  <nav><a href="/">Home</a>${NAV.map(c => `<a href="${catUrl(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>
+  <nav><a href="/">Home</a><a href="/eventi/">Agenda</a>${NAV.map(c => `<a href="${catUrl(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>
   <a class="mnl" href="#nlfooter">Iscriviti alla newsletter</a>
 </div>`
 
@@ -197,6 +224,7 @@ const home = head('tuttoItalia.de — Il portale degli italiani in Germania', 'I
   </div><div class="caps">
     ${slides.map((a, x) => `<div class="cap${x === 0 ? ' on' : ''}"><div class="k">${esc(cat(a))}</div><h1><a href="${artUrl(a)}">${esc(a.title)}</a></h1><div class="by">di ${esc(autore(a))}</div></div>`).join('')}
   </div></section>
+  ${eventiDE.length ? `<section class="evhead"><h2>Concerti italiani in Germania</h2><a href="/eventi/">Tutti gli eventi →</a></section><div class="agenda">${eventiDE.slice(0, 6).map(evRow).join('')}</div>` : ''}
   <div class="circle"><span class="dark">In primo<br>piano</span></div>
   <section class="grid g2p">${card(pp[0])}${card(pp[1])}
     <aside class="promo"><div class="pimg" style="background-image:url('${esc(promoBg)}')"></div><div class="pin"><h4>Tutti gli <b>eventi</b> della settimana</h4><p>Concerti, film e feste italiane in Germania, nella tua casella.</p><a href="#nlfooter">Iscriviti alla newsletter</a></div></aside>
@@ -246,6 +274,18 @@ for (const c of cats) {
 </div>
 ` + foot()
   write(`rubrica/${c.slug}/index.html`, page)
+}
+
+// ── PAGINA AGENDA /eventi/ ────────────────────────────────────────────────────
+if (eventiDE.length) {
+  const page = head('Concerti ed eventi italiani in Germania — tuttoItalia.de', 'Calendario dei concerti italiani in Germania: date, città, venue e biglietti.', imgOf(slides[0]), 'eventi-de') + `
+<div class="wrap">
+  <div class="cathead"><div class="k">Agenda</div><h1>Concerti italiani in Germania</h1></div>
+  <div class="agenda" style="max-width:840px;margin:38px auto 0">${eventiDE.map(evRow).join('')}</div>
+  <p style="text-align:center;color:var(--muted);font-size:13px;margin:26px 0 40px">Aggiornato di continuo · biglietti tramite Eventim.</p>
+</div>
+` + foot()
+  write('eventi/index.html', page)
 }
 
 // ── asset (logo + favicon dal materiale sorgente) ────────────────────────────
