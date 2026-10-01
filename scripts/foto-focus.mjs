@@ -85,6 +85,27 @@ for (let offset = 0; ; offset += 1000) {
   for (const x of righe) for (const u of [x.foto_grande, x.foto_piccola]) if (u && (!(u in cache) || (cache[u].ft != null && cache[u].fl === undefined))) urls.add(u)
   if (righe.length < 1000) break
 }
+// Foto degli EVENTI (futuri e archivio, pagine /eventi): stessa analisi dei volti, cosi'
+// nelle miniature quadrate e nelle schede larghe la testa resta al centro.
+// Fonte: tabella events (le stesse colonne di export-eventi.mjs) + gli ultimi export nel repo.
+const fs = await import('node:fs')
+const { fileURLToPath } = await import('node:url')
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const FILE_EVENTI = path.join(ROOT, 'content', 'foto-focus-eventi.json')
+const normalizza = u => { const m = (u || '').match(/^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\/(\d+)px-/); return m ? `https://commons.wikimedia.org/wiki/Special:FilePath/${m[1]}?width=${m[2]}` : u }
+const fotoEventi = new Set()
+for (let offset = 0; ; offset += 1000) {
+  const r = await fetch(`${url}/rest/v1/events?select=poster_url,immagine_url,immagine_header_upload&limit=1000&offset=${offset}`, { headers: H })
+  if (!r.ok) break
+  const righe = await r.json()
+  for (const x of righe) { const u = normalizza((x.poster_url || '').trim() || (x.immagine_url || '').trim() || (x.immagine_header_upload || '').trim()); if (u) fotoEventi.add(u) }
+  if (righe.length < 1000) break
+}
+for (const f of ['eventi.json', 'eventi-archivio.json']) {
+  try { for (const e of JSON.parse(fs.readFileSync(path.join(ROOT, 'content', f), 'utf8'))) if (e.image) fotoEventi.add(e.image) } catch { /* file assente */ }
+}
+for (const u of fotoEventi) if (!(u in cache) || (cache[u].ft != null && cache[u].fl === undefined)) urls.add(u)
+
 const coda = [...urls].slice(0, MAX_PER_GIRO)
 let fatte = 0, conVolti = 0
 for (const src of coda) { // una alla volta: il modello usa gia' tutta la CPU
@@ -98,3 +119,9 @@ if (fatte) {
   })
   console.log(`foto-focus: analizzate ${fatte}/${coda.length} (con volti ${conVolti}), salvataggio ${r.status}, in cache ${Object.keys(cache).length}`)
 } else console.log(`foto-focus: nessuna foto nuova (in cache ${Object.keys(cache).length})`)
+
+// Mappa url -> punto focale delle sole foto eventi, letta da lib/eventi.ts al build.
+const mappaEventi = {}
+for (const u of fotoEventi) if (cache[u]) mappaEventi[u] = cache[u]
+fs.writeFileSync(FILE_EVENTI, JSON.stringify(mappaEventi) + '\n')
+console.log(`foto-focus: punto focale di ${Object.keys(mappaEventi).length}/${fotoEventi.size} foto eventi in content/foto-focus-eventi.json`)

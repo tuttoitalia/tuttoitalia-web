@@ -4,6 +4,7 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { fmtData } from '@/lib/i18n'
 import { bandieraSrc } from '@/lib/bandiere'
+import { stileFotoCentrata } from '@/lib/foto-focus'
 import type { Evento } from '@/lib/eventi'
 
 // La mappa (Leaflet) va solo lato client: import dinamico senza SSR.
@@ -505,10 +506,11 @@ function BadgePoster({ e }: { e: Evento }) {
   )
 }
 
-function Poster({ e, className }: { e: Evento; className: string }) {
+// `ratio` = larghezza/altezza dello spazio: il ritaglio tiene il volto al centro.
+function Poster({ e, className, ratio }: { e: Evento; className: string; ratio: number }) {
   return e.image ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={e.image} alt={e.title} loading="lazy" className={`${className} object-cover group-hover:scale-105 transition-transform duration-300`} />
+    <img src={e.image} alt={e.title} loading="lazy" style={stileFotoCentrata(e.focus, ratio)} className={`${className} object-cover group-hover:scale-105 transition-transform duration-300`} />
   ) : (
     <div className={`${className} bg-night flex items-center justify-center px-2`}><span className="font-cooper text-white/85 text-[13px] text-center leading-tight">{e.title}</span></div>
   )
@@ -522,7 +524,7 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
       <div className="flex items-center gap-3 sm:gap-4">
         <Cuore e={e} />
         <Link href={eventoPath(e.slug)} className="group relative block w-[84px] h-[84px] sm:w-[104px] sm:h-[104px] flex-none rounded-xl overflow-hidden bg-line">
-          <Poster e={e} className="w-full h-full" />
+          <Poster e={e} className="w-full h-full" ratio={1} />
         </Link>
         <div className="min-w-0 flex-1">
           {gold && <div className="mb-1"><BadgeMediaPartner compatto /></div>}
@@ -558,7 +560,7 @@ function CardFoto({ e }: { e: Evento }) {
     <article className={`rounded-2xl p-3 sm:p-4 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
         <Link href={eventoPath(e.slug)} className="group relative block w-full sm:w-[370px] h-[190px] sm:h-[210px] flex-none rounded-xl overflow-hidden bg-line">
-          <Poster e={e} className="w-full h-full" />
+          <Poster e={e} className="w-full h-full" ratio={1.8} />
           <BadgePoster e={e} />
           <Cuore e={e} sopraLaFoto />
         </Link>

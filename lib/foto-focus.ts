@@ -38,3 +38,24 @@ export function latoTesto(f: Focus | null | undefined, ratio: number): 'sinistra
   const sx = aSchermo(f.fl), dx = aSchermo(f.fr)
   return (1 - dx) > sx ? 'destra' : 'sinistra'
 }
+
+/** object-position orizzontale (0-100): centra i volti quando lo spazio taglia la foto ai lati. */
+export function posizioneOrizzontale(f: Focus | null | undefined, ratio: number): number | null {
+  if (!f || !f.w || !f.h || f.fl == null || f.fr == null) return null
+  const cw = (f.h * ratio) / f.w             // larghezza della finestra, in frazione della larghezza della foto
+  if (cw >= 0.999) return null               // la foto entra tutta in larghezza: nessun taglio laterale
+  const centro = (f.fl + f.fr) / 2
+  const x0 = Math.max(0, Math.min(1 - cw, centro - cw / 2))
+  return Math.round(x0 / (1 - cw) * 100)
+}
+
+/**
+ * Stile per <img className="object-cover"> che centra i volti in ENTRAMBE le direzioni
+ * (miniature quadrate e schede larghe degli eventi). undefined = centro normale.
+ */
+export function stileFotoCentrata(f: Focus | null | undefined, ratio: number) {
+  const x = posizioneOrizzontale(f, ratio)
+  const y = posizioneVerticale(f, ratio)
+  if (x == null && y == null) return undefined
+  return { objectPosition: `${x ?? 50}% ${y ?? 50}%` }
+}

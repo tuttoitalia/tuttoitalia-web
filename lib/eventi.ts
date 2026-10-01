@@ -1,4 +1,5 @@
 import fs from 'fs'
+import type { Focus } from './foto-focus'
 import path from 'path'
 
 // Gli eventi vivono su un sottodominio dedicato: eventi.tuttoitalia.ch
@@ -44,13 +45,27 @@ export type Evento = {
   seoDescription: string | null
   passato?: boolean              // true solo per le schede d'archivio
   breve?: boolean                // archivio senza testo vero: pagina viva ma noindex, fuori dal sitemap
+  focus?: Focus | null           // volti nella foto (scripts/foto-focus.mjs): per centrare il ritaglio
 }
 
 const FILE = path.join(process.cwd(), 'content', 'eventi.json')
 const FILE_ARCHIVIO = path.join(process.cwd(), 'content', 'eventi-archivio.json')
 
+// Punto focale delle foto eventi (url -> volti), scritto da scripts/foto-focus.mjs.
+const FILE_FOCUS = path.join(process.cwd(), 'content', 'foto-focus-eventi.json')
+let _focus: Record<string, Focus> | null = null
+function focusFoto(url: string | null): Focus | null {
+  if (!url) return null
+  if (!_focus) { try { _focus = JSON.parse(fs.readFileSync(FILE_FOCUS, 'utf-8')) } catch { _focus = {} } }
+  const f = _focus![url]
+  // solo i campi che servono al ritaglio: la pagina resta leggera
+  return f ? { w: f.w, h: f.h, ft: f.ft, fb: f.fb, fl: f.fl ?? null, fr: f.fr ?? null, pa: f.pa } : null
+}
+
 function leggi(file: string): Evento[] {
-  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf-8')) as Evento[]) : []
+  const lista = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf-8')) as Evento[]) : []
+  for (const e of lista) e.focus = focusFoto(e.image)
+  return lista
 }
 
 let _ev: Evento[] | null = null

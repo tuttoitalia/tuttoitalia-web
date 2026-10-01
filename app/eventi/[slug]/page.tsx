@@ -7,6 +7,7 @@ import {
 import { fmtData } from '@/lib/content'
 import { hubBySlug, hubPath, hubUrl, titoloHub, slugifyHub, type Hub } from '@/lib/eventi-hub'
 import BannerSlot from '@/components/BannerSlot'
+import { stileFotoCentrata } from '@/lib/foto-focus'
 import EventoCard from '@/components/EventoCard'
 
 const CALENDARIO = 'https://concorsi.tuttoitalia.ch/CalendarioEventi'
@@ -264,7 +265,7 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
       {/* ===== Locandina ===== */}
       {e.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={e.image} alt={e.title} className="w-full max-h-[720px] object-cover bg-line" />
+        <img src={e.image} alt={e.title} style={stileFotoCentrata(e.focus, 1.6)} className="w-full max-h-[720px] object-cover bg-line" />
       ) : (
         <div className="w-full h-[220px] sm:h-[300px] bg-night flex items-center justify-center">
           <span className="font-cooper text-white/90 text-[22px] sm:text-[30px] text-center px-6">{e.title}</span>

@@ -358,9 +358,13 @@ try {
   // Indice leggero per la ricerca della pagina /eventi (caricato solo quando si
   // scrive): mille eventi dentro la pagina la appesantirebbero per tutti.
   fs.mkdirSync(path.join(ROOT, 'public'), { recursive: true })
+  // Volti nelle foto (scripts/foto-focus.mjs): la miniatura li tiene al centro.
+  let mappaFocus = {}
+  try { mappaFocus = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'foto-focus-eventi.json'), 'utf-8')) } catch { /* nessun dato: taglio al centro */ }
+  const focusDi = u => { const f = u && mappaFocus[u]; return f ? { w: f.w, h: f.h, ft: f.ft, fb: f.fb, fl: f.fl ?? null, fr: f.fr ?? null, pa: f.pa } : null }
   fs.writeFileSync(path.join(ROOT, 'public', 'eventi-archivio-ricerca.json'), JSON.stringify(
     archivio.map(e => ({ id: e.id, slug: e.slug, title: e.title, date: e.date, time: e.time, city: e.city, venue: e.venue,
-      country: e.country, category: e.category, image: e.image, mediaPartner: e.mediaPartner }))), 'utf-8')
+      country: e.country, category: e.category, image: e.image, mediaPartner: e.mediaPartner, focus: focusDi(e.image) }))), 'utf-8')
   fs.writeFileSync(OUT_APPROVAZIONE, JSON.stringify(inApprovazione, null, 2), 'utf-8')
   console.log(`[export-eventi] Archivio ${archivio.length} eventi passati → content/eventi-archivio.json`)
   console.log(`[export-eventi] Online ${eventi.length} eventi futuri → content/eventi.json`)
