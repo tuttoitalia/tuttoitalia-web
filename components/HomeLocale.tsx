@@ -64,7 +64,7 @@ const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
   : undefined
 
 // Foto dell'articolo principale in prima pagina. Formato scelto nel gestionale
-// (Foto piccola > Formato in prima pagina): quadrata (default), verticale 4:5 o
+// (Foto piccola > Formato in prima pagina): quadrata (default), verticale 4:5, orizzontale 16:9 o
 // intera senza tagli. La parte da tenere scelta a mano vince; altrimenti si
 // seguono i volti in tutte e due le direzioni (una locandina larga in un quadrato
 // viene tagliata ai lati, non sopra e sotto).
@@ -76,7 +76,7 @@ function FotoPrincipale({ a }: { a: Articolo }) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img {...imgProps(src, '(min-width: 1024px) 560px, 100vw', [480, 640, 960, 1200])} alt={a.title} fetchPriority="high" className="w-full h-auto block bg-line" />
   }
-  const ratio = formato === 'verticale' ? 0.8 : 1
+  const ratio = formato === 'verticale' ? 0.8 : formato === 'orizzontale' ? 16 / 9 : 1
   const focus = src === a.thumb ? a.focus_thumb : a.focus_image
   const manuale = a.thumb_pos_x != null || a.thumb_pos_y != null
   const stile = manuale ? { objectPosition: `${a.thumb_pos_x ?? 50}% ${a.thumb_pos_y ?? 50}%` } : stileFotoCentrata(focus, ratio)
@@ -85,7 +85,7 @@ function FotoPrincipale({ a }: { a: Articolo }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img {...imgProps(src, '(min-width: 1024px) 1200px, 200vw', [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-      className={`w-full ${formato === 'verticale' ? 'aspect-[4/5]' : 'aspect-square'} object-cover block bg-line`} style={stile} />
+      className={`w-full ${formato === 'verticale' ? 'aspect-[4/5]' : formato === 'orizzontale' ? 'aspect-video' : 'aspect-square'} object-cover block bg-line`} style={stile} />
   )
 }
 

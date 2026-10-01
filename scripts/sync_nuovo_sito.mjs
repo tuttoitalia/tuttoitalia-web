@@ -71,7 +71,7 @@ function convert(r) {
     foto_pos_y: Number.isFinite(Number(r.foto_meta?.grande?.pos_y)) ? Number(r.foto_meta.grande.pos_y) : null,
     // Copertina come articolo principale in prima pagina (foto_meta.piccola): formato
     // 'quadrata' (default) | 'verticale' (4:5) | 'intera' (senza tagli) + parte da tenere.
-    thumb_formato: ['quadrata', 'verticale', 'intera'].includes(r.foto_meta?.piccola?.formato) ? r.foto_meta.piccola.formato : null,
+    thumb_formato: ['quadrata', 'verticale', 'orizzontale', 'intera'].includes(r.foto_meta?.piccola?.formato) ? r.foto_meta.piccola.formato : null,
     thumb_pos_x: Number.isFinite(Number(r.foto_meta?.piccola?.pos_x)) && r.foto_meta?.piccola?.pos_x !== null ? Number(r.foto_meta.piccola.pos_x) : null,
     thumb_pos_y: Number.isFinite(Number(r.foto_meta?.piccola?.pos_y)) && r.foto_meta?.piccola?.pos_y !== null ? Number(r.foto_meta.piccola.pos_y) : null,
     focus_image: (r.foto_grande && FOCUS[r.foto_grande]) || null,
