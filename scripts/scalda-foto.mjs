@@ -28,9 +28,12 @@ let fatte = 0, errori = 0
 async function lavora() {
   while (lista.length) {
     const u = lista.shift()
-    try { const r = await fetch(u); await r.arrayBuffer(); if (r.ok) fatte++; else errori++ } catch { errori++ }
+    try { const r = await fetch(u); await r.arrayBuffer(); if (r.ok) fatte++; else { errori++; if (r.status === 429) { console.log('429: Hostpoint frena, mi fermo'); return } } } catch { errori++ }
+    await new Promise(ok => setTimeout(ok, 700))
     if ((fatte + errori) % 200 === 0) console.log(`  ${fatte + errori}/${foto.size}`)
   }
 }
-await Promise.all(Array.from({ length: 6 }, lavora))
+// UNA richiesta alla volta con pausa: Hostpoint blocca l'IP (429 su tutti i siti) se si
+// esagera. Successo il 01.10.2026 con 6 richieste parallele.
+await lavora()
 console.log(`pronte ${fatte}, errori ${errori}`)
