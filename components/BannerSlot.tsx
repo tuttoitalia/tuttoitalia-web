@@ -25,6 +25,7 @@ type Banner = {
   cliente?: string
   codice?: string      // snippet della rete esterna (tipo codice)
   peso?: number        // quota di caricamenti in cui esce (rotazione), default 1
+  pixel?: string       // pixel visualizzazioni del network affiliato (es. Tradedoubler), solo con consenso
 }
 
 export type BannerVariant = 'leaderboard' | 'square' | 'vertical' | 'sidebar'
@@ -119,6 +120,13 @@ export default function BannerSlot({
     const io = new IntersectionObserver((entries) => {
       if (entries.some(e => e.isIntersecting)) {
         fetch(`${ADMIN}/api/pubblico/banner?action=impression&id=${banner.id}`, { keepalive: true }).catch(() => {})
+        // Pixel del network affiliato: e' un cookie di terzi, quindi parte SOLO se il
+        // lettore ha accettato la pubblicita' (localStorage['consenso'] = 'si').
+        if (banner.pixel) {
+          let ok = false
+          try { ok = localStorage.getItem('consenso') === 'si' } catch { /* modalita' privata */ }
+          if (ok) { const im = new Image(1, 1); im.src = banner.pixel }
+        }
         io.disconnect()
       }
     }, { threshold: 0.5 })
