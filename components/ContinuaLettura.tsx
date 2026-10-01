@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { imgProps } from '@/lib/img'
 import BannerSlot from '@/components/BannerSlot'
 
 // "Continua con la lettura" a caricamento progressivo: 12 notizie, un banner,
 // altre 12, poi un bottone "Continua" che carica altre notizie a pagine di 24,
 // con una pubblicità in mezzo a ogni pagina. Legge l'elenco articoli dal
-// search-index.json (già generato al build) e lo filtra per lingua.
+// public/continua-<lingua>.json (generato al build da build-search-index.mjs).
 type Voce = { s: string; t: string; c: string; d: string; l: string; i: string }
 
 const PAGINA = 24
@@ -21,11 +22,19 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
   const [tutte, setTutte] = useState<Voce[] | null>(null)
   const [mostrati, setMostrati] = useState(PAGINA)
 
+  const ancora = useRef<HTMLDivElement>(null)
+
+  // Elenco leggero della lingua (public/continua-<lingua>.json, ~60 KB) caricato solo quando
+  // chi legge si avvicina al fondo dell'articolo: niente traffico mentre si apre la pagina.
   useEffect(() => {
     let alive = true
-    fetch('/search-index.json').then(r => r.json()).then((d: Voce[]) => { if (alive) setTutte(Array.isArray(d) ? d : []) }).catch(() => { if (alive) setTutte([]) })
-    return () => { alive = false }
-  }, [])
+    const carica = () => fetch(`/continua-${lang}.json`).then(r => r.json()).then((d: Voce[]) => { if (alive) setTutte(Array.isArray(d) ? d : []) }).catch(() => { if (alive) setTutte([]) })
+    const el = ancora.current
+    if (!el || !('IntersectionObserver' in window)) { carica(); return () => { alive = false } }
+    const io = new IntersectionObserver(v => { if (v.some(x => x.isIntersecting)) { io.disconnect(); carica() } }, { rootMargin: '1200px 0px' })
+    io.observe(el)
+    return () => { alive = false; io.disconnect() }
+  }, [lang])
 
   const lista = useMemo(() => {
     if (!tutte) return []
@@ -35,7 +44,7 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
       .sort((a, b) => (b.d || '').localeCompare(a.d || ''))
   }, [tutte, lang, escludi])
 
-  if (!tutte || lista.length === 0) return null
+  if (!tutte || lista.length === 0) return <div ref={ancora} aria-hidden />
 
   const visibili = lista.slice(0, mostrati)
 
@@ -67,7 +76,7 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
                   <Link href={`/news/${v.s}`} className="block zoom-foto">
                     {v.i && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={v.i} alt={v.t} loading="lazy" className="w-full aspect-[3/2] object-cover" />
+                      <img {...imgProps(v.i, '(min-width: 1024px) 260px, 50vw', [240, 320, 480])} alt={v.t} loading="lazy" className="w-full aspect-[3/2] object-cover" />
                     )}
                   </Link>
                   {v.c && <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}

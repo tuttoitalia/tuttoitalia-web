@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { fmtData } from '@/lib/i18n'
 import { bandieraSrc } from '@/lib/bandiere'
 import { stileFotoCentrata } from '@/lib/foto-focus'
+import { imgProps } from '@/lib/img'
 import type { Evento } from '@/lib/eventi'
 
 // La mappa (Leaflet) va solo lato client: import dinamico senza SSR.
@@ -510,7 +511,7 @@ function BadgePoster({ e }: { e: Evento }) {
 function Poster({ e, className, ratio }: { e: Evento; className: string; ratio: number }) {
   return e.image ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={e.image} alt={e.title} loading="lazy" style={stileFotoCentrata(e.focus, ratio)} className={`${className} object-cover group-hover:scale-105 transition-transform duration-300`} />
+    <img {...(ratio === 1 ? imgProps(e.image, '104px', [160, 240, 320]) : imgProps(e.image, '(min-width: 640px) 370px, 100vw', [480, 640, 960]))} alt={e.title} loading="lazy" style={stileFotoCentrata(e.focus, ratio)} className={`${className} object-cover group-hover:scale-105 transition-transform duration-300`} />
   ) : (
     <div className={`${className} bg-night flex items-center justify-center px-2`}><span className="font-cooper text-white/85 text-[13px] text-center leading-tight">{e.title}</span></div>
   )

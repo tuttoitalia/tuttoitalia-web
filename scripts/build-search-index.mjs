@@ -57,3 +57,13 @@ const index = arts
 
 fs.writeFileSync(path.join(root, 'public', 'search-index.json'), JSON.stringify(index))
 console.log(`search-index.json: ${index.length} voci (con testo cercabile nel corpo)`)
+
+// Elenco leggero per "Continua con la lettura" sotto gli articoli: una per lingua, senza il
+// testo del corpo (il campo k pesa quasi tutto l'indice: 1,4 MB scaricati da OGNI articolo
+// rallentavano molto i telefoni). Le 400 piu' recenti bastano: si mostrano 24 alla volta.
+for (const l of ['it', 'de', 'fr', 'en']) {
+  const lista = index.filter(v => v.l === l).sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 400)
+    .map(({ k, ...v }) => v)
+  fs.writeFileSync(path.join(root, 'public', `continua-${l}.json`), JSON.stringify(lista))
+}
+console.log('continua-<lingua>.json: elenco leggero per Continua con la lettura')

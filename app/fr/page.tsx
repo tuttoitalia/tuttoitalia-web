@@ -4,6 +4,7 @@ import HomeLocale from '@/components/HomeLocale'
 export const metadata: Metadata = {
   // absolute: il titolo contiene già il marchio, niente "— tuttoItalia.ch" in coda
   title: { absolute: 'tuttoItalia.ch — Le portail des Italiens en Suisse' },
+  description: 'Actualité, événements, culture, gastronomie et services pour les Italiens de Suisse. Le premier magazine en ligne en italien de Suisse, depuis 2003.',
   alternates: alternatesLingue('', 'fr'),
 }
 export default function HomeFr() { return <HomeLocale lang="fr" /> }

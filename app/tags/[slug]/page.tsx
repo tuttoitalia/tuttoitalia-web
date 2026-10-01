@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tutteTag, tagBySlug, articoliByTag, linguaTag, fmtData, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
+import { imgProps } from '@/lib/img'
+import { schemaRaccolta, ldJson } from '@/lib/schema'
 import { SOGLIA_TAG_INDEX } from '@/lib/tag'
 
 export function generateStaticParams() {
@@ -15,16 +17,37 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const tag = tagBySlug(slug)
   if (!tag) return { title: 'Argomento' }
-  const indicizza = articoliByTag(slug).length >= SOGLIA_TAG_INDEX
+  const tutti = articoliByTag(slug)
+  const indicizza = tutti.length >= SOGLIA_TAG_INDEX
+  const lang = linguaPagina(slug, tutti)
+  const foto = tutti.find(a => a.lang === lang && (a.image || a.thumb))
   return {
-    title: `${tag.name} — TuttoItalia.ch`,
-    description: `Tutti gli articoli su ${tag.name}: notizie, eventi e approfondimenti per la comunità italiana in Svizzera.`,
+    // il marchio lo aggiunge il template del layout ("— tuttoItalia.ch")
+    title: TITOLO_TAG[lang](tag.name),
+    description: DESCR_TAG[lang](tag.name, tutti.filter(a => a.lang === lang).length),
     alternates: { canonical: `https://www.tuttoitalia.ch/tags/${slug}` },
+    openGraph: { title: TITOLO_TAG[lang](tag.name), url: `https://www.tuttoitalia.ch/tags/${slug}`, type: 'website', ...(foto ? { images: [foto.image || foto.thumb!] } : {}) },
     // follow sempre: i link agli articoli devono essere seguiti comunque.
     robots: indicizza
       ? { index: true, follow: true, 'max-image-preview': 'large' }
       : { index: false, follow: true },
   }
+}
+
+// Lingua della pagina tag: quella fissa dei tag "artista + citta'", altrimenti la piu'
+// frequente tra gli articoli (default it). Usata da metadati, pagina e dati strutturati.
+function linguaPagina(slug: string, tagArts: Articolo[]): Lang {
+  const conteggio = tagArts.reduce<Record<string, number>>((m, a) => { m[a.lang] = (m[a.lang] || 0) + 1; return m }, {})
+  return linguaTag(slug) ?? ((Object.entries(conteggio).sort((a, b) => b[1] - a[1])[0]?.[0] as Lang) || 'it')
+}
+const TITOLO_TAG: Record<Lang, (n: string) => string> = {
+  it: n => `${n}: notizie e articoli`, de: n => `${n}: News und Artikel`, fr: n => `${n} : actualités et articles`, en: n => `${n}: news and articles`,
+}
+const DESCR_TAG: Record<Lang, (n: string, k: number) => string> = {
+  it: (n, k) => `${k === 1 ? "L'articolo" : `I ${k} articoli`} di tuttoItalia.ch su ${n}: notizie, eventi e approfondimenti per gli italiani in Svizzera.`,
+  de: (n, k) => `${k === 1 ? 'Der Artikel' : `Die ${k} Artikel`} von tuttoItalia.ch über ${n}: News, Veranstaltungen und Hintergründe für Italiener in der Schweiz.`,
+  fr: (n, k) => `${k === 1 ? "L'article" : `Les ${k} articles`} de tuttoItalia.ch sur ${n} : actualités, événements et analyses pour les Italiens de Suisse.`,
+  en: (n, k) => `${k === 1 ? 'The article' : `The ${k} articles`} from tuttoItalia.ch about ${n}: news, events and features for Italians in Switzerland.`,
 }
 
 const ARTICOLI_SU: Record<Lang, string> = {
@@ -39,7 +62,7 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={img} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
+          <img {...imgProps(img, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
         )}
       </Link>
       <div>
@@ -63,16 +86,23 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
   const tag = tagBySlug(slug)
   if (!tag) notFound()
   const tagArts = articoliByTag(slug)
-  // lingua della pagina: quella più frequente tra gli articoli del tag (default it)
-  const conteggio = tagArts.reduce<Record<string, number>>((m, a) => { m[a.lang] = (m[a.lang] || 0) + 1; return m }, {})
-  const lang = linguaTag(slug) ?? ((Object.entries(conteggio).sort((a, b) => b[1] - a[1])[0]?.[0] as Lang) || 'it')
+  const lang = linguaPagina(slug, tagArts)
   // Una pagina tag non mischia le lingue: mostra solo gli articoli della lingua scelta.
   const arts = tagArts.filter(a => a.lang === lang)
   const primi = arts.slice(0, 4)
   const resto = arts.slice(4, 60)
 
+  const url = `https://www.tuttoitalia.ch/tags/${slug}`
+  const HOME: Record<Lang, string> = { it: '/', de: '/de', fr: '/fr', en: '/en' }
+  const ld = schemaRaccolta({
+    nome: TITOLO_TAG[lang](tag.name), descrizione: DESCR_TAG[lang](tag.name, arts.length), url, articoli: arts,
+    lingua: { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en' }[lang],
+    percorso: [{ nome: 'tuttoItalia.ch', url: `https://www.tuttoitalia.ch${HOME[lang]}` }, { nome: tag.name, url }],
+  })
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
       <div className="bg-line py-5">
         <div className="container-tt">
           <BannerSlot slot="tag-top" variant="square" lang={lang} label="bottom" />

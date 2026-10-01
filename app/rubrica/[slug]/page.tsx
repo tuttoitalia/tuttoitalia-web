@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tutteCategorie, categoriaBySlug, articoliByCategoria, rubricheSorelle, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
+import { imgProps } from '@/lib/img'
+import { schemaRaccolta, ldJson } from '@/lib/schema'
 import TurismoGuida from '@/components/TurismoGuida'
 
 export function generateStaticParams() {
@@ -72,7 +74,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: DESCRIZIONE[lang](nome),
       url: `${SITO}/rubrica/${slug}`,
       type: 'website',
-      siteName: 'TuttoItalia',
+      siteName: 'tuttoItalia.ch',
+      ...(() => { const f = articoliByCategoria(slug).find(a => a.lang === lang && (a.image || a.thumb)); return f ? { images: [f.image || f.thumb!] } : {} })(),
     },
   }
 }
@@ -95,7 +98,7 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={img} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
+          <img {...imgProps(img, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
         )}
       </Link>
       <div>
@@ -126,9 +129,16 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   const nome = cat.name.replace(/\s*\([^)]*\)\s*$/, '')
   const primi = arts.slice(0, 4)
   const resto = arts.slice(4, 44)
+  const HOME: Record<string, string> = { it: '/', de: '/de', fr: '/fr', en: '/en' }
+  const ld = schemaRaccolta({
+    nome: nome, descrizione: DESCRIZIONE[lang](nome), url: `${SITO}/rubrica/${slug}`, articoli: arts,
+    lingua: ({ it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en' } as Record<string, string>)[lang],
+    percorso: [{ nome: 'tuttoItalia.ch', url: `${SITO}${HOME[lang] || '/'}` }, { nome: nome, url: `${SITO}/rubrica/${slug}` }],
+  })
 
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
       {/* ===== Banner in testa alla rubrica (sfondo grigio come il sito storico) ===== */}
       <div className="bg-line py-5">
         <div className="container-tt">

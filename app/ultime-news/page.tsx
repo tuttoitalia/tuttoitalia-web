@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { articoliByLang, fmtData, LEGGI, DI } from '@/lib/content'
+import { imgProps } from '@/lib/img'
 import BannerSlot from '@/components/BannerSlot'
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function UltimeNewsPage() {
             <Link href={`/news/${a.slug}`} className="block zoom-foto">
               {(a.thumb || a.image) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.thumb || a.image!} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
+                <img {...imgProps(a.thumb || a.image!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
               )}
             </Link>
             <div>
@@ -55,7 +56,7 @@ export default function UltimeNewsPage() {
             <Link href={`/news/${a.slug}`} className="block zoom-foto">
               {(a.thumb || a.image) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" />
+                <img {...imgProps(a.thumb || a.image!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" />
               )}
             </Link>
             <div>

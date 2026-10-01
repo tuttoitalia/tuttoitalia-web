@@ -1,0 +1,48 @@
+<?php
+// Ridimensionatore di immagini di www.tuttoitalia.ch (Hostpoint, PHP + GD).
+//   /img.php?u=<url originale>&w=<larghezza>
+// Scarica l'originale (solo da host ammessi), lo riduce alla larghezza richiesta e lo
+// salva in WebP in /img-cache/. Le richieste successive le serve Apache direttamente dal
+// file in cache (regola in .htaccess), senza passare da PHP. Cosi' sul telefono una foto
+// da 1 MB diventa ~40 KB, senza costi esterni.
+// Se qualcosa va storto si rimanda all'originale: la foto si vede sempre.
+
+$AMMESSI = ['media.tuttoitalia.ch', 'szobnpyegmxginfcmlcq.supabase.co', 'cdn.prod.website-files.com', 'uploads-ssl.webflow.com', 'www.ticketcorner.ch', 'www.tuttoitalia.ch'];
+$LARGHEZZE = [160, 240, 320, 480, 640, 800, 960, 1200, 1600, 2000];
+
+$u = isset($_GET['u']) ? trim((string) $_GET['u']) : '';
+$w = isset($_GET['w']) ? (int) $_GET['w'] : 0;
+$p = parse_url($u);
+$host = strtolower($p['host'] ?? '');
+if (!$u || !in_array($p['scheme'] ?? '', ['http', 'https'], true) || !in_array($host, $AMMESSI, true)) { http_response_code(400); exit('url non ammesso'); }
+// larghezza: la piu' vicina tra quelle ammesse (niente varianti infinite in cache)
+$lw = $LARGHEZZE[count($LARGHEZZE) - 1];
+foreach ($LARGHEZZE as $x) { if ($x >= $w) { $lw = $x; break; } }
+
+$dir = __DIR__ . '/img-cache';
+$nome = sha1($u) . '-' . $lw . '.webp';
+$file = $dir . '/' . $nome;
+$originale = function () use ($u) { header('Location: ' . $u, true, 302); header('Cache-Control: public, max-age=3600'); exit; };
+
+if (!is_file($file)) {
+  if (!is_dir($dir)) @mkdir($dir, 0755, true);
+  $ctx = stream_context_create(['http' => ['timeout' => 15, 'user_agent' => 'tuttoitalia-img/1.0'], 'ssl' => ['verify_peer' => true]]);
+  $dati = @file_get_contents($u, false, $ctx, 0, 25 * 1024 * 1024);
+  if ($dati === false || strlen($dati) < 100) $originale();
+  $img = @imagecreatefromstring($dati);
+  if (!$img) $originale();
+  $ow = imagesx($img); $oh = imagesy($img);
+  // mai ingrandire: se l'originale e' piu' stretto si converte solo in WebP
+  $nw = min($lw, $ow); $nh = max(1, (int) round($oh * $nw / $ow));
+  $dst = imagecreatetruecolor($nw, $nh);
+  imagealphablending($dst, false); imagesavealpha($dst, true);
+  imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $ow, $oh);
+  $tmp = $file . '.' . getmypid() . '.tmp';
+  if (!@imagewebp($dst, $tmp, 78)) $originale();
+  @rename($tmp, $file);
+  imagedestroy($img); imagedestroy($dst);
+}
+header('Content-Type: image/webp');
+header('Cache-Control: public, max-age=31536000, immutable');
+header('Content-Length: ' . filesize($file));
+readfile($file);

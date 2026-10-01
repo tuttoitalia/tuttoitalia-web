@@ -91,8 +91,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // e' esattamente cosi' che sul sito live si erano accumulate 4.413 pagine
   // "Rilevata, ma attualmente non indicizzata". La soglia sta in lib/tag.ts.
   const tag: MetadataRoute.Sitemap = tutteTag()
-    .filter(t => articoliByTag(t.slug).length >= SOGLIA_TAG_INDEX)
-    .map(t => ({ url: `${BASE}/tags/${t.slug}`, changeFrequency: 'weekly', priority: 0.5 }))
+    .map(t => ({ t, arts: articoliByTag(t.slug) }))
+    .filter(x => x.arts.length >= SOGLIA_TAG_INDEX)
+    // lastModified = data dell'articolo piu' recente del tag: Google ripassa prima sulle
+    // pagine che hanno davvero contenuti nuovi.
+    .map(({ t, arts }) => {
+      const ultima = arts.reduce((m, a) => (a.date && a.date > m ? a.date : m), '')
+      return { url: `${BASE}/tags/${t.slug}`, ...(ultima ? { lastModified: ultima } : {}), changeFrequency: 'weekly' as const, priority: 0.5 }
+    })
   // Ogni articolo porta con sé le sue foto (hero + galleria) come <image:image>
   // nella sitemap: è il modo con cui Google Immagini scopre e indicizza TUTTE le
   // foto del sito (massima copertura). Solo URL http(s), deduplicati, max 1000/pagina.

@@ -24,3 +24,6 @@ media-staging/
 de-build/
 site.zip
 public/eventi-archivio-ricerca.json
+
+# generati al build (scripts/build-search-index.mjs)
+public/continua-*.json

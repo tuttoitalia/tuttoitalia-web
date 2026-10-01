@@ -15,6 +15,7 @@ import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
 import SalvaArticolo from '@/components/SalvaArticolo'
 import LangMark from '@/components/LangMark'
+import { imgProps, imgCorpo } from '@/lib/img'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -29,7 +30,9 @@ const SUCCESSIVI = { paragrafi: 6, caratteri: 1800 }
 const MAX_BANNER_CORPO = 2
 const testoDi = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().length
 
-function corpoConBanner(html: string, lang: string) {
+function corpoConBanner(htmlOriginale: string, lang: string) {
+  // foto del testo ridimensionate per lo schermo (lib/img.ts)
+  const html = imgCorpo(htmlOriginale)
   const pezzi = html.split('</p>')
   if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
@@ -74,9 +77,28 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: a.title,
     description: desc,
-    openGraph: { title: a.title, description: desc, images: a.image ? [a.image] : [], type: 'article' },
+    openGraph: {
+      title: a.title, description: desc, images: a.image ? [a.image] : [], type: 'article',
+      locale: ({ it: 'it_CH', de: 'de_CH', fr: 'fr_CH', en: 'en_GB' } as Record<string, string>)[a.lang] || 'it_CH',
+      ...(a.date ? { publishedTime: a.date } : {}),
+      ...(a.category_name ? { section: a.category_name.replace(/\s*\([^)]*\)\s*$/, '') } : {}),
+      ...(a.tags?.length ? { tags: a.tags.slice(0, 10).map(t => t.name) } : {}),
+    },
     twitter: { card: 'summary_large_image', title: a.title, description: desc, images: a.image ? [a.image] : [] },
-    alternates: { canonical: `https://www.tuttoitalia.ch/news/${a.slug}` },
+    alternates: {
+      canonical: `https://www.tuttoitalia.ch/news/${a.slug}`,
+      // hreflang: lo stesso articolo nelle altre lingue (content/traduzioni.json)
+      ...(() => {
+        const tr = traduzioniDi(a.slug)
+        if (!tr || !Object.keys(tr).length) return {}
+        const tutte: Record<string, string> = { [a.lang]: a.slug, ...tr }
+        const HL: Record<string, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en' }
+        const languages: Record<string, string> = {}
+        for (const [l, s] of Object.entries(tutte)) if (s && HL[l]) languages[HL[l]] = `https://www.tuttoitalia.ch/news/${s}`
+        languages['x-default'] = `https://www.tuttoitalia.ch/news/${tutte.it || a.slug}`
+        return { languages }
+      })(),
+    },
     // Anteprima grande in Google (risultati, Discover): senza, Google tende a
     // usare miniature piccole e a volte pesca la foto di un altro articolo.
     robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
@@ -185,11 +207,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={a.image} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} />
+          <img {...imgProps(a.image, '(min-width: 1180px) 1100px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} />
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.image} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} />
+        <img {...imgProps(a.image, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} />
       ))}
 
       {/* ===== Sottotitolo (lede) SOTTO la foto Hero ===== */}

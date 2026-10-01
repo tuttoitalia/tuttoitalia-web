@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { LEGGI, type Lang } from '@/lib/i18n'
 import { type Zona, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, LA_TUA_ZONA, zonaDaProfilo, isZona } from '@/lib/regioni'
 import { leggiMembro } from '@/lib/membro'
+import { imgProps } from '@/lib/img'
 import { SS_KEY, LS_AUTO } from '@/lib/zona-head'
 
 // Card leggera (niente body): solo cio' che serve alla fascia.
@@ -74,7 +75,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                   <Link href={`/news/${a.slug}`} className="block zoom-foto">
                     {a.thumb && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={a.thumb} alt={a.title} loading="lazy" decoding="async" className="w-full h-[158px] object-cover" style={a.pos ? { objectPosition: a.pos } : undefined} />
+                      <img {...imgProps(a.thumb, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" decoding="async" className="w-full h-[158px] object-cover" style={a.pos ? { objectPosition: a.pos } : undefined} />
                     )}
                   </Link>
                   <div className="mt-1.5">

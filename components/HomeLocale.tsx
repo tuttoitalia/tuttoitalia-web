@@ -12,6 +12,7 @@ import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
 import { rubricheHome, blocchiHome, quantitaHome } from '@/lib/impostazioni'
+import { imgProps } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 
 // Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
@@ -79,7 +80,7 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
       </div>
       <Link href={`/news/${a.slug}`} className="block relative zoom-foto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={img} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" style={posFoto(a, img, 2.57)} />
+        <img {...imgProps(img, '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" style={posFoto(a, img, 2.57)} />
         <div className="scrim" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="container-tt pb-8 sm:pb-14">
@@ -165,7 +166,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     <Link href={`/news/${featured.slug}`} className="block zoom-foto">
                       {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={featured.thumb || featured.image!} alt={featured.title} fetchPriority="high"
+                        <img {...imgProps(featured.thumb || featured.image!, '(min-width: 1024px) 560px, 100vw', [480, 640, 960, 1200])} alt={featured.title} fetchPriority="high"
                           className="w-full h-auto block bg-line" />
                       )}
                     </Link>
@@ -193,7 +194,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         <Link href={`/news/${a.slug}`} className="block zoom-foto">
                           {(a.thumb || a.image) && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[210px] sm:h-[240px] object-cover" style={posFoto(a, a.thumb || a.image, 1.45)} />
+                            <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 360px, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-[210px] sm:h-[240px] object-cover" style={posFoto(a, a.thumb || a.image, 1.45)} />
                           )}
                         </Link>
                         <div className="mt-1.5">
@@ -232,7 +233,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                       {(a.thumb || a.image) && (
                         <span className="block zoom-foto">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" style={posFoto(a, a.thumb || a.image, 2.54)} />
+                          <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 320px, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" style={posFoto(a, a.thumb || a.image, 2.54)} />
                         </span>
                       )}
                       <h4 className="card-title mt-2 group-hover:text-primary transition-colors">{a.title}</h4>
@@ -272,7 +273,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     {video.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="block relative group zoom-foto">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={a.image || a.thumb!} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.image || a.thumb, 1.67)} />
+                        <img {...imgProps(a.image || a.thumb!, '(min-width: 1024px) 50vw, 100vw', [480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.image || a.thumb, 1.67)} />
                         <div className="scrim" />
                         {/* titolo e «Leggi l'articolo» sempre a sinistra, col tasto play (richiesta di Cirano) */}
                         <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">
@@ -298,7 +299,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         {(a.cinema_cover || a.thumb || a.image) && (
                           <span className="w-[82px] h-[116px] flex-none block zoom-foto">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={a.cinema_cover || a.thumb || a.image!} alt={a.title} loading="lazy" className="w-full h-full object-cover" />
+                            <img {...imgProps(a.cinema_cover || a.thumb || a.image!, '(min-width: 1024px) 33vw, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-full object-cover" />
                           </span>
                         )}
                         <div>

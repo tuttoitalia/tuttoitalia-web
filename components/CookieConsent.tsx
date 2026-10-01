@@ -79,13 +79,25 @@ function gtagDi(): Gtag {
 // resta negata finche' non c'e' "Accetta" (Consent Mode di Google).
 function avviaStatistiche(pubblicitaOk: boolean) {
   const codiciGA = (GA || '').split(',').map(x => x.trim()).filter(Boolean)
-  if (!codiciGA.length || document.getElementById('ga-src')) return
+  if (!codiciGA.length || (window as unknown as { __gaAvviato?: boolean }).__gaAvviato) return
+  ;(window as unknown as { __gaAvviato?: boolean }).__gaAvviato = true
   const gtag = gtagDi()
   const pub = pubblicitaOk ? 'granted' : 'denied'
   gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: pub, ad_user_data: pub, ad_personalization: pub })
-  const s = document.createElement('script'); s.id = 'ga-src'; s.async = true
-  s.src = `https://www.googletagmanager.com/gtag/js?id=${codiciGA[0]}`; document.head.appendChild(s)
   gtag('js', new Date())
+  // Lo script di Google (~350 KB) arriva DOPO che la pagina e' completa e il telefono e'
+  // libero: bloccava il thread principale per ~0,5 s proprio mentre si disegnava la pagina.
+  // I comandi gtag restano in coda in dataLayer, quindi la visita viene contata lo stesso.
+  const carica = () => {
+    if (document.getElementById('ga-src')) return
+    const s = document.createElement('script'); s.id = 'ga-src'; s.async = true
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${codiciGA[0]}`; document.head.appendChild(s)
+  }
+  const dopoIlCarico = () => {
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback
+    if (ric) ric(carica, { timeout: 4000 }); else setTimeout(carica, 2000)
+  }
+  if (document.readyState === 'complete') dopoIlCarico(); else window.addEventListener('load', dopoIlCarico, { once: true })
   // piu' codici separati da virgola: sul vecchio Webflow erano due, si tengono entrambi
   for (const id of codiciGA) gtag('config', id)
 }

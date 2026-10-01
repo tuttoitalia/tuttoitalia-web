@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Articolo } from '@/lib/content'
 import { LEGGI, DI } from '@/lib/content'
+import { imgProps } from '@/lib/img'
 import { stileFoto } from '@/lib/foto-focus'
 
 // Card in stile "grid-post" del sito storico: immagine, categoria maiuscola,
@@ -14,12 +15,12 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
           cover ? (
             <span className="block zoom-foto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" style={stileFoto(img === a.image ? a.focus_image : a.focus_thumb, 1.35)} />
+              <img {...imgProps(img, '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" style={stileFoto(img === a.image ? a.focus_image : a.focus_thumb, 1.35)} />
             </span>
           ) : (
             <span className="flex justify-center zoom-foto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img} alt={a.title} loading="lazy" className="max-h-[350px] w-auto max-w-full" />
+              <img {...imgProps(img, '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="max-h-[350px] w-auto max-w-full" />
             </span>
           )
         ) : null}

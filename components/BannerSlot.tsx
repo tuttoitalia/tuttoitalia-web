@@ -7,6 +7,7 @@ import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import AdCode from '@/components/AdCode'
 import Link from 'next/link'
 import { pescaBanner } from '@/lib/pesca-banner'
+import { imgProps } from '@/lib/img'
 import { linkSegnaposto } from '@/lib/banner-link'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
@@ -138,7 +139,7 @@ export default function BannerSlot({
     const media = isVideo
       ? <video src={banner.imageUrl} autoPlay muted loop playsInline className={MEDIA_CLASS[variant]} />
       // eslint-disable-next-line @next/next/no-img-element
-      : <img src={banner.imageUrl} alt={banner.cliente || 'Pubblicità'} loading="lazy" className={MEDIA_CLASS[variant]} />
+      : <img {...imgProps(banner.imageUrl, '(min-width: 1320px) 1260px, 100vw', [480, 640, 960, 1200, 1600])} alt={banner.cliente || 'Pubblicità'} loading="lazy" className={MEDIA_CLASS[variant]} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
     // separato (?action=click&id=) — l'endpoint conta e basta, non redirige.
     content = (

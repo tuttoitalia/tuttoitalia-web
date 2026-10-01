@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import BannerSlot from '@/components/BannerSlot'
 import CookieConsent from '@/components/CookieConsent'
 import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
+import { schemaSito, ldJson } from '@/lib/schema'
 import LangSync from '@/components/LangSync'
 
 // Roboto self-hosted (woff2 nel repo): niente richiesta a Google al build,
@@ -36,8 +37,9 @@ export const metadata: Metadata = {
     default: 'tuttoItalia.ch — Il portale degli italiani in Svizzera',
     template: '%s — tuttoItalia.ch',
   },
-  description: 'Attualità, eventi, cultura, gastronomia e servizi per gli italiani in Svizzera.',
-  openGraph: { type: 'website', siteName: 'tuttoItalia.ch', locale: 'it_CH' },
+  description: 'Attualità, eventi, cultura, gastronomia e servizi per gli italiani in Svizzera. Il primo giornale online in lingua italiana in Svizzera, dal 2003.',
+  openGraph: { type: 'website', siteName: 'tuttoItalia.ch', locale: 'it_CH', images: [{ url: '/og/tuttoitalia.png', width: 1200, height: 630, alt: 'tuttoItalia.ch' }] },
+  twitter: { card: 'summary_large_image', images: ['/og/tuttoitalia.png'] },
   alternates: {
     // Niente canonical/hreflang qui: il layout li passerebbe a ogni pagina che non
     // dichiara i suoi, e Google le leggerebbe come duplicati della home. Ogni pagina
@@ -75,10 +77,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Zona del visitatore (fascia «Dalla tua regione») decisa PRIMA del paint */}
         <script dangerouslySetInnerHTML={{ __html: ZONA_HEAD_SCRIPT }} />
         {/* preload dei pesi Cooper Hewitt più usati (titoli) per evitare il FOUT */}
-        <link rel="preload" href="/fonts/CooperHewitt-Bold.otf" as="font" type="font/otf" crossOrigin="anonymous" />
-        <link rel="preload" href="/fonts/CooperHewitt-Semibold.otf" as="font" type="font/otf" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/CooperHewitt-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/CooperHewitt-Semibold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="font-sans antialiased">
+        {/* Chi siamo per Google e i motori AI: testata, sito e ricerca interna (lib/schema.ts) */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(schemaSito())} />
         <LangSync />
         {/* Leaderboard sopra la testata, in una fascia grigia come gli altri banner,
             attaccata proprio in alto: nessuno spazio sopra (pt-0), solo un filo
