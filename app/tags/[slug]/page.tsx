@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${tag.name} — TuttoItalia.ch`,
     description: `Tutti gli articoli su ${tag.name}: notizie, eventi e approfondimenti per la comunità italiana in Svizzera.`,
-    alternates: { canonical: `https://www.tuttoitalia.ch/tag/${slug}` },
+    alternates: { canonical: `https://www.tuttoitalia.ch/tags/${slug}` },
     // follow sempre: i link agli articoli devono essere seguiti comunque.
     robots: indicizza
       ? { index: true, follow: true, 'max-image-preview': 'large' }

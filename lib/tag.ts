@@ -8,14 +8,16 @@
 // tag quasi-gemelli che si farebbero concorrenza fra loro (volkshaus-zurich /
 // volkshaus-in-zurich, concerti-italiani / concerti-italiani-in-svizzera).
 //
-// Infinity = nessuna pagina tag indicizzata, come oggi sul live. Per accendere
-// le migliori basta cambiare questo numero: 5 fa 358 pagine, 10 ne fa 109.
+// 01.10.2026: accese, URL storico /tags/<slug> (come su Webflow). Ogni tag usato in
+// almeno un articolo ha la sua pagina (le 1.287 "404" di Search Console tornano vive);
+// a Google vanno solo quelle con almeno 3 articoli (~1.000): una pagina tag con un
+// solo articolo e' un doppione di quell'articolo. 5 = ~390 pagine, 10 = ~130.
 // Prima di alzarlo davvero conviene unire i tag gemelli, se no si indicizzano
 // due pagine che dicono la stessa cosa.
 //
 // Vale sia per il <meta robots> (app/tag/[slug]) sia per la sitemap
 // (app/sitemap.ts): le due cose devono dire la stessa identica cosa.
-export const SOGLIA_TAG_INDEX = Infinity
+export const SOGLIA_TAG_INDEX = 3
 
 // ─── Tag visibili sotto l'articolo ────────────────────────────────────────────
 // Sotto l'articolo se ne mostrano pochi (4-6), quelli che portano a pagine utili:

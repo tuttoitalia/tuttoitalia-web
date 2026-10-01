@@ -58,7 +58,7 @@ export function urlInLingua(pathname: string, target: Lang): string {
   }
 
   // Tag ed eventi: sono comuni alle quattro lingue, si resta dove si e'.
-  if (p.startsWith('/tag/') || p.startsWith('/eventi')) return p
+  if (p.startsWith('/tags/') || p.startsWith('/eventi')) return p
 
   // Pagine fisse tradotte.
   const base = senzaPrefisso(p)

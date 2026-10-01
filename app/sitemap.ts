@@ -89,10 +89,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Solo le pagine tag che sono davvero indicizzabili: elencare in sitemap una
   // pagina `noindex` significa mandare Google a scoprire URL che poi scarta, ed
   // e' esattamente cosi' che sul sito live si erano accumulate 4.413 pagine
-  // "Rilevata, ma attualmente non indicizzata". La soglia sta in app/tag/[slug].
+  // "Rilevata, ma attualmente non indicizzata". La soglia sta in lib/tag.ts.
   const tag: MetadataRoute.Sitemap = tutteTag()
     .filter(t => articoliByTag(t.slug).length >= SOGLIA_TAG_INDEX)
-    .map(t => ({ url: `${BASE}/tag/${t.slug}`, changeFrequency: 'weekly', priority: 0.5 }))
+    .map(t => ({ url: `${BASE}/tags/${t.slug}`, changeFrequency: 'weekly', priority: 0.5 }))
   // Ogni articolo porta con sé le sue foto (hero + galleria) come <image:image>
   // nella sitemap: è il modo con cui Google Immagini scopre e indicizza TUTTE le
   // foto del sito (massima copertura). Solo URL http(s), deduplicati, max 1000/pagina.

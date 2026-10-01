@@ -268,7 +268,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   <div className="meta-text mb-3">{TAG_T[a.lang]}</div>
                   <div className="flex flex-wrap gap-2">
                     {tagMostrati.map(tg => conPagina.has(tg.slug) ? (
-                      <Link key={tg.slug} href={`/tag/${tg.slug}`}
+                      <Link key={tg.slug} href={`/tags/${tg.slug}`}
                         className="inline-block font-sans text-[13px] leading-5 px-3 py-1 rounded-full border border-line text-corpo hover:border-primary hover:text-primary transition-colors">
                         {tg.name}
                       </Link>

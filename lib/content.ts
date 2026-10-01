@@ -220,6 +220,15 @@ export function tutteTag(): Tag[] {
     // hanno una pagina, con tutti gli articoli su quell'artista.
     const esistenti = new Set(base.map(t => t.slug))
     const nuovi: Tag[] = []
+    // + ogni tag usato in almeno un articolo (prima avevano una pagina solo i ~1.600 di
+    // tags.json: gli altri ~3.000 rispondevano 410 e restavano 404 in Search Console).
+    const daArticoli = new Map<string, Tag>()
+    for (const a of tuttiArticoli()) for (const t of a.tags || []) {
+      if (!t?.slug || esistenti.has(t.slug)) continue
+      const x = daArticoli.get(t.slug)
+      if (x) x.count++; else daArticoli.set(t.slug, { slug: t.slug, name: t.name, count: 1 })
+    }
+    for (const t of daArticoli.values()) { nuovi.push(t); esistenti.add(t.slug) }
     for (const [slug, info] of registroArtistaCitta()) {
       if (!esistenti.has(slug)) nuovi.push({ slug, name: info.name, count: articoliByTag(slug).length })
     }

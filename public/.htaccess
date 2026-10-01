@@ -45,11 +45,10 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
 
-# 3b) Vecchi URL dei tag: su Webflow erano /tags/<slug>, qui sono /tag/<slug>.
-#     Google se li porta dietro dal sito storico (compaiono nel rapporto
-#     "Pagina duplicata" della proprieta' www): senza questa riga, al passaggio
-#     dal vecchio sito diventerebbero altrettanti 404.
-RewriteRule ^tags/(.+?)/?$ /tag/$1 [L,R=301]
+# 3b) Tag: l'indirizzo vero e' /tags/<slug>, lo stesso del vecchio Webflow (cosi' le
+#     pagine che Google conosce restano valide). /tag/<slug> (usato dal nuovo sito fino
+#     al 01.10.2026) rimanda li' con 301.
+RewriteRule ^tag/(.+?)/?$ /tags/$1 [L,R=301]
 
 # 3c) Indirizzi del vecchio sito Webflow che qui hanno un altro nome (30.09.2026: dei 2.100
 #     indirizzi della sitemap Webflow, questi 66 davano 404 sul nuovo sito). 301 = Google
@@ -85,12 +84,12 @@ RewriteRule ^search/?$ /ricerca? [L,R=301]
 # area membri Webflow -> account del nuovo sito
 RewriteRule ^(sign-up|log-in|user-account|access-denied)/?$ /account? [L,R=301]
 
-# 3d) Tag senza pagina: sul nuovo sito una pagina /tag/ esiste solo per i tag in
-#     content/tags.json (~1.600); gli altri ~3.000 di Webflow (erano gia' noindex)
-#     rispondono 410 "non esiste piu'", cosi' Google li toglie in fretta dai rapporti
-#     invece di riprovarli per mesi come 404. Anche /tags/<slug> arriva qui dopo la 3b.
+# 3d) Tag senza pagina: ogni tag usato in almeno un articolo ha /tags/<slug>; i tag
+#     rimasti senza articoli rispondono 410 "non esiste piu'", cosi' Google li toglie in
+#     fretta dai rapporti invece di riprovarli per mesi come 404.
 RewriteCond %{REQUEST_FILENAME} !-f
-RewriteRule ^tag/[^/]+$ - [G]
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteRule ^tags/[^/]+$ - [G]
 
 # 4) Pagina 404 personalizzata (anche per i 410 della 3d)
 ErrorDocument 404 /404.html
