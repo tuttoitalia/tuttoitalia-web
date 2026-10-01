@@ -141,7 +141,14 @@ let nuovi = 0, aggiornati = 0, catNuove = 0
 for (const r of righe) {
   if (!r.slug || !r.lang) { console.log(`   ! saltato (slug/lang mancante): ${r.id}`); continue }
   const a = convert(r)
-  if (bySlug.has(a.slug)) { articoli[bySlug.get(a.slug)] = a; aggiornati++ } else { articoli.push(a); bySlug.set(a.slug, articoli.length - 1); nuovi++ }
+  if (bySlug.has(a.slug)) {
+    // Tag: se nel gestionale l'articolo non ne ha (succede per centinaia di articoli importati
+    // da Webflow), si tengono quelli dell'archivio. Senza, il sito perdeva ~4.000 tag:
+    // niente "Argomenti" sotto l'articolo e pagine /tags/ sparite (01.10.2026).
+    const vecchio = articoli[bySlug.get(a.slug)]
+    if (!a.tags.length && Array.isArray(vecchio?.tags) && vecchio.tags.length) a.tags = vecchio.tags
+    articoli[bySlug.get(a.slug)] = a; aggiornati++
+  } else { articoli.push(a); bySlug.set(a.slug, articoli.length - 1); nuovi++ }
   const ck = `${a.category_slug}__${a.lang}`
   if (a.category_slug && !catSet.has(ck)) {
     categorie.push({ id: 'gest-' + slugify(a.category_slug) + '-' + a.lang, name: a.category_name || a.category_slug, slug: a.category_slug, lang: a.lang })
