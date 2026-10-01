@@ -7,7 +7,7 @@ import type { Zona } from '@/lib/regioni'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
-import { stileFoto, latoTesto } from '@/lib/foto-focus'
+import { stileFoto, latoTesto, stileFotoCentrata } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
@@ -62,6 +62,32 @@ const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
   : src === a.image ? stileFoto(a.focus_image, ratio, a.foto_pos_y)
   : src === a.thumb ? stileFoto(a.focus_thumb, ratio)
   : undefined
+
+// Foto dell'articolo principale in prima pagina. Formato scelto nel gestionale
+// (Foto piccola > Formato in prima pagina): quadrata (default), verticale 4:5 o
+// intera senza tagli. La parte da tenere scelta a mano vince; altrimenti si
+// seguono i volti in tutte e due le direzioni (una locandina larga in un quadrato
+// viene tagliata ai lati, non sopra e sotto).
+function FotoPrincipale({ a }: { a: Articolo }) {
+  const src = a.thumb || a.image
+  if (!src) return null
+  const formato = a.thumb_formato || 'quadrata'
+  if (formato === 'intera') {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img {...imgProps(src, '(min-width: 1024px) 560px, 100vw', [480, 640, 960, 1200])} alt={a.title} fetchPriority="high" className="w-full h-auto block bg-line" />
+  }
+  const ratio = formato === 'verticale' ? 0.8 : 1
+  const focus = src === a.thumb ? a.focus_thumb : a.focus_image
+  const manuale = a.thumb_pos_x != null || a.thumb_pos_y != null
+  const stile = manuale ? { objectPosition: `${a.thumb_pos_x ?? 50}% ${a.thumb_pos_y ?? 50}%` } : stileFotoCentrata(focus, ratio)
+  // Una foto larga tagliata a quadrato mostra solo una parte della sua larghezza: si
+  // chiede la versione piu' grande, se no la parte visibile arriva sgranata.
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img {...imgProps(src, '(min-width: 1024px) 1200px, 200vw', [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
+      className={`w-full ${formato === 'verticale' ? 'aspect-[4/5]' : 'aspect-square'} object-cover block bg-line`} style={stile} />
+  )
+}
 
 // Hero a tutto schermo "News in evidenza" (fullscreen-post del sito storico).
 // Etichetta sopra la foto, meta + titolo + "Leggi l'articolo" sottolineato in
@@ -164,13 +190,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 {featured && (
                   <div className="lg:self-start lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
                     <Link href={`/news/${featured.slug}`} className="block zoom-foto">
-                      {(featured.thumb || featured.image) && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        // foto QUADRATA (richiesta di Cirano 01.10.2026): l'articolo principale pesa di piu';
-                        // il taglio segue i volti come le altre foto della home
-                        <img {...imgProps(featured.thumb || featured.image!, '(min-width: 1024px) 560px, 100vw', [480, 640, 960, 1200])} alt={featured.title} fetchPriority="high"
-                          className="w-full aspect-square object-cover block bg-line" style={posFoto(featured, featured.thumb || featured.image, 1)} />
-                      )}
+                      <FotoPrincipale a={featured} />
                     </Link>
                     <div className="mt-3">
                       <MetaRow a={featured} />
