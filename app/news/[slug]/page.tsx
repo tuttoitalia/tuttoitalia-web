@@ -15,7 +15,7 @@ import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
 import SalvaArticolo from '@/components/SalvaArticolo'
 import LangMark from '@/components/LangMark'
-import { imgProps, imgCorpo } from '@/lib/img'
+import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID } from '@/lib/schema'
 import type { ReactNode } from 'react'
 
@@ -157,6 +157,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     : a.foto_altezza === 'auto' ? 'w-full h-auto max-h-[850px] object-cover'
     : heroStandard ? 'w-full h-auto object-cover'
     : `w-full ${heroAltezza} object-cover`
+  // Larghezza/altezza vere della foto (punto focale): il browser riserva lo spazio prima
+  // che la foto arrivi, cosi' il testo sotto non salta (CLS).
+  const dimHero = a.focus_image?.w && a.focus_image?.h ? { width: a.focus_image.w, height: a.focus_image.h } : {}
   const heroStile = {
     ...(heroPx ? { height: `min(${heroPx}px, calc(100vw * ${heroPx} / 1440))` } : {}),
     ...(heroStandard ? { maxHeight: `calc(100vw / ${HERO_STANDARD_RATIO})` } : {}),
@@ -216,11 +219,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...imgProps(a.image, '(min-width: 1180px) 1100px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} />
+          <img {...imgProps(a.image, '(min-width: 1180px) 1100px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} {...dimHero} />
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img {...imgProps(a.image, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} />
+        <img {...imgProps(a.image, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} {...dimHero} />
       ))}
 
       {/* ===== Sottotitolo (lede) SOTTO la foto Hero ===== */}
@@ -342,7 +345,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                         // articolo nei risultati (successo con Brignano → foto Tozzi).
                         <span className="w-[120px] h-[90px] flex-none block zoom-foto">
                           <span role="img" aria-label={r.title} className="foto-bg block w-full h-full bg-cover bg-center"
-                            style={{ backgroundImage: `url("${r.thumb || r.image}")` }} />
+                            style={{ backgroundImage: `url("${imgW(r.thumb || r.image, 240)}")` }} />
                         </span>
                       )}
                       <span className="block">

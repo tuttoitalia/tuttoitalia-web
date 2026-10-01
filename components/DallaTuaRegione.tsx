@@ -70,12 +70,12 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
               </label>
             </div>
             <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[37px] gap-y-10`}>
-              {cards.map(a => (
+              {cards.map((a, i) => (
                 <div key={a.id}>
                   <Link href={`/news/${a.slug}`} className="block zoom-foto">
                     {a.thumb && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img {...imgProps(a.thumb, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" decoding="async" className="w-full h-[158px] object-cover" style={a.pos ? { objectPosition: a.pos } : undefined} />
+                      <img {...imgProps(a.thumb, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" className="w-full h-[158px] object-cover" style={a.pos ? { objectPosition: a.pos } : undefined} />
                     )}
                   </Link>
                   <div className="mt-1.5">

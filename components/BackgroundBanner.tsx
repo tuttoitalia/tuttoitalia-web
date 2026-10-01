@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
+import { imgW } from '@/lib/img'
 import AdCode from '@/components/AdCode'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -81,7 +82,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
     <div className="relative w-full h-screen min-h-[520px]">
       <div
         className="absolute inset-0 bg-center bg-cover bg-no-repeat sm:inset-[10%] sm:bg-contain"
-        style={{ backgroundImage: `url("${img}")` }}
+        style={{ backgroundImage: `url("${imgW(img, 1600)}")` }}
         role="img"
         aria-label={LABEL[lang] || LABEL.it}
       />

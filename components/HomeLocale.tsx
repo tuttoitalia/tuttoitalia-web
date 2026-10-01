@@ -189,12 +189,12 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     <Link href="/ultime-news"><h3 className="bt-heading hover:text-primary">{t.ultime}</h3></Link>
                   </div>
                   <div className="space-y-6">
-                    {ultime.map(a => (
+                    {ultime.map((a, i) => (
                       <div key={a.id}>
                         <Link href={`/news/${a.slug}`} className="block zoom-foto">
                           {(a.thumb || a.image) && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 360px, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-[210px] sm:h-[240px] object-cover" style={posFoto(a, a.thumb || a.image, 1.45)} />
+                            <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 360px, 100vw', [320, 480, 640, 960])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-[210px] sm:h-[240px] object-cover" style={posFoto(a, a.thumb || a.image, 1.45)} />
                           )}
                         </Link>
                         <div className="mt-1.5">
