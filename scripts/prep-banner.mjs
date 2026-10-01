@@ -12,12 +12,10 @@ const POOL = {
   leaderboard: [
     ['Brignano-Banner-TOP-1000x220.jpg', 1200],
     ['Brignano BannerLEADERBOARD 1400x160.jpg', 1400],
-    ['261014_Jack-Savoretti_TuttoItalia_1400x160px.jpg', 1400],
     ['GNP_Afterhours_TuttoItalia_1400x160.jpg', 1400],
     ['GNP_Afterhours_TuttoItalia_1000x220.jpg', 1200],
   ],
   square: [
-    ['261014_Jack-Savoretti_TuttoItalia_1000x1000px.jpg', 1000],
     ['EnnioMorricone2027_Banner_674x674.jpg', 800],
     ['GNP_Afterhours_TuttoItalia_1000x1000.jpg', 1000],
     ['EnnioMorricone2027_KeyVisual_Quad_tour.jpg', 1000],
@@ -33,8 +31,6 @@ const POOL = {
     ['GVG2026_eBoard_HD_tour.jpg', 1920],
   ],
   vertical: [
-    ['261014_Jack-Savoretti_TuttoItalia_230x740px.jpg', 500],
-    ['261014_Jack-Savoretti_TuttoItalia_450x800px.jpg', 500],
     ['GNP_Afterhours_TuttoItalia_230x740.jpg', 500],
     ['EnnioMorricone2027_Banner_1080x1920.jpg', 600],
     ['Gadget_ErosRamazotti_SoMe_Story_Zurich_2027.jpg', 600],
