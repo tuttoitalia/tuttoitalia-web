@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, UI, traduzioniDi } from '@/lib/content'
+import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
 import { stileFoto } from '@/lib/foto-focus'
 import { tagArtistaCitta } from '@/lib/tag-artista'
@@ -16,6 +16,7 @@ import ContinuaLettura from '@/components/ContinuaLettura'
 import SalvaArticolo from '@/components/SalvaArticolo'
 import LangMark from '@/components/LangMark'
 import { imgProps, imgCorpo } from '@/lib/img'
+import { ORG_ID } from '@/lib/schema'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -175,9 +176,17 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     ...(immaginiLd.length ? { image: immaginiLd } : {}),
     ...(a.date ? { datePublished: a.date, dateModified: a.date } : {}),
     inLanguage: a.lang,
-    author: { '@type': a.author ? 'Person' : 'Organization', name: autore },
-    publisher: { '@type': 'Organization', name: 'tuttoItalia.ch', logo: { '@type': 'ImageObject', url: 'https://www.tuttoitalia.ch/logo.svg' } },
+    // autore collegato alla sua pagina /team/ (autorevolezza per Google e motori AI)
+    author: (() => {
+      const sl = autoreSlug(a.author)
+      const p = sl ? autoreBySlug(sl) : undefined
+      return a.author ? { '@type': 'Person', name: autore, ...(p ? { url: `https://www.tuttoitalia.ch/team/${p.slug}` } : {}) } : { '@type': 'Organization', '@id': ORG_ID, name: 'tuttoItalia.ch' }
+    })(),
+    // editore = la testata (stesso @id dei dati del layout); logo PNG: Google non accetta SVG qui
+    publisher: { '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: 'tuttoItalia.ch', logo: { '@type': 'ImageObject', url: 'https://www.tuttoitalia.ch/logo-footer.png', width: 690, height: 163 } },
     mainEntityOfPage: { '@type': 'WebPage', '@id': shareUrl },
+    ...(a.category_name ? { articleSection: a.category_name.replace(/\s*\([^)]*\)\s*$/, '') } : {}),
+    isAccessibleForFree: true,
     ...(keywordsLd.length ? { keywords: keywordsLd.join(', ') } : {}),
   }
 
