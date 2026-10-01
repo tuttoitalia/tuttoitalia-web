@@ -166,8 +166,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     <Link href={`/news/${featured.slug}`} className="block zoom-foto">
                       {(featured.thumb || featured.image) && (
                         // eslint-disable-next-line @next/next/no-img-element
+                        // foto QUADRATA (richiesta di Cirano 01.10.2026): l'articolo principale pesa di piu';
+                        // il taglio segue i volti come le altre foto della home
                         <img {...imgProps(featured.thumb || featured.image!, '(min-width: 1024px) 560px, 100vw', [480, 640, 960, 1200])} alt={featured.title} fetchPriority="high"
-                          className="w-full h-auto block bg-line" />
+                          className="w-full aspect-square object-cover block bg-line" style={posFoto(featured, featured.thumb || featured.image, 1)} />
                       )}
                     </Link>
                     <div className="mt-3">
