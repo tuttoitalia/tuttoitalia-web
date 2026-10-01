@@ -132,6 +132,24 @@ for (const g of gruppi) {
   }
 }
 
+// ── Collegamenti esatti di Webflow (campi italian/german/french/english-version) ──
+// content/traduzioni-webflow.json, estratto una volta dall'API Webflow (01.10.2026):
+// valgono piu' degli indizi foto+data, che lasciavano 37 articoli italiani "senza
+// traduzioni" e 93 traduzioni senza originale pur essendo collegati su Webflow.
+let daWebflow = 0
+try {
+  const wf = JSON.parse(fs.readFileSync(path.join(CONTENT, 'traduzioni-webflow.json'), 'utf8'))
+  const sulSito = new Set(articoli.map(a => a.slug))
+  for (const [slug, altre] of Object.entries(wf)) {
+    if (!sulSito.has(slug)) continue
+    const valide = Object.fromEntries(Object.entries(altre).filter(([, s]) => sulSito.has(s)))
+    if (!Object.keys(valide).length) continue
+    if (!mappa[slug]) legati++
+    mappa[slug] = { ...(mappa[slug] || {}), ...valide }
+    daWebflow++
+  }
+} catch { /* file assente */ }
+
 // ── Collegamenti esatti dal gestionale («Traduci + collega») ────────────────
 // Scritti da sync_nuovo_sito.mjs: valgono piu' degli indizi. Si tengono solo le
 // versioni che esistono davvero sul sito.
@@ -150,4 +168,4 @@ try {
 } catch { /* file assente: si usano solo gli indizi */ }
 
 fs.writeFileSync(path.join(CONTENT, 'traduzioni.json'), JSON.stringify(mappa) + '\n')
-console.log(`traduzioni.json: ${legati} articoli collegati (${perFoto.size} gruppi per foto, ${divisi} divisi per titolo, ${uniti} riuniti per notizia, ${scartati} scartati, ${esatti} dal gestionale).`)
+console.log(`traduzioni.json: ${legati} articoli collegati (${perFoto.size} gruppi per foto, ${divisi} divisi per titolo, ${uniti} riuniti per notizia, ${scartati} scartati, ${daWebflow} da Webflow, ${esatti} dal gestionale).`)
