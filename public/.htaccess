@@ -49,6 +49,31 @@ RewriteRule ^(.+?)/?$ $1.html [L]
 #     pagine che Google conosce restano valide). /tag/<slug> (usato dal nuovo sito fino
 #     al 01.10.2026) rimanda li' con 301.
 RewriteRule ^tag/(.+?)/?$ /tags/$1 [L,R=301]
+# Tag Webflow con un indirizzo diverso da quello del nuovo sito (stesso nome, slug con
+# suffisso -xxxxx o apostrofo trattato diversamente): confronto Webflow/nuovo sito 01.10.2026.
+RewriteRule ^tags/caffe\-online/?$ /tags/caffeonline [L,R=301]
+RewriteRule ^tags/cinema\-zurich\-ac57f/?$ /tags/cinema-zurich [L,R=301]
+RewriteRule ^tags/consolato\-ditalia/?$ /tags/consolato-d-italia [L,R=301]
+RewriteRule ^tags/eros\-ramazzotti\-zurich\-2028\-dce81/?$ /tags/eros-ramazzotti-zurich-2028 [L,R=301]
+RewriteRule ^tags/fussballweltmeister/?$ /tags/fussball-weltmeister [L,R=301]
+RewriteRule ^tags/gewinnspiel\-gratis\-tickets/?$ /tags/gewinnspiel-gratistickets [L,R=301]
+RewriteRule ^tags/giannagold\-tournee\-2027\-a2f81/?$ /tags/giannagold-tournee-2027 [L,R=301]
+RewriteRule ^tags/grecia\-salentina\-cd3ac/?$ /tags/grecia-salentina [L,R=301]
+RewriteRule ^tags/hotel\-a86ad/?$ /tags/hotel [L,R=301]
+RewriteRule ^tags/italienische\-musik\-konzerte\-schweiz/?$ /tags/italienische-musikkonzerte-schweiz [L,R=301]
+RewriteRule ^tags/kaffeebohnen\-schweiz/?$ /tags/kaffee-bohnen-schweiz [L,R=301]
+RewriteRule ^tags/kispi\-zurich\-fa66b/?$ /tags/kispi-zurich [L,R=301]
+RewriteRule ^tags/salento\-kuste\-8b1a4/?$ /tags/salento-kuste [L,R=301]
+RewriteRule ^tags/the\-kolors\-zurich\-2027\-90026/?$ /tags/the-kolors-zurich-2027 [L,R=301]
+RewriteRule ^tags/tickets\-enrico\-brignano\-bern\-zurich\-e6650/?$ /tags/tickets-enrico-brignano-bern-zurich [L,R=301]
+RewriteRule ^tags/tickets\-eros\-ramazzotti\-zurich\-lausanne\-eaafb/?$ /tags/tickets-eros-ramazzotti-zurich-lausanne [L,R=301]
+RewriteRule ^tags/tickets\-giannagold\-celebration\-tour\-live\-2027\-83a4d/?$ /tags/tickets-giannagold-celebration-tour-live-2027 [L,R=301]
+RewriteRule ^tags/tickets\-the\-kolors\-basel\-zurich\-4244e/?$ /tags/tickets-the-kolors-basel-zurich [L,R=301]
+RewriteRule ^tags/tournee\-eros\-ramazzotti\-2027\-c6895/?$ /tags/tournee-eros-ramazzotti-2027 [L,R=301]
+RewriteRule ^tags/tournee\-gianna\-nannini\-2027\-6246e/?$ /tags/tournee-gianna-nannini-2027 [L,R=301]
+RewriteRule ^tags/tuttoitalia\-suisse\-cafe\-ee8c8/?$ /tags/tuttoitalia-suisse-cafe [L,R=301]
+RewriteRule ^tags/vaudoise\-arena\-losanna\-3417c/?$ /tags/vaudoise-arena-losanna [L,R=301]
+RewriteRule ^tags/voto\-italiani\-allestero/?$ /tags/voto-italiani-all-estero [L,R=301]
 
 # 3c) Indirizzi del vecchio sito Webflow che qui hanno un altro nome (30.09.2026: dei 2.100
 #     indirizzi della sitemap Webflow, questi 66 davano 404 sul nuovo sito). 301 = Google
