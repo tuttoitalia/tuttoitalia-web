@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+/**
+ * Deploy incrementale: lascia in out/ SOLO i file nuovi o cambiati rispetto al sito online.
+ *
+ * Il sito online pubblica /deploy-manifest.json (percorso -> impronta sha1 di ogni file).
+ * Qui si calcola l'impronta di ogni file della nuova build: quelli identici a quelli online
+ * si tolgono da out/, cosi' lo zip della GitHub Action contiene solo le modifiche e
+ * l'estrazione sul server dura secondi invece di minuti (prima: ~67.000 file a ogni
+ * pubblicazione, anche per una virgola in un articolo).
+ * Il manifest NUOVO (tutti i file) viaggia come _deploy-manifest.next.json: unzip.php lo
+ * rinomina in deploy-manifest.json SOLO a estrazione completata.
+ *
+ * Gira solo nella GitHub Action (CI=true). Se il manifest online manca o non si legge,
+ * non toglie nulla: deploy completo, come prima. Mai toccato: .htaccess (lo riscrive
+ * genera-redirect.mjs dopo il build).
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const OUT = path.join(ROOT, 'out')
+if (process.env.CI !== 'true' && !process.argv.includes('--forza')) { console.log('solo-cambiati: solo nella GitHub Action, salto'); process.exit(0) }
+if (!fs.existsSync(OUT)) process.exit(0)
+
+const nuovo = {}
+const giro = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) giro(f); else nuovo[path.relative(OUT, f).split(path.sep).join('/')] = crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 16) } }
+giro(OUT)
+const totale = Object.keys(nuovo).length
+
+let online = null
+try {
+  const r = await fetch('https://www.tuttoitalia.ch/deploy-manifest.json', { signal: AbortSignal.timeout(20000), headers: { 'Cache-Control': 'no-cache' } })
+  if (r.ok) online = await r.json()
+} catch { /* niente manifest: deploy completo */ }
+
+const MAI = new Set(['.htaccess'])
+let tolti = 0
+if (online && typeof online === 'object' && online.file) {
+  for (const [p, h] of Object.entries(nuovo)) {
+    if (MAI.has(p)) continue
+    if (online.file[p] === h) { fs.unlinkSync(path.join(OUT, p)); tolti++ }
+  }
+  // cartelle rimaste vuote: via (lo zip resta piccolo e ordinato)
+  const pulisci = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { const f = path.join(d, e.name); pulisci(f); if (!fs.readdirSync(f).length) fs.rmdirSync(f) } }
+  pulisci(OUT)
+}
+fs.writeFileSync(path.join(OUT, '_deploy-manifest.next.json'), JSON.stringify({ creato: new Date().toISOString(), file: nuovo }))
+console.log(online ? `solo-cambiati: ${totale - tolti} file da caricare su ${totale} (${tolti} identici a quelli online)` : `solo-cambiati: manifest online assente, deploy completo di ${totale} file`)

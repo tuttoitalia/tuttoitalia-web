@@ -40,6 +40,9 @@ $z->close();
 if (!$ok) { echo 'EXTRACT_FAIL'; exit; }
 
 if ($end >= $total) {
+  // Deploy incrementale (scripts/solo-cambiati.mjs): l'elenco dei file online si aggiorna
+  // SOLO ora che l'estrazione e' completa, mai a meta' di un deploy interrotto.
+  if (file_exists($dir . '/_deploy-manifest.next.json')) @rename($dir . '/_deploy-manifest.next.json', $dir . '/deploy-manifest.json');
   @unlink($zip);
   @unlink(__FILE__);
   echo 'OK ' . $total . ' files';
