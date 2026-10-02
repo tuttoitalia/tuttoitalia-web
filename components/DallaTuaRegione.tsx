@@ -1,7 +1,7 @@
 'use client'
 
 import { colonneGriglia } from '@/lib/griglia'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { LEGGI, type Lang } from '@/lib/i18n'
 import { type Zona, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, LA_TUA_ZONA, zonaDaProfilo, isZona } from '@/lib/regioni'
@@ -14,6 +14,11 @@ export type CardRegione = { id: string; slug: string; title: string; thumb: stri
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
+// Etichetta "rilevato dal tuo indirizzo IP" per l'indicatore di posizione.
+const DAL_TUO_IP: Record<Lang, string> = {
+  it: 'Rilevato dal tuo indirizzo IP', de: 'Anhand deiner IP-Adresse', fr: 'Selon ton adresse IP', en: 'From your IP address',
+}
+
 // Zona decisa (menu o profilo): da qui in poi il geo IP ancora in volo non la tocca piu'.
 function mostra(z: Zona) {
   document.documentElement.removeAttribute('data-zona-provvisoria')
@@ -24,6 +29,18 @@ function mostra(z: Zona) {
 // statico; quale si vede lo decide l'attributo data-zona messo dallo script nel <head> (lib/zona-head.ts).
 // Se non si risolve nessuna zona, o una zona non ha notizie locali, non compare nulla.
 export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: Lang; perZona: Record<Zona, CardRegione[]>; quante?: number }) {
+  // Posizione rilevata dall'IP, solo da mostrare (come "Dal tuo indirizzo IP" di Google).
+  const [luogo, setLuogo] = useState('')
+  useEffect(() => {
+    let vivo = true
+    fetch(`${ADMIN}/api/pubblico/geo`).then(r => (r.ok ? r.json() : null)).then((g) => {
+      if (!vivo || !g) return
+      const nome = [g.city, g.country && g.country !== 'CH' ? g.country : ''].filter(Boolean).join(', ')
+      if (nome) setLuogo(nome)
+    }).catch(() => {})
+    return () => { vivo = false }
+  }, [])
+
   // Il profilo dell'utente loggato (CAP/cantone) vale piu' del geo IP, ma meno di
   // ?zona= e della scelta manuale di sessione: si controlla dopo il caricamento.
   useEffect(() => {
@@ -67,6 +84,12 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                   className="border border-line rounded-lg px-2 py-1 bg-transparent text-ink text-[13px] font-medium">
                   {ZONE.map(z => <option key={z} value={z}>{ZONA_LABEL[z][lang]}</option>)}
                 </select>
+                {luogo && (
+                  <span className="inline-flex items-center gap-1 text-[12px] text-corpo/55" title={DAL_TUO_IP[lang]}>
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>
+                    {luogo}
+                  </span>
+                )}
               </label>
             </div>
             <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[37px] gap-y-10`}>
