@@ -7,7 +7,9 @@
 #
 # Uso: python3 ftps_put.py <cartella_remota> <file1> [file2 ...]
 # Env: FTP_SERVER, FTP_USER, FTP_PASSWORD
+import time
 import os, sys, ssl
+import ftplib
 from ftplib import FTP, FTP_TLS
 
 
@@ -35,9 +37,25 @@ def main():
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
 
-    ftp = ReusedFTP_TLS(context=ctx)
-    ftp.connect(host, 21, timeout=120)
-    ftp.login(user, pwd)
+    # Hostpoint a volte rifiuta l'accesso per qualche secondo ("530 Login authentication
+    # failed") anche con le credenziali giuste: due pubblicazioni fallite cosi' il 02.10.2026.
+    # Si riprova fino a 4 volte con pause crescenti prima di arrendersi.
+    for tentativo in range(4):
+        try:
+            ftp = ReusedFTP_TLS(context=ctx)
+            ftp.connect(host, 21, timeout=120)
+            ftp.login(user, pwd)
+            break
+        except ftplib.error_perm as e:
+            if tentativo == 3 or not str(e).startswith("530"):
+                raise
+            attesa = 20 * (tentativo + 1)
+            print(f"Accesso FTP rifiutato ({e}), riprovo tra {attesa} s")
+            try:
+                ftp.close()
+            except Exception:
+                pass
+            time.sleep(attesa)
     ftp.prot_p()
     print("Connesso a", host)
 
