@@ -1,3 +1,23 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import crypto from 'node:crypto'
+
+// Impronta del codice del sito: stessa finche' non cambia il codice (vedi generateBuildId).
+function idCodice() {
+  const h = crypto.createHash('sha1')
+  const giro = d => {
+    if (!fs.existsSync(d)) return
+    for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const f = path.join(d, e.name)
+      if (e.isDirectory()) giro(f)
+      else if (/\.(tsx?|mjs|js|css)$/.test(e.name)) { h.update(f.split(path.sep).join('/')); h.update(fs.readFileSync(f)) }
+    }
+  }
+  for (const d of ['app', 'components', 'lib']) giro(d)
+  h.update(fs.readFileSync('package.json'))
+  return 'c' + h.digest('hex').slice(0, 11)
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Cartella di build isolabile: se NEXT_DIST_DIR è impostata (es. build di deploy mentre
@@ -9,11 +29,12 @@ const nextConfig = {
   // perdere lo storico SEO. L'.htaccess su Hostpoint serve i file .html.
   trailingSlash: false,
   images: { unoptimized: true },
-  // Codice di build STABILE fra ricostruzioni dello stesso codice: senza, ogni build
-  // metteva un id nuovo in TUTTE le ~9.000 pagine e il deploy doveva ricaricarle tutte.
-  // Con l'id legato al commit, cambiano solo le pagine il cui contenuto e' cambiato
-  // (scripts/solo-cambiati.mjs carica solo quelle).
-  generateBuildId: async () => (process.env.GITHUB_SHA || 'locale').slice(0, 12),
+  // Codice di build STABILE: dipende solo dal CODICE del sito (app, components, lib,
+  // package.json), non dai contenuti ne' dal commit. Senza, ogni build metteva un id nuovo
+  // in TUTTE le pagine e il deploy doveva ricaricarle tutte; legato al commit (prima
+  // prova, 02.10.2026) cambiava a ogni commit, anche di soli contenuti. Cosi' una
+  // pubblicazione cambia solo le pagine toccate (scripts/solo-cambiati.mjs carica solo quelle).
+  generateBuildId: async () => idCodice(),
   // In export non c'è ottimizzazione immagini server-side: usiamo <img> normali con lazy loading
 }
 export default nextConfig
