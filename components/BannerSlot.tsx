@@ -192,7 +192,7 @@ export default function BannerSlot({
   }
 
   return (
-    <div ref={ref} className={`w-full ${className}`}>
+    <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}>
       <div className={boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''}>
         {label === 'top' && <div className="mb-2">{adLabel}</div>}
         <div className="flex justify-center">{content}</div>
