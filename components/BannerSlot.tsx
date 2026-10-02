@@ -7,7 +7,7 @@ import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import AdCode from '@/components/AdCode'
 import Link from 'next/link'
 import { pescaBanner } from '@/lib/pesca-banner'
-import { imgProps } from '@/lib/img'
+import { imgW } from '@/lib/img'
 import { linkSegnaposto } from '@/lib/banner-link'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
@@ -35,14 +35,16 @@ const LABEL: Record<string, string> = {
 }
 
 // Dimensioni/limiti immagine per variante (come sul sito storico)
-// Il banner occupa SEMPRE tutta la larghezza dello spazio (riquadro grigio compreso),
-// altezza in proporzione: prima restava della sua larghezza naturale e, quando era piu'
-// stretto dello spazio, si vedeva piccolo e centrato col grigio ai lati (02.10.2026).
+// Banner sempre NITIDI: mai piu' larghi della loro misura originale (w-auto: niente
+// ingrandimenti sgranati), ma senza il vecchio tetto di altezza che li rimpiccioliva
+// negli spazi stretti (colonna laterale, dentro l'articolo): li' riempiono la larghezza.
+// Quadrati e verticali non superano l'80% dell'altezza dello schermo. Un solo file (img.php,
+// mai ingrandito) e niente srcset: con srcset il browser perde la misura originale e la stira.
 const MEDIA_CLASS: Record<BannerVariant, string> = {
-  leaderboard: 'block w-full h-auto',
-  square: 'block w-full h-auto',
-  vertical: 'block w-full h-auto',
-  sidebar: 'block w-full h-auto',
+  leaderboard: 'block w-auto h-auto max-w-full mx-auto',
+  square: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
+  vertical: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
+  sidebar: 'block w-auto h-auto max-w-full mx-auto',
 }
 
 // Gli slot del sito e le posizioni vendibili del gestionale sono nati con due
@@ -150,26 +152,26 @@ export default function BannerSlot({
     const media = isVideo
       ? <video src={banner.imageUrl} autoPlay muted loop playsInline className={MEDIA_CLASS[variant]} />
       // eslint-disable-next-line @next/next/no-img-element
-      : <img {...imgProps(banner.imageUrl, '(min-width: 1320px) 1260px, 100vw', [480, 640, 960, 1200, 1600])} alt={banner.cliente || 'Pubblicità'} loading="lazy" className={MEDIA_CLASS[variant]} />
+      : <img src={imgW(banner.imageUrl, 1600)} alt={banner.cliente || 'Pubblicità'} loading="lazy" className={MEDIA_CLASS[variant]} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
     // separato (?action=click&id=) — l'endpoint conta e basta, non redirige.
     content = (
       <a href={banner.clickUrl || '#'} target="_blank" rel="noopener noreferrer sponsored"
         onClick={() => { fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
-        className="block w-full">
+        className="block max-w-full">
         {media}
       </a>
     )
   } else if (placeholder) {
     // Segnaposto: creativo reale al posto del box "la tua pubblicità qui".
-    const phClass = 'block w-full h-auto'
+    const phClass = MEDIA_CLASS[variant]
     // Il riempimento porta alla landing page dell'evento (lib/banner-link.ts)
     const img = (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={placeholder} alt={LABEL[lang] || LABEL.it} loading="lazy" className={phClass} />
     )
     const href = linkSegnaposto(placeholder)
-    content = href ? <Link href={href} className="block w-full">{img}</Link> : img
+    content = href ? <Link href={href} className="block max-w-full">{img}</Link> : img
   } else {
     // House banner: lo spazio resta visibile e promuove la pubblicità sul portale
     const boxClass =
@@ -193,7 +195,7 @@ export default function BannerSlot({
     <div ref={ref} className={`w-full ${className}`}>
       <div className={boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''}>
         {label === 'top' && <div className="mb-2">{adLabel}</div>}
-        <div className="flex justify-center [&>*]:w-full">{content}</div>
+        <div className="flex justify-center">{content}</div>
         {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
       </div>
     </div>
