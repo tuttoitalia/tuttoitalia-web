@@ -127,6 +127,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   if (!a) notFound()
   const rel = correlati(a, 5)
   const autore = a.author?.replace(/\s*\([^)]*\)\s*$/, '') || 'Redazione'
+  // Link alla pagina del giornalista (/team/<slug>) se ha un profilo: così la
+  // firma dell'articolo diventa cliccabile e porta a tutti i suoi articoli.
+  const slugAutore = autoreSlug(a.author)
+  const autoreUrl = slugAutore && autoreBySlug(slugAutore) ? `/team/${slugAutore}` : null
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
   const t = UI[a.lang]
   const conPagina = tagConPagina()
@@ -262,7 +266,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               </span>
               <div>
                 <div className="meta-text">{SCRITTO_DA[a.lang]}</div>
-                <div className="font-sans text-[15px] text-ink">{autore}</div>
+                {autoreUrl ? (
+                  <Link href={autoreUrl} className="font-sans text-[15px] text-ink hover:text-primary transition-colors">{autore}</Link>
+                ) : (
+                  <div className="font-sans text-[15px] text-ink">{autore}</div>
+                )}
                 <div className="meta-text mt-1">{fmtData(a.date, a.lang)}</div>
               </div>
             </div>
@@ -323,7 +331,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </span>
                 <div>
                   <div className="meta-text">{SCRITTO_DA[a.lang]}</div>
-                  <div className="font-cooper font-semibold text-[16px] text-ink">{autore}</div>
+                  {autoreUrl ? (
+                    <Link href={autoreUrl} className="font-cooper font-semibold text-[16px] text-ink hover:text-primary transition-colors">{autore}</Link>
+                  ) : (
+                    <div className="font-cooper font-semibold text-[16px] text-ink">{autore}</div>
+                  )}
                 </div>
               </div>
             </div>

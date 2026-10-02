@@ -1,5 +1,7 @@
+import Link from 'next/link'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
+import { autoreSlug, autoreBySlug } from '@/lib/content'
 
 // Numeri e nomi non cambiano tra le lingue.
 const STATS_N = ["114'000", "2,1 mio", "57'200", "82'000", '14 min']
@@ -125,11 +127,21 @@ export default function ChiSiamo({ lang }: { lang: Lang }) {
       <div className="mt-10">
         <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">{t.teamH}</h2>
         <div className="flex flex-wrap gap-2">
-          {TEAM.map(nome => (
-            <span key={nome} className="inline-flex items-center rounded-full border border-line bg-card px-3.5 py-1.5 font-sans text-[14px] text-ink">
-              {nome}{nome === 'Cirano Tondi' && <span className="ml-1.5 text-[11px] font-cooper font-semibold text-primary uppercase tracking-wide">CEO</span>}
-            </span>
-          ))}
+          {TEAM.map(nome => {
+            // Nome cliccabile solo se il giornalista ha una pagina /team/<slug>
+            // (es. "Victor" non ce l'ha: resta una pillola non cliccabile).
+            const slug = autoreSlug(nome)
+            const haPagina = !!slug && !!autoreBySlug(slug)
+            const badge = nome === 'Cirano Tondi' && <span className="ml-1.5 text-[11px] font-cooper font-semibold text-primary uppercase tracking-wide">CEO</span>
+            const base = 'inline-flex items-center rounded-full border border-line bg-card px-3.5 py-1.5 font-sans text-[14px] text-ink'
+            return haPagina ? (
+              <Link key={nome} href={`/team/${slug}`} className={`${base} hover:border-primary hover:text-primary transition-colors`}>
+                {nome}{badge}
+              </Link>
+            ) : (
+              <span key={nome} className={base}>{nome}{badge}</span>
+            )
+          })}
         </div>
       </div>
 
