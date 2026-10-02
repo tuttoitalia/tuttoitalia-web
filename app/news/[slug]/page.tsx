@@ -166,10 +166,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const dimHero = a.focus_image?.w && a.focus_image?.h ? { width: a.focus_image.w, height: a.focus_image.h } : {}
   const heroStile = {
     // Stessa proporzione dell'anteprima del gestionale (larghezza 1440 : altezza scelta) su
-    // OGNI schermo: prima l'altezza si fermava a heroPx anche sopra i 1440 px e su schermi
-    // larghi la foto si "schiacciava", tagliando la parte bassa (es. la scritta MORRICONE).
-    // Tetto 850 px (come «Intera»), oltre la foto resta alta 850.
-    ...(heroPx ? { height: `min(${Math.max(850, heroPx)}px, calc(100vw * ${heroPx} / 1440))` } : {}),
+    // OGNI schermo, calcolata sulla larghezza VERA della foto (aspect-ratio): con 100vw
+    // contava anche la barra di scorrimento e la foto mostrava qualche pixel in piu' in basso
+    // (spuntava la riga sotto MORRICONE). Tetto 850 px (come «Intera»).
+    ...(heroPx ? { aspectRatio: `1440 / ${heroPx}`, height: 'auto', maxHeight: `${Math.max(850, heroPx)}px` } : {}),
     ...(heroStandard ? { maxHeight: `calc(100vw / ${HERO_STANDARD_RATIO})` } : {}),
     ...(stileFoto(a.focus_image, heroPx ? 1440 / heroPx : HERO_STANDARD_RATIO, a.foto_pos_y) ?? {}),
   }
