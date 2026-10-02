@@ -35,11 +35,14 @@ const LABEL: Record<string, string> = {
 }
 
 // Dimensioni/limiti immagine per variante (come sul sito storico)
+// Il banner occupa SEMPRE tutta la larghezza dello spazio (riquadro grigio compreso),
+// altezza in proporzione: prima restava della sua larghezza naturale e, quando era piu'
+// stretto dello spazio, si vedeva piccolo e centrato col grigio ai lati (02.10.2026).
 const MEDIA_CLASS: Record<BannerVariant, string> = {
-  leaderboard: 'max-h-[160px] w-auto max-w-full',
-  square: 'max-h-[500px] w-auto max-w-full',
-  vertical: 'max-h-[600px] w-auto max-w-full',
-  sidebar: 'w-full h-auto max-w-[420px]',
+  leaderboard: 'block w-full h-auto',
+  square: 'block w-full h-auto',
+  vertical: 'block w-full h-auto',
+  sidebar: 'block w-full h-auto',
 }
 
 // Gli slot del sito e le posizioni vendibili del gestionale sono nati con due
@@ -153,23 +156,20 @@ export default function BannerSlot({
     content = (
       <a href={banner.clickUrl || '#'} target="_blank" rel="noopener noreferrer sponsored"
         onClick={() => { fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
-        className="inline-block max-w-full">
+        className="block w-full">
         {media}
       </a>
     )
   } else if (placeholder) {
     // Segnaposto: creativo reale al posto del box "la tua pubblicità qui".
-    const phClass =
-      variant === 'leaderboard' ? 'max-h-[160px] w-auto max-w-full' :
-      variant === 'square' ? 'max-h-[500px] w-auto max-w-full' :
-      'max-h-[600px] w-auto max-w-full'
+    const phClass = 'block w-full h-auto'
     // Il riempimento porta alla landing page dell'evento (lib/banner-link.ts)
     const img = (
       // eslint-disable-next-line @next/next/no-img-element
       <img src={placeholder} alt={LABEL[lang] || LABEL.it} loading="lazy" className={phClass} />
     )
     const href = linkSegnaposto(placeholder)
-    content = href ? <Link href={href} className="inline-block max-w-full">{img}</Link> : img
+    content = href ? <Link href={href} className="block w-full">{img}</Link> : img
   } else {
     // House banner: lo spazio resta visibile e promuove la pubblicità sul portale
     const boxClass =
@@ -193,7 +193,7 @@ export default function BannerSlot({
     <div ref={ref} className={`w-full ${className}`}>
       <div className={boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''}>
         {label === 'top' && <div className="mb-2">{adLabel}</div>}
-        <div className="flex justify-center">{content}</div>
+        <div className="flex justify-center [&>*]:w-full">{content}</div>
         {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
       </div>
     </div>
