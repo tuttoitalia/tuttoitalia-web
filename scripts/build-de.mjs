@@ -331,6 +331,12 @@ if (eventiDE.length) {
       '@context': 'https://schema.org', '@type': 'MusicEvent',
       name: `${e.artist} — ${e.city}${e.tour ? ' · ' + e.tour : ''}`,
       startDate: e.date,
+      // Concerto di una sera: Search Console segnala "Campo mancante endDate"
+      // se manca, e senza orario la fine coincide con il giorno d'inizio.
+      endDate: e.date,
+      // "Campo mancante description": il JSON non ha testi, la frase si compone
+      // da artista, tour, sala, città e data (gli stessi dati della riga in agenda).
+      description: `${e.artist} live a ${c.de || e.city}, ${e.venue}: ${e.date.slice(8, 10)}.${e.date.slice(5, 7)}.${e.date.slice(0, 4)}${e.tour ? `, ${e.tour}` : ''}. Biglietti su Eventim.`,
       eventStatus: 'https://schema.org/EventScheduled',
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       url: e.ticket, inLanguage: 'it',
@@ -339,7 +345,17 @@ if (eventiDE.length) {
         '@type': 'Place', name: e.venue,
         address: { '@type': 'PostalAddress', addressLocality: c.de || e.city, addressCountry: 'DE' },
       },
-      offers: { '@type': 'Offer', url: e.ticket, availability: 'https://schema.org/InStock', category: 'primary' },
+      // priceCurrency, price e validFrom li chiede Google dentro "offers". Concerti
+      // in Germania: sempre EUR. price = prezzo minimo Eventim e validFrom = inizio
+      // vendita, presi da content/eventi-de.json: se non noti si omettono (meglio
+      // un avviso in Search Console che un prezzo inventato).
+      offers: {
+        '@type': 'Offer', url: e.ticket, priceCurrency: 'EUR',
+        ...(typeof e.price === 'number' ? { price: e.price } : {}),
+        availability: 'https://schema.org/InStock',
+        ...(e.onSale ? { validFrom: e.onSale } : {}),
+        category: 'primary',
+      },
       organizer: { '@type': 'Organization', name: 'tuttoItalia.de', url: BASE },
     }
     if (e.img) o.image = [`${BASE}${e.img}`]
