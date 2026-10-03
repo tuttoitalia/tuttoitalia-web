@@ -44,7 +44,10 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   leaderboard: 'block w-auto h-auto max-w-full mx-auto',
   square: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   vertical: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
-  sidebar: 'block w-auto h-auto max-w-full mx-auto',
+  // Colonna laterale: il banner (rettangolo o quadrato) riempie tutta la larghezza
+  // della colonna, anche oltre la sua misura originale; i formati "story" molto
+  // alti non superano il 70% dell'altezza dello schermo.
+  sidebar: 'block w-full h-auto max-h-[70vh] object-contain mx-auto',
 }
 
 // Gli slot del sito e le posizioni vendibili del gestionale sono nati con due
@@ -191,9 +194,19 @@ export default function BannerSlot({
     )
   }
 
+  // Cornice "pubblicità": i creativi a sfondo bianco (es. Formazione Dipendenti)
+  // si confondevano con i contenuti del sito. Ogni banner immagine (campagna o
+  // segnaposto) sta quindi dentro un riquadro grigio chiaro con bordo grigio scuro
+  // e la scritta "Pubblicità" dentro la cornice: si vede subito che è pubblicità.
+  // Il leaderboard in testata ha già la sua fascia grigia e resta com'è.
+  const incorniciato = !!(banner?.imageUrl || (!banner && placeholder)) && variant !== 'leaderboard'
+  const boxClass = incorniciato
+    ? 'rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4'
+    : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''
+
   return (
     <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}>
-      <div className={boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''}>
+      <div className={boxClass}>
         {label === 'top' && <div className="mb-2">{adLabel}</div>}
         <div className="flex justify-center">{content}</div>
         {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
