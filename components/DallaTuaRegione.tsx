@@ -15,6 +15,10 @@ export type CardRegione = { id: string; slug: string; title: string; thumb: stri
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
 // Etichetta "rilevato dal tuo indirizzo IP" per l'indicatore di posizione.
+const ITALIA: Record<Lang, string> = { it: 'Italia', de: 'Italien', fr: 'Italie', en: 'Italy' }
+const DAL_FUSO: Record<Lang, string> = {
+  it: "Dal fuso orario del dispositivo", de: 'Anhand der Zeitzone deines Geräts', fr: 'Selon le fuseau horaire de ton appareil', en: "From your device's time zone",
+}
 const DAL_TUO_IP: Record<Lang, string> = {
   it: 'Rilevato dal tuo indirizzo IP', de: 'Anhand deiner IP-Adresse', fr: 'Selon ton adresse IP', en: 'From your IP address',
 }
@@ -42,11 +46,13 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
       try {
         const g = await fetch(`${ADMIN}/api/pubblico/geo`).then(r => (r.ok ? r.json() : null)).catch(() => null)
         if (annulla) return
-        const nome = g ? [g.city, g.country && g.country !== 'CH' ? g.country : ''].filter(Boolean).join(', ') : ''
+        // SIM svizzera in roaming in Italia: IP svizzero ma fuso orario italiano (lib/zona-head.ts).
+        // La citta dell'IP e' quella dell'uscita dell'operatore (es. Losanna): non la si mostra.
+        let roaming = false
+        try { roaming = g?.country === 'CH' && FUSI_ITALIA.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '') } catch {}
+        const nome = roaming ? ITALIA[lang] : g ? [g.city, g.country && g.country !== 'CH' ? g.country : ''].filter(Boolean).join(', ') : ''
         if (nome) setLuogo(nome)
-        if (g?.country && g.country !== 'CH') return
-        // SIM svizzera in roaming in Italia: IP svizzero ma fuso orario italiano (lib/zona-head.ts)
-        try { if (FUSI_ITALIA.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '')) return } catch {}
+        if (roaming || (g?.country && g.country !== 'CH')) return
         { const q = new URLSearchParams(window.location.search).get('zona'); if (isZona(q) || q === 'italia') return }
         try { localStorage.removeItem('zona-scelta') } catch {}
         try { if (isZona(sessionStorage.getItem(SS_KEY))) return } catch {}
@@ -62,7 +68,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
       } catch {}
     })()
     return () => { annulla = true }
-  }, [])
+  }, [lang])
 
   function scegli(z: Zona) {
     mostra(z)
@@ -87,7 +93,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                 </select>
                 </>)}
                 {luogo && (
-                  <span className="inline-flex items-center gap-1 text-[12px] text-corpo/55" title={DAL_TUO_IP[lang]}>
+                  <span className="inline-flex items-center gap-1 text-[12px] text-corpo/55" title={luogo === ITALIA[lang] ? DAL_FUSO[lang] : DAL_TUO_IP[lang]}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>
                     {luogo}
                   </span>
