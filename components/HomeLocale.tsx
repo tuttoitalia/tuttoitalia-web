@@ -111,7 +111,8 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
         <div className="scrim" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="container-tt pb-8 sm:pb-14">
-            <div className={`max-w-3xl ${destra ? 'sm:ml-auto sm:text-right' : ''}`}>
+            {/* A destra si sposta il BLOCCO (volto a sinistra), ma il testo resta allineato a sinistra: si legge meglio */}
+            <div className={`max-w-3xl ${destra ? 'sm:ml-auto' : ''}`}>
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
               {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{DI[lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
               <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-3">{a.title}</h2>
