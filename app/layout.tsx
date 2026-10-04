@@ -58,8 +58,9 @@ export const metadata: Metadata = {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // suppressHydrationWarning su <html>: gli script nel <head> mettono data-zona/data-theme prima di React
   return (
-    <html lang="it" className={`${roboto.variable} ${montserrat.variable}`}>
+    <html lang="it" className={`${roboto.variable} ${montserrat.variable}`} suppressHydrationWarning>
       <head>
         {/* Applica il tema scelto (chiaro/scuro) PRIMA del paint: niente flash.
             Se l'utente non ha scelto, decide il sistema (prefers-color-scheme). */}

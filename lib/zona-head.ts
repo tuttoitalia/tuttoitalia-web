@@ -8,11 +8,15 @@ const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 export const SS_KEY = 'zona-sessione'
 // Zona rilevata in automatico (profilo o geo IP), ricordata 7 giorni.
 export const LS_AUTO = 'zona-auto'
+// Posizione scritta dal lettore («Modifica posizione»: CAP o localita) con zona e
+// coordinate. Vale finche' non la cambia o torna alla posizione automatica.
+export const LS_POS = 'zona-posizione'
 
 // Script inline nel <head> (app/layout.tsx): gira PRIMA del paint, senza aspettare
 // il JavaScript della pagina. Mette la zona su <html data-zona="..."> e il CSS
 // (globals.css, .zona-band) mostra subito la fascia giusta, gia' presente nell'HTML.
-// Ordine: (0) ?zona= nell'URL, (1) scelta manuale di questa sessione, (2) zona
+// Ordine: (0) ?zona= nell'URL, (1) scelta manuale di questa sessione, (1b) posizione
+// scritta dal lettore («Modifica posizione»), (2) zona
 // automatica ricordata (7 giorni), (3) prima visita in home: la Svizzera tedesca (la zona
 // con piu' lettori). (2) e (3) sono provvisorie: in home il geo IP viene chiesto SEMPRE e
 // le corregge sul posto, cosi chi era a Zurigo e oggi si collega dall'Italia non vede
@@ -30,6 +34,7 @@ var d=document.documentElement,Z=['italiana','francese','tedesca','italia'],ok=f
 var z=new URLSearchParams(location.search).get('zona');
 if(!ok(z)){try{z=sessionStorage.getItem('${SS_KEY}')}catch(e){}}
 if(ok(z)){d.setAttribute('data-zona',z);return}
+var ps=null;try{ps=JSON.parse(localStorage.getItem('${LS_POS}')||'null')}catch(e){}if(ps&&ok(ps.z)){d.setAttribute('data-zona',ps.z);return}
 var home=/^\\/(de|fr|en)?\\/?$/.test(location.pathname),c=null;
 try{c=JSON.parse(localStorage.getItem('${LS_AUTO}')||'null');if(c&&!(Date.now()-c.t<6048e5))c=null}catch(e){}
 if(c&&ok(c.z))d.setAttribute('data-zona',c.z);else if(!c&&home)d.setAttribute('data-zona','tedesca');

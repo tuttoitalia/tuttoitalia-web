@@ -1,16 +1,21 @@
 'use client'
 
 import { colonneGriglia } from '@/lib/griglia'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { LEGGI, type Lang } from '@/lib/i18n'
-import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, DALL_ITALIA, LA_TUA_ZONA, zonaDaProfilo, isZona } from '@/lib/regioni'
+import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, DALL_ITALIA, LA_TUA_ZONA, CANTONE_ZONA, zonaDaCap, zonaDaProfilo, isZona } from '@/lib/regioni'
 import { leggiMembro } from '@/lib/membro'
 import { imgProps } from '@/lib/img'
-import { SS_KEY, LS_AUTO, FUSI_ITALIA } from '@/lib/zona-head'
+import { SS_KEY, LS_AUTO, LS_POS, FUSI_ITALIA } from '@/lib/zona-head'
+import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 
 // Card leggera (niente body): solo cio' che serve alla fascia.
-export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null }
+// geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
+export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; geo?: Coord[] }
+
+// Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
+type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -19,12 +24,59 @@ const ITALIA: Record<Lang, string> = { it: 'Italia', de: 'Italien', fr: 'Italie'
 const DAL_FUSO: Record<Lang, string> = {
   it: "Dal fuso orario del dispositivo", de: 'Anhand der Zeitzone deines Geräts', fr: 'Selon le fuseau horaire de ton appareil', en: "From your device's time zone",
 }
+const MODIFICA: Record<Lang, string> = { it: 'Modifica posizione', de: 'Standort ändern', fr: 'Modifier la position', en: 'Change location' }
+const CAP_LUOGO: Record<Lang, string> = { it: 'CAP o località', de: 'PLZ oder Ort', fr: 'NPA ou localité', en: 'Postcode or place' }
+const AUTOMATICA: Record<Lang, string> = { it: 'Posizione automatica', de: 'Automatischer Standort', fr: 'Position automatique', en: 'Automatic location' }
+const NON_TROVATO: Record<Lang, string> = { it: 'Località non trovata in Svizzera o in Italia', de: 'Ort in der Schweiz oder in Italien nicht gefunden', fr: 'Localité introuvable en Suisse ou en Italie', en: 'Place not found in Switzerland or Italy' }
+const SCELTA_DA_TE: Record<Lang, string> = { it: 'Posizione scelta da te', de: 'Von dir gewählter Standort', fr: 'Position choisie par toi', en: 'Location chosen by you' }
 const DAL_TUO_IP: Record<Lang, string> = {
   it: 'Rilevato dal tuo indirizzo IP', de: 'Anhand deiner IP-Adresse', fr: 'Selon ton adresse IP', en: 'From your IP address',
 }
 
-// Zona decisa (menu o profilo): da qui in poi il geo IP ancora in volo non la tocca piu'.
-function mostra(z: Zona) {
+function leggiPosizione(): Posizione | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(LS_POS) || 'null')
+    return p && (isZona(p.z) || p.z === 'italia') && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? p : null
+  } catch { return null }
+}
+
+// CAP (4 cifre = Svizzera, 5 = Italia) o nome di localita -> posizione, con OpenStreetMap
+// (Nominatim). Si chiama solo quando il lettore conferma il modulo.
+async function cercaPosizione(testo: string, lang: Lang): Promise<Posizione | null> {
+  const t = testo.trim()
+  const q = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', limit: '1', 'accept-language': lang })
+  if (/^\d{4}$/.test(t)) { q.set('postalcode', t); q.set('countrycodes', 'ch') }
+  else if (/^\d{5}$/.test(t)) { q.set('postalcode', t); q.set('countrycodes', 'it') }
+  else { q.set('q', t); q.set('countrycodes', 'ch,it') }
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?${q}`)
+  if (!r.ok) return null
+  const g = (await r.json())?.[0]
+  if (!g) return null
+  const a = g.address || {}
+  const paese = String(a.country_code || '').toLowerCase()
+  const cap = String(a.postcode || (/^\d{4,5}$/.test(t) ? t : ''))
+  let z: ZonaFascia | null = null
+  if (paese === 'it' || paese === 'sm' || paese === 'va') z = 'italia'
+  else if (paese === 'ch') {
+    const cantone = String(a['ISO3166-2-lvl4'] || '').replace(/^CH-/i, '').toUpperCase()
+    // Grigioni: le valli italofone (Poschiavo, Bregaglia, Mesolcina) si riconoscono dal CAP
+    z = (cantone === 'GR' && cap) || !CANTONE_ZONA[cantone] ? zonaDaCap(cap) : CANTONE_ZONA[cantone]
+  }
+  if (!z) return null
+  const nome = a.city || a.town || a.village || a.municipality || a.suburb || String(g.display_name || '').split(',')[0]
+  return { z, lat: Number(g.lat), lon: Number(g.lon), label: [cap, nome].filter(Boolean).join(' ') }
+}
+
+// Con una posizione scelta: prima le notizie dei luoghi piu' vicini, poi quelle senza
+// luogo riconosciuto (nell'ordine per data in cui arrivano).
+function perVicinanza(cards: CardRegione[], p: Posizione | null): CardRegione[] {
+  if (!p) return cards
+  const dist = (c: CardRegione) => c.geo?.length ? Math.min(...c.geo.map(g => distanzaKm([p.lat, p.lon], g))) : Infinity
+  return cards.map((c, i) => ({ c, i, d: dist(c) })).sort((a, b) => a.d - b.d || a.i - b.i).map(x => x.c)
+}
+
+// Zona decisa (menu, profilo o posizione scelta): da qui in poi il geo IP ancora in volo non la tocca piu'.
+function mostra(z: ZonaFascia) {
   document.documentElement.removeAttribute('data-zona-provvisoria')
   document.documentElement.setAttribute('data-zona', z)
 }
@@ -35,6 +87,12 @@ function mostra(z: Zona) {
 export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: Lang; perZona: Record<ZonaFascia, CardRegione[]>; quante?: number }) {
   // Posizione rilevata dall'IP, solo da mostrare (come "Dal tuo indirizzo IP" di Google).
   const [luogo, setLuogo] = useState('')
+  // Posizione scritta dal lettore e stato del modulo «Modifica posizione».
+  const [posizione, setPosizione] = useState<Posizione | null>(null)
+  const [apri, setApri] = useState(false)
+  const [testo, setTesto] = useState('')
+  const [errore, setErrore] = useState('')
+  const [cerca, setCerca] = useState(false)
 
   // Il profilo dell'utente loggato (CAP/cantone) vale piu' del geo IP, ma meno di
   // ?zona= e della scelta manuale di sessione: si controlla dopo il caricamento.
@@ -44,6 +102,9 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
     let annulla = false
     ;(async () => {
       try {
+        // Posizione scelta dal lettore: vale piu' di IP e profilo (la zona l'ha gia' messa lo script nel <head>).
+        const scelta = leggiPosizione()
+        if (scelta) { setPosizione(scelta); return }
         const g = await fetch(`${ADMIN}/api/pubblico/geo`).then(r => (r.ok ? r.json() : null)).catch(() => null)
         if (annulla) return
         // SIM svizzera in roaming in Italia: IP svizzero ma fuso orario italiano (lib/zona-head.ts).
@@ -75,10 +136,30 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
     try { sessionStorage.setItem(SS_KEY, z) } catch {}
   }
 
+  async function conferma(e: FormEvent) {
+    e.preventDefault()
+    if (!testo.trim() || cerca) return
+    setCerca(true); setErrore('')
+    try {
+      const p = await cercaPosizione(testo, lang)
+      if (!p) { setErrore(NON_TROVATO[lang]); return }
+      try { localStorage.setItem(LS_POS, JSON.stringify(p)); sessionStorage.removeItem(SS_KEY) } catch {}
+      setPosizione(p); setApri(false); setTesto('')
+      mostra(p.z)
+    } catch { setErrore(NON_TROVATO[lang]) } finally { setCerca(false) }
+  }
+
+  // Torna alla posizione automatica (IP, fuso orario, profilo): si ricarica la pagina
+  // cosi lo script nel <head> la ricalcola da capo.
+  function automatica() {
+    try { localStorage.removeItem(LS_POS); localStorage.removeItem(LS_AUTO); sessionStorage.removeItem(SS_KEY) } catch {}
+    window.location.reload()
+  }
+
   return (
     <>
       {[...ZONE, 'italia' as const].map(zona => {
-        const cards = (perZona[zona] || []).slice(0, quante)
+        const cards = perVicinanza(perZona[zona] || [], posizione).slice(0, quante)
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-14">
@@ -92,14 +173,25 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                   {ZONE.map(z => <option key={z} value={z}>{ZONA_LABEL[z][lang]}</option>)}
                 </select>
                 </>)}
-                {luogo && (
-                  <span className="inline-flex items-center gap-1 text-[12px] text-corpo/55" title={luogo === ITALIA[lang] ? DAL_FUSO[lang] : DAL_TUO_IP[lang]}>
+                {(posizione || luogo) && (
+                  <span className="inline-flex items-center gap-1 text-[12px] text-corpo/55" title={posizione ? SCELTA_DA_TE[lang] : luogo === ITALIA[lang] ? DAL_FUSO[lang] : DAL_TUO_IP[lang]}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>
-                    {luogo}
+                    {posizione ? posizione.label : luogo}
                   </span>
                 )}
+                <button type="button" onClick={() => { setApri(v => !v); setErrore('') }} aria-expanded={apri}
+                  className="text-[12px] text-corpo underline underline-offset-2 hover:text-primary">{MODIFICA[lang]}</button>
               </label>
             </div>
+            {apri && (
+              <form onSubmit={conferma} className="-mt-2 mb-6 flex flex-wrap items-center justify-end gap-2 text-[13px]">
+                <input value={testo} onChange={e => setTesto(e.target.value)} placeholder={CAP_LUOGO[lang]} aria-label={CAP_LUOGO[lang]} autoFocus
+                  className="border border-line rounded-lg px-2.5 py-1.5 bg-transparent text-ink w-[200px]" />
+                <button type="submit" disabled={cerca || !testo.trim()} className="rounded-lg bg-primary text-white px-3 py-1.5 font-medium disabled:opacity-50">OK</button>
+                {posizione && <button type="button" onClick={automatica} className="text-corpo underline underline-offset-2 hover:text-primary">{AUTOMATICA[lang]}</button>}
+                {errore && <span className="w-full text-right text-[12px] text-red-600">{errore}</span>}
+              </form>
+            )}
             <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[37px] gap-y-10`}>
               {cards.map((a, i) => (
                 <div key={a.id}>

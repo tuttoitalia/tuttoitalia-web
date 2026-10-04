@@ -4,6 +4,7 @@ import {
   categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import type { ZonaFascia } from '@/lib/regioni'
+import { coordArticolo } from '@/lib/luoghi-coord'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
@@ -146,7 +147,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
   // si prendono le successive notizie locali non ancora mostrate.
   const inPrimaPagina = new Set<string>([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
-  const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name , pos: stileFoto(a.thumb ? a.focus_thumb : a.focus_image, 1.9)?.objectPosition ?? null })
+  const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name , pos: stileFoto(a.thumb ? a.focus_thumb : a.focus_image, 1.9)?.objectPosition ?? null, geo: coordArticolo(a.title, a.subtitle) })
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
   // altrimenti la fascia sparirebbe del tutto per chi abita in quella zona.
@@ -155,7 +156,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
     const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
-    return tutte.slice(0, Q.regione).map(slimCard)
+    // Il triplo delle notizie da mostrare: con una posizione scelta dal lettore il componente
+    // mette prima le piu' vicine (si vedono comunque solo Q.regione).
+    return tutte.slice(0, Q.regione * 3).map(slimCard)
   }
   // Chi si collega dall'Italia non vede mai una zona svizzera: solo notizie sull'Italia, o niente.
   const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca'), italia: locali('italia') } as Record<ZonaFascia, CardRegione[]>
