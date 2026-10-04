@@ -235,7 +235,10 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .zona-band { display: none; }
 html[data-zona="italiana"] .zona-band[data-z="italiana"],
 html[data-zona="francese"] .zona-band[data-z="francese"],
-html[data-zona="tedesca"] .zona-band[data-z="tedesca"] { display: block; }
+html[data-zona="tedesca"] .zona-band[data-z="tedesca"],
+html[data-zona="italia"] .zona-band[data-z="italia"] { display: block; }
+/* zona non ancora confermata dal geo IP: spazio tenuto, contenuto nascosto */
+html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 
 /* ===== Menu rubriche in stile Corriere Style (30.09.2026) =====
    Misure prese da style.corriere.it: voce alta 40px, 10px ai lati, testo 14px nero.

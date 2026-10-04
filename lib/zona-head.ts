@@ -13,23 +13,28 @@ export const LS_AUTO = 'zona-auto'
 // il JavaScript della pagina. Mette la zona su <html data-zona="..."> e il CSS
 // (globals.css, .zona-band) mostra subito la fascia giusta, gia' presente nell'HTML.
 // Ordine: (0) ?zona= nell'URL, (1) scelta manuale di questa sessione, (2) zona
-// automatica ricordata (7 giorni), (3) prima visita in home: la fascia compare SUBITO
-// con la Svizzera tedesca (la zona con piu' lettori) segnata come provvisoria, e il
-// geo IP, chiesto in parallelo, la sostituisce sul posto (stesso spazio, niente salti).
-// Se il geo dice "fuori Svizzera" la fascia si toglie e la cosa viene ricordata.
+// automatica ricordata (7 giorni), (3) prima visita in home: la Svizzera tedesca (la zona
+// con piu' lettori). (2) e (3) sono provvisorie: in home il geo IP viene chiesto SEMPRE e
+// le corregge sul posto, cosi chi era a Zurigo e oggi si collega dall'Italia non vede
+// piu' la zona svizzera ricordata. Dall'Italia la zona e' 'italia' (solo notizie
+// sull'Italia, se ci sono); da qualunque altro paese nessuna fascia. Finche' la zona e'
+// provvisoria la fascia occupa il suo spazio ma resta invisibile (globals.css): chi e'
+// in Italia non vede mai, nemmeno per un istante, notizie di una zona svizzera.
 export const ZONA_HEAD_SCRIPT = `(function(){try{
-var d=document.documentElement,Z=['italiana','francese','tedesca'],ok=function(z){return Z.indexOf(z)>=0};
+var d=document.documentElement,Z=['italiana','francese','tedesca','italia'],ok=function(z){return Z.indexOf(z)>=0};
 var z=new URLSearchParams(location.search).get('zona');
 if(!ok(z)){try{z=sessionStorage.getItem('${SS_KEY}')}catch(e){}}
-var c=null;if(!ok(z)){try{c=JSON.parse(localStorage.getItem('${LS_AUTO}')||'null');if(c&&Date.now()-c.t<6048e5){if(c.z==='nessuna')return;z=c.z}}catch(e){}}
 if(ok(z)){d.setAttribute('data-zona',z);return}
-if(!/^\\/(de|fr|en)?\\/?$/.test(location.pathname))return;
-d.setAttribute('data-zona','tedesca');d.setAttribute('data-zona-provvisoria','1');
+var home=/^\\/(de|fr|en)?\\/?$/.test(location.pathname),c=null;
+try{c=JSON.parse(localStorage.getItem('${LS_AUTO}')||'null');if(c&&!(Date.now()-c.t<6048e5))c=null}catch(e){}
+if(c&&ok(c.z))d.setAttribute('data-zona',c.z);else if(!c&&home)d.setAttribute('data-zona','tedesca');
+if(!home)return;
+d.setAttribute('data-zona-provvisoria','1');
 fetch('${ADMIN}/api/pubblico/geo').then(function(r){return r.ok?r.json():null}).then(function(g){
-if(!g)return;var n=ok(g.zona)?g.zona:'nessuna';
+if(!g){d.removeAttribute('data-zona-provvisoria');return}var p=String(g.country||'').toUpperCase(),n=(p==='IT'||p==='SM'||p==='VA')?'italia':(p==='CH'&&ok(g.zona))?g.zona:'nessuna';
 try{localStorage.setItem('${LS_AUTO}',JSON.stringify({z:n,t:Date.now()}))}catch(e){}
 if(!d.getAttribute('data-zona-provvisoria'))return;
 d.removeAttribute('data-zona-provvisoria');
 if(n==='nessuna')d.removeAttribute('data-zona');else d.setAttribute('data-zona',n);
-}).catch(function(){});
+}).catch(function(){d.removeAttribute('data-zona-provvisoria')});
 }catch(e){}})();`

@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { CAT_LANG, rubricheSorelle, youtubeEmbed, type Lang } from './i18n'
-import { type Zona, isZona, zoneDaArticolo } from './regioni'
+import { type Zona, isZona, zoneDaArticolo, parlaDiItalia } from './regioni'
 import { articoloScaduto } from './scadenze'
 import type { Focus } from './foto-focus'
 import { tagArtistaCitta, parlaDi } from './tag-artista'
@@ -178,6 +178,14 @@ export function articoliPerZona(lang: Lang, zona: Zona, n = 6, giorni = 120): Ar
   const limite = Date.now() - giorni * 86400000
   return articoliByLang(lang)
     .filter(a => a.zone.includes(zona) && !a.scaduto && !!a.date && new Date(a.date).getTime() >= limite)
+    .slice(0, n)
+}
+// Notizie che parlano DELL'Italia (luoghi, politica, cultura) per chi visita il sito
+// dall'Italia: stessa finestra temporale della fascia regionale. Vedi parlaDiItalia.
+export function articoliItalia(lang: Lang, n = 6, giorni = 120): Articolo[] {
+  const limite = Date.now() - giorni * 86400000
+  return articoliByLang(lang)
+    .filter(a => !a.scaduto && !!a.date && new Date(a.date).getTime() >= limite && parlaDiItalia(a.title, a.subtitle, a.zone))
     .slice(0, n)
 }
 // Ordine della PRIMA PAGINA (digest home): prima gli articoli con `home_pos`

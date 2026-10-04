@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import {
   articoliByLang, articoliHome, LEGGI, DI, articoliInEvidenza, articoliConVideo,
-  categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, CINEMA_SLUG, type Lang, type Articolo,
+  categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
-import type { Zona } from '@/lib/regioni'
+import type { ZonaFascia } from '@/lib/regioni'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
@@ -150,14 +150,15 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
   // altrimenti la fascia sparirebbe del tutto per chi abita in quella zona.
-  const locali = (z: Zona) => {
-    const scegli = (giorni: number) => articoliPerZona(lang, z, 60, giorni).filter(a => !inPrimaPagina.has(a.slug))
+  const locali = (z: ZonaFascia) => {
+    const scegli = (giorni: number) => (z === 'italia' ? articoliItalia(lang, 60, giorni) : articoliPerZona(lang, z, 60, giorni)).filter(a => !inPrimaPagina.has(a.slug))
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
     const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
     return tutte.slice(0, Q.regione).map(slimCard)
   }
-  const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca') } as Record<Zona, CardRegione[]>
+  // Chi si collega dall'Italia non vede mai una zona svizzera: solo notizie sull'Italia, o niente.
+  const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca'), italia: locali('italia') } as Record<ZonaFascia, CardRegione[]>
 
   const video = articoliConVideo(lang, Q.video)
   // Rubriche in home: quelle scelte nel gestionale (in quell'ordine); se non

@@ -4,7 +4,7 @@ import { colonneGriglia } from '@/lib/griglia'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { LEGGI, type Lang } from '@/lib/i18n'
-import { type Zona, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, LA_TUA_ZONA, zonaDaProfilo, isZona } from '@/lib/regioni'
+import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, DALL_ITALIA, LA_TUA_ZONA, zonaDaProfilo, isZona } from '@/lib/regioni'
 import { leggiMembro } from '@/lib/membro'
 import { imgProps } from '@/lib/img'
 import { SS_KEY, LS_AUTO } from '@/lib/zona-head'
@@ -25,29 +25,27 @@ function mostra(z: Zona) {
   document.documentElement.setAttribute('data-zona', z)
 }
 
-// Fascia «Dalla tua regione» in cima alla home. Le tre zone sono gia' nell'HTML
-// statico; quale si vede lo decide l'attributo data-zona messo dallo script nel <head> (lib/zona-head.ts).
+// Fascia «Dalla tua regione» in cima alla home. Le tre zone svizzere (piu' la fascia
+// «Dall'Italia» per chi si collega dall'Italia) sono gia' nell'HTML statico; quale si vede lo decide l'attributo data-zona messo dallo script nel <head> (lib/zona-head.ts).
 // Se non si risolve nessuna zona, o una zona non ha notizie locali, non compare nulla.
-export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: Lang; perZona: Record<Zona, CardRegione[]>; quante?: number }) {
+export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: Lang; perZona: Record<ZonaFascia, CardRegione[]>; quante?: number }) {
   // Posizione rilevata dall'IP, solo da mostrare (come "Dal tuo indirizzo IP" di Google).
   const [luogo, setLuogo] = useState('')
-  useEffect(() => {
-    let vivo = true
-    fetch(`${ADMIN}/api/pubblico/geo`).then(r => (r.ok ? r.json() : null)).then((g) => {
-      if (!vivo || !g) return
-      const nome = [g.city, g.country && g.country !== 'CH' ? g.country : ''].filter(Boolean).join(', ')
-      if (nome) setLuogo(nome)
-    }).catch(() => {})
-    return () => { vivo = false }
-  }, [])
 
   // Il profilo dell'utente loggato (CAP/cantone) vale piu' del geo IP, ma meno di
   // ?zona= e della scelta manuale di sessione: si controlla dopo il caricamento.
+  // Solo se il visitatore e' in Svizzera: chi abita a Zurigo ma si collega dall'Italia
+  // vede le notizie sull'Italia (o niente), mai la sua zona svizzera.
   useEffect(() => {
     let annulla = false
     ;(async () => {
       try {
-        if (isZona(new URLSearchParams(window.location.search).get('zona'))) return
+        const g = await fetch(`${ADMIN}/api/pubblico/geo`).then(r => (r.ok ? r.json() : null)).catch(() => null)
+        if (annulla) return
+        const nome = g ? [g.city, g.country && g.country !== 'CH' ? g.country : ''].filter(Boolean).join(', ') : ''
+        if (nome) setLuogo(nome)
+        if (g?.country && g.country !== 'CH') return
+        { const q = new URLSearchParams(window.location.search).get('zona'); if (isZona(q) || q === 'italia') return }
         try { localStorage.removeItem('zona-scelta') } catch {}
         try { if (isZona(sessionStorage.getItem(SS_KEY))) return } catch {}
         const m = leggiMembro()
@@ -71,19 +69,21 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
 
   return (
     <>
-      {ZONE.map(zona => {
+      {[...ZONE, 'italia' as const].map(zona => {
         const cards = (perZona[zona] || []).slice(0, quante)
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-14">
             <div className="bordered-title flex items-center justify-between gap-3 flex-wrap">
-              <h3 className="bt-heading">{DALLA_TUA_REGIONE[lang]}</h3>
+              <h3 className="bt-heading">{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h3>
               <label className="flex items-center gap-1.5 text-[13px] text-corpo">
+                {zona !== 'italia' && (<>
                 <span className="hidden sm:inline">{LA_TUA_ZONA[lang]}:</span>
                 <select value={zona} onChange={e => scegli(e.target.value as Zona)} aria-label={LA_TUA_ZONA[lang]}
                   className="border border-line rounded-lg px-2 py-1 bg-transparent text-ink text-[13px] font-medium">
                   {ZONE.map(z => <option key={z} value={z}>{ZONA_LABEL[z][lang]}</option>)}
                 </select>
+                </>)}
                 {luogo && (
                   <span className="inline-flex items-center gap-1 text-[12px] text-corpo/55" title={DAL_TUO_IP[lang]}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>

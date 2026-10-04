@@ -118,3 +118,42 @@ export function zoneDaArticolo(titolo?: string | null, sottotitolo?: string | nu
 export function isZona(v: unknown): v is Zona {
   return v === 'italiana' || v === 'francese' || v === 'tedesca'
 }
+
+// Visitatori dall'Italia: la fascia «Dalla tua regione» mostra solo notizie che parlano
+// DELL'Italia (luoghi, politica, cultura), mai una zona svizzera. Se non ce ne sono, niente fascia.
+export type ZonaFascia = Zona | 'italia'
+export const DALL_ITALIA: Record<Lang, string> = {
+  it: "Dall'Italia", de: 'Aus Italien', fr: "D'Italie", en: 'From Italy',
+}
+// Luoghi italiani (citta, regioni) nelle quattro lingue del sito. Esclusi nomi ambigui
+// con parole comuni (es. "potenza", "marche").
+const LUOGHI_ITALIA = [
+  'italia', 'italien', 'italie', 'italy',
+  'roma', 'rom', 'rome', 'milano', 'mailand', 'milan', 'napoli', 'neapel', 'naples', 'torino', 'turin',
+  'firenze', 'florenz', 'florence', 'venezia', 'venedig', 'venise', 'venice', 'bologna', 'genova', 'genua',
+  'gênes', 'genoa', 'palermo', 'bari', 'catania', 'verona', 'trieste', 'taranto', 'lecce', 'padova', 'padua',
+  'brescia', 'bergamo', 'como', 'varese', 'parma', 'modena', 'perugia', 'assisi', 'cagliari', 'ancona',
+  'pescara', 'salerno', 'reggio calabria', 'cosenza', 'messina', 'siracusa', 'trento', 'bolzano', 'bozen',
+  'aosta', 'sanremo', 'rimini', 'pisa', 'siena', 'matera', 'campobasso', "l'aquila", 'amalfi', 'capri',
+  'sorrento', 'cortina', 'otranto', 'salento',
+  'lombardia', 'lombardei', 'lombardie', 'lombardy', 'piemonte', 'piemont', 'piémont', 'piedmont',
+  'veneto', 'venetien', 'liguria', 'ligurien', 'ligurie', 'toscana', 'toskana', 'toscane', 'tuscany',
+  'emilia-romagna', 'lazio', 'latium', 'campania', 'kampanien', 'campanie', 'puglia', 'apulien', 'pouilles',
+  'apulia', 'sicilia', 'sizilien', 'sicile', 'sicily', 'sardegna', 'sardinien', 'sardaigne', 'sardinia',
+  'calabria', 'kalabrien', 'calabre', 'basilicata', 'abruzzo', 'abruzzen', 'abruzzes', 'molise', 'umbria',
+  'umbrien', 'ombrie', 'friuli', 'trentino', 'alto adige', 'südtirol', "valle d'aosta",
+]
+const POLITICA_ITALIA = /\b(mattarella|meloni|quirinale|palazzo chigi|montecitorio|parlamento italiano|governo italiano|referendum costituzionale|referendum abrogativ\w*|elezioni politiche)\b/iu
+// Parla della Svizzera: allora non e' una notizia "dall'Italia" (concerti di artisti italiani a
+// Zurigo, film italiani nelle sale svizzere, Comites, consolati...).
+const SVIZZERA = /(svizzer|svizzera|elvetic|schweiz|suisse|switzerland|swiss|ticino|tessin|comites|biograf|biograph)/iu
+
+export function parlaDiItalia(titolo?: string | null, sottotitolo?: string | null, zone: Zona[] = []): boolean {
+  if (zone.length) return false
+  const t = titolo || ''
+  if (SVIZZERA.test(t)) return false
+  // Il luogo deve stare nel TITOLO: i sottotitoli citano l'Italia anche per un concerto
+  // all'Hallenstadion o un'officina italiana a Spreitenbach.
+  if (POLITICA_ITALIA.test(`${t}  ${sottotitolo || ''}`)) return true
+  return LUOGHI_ITALIA.some(l => new RegExp(`(^|[^\\p{L}])${esc(l)}([^\\p{L}]|$)`, 'iu').test(t))
+}
