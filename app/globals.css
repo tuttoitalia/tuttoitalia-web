@@ -237,6 +237,11 @@ html[data-zona="italiana"] .zona-band[data-z="italiana"],
 html[data-zona="francese"] .zona-band[data-z="francese"],
 html[data-zona="tedesca"] .zona-band[data-z="tedesca"],
 html[data-zona="italia"] .zona-band[data-z="italia"] { display: block; }
+/* Lettore in Italia (data-paese, lib/zona-head.ts): i segnaposto sono eventi in Svizzera,
+   quindi lo spazio sparisce del tutto se l'ad-server non manda un banner italiano.
+   Con il leaderboard in testata sparisce anche la sua fascia grigia. */
+html[data-paese="it"] [data-banner-tipo="segnaposto"],
+html[data-paese="it"] section:has(> .container-tt > [data-banner-tipo="segnaposto"]) { display: none; }
 /* zona non ancora confermata dal geo IP: spazio tenuto, contenuto nascosto */
 html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 

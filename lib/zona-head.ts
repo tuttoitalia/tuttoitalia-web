@@ -24,6 +24,9 @@ export const LS_POS = 'zona-posizione'
 // sull'Italia, se ci sono); da qualunque altro paese nessuna fascia. Finche' la zona e'
 // provvisoria la fascia occupa il suo spazio ma resta invisibile (globals.css): chi e'
 // in Italia non vede mai, nemmeno per un istante, notizie di una zona svizzera.
+// data-paese="it" (su TUTTE le pagine): il lettore e' in Italia (fuso orario italiano,
+// posizione italiana scelta a mano o geo IP italiano ricordato). Serve ai banner: niente
+// segnaposto svizzeri (globals.css) e luogo=it all'ad-server (lib/banner-luogo.ts).
 // Roaming: con una SIM svizzera in Italia il traffico mobile esce dalla rete dell'operatore
 // svizzero e l'IP risulta in Svizzera (es. Sunrise, Bellinzona). Il fuso orario del
 // dispositivo invece lo imposta il telefono sul posto: 'Europe/Rome' vince sull'IP svizzero.
@@ -31,6 +34,8 @@ export const FUSI_ITALIA = /^Europe\/(Rome|Vatican|San_Marino)$/
 export const ZONA_HEAD_SCRIPT = `(function(){try{
 var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var fi=/^Europe\\/(Rome|Vatican|San_Marino)$/.test(tz);
 var d=document.documentElement,Z=['italiana','francese','tedesca','italia'],ok=function(z){return Z.indexOf(z)>=0};
+var pi=fi;try{var p0=JSON.parse(localStorage.getItem('${LS_POS}')||'null');var a0=JSON.parse(localStorage.getItem('${LS_AUTO}')||'null');if(p0&&ok(p0.z))pi=p0.z==='italia';else if(a0&&a0.z==='italia')pi=true}catch(e){}
+if(pi)d.setAttribute('data-paese','it');
 var z=new URLSearchParams(location.search).get('zona');
 if(!ok(z)){try{z=sessionStorage.getItem('${SS_KEY}')}catch(e){}}
 if(ok(z)){d.setAttribute('data-zona',z);return}
@@ -43,6 +48,7 @@ d.setAttribute('data-zona-provvisoria','1');
 fetch('${ADMIN}/api/pubblico/geo').then(function(r){return r.ok?r.json():null}).then(function(g){
 if(!g){d.removeAttribute('data-zona-provvisoria');return}var p=String(g.country||'').toUpperCase(),n=(p==='IT'||p==='SM'||p==='VA'||(p==='CH'&&fi))?'italia':(p==='CH'&&ok(g.zona))?g.zona:'nessuna';
 try{localStorage.setItem('${LS_AUTO}',JSON.stringify({z:n,t:Date.now()}))}catch(e){}
+if(n==='italia')d.setAttribute('data-paese','it');else if(!fi)d.removeAttribute('data-paese');
 if(!d.getAttribute('data-zona-provvisoria'))return;
 d.removeAttribute('data-zona-provvisoria');
 if(n==='nessuna')d.removeAttribute('data-zona');else d.setAttribute('data-zona',n);

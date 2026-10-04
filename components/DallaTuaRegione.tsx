@@ -146,6 +146,9 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
       try { localStorage.setItem(LS_POS, JSON.stringify(p)); sessionStorage.removeItem(SS_KEY) } catch {}
       setPosizione(p); setApri(false); setTesto('')
       mostra(p.z)
+      // Paese per i banner (lib/banner-luogo.ts): vale dal prossimo caricamento dei banner
+      if (p.z === 'italia') document.documentElement.setAttribute('data-paese', 'it')
+      else document.documentElement.removeAttribute('data-paese')
     } catch { setErrore(NON_TROVATO[lang]) } finally { setCerca(false) }
   }
 

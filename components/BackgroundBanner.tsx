@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import { imgW } from '@/lib/img'
+import { luogoBanner } from '@/lib/banner-luogo'
 import AdCode from '@/components/AdCode'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -49,7 +50,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
   useEffect(() => {
     let alive = true
     const pos = POSIZIONE[slot] ?? (slot.startsWith('articolo') ? 'articolo_background' : slot)
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}`)
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}`)
       .then(r => (r.ok ? r.json() : null))
       .then((arr: Banner[] | null) => {
         if (alive && Array.isArray(arr) && arr.length) { const b = pescaBanner(arr); if (b) setBanner(b) }
@@ -90,7 +91,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
   )
 
   return (
-    <section ref={ref} className="w-full my-12">
+    <section ref={ref} data-banner-tipo={codice || banner?.imageUrl ? 'campagna' : 'segnaposto'} className="w-full my-12">
       <div className="ad-label mb-2">{LABEL[lang] || LABEL.it}</div>
       {codice ? (
         <div className="container-tt"><AdCode html={codice} /></div>

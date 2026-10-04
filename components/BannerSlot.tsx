@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { pescaBanner } from '@/lib/pesca-banner'
 import { imgW } from '@/lib/img'
 import { linkSegnaposto } from '@/lib/banner-link'
+import { luogoBanner } from '@/lib/banner-luogo'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -108,7 +109,7 @@ export default function BannerSlot({
   useEffect(() => {
     let alive = true
     const posizione = POSIZIONE_GESTIONALE[slot] ?? slot
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}`)
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}`)
       .then(r => (r.ok ? r.json() : null))
       .then((arr: Banner[] | null) => {
         if (!alive || !Array.isArray(arr) || arr.length === 0) return
