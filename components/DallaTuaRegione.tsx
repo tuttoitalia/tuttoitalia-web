@@ -7,7 +7,7 @@ import { LEGGI, type Lang } from '@/lib/i18n'
 import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, DALL_ITALIA, LA_TUA_ZONA, zonaDaProfilo, isZona } from '@/lib/regioni'
 import { leggiMembro } from '@/lib/membro'
 import { imgProps } from '@/lib/img'
-import { SS_KEY, LS_AUTO } from '@/lib/zona-head'
+import { SS_KEY, LS_AUTO, FUSI_ITALIA } from '@/lib/zona-head'
 
 // Card leggera (niente body): solo cio' che serve alla fascia.
 export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null }
@@ -45,6 +45,8 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         const nome = g ? [g.city, g.country && g.country !== 'CH' ? g.country : ''].filter(Boolean).join(', ') : ''
         if (nome) setLuogo(nome)
         if (g?.country && g.country !== 'CH') return
+        // SIM svizzera in roaming in Italia: IP svizzero ma fuso orario italiano (lib/zona-head.ts)
+        try { if (FUSI_ITALIA.test(Intl.DateTimeFormat().resolvedOptions().timeZone || '')) return } catch {}
         { const q = new URLSearchParams(window.location.search).get('zona'); if (isZona(q) || q === 'italia') return }
         try { localStorage.removeItem('zona-scelta') } catch {}
         try { if (isZona(sessionStorage.getItem(SS_KEY))) return } catch {}

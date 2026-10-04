@@ -20,7 +20,12 @@ export const LS_AUTO = 'zona-auto'
 // sull'Italia, se ci sono); da qualunque altro paese nessuna fascia. Finche' la zona e'
 // provvisoria la fascia occupa il suo spazio ma resta invisibile (globals.css): chi e'
 // in Italia non vede mai, nemmeno per un istante, notizie di una zona svizzera.
+// Roaming: con una SIM svizzera in Italia il traffico mobile esce dalla rete dell'operatore
+// svizzero e l'IP risulta in Svizzera (es. Sunrise, Bellinzona). Il fuso orario del
+// dispositivo invece lo imposta il telefono sul posto: 'Europe/Rome' vince sull'IP svizzero.
+export const FUSI_ITALIA = /^Europe\/(Rome|Vatican|San_Marino)$/
 export const ZONA_HEAD_SCRIPT = `(function(){try{
+var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var fi=/^Europe\\/(Rome|Vatican|San_Marino)$/.test(tz);
 var d=document.documentElement,Z=['italiana','francese','tedesca','italia'],ok=function(z){return Z.indexOf(z)>=0};
 var z=new URLSearchParams(location.search).get('zona');
 if(!ok(z)){try{z=sessionStorage.getItem('${SS_KEY}')}catch(e){}}
@@ -31,7 +36,7 @@ if(c&&ok(c.z))d.setAttribute('data-zona',c.z);else if(!c&&home)d.setAttribute('d
 if(!home)return;
 d.setAttribute('data-zona-provvisoria','1');
 fetch('${ADMIN}/api/pubblico/geo').then(function(r){return r.ok?r.json():null}).then(function(g){
-if(!g){d.removeAttribute('data-zona-provvisoria');return}var p=String(g.country||'').toUpperCase(),n=(p==='IT'||p==='SM'||p==='VA')?'italia':(p==='CH'&&ok(g.zona))?g.zona:'nessuna';
+if(!g){d.removeAttribute('data-zona-provvisoria');return}var p=String(g.country||'').toUpperCase(),n=(p==='IT'||p==='SM'||p==='VA'||(p==='CH'&&fi))?'italia':(p==='CH'&&ok(g.zona))?g.zona:'nessuna';
 try{localStorage.setItem('${LS_AUTO}',JSON.stringify({z:n,t:Date.now()}))}catch(e){}
 if(!d.getAttribute('data-zona-provvisoria'))return;
 d.removeAttribute('data-zona-provvisoria');
