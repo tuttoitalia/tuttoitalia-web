@@ -116,12 +116,9 @@ function Apertura({ a }: { a: Articolo }) {
   )
 }
 
-const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
-const dataBreve = (d: string | null | undefined, lang: Lang) =>
-  d ? new Date(d).toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Zurich' }) : ''
 const nomeCat = (a: Articolo) => a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
 
-// Card della griglia (2-3 colonne): foto bassa, categoria, titolo. Niente sottotitolo.
+// Card della griglia (2-3 colonne): foto bassa, categoria, titolo. Niente sottotitolo ne' data.
 function CardCompatta({ a }: { a: Articolo }) {
   const img = a.thumb || a.image
   return (
@@ -134,7 +131,6 @@ function CardCompatta({ a }: { a: Articolo }) {
       </Link>
       <div className="mt-2.5 flex items-center gap-2 flex-wrap">
         {nomeCat(a) && <span className="uppercase-cat">{nomeCat(a)}</span>}
-        <span className="meta-text">{dataBreve(a.date, a.lang)}</span>
       </div>
       <Link href={`/news/${a.slug}`} className="block group mt-1">
         <h3 className="font-cooper font-semibold text-ink text-[18px] leading-[23px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</h3>
@@ -143,7 +139,7 @@ function CardCompatta({ a }: { a: Articolo }) {
   )
 }
 
-// Riga dell'elenco (2 colonne): miniatura a sinistra, titolo e data a destra.
+// Riga dell'elenco (2 colonne): miniatura a sinistra, titolo a destra (niente data).
 function RigaElenco({ a }: { a: Articolo }) {
   const img = a.thumb || a.image
   return (
@@ -153,8 +149,7 @@ function RigaElenco({ a }: { a: Articolo }) {
         <img {...imgProps(img, '120px', [240])} alt="" loading="lazy" className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] object-cover shrink-0 rounded-sm" />
       ) : <span className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] shrink-0 rounded-sm bg-line" />}
       <span className="min-w-0">
-        <span className="meta-text block">{dataBreve(a.date, a.lang)}</span>
-        <span className="block font-cooper font-semibold text-ink text-[16px] leading-[21px] mt-0.5 line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
+        <span className="block font-cooper font-semibold text-ink text-[16px] leading-[21px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
       </span>
     </Link>
   )
@@ -170,7 +165,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   const lang = cat.lang
   const nome = cat.name.replace(/\s*\([^)]*\)\s*$/, '')
   // Impaginazione compatta: la piu' recente grande, poi una griglia di card, poi
-  // (dopo il banner) un elenco a due colonne con miniatura, titolo e data.
+  // (dopo il banner) un elenco a due colonne con miniatura e titolo.
   const apertura = arts[0]
   const griglia = arts.slice(1, 7)
   const resto = arts.slice(7, 67)
