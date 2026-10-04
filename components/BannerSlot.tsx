@@ -199,9 +199,8 @@ export default function BannerSlot({
   // si confondevano con i contenuti del sito. Ogni banner immagine (campagna o
   // segnaposto) sta quindi dentro un riquadro grigio chiaro con bordo grigio scuro
   // e la scritta "Pubblicità" dentro la cornice: si vede subito che è pubblicità.
-  // Vale anche per i banner orizzontali dentro le pagine (articolo, continua lettura,
-  // eventi): solo il leaderboard in testata ha già la sua fascia grigia e resta com'è.
-  const incorniciato = !!(banner?.imageUrl || (!banner && placeholder)) && slot !== 'top-leaderboard'
+  // Vale per tutti i banner immagine, anche orizzontali e il leaderboard in testata.
+  const incorniciato = !!(banner?.imageUrl || (!banner && placeholder))
   const boxClass = incorniciato
     ? 'rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4'
     : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''

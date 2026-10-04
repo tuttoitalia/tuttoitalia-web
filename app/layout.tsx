@@ -85,10 +85,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Chi siamo per Google e i motori AI: testata, sito e ricerca interna (lib/schema.ts) */}
         <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(schemaSito())} />
         <LangSync />
-        {/* Leaderboard sopra la testata, in una fascia grigia come gli altri banner,
-            attaccata proprio in alto: nessuno spazio sopra (pt-0), solo un filo
-            di respiro sotto prima del menu. */}
-        <section className="bg-line/60 pt-0 pb-3">
+        {/* Leaderboard sopra la testata, in una fascia grigia, con la stessa cornice
+            degli altri banner: un filo di respiro sopra e sotto, cosi la cornice
+            non tocca il bordo della finestra. */}
+        <section className="bg-line/60 pt-3 pb-3">
           <div className="container-tt">
             <BannerSlot slot="top-leaderboard" variant="leaderboard" label="bottom" />
           </div>
