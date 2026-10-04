@@ -90,30 +90,28 @@ const PROSSIMI: Record<string, string> = {
   en: 'Upcoming Italian events in Switzerland',
 }
 
-// Riga orizzontale "wide-post" come le rubriche del sito storico
-function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
-  const img = a.thumb || a.image
+// Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica.
+function Apertura({ a }: { a: Articolo }) {
+  const img = a.image || a.thumb
   return (
-    <div className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8 md:mt-10">
+    <div>
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
+          <img {...imgProps(img, '(min-width: 1024px) 860px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" />
         )}
       </Link>
-      <div>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {a.category_name && (
-            <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
-          )}
-          {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-        </div>
-        <Link href={`/news/${a.slug}`} className="block group">
-          <h3 className="font-cooper font-semibold text-ink text-[20px] leading-6 sm:text-[24px] sm:leading-7 mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
-          {a.subtitle && <p className="font-sans text-[15px] leading-[22px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
-        </Link>
-        <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
+      <div className="mt-3 flex items-center gap-1.5 flex-wrap">
+        {a.category_name && (
+          <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
+        )}
+        {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
       </div>
+      <Link href={`/news/${a.slug}`} className="block group">
+        <h3 className="font-cooper font-bold text-ink text-[24px] leading-7 sm:text-[32px] sm:leading-[38px] mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
+        {a.subtitle && <p className="font-sans text-[16px] leading-[24px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
+      </Link>
+      <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
     </div>
   )
 }
@@ -186,16 +184,6 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
-      {/* ===== Banner in testa alla rubrica (sfondo grigio come il sito storico) ===== */}
-      <div className="bg-line py-5">
-        <div className="container-tt">
-          <BannerSlot slot={`rubrica-top`} variant="square" lang={lang} label="bottom" />
-        </div>
-      </div>
-
-      {/* ===== Guida stagionale al turismo in Italia (solo rubrica Turismo IT) ===== */}
-      {slug === 'turismo' && <TurismoGuida />}
-
       <div className="container-tt">
         {/* titolo rubrica + link eventi */}
         <div className="bordered-title !border-t-0 mt-6 flex-wrap">
@@ -213,15 +201,27 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
           <p className="text-adlabel font-sans py-10">Nessun articolo in questa rubrica.</p>
         ) : (
           <>
-            {apertura && <WideRow a={apertura} eager />}
-            {griglia.length > 0 && (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-[29px] gap-y-9 mt-9">
-                {griglia.map(a => <CardCompatta key={a.id} a={a} />)}
-              </div>
-            )}
+            {/* In alto: notizia di apertura a sinistra, banner della rubrica (piu' piccolo) a destra */}
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-x-[37px] gap-y-8 mt-8">
+              {apertura && <Apertura a={apertura} />}
+              <aside className="lg:pt-0">
+                <BannerSlot slot={`rubrica-top`} variant="sidebar" lang={lang} label="bottom" />
+              </aside>
+            </div>
           </>
         )}
       </div>
+
+      {/* ===== Guida stagionale al turismo in Italia (solo rubrica Turismo IT), sotto le notizie in alto ===== */}
+      {slug === 'turismo' && <div className="mt-10"><TurismoGuida /></div>}
+
+      {griglia.length > 0 && (
+        <div className="container-tt">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-[29px] gap-y-9 mt-9">
+            {griglia.map(a => <CardCompatta key={a.id} a={a} />)}
+          </div>
+        </div>
+      )}
 
       {/* ===== Banner a metà lista (blocco grigio pieno come il sito storico) ===== */}
       {arts.length > 7 && (
