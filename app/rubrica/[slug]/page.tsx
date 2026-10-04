@@ -118,6 +118,50 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
   )
 }
 
+const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
+const dataBreve = (d: string | null | undefined, lang: Lang) =>
+  d ? new Date(d).toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Zurich' }) : ''
+const nomeCat = (a: Articolo) => a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
+
+// Card della griglia (2-3 colonne): foto bassa, categoria, titolo. Niente sottotitolo.
+function CardCompatta({ a }: { a: Articolo }) {
+  const img = a.thumb || a.image
+  return (
+    <div className="flex flex-col">
+      <Link href={`/news/${a.slug}`} className="block zoom-foto">
+        {img && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" />
+        )}
+      </Link>
+      <div className="mt-2.5 flex items-center gap-2 flex-wrap">
+        {nomeCat(a) && <span className="uppercase-cat">{nomeCat(a)}</span>}
+        <span className="meta-text">{dataBreve(a.date, a.lang)}</span>
+      </div>
+      <Link href={`/news/${a.slug}`} className="block group mt-1">
+        <h3 className="font-cooper font-semibold text-ink text-[18px] leading-[23px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</h3>
+      </Link>
+    </div>
+  )
+}
+
+// Riga dell'elenco (2 colonne): miniatura a sinistra, titolo e data a destra.
+function RigaElenco({ a }: { a: Articolo }) {
+  const img = a.thumb || a.image
+  return (
+    <Link href={`/news/${a.slug}`} className="group flex gap-4 items-start py-4 border-b border-line">
+      {img ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img {...imgProps(img, '120px', [240])} alt="" loading="lazy" className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] object-cover shrink-0 rounded-sm" />
+      ) : <span className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] shrink-0 rounded-sm bg-line" />}
+      <span className="min-w-0">
+        <span className="meta-text block">{dataBreve(a.date, a.lang)}</span>
+        <span className="block font-cooper font-semibold text-ink text-[16px] leading-[21px] mt-0.5 line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
+      </span>
+    </Link>
+  )
+}
+
 export default async function RubricaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const cat = categoriaBySlug(slug)
@@ -127,8 +171,11 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   const arts = articoliByCategoria(slug).filter(a => a.lang === cat.lang)
   const lang = cat.lang
   const nome = cat.name.replace(/\s*\([^)]*\)\s*$/, '')
-  const primi = arts.slice(0, 4)
-  const resto = arts.slice(4, 44)
+  // Impaginazione compatta: la piu' recente grande, poi una griglia di card, poi
+  // (dopo il banner) un elenco a due colonne con miniatura, titolo e data.
+  const apertura = arts[0]
+  const griglia = arts.slice(1, 7)
+  const resto = arts.slice(7, 67)
   const HOME: Record<string, string> = { it: '/', de: '/de', fr: '/fr', en: '/en' }
   const ld = schemaRaccolta({
     nome: nome, descrizione: DESCRIZIONE[lang](nome), url: `${SITO}/rubrica/${slug}`, articoli: arts,
@@ -166,13 +213,18 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
           <p className="text-adlabel font-sans py-10">Nessun articolo in questa rubrica.</p>
         ) : (
           <>
-            {primi.map((a, i) => <WideRow key={a.id} a={a} eager={i === 0} />)}
+            {apertura && <WideRow a={apertura} eager />}
+            {griglia.length > 0 && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-[29px] gap-y-9 mt-9">
+                {griglia.map(a => <CardCompatta key={a.id} a={a} />)}
+              </div>
+            )}
           </>
         )}
       </div>
 
       {/* ===== Banner a metà lista (blocco grigio pieno come il sito storico) ===== */}
-      {arts.length > 4 && (
+      {arts.length > 7 && (
         <div className="bg-line py-12 my-10">
           <div className="container-tt">
             <BannerSlot slot={`rubrica-mid`} variant="square" lang={lang} label="top" />
@@ -181,8 +233,8 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
       )}
 
       {resto.length > 0 && (
-        <div className="container-tt mb-14">
-          {resto.map(a => <WideRow key={a.id} a={a} />)}
+        <div className="container-tt mb-14 grid md:grid-cols-2 gap-x-[29px]">
+          {resto.map(a => <RigaElenco key={a.id} a={a} />)}
         </div>
       )}
     </div>
