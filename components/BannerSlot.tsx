@@ -69,6 +69,7 @@ const POSIZIONE_GESTIONALE: Record<string, string> = {
   'home-bottom': 'home_bottom',
   'rubrica-top': 'rubrica_square_front',
   'rubrica-mid': 'rubrica_square_middle',
+  'rubrica-elenco': 'rubrica_square_bottom',
   'articolo-banner': 'articolo_leaderboard',
   'articolo-sidebar': 'articolo_bottom_news',
 }

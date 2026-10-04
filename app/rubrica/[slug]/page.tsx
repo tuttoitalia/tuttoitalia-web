@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Fragment } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tutteCategorie, categoriaBySlug, articoliByCategoria, rubricheSorelle, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
@@ -228,8 +229,19 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
       )}
 
       {resto.length > 0 && (
-        <div className="container-tt mb-14 grid md:grid-cols-2 gap-x-[29px]">
-          {resto.map(a => <RigaElenco key={a.id} a={a} />)}
+        <div className="container-tt mb-14 grid md:grid-cols-2 gap-x-[29px] md:grid-flow-dense">
+          {resto.map((a, i) => (
+            <Fragment key={a.id}>
+              <RigaElenco a={a} />
+              {/* Banner quadrato nella colonna destra, al posto di cinque righe (dalla quinta);
+                  grid-flow-dense fa scorrere le notizie nella colonna sinistra accanto */}
+              {i === 7 && resto.length >= 18 && (
+                <div className="py-4 md:col-start-2 md:row-start-5 md:row-span-5">
+                  <BannerSlot slot="rubrica-elenco" variant="sidebar" lang={lang} label="bottom" />
+                </div>
+              )}
+            </Fragment>
+          ))}
         </div>
       )}
     </div>
