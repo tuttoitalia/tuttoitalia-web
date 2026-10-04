@@ -49,7 +49,11 @@ jobs:
           # in ogni pagina). Mancavano: dopo lo switch del 30.09.2026 Analytics non riceveva nulla.
           NEXT_PUBLIC_GA_ID: G-EHRWQYQJLF,G-QN9N03MQL4
           NEXT_PUBLIC_ADSENSE_CLIENT: ca-pub-8957876484257067
-        run: npm run build   # export statico in ./out
+        # Eventi freschi dal gestionale (carosello locandine nella rubrica Eventi): se non
+        # riesce, resta l'ultima copia di content/eventi.json e il sito si pubblica lo stesso.
+        run: |
+          node scripts/export-eventi.mjs || echo "::warning::eventi non aggiornati, uso la copia nel repo"
+          npm run build   # export statico in ./out
 
       - name: Scrivi le regole di redirect nell'.htaccess
         env:

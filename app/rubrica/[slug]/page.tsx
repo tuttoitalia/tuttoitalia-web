@@ -7,6 +7,8 @@ import BannerSlot from '@/components/BannerSlot'
 import { imgProps } from '@/lib/img'
 import { schemaRaccolta, ldJson } from '@/lib/schema'
 import TurismoGuida from '@/components/TurismoGuida'
+import CaroselloLocandine from '@/components/CaroselloLocandine'
+import { locandineCarosello } from '@/lib/eventi'
 
 export function generateStaticParams() {
   return tutteCategorie().map(c => ({ slug: c.slug }))
@@ -170,6 +172,8 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   const apertura = arts[0]
   const griglia = arts.slice(1, 7)
   const resto = arts.slice(7, 67)
+  // Solo nella rubrica Eventi (nelle quattro lingue): locandine degli eventi media partner
+  const locandine = ['eventi', 'veranstaltungen', 'evenements', 'events'].includes(slug) ? locandineCarosello() : []
   const HOME: Record<string, string> = { it: '/', de: '/de', fr: '/fr', en: '/en' }
   const ld = schemaRaccolta({
     nome: nome, descrizione: DESCRIZIONE[lang](nome), url: `${SITO}/rubrica/${slug}`, articoli: arts,
@@ -213,8 +217,16 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
 
       {griglia.length > 0 && (
         <div className="container-tt">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-[29px] gap-y-9 mt-9">
-            {griglia.map(a => <CardCompatta key={a.id} a={a} />)}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-[29px] gap-y-9 mt-9 sm:grid-flow-dense">
+            {griglia.map((a, i) => (
+              <Fragment key={a.id}>
+                <CardCompatta a={a} />
+                {/* Rubrica Eventi: dopo la prima riga, il carosello delle locandine degli eventi media partner */}
+                {i === 2 && locandine.length > 0 && (
+                  <div className="col-span-full"><CaroselloLocandine lang={lang} locandine={locandine} /></div>
+                )}
+              </Fragment>
+            ))}
           </div>
         </div>
       )}

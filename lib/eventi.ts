@@ -39,6 +39,8 @@ export type Evento = {
   freeEntry: boolean
   lastTickets: boolean
   mediaPartner: boolean
+  locandina?: string | null      // Poster caricato nel gestionale (solo quello, non la foto header)
+  carosello?: boolean            // casella «Carosello locandine» del gestionale
   nuovo: boolean
   stato: string | null
   seoTitle: string | null
@@ -86,6 +88,18 @@ let _arch: Evento[] | null = null
  * il concerto diventa 404 butta via tutto il posizionamento che si era fatto.
  * Non entrano nel calendario né negli hub: quelli restano "cosa c'è in giro".
  */
+/** Locandine per il carosello della rubrica Eventi: eventi media partner non ancora svolti,
+ *  con il Poster caricato e la casella «Carosello locandine» attiva nel gestionale. */
+export function locandineCarosello(): { slug: string; title: string; locandina: string; url: string; data: string; luogo: string }[] {
+  const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+  return tuttiEventi()
+    .filter(e => e.carosello && e.mediaPartner && e.locandina && ((e.endISO || '').slice(0, 10) || e.date || '') >= oggi)
+    .map(e => ({
+      slug: e.slug, title: e.title, locandina: e.locandina!, url: eventoUrl(e.slug),
+      data: e.date ? e.date.split('-').reverse().join('.') : '', luogo: e.city || '',
+    }))
+}
+
 export function eventiArchivio(): Evento[] {
   if (!_arch) {
     _arch = leggi(FILE_ARCHIVIO)

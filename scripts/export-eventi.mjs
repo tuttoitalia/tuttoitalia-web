@@ -64,6 +64,9 @@ const COLS = [
   'is_sold_out', 'is_ingresso_libero', 'is_media_partner', 'is_ultimi_biglietti',
   'stato_evento', 'seo_title', 'seo_description', 'created_at',
 ].join(',')
+// Casella «Carosello locandine» del gestionale (colonna aggiunta il 04.10.2026). Finche'
+// la colonna non c'e' PostgREST risponde 400: si riprova senza, come per "approvato".
+let colsSelect = COLS + ',in_carosello_locandine'
 
 // "NEW": eventi aggiunti negli ultimi 6 giorni (soglia scelta per escludere gli
 // import in blocco storici e badge-are solo gli eventi davvero recenti)
@@ -145,7 +148,7 @@ async function fetchAll(conApprovazione = true, periodo = 'futuri') {
   const quando = periodo === 'passati' ? `date=lt.${today}` : `date=gte.${today}`
   for (let from = 0; ; from += pageSize) {
     const to = from + pageSize - 1
-    const url = `${SB}/rest/v1/events?select=${COLS}`
+    const url = `${SB}/rest/v1/events?select=${colsSelect}`
       + `&${quando}&attivo=eq.True&deleted_at=is.null&stato_evento=neq.Annullato`
       + (conApprovazione ? '&approvato=is.true' : '')
       + `&order=date.asc`
@@ -154,6 +157,11 @@ async function fetchAll(conApprovazione = true, periodo = 'futuri') {
     })
     if (!res.ok) {
       const testo = await res.text()
+      if (res.status === 400 && testo.includes('in_carosello_locandine') && colsSelect !== COLS) {
+        console.warn('[export-eventi] La colonna "in_carosello_locandine" non esiste ancora: carosello vuoto.')
+        colsSelect = COLS
+        return fetchAll(conApprovazione, periodo)
+      }
       if (conApprovazione && res.status === 400 && testo.includes('approvato')) {
         console.warn('[export-eventi] La colonna "approvato" non esiste ancora: lancia '
           + 'supabase/migrations/add_eventi_approvazione_promoter.sql. Per ora esporto senza il filtro.')
@@ -199,6 +207,9 @@ function toEvento(r) {
     freeEntry: bool(r.is_ingresso_libero),
     lastTickets: bool(r.is_ultimi_biglietti),
     mediaPartner: bool(r.is_media_partner),
+    // Locandina vera (solo il Poster, non la foto header) e casella del carosello
+    locandina: normalizzaImmagine(clean(r.poster_url)),
+    carosello: bool(r.in_carosello_locandine),
     nuovo: !!r.created_at && new Date(r.created_at).getTime() >= NUOVO_CUTOFF,
     stato: clean(r.stato_evento),
     seoTitle: clean(r.seo_title),
