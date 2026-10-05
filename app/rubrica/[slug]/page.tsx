@@ -217,13 +217,16 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
 
       {griglia.length > 0 && (
         <div className="container-tt">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-[29px] gap-y-9 mt-9 sm:grid-flow-dense">
+          {/* grid-cols-1 anche sul telefono: senza, la colonna unica e' "auto" e il
+              carosello delle locandine la allarga fino alla somma di tutte le locandine,
+              cosi' l'intera pagina diventa larga ~1700px e il telefono la rimpicciolisce. */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[29px] gap-y-9 mt-9 sm:grid-flow-dense">
             {griglia.map((a, i) => (
               <Fragment key={a.id}>
                 <CardCompatta a={a} />
                 {/* Rubrica Eventi: dopo la prima riga, il carosello delle locandine degli eventi media partner */}
                 {i === 2 && locandine.length > 0 && (
-                  <div className="col-span-full"><CaroselloLocandine lang={lang} locandine={locandine} /></div>
+                  <div className="col-span-full min-w-0"><CaroselloLocandine lang={lang} locandine={locandine} /></div>
                 )}
               </Fragment>
             ))}
