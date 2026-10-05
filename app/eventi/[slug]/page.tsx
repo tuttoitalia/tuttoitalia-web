@@ -10,6 +10,7 @@ import BannerSlot from '@/components/BannerSlot'
 import { stileFotoCentrata } from '@/lib/foto-focus'
 import { imgProps } from '@/lib/img'
 import EventoCard from '@/components/EventoCard'
+import { dateItaliaPer } from '@/lib/tour-italia'
 
 const CALENDARIO = 'https://concorsi.tuttoitalia.ch/CalendarioEventi'
 
@@ -222,6 +223,7 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
   const rel = eventiCorrelati(e, 4)
   const maps = mapsHref(e)
   const dataLunga = fmtData(e.date, 'it')
+  const tourItalia = dateItaliaPer(e.title)
 
   return (
     <div>
@@ -308,6 +310,32 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
                 )}
                 {e.ticketInfo && <span className="font-sans text-[14px] text-corpo">{e.ticketInfo}</span>}
               </div>
+            )}
+
+            {/* Le date dello stesso tour in Italia: non sono eventi del calendario,
+                solo un servizio per chi segue l'artista (vedi lib/tour-italia.ts). */}
+            {tourItalia.length > 0 && (
+              <section className="mt-10 border-t border-line pt-6">
+                <h2 className="font-cooper font-semibold text-[20px] text-ink mb-1">Il tour in Italia</h2>
+                <p className="font-sans text-[14px] text-corpo mb-4">
+                  {tourItalia[0].artist} suona anche in Italia{tourItalia[0].tour ? ` con ${tourItalia[0].tour}` : ''}:
+                </p>
+                <ul className="divide-y divide-line border-y border-line">
+                  {tourItalia.map(d => (
+                    <li key={`${d.date}-${d.city}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 font-sans text-[15px]">
+                      <span>
+                        <span className="text-ink font-semibold">{fmtData(d.date, 'it')}</span>
+                        <span className="text-corpo"> · {d.city}{d.venue ? `, ${d.venue}` : ''}</span>
+                      </span>
+                      {d.ticket && (
+                        <a href={d.ticket} target="_blank" rel="noopener noreferrer nofollow" className="text-[14px] text-[#0a7343] hover:underline">
+                          Biglietti →
+                        </a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
           </article>
 

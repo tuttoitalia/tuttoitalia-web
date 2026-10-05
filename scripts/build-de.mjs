@@ -58,6 +58,21 @@ try {
   const oggi = new Date().toISOString().slice(0, 10)
   eventiDE = raw.filter(e => (e.date || '') >= oggi).sort((a, b) => (a.date).localeCompare(b.date))
 } catch { /* nessun file eventi */ }
+
+// Date italiane degli stessi artisti (content/tour-italia.json, scritto dal pannello
+// all'import di un tour): solo come blocco "Le date in Italia" nell'agenda, per chi
+// vuole unire il concerto a un viaggio. Niente JSON-LD: non sono eventi in Germania.
+const normA = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+let dateItalia = []
+try {
+  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/tour-italia.json'), 'utf8'))
+  const oggi = new Date().toISOString().slice(0, 10)
+  const conDateDE = new Map(eventiDE.map(e => [normA(e.artist), e]))
+  dateItalia = raw
+    .filter(e => (e.date || '') >= oggi && conDateDE.has(normA(e.artist)))
+    .map(e => ({ ...e, img: e.img || conDateDE.get(normA(e.artist)).img, ticket: e.ticket || `https://www.ticketone.it/artist/${normA(e.artist).replace(/ /g, '-')}/` }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+} catch { /* nessun file tour-italia */ }
 const MESI = ['GEN', 'FEB', 'MAR', 'APR', 'MAG', 'GIU', 'LUG', 'AGO', 'SET', 'OTT', 'NOV', 'DIC']
 const evRow = e => `<a class="ev" href="${esc(e.ticket)}" target="_blank" rel="noopener">
     <span class="evd"><b>${e.date.slice(8, 10)}</b><i>${MESI[parseInt(e.date.slice(5, 7), 10) - 1]}</i><s>${e.date.slice(0, 4)}</s></span>
@@ -413,6 +428,9 @@ ${ld(eventiLd)}`
   <div class="cathead"><div class="k">Agenda</div><h1>Concerti italiani in Germania</h1></div>
   ${mapHtml}
   <div class="agenda" style="max-width:840px;margin:20px auto 0">${eventiDE.map(evRow).join('')}</div>
+  ${dateItalia.length ? `<section class="evhead" style="max-width:840px;margin:40px auto 0"><h2>Le date in Italia</h2></section>
+  <p style="max-width:840px;margin:8px auto 0;color:var(--muted);font-size:14px">Gli stessi tour passano anche dall'Italia: per chi vuole unire il concerto a un viaggio.</p>
+  <div class="agenda" style="max-width:840px;margin:6px auto 0">${dateItalia.map(evRow).join('')}</div>` : ''}
   <p style="text-align:center;color:var(--muted);font-size:13px;margin:26px 0 40px">Aggiornato di continuo · biglietti tramite Eventim.</p>
 </div>
 ` + foot()
