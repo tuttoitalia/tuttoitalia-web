@@ -128,6 +128,9 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         if (gap < 30) op = Math.max(0, Math.min(1, (gap - 4) / 26))
       }
       banner.style.opacity = op.toFixed(3)
+      // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
+      // e copriva i banner e i link che ci scorrevano sotto.
+      banner.style.pointerEvents = op > 0.05 ? 'auto' : 'none'
     }
 
     const onScroll = () => {
@@ -165,10 +168,15 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
   }, [])
 
   return (
-    <div ref={outerRef} className="sticky top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6">
+    // pointer-events-none: lo sticky resta grande quanto il banner a piena misura
+    // anche quando questo si rimpicciolisce nell'angolo, e senza questa classe
+    // quel riquadro vuoto e invisibile bloccava i clic su tutto cio' che gli
+    // passava sotto (es. il banner Zurich Wine Festival in fondo all'articolo).
+    // I clic li prende solo il banner interno, dove si vede davvero.
+    <div ref={outerRef} className="pointer-events-none sticky top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6">
       {/* bg-page opaco così, mentre si rimpicciolisce/sposta, dietro non traspare
           il contenuto; origin alto-sinistra per ancorare l'angolo durante la morph. */}
-      <div ref={bannerRef} className="container-tt py-2 bg-page origin-top-left">
+      <div ref={bannerRef} className="pointer-events-auto container-tt py-2 bg-page origin-top-left">
         {children}
       </div>
     </div>
