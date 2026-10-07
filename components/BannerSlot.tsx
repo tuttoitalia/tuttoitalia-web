@@ -147,6 +147,9 @@ export default function BannerSlot({
   const adLabel = <div className="ad-label">{LABEL[lang] || LABEL.it}</div>
 
   let content: React.ReactNode
+  // Destinazione del clic per i banner immagine: la porta TUTTA la cornice
+  // (bordo, fondo grigio e scritta "Pubblicità"), non solo l'immagine.
+  let clic: { href: string; esterno: boolean } | null = null
   if (banner && banner.tipo === 'codice' && banner.codice) {
     // Rete esterna (Google Ads/AdSense, TradeDoubler, Google Ad Manager, affiliati):
     // lo snippet della rete viene reso ed eseguito. Impression/click li conta la
@@ -160,13 +163,8 @@ export default function BannerSlot({
       : <img src={imgW(banner.imageUrl, 1600)} alt={banner.cliente || 'Pubblicità'} loading="lazy" className={MEDIA_CLASS[variant]} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
     // separato (?action=click&id=) — l'endpoint conta e basta, non redirige.
-    content = (
-      <a href={banner.clickUrl || '#'} target="_blank" rel="noopener noreferrer sponsored"
-        onClick={() => { fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
-        className="block max-w-full">
-        {media}
-      </a>
-    )
+    content = media
+    if (banner.clickUrl) clic = { href: banner.clickUrl, esterno: true }
   } else if (placeholder) {
     // Segnaposto: creativo reale al posto del box "la tua pubblicità qui".
     const phClass = MEDIA_CLASS[variant]
@@ -176,7 +174,8 @@ export default function BannerSlot({
       <img src={placeholder} alt={LABEL[lang] || LABEL.it} loading="lazy" className={phClass} />
     )
     const href = linkSegnaposto(placeholder)
-    content = href ? <Link href={href} className="block max-w-full">{img}</Link> : img
+    content = img
+    if (href) clic = { href, esterno: false }
   } else {
     // House banner: lo spazio resta visibile e promuove la pubblicità sul portale
     const boxClass =
@@ -206,13 +205,30 @@ export default function BannerSlot({
     ? 'rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4'
     : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''
 
+  const interno = (
+    <>
+      {label === 'top' && <div className="mb-2">{adLabel}</div>}
+      <div className="flex justify-center">{content}</div>
+      {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
+    </>
+  )
+  // Con una destinazione, la cornice intera e' il link: si clicca ovunque nel riquadro.
+  let box: React.ReactNode = <div className={boxClass}>{interno}</div>
+  if (clic && clic.esterno && banner) {
+    box = (
+      <a href={clic.href} target="_blank" rel="noopener noreferrer sponsored"
+        onClick={() => { fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
+        className={`block cursor-pointer ${boxClass}`}>
+        {interno}
+      </a>
+    )
+  } else if (clic) {
+    box = <Link href={clic.href} className={`block cursor-pointer ${boxClass}`}>{interno}</Link>
+  }
+
   return (
     <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}>
-      <div className={boxClass}>
-        {label === 'top' && <div className="mb-2">{adLabel}</div>}
-        <div className="flex justify-center">{content}</div>
-        {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
-      </div>
+      {box}
     </div>
   )
 }
