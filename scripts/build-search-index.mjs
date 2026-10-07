@@ -19,6 +19,8 @@ const CAT_LANG = {
   moteurs: 'fr', musique: 'fr', 'sport-french': 'fr', tourisme: 'fr', 'wellness-fr': 'fr',
   actuality: 'en', 'cinema-english': 'en', events: 'en', gastronomy: 'en', business: 'en',
   'car-motorcycle': 'en', music: 'en', 'sports-english': 'en', tourism: 'en', 'wellness-english': 'en',
+  politica: 'it', politik: 'de', politique: 'fr', politics: 'en',
+  'lettere-dei-lettori': 'it', leserbriefe: 'de', 'courrier-des-lecteurs': 'fr', 'readers-letters': 'en',
 }
 
 // Quanti caratteri di corpo indicizzare: l'introduzione copre di norma le parole

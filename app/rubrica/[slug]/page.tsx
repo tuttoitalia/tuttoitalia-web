@@ -3,6 +3,7 @@ import { Fragment } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tutteCategorie, categoriaBySlug, articoliByCategoria, rubricheSorelle, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
+import { LETTERE, EMAIL_LETTERE } from '@/lib/i18n'
 import BannerSlot from '@/components/BannerSlot'
 import { imgProps } from '@/lib/img'
 import { schemaRaccolta, ldJson } from '@/lib/schema'
@@ -29,6 +30,12 @@ const CODA_TITOLO: Record<Lang, (n: string) => string> = {
   fr: n => `${n} — actualités en français`,
   en: n => `${n} — news in English`,
 }
+// Lettere dei lettori: descrizione e introduzione proprie (la formula "Tutte le
+// notizie di ..." non regge con il nome di questa rubrica).
+const lettereDi = (slug: string) => (Object.values(LETTERE).find(l => l.slug === slug) ? LETTERE : null)
+const descrizioneDi = (slug: string, lang: Lang, nome: string) =>
+  lettereDi(slug) ? LETTERE[lang].intro : DESCRIZIONE[lang](nome)
+
 const DESCRIZIONE: Record<Lang, (n: string) => string> = {
   it: n => `Tutte le notizie di ${n} per gli italiani in Svizzera: articoli, approfondimenti e aggiornamenti da tuttoItalia.ch.`,
   de: n => `Alle Nachrichten aus ${n} für die italienische Gemeinschaft in der Schweiz: Artikel und Aktuelles von tuttoItalia.ch.`,
@@ -55,7 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   return {
     title: CODA_TITOLO[lang](nome),
-    description: DESCRIZIONE[lang](nome),
+    description: descrizioneDi(slug, lang, nome),
     alternates: {
       canonical: `${SITO}/rubrica/${slug}`,
       // Solo se la rubrica e' in tabella: un hreflang che accoppia rubriche
@@ -74,7 +81,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     },
     openGraph: {
       title: CODA_TITOLO[lang](nome),
-      description: DESCRIZIONE[lang](nome),
+      description: descrizioneDi(slug, lang, nome),
       url: `${SITO}/rubrica/${slug}`,
       type: 'website',
       siteName: 'tuttoItalia.ch',
@@ -176,7 +183,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   const locandine = ['eventi', 'veranstaltungen', 'evenements', 'events'].includes(slug) ? locandineCarosello() : []
   const HOME: Record<string, string> = { it: '/', de: '/de', fr: '/fr', en: '/en' }
   const ld = schemaRaccolta({
-    nome: nome, descrizione: DESCRIZIONE[lang](nome), url: `${SITO}/rubrica/${slug}`, articoli: arts,
+    nome: nome, descrizione: descrizioneDi(slug, lang, nome), url: `${SITO}/rubrica/${slug}`, articoli: arts,
     lingua: ({ it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en' } as Record<string, string>)[lang],
     percorso: [{ nome: 'tuttoItalia.ch', url: `${SITO}${HOME[lang] || '/'}` }, { nome: nome, url: `${SITO}/rubrica/${slug}` }],
   })
@@ -193,6 +200,16 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
             {PROSSIMI[lang]}
           </a>
         </div>
+        {/* Lettere dei lettori: in cima, cos'e' la rubrica e come scriverci */}
+        {lettereDi(slug) && (
+          <div className="mb-6 rounded-md border border-line bg-card px-5 py-4 font-sans text-[16px] leading-[24px] text-ink">
+            <p>{LETTERE[lang].intro}</p>
+            <p className="mt-2">
+              {LETTERE[lang].scrivi}{' '}
+              <a href={`mailto:${EMAIL_LETTERE}`} className="font-semibold text-primary underline underline-offset-2">{EMAIL_LETTERE}</a>.
+            </p>
+          </div>
+        )}
         <div className="border-t-[1.5px] border-black pt-4">
           <h2 className="font-cooper font-bold text-[19px] leading-[22px] text-ink">{ULTIME[lang]}</h2>
         </div>

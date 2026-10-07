@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
-import { NAV, UI, HOME_HREF, type Lang } from '@/lib/i18n'
+import { NAV, UI, HOME_HREF, LETTERE, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
 import { urlInLingua } from '@/lib/urlLingua'
 import ThemeToggle from './ThemeToggle'
@@ -104,6 +104,11 @@ export default function Header() {
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {LAVORO[lang]}
             </LinkCasa>}
+            {/* Lettere dei lettori: in testata, prima di Concorsi */}
+            <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi}
+              className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
+              {LETTERE[lang].voce}
+            </LinkCasa>
             <a href="https://concorsi.tuttoitalia.ch/contest" target="_blank" rel="noopener noreferrer"
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {t.concorsi}
@@ -190,6 +195,7 @@ export default function Header() {
             ))}
             {!isEventi && <Link href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.chiedi}</Link>}
             {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{LAVORO[lang]}</LinkCasa>}
+            <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{LETTERE[lang].voce}</LinkCasa>
             <a href="https://concorsi.tuttoitalia.ch/contest" className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.concorsi}</a>
             <Link href="/chi-siamo" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</Link>
             <Link href="/pubblicita" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</Link>

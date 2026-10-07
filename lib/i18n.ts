@@ -38,6 +38,8 @@ export const CAT_LANG: Record<string, Lang> = {
   // risultano tutte italiane. Senza queste righe gli articoli francesi, tedeschi
   // e inglesi di politica venivano contati come italiani.
   politica: 'it', politik: 'de', politique: 'fr', politics: 'en',
+  // lettere dei lettori (rubrica nata il 07.10.2026)
+  'lettere-dei-lettori': 'it', leserbriefe: 'de', 'courrier-des-lecteurs': 'fr', 'readers-letters': 'en',
 }
 
 /**
@@ -59,7 +61,29 @@ export const RUBRICHE_PARALLELE: { it: string; de: string; fr: string; en: strin
   { it: 'turismo',           de: 'tourismus',          fr: 'tourisme',           en: 'tourism' },
   { it: 'wellness-e-salute', de: 'wellness-deutsch',   fr: 'wellness-fr',        en: 'wellness-english' },
   { it: 'politica',          de: 'politik',            fr: 'politique',          en: 'politics' },
+  { it: 'lettere-dei-lettori', de: 'leserbriefe',      fr: 'courrier-des-lecteurs', en: 'readers-letters' },
 ]
+
+/**
+ * Lettere dei lettori: le lettere che arrivano in redazione con preghiera di
+ * pubblicazione. Non sta nella riga delle rubriche (gia' piena) ma in testata,
+ * prima di "Concorsi". La pagina rubrica mostra in cima come scriverci.
+ */
+export const LETTERE: Record<Lang, { slug: string; voce: string; intro: string; scrivi: string }> = {
+  it: { slug: 'lettere-dei-lettori', voce: 'Lettere',
+    intro: 'Qui pubblichiamo le lettere che lettrici e lettori inviano alla redazione: opinioni, proposte e testimonianze degli italiani in Svizzera e nel mondo.',
+    scrivi: 'Vuoi scriverci? Manda la tua lettera con nome, cognome e località a' },
+  de: { slug: 'leserbriefe', voce: 'Leserbriefe',
+    intro: 'Hier veröffentlichen wir die Briefe unserer Leserinnen und Leser: Meinungen, Vorschläge und Erfahrungen von Italienerinnen und Italienern in der Schweiz und in der Welt.',
+    scrivi: 'Möchten Sie uns schreiben? Senden Sie Ihren Brief mit Vor- und Nachname sowie Wohnort an' },
+  fr: { slug: 'courrier-des-lecteurs', voce: 'Courrier',
+    intro: 'Nous publions ici les lettres que nos lectrices et lecteurs envoient à la rédaction: opinions, propositions et témoignages des Italiens de Suisse et du monde.',
+    scrivi: 'Vous souhaitez nous écrire? Envoyez votre lettre avec vos nom, prénom et localité à' },
+  en: { slug: 'readers-letters', voce: 'Letters',
+    intro: 'Here we publish the letters our readers send to the newsroom: opinions, proposals and first-hand accounts from Italians in Switzerland and around the world.',
+    scrivi: 'Want to write to us? Send your letter with your full name and town to' },
+}
+export const EMAIL_LETTERE = 'redazione@tuttoitalia.ch'
 
 /** Le altre lingue della stessa rubrica (vuoto se lo slug non e' in tabella). */
 export function rubricheSorelle(slug: string): { it: string; de: string; fr: string; en: string } | undefined {

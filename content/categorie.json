@@ -1,5 +1,29 @@
 [
  {
+  "id": "gest-readers-letters-en",
+  "name": "Readers' letters",
+  "slug": "readers-letters",
+  "lang": "en"
+ },
+ {
+  "id": "gest-courrier-des-lecteurs-fr",
+  "name": "Courrier des lecteurs",
+  "slug": "courrier-des-lecteurs",
+  "lang": "fr"
+ },
+ {
+  "id": "gest-leserbriefe-de",
+  "name": "Leserbriefe",
+  "slug": "leserbriefe",
+  "lang": "de"
+ },
+ {
+  "id": "gest-lettere-dei-lettori-it",
+  "name": "Lettere dei lettori",
+  "slug": "lettere-dei-lettori",
+  "lang": "it"
+ },
+ {
   "id": "6a74e3e725e0e4a7203c654a",
   "name": "Politics",
   "slug": "politics",

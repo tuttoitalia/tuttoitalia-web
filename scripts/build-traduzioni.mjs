@@ -37,6 +37,7 @@ const PARALLELE = [
   ['turismo', 'tourismus', 'tourisme', 'tourism'],
   ['wellness-e-salute', 'wellness-deutsch', 'wellness-fr', 'wellness-english'],
   ['politica', 'politik', 'politique', 'politics'],
+  ['lettere-dei-lettori', 'leserbriefe', 'courrier-des-lecteurs', 'readers-letters'],
 ]
 const famiglia = new Map()
 PARALLELE.forEach((riga, i) => riga.forEach(slug => famiglia.set(slug, i)))
