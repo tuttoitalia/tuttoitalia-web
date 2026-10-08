@@ -14,6 +14,7 @@ import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
 import SalvaArticolo from '@/components/SalvaArticolo'
+import BoxCta from '@/components/BoxCta'
 import LangMark from '@/components/LangMark'
 import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID } from '@/lib/schema'
@@ -262,8 +263,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       <div id="art-corpo" className="container-tt">
         <div className="grid lg:grid-cols-[.25fr_1fr_.5fr] gap-x-[11px] items-start pt-10">
 
-          {/* aside autore */}
-          <aside className="mb-8 lg:mb-0">
+          {/* aside autore: alta quanto la riga (self-stretch) cosi' il box evento/prodotto
+              qui sotto puo' restare agganciato mentre si legge, fino alla fine dell'articolo */}
+          <aside className="mb-8 lg:mb-0 lg:self-stretch">
             <div className="flex lg:flex-col items-center lg:items-start gap-4">
               <span className="w-[65px] h-[65px] rounded-full bg-line flex items-center justify-center font-cooper font-bold text-[20px] text-night flex-none">
                 {iniziali(autore)}
@@ -297,6 +299,13 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             <div className="mt-5">
               <SalvaArticolo slug={a.slug} titolo={a.title} url={shareUrl} foto={a.image || undefined} lang={a.lang} />
             </div>
+            {/* box evento (prevendita) o prodotto (acquista), scelto nel gestionale:
+                segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
+            {a.box_cta && (
+              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] max-w-[320px]">
+                <BoxCta box={a.box_cta} lang={a.lang} />
+              </div>
+            )}
           </aside>
 
           {/* corpo articolo */}

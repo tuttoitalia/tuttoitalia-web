@@ -1,0 +1,104 @@
+import { eventiConArchivio, eventoUrl } from '@/lib/eventi'
+import type { BoxCtaDati, Lang } from '@/lib/content'
+
+// Box riassuntivo nella colonna sinistra dell'articolo, sotto «Salva articolo»:
+//  - evento: titolo, data, ora, luogo + bottone alla prevendita;
+//  - prodotto/servizio: nome, breve testo, prezzo + bottone «Acquista».
+// Si sceglie nel gestionale (web_articoli.box_cta). Per un evento collegato al
+// calendario (evento_id) data, luogo, link prevendita e sold out arrivano dal
+// calendario aggiornato; i campi del gestionale fanno da riserva/override.
+// Un evento gia' passato non mostra il box (non c'e' piu' niente da comprare).
+
+const T: Record<Lang, { evento: string; prodotto: string; prevendita: string; acquista: string; soldOut: string; dettagli: string; ore: string }> = {
+  it: { evento: 'L’evento', prodotto: 'Da non perdere', prevendita: 'Prevendita biglietti', acquista: 'Acquista', soldOut: 'Sold out', dettagli: 'Dettagli evento', ore: 'ore' },
+  de: { evento: 'Der Anlass', prodotto: 'Nicht verpassen', prevendita: 'Tickets kaufen', acquista: 'Jetzt kaufen', soldOut: 'Ausverkauft', dettagli: 'Zum Event', ore: '' },
+  fr: { evento: 'L’événement', prodotto: 'À ne pas manquer', prevendita: 'Billetterie', acquista: 'Acheter', soldOut: 'Complet', dettagli: 'Détails de l’événement', ore: '' },
+  en: { evento: 'The event', prodotto: 'Don’t miss it', prevendita: 'Buy tickets', acquista: 'Buy now', soldOut: 'Sold out', dettagli: 'Event details', ore: '' },
+}
+const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
+
+function dataLunga(iso: string, lang: Lang) {
+  const d = new Date(iso + 'T12:00:00')
+  if (isNaN(d.getTime())) return iso
+  return d.toLocaleDateString(LOCALE[lang], { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
+  const t = T[lang] || T.it
+  const ev = box.tipo === 'evento' && box.evento_id ? eventiConArchivio().find(e => e.id === box.evento_id) : undefined
+
+  const titolo = box.titolo || ev?.title || null
+  const data = box.data || ev?.date || null
+  const ora = box.ora || ev?.time || null
+  const luogo = box.luogo || [ev?.venue, ev?.city].filter(Boolean).join(', ') || null
+  const prezzo = box.prezzo || ev?.price || null
+  const url = box.url || ev?.ticketUrl || null
+  const soldOut = !!ev?.soldOut
+
+  if (box.tipo === 'evento') {
+    const oggi = new Date().toISOString().slice(0, 10)
+    if (ev?.passato || (data && data < oggi)) return null
+  }
+  if (!url && !ev) return null
+
+  const etichetta = box.bottone || (box.tipo === 'evento' ? t.prevendita : t.acquista)
+
+  return (
+    <div className="rounded-xl border border-line bg-card p-4 font-sans">
+      <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{box.tipo === 'evento' ? t.evento : t.prodotto}</div>
+      {titolo && <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>}
+
+      {box.tipo === 'evento' && (data || luogo) && (
+        <ul className="mt-3 space-y-2 text-[13px] leading-[18px] text-corpo">
+          {data && (
+            <li className="flex gap-2">
+              <IcoCalendario />
+              <span>{dataLunga(data, lang)}{ora ? <><br />{t.ore ? `${t.ore} ` : ''}{ora}</> : null}</span>
+            </li>
+          )}
+          {luogo && (
+            <li className="flex gap-2">
+              <IcoLuogo />
+              <span>{luogo}</span>
+            </li>
+          )}
+        </ul>
+      )}
+
+      {box.testo && <p className="mt-2 text-[13px] leading-[18px] text-corpo">{box.testo}</p>}
+      {prezzo && <div className="mt-2 text-[13px] font-semibold text-ink">{prezzo}</div>}
+
+      {soldOut ? (
+        <span className="mt-4 flex w-full items-center justify-center rounded-full border border-line px-3 py-2 font-cooper font-semibold text-[13px] text-adlabel">
+          {t.soldOut}
+        </span>
+      ) : url && (
+        <a href={url} target="_blank" rel="noopener sponsored"
+          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2 text-center font-cooper font-semibold text-[13px] leading-4 text-white hover:opacity-90 transition-opacity">
+          {box.tipo === 'evento' ? <IcoBiglietto /> : <IcoCarrello />}
+          {etichetta}
+        </a>
+      )}
+
+      {ev && !ev.passato && (
+        <a href={eventoUrl(ev.slug)} className="mt-2.5 block text-center text-[12px] text-meta hover:text-primary transition-colors">
+          {t.dettagli} →
+        </a>
+      )}
+    </div>
+  )
+}
+
+const ico = { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
+function IcoCalendario() {
+  return <svg {...ico} className="flex-none mt-[2px] text-adlabel"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+}
+function IcoLuogo() {
+  return <svg {...ico} className="flex-none mt-[2px] text-adlabel"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
+}
+function IcoBiglietto() {
+  return <svg {...ico} className="flex-none"><path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1Z" /><path d="M13 5v2M13 17v2M13 11v2" /></svg>
+}
+function IcoCarrello() {
+  return <svg {...ico} className="flex-none"><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></svg>
+}

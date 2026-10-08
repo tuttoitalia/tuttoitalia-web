@@ -93,7 +93,20 @@ function convert(r) {
     portata: (typeof r.portata === 'string' && r.portata.trim()) ? r.portata.trim() : null,
     cinema_cover: r.foto_cinema || null,
     tags: Array.isArray(r.tags) ? r.tags.map(n => ({ name: n, slug: slugify(n) })) : [],
+    // Box evento/prodotto a sinistra (gestionale): chiave solo se c'e', cosi' gli articoli
+    // senza box restano byte-identici nel file.
+    ...(boxCta(r.box_cta) ? { box_cta: boxCta(r.box_cta) } : {}),
   }
+}
+
+// web_articoli.box_cta -> solo i campi noti, stringhe pulite. Senza link e senza evento
+// collegato il box non avrebbe bottone: si scarta.
+function boxCta(b) {
+  if (!b || typeof b !== 'object' || !['evento', 'prodotto'].includes(b.tipo)) return null
+  const s = v => (typeof v === 'string' && v.trim()) ? v.trim() : null
+  const out = { tipo: b.tipo }
+  for (const k of ['evento_id', 'titolo', 'data', 'ora', 'luogo', 'prezzo', 'testo', 'url', 'bottone']) if (s(b[k])) out[k] = s(b[k])
+  return out.url || out.evento_id ? out : null
 }
 
 // scrittura nello stesso stile del file esistente: indent 1 spazio, CRLF

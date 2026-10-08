@@ -62,6 +62,23 @@ export type Articolo = {
   scaduto: boolean
   /** Portata (edizione estero tuttoitalia.de): 'estero' | 'ch' | null (automatico). */
   portata: string | null
+  /** Box a sinistra sotto «Salva articolo»: evento con prevendita o prodotto con «Acquista» (gestionale). */
+  box_cta?: BoxCtaDati | null
+}
+
+/** Dati del box (web_articoli.box_cta). Per un evento collegato (evento_id) data, luogo e
+ *  link prevendita arrivano dal calendario eventi; i campi qui sono la copia/override. */
+export type BoxCtaDati = {
+  tipo: 'evento' | 'prodotto'
+  evento_id?: string | null
+  titolo?: string | null
+  data?: string | null      // YYYY-MM-DD
+  ora?: string | null       // HH:MM
+  luogo?: string | null
+  prezzo?: string | null
+  testo?: string | null
+  url?: string | null
+  bottone?: string | null   // testo del bottone, se diverso da «Prevendita» / «Acquista»
 }
 
 // Edizione del build. '' = tuttoitalia.ch (completa); 'de' = tuttoitalia.de (estero).
