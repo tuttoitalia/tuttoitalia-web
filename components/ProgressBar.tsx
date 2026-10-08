@@ -51,7 +51,7 @@ export default function ProgressBar() {
   return (
     <div className="fixed left-0 right-0 z-[70] h-[4px] pointer-events-none" style={{ top: 'var(--hdr-h, 64px)' }}>
       <div
-        className="h-full bg-primary shadow-[0_0_8px_rgba(195,13,13,0.6)] ease-out"
+        className="h-full bg-primary ease-out"
         style={{ width: `${pct}%`, opacity: finita ? 0 : 1, transition: 'width .1s ease-out, opacity .6s ease' }}
       />
     </div>
