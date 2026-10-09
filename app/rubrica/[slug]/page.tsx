@@ -215,7 +215,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
         {/* titolo rubrica + link eventi */}
         <div className="bordered-title !border-t-0 mt-6 flex-wrap">
           <h1 className="bt-heading text-[26px]">{nome}</h1>
-          <a href="https://concorsi.tuttoitalia.ch/CalendarioEventi" target="_blank" rel="noopener noreferrer"
+          <a href="https://www.tuttoitalia.ch/eventi"
             className="font-cooper font-semibold text-[14px] text-ink underline underline-offset-2 hover:text-primary">
             {PROSSIMI[lang]}
           </a>

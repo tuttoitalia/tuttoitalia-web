@@ -244,7 +244,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               {/* box "Scopri tutti gli eventi" */}
               {blocchi.boxEventi && (
               <div className="text-center mb-8">
-                <a href="https://concorsi.tuttoitalia.ch/CalendarioEventi" target="_blank" rel="noopener noreferrer" className="block group">
+                <a href="https://www.tuttoitalia.ch/eventi" className="block group">
                   <h3 className="bt-heading font-cooper text-[22px] font-bold text-ink group-hover:text-primary mb-4">{t.eventiBox}</h3>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/eventi-svizzera.jpg" alt="Eventi italiani in Svizzera" loading="lazy" className="w-full max-w-[380px] mx-auto" />

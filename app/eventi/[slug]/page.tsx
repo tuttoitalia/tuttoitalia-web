@@ -20,7 +20,7 @@ import ArticoliArtista from '@/components/evento/ArticoliArtista'
 import GallerieArtista from '@/components/evento/GallerieArtista'
 import { IcFreccia } from '@/components/evento/Icone'
 
-const CALENDARIO = 'https://concorsi.tuttoitalia.ch/CalendarioEventi'
+const CALENDARIO = 'https://www.tuttoitalia.ch/eventi'
 
 export function generateStaticParams() {
   // Anche l'archivio: una scheda gia' indicizzata non deve diventare 404 il
