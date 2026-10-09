@@ -316,9 +316,10 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
             <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">
               Notizie <span className="text-adlabel font-sans font-normal text-[16px]">({notizie.length})</span>
             </h2>
+            {/* le notizie stanno su www: sul sottosito eventi un <Link> resterebbe sul sottodominio (404), serve un'ancora vera */}
             <div className="space-y-4">
               {notizie.map(v => (
-                <Link key={v.s} href={`/news/${v.s}`} className="flex items-start gap-4 border-b border-line pb-4 group">
+                <a key={v.s} href={`https://www.tuttoitalia.ch/news/${v.s}`} className="flex items-start gap-4 border-b border-line pb-4 group">
                   {v.i && (
                     <span className="w-[104px] h-[78px] flex-none block rounded-lg overflow-hidden bg-line">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -331,7 +332,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
                     </span>
                     <span className="font-cooper font-semibold text-[17px] leading-[22px] text-ink group-hover:text-[#0a7343] transition-colors">{v.t}</span>
                   </span>
-                </Link>
+                </a>
               ))}
             </div>
           </section>

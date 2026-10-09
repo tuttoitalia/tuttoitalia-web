@@ -1,6 +1,7 @@
 'use client'
 
-import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import LinkCasa from './LinkCasa'
 import { NAV, UI, HOME_HREF, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
@@ -23,6 +24,7 @@ const LAB: Record<Lang, { membri: string; chi: string; pub: string; con: string;
 
 export default function Footer() {
   const lang = usePageLang()
+  const isEventi = (usePathname() || '').startsWith('/eventi') // sul sottosito eventi i link al sito vanno su www (vedi LinkCasa)
   const home = HOME_HREF[lang]
   const t = LAB[lang]
   const linkC = 'text-white/50 hover:text-white/80 text-[17px] leading-[30px]'
@@ -35,26 +37,26 @@ export default function Footer() {
 
         {/* rubriche (localizzate) */}
         <nav className="flex flex-wrap justify-center items-center gap-x-[17px] gap-y-1 mb-5">
-          <Link href={home} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70">{UI[lang].home}</Link>
+          <LinkCasa esterno={isEventi} href={home} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70">{UI[lang].home}</LinkCasa>
           {NAV[lang].map(r => (
-            <Link key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70 whitespace-nowrap">
+            <LinkCasa esterno={isEventi} key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} className="font-cooper font-medium text-[15px] leading-[30px] text-white hover:opacity-70 whitespace-nowrap">
               {r.label}
-            </Link>
+            </LinkCasa>
           ))}
         </nav>
 
         {/* link istituzionali (localizzati) */}
         <div className="flex flex-wrap justify-center gap-x-4 mb-6">
-          <Link href={`${home}chi-siamo`} className={linkC}>{t.chi}</Link>
-          {ACCESSO_MEMBRI && <Link href={`${home}membri`} className={linkC}>{t.membri}</Link>}
-          <Link href="/pubblicita" className={linkC}>{t.pub}</Link>
-          <Link href={`${home}contatti`} className={linkC}>{t.con}</Link>
+          <LinkCasa esterno={isEventi} href={`${home}chi-siamo`} className={linkC}>{t.chi}</LinkCasa>
+          {ACCESSO_MEMBRI && <LinkCasa esterno={isEventi} href={`${home}membri`} className={linkC}>{t.membri}</LinkCasa>}
+          <LinkCasa esterno={isEventi} href="/pubblicita" className={linkC}>{t.pub}</LinkCasa>
+          <LinkCasa esterno={isEventi} href={`${home}contatti`} className={linkC}>{t.con}</LinkCasa>
           {/* staff agli eventi: la pagina e' in italiano per tutte le lingue */}
-          <Link href="/lavora-con-noi" className={linkC}>{t.lav}</Link>
+          <LinkCasa esterno={isEventi} href="/lavora-con-noi" className={linkC}>{t.lav}</LinkCasa>
           {/* URL assoluto: il packaging riscrive solo gli href relativi "/..." verso www */}
           <a href="https://eventi.tuttoitalia.ch/mediapartner/" className={linkC}>Media Partner</a>
-          <Link href={`${home}impressum`} className={linkC}>{t.imp}</Link>
-          <Link href={`${home}privacy`} className={linkC}>{t.priv}</Link>
+          <LinkCasa esterno={isEventi} href={`${home}impressum`} className={linkC}>{t.imp}</LinkCasa>
+          <LinkCasa esterno={isEventi} href={`${home}privacy`} className={linkC}>{t.priv}</LinkCasa>
         </div>
 
         {/* social */}

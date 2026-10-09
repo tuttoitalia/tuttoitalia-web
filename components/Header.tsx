@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import LinkCasa from './LinkCasa'
 import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 import { NAV, UI, HOME_HREF, LETTERE, type Lang } from '@/lib/i18n'
@@ -39,7 +39,8 @@ export default function Header() {
   // basta riscrivere l'HTML in fase di pacchetto: React rigenera l'href
   // all'idratazione e se lo riprende (stessa lezione del logo e di "Chiedi
   // all'AI"). Va deciso qui, nel componente.
-  // (il link vero lo costruisce <LinkCasa>, in fondo al file)
+  // (il link vero lo costruisce <LinkCasa>, in components/LinkCasa.tsx; vale per tutti i link al
+  // sito principale: menu delle rubriche, ricerca, voci del menu mobile e footer)
   const t = UI[lang]
   const nav = NAV[lang]
   const cur = LANGS.find(l => l.code === lang) || LANGS[0]
@@ -145,13 +146,13 @@ export default function Header() {
             {/* Ricerca: un solo bottone (lente + "Cerca", bordo arrotondato) che
                 porta alla pagina ricerca — dove a sinistra c'è "Chiedi a Tuttoitalia"
                 e a destra la ricerca tra gli articoli. */}
-            <Link href={`${HOME_HREF[lang]}ricerca`} aria-label={t.cerca}
+            <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}ricerca`} aria-label={t.cerca}
               className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-ink hover:border-primary hover:text-primary transition-colors font-cooper font-semibold text-[13px]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
               </svg>
               <span className="hidden sm:inline">{t.cerca}</span>
-            </Link>
+            </LinkCasa>
 
             {/* hamburger mobile */}
             <button onClick={() => setOpen(v => !v)} className="lg:hidden p-2 -mr-1 text-ink" aria-label={t.menu} aria-expanded={open}>
@@ -174,9 +175,9 @@ export default function Header() {
             const href = r.href ?? `/rubrica/${r.slug}`
             const attiva = !!pathname && (pathname === href || pathname.startsWith(href.replace(/\/$/, '') + '/'))
             return (
-              <Link key={r.slug} href={href} className={`voce-menu whitespace-nowrap ${attiva ? 'voce-menu-attiva' : ''}`}>
+              <LinkCasa esterno={isEventi} key={r.slug} href={href} className={`voce-menu whitespace-nowrap ${attiva ? 'voce-menu-attiva' : ''}`}>
                 {r.label}
-              </Link>
+              </LinkCasa>
             )
           })}
         </nav>
@@ -188,30 +189,21 @@ export default function Header() {
           <nav className="container-tt py-3 grid grid-cols-2 gap-x-4">
             <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</LinkCasa>
             {nav.map(r => (
-              <Link key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} onClick={() => setOpen(false)}
+              <LinkCasa esterno={isEventi} key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} onClick={() => setOpen(false)}
                 className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">
                 {r.label}
-              </Link>
+              </LinkCasa>
             ))}
-            {!isEventi && <Link href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.chiedi}</Link>}
+            {!isEventi && <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.chiedi}</LinkCasa>}
             {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{LAVORO[lang]}</LinkCasa>}
             <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{LETTERE[lang].voce}</LinkCasa>
             <a href="https://concorsi.tuttoitalia.ch/contest" className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.concorsi}</a>
-            <Link href="/chi-siamo" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</Link>
-            <Link href="/pubblicita" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</Link>
-            <Link href="/contatti" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.contatti}</Link>
+            <LinkCasa esterno={isEventi} href="/chi-siamo" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</LinkCasa>
+            <LinkCasa esterno={isEventi} href="/pubblicita" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</LinkCasa>
+            <LinkCasa esterno={isEventi} href="/contatti" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.contatti}</LinkCasa>
           </nav>
         </div>
       )}
     </header>
   )
-}
-
-// <Link> dentro il sito, <a> verso www quando siamo sul sottosito eventi:
-// un'ancora normale fa uscire davvero dal sottodominio, il <Link> no.
-function LinkCasa({
-  href, esterno, children, ...resto
-}: { href: string; esterno: boolean; children: React.ReactNode } & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
-  if (esterno) return <a href={`https://www.tuttoitalia.ch${href}`} {...resto}>{children}</a>
-  return <Link href={href} {...resto}>{children}</Link>
 }
