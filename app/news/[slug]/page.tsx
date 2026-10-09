@@ -305,7 +305,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             {/* box evento (prevendita) o prodotto (acquista), scelto nel gestionale:
                 segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
             {(a.box_cta || evAuto.length > 0) && (
-              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] max-w-[320px]">
+              <div className="box-cta-largo mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] max-w-[320px] lg:max-w-none">
                 {a.box_cta ? <BoxCta box={a.box_cta} lang={a.lang} />
                   : evAuto.length === 1 ? <BoxCta box={{ tipo: 'evento', evento_id: evAuto[0].id }} lang={a.lang} />
                   : <BoxEventiMulti eventi={evAuto} lang={a.lang} />}
