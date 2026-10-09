@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {
-  articoliByLang, articoliHome, LEGGI, DI, articoliInEvidenza, articoliConVideo,
+  articoliByLang, articoliHome, leggiDi, diAutore, articoliInEvidenza, articoliConVideo,
   categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import type { ZonaFascia } from '@/lib/regioni'
@@ -8,7 +8,7 @@ import { coordArticolo } from '@/lib/luoghi-coord'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
-import { stileFoto, latoTesto, stileFotoCentrata } from '@/lib/foto-focus'
+import { stileFoto, latoTesto, stileFotoCentrata, larghezzaFotoPiccola, stileFotoNonIngrandita } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
@@ -48,7 +48,7 @@ function MetaRow({ a, mostraReda = false }: { a: Articolo; mostraReda?: boolean 
           {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
         </Link>
       )}
-      {a.author && (mostraReda || !genericoReda(a.author)) && <span className="meta-text">{DI[a.lang]} {(genericoReda(a.author) ? a.author.replace(/^La\s+/i, '') : a.author).replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+      {a.author && (mostraReda || !genericoReda(a.author)) && <span className="meta-text">{diAutore(a)} {(genericoReda(a.author) ? a.author.replace(/^La\s+/i, '') : a.author).replace(/\s*\([^)]*\)\s*$/, '')}</span>}
     </div>
   )
 }
@@ -73,9 +73,10 @@ function FotoPrincipale({ a }: { a: Articolo }) {
   const src = a.thumb || a.image
   if (!src) return null
   const formato = a.thumb_formato || 'quadrata'
-  if (formato === 'intera') {
+  const piccola = larghezzaFotoPiccola(src === a.thumb ? a.focus_thumb : a.focus_image)
+  if (formato === 'intera' || piccola) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img {...imgProps(src, '(min-width: 1024px) 560px, 100vw', [480, 640, 960, 1200])} alt={a.title} fetchPriority="high" className="w-full h-auto block bg-line" />
+    return <img {...imgProps(src, '(min-width: 1024px) 560px, 100vw', [480, 640, 960, 1200])} alt={a.title} fetchPriority="high" className="w-full h-auto block bg-line" style={stileFotoNonIngrandita(src === a.thumb ? a.focus_thumb : a.focus_image)} />
   }
   const ratio = formato === 'verticale' ? 0.8 : formato === 'orizzontale' ? 16 / 9 : 1
   const focus = src === a.thumb ? a.focus_thumb : a.focus_image
@@ -114,10 +115,10 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
             {/* A destra si sposta il BLOCCO (volto a sinistra), ma il testo resta allineato a sinistra: si legge meglio */}
             <div className={`max-w-3xl ${destra ? 'sm:ml-auto' : ''}`}>
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
-              {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{DI[lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
+              {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
               <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-3">{a.title}</h2>
               <span className="inline-block font-cooper font-semibold text-[15px] text-white underline underline-offset-4 decoration-1">
-                {LEGGI[lang]}
+                {leggiDi(a)}
               </span>
             </div>
           </div>
@@ -205,7 +206,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         </h1>
                         {featured.subtitle && <p className="font-sans text-[16px] leading-6 text-corpo mb-2 line-clamp-3">{featured.subtitle}</p>}
                       </Link>
-                      <Link href={`/news/${featured.slug}`} className="leggi">{LEGGI[lang]}</Link>
+                      <Link href={`/news/${featured.slug}`} className="leggi">{leggiDi(featured)}</Link>
                     </div>
                   </div>
                 )}
@@ -221,7 +222,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         <Link href={`/news/${a.slug}`} className="block zoom-foto">
                           {(a.thumb || a.image) && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 360px, 100vw', [320, 480, 640, 960])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-[210px] sm:h-[240px] object-cover" style={posFoto(a, a.thumb || a.image, 1.45)} />
+                            <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 360px, 100vw', [320, 480, 640, 960])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-[210px] sm:h-[240px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, posFoto(a, a.thumb || a.image, 1.45))} />
                           )}
                         </Link>
                         <div className="mt-1.5">
@@ -229,7 +230,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                           <Link href={`/news/${a.slug}`} className="block group">
                             <h4 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
                           </Link>
-                          <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{LEGGI[lang]}</Link>
+                          <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{leggiDi(a)}</Link>
                         </div>
                       </div>
                     ))}
@@ -260,7 +261,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                       {(a.thumb || a.image) && (
                         <span className="block zoom-foto">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 320px, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" style={posFoto(a, a.thumb || a.image, 2.54)} />
+                          <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 320px, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, posFoto(a, a.thumb || a.image, 2.54))} />
                         </span>
                       )}
                       <h4 className="card-title mt-2 group-hover:text-primary transition-colors">{a.title}</h4>
@@ -309,7 +310,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                           </span>
                           <span className="block">
                             <span className="block font-cooper font-semibold text-white text-[18px] leading-6">{a.title}</span>
-                            <span className="inline-block font-cooper font-semibold text-[14px] text-white underline underline-offset-4 decoration-1 mt-1.5">{LEGGI[lang]}</span>
+                            <span className="inline-block font-cooper font-semibold text-[14px] text-white underline underline-offset-4 decoration-1 mt-1.5">{leggiDi(a)}</span>
                           </span>
                         </div>
                       </Link>

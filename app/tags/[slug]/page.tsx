@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tutteTag, tagBySlug, articoliByTag, linguaTag, tagIndicizzabile, tagInfo, tagCollegati, fmtData, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
+import { tutteTag, tagBySlug, articoliByTag, linguaTag, tagIndicizzabile, tagInfo, tagCollegati, fmtData, leggiDi, diAutore, type Articolo, type Lang } from '@/lib/content'
+import { stileFotoNonIngrandita } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import { imgProps } from '@/lib/img'
 import { schemaRaccolta, ldJson } from '@/lib/schema'
@@ -116,20 +117,20 @@ function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" />
+          <img {...imgProps(img, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image)} />
         )}
       </Link>
       <div>
         <div className="flex items-center gap-1.5 flex-wrap">
           {a.category_name && <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-          {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+          {a.author && <span className="meta-text">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
           <span className="meta-text">{fmtData(a.date, a.lang)}</span>
         </div>
         <Link href={`/news/${a.slug}`} className="block group">
           <h3 className="font-cooper font-semibold text-ink text-[20px] leading-6 sm:text-[24px] sm:leading-7 mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
           {a.subtitle && <p className="font-sans text-[15px] leading-[22px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
         </Link>
-        <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
+        <Link href={`/news/${a.slug}`} className="leggi">{leggiDi(a)}</Link>
       </div>
     </div>
   )

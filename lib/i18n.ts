@@ -108,6 +108,28 @@ export const LEGGI: Record<Lang, string> = {
 // "di <autore>" nelle 4 lingue
 export const DI: Record<Lang, string> = { it: 'di', de: 'von', fr: 'de', en: 'by' }
 
+/**
+ * Le lettere dei lettori non sono articoli della redazione: ovunque si presentino
+ * (pagina, card, elenchi, "Salva", "Leggi") i testi parlano di lettera inviata da un lettore.
+ */
+export const eLettera = (a: { category_slug?: string | null }): boolean =>
+  !!a.category_slug && Object.values(LETTERE).some(l => l.slug === a.category_slug)
+
+export const TESTI_LETTERA: Record<Lang, { inviataDa: string; leggi: string; salva: string; etichetta: string; correlati: string }> = {
+  it: { inviataDa: 'Lettera inviata da', leggi: 'Leggi la lettera', salva: 'Salva lettera', etichetta: 'Lettera di un lettore', correlati: 'Da leggere anche' },
+  de: { inviataDa: 'Leserbrief von', leggi: 'Leserbrief lesen', salva: 'Leserbrief speichern', etichetta: 'Brief eines Lesers', correlati: 'Auch interessant' },
+  fr: { inviataDa: 'Lettre envoyée par', leggi: 'Lire la lettre', salva: 'Enregistrer la lettre', etichetta: "Lettre d'un lecteur", correlati: 'À lire aussi' },
+  en: { inviataDa: 'Letter sent by', leggi: 'Read the letter', salva: 'Save letter', etichetta: "A reader's letter", correlati: 'You may also like' },
+}
+
+/** "Leggi l'articolo", oppure "Leggi la lettera" per le lettere dei lettori. */
+export const leggiDi = (a: { category_slug?: string | null; lang: Lang }): string =>
+  eLettera(a) ? TESTI_LETTERA[a.lang].leggi : LEGGI[a.lang]
+
+/** "di" davanti al nome dell'autore, oppure "Lettera inviata da" per le lettere dei lettori. */
+export const diAutore = (a: { category_slug?: string | null; lang: Lang }): string =>
+  eLettera(a) ? TESTI_LETTERA[a.lang].inviataDa : DI[a.lang]
+
 // Home di ciascuna lingua
 export const HOME_HREF: Record<Lang, string> = { it: '/', de: '/de/', fr: '/fr/', en: '/en/' }
 

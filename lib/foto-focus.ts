@@ -4,6 +4,22 @@
 
 export type Focus = { w: number; h: number; ft: number | null; fb: number | null; fl?: number | null; fr?: number | null; pa: number }
 
+/**
+ * Larghezza reale di una foto arrivata piccola (sotto i 640 px, come quelle che mandano i
+ * lettori con le loro lettere), altrimenti null. Una foto così non si ingrandisce mai oltre
+ * le sue dimensioni: ingrandita a tutta colonna si vede sgranata.
+ */
+export function larghezzaFotoPiccola(f: Focus | null | undefined): number | null {
+  return f && f.w > 0 && f.w < 640 ? f.w : null
+}
+
+/** Aggiunge allo stile di una foto il limite alla sua larghezza reale (centrata), se è piccola. */
+export function stileFotoNonIngrandita(f: Focus | null | undefined, stile?: { objectPosition?: string }) {
+  const w = larghezzaFotoPiccola(f)
+  // altezza e proporzione libere: la foto resta intera, della sua misura, senza tagli
+  return w ? { ...stile, maxWidth: w, height: 'auto', aspectRatio: 'auto', marginLeft: 'auto', marginRight: 'auto', display: 'block' as const } : stile
+}
+
 /** object-position verticale (0-100) per mostrare la foto in uno spazio di proporzione `ratio` (larghezza/altezza). */
 export function posizioneVerticale(f: Focus | null | undefined, ratio: number): number | null {
   if (!f || !f.w || !f.h) return null

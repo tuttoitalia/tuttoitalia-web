@@ -2,7 +2,8 @@ import Link from 'next/link'
 import { Fragment } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tutteCategorie, categoriaBySlug, articoliByCategoria, rubricheSorelle, LEGGI, DI, type Articolo, type Lang } from '@/lib/content'
+import { tutteCategorie, categoriaBySlug, articoliByCategoria, rubricheSorelle, leggiDi, diAutore, type Articolo, type Lang } from '@/lib/content'
+import { larghezzaFotoPiccola, stileFotoNonIngrandita } from '@/lib/foto-focus'
 import { LETTERE, EMAIL_LETTERE } from '@/lib/i18n'
 import BannerSlot from '@/components/BannerSlot'
 import { imgProps } from '@/lib/img'
@@ -103,6 +104,35 @@ const PROSSIMI: Record<string, string> = {
 // Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica.
 function Apertura({ a }: { a: Articolo }) {
   const img = a.image || a.thumb
+  // Foto arrivata piccola (le lettere dei lettori): mai ingrandita oltre la sua larghezza
+  // reale. Sta accanto al testo invece di occupare tutta la colonna.
+  const piccola = img ? larghezzaFotoPiccola(img === a.image ? a.focus_image : a.focus_thumb) : null
+  const testo = (
+    <>
+      <div className="flex items-center gap-1.5 flex-wrap">
+        {a.category_name && (
+          <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
+        )}
+        {a.author && <span className="meta-text">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+      </div>
+      <Link href={`/news/${a.slug}`} className="block group">
+        <h3 className="font-cooper font-bold text-ink text-[24px] leading-7 sm:text-[32px] sm:leading-[38px] mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
+        {a.subtitle && <p className="font-sans text-[16px] leading-[24px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
+      </Link>
+      <Link href={`/news/${a.slug}`} className="leggi">{leggiDi(a)}</Link>
+    </>
+  )
+  if (img && piccola) {
+    return (
+      <div className="sm:flex sm:gap-6 sm:items-start">
+        <Link href={`/news/${a.slug}`} className="block zoom-foto shrink-0 max-w-full" style={{ width: piccola }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...imgProps(img, `${piccola}px`, [piccola])} alt={a.title} loading="eager" fetchPriority="high" className="w-full h-auto block" />
+        </Link>
+        <div className="mt-3 sm:mt-0 min-w-0">{testo}</div>
+      </div>
+    )
+  }
   return (
     <div>
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
@@ -111,17 +141,7 @@ function Apertura({ a }: { a: Articolo }) {
           <img {...imgProps(img, '(min-width: 1024px) 860px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" />
         )}
       </Link>
-      <div className="mt-3 flex items-center gap-1.5 flex-wrap">
-        {a.category_name && (
-          <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
-        )}
-        {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-      </div>
-      <Link href={`/news/${a.slug}`} className="block group">
-        <h3 className="font-cooper font-bold text-ink text-[24px] leading-7 sm:text-[32px] sm:leading-[38px] mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
-        {a.subtitle && <p className="font-sans text-[16px] leading-[24px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
-      </Link>
-      <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
+      <div className="mt-3">{testo}</div>
     </div>
   )
 }
@@ -136,7 +156,7 @@ function CardCompatta({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" />
+          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image)} />
         )}
       </Link>
       <div className="mt-2.5 flex items-center gap-2 flex-wrap">

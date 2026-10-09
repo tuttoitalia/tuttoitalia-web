@@ -1,6 +1,6 @@
-// Sitemap per Google News: solo gli articoli degli ultimi 2 giorni (regola di Google News),
+// Sitemap per Google News: solo gli articoli (non le lettere dei lettori) degli ultimi 2 giorni (regola di Google News),
 // con titolo, lingua e data. Si rigenera a ogni aggiornamento del sito.
-import { tuttiArticoli } from '@/lib/content'
+import { tuttiArticoli, eLettera } from '@/lib/content'
 
 export const dynamic = 'force-static'
 
@@ -10,6 +10,7 @@ const esc = (s: string) => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;
 export function GET() {
   const limite = Date.now() - 2 * 864e5
   const recenti = tuttiArticoli()
+    .filter(a => !eLettera(a)) // le lettere dei lettori non sono notizie della redazione
     .filter(a => a.date && new Date(a.date).getTime() >= limite && new Date(a.date).getTime() <= Date.now() + 36e5)
     .slice(0, 1000)
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

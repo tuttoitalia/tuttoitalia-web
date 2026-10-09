@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
+import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
 import { stileFoto } from '@/lib/foto-focus'
 import { tagArtistaCitta } from '@/lib/tag-artista'
@@ -77,12 +77,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const a = articoloBySlug(slug)
   if (!a) return { title: 'Articolo' }
   const desc = (a.subtitle || '').slice(0, 160)
+  const locale = ({ it: 'it_CH', de: 'de_CH', fr: 'fr_CH', en: 'en_GB' } as Record<string, string>)[a.lang] || 'it_CH'
   return {
     title: a.title,
     description: desc,
-    openGraph: {
+    // Le lettere dei lettori non si presentano come articoli: og:type website, niente sezione/data da articolo
+    openGraph: eLettera(a) ? {
+      title: a.title, description: desc, images: a.image || a.thumb ? [a.image || a.thumb!] : [], type: 'website', locale,
+    } : {
       title: a.title, description: desc, images: a.image ? [a.image] : [], type: 'article',
-      locale: ({ it: 'it_CH', de: 'de_CH', fr: 'fr_CH', en: 'en_GB' } as Record<string, string>)[a.lang] || 'it_CH',
+      locale,
       ...(a.date ? { publishedTime: a.date } : {}),
       ...(a.category_name ? { section: a.category_name.replace(/\s*\([^)]*\)\s*$/, '') } : {}),
       ...(a.tags?.length ? { tags: a.tags.slice(0, 10).map(t => t.name) } : {}),
@@ -128,6 +132,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const a = articoloBySlug(slug)
   if (!a) notFound()
   const rel = correlati(a, 5)
+  const lettera = eLettera(a)
+  const tl = TESTI_LETTERA[a.lang]
   const autore = a.author?.replace(/\s*\([^)]*\)\s*$/, '') || 'Redazione'
   // Link alla pagina del giornalista (/team/<slug>) se ha un profilo: così la
   // firma dell'articolo diventa cliccabile e porta a tutti i suoi articoli.
@@ -205,10 +211,23 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     ...(keywordsLd.length ? { keywords: keywordsLd.join(', ') } : {}),
   }
 
+  // Una lettera dei lettori non e' un NewsArticle della redazione: pagina web con l'autore (il mittente)
+  const ldFinale = lettera ? {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: a.title,
+    ...(descLd ? { description: descLd } : {}),
+    ...(a.date ? { datePublished: a.date } : {}),
+    inLanguage: a.lang,
+    author: { '@type': 'Person', name: autore },
+    url: shareUrl,
+    isAccessibleForFree: true,
+  } : ld
+
   return (
     <div>
       <LangMark lang={a.lang} traduzioni={traduzioniDi(a.slug)} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ldFinale) }} />
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
       <div className="border-t border-line">
         {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'
@@ -223,6 +242,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           <h1 className="font-cooper font-bold text-ink text-[28px] leading-[33px] sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance]">
             {a.title}
           </h1>
+          {/* le lettere dei lettori si dichiarano subito per quello che sono */}
+          {lettera && (
+            <span className="inline-block mt-2 font-cooper font-semibold text-[12px] uppercase tracking-[.1em] text-primary border border-primary rounded-full px-3.5 py-1">{tl.etichetta}</span>
+          )}
         </div>
       </div>
 
@@ -274,7 +297,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 {iniziali(autore)}
               </span>
               <div>
-                <div className="meta-text">{SCRITTO_DA[a.lang]}</div>
+                <div className="meta-text">{lettera ? tl.inviataDa : SCRITTO_DA[a.lang]}</div>
                 {autoreUrl ? (
                   <Link href={autoreUrl} className="font-sans text-[15px] text-ink hover:text-primary transition-colors">{autore}</Link>
                 ) : (
@@ -300,7 +323,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             </div>
             {/* salva articolo nell'area membri */}
             <div className="mt-5">
-              <SalvaArticolo slug={a.slug} titolo={a.title} url={shareUrl} foto={a.image || undefined} lang={a.lang} />
+              <SalvaArticolo slug={a.slug} titolo={a.title} url={shareUrl} foto={a.image || undefined} lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
             </div>
             {/* box evento (prevendita) o prodotto (acquista), scelto nel gestionale:
                 segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
@@ -348,7 +371,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   {iniziali(autore)}
                 </span>
                 <div>
-                  <div className="meta-text">{SCRITTO_DA[a.lang]}</div>
+                  <div className="meta-text">{lettera ? tl.inviataDa : SCRITTO_DA[a.lang]}</div>
                   {autoreUrl ? (
                     <Link href={autoreUrl} className="font-cooper font-semibold text-[16px] text-ink hover:text-primary transition-colors">{autore}</Link>
                   ) : (
@@ -364,7 +387,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             {rel.length > 0 && (
               <>
                 <div className="border-t-4 border-line pt-4 mb-7">
-                  <span className="uppercase-cat !no-underline text-adlabel">{CORRELATI_T[a.lang]}</span>
+                  <span className="uppercase-cat !no-underline text-adlabel">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
                 </div>
                 <div className="space-y-5">
                   {rel.map(r => (
@@ -380,7 +403,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       )}
                       <span className="block">
                         <span className="block font-cooper font-semibold text-[15px] leading-5 text-ink group-hover:text-primary transition-colors">{r.title}</span>
-                        <span className="leggi mt-2 inline-block">{LEGGI[a.lang]}</span>
+                        <span className="leggi mt-2 inline-block">{leggiDi(r)}</span>
                       </span>
                     </Link>
                   ))}

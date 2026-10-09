@@ -21,7 +21,8 @@ function Bookmark({ filled }: { filled: boolean }) {
   )
 }
 
-export default function SalvaArticolo({ slug, titolo, url, foto, lang }: { slug: string; titolo?: string; url?: string; foto?: string; lang: string }) {
+// `etichetta`: testo del pulsante al posto di "Salva articolo" (le lettere dei lettori non sono articoli)
+export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta }: { slug: string; titolo?: string; url?: string; foto?: string; lang: string; etichetta?: string }) {
   const t = T[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]
   const [loggato, setLoggato] = useState(false)
   const [salvato, setSalvato] = useState(false)
@@ -69,7 +70,7 @@ export default function SalvaArticolo({ slug, titolo, url, foto, lang }: { slug:
       <button type="button" onClick={toggle} disabled={busy} aria-pressed={salvato}
         className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 font-cooper font-semibold text-[13px] transition-colors ${salvato && loggato ? 'border-primary text-primary bg-primary/5' : 'border-line text-ink hover:border-primary hover:text-primary'}`}>
         <Bookmark filled={salvato && loggato} />
-        {salvato && loggato ? t.salvato : t.salva}
+        {salvato && loggato ? t.salvato : (etichetta || t.salva)}
       </button>
       {hint && <span className="text-[12px] text-meta">{t.accedi}</span>}
     </div>

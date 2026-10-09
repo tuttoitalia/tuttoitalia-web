@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import type { Articolo } from '@/lib/content'
-import { LEGGI, DI } from '@/lib/content'
+import { leggiDi, diAutore } from '@/lib/content'
 import { imgProps } from '@/lib/img'
-import { stileFoto } from '@/lib/foto-focus'
+import { stileFoto, stileFotoNonIngrandita } from '@/lib/foto-focus'
 
 // Card in stile "grid-post" del sito storico: immagine, categoria maiuscola,
 // autore/data, titolo Cooper Hewitt 17px, "Leggi l'articolo".
@@ -15,7 +15,7 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
           cover ? (
             <span className="block zoom-foto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...imgProps(img, '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" style={stileFoto(img === a.image ? a.focus_image : a.focus_thumb, 1.35)} />
+              <img {...imgProps(img, '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, stileFoto(img === a.image ? a.focus_image : a.focus_thumb, 1.35))} />
             </span>
           ) : (
             <span className="flex justify-center zoom-foto">
@@ -30,12 +30,12 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
           {a.category_name && a.category_slug && (
             <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</Link>
           )}
-          {a.author && <span className="meta-text">{DI[a.lang]} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+          {a.author && <span className="meta-text">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
         </div>
         <Link href={`/news/${a.slug}`} className="block group">
           <h4 className="card-title mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h4>
         </Link>
-        <Link href={`/news/${a.slug}`} className="leggi">{LEGGI[a.lang]}</Link>
+        <Link href={`/news/${a.slug}`} className="leggi">{leggiDi(a)}</Link>
       </div>
     </article>
   )
