@@ -272,10 +272,10 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 /* Box evento/prodotto nella colonna sinistra dell'articolo: largo il 50% in piu',
    cresce verso SINISTRA (nel margine della pagina) e sta 20px piu' lontano dal testo.
    Sugli schermi dove il margine non basta si allarga solo fin dove c'e' spazio
-   (lascia sempre 16px dal bordo). */
+   (lascia sempre almeno ~20px dal bordo). */
 @media (min-width: 1024px) {
   .box-cta-largo {
-    --sp: min(50% + 20px, max((100vw - 1320px) / 2, 0px) + 14px);
+    --sp: min(50% + 20px, max((100vw - 1320px) / 2, 0px));
     width: calc(100% - 20px + var(--sp));
     margin-left: calc(-1 * var(--sp));
   }
