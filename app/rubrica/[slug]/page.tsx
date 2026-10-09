@@ -101,6 +101,19 @@ const PROSSIMI: Record<string, string> = {
   en: 'Upcoming Italian events in Switzerland',
 }
 
+// Rubrica Eventi (elenco lungo): altri spazi banner nel mosaico a due colonne, alternati a sinistra e a
+// destra e distanziati di una decina di righe (circa uno schermo di scorrimento fra uno e l'altro), cosi'
+// accompagnano la lettura senza invaderla. Si aggiungono solo se la lista e' abbastanza lunga da riempire
+// le colonne accanto. 'i' = dopo quale notizia stanno nell'ordine del DOM (sul telefono, a colonna sola);
+// 'pos' = cella nella griglia da md in su (come il banner esistente: col e riga di partenza, cinque righe).
+// Sul telefono solo il primo: uno ogni quattordici notizie basta.
+const RUBRICHE_PIU_BANNER = new Set(['eventi', 'veranstaltungen', 'evenements', 'events'])
+const BANNER_EXTRA = [
+  { i: 20, min: 28, slot: 'rubrica-elenco-2', pos: 'md:col-start-1 md:row-start-[14] md:row-span-5', soloDesktop: false },
+  { i: 35, min: 44, slot: 'rubrica-elenco-3', pos: 'md:col-start-2 md:row-start-[24] md:row-span-5', soloDesktop: true },
+  { i: 50, min: 58, slot: 'rubrica-elenco-4', pos: 'md:col-start-1 md:row-start-[34] md:row-span-5', soloDesktop: true },
+]
+
 // Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica.
 function Apertura({ a }: { a: Articolo }) {
   const img = a.image || a.thumb
@@ -292,6 +305,11 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
                   <BannerSlot slot="rubrica-elenco" variant="sidebar" lang={lang} label="bottom" />
                 </div>
               )}
+              {RUBRICHE_PIU_BANNER.has(slug) && BANNER_EXTRA.filter(b => b.i === i && resto.length >= b.min).map(b => (
+                <div key={b.slot} className={`py-4 ${b.pos} ${b.soloDesktop ? 'hidden md:block' : ''}`}>
+                  <BannerSlot slot={b.slot} variant="sidebar" lang={lang} label="bottom" lazy unico />
+                </div>
+              ))}
             </Fragment>
           ))}
         </div>

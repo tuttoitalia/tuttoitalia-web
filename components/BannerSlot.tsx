@@ -72,7 +72,16 @@ const POSIZIONE_GESTIONALE: Record<string, string> = {
   'rubrica-elenco': 'rubrica_square_bottom',
   'articolo-banner': 'articolo_leaderboard',
   'articolo-sidebar': 'articolo_bottom_news',
+  // Rubrica Eventi: altri spazi nel mosaico dell'elenco, stessa posizione venduta "Square elenco".
+  // Non ripetono mai la campagna gia' mostrata nella pagina (vedi prop "unico").
+  'rubrica-elenco-2': 'rubrica_square_bottom',
+  'rubrica-elenco-3': 'rubrica_square_bottom',
+  'rubrica-elenco-4': 'rubrica_square_bottom',
 }
+
+// Campagne gia' mostrate nella pagina corrente (si azzera cambiando pagina): serve agli spazi
+// "unico", che non devono riproporre lo stesso banner piu' volte nella stessa pagina.
+const mostrate: { pagina: string; ids: Set<string> } = { pagina: '', ids: new Set() }
 
 // Spazio pubblicitario: chiede alla piattaforma un banner per lo slot indicato.
 // Se non c'è una campagna attiva mostra un "house banner" così lo spazio resta visibile.
@@ -83,6 +92,8 @@ export default function BannerSlot({
   label = 'bottom',
   className = '',
   boxed = false,
+  lazy = false,
+  unico = false,
 }: {
   slot: string
   variant?: BannerVariant
@@ -91,8 +102,13 @@ export default function BannerSlot({
   className?: string
   /** riquadro distinto attorno all'inserto (come "WERBUNG" di 20min): usa nei banner dentro l'articolo */
   boxed?: boolean
+  /** chiede il banner solo quando lo spazio e' vicino allo schermo: per gli spazi in fondo a pagine lunghe */
+  lazy?: boolean
+  /** non ripete una campagna gia' mostrata in un altro spazio della stessa pagina (se non ce n'e' un'altra resta il riempimento) */
+  unico?: boolean
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
+  const [vicino, setVicino] = useState(!lazy)
   const ref = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   // se non viene passata la lingua, la deriva dal percorso (componente montato una sola volta)
@@ -107,7 +123,19 @@ export default function BannerSlot({
     ? pool[Math.abs([...slot].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % pool.length]
     : null
 
+  // lazy: la richiesta parte quando lo spazio e' a meno di ~900 px dallo schermo, cosi' gli spazi
+  // piu' in alto scelgono per primi e quelli in fondo non consumano richieste se non si scende.
   useEffect(() => {
+    if (!lazy || vicino || !ref.current) return
+    const io = new IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { setVicino(true); io.disconnect() }
+    }, { rootMargin: '900px 0px' })
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [lazy, vicino])
+
+  useEffect(() => {
+    if (!vicino) return
     let alive = true
     const posizione = POSIZIONE_GESTIONALE[slot] ?? slot
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}`)
@@ -116,12 +144,15 @@ export default function BannerSlot({
         if (!alive || !Array.isArray(arr) || arr.length === 0) return
         // Rotazione a ogni caricamento, secondo la quota (peso) di ogni campagna;
         // se non esce nessuna campagna resta il banner di riempimento.
-        const b = pescaBanner(arr)
-        if (b) setBanner(b)
+        if (mostrate.pagina !== pathname) { mostrate.pagina = pathname || ''; mostrate.ids.clear() }
+        const liberi = unico ? arr.filter(x => !mostrate.ids.has(x.id)) : arr
+        if (liberi.length === 0) return
+        const b = pescaBanner(liberi)
+        if (b) { mostrate.ids.add(b.id); setBanner(b) }
       })
       .catch(() => {})
     return () => { alive = false }
-  }, [slot])
+  }, [slot, vicino])
 
   // impression quando entra in viewport (GET ?action=impression&id=)
   useEffect(() => {
