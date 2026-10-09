@@ -30,7 +30,8 @@ export type Evento = {
   lng: number | null
   category: string | null
   description: string | null     // può contenere HTML
-  image: string | null
+  image: string | null           // card/lista/OG: poster, poi foto (compatibilita': non cambia)
+  headerImage?: string | null    // foto d'artista in testa alla scheda (immagine_header_upload, poi immagine_url); null = solo poster
   ticketUrl: string | null
   ticketUrl2: string | null
   ticketInfo: string | null
@@ -48,6 +49,7 @@ export type Evento = {
   passato?: boolean              // true solo per le schede d'archivio
   breve?: boolean                // archivio senza testo vero: pagina viva ma noindex, fuori dal sitemap
   focus?: Focus | null           // volti nella foto (scripts/foto-focus.mjs): per centrare il ritaglio
+  headerFocus?: Focus | null     // idem per headerImage (la foto d'artista in testa alla scheda, ritaglio 2:1)
 }
 
 const FILE = path.join(process.cwd(), 'content', 'eventi.json')
@@ -66,7 +68,7 @@ function focusFoto(url: string | null): Focus | null {
 
 function leggi(file: string): Evento[] {
   const lista = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf-8')) as Evento[]) : []
-  for (const e of lista) e.focus = focusFoto(e.image)
+  for (const e of lista) { e.focus = focusFoto(e.image); e.headerFocus = focusFoto(e.headerImage ?? null) }
   return lista
 }
 

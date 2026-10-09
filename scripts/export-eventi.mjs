@@ -4,6 +4,11 @@
 // Filtri: data di inizio >= oggi, attivo, non cancellati, non annullati.
 // Usa la SERVICE ROLE key (solo lato build, mai spedita al client): la tabella
 // events ha RLS che blocca l'anon.
+//
+// In piu' scrive content/artisti.json e content/artisti-date.json (anagrafica e calendario
+// tour del gestionale, tabelle artisti / artisti_date): vedi esportaArtisti() sotto. Quella
+// parte non fa mai fallire l'export degli eventi.
+//   node scripts/export-eventi.mjs --solo-artisti   (solo artisti, per provarla)
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -52,6 +57,133 @@ if (!SB || !KEY) {
   if (fs.existsSync(OUT)) { console.warn('[export-eventi] Uso il content/eventi.json esistente.'); process.exit(0) }
   process.exit(1)
 }
+
+// --- Artisti e calendario tour -------------------------------------------------
+// Tabelle artisti / artisti_date del gestionale (supabase/migrations/create_artisti_tour.sql
+// del repo tuttoitalia-platform): anagrafica dell'artista e date del tour, inserite a mano
+// o lette ogni notte dalle fonti ufficiali. Il sito le legge con la chiave pubblica (RLS:
+// le date nascoste non arrivano, dell'artista solo le colonne sicure) e le scrive in:
+//   content/artisti.json       [{ slug, nome, alias, sitoWeb, tourCorrente, tourDescrizione }]
+//   content/artisti-date.json  [{ artista (slug), data, ora, citta, venue, paese, tour, ticketUrl, stato, fonte }]
+// che lib/artista-evento.ts unisce al calendario del sito per la tabella "Prossime date".
+//
+// Questa parte NON deve mai far fallire l'export degli eventi: ha il suo try/catch e non
+// solleva eccezioni.
+//   - tabelle non ancora create (PostgREST risponde 4xx: 404 PGRST205 / 42P01, 400, o 401/403
+//     senza GRANT): file con array vuoti e un avviso;
+//   - rete, timeout, 5xx, 408, 429: si tengono i file che ci sono (se non ci sono, array vuoti).
+const OUT_ARTISTI = path.join(ROOT, 'content', 'artisti.json')
+const OUT_ARTISTI_DATE = path.join(ROOT, 'content', 'artisti-date.json')
+
+// Legge una tabella pubblica a pagine da 1000 (PostgREST ne ritorna al massimo 1000 per richiesta).
+// Esito: { stato: 'ok', righe } | { stato: 'assente', http, motivo } | { stato: 'errore', motivo }
+async function leggiTabellaPubblica(percorso) {
+  const righe = []
+  const pageSize = 1000
+  try {
+    for (let from = 0; ; from += pageSize) {
+      const res = await fetch(`${SB}/rest/v1/${percorso}`, {
+        headers: { apikey: KEY, Range: `${from}-${from + pageSize - 1}` },
+        signal: AbortSignal.timeout(30000),
+      })
+      if (res.status === 416) break // oltre l'ultima riga: fine
+      if (!res.ok) {
+        const motivo = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160)
+        if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
+          return { stato: 'assente', http: res.status, motivo }
+        }
+        return { stato: 'errore', motivo: `HTTP ${res.status} ${motivo}` }
+      }
+      const batch = await res.json()
+      if (!Array.isArray(batch)) return { stato: 'errore', motivo: 'risposta non valida' }
+      righe.push(...batch)
+      if (batch.length < pageSize) break
+    }
+    return { stato: 'ok', righe }
+  } catch (e) {
+    return { stato: 'errore', motivo: e?.message || String(e) }
+  }
+}
+
+async function esportaArtisti() {
+  // clean() del resto del file e' una const definita piu' sotto: qui serve gia' adesso
+  const testo = (v) => (v == null ? null : String(v).trim() || null)
+  const scrivi =(file, dati) => fs.writeFileSync(file, JSON.stringify(dati, null, 0), 'utf-8')
+  const vuoti = () => { scrivi(OUT_ARTISTI, []); scrivi(OUT_ARTISTI_DATE, []) }
+  // senza dati nuovi si tiene quello che c'e'; se non c'e' niente si parte da array vuoti
+  const tieniOVuoti = () => { for (const f of [OUT_ARTISTI, OUT_ARTISTI_DATE]) if (!fs.existsSync(f)) scrivi(f, []) }
+  try {
+    fs.mkdirSync(path.join(ROOT, 'content'), { recursive: true })
+    const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+
+    const art = await leggiTabellaPubblica(
+      'artisti?select=id,slug,nome,alias,sito_web,tour_corrente,tour_descrizione&order=nome.asc,id.asc')
+    if (art.stato === 'errore') {
+      console.warn(`[export-eventi] Artisti: lettura non riuscita (${art.motivo}). Tengo i file esistenti.`)
+      tieniOVuoti(); return
+    }
+    if (art.stato === 'assente') {
+      console.warn(`[export-eventi] Artisti: tabella non ancora disponibile (HTTP ${art.http}${art.motivo ? ' ' + art.motivo : ''}). `
+        + 'Lancia supabase/migrations/create_artisti_tour.sql nel gestionale. Per ora artisti e date tour sono vuoti.')
+      vuoti(); return
+    }
+
+    const dat = await leggiTabellaPubblica(
+      'artisti_date?select=artista_id,data,ora,citta,venue,paese,tour,ticket_url,stato,fonte'
+      + `&data=gte.${oggi}&order=data.asc,id.asc`)
+    if (dat.stato === 'errore') {
+      console.warn(`[export-eventi] Date tour: lettura non riuscita (${dat.motivo}). Tengo i file esistenti.`)
+      tieniOVuoti(); return
+    }
+
+    const slugDi = new Map()
+    const artisti = []
+    for (const r of art.righe) {
+      const slug = testo(r.slug), nome = testo(r.nome)
+      if (!r.id || !slug || !nome) continue
+      slugDi.set(r.id, slug)
+      artisti.push({
+        slug, nome,
+        alias: (Array.isArray(r.alias) ? r.alias : []).map(testo).filter(Boolean),
+        sitoWeb: testo(r.sito_web),
+        tourCorrente: testo(r.tour_corrente),
+        tourDescrizione: testo(r.tour_descrizione),
+      })
+    }
+    const STATI = ['confermata', 'sold_out', 'annullata', 'rinviata']
+    const date = []
+    if (dat.stato === 'ok') {
+      for (const r of dat.righe) {
+        const artista = slugDi.get(r.artista_id)
+        const data = testo(r.data)?.slice(0, 10)
+        const citta = testo(r.citta)
+        if (!artista || !data || !citta) continue // artista non pubblico o riga incompleta
+        date.push({
+          artista, data,
+          ora: testo(r.ora)?.slice(0, 5) || null,
+          citta,
+          venue: testo(r.venue),
+          paese: testo(r.paese),
+          tour: testo(r.tour),
+          ticketUrl: testo(r.ticket_url),
+          stato: STATI.includes(r.stato) ? r.stato : 'confermata',
+          fonte: r.fonte === 'auto' ? 'auto' : 'manuale',
+        })
+      }
+    } else {
+      console.warn(`[export-eventi] Date tour: tabella non disponibile (HTTP ${dat.http}${dat.motivo ? ' ' + dat.motivo : ''}). Nessuna data.`)
+    }
+    scrivi(OUT_ARTISTI, artisti)
+    scrivi(OUT_ARTISTI_DATE, date)
+    console.log(`[export-eventi] Artisti ${artisti.length} → content/artisti.json; date tour ${date.length} → content/artisti-date.json`)
+  } catch (e) {
+    console.warn(`[export-eventi] Artisti: errore inatteso (${e?.message}). Tengo i file esistenti.`)
+    try { tieniOVuoti() } catch { /* anche scrivere puo' fallire (disco): il sito legge in modo difensivo */ }
+  }
+}
+
+if (process.argv.includes('--solo-artisti')) { await esportaArtisti(); process.exit(0) }
+await esportaArtisti()
 
 // oggi in formato YYYY-MM-DD (fuso locale del build server: va bene per un taglio giornaliero)
 const today = new Date().toISOString().slice(0, 10)
@@ -178,7 +310,13 @@ async function fetchAll(conApprovazione = true, periodo = 'futuri') {
 
 function toEvento(r) {
   const image = normalizzaImmagine(clean(r.poster_url) || clean(r.immagine_url) || clean(r.immagine_header_upload))
-  const lat = r.geo_lat != null && r.geo_lat !== '' ? Number(r.geo_lat) : null
+  // Foto d'artista in testa alla scheda (stile Base44): la foto header caricata nel gestionale,
+  // altrimenti la foto principale. Se e' la stessa immagine della locandina, o manca, null: la
+  // scheda mostra solo il poster. `image` resta com'era (card, liste, OG non cambiano).
+  const locandina = normalizzaImmagine(clean(r.poster_url))
+  let headerImage = normalizzaImmagine(clean(r.immagine_header_upload)) || normalizzaImmagine(clean(r.immagine_url))
+  if (!headerImage || headerImage === locandina) headerImage = null
+  const lat =r.geo_lat != null && r.geo_lat !== '' ? Number(r.geo_lat) : null
   const lng = r.geo_lng != null && r.geo_lng !== '' ? Number(r.geo_lng) : null
   const country = determinaPaese(lat, lng, r.paese)
   return {
@@ -198,6 +336,7 @@ function toEvento(r) {
     category: clean(r.categoria),
     description: clean(r.descrizione),
     image,
+    headerImage,
     country,
     ticketUrl: clean(r.ticket_url_esterno1),
     ticketUrl2: clean(r.ticket_url_esterno2),
@@ -208,7 +347,7 @@ function toEvento(r) {
     lastTickets: bool(r.is_ultimi_biglietti),
     mediaPartner: bool(r.is_media_partner),
     // Locandina vera (solo il Poster, non la foto header) e casella del carosello
-    locandina: normalizzaImmagine(clean(r.poster_url)),
+    locandina,
     carosello: bool(r.in_carosello_locandine),
     nuovo: !!r.created_at && new Date(r.created_at).getTime() >= NUOVO_CUTOFF,
     stato: clean(r.stato_evento),
@@ -341,8 +480,10 @@ try {
     }
   }
 
-  // una verifica per URL distinto, non per evento (gli artisti in tour ne condividono)
-  const urls = [...new Set(tutti.map(e => e.image).filter(Boolean))]
+  // una verifica per URL distinto, non per evento (gli artisti in tour ne condividono).
+  // Vale anche per la foto d'artista (headerImage): se e' morta diventa null ma l'evento
+  // resta, a differenza della locandina che decide se l'evento va online.
+  const urls = [...new Set(tutti.flatMap(e => [e.image, e.headerImage]).filter(Boolean))]
   const esito = new Map()
   // a gruppi di 25: con l'archivio completo sono piu' di mille URL, tutti insieme
   // intasavano la rete del build (e qualche server di immagini risponde 429)
@@ -351,7 +492,11 @@ try {
   }
 
   const eventi = [], archivio = [], inApprovazione = []
-  for (const e of tutti) {
+  let headerMorti = 0
+  for (const e0 of tutti) {
+    const hv = e0.headerImage ? esito.get(e0.headerImage) : null
+    if (hv && !hv.ok) headerMorti++
+    const e = hv && !hv.ok ? { ...e0, headerImage: null } : e0
     const v = e.image ? esito.get(e.image) : { ok: false, motivo: 'senza foto' }
     const passato = (e.date || '') < today
     // una scheda d'archivio breve senza foto non serve a nessuno: si salta e basta
@@ -379,6 +524,8 @@ try {
   fs.writeFileSync(OUT_APPROVAZIONE, JSON.stringify(inApprovazione, null, 2), 'utf-8')
   console.log(`[export-eventi] Archivio ${archivio.length} eventi passati → content/eventi-archivio.json`)
   console.log(`[export-eventi] Online ${eventi.length} eventi futuri → content/eventi.json`)
+  const conHeader = [...eventi, ...archivio].filter(e => e.headerImage).length
+  console.log(`[export-eventi] Foto d'artista (header) su ${conHeader} eventi` + (headerMorti ? `, ${headerMorti} irraggiungibili: scartate` : ''))
   console.log(`[export-eventi] In approvazione ${inApprovazione.length} (senza locandina) → content/eventi-in-approvazione.json`)
   for (const e of inApprovazione.slice(0, 15)) {
     console.log(`   · ${e.motivo.padEnd(10)} ${e.date}  ${e.title.slice(0, 60)}`)

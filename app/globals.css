@@ -280,3 +280,105 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
     margin-left: calc(-1 * var(--sp));
   }
 }
+
+/* ===== Scheda evento (components/evento/*, app/eventi/[slug]) =====
+   Verde e blu dei cerchi, dei link e dei bottoni: in tema scuro si schiariscono, il verde
+   storico #0a7343 su fondo scuro avrebbe un contrasto troppo basso per il testo. */
+:root { --ev-verde: 10 115 67; --ev-verde-testo: 6 92 53; --ev-verde-btn: 11 122 75; --ev-verde-btn-hover: 8 98 60; --ev-blu: 54 98 214; }
+:root[data-theme="dark"] { --ev-verde: 84 205 150; --ev-verde-testo: 84 205 150; --ev-verde-btn: 14 126 80; --ev-verde-btn-hover: 10 104 64; --ev-blu: 138 168 255; }
+
+.ev-scheda :focus-visible { outline: 2px solid rgb(var(--ev-verde)); outline-offset: 2px; }
+
+/* cerchio con l'icona delle informazioni */
+.ev-cerchio { width: 44px; height: 44px; flex: none; border-radius: 9999px; display: flex; align-items: center; justify-content: center; background: rgb(var(--ev-verde) / .12); color: rgb(var(--ev-verde)); }
+.ev-cerchio-blu { background: rgb(var(--ev-blu) / .12); color: rgb(var(--ev-blu)); }
+
+.ev-link { color: rgb(var(--ev-verde)); text-decoration: underline; text-underline-offset: 2px; }
+.ev-link:hover { text-decoration-thickness: 2px; }
+
+/* bottone verde pieno (Acquista i biglietti) e la sua versione col solo contorno */
+.ev-btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; padding: 12px 20px; background: rgb(var(--ev-verde-btn)); color: #fff; font-family: var(--font-roboto), Roboto, sans-serif; font-size: 15px; font-weight: 600; line-height: 22px; text-align: center; transition: background-color .15s, color .15s; }
+.ev-btn:hover { background: rgb(var(--ev-verde-btn-hover)); }
+.ev-btn-contorno { background: transparent; color: rgb(var(--ink)); box-shadow: inset 0 0 0 1.5px rgb(var(--ink)); }
+.ev-btn-contorno:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
+
+/* lightbox a tutto schermo (elemento <dialog> aperto con showModal) */
+.ev-lightbox { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(0, 0, 0, .95); color: #fff; }
+.ev-lightbox[open] { display: flex; flex-direction: column; }
+.ev-lightbox::backdrop { background: rgba(0, 0, 0, .95); }
+.ev-scheda .ev-lightbox :focus-visible { outline-color: #fff; }
+
+/* Tabella "Prossime date": filtri a chip senza JavaScript (radio nascosti + :has) */
+.ev-chip-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ev-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 15px; border-radius: 9999px; border: 1px solid rgb(var(--line)); background: rgb(var(--card)); color: rgb(var(--ink)); font-family: var(--font-roboto), Roboto, sans-serif; font-size: 14px; font-weight: 600; line-height: 20px; cursor: pointer; transition: background-color .15s, border-color .15s; }
+.ev-chip:hover { border-color: rgb(var(--ink)); }
+.ev-chip-input:checked + .ev-chip { background: rgb(var(--ink)); border-color: rgb(var(--ink)); color: rgb(var(--bg)); }
+.ev-chip-input:focus-visible + .ev-chip { outline: 2px solid rgb(var(--ev-verde)); outline-offset: 2px; }
+.ev-cal:has(#ev-z-ch:checked) tbody tr:not([data-z="ch"]),
+.ev-cal:has(#ev-z-it:checked) tbody tr:not([data-z="it"]),
+.ev-cal:has(#ev-z-mondo:checked) tbody tr:not([data-z="mondo"]) { display: none; }
+
+.ev-tabella-scroll { overflow-x: auto; }
+.ev-tabella { width: 100%; border-collapse: collapse; font-family: var(--font-roboto), Roboto, sans-serif; font-size: 15px; line-height: 22px; }
+.ev-tabella thead th { padding: 10px 16px; border-bottom: 1.5px solid rgb(var(--hairline)); color: rgb(var(--meta)); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+.ev-tabella tbody tr { border-bottom: 1px solid rgb(var(--line)); }
+.ev-tabella tbody tr:hover { background: rgb(var(--ink) / .03); }
+.ev-tabella tbody th, .ev-tabella tbody td { padding: 14px 16px; color: rgb(var(--corpo)); font-weight: 400; text-align: left; vertical-align: middle; }
+.ev-tabella .c-data { color: rgb(var(--ink)); font-weight: 600; white-space: nowrap; }
+.ev-tabella .c-ora { margin-left: 8px; color: rgb(var(--meta)); font-weight: 400; }
+.ev-tabella .c-citta { color: rgb(var(--ink)); font-weight: 600; }
+.ev-tabella .c-paese { white-space: nowrap; }
+.ev-tabella .c-paese > * + * { margin-left: 8px; }
+.ev-tabella .c-paese img { display: inline-block; vertical-align: -2px; }
+.ev-tabella .ev-link-riga { color: inherit; text-decoration: underline; text-decoration-color: rgb(var(--line)); text-underline-offset: 3px; }
+.ev-tabella .ev-link-riga:hover { color: rgb(var(--ev-verde)); text-decoration-color: currentColor; }
+.ev-tabella .ev-link-biglietti { color: rgb(var(--ev-verde)); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.ev-tabella .ev-link-biglietti:hover { text-decoration-thickness: 2px; }
+.ev-tabella .c-bigl > * + * { margin-left: 10px; }
+.ev-tabella .ev-corrente { background: rgb(var(--ev-verde) / .08); box-shadow: inset 4px 0 0 rgb(var(--ev-verde)); }
+.ev-tabella .ev-qui { background: rgb(var(--ev-verde) / .10); color: rgb(var(--ev-verde-testo)); }
+.ev-tabella .ev-corrente:hover { background: rgb(var(--ev-verde) / .12); }
+.ev-tabella .ev-annullata .c-data-g, .ev-tabella .ev-annullata .c-citta { text-decoration: line-through; text-decoration-thickness: 1px; }
+.ev-tabella .ev-annullata .c-data, .ev-tabella .ev-annullata .c-citta { color: rgb(var(--corpo)); }
+.ev-tabella .ev-annullata .c-paese img { opacity: .6; }
+
+/* Tablet: colonne piu' strette, la tabella deve stare nei 700px */
+@media (max-width: 1023px) {
+  .ev-tabella thead th, .ev-tabella tbody th, .ev-tabella tbody td { padding-left: 10px; padding-right: 10px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ev-tabella .c-data .ev-qui { display: table; margin: 4px 0 0; }
+}
+
+/* Telefono: ogni data diventa un blocco impilato, senza scroll orizzontale */
+@media (max-width: 767px) {
+  .ev-tabella thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ev-tabella, .ev-tabella tbody { display: block; }
+  .ev-tabella tbody tr { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "data data bigl" "citta paese bigl" "sala sala bigl"; align-items: center; column-gap: 8px; padding: 14px 12px; }
+  .ev-tabella tbody th, .ev-tabella tbody td { display: block; padding: 0; }
+  .ev-tabella .c-data { grid-area: data; white-space: normal; font-size: 16px; padding-bottom: 2px; }
+  .ev-tabella .c-citta { grid-area: citta; }
+  .ev-tabella .c-paese { grid-area: paese; color: rgb(var(--corpo)); }
+  .ev-tabella .c-sala { grid-area: sala; color: rgb(var(--meta)); font-size: 14px; }
+  .ev-tabella .c-bigl { grid-area: bigl; align-self: center; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .ev-tabella .c-bigl > * + * { margin-left: 0; }
+  .ev-tabella .c-sala:empty, .ev-tabella .c-paese:empty, .ev-tabella .c-bigl:empty { display: none; }
+  .ev-tabella .ev-link-biglietti { padding: 8px 14px; border-radius: 9999px; box-shadow: inset 0 0 0 1.5px rgb(var(--ev-verde)); text-decoration: none; }
+  .ev-tabella .ev-corrente { box-shadow: inset 4px 0 0 rgb(var(--ev-verde)); }
+}
+
+/* Banner della colonna destra: segue la lettura quando c'e' spazio (solo schermo largo) */
+@media (min-width: 1024px) {
+  .ev-banner-fisso { position: sticky; top: calc(var(--hdr-h, 80px) + 16px); }
+}
+
+/* Il testo della scheda sta dentro un riquadro con i suoi margini: le foto e i video del
+   corpo restano larghi quanto il riquadro, senza l'uscita a tutto schermo del telefono. */
+@media (max-width: 767px) {
+  .ev-testo .article-body > img:not(.foto-misura),
+  .ev-testo .article-body > figure:not(.foto-misura),
+  .ev-testo .article-body > p > img:not(.foto-misura),
+  .ev-testo .article-body > iframe,
+  .ev-testo .article-body > p > iframe { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .ev-testo .article-body figcaption { padding: 0; }
+}

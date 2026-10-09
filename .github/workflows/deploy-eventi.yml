@@ -25,6 +25,18 @@ jobs:
       - name: Installa dipendenze
         run: npm install --no-audit --no-fund
 
+      # Le schede evento mostrano gli articoli e le gallerie dell'artista (lib/artista-evento.ts),
+      # che leggono content/articoli.json: nel repo e' fermo all'ultimo commit, mentre il sito
+      # principale lo aggiorna ogni notte (rebuild-nuovo-sito.yml). Stesso passo, stessi secret.
+      # Scrive solo file locali nel runner (articoli, categorie, tag): niente verso il database.
+      # Se non riesce si prosegue con la copia nel repo, il sottosito si pubblica lo stesso.
+      - name: Sincronizza dal gestionale gli articoli
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/sync_nuovo_sito.mjs || echo "::warning::articoli non sincronizzati dal gestionale, uso la copia nel repo"
+
       - name: Build sottosito eventi
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

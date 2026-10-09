@@ -7,9 +7,18 @@ import {
 import { fmtData } from '@/lib/content'
 import { hubBySlug, hubPath, hubUrl, titoloHub, slugifyHub, type Hub } from '@/lib/eventi-hub'
 import BannerSlot from '@/components/BannerSlot'
-import { stileFotoCentrata } from '@/lib/foto-focus'
-import { imgProps } from '@/lib/img'
 import EventoCard from '@/components/EventoCard'
+import { datiArtista, type DatiArtista, type StatoDataTour } from '@/lib/artista-evento'
+import { fotoScheda, partiData } from '@/lib/evento-vista'
+import FotoTesta from '@/components/evento/FotoTesta'
+import InfoEvento from '@/components/evento/InfoEvento'
+import BoxBiglietti from '@/components/evento/BoxBiglietti'
+import BoxTappa from '@/components/evento/BoxTappa'
+import PosterUfficiale from '@/components/evento/PosterUfficiale'
+import CalendarioDate from '@/components/evento/CalendarioDate'
+import ArticoliArtista from '@/components/evento/ArticoliArtista'
+import GallerieArtista from '@/components/evento/GallerieArtista'
+import { IcFreccia } from '@/components/evento/Icone'
 
 const CALENDARIO = 'https://concorsi.tuttoitalia.ch/CalendarioEventi'
 
@@ -26,7 +35,7 @@ export function generateStaticParams() {
 function metaTitolo(e: Evento): string {
   if (e.seoTitle && !e.passato) return e.seoTitle
   const luogo = e.city ? ` a ${e.city}` : ''
-  const data = e.date ? ` — ${fmtData(e.date, 'it')}` : ''
+  const data = e.date ? `, ${fmtData(e.date, 'it')}` : ''
   // Su un evento passato "Biglietti" e' una promessa che la pagina non mantiene:
   // in SERP fa cliccare chi cerca di comprare, e quel clic torna indietro subito.
   return `${e.title}${luogo}${data} | ${e.passato ? "L'evento" : 'Biglietti ed eventi'}`
@@ -124,10 +133,13 @@ function prezzoOfferta(e: Evento): number | null {
   return prezzoTesto(e.price) ?? prezzoTesto(e.ticketInfo)
 }
 
-function jsonLd(e: Evento): string {
+// statoData: lo stato della data scritto nel gestionale delle date dell'artista (annullata,
+// rinviata), che puo' essere piu' aggiornato del calendario del sito.
+function jsonLd(e: Evento, statoData: StatoDataTour | null): string {
   const start = e.dateISO || e.date
-  const status = e.stato === 'Rimandato' ? 'https://schema.org/EventPostponed'
-    : e.stato === 'Annullato' ? 'https://schema.org/EventCancelled'
+  const annullato = e.stato === 'Annullato' || statoData === 'annullata'
+  const status = e.stato === 'Rimandato' || statoData === 'rinviata' ? 'https://schema.org/EventPostponed'
+    : annullato ? 'https://schema.org/EventCancelled'
     : 'https://schema.org/EventScheduled'
   const data: Record<string, unknown> = {
     '@context': 'https://schema.org',
@@ -166,9 +178,9 @@ function jsonLd(e: Evento): string {
     }
   }
   data.performer = { '@type': 'PerformingGroup', name: e.title }
-  // Nessuna "offerta" su un evento gia' avvenuto: i biglietti non sono piu' in
+  // Nessuna "offerta" su un evento gia' avvenuto o annullato: i biglietti non sono piu' in
   // vendita e dichiarare InStock sarebbe un dato strutturato falso.
-  if (e.ticketUrl && !e.passato) {
+  if (e.ticketUrl && !e.passato && !annullato) {
     const prezzo = prezzoOfferta(e)
     data.offers = {
       '@type': 'Offer',
@@ -215,6 +227,14 @@ function mapsHref(e: Evento): string | null {
   return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : null
 }
 
+// Etichette dei badge di stato: testo scuro sul giallo e sull'ambra, chiaro sul resto
+// (il bianco su #d4a017 aveva un contrasto troppo basso, soprattutto sulla cornice gialla).
+// Il titolo della scheda e' l'unico h1: un h1 dentro il testo scritto nel gestionale
+// (capita in 58 eventi su 187) diventa h2, che nel corpo ha anche lo stile giusto.
+const declassaH1 = (html: string) => html.replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2')
+
+const BADGE = 'text-[12px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full'
+
 export default async function EventoPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const e = eventoBySlug(slug)
@@ -222,154 +242,162 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
   const rel = eventiCorrelati(e, 4)
   const maps = mapsHref(e)
   const dataLunga = fmtData(e.date, 'it')
+  const hc = hubCitta(e)
+  const hcat = hubCategoria(e)
+  const foto = fotoScheda(e)
+
+  // Dati dell'artista (tappa, tour, date, articoli, gallerie). Se per qualunque motivo il
+  // calcolo fallisce la scheda esce comunque, solo senza queste sezioni: una build di
+  // trecento pagine non deve fermarsi per un'anagrafica scritta male.
+  let d: DatiArtista | null = null
+  // 12 articoli: oggi nessun artista ne ha di piu' (il massimo e' 12), quindi li si vede tutti
+  // (tre righe da quattro); per chi ne avra' di piu' resta il link alla pagina del tag.
+  try { d = datiArtista(e, { maxArticoli: 12 }) } catch { d = null }
+
+  // Data annullata scritta nel gestionale: la scheda lo dice e non offre piu' i biglietti.
+  const annullata = !e.passato && d?.statoCorrente === 'annullata'
+  const rimandata = !e.passato && d?.statoCorrente === 'rinviata'
+  const righe = d?.date ?? []
+  // La sola riga della data corrente non e' un calendario: serve almeno un'altra data
+  // (su una scheda passata non c'e' riga corrente, e anche una sola data futura vale).
+  const haCalendario = righe.length > (righe.some(r => r.corrente) ? 1 : 0)
+  const oggi = partiData(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }))
+  const aggiornato = oggi ? `${oggi.giorno} ${oggi.nomeMese} ${oggi.anno}` : ''
+
+  const articoli = (d?.articoli ?? []).map(a => ({
+    slug: a.slug, title: a.title, thumb: a.thumb || a.image || null,
+    data: fmtData(a.date, 'it'),
+    // "Eventi (Italiano)" -> "Eventi": il suffisso lingua della rubrica non serve qui
+    rubrica: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim(),
+  }))
+  // Il lightbox riceve al massimo 40 foto per galleria: il resto resta nell'articolo e
+  // non finisce serializzato nell'HTML della scheda.
+  const gallerie = (d?.gallerie ?? []).map(g => ({
+    slug: g.slug, title: g.title, data: fmtData(g.date, 'it'), count: g.count, images: g.images.slice(0, 40),
+  }))
+
+  // Riquadro giallo con fondo crema per i Media Partner, come su Base44.
+  const cornice = e.mediaPartner
+    ? 'border-2 border-[#e6b422] bg-[#fffdf2] dark:border-[#a37f12] dark:bg-[#24211a]'
+    : 'border border-line bg-card'
 
   return (
-    <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(e) }} />
+    <div className="ev-scheda">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(e, d?.statoCorrente ?? null) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbLd(e) }} />
 
-      {/* ===== Testata ===== */}
+      {/* ===== Breadcrumb ===== */}
       <div className="border-t border-line">
-        <div className="max-w-[980px] mx-auto px-5 sm:px-10 pt-5 pb-8">
-          <nav className="meta-text mb-3">
-            <Link href="/eventi" className="hover:text-[#0a7343]">Eventi</Link>
-            {e.city && (
-              <> · {hubCitta(e)
-                ? <Link href={hubPath(hubCitta(e)!)} className="hover:text-[#0a7343]">{e.city}</Link>
-                : <span>{e.city}</span>}</>
-            )}
-          </nav>
-          {e.category && (
-            hubCategoria(e)
-              ? <Link href={hubPath(hubCategoria(e)!)} className="uppercase-cat text-adlabel hover:text-[#0a7343]">{e.category}</Link>
-              : <span className="uppercase-cat text-adlabel">{e.category}</span>
+        <nav aria-label="Percorso" className="container-tt meta-text pt-5 pb-4 flex items-center gap-1.5">
+          <Link href="/eventi" className="inline-flex items-center gap-1.5 hover:text-[#0a7343] dark:hover:text-[rgb(var(--ev-verde))]">
+            <IcFreccia size={15} verso="sinistra" /> Eventi
+          </Link>
+          {e.city && (
+            <>
+              <span aria-hidden>·</span>
+              {hc
+                ? <Link href={hubPath(hc)} className="hover:text-[#0a7343] dark:hover:text-[rgb(var(--ev-verde))]">{e.city}</Link>
+                : <span>{e.city}</span>}
+            </>
           )}
-          <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[45px] sm:leading-[55px] tracking-[-.02em] mt-2.5 mb-4">
-            {e.title}
-          </h1>
-          <p className="font-sans text-[17px] sm:text-[19px] leading-[28px] text-corpo">
-            {[dataLunga, e.time, e.venue, e.city].filter(Boolean).join(' · ')}
-          </p>
-          {/* badge di stato */}
-          <div className="flex flex-wrap gap-2 mt-4">
-            {/* Chi arriva da una ricerca deve capire in un colpo d'occhio che
-                l'evento e' gia' passato, prima di cercare i biglietti. */}
-            {e.passato && <span className="text-[12px] font-semibold uppercase tracking-wide bg-corpo text-white px-2.5 py-1 rounded-full">Evento concluso</span>}
-            {e.mediaPartner && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#d4a017] text-white px-2.5 py-1 rounded-full">Media Partner</span>}
-            {!e.passato && e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-night text-white px-2.5 py-1 rounded-full">Sold out</span>}
-            {!e.passato && e.lastTickets && !e.soldOut && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#b8860b] text-white px-2.5 py-1 rounded-full">Ultimi biglietti</span>}
-            {e.freeEntry && <span className="text-[12px] font-semibold uppercase tracking-wide bg-[#0a7d33] text-white px-2.5 py-1 rounded-full">Ingresso libero</span>}
+        </nav>
+      </div>
+
+      {/* ===== Scheda: riquadro a sinistra, locandina e tour a destra =====
+          Sotto lg tutto in una colonna, nell'ordine foto, titolo e info, biglietti,
+          locandina, tappa e tour, banner, testo: la colonna destra e' "display: contents"
+          cosi' i suoi riquadri si mescolano a quelli di sinistra. L'ordine a schermo e' lo
+          stesso del codice (chi usa la tastiera o uno screen reader non salta su e giu per
+          la pagina): il banner sta quindi prima del testo, non dopo. Da lg il riquadro di
+          sinistra e' uno solo (testata e testo) e la colonna destra gli sta accanto. */}
+      <div className="container-tt">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)] gap-x-8 gap-y-5 lg:gap-y-0 lg:grid-rows-[auto_1fr] items-start">
+
+          {/* testata: foto, titolo, informazioni, biglietti */}
+          <div className={`order-1 min-w-0 overflow-hidden rounded-2xl lg:rounded-b-none lg:border-b-0 lg:col-start-1 lg:row-start-1 ${cornice}`}>
+            <FotoTesta titolo={e.title} data={e.date} citta={e.city} foto={foto} />
+            <div className="p-5 sm:p-8">
+              <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[40px] sm:leading-[48px] tracking-[-.02em]">
+                {e.title}
+              </h1>
+              <p className="font-sans text-[16px] sm:text-[17px] leading-[26px] text-corpo mt-2">
+                {[dataLunga, e.time, e.venue, e.city].filter(Boolean).join(' · ')}
+              </p>
+              {/* badge di stato */}
+              <div className="flex flex-wrap gap-2 mt-4 empty:hidden">
+                {/* Chi arriva da una ricerca deve capire in un colpo d'occhio che
+                    l'evento e' gia' passato, prima di cercare i biglietti. */}
+                {e.passato && <span className={`${BADGE} bg-ink text-page`}>Evento concluso</span>}
+                {e.mediaPartner && <span className={`${BADGE} bg-[#f7c948] text-[#3d2a00]`}>Media Partner</span>}
+                {annullata && <span className={`${BADGE} bg-[#9b1c1c] text-white`}>Annullato</span>}
+                {rimandata && <span className={`${BADGE} bg-[#8a5a00] text-white`}>Rimandato</span>}
+                {!e.passato && !annullata && e.soldOut && <span className={`${BADGE} bg-night text-white ring-1 ring-white/25`}>Sold out</span>}
+                {!e.passato && !annullata && e.lastTickets && !e.soldOut && <span className={`${BADGE} bg-[#8a5a00] text-white`}>Ultimi biglietti</span>}
+                {e.freeEntry && <span className={`${BADGE} bg-[#0a7d33] text-white`}>Ingresso libero</span>}
+              </div>
+
+              {/* A due colonne (informazioni e biglietti) solo dove il riquadro e' largo abbastanza:
+                  fra lg e xl il riquadro e' stretto, il box biglietti va sotto le informazioni */}
+              <div className="mt-8 grid gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,290px)] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,290px)] md:gap-8 md:items-start">
+                <InfoEvento e={e} mappa={maps}
+                  cittaHref={hc ? hubPath(hc) : null} categoriaHref={hcat ? hubPath(hcat) : null} />
+                <BoxBiglietti e={e} dataLunga={dataLunga} annullato={annullata} />
+              </div>
+            </div>
+          </div>
+
+          {/* colonna destra: locandina, tour, banner */}
+          <aside aria-label="Locandina e tour" className="contents lg:block lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-stretch lg:space-y-6">
+            {foto.poster && (
+              <PosterUfficiale src={foto.poster.src} w={foto.poster.w} h={foto.poster.h}
+                titolo={e.title} mediaPartner={e.mediaPartner} className="order-2 lg:order-none w-full max-w-[460px] mx-auto lg:max-w-none" />
+            )}
+            {d && <BoxTappa dati={d} haCalendario={haCalendario} className="order-3 lg:order-none" />}
+            <div className="order-4 lg:order-none ev-banner-fisso w-full max-w-[460px] mx-auto lg:max-w-none">
+              <BannerSlot slot="evento-sidebar" variant="sidebar" lang="it" label="top" />
+            </div>
+          </aside>
+
+          {/* testo dell'evento */}
+          <div className={`order-5 lg:order-none ev-testo min-w-0 rounded-2xl px-5 sm:px-8 pb-5 sm:pb-8 pt-6 lg:pt-0 lg:rounded-t-none lg:border-t-0 lg:col-start-1 lg:row-start-2 ${cornice}`}>
+            <div className="lg:border-t lg:border-line lg:pt-8">
+              {e.description
+                // Il titolo della pagina e' l'unico h1: un h1 dentro il testo scritto nel gestionale (58 eventi su 187) diventa h2.
+                ? <div className="article-body" dangerouslySetInnerHTML={{ __html: declassaH1(e.description) }} />
+                : <p className="font-sans text-[17px] leading-[28px] text-corpo">
+                    {[e.title, e.venue, e.city].filter(Boolean).join(', ')}
+                    {e.date ? `, ${dataLunga}.` : '.'} Un evento italiano in Svizzera da non perdere.
+                  </p>}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ===== Locandina ===== */}
-      {e.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img {...imgProps(e.image, '(min-width: 1180px) 1100px, 100vw', [480, 640, 960, 1200, 1600])} alt={e.title} fetchPriority="high" style={stileFotoCentrata(e.focus, 1.6)} className="w-full max-h-[720px] object-cover bg-line" />
-      ) : (
-        <div className="w-full h-[220px] sm:h-[300px] bg-night flex items-center justify-center">
-          <span className="font-cooper text-white/90 text-[22px] sm:text-[30px] text-center px-6">{e.title}</span>
-        </div>
-      )}
-
-      {/* ===== Corpo: dettagli | descrizione | correlati ===== */}
+      {/* ===== Sezioni a tutta larghezza: si mostrano solo se hanno qualcosa ===== */}
       <div className="container-tt">
-        <div className="grid lg:grid-cols-[1fr_.42fr] gap-x-[40px] items-start pt-10">
-          {/* colonna principale */}
-          <article className="min-w-0 max-w-[720px]">
-            {e.description
-              ? <div className="article-body" dangerouslySetInnerHTML={{ __html: e.description }} />
-              : <p className="font-sans text-[17px] leading-[28px] text-corpo">
-                  {[e.title, e.venue, e.city].filter(Boolean).join(', ')}
-                  {e.date ? ` — ${dataLunga}.` : '.'} Un evento italiano in Svizzera da non perdere.
-                </p>}
-
-            {/* Su un evento concluso i bottoni "Acquista i biglietti" mandano su
-                pagine di rivendita morte: si sostituiscono con la riga di chiusura. */}
-            {e.passato ? (
-              <p className="mt-8 font-sans text-[15px] text-corpo border-l-2 border-line pl-4">
-                Questo evento si è svolto{dataLunga ? ` il ${dataLunga}` : ''}
-                {e.city ? ` a ${e.city}` : ''}. I biglietti non sono più in vendita.
-              </p>
-            ) : (e.ticketUrl || e.ticketInfo) && (
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                {e.ticketUrl && !e.soldOut && (
-                  <a href={e.ticketUrl} target="_blank" rel="noopener noreferrer nofollow"
-                    className="inline-flex items-center gap-2 bg-[#0e8a55] text-white font-semibold text-[15px] px-6 py-3 rounded-full hover:bg-[#0a7343]">
-                    Acquista i biglietti
-                  </a>
-                )}
-                {e.ticketUrl2 && !e.soldOut && (
-                  <a href={e.ticketUrl2} target="_blank" rel="noopener noreferrer nofollow"
-                    className="inline-flex items-center gap-2 border border-ink text-ink font-semibold text-[15px] px-6 py-3 rounded-full hover:bg-night hover:text-white transition-colors">
-                    Altra rivendita
-                  </a>
-                )}
-                {e.ticketInfo && <span className="font-sans text-[14px] text-corpo">{e.ticketInfo}</span>}
-              </div>
-            )}
-          </article>
-
-          {/* sidebar dettagli */}
-          <aside className="mt-10 lg:mt-0 lg:sticky lg:top-[95px]">
-            <div className="border border-line rounded-lg p-5">
-              <h2 className="font-cooper font-semibold text-[15px] text-ink mb-4 uppercase tracking-wide">Informazioni</h2>
-              <dl className="space-y-3 text-[15px]">
-                <Riga t="Data">{dataLunga || '—'}{e.time ? `, ore ${e.time}` : ''}</Riga>
-                {e.venue && <Riga t="Luogo">{e.venue}</Riga>}
-                {(e.address || e.city) && <Riga t="Dove">{[e.address, e.city].filter(Boolean).join(', ')}</Riga>}
-                {e.category && (
-                  <Riga t="Categoria">
-                    {hubCategoria(e)
-                      ? <Link href={hubPath(hubCategoria(e)!)} className="text-[#0a7343] hover:underline">{e.category}</Link>
-                      : e.category}
-                  </Riga>
-                )}
-              </dl>
-              {hubCitta(e) && (
-                <Link href={hubPath(hubCitta(e)!)}
-                  className="mt-4 block font-sans text-[14px] text-[#0a7343] hover:underline">
-                  Tutti gli eventi italiani a {e.city} →
-                </Link>
-              )}
-              {maps && (
-                <a href={maps} target="_blank" rel="noopener noreferrer"
-                  className="mt-4 inline-block font-sans text-[14px] text-[#0a7343] hover:underline">
-                  Apri la mappa →
-                </a>
-              )}
-            </div>
-            <div className="mt-6">
-              <BannerSlot slot="evento-sidebar" variant="sidebar" lang="it" label="top" />
-            </div>
-          </aside>
-        </div>
+        {d && haCalendario && (
+          <CalendarioDate nome={d.nome} righe={righe} aggiornato={aggiornato} sitoWeb={d.sitoWeb} />
+        )}
+        {d && articoli.length > 0 && (
+          <ArticoliArtista nome={d.nome} articoli={articoli} totale={d.articoliTotale} tagSlug={d.tagSlug} />
+        )}
+        {d && gallerie.length > 0 && <GallerieArtista nome={d.nome} gallerie={gallerie} />}
       </div>
 
       {/* ===== Eventi correlati ===== */}
       {rel.length > 0 && (
-        <section className="container-tt mt-14 mb-6">
-          <div className="bordered-title"><h3 className="bt-heading">Altri eventi</h3></div>
+        <section aria-labelledby="ev-altri-titolo" className="container-tt mt-14 mb-6">
+          <div className="bordered-title"><h2 id="ev-altri-titolo" className="bt-heading">Altri eventi</h2></div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[30px] gap-y-9">
             {rel.map(r => <EventoCard key={r.id} e={r} />)}
           </div>
           <div className="mt-8 text-center">
-            <a href={CALENDARIO} className="font-sans text-[15px] text-[#0a7343] hover:underline">
+            <a href={CALENDARIO} className="font-sans text-[15px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">
               Vedi il calendario completo degli eventi →
             </a>
           </div>
         </section>
       )}
-    </div>
-  )
-}
-
-function Riga({ t, children }: { t: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="meta-text">{t}</dt>
-      <dd className="font-sans text-ink">{children}</dd>
     </div>
   )
 }

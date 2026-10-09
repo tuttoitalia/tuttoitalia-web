@@ -50,14 +50,18 @@ for (const f of fs.readdirSync(OUT, { withFileTypes: true })) {
 function rewriteHtml(html) {
   // link al sito principale -> assoluti su www (restano locali home, /eventi/, /_next/, /og/)
   // NB: "Chiedi all'AI" è nascosto sul sottosito lato componente (Header), non qui.
-  return html.replace(/href="\/([^"#?]*)"/g, (m, p) => {
+  // Solo i tag <a>: gli <img>/<link> del sottosito (loghi, bandiere, font) stanno in dist-eventi
+  // e le loro copie sono locali. Riscrivere anche i <link rel="preload"> li mandava su www: il
+  // browser li scaricava due volte (una da www, una dal sottodominio) e li segnalava come
+  // "preloaded but not used" (22 bandiere su una scheda con 33 date, piu' i font con errore CORS).
+  return html.replace(/<a\b[^>]*>/g, tag => tag.replace(/href="\/([^"#?]*)"/, (m, p) => {
     // href="/" e' la home del SITO, non del sottodominio: va su www. Questo
     // sistema l'HTML servito prima dell'idratazione (crawler, JS spento); dopo
     // ci pensa <LinkCasa> nel Header, perche' React qui rigenererebbe l'href.
     if (p === '') return `href="${WWW}/"`
-    if (p.startsWith('eventi/') || p.startsWith('_next/') || p.startsWith('og/')) return m
+    if (p === 'eventi' || p.startsWith('eventi/') || p.startsWith('_next/') || p.startsWith('og/')) return m
     return `href="${WWW}/${p}"`
-  })
+  }))
 }
 let rewritten = 0
 function walk(dir) {

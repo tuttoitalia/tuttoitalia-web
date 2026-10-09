@@ -98,11 +98,15 @@ for (let offset = 0; ; offset += 1000) {
   const r = await fetch(`${url}/rest/v1/events?select=poster_url,immagine_url,immagine_header_upload&limit=1000&offset=${offset}`, { headers: H })
   if (!r.ok) break
   const righe = await r.json()
-  for (const x of righe) { const u = normalizza((x.poster_url || '').trim() || (x.immagine_url || '').trim() || (x.immagine_header_upload || '').trim()); if (u) fotoEventi.add(u) }
+  for (const x of righe) {
+    const u = normalizza((x.poster_url || '').trim() || (x.immagine_url || '').trim() || (x.immagine_header_upload || '').trim()); if (u) fotoEventi.add(u)
+    // + la foto d'artista in testa alla scheda (headerImage di export-eventi.mjs): se ha volti, il ritaglio 2:1 li tiene
+    for (const c of [x.immagine_header_upload, x.immagine_url]) { const h = normalizza((c || '').trim()); if (h) fotoEventi.add(h) }
+  }
   if (righe.length < 1000) break
 }
 for (const f of ['eventi.json', 'eventi-archivio.json']) {
-  try { for (const e of JSON.parse(fs.readFileSync(path.join(ROOT, 'content', f), 'utf8'))) if (e.image) fotoEventi.add(e.image) } catch { /* file assente */ }
+  try { for (const e of JSON.parse(fs.readFileSync(path.join(ROOT, 'content', f), 'utf8'))) { if (e.image) fotoEventi.add(e.image); if (e.headerImage) fotoEventi.add(e.headerImage) } } catch { /* file assente */ }
 }
 for (const u of fotoEventi) if (!(u in cache) || (cache[u].ft != null && cache[u].fl === undefined)) urls.add(u)
 
