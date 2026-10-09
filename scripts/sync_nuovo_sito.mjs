@@ -7,7 +7,11 @@
  * content/categorie.json. Dopo, si ricostruisce e si carica come al solito
  * (build + deploy). Idempotente: rilanciarlo riallinea senza doppioni.
  *
- *   node scripts/sync_nuovo_sito.mjs [--dry]
+ *   node scripts/sync_nuovo_sito.mjs [--dry] [--completo]
+ *
+ * Download incrementale: conserva in .cache-sync/ le righe dell'ultimo giro (nella GitHub
+ * Action le passa da un rebuild all'altro actions/cache) e al giro dopo scarica per intero
+ * solo gli articoli nuovi o cambiati. --completo (o SYNC_COMPLETO=1) riscarica tutto.
  *
  * Credenziali: legge NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY da
  * env, oppure (default) dal .env.local del gestionale accanto a questo repo
@@ -114,6 +118,7 @@ const readJson = f => JSON.parse(fs.readFileSync(path.join(CONTENT, f), 'utf8'))
 const writeJson = (f, data) => fs.writeFileSync(path.join(CONTENT, f), JSON.stringify(data, null, 1).replace(/\n/g, '\r\n'))
 
 const { url, key } = loadCreds()
+let scaricati = 0   // byte ricevuti dal gestionale, per il riepilogo nel log
 // Crop automatico delle foto hero (scripts/hero-crop.mjs): { <url foto>: pos_y 0-100 }
 // Video della settimana scelti nel gestionale (Articoli > Video della settimana):
 // impostazioni.video_settimana = { ids } (non il vecchio flag Webflow, acceso su ~60 articoli vecchi)
@@ -128,7 +133,9 @@ try {
 let FOCUS = {}
 try {
   const r = await fetch(`${url}/rest/v1/impostazioni?chiave=eq.foto_focus_cache&select=valore`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
-  const j = r.ok ? await r.json() : []
+  const t = r.ok ? await r.text() : '[]'
+  scaricati += t.length
+  const j = JSON.parse(t)
   FOCUS = (j[0]?.valore && typeof j[0].valore === 'object') ? j[0].valore : {}
 } catch { /* senza dati: taglio al centro */ }
 // Tag gemelli uniti (gestionale, pagina Tag -> tabella web_tag_alias) e titolo/introduzione
@@ -152,20 +159,59 @@ await syncTabellaTag('web_tag_info', 'slug,titolo,intro&order=slug', 'tag-info.j
 // PAGINAZIONE: PostgREST ritorna max 1000 righe per richiesta. Con tutti gli articoli
 // gestiti dal gestionale (>2000) un fetch singolo troncava a 1000 e gli altri non si
 // aggiornavano piu'. Qui si scorre a pagine finche' non arrivano tutti.
-async function fetchTutti() {
+const FILTRO = 'pubblica_nuovo_sito=eq.true&stato=eq.pubblicato'
+async function getJson(q) {
+  const res = await fetch(`${url}/rest/v1/${q}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+  if (!res.ok) { console.error('Supabase', res.status, await res.text()); process.exit(1) }
+  const t = await res.text()
+  scaricati += t.length
+  return JSON.parse(t)
+}
+async function fetchPagine(select) {
   const out = []; const page = 1000
   for (let offset = 0; ; offset += page) {
-    const q = `${url}/rest/v1/web_articoli?pubblica_nuovo_sito=eq.true&stato=eq.pubblicato&select=*&order=id&limit=${page}&offset=${offset}`
-    const res = await fetch(q, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
-    if (!res.ok) { console.error('Supabase', res.status, await res.text()); process.exit(1) }
-    const d = await res.json()
+    const d = await getJson(`web_articoli?${FILTRO}&select=${select}&order=id&limit=${page}&offset=${offset}`)
     out.push(...d)
     if (d.length < page) break
   }
   return out
 }
-const righe = await fetchTutti()
-console.log(`Articoli marcati "nuovo sito" e pubblicati: ${righe.length}`)
+// DOWNLOAD INCREMENTALE: riscaricare a ogni rebuild tutti gli articoli (select=*, circa
+// 12 MB) consumava da solo buona parte dell'egress gratuito di Supabase (5 GB al mese per
+// tutta l'organizzazione, superato a ottobre 2026). Con la copia del giro precedente si
+// chiedono solo id + updated_at (il trigger web_articoli_touch lo aggiorna a ogni modifica)
+// e si scaricano per intero solo le righe nuove o cambiate. Il risultato e' identico al
+// download completo: stesse righe, stesso ordine.
+const CACHE = path.join(ROOT, '.cache-sync', 'web_articoli.json')
+async function fetchRighe() {
+  const completo = process.argv.includes('--completo') || process.env.SYNC_COMPLETO === '1'
+  let copia = null
+  if (!completo && fs.existsSync(CACHE)) {
+    try { const c = JSON.parse(fs.readFileSync(CACHE, 'utf8')); if (Array.isArray(c?.righe)) copia = c.righe } catch { /* copia rovinata: download completo */ }
+  }
+  if (!copia) {
+    console.log(`Download completo${completo ? ' (richiesto)' : ' (nessuna copia del giro precedente)'}`)
+    return fetchPagine('*')
+  }
+  const vecchie = new Map(copia.filter(r => r?.id).map(r => [r.id, r]))
+  const elenco = await fetchPagine('id,updated_at')
+  const cambiati = new Set(elenco.filter(x => !x.updated_at || vecchie.get(x.id)?.updated_at !== x.updated_at).map(x => x.id))
+  const nuove = new Map()
+  const lista = [...cambiati]
+  for (let i = 0; i < lista.length; i += 80) {
+    const lotto = lista.slice(i, i + 80).map(id => `"${id}"`).join(',')
+    for (const r of await getJson(`web_articoli?id=in.(${encodeURIComponent(lotto)})&${FILTRO}&select=*`)) nuove.set(r.id, r)
+  }
+  // una riga cambiata e poi tolta dal sito fra le due letture non arriva: resta fuori, come col completo
+  console.log(`Download incrementale: ${cambiati.size} articoli nuovi o cambiati su ${elenco.length}`)
+  return elenco.map(x => cambiati.has(x.id) ? nuove.get(x.id) : vecchie.get(x.id)).filter(Boolean)
+}
+const righe = await fetchRighe()
+console.log(`Articoli marcati "nuovo sito" e pubblicati: ${righe.length} (dal gestionale ${Math.round(scaricati / 1024)} KB)`)
+if (!DRY) {
+  fs.mkdirSync(path.dirname(CACHE), { recursive: true })
+  fs.writeFileSync(CACHE, JSON.stringify({ creato: new Date().toISOString(), righe }))
+}
 if (righe.length === 0) { console.log('Niente da sincronizzare.'); process.exit(0) }
 
 const articoli = readJson('articoli.json')

@@ -15,6 +15,9 @@ ftp.txt
 # build artifact del sottosito eventi
 dist-eventi/
 
+# copia degli articoli dell'ultima sincronizzazione (scripts/sync_nuovo_sito.mjs)
+.cache-sync/
+
 # card OG generate (rigenerabili con scripts/generate-og-cards.mjs)
 public/og/
 

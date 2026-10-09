@@ -30,12 +30,27 @@ jobs:
       # principale lo aggiorna ogni notte (rebuild-nuovo-sito.yml). Stesso passo, stessi secret.
       # Scrive solo file locali nel runner (articoli, categorie, tag): niente verso il database.
       # Se non riesce si prosegue con la copia nel repo, il sottosito si pubblica lo stesso.
+      # Stessa copia di rebuild-nuovo-sito.yml: si scaricano solo gli articoli cambiati.
+      - name: Ripristina la copia degli articoli
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache-sync
+          key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sync-articoli-
+
       - name: Sincronizza dal gestionale gli articoli
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           node scripts/sync_nuovo_sito.mjs || echo "::warning::articoli non sincronizzati dal gestionale, uso la copia nel repo"
+
+      - name: Salva la copia degli articoli
+        if: hashFiles('.cache-sync/web_articoli.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .cache-sync
+          key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Build sottosito eventi
         env:
