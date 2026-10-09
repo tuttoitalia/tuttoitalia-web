@@ -14,6 +14,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 25   # con l'azione FTP file per file restava appeso fino a quasi 3 ore
     steps:
       - uses: actions/checkout@v4
 
@@ -35,17 +36,46 @@ jobs:
           npx next build
           node scripts/package-eventi.mjs
 
-      - name: Deploy su Hostpoint via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          port: 21
-          local-dir: ./dist-eventi/
-          server-dir: eventi.tuttoitalia.ch/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/unzip.php
+      # Deploy a pacchetto, come il sito principale (rebuild-nuovo-sito.yml). L'azione FTP
+      # file per file (SamKirkland/FTP-Deploy-Action) con Hostpoint si appendeva: dall'1 al
+      # 7 ottobre 2026 ogni pubblicazione e' durata da 107 a 164 minuti, 873 minuti di
+      # Actions in una settimana (il piano gratuito ne include 2000 al mese per tutto
+      # l'account). Ora: solo i file cambiati in UN site.zip, estratto sul server da
+      # unzip.php, poi si tolgono i file che non fanno piu' parte del sottosito.
+      - name: Tieni solo i file cambiati
+        run: node scripts/eventi-solo-cambiati.mjs
+
+      - name: Impacchetta il sottosito (zip)
+        run: |
+          cd dist-eventi
+          zip -r -q ../site.zip .
+          cd ..
+          echo "Pacchetto:"; ls -lh site.zip
+
+      - name: Carica il pacchetto su Hostpoint (FTPS)
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 scripts/ftps_put.py eventi.tuttoitalia.ch site.zip unzip.php
+
+      - name: Estrai server-side (a lotti)
+        run: |
+          start=0
+          for i in $(seq 1 200); do
+            OUT=$(curl -fsS --max-time 180 "https://eventi.tuttoitalia.ch/unzip.php?k=ttdeploy2026&start=$start") || { echo "::error::richiesta di estrazione non riuscita"; exit 1; }
+            echo "lotto da $start -> $OUT"
+            case "$OUT" in
+              "OK "*) echo "Estrazione completata: $OUT"; exit 0 ;;
+              "NEXT "*) start=$(echo "$OUT" | awk '{print $2}') ;;
+              *) echo "::error::Estrazione non riuscita: $OUT"; exit 1 ;;
+            esac
+          done
+          echo "::error::Estrazione non terminata entro i lotti previsti"; exit 1
+
+      - name: Togli i file che non fanno piu' parte del sottosito
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 scripts/ftps_elimina.py eventi.tuttoitalia.ch da-eliminare.txt
