@@ -233,12 +233,14 @@ RewriteCond %{REQUEST_FILENAME} ^(.+)-[0-9a-f]{5}$
 RewriteCond %1.html -f
 RewriteRule ^(tags|news)/(.+)-[0-9a-f]{5}$ /$1/$2 [L,R=301]
 
-# 3d) Tag senza pagina: ogni tag usato in almeno un articolo ha /tags/<slug>; i tag
-#     rimasti senza articoli rispondono 410 "non esiste piu'", cosi' Google li toglie in
-#     fretta dai rapporti invece di riprovarli per mesi come 404.
+# 3d) Articoli e tag che non esistono piu' con quell'indirizzo (slug del vecchio Webflow):
+#     pagina-persa.php rimanda con 301 alla pagina giusta se la trova (dieresi scritte
+#     diverse, tag con le stesse parole: the-kolors-komplex-zurich), se no risponde
+#     410 per i tag (Google li toglie in fretta) e 404 per gli articoli. Prima ogni tag
+#     mancante era 410 diretto: ~1.000 vecchi tag in Search Console (09.10.2026).
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html !-f
-RewriteRule ^tags/[^/]+$ - [G]
+RewriteRule ^(news|tags)/([A-Za-z0-9-]+)$ /pagina-persa.php?t=$1&s=$2 [L]
 
 # 4) Pagina 404 personalizzata (anche per i 410 della 3d)
 ErrorDocument 404 /404.html
