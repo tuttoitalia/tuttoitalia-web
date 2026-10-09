@@ -8,10 +8,13 @@ export const dynamic = 'force-static'
 const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User',
   'Google-Extended', 'Applebot-Extended', 'Bingbot', 'CCBot', 'meta-externalagent', 'MistralAI-User', 'DuckAssistBot']
 
+// /account NON va qui: ha gia' <meta robots noindex> e ci arrivano i 301 dai vecchi URL
+// Webflow (/sign-up, /log-in...). Bloccata qui, Google non legge il noindex e segnala
+// "Bloccata da robots.txt" (ott 2026).
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/account', '/lavoro/aziende', '/lavoro/offerta'] },
+      { userAgent: '*', allow: '/', disallow: ['/lavoro/aziende', '/lavoro/offerta'] },
       { userAgent: AI, allow: '/' },
     ],
     sitemap: ['https://www.tuttoitalia.ch/sitemap.xml', 'https://www.tuttoitalia.ch/news-sitemap.xml'],
