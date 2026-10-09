@@ -112,5 +112,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(imgs.length ? { images: imgs } : {}),
     }
   })
-  return [...statiche, ...rubriche, ...tag, ...articoli]
+  // Ogni URL una volta sola: alcune rubriche tradotte (musik, events...) e qualche
+  // articolo comparivano due volte nella sitemap.
+  const visti = new Set<string>()
+  return [...statiche, ...rubriche, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
 }
