@@ -224,6 +224,15 @@ RewriteRule ^search/?$ /ricerca? [L,R=301]
 # area membri Webflow -> account del nuovo sito
 RewriteRule ^(sign-up|log-in|user-account|access-denied)/?$ /account? [L,R=301]
 
+# 3c-bis) Suffisso Webflow: Webflow aggiungeva "-xxxxx" (5 caratteri esadecimali) agli
+#     slug doppi. Se /tags/nome-xxxxx o /news/nome-xxxxx non esiste ma esiste la pagina
+#     senza suffisso, 301 li' (Search Console li segnalava fra le 404/410, 09.10.2026).
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteCond %{REQUEST_FILENAME} ^(.+)-[0-9a-f]{5}$
+RewriteCond %1.html -f
+RewriteRule ^(tags|news)/(.+)-[0-9a-f]{5}$ /$1/$2 [L,R=301]
+
 # 3d) Tag senza pagina: ogni tag usato in almeno un articolo ha /tags/<slug>; i tag
 #     rimasti senza articoli rispondono 410 "non esiste piu'", cosi' Google li toglie in
 #     fretta dai rapporti invece di riprovarli per mesi come 404.
