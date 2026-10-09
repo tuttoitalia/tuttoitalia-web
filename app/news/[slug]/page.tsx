@@ -14,7 +14,8 @@ import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
 import SalvaArticolo from '@/components/SalvaArticolo'
-import BoxCta from '@/components/BoxCta'
+import BoxCta, { BoxEventiMulti } from '@/components/BoxCta'
+import { eventiDellArticolo } from '@/lib/box-auto'
 import LangMark from '@/components/LangMark'
 import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID } from '@/lib/schema'
@@ -133,6 +134,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const slugAutore = autoreSlug(a.author)
   const autoreUrl = slugAutore && autoreBySlug(slugAutore) ? `/team/${slugAutore}` : null
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
+  // box evento: quello scelto nel gestionale, altrimenti gli eventi del calendario di cui l'articolo parla
+  const evAuto = a.box_cta ? [] : eventiDellArticolo(a)
   const t = UI[a.lang]
   const conPagina = tagConPagina()
   // Tag: 4-6 visibili sotto l'articolo, TUTTI nei dati strutturati (keywords)
@@ -301,9 +304,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             </div>
             {/* box evento (prevendita) o prodotto (acquista), scelto nel gestionale:
                 segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
-            {a.box_cta && (
+            {(a.box_cta || evAuto.length > 0) && (
               <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] max-w-[320px]">
-                <BoxCta box={a.box_cta} lang={a.lang} />
+                {a.box_cta ? <BoxCta box={a.box_cta} lang={a.lang} />
+                  : evAuto.length === 1 ? <BoxCta box={{ tipo: 'evento', evento_id: evAuto[0].id }} lang={a.lang} />
+                  : <BoxEventiMulti eventi={evAuto} lang={a.lang} />}
               </div>
             )}
           </aside>

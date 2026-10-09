@@ -1,4 +1,4 @@
-import { eventiConArchivio, eventoUrl } from '@/lib/eventi'
+import { eventiConArchivio, eventoUrl, type Evento } from '@/lib/eventi'
 import type { BoxCtaDati, Lang } from '@/lib/content'
 
 // Box riassuntivo nella colonna sinistra dell'articolo, sotto «Salva articolo»:
@@ -9,11 +9,11 @@ import type { BoxCtaDati, Lang } from '@/lib/content'
 // calendario aggiornato; i campi del gestionale fanno da riserva/override.
 // Un evento gia' passato non mostra il box (non c'e' piu' niente da comprare).
 
-const T: Record<Lang, { evento: string; prodotto: string; prevendita: string; acquista: string; soldOut: string; dettagli: string; ore: string }> = {
-  it: { evento: 'L’evento', prodotto: 'Da non perdere', prevendita: 'Prevendita biglietti', acquista: 'Acquista', soldOut: 'Sold out', dettagli: 'Dettagli evento', ore: 'ore' },
-  de: { evento: 'Der Anlass', prodotto: 'Nicht verpassen', prevendita: 'Tickets kaufen', acquista: 'Jetzt kaufen', soldOut: 'Ausverkauft', dettagli: 'Zum Event', ore: '' },
-  fr: { evento: 'L’événement', prodotto: 'À ne pas manquer', prevendita: 'Billetterie', acquista: 'Acheter', soldOut: 'Complet', dettagli: 'Détails de l’événement', ore: '' },
-  en: { evento: 'The event', prodotto: 'Don’t miss it', prevendita: 'Buy tickets', acquista: 'Buy now', soldOut: 'Sold out', dettagli: 'Event details', ore: '' },
+const T: Record<Lang, { evento: string; prodotto: string; prevendita: string; acquista: string; soldOut: string; dettagli: string; ore: string; date: string; biglietti: string }> = {
+  it: { evento: 'L’evento', prodotto: 'Da non perdere', prevendita: 'Prevendita biglietti', acquista: 'Acquista', soldOut: 'Sold out', dettagli: 'Dettagli evento', ore: 'ore', date: 'Le date', biglietti: 'Biglietti' },
+  de: { evento: 'Der Anlass', prodotto: 'Nicht verpassen', prevendita: 'Tickets kaufen', acquista: 'Jetzt kaufen', soldOut: 'Ausverkauft', dettagli: 'Zum Event', ore: '', date: 'Die Termine', biglietti: 'Tickets' },
+  fr: { evento: 'L’événement', prodotto: 'À ne pas manquer', prevendita: 'Billetterie', acquista: 'Acheter', soldOut: 'Complet', dettagli: 'Détails de l’événement', ore: '', date: 'Les dates', biglietti: 'Billets' },
+  en: { evento: 'The event', prodotto: 'Don’t miss it', prevendita: 'Buy tickets', acquista: 'Buy now', soldOut: 'Sold out', dettagli: 'Event details', ore: '', date: 'The dates', biglietti: 'Tickets' },
 }
 const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
 
@@ -85,6 +85,42 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
           {t.dettagli} →
         </a>
       )}
+    </div>
+  )
+}
+
+// Piu' date dello stesso tour citate nell'articolo (box automatico, lib/box-auto.ts):
+// una riga per data con il suo link ai biglietti.
+export function BoxEventiMulti({ eventi, lang }: { eventi: Evento[]; lang: Lang }) {
+  const t = T[lang] || T.it
+  const titolo = eventi[0].title.split(/\s[-–:|]\s/)[0]
+  return (
+    <div className="rounded-xl border border-line bg-card p-4 font-sans">
+      <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{t.date}</div>
+      <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>
+      <ul className="mt-3 divide-y divide-line">
+        {eventi.map(e => (
+          <li key={e.id} className="py-2.5 first:pt-0 last:pb-0">
+            <div className="flex gap-2 text-[13px] leading-[18px] text-corpo">
+              <IcoCalendario />
+              <span>
+                <span className="text-ink font-semibold">{dataLunga(e.date!, lang)}</span>
+                <br />{[e.venue, e.city].filter(Boolean).join(', ')}
+              </span>
+            </div>
+            {e.soldOut ? (
+              <span className="mt-2 ml-[23px] inline-block rounded-full border border-line px-3 py-1 font-cooper font-semibold text-[12px] text-adlabel">{t.soldOut}</span>
+            ) : e.ticketUrl ? (
+              <a href={e.ticketUrl} target="_blank" rel="noopener sponsored"
+                className="mt-2 ml-[23px] inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 font-cooper font-semibold text-[12px] text-white hover:opacity-90 transition-opacity">
+                <IcoBiglietto />{t.biglietti}
+              </a>
+            ) : (
+              <a href={eventoUrl(e.slug)} className="mt-1.5 ml-[23px] inline-block text-[12px] text-meta hover:text-primary transition-colors">{t.dettagli} →</a>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
