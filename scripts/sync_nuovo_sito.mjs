@@ -131,6 +131,24 @@ try {
   const j = r.ok ? await r.json() : []
   FOCUS = (j[0]?.valore && typeof j[0].valore === 'object') ? j[0].valore : {}
 } catch { /* senza dati: taglio al centro */ }
+// Tag gemelli uniti (gestionale, pagina Tag -> tabella web_tag_alias) e titolo/introduzione
+// delle pagine tag (web_tag_info). Il sito li applica in lib/content.ts; i 301 delle
+// varianti li scrive scripts/genera-redirect.mjs. Se la tabella non c'e' o non risponde
+// si tiene il file gia' presente: mai svuotarlo per un errore di rete.
+async function syncTabellaTag(tabella, select, file, forma) {
+  try {
+    const r = await fetch(`${url}/rest/v1/${tabella}?select=${select}&limit=20000`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
+    if (!r.ok) { console.log(`   ! ${tabella} non leggibile (HTTP ${r.status}): resta content/${file}`); return }
+    const dati = forma(await r.json())
+    if (DRY) { console.log(`   ${tabella}: ${Object.keys(dati).length} voci (DRY, non scritto)`); return }
+    writeJson(file, dati)
+    console.log(`   ${tabella}: ${Object.keys(dati).length} voci -> content/${file}`)
+  } catch (e) { console.log(`   ! ${tabella}: ${e?.message}, resta content/${file}`) }
+}
+await syncTabellaTag('web_tag_alias', 'alias_slug,canonico_slug,canonico_nome&order=alias_slug', 'tag-alias.json',
+  d => d.filter(a => a.alias_slug && a.canonico_slug && a.alias_slug !== a.canonico_slug))
+await syncTabellaTag('web_tag_info', 'slug,titolo,intro&order=slug', 'tag-info.json',
+  d => Object.fromEntries(d.filter(t => t.slug && (t.titolo || t.intro)).map(t => [t.slug, { titolo: t.titolo || null, intro: t.intro || null }])))
 // PAGINAZIONE: PostgREST ritorna max 1000 righe per richiesta. Con tutti gli articoli
 // gestiti dal gestionale (>2000) un fetch singolo troncava a 1000 e gli altri non si
 // aggiornavano piu'. Qui si scorre a pagine finche' non arrivano tutti.

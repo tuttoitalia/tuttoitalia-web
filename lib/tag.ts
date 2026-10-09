@@ -1,3 +1,5 @@
+import { RUMORE } from './tag-norm'
+
 // Quante voci deve avere una pagina tag per meritare l'indicizzazione.
 //
 // Sul sito live i /tag/ sono `noindex, follow` da sempre, e a fine luglio 2026
@@ -15,8 +17,13 @@
 // Prima di alzarlo davvero conviene unire i tag gemelli, se no si indicizzano
 // due pagine che dicono la stessa cosa.
 //
-// Vale sia per il <meta robots> (app/tag/[slug]) sia per la sitemap
-// (app/sitemap.ts): le due cose devono dire la stessa identica cosa.
+// 09.10.2026: gemelli uniti con gli alias (content/tag-alias.json, tabella web_tag_alias
+// del gestionale; verifica con scripts/tag-gemelli.mjs): la variante non ha piu' una
+// pagina, i suoi articoli finiscono sul tag canonico e il vecchio URL fa 301.
+//
+// Vale per il <meta robots> (app/tags/[slug]), la sitemap (app/sitemap.ts) e l'elenco
+// letto dal gestionale (app/tag-elenco.json): tutti passano da tagIndicizzabile() in
+// lib/content.ts, cosi' dicono la stessa identica cosa.
 export const SOGLIA_TAG_INDEX = 3
 
 // ─── Tag visibili sotto l'articolo ────────────────────────────────────────────
@@ -29,8 +36,8 @@ export const SOGLIA_TAG_INDEX = 3
 export const TAG_VISIBILI_MAX = 6
 export const TAG_VISIBILI_MIN = 4
 
-// Etichette SEO generiche o composte: mai tra le visibili.
-const RUMORE = /,|^(biglietti|tickets?|billets?|eventi|events?|concerti|concert[io]?|musica|tuttoitalia)\b|\btuttoitalia\b/i
+// Etichette SEO generiche o composte (RUMORE, importata in testa): mai tra le visibili.
+// La regex vive in lib/tag-norm.ts, condivisa col gestionale.
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
 export function tagVisibili<T extends { slug: string; name: string }>(tags: T[], conteggio: (slug: string) => number, forzati: T[] = []): T[] {

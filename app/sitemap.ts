@@ -1,6 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag } from '@/lib/content'
-import { SOGLIA_TAG_INDEX } from '@/lib/tag'
+import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabile } from '@/lib/content'
 import { offerteStatiche } from '@/lib/lavoro-dati'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 
@@ -89,10 +88,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Solo le pagine tag che sono davvero indicizzabili: elencare in sitemap una
   // pagina `noindex` significa mandare Google a scoprire URL che poi scarta, ed
   // e' esattamente cosi' che sul sito live si erano accumulate 4.413 pagine
-  // "Rilevata, ma attualmente non indicizzata". La soglia sta in lib/tag.ts.
+  // "Rilevata, ma attualmente non indicizzata". La regola (soglia + niente etichette
+  // composte) e' tagIndicizzabile() in lib/content.ts, la stessa del <meta robots>.
   const tag: MetadataRoute.Sitemap = tutteTag()
+    .filter(t => tagIndicizzabile(t))
     .map(t => ({ t, arts: articoliByTag(t.slug) }))
-    .filter(x => x.arts.length >= SOGLIA_TAG_INDEX)
     // lastModified = data dell'articolo piu' recente del tag: Google ripassa prima sulle
     // pagine che hanno davvero contenuti nuovi.
     .map(({ t, arts }) => {

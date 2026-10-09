@@ -26,6 +26,26 @@ function patternDa(v) {
   return p.replace(/[.\\+*?^$()[\]{}|]/g, '\\$&')
 }
 
+// Tag gemelli: /tags/<variante> e /tag/<variante> -> /tags/<canonico> con UN solo 301.
+// Il blocco sta prima della regola #3 (che serve i file .html): sul server restano le
+// pagine .html delle varianti dei deploy precedenti, e senza questo ordine vincerebbero.
+// Le regole Webflow scritte a mano piu' sotto (#3b) che puntano a una variante vengono
+// anticipate qui verso il canonico, cosi' anche loro fanno un salto solo.
+const escRe = s => s.replace(/[.\\+*?^$()[\]{}|]/g, '\\$&')
+function regoleTag(ht) {
+  let alias = []
+  try { alias = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'tag-alias.json'), 'utf8')) } catch { return [] }
+  const mappa = new Map(alias.filter(a => a?.alias_slug && a.canonico_slug && a.alias_slug !== a.canonico_slug).map(a => [a.alias_slug, a.canonico_slug]))
+  const ok = s => /^[a-z0-9-]+$/.test(s)
+  const out = []
+  for (const [da, a] of mappa) if (ok(da) && ok(a)) out.push(`RewriteRule ^tags?/${da}/?$ /tags/${a} [L,R=301]`)
+  for (const m of ht.matchAll(/^RewriteRule \^tags\/(\S+?)\/\?\$ \/tags\/([a-z0-9-]+) \[L,R=301\]\r?$/gm)) {
+    const da = m[1].replace(/\\/g, '')
+    if (!mappa.has(da) && mappa.has(m[2])) out.push(`RewriteRule ^tags?/${escRe(da)}/?$ /tags/${mappa.get(m[2])} [L,R=301]`)
+  }
+  return out
+}
+
 async function main() {
   if (!fs.existsSync(HT)) { console.log('[redirect] out/.htaccess assente, salto'); return }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -50,13 +70,15 @@ async function main() {
     console.log('[redirect] credenziali Supabase assenti, nessuna regola')
   }
 
-  const blocco = [START, `# ${righe.length} redirect attivi, generati il ${new Date().toISOString()}`, ...righe, END].join('\n')
   let ht = fs.readFileSync(HT, 'utf8')
+  const tag = regoleTag(ht)
+  const blocco = [START, `# ${righe.length} redirect attivi, generati il ${new Date().toISOString()}`, ...righe,
+    `# Tag gemelli uniti (content/tag-alias.json, tabella web_tag_alias): ${tag.length} regole`, ...tag, END].join('\n')
   const re = new RegExp(START.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\s\\S]*?' + END.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   if (re.test(ht)) ht = ht.replace(re, blocco)
   else ht = ht.replace(/(# 2\)[\s\S]*?\[L,R=301\]\n)/, `$1\n${blocco}\n`) // fallback: dopo la regola #2
   fs.writeFileSync(HT, ht)
-  console.log(`[redirect] scritte ${righe.length} regole in out/.htaccess`)
+  console.log(`[redirect] scritte ${righe.length} regole articoli + ${tag.length} regole tag in out/.htaccess`)
 }
 
 main().catch(e => { console.error('[redirect] errore:', e); process.exit(0) }) // non bloccare il deploy

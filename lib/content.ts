@@ -5,6 +5,8 @@ import { type Zona, isZona, zoneDaArticolo, parlaDiItalia } from './regioni'
 import { articoloScaduto } from './scadenze'
 import type { Focus } from './foto-focus'
 import { tagArtistaCitta, parlaDi } from './tag-artista'
+import { tagComposto, quasiUguali, RUMORE, type TagAlias } from './tag-norm'
+import { SOGLIA_TAG_INDEX } from './tag'
 
 // Re-esporta le costanti/helper puri (Lang, fmtData, LEGGI, DI, NAV, UI, ...)
 // così i Server Component possono continuare a importare da '@/lib/content'.
@@ -119,6 +121,34 @@ let _art: Articolo[] | null = null
 let _cat: Categoria[] | null = null
 let _tag: Tag[] | null = null
 
+// Tag gemelli uniti (09.10.2026): content/tag-alias.json, scritto dal sync dalla tabella
+// web_tag_alias del gestionale. La variante (es. volkshaus-zuerich) non ha piu' una pagina:
+// i suoi articoli passano al tag canonico (volkshaus-in-zurich) e il vecchio URL fa 301
+// (scripts/genera-redirect.mjs). Si applica qui, alla lettura, cosi' vale anche per i tag
+// d'archivio (Webflow) che nel gestionale non ci sono. Il file puo' mancare.
+let _alias: Map<string, TagAlias> | null = null
+export function aliasTag(): Map<string, TagAlias> {
+  if (!_alias) {
+    let l: TagAlias[] = []
+    try { l = read<TagAlias[]>('tag-alias.json') } catch { l = [] }
+    _alias = new Map(l.filter(a => a?.alias_slug && a.canonico_slug && a.alias_slug !== a.canonico_slug).map(a => [a.alias_slug, a]))
+  }
+  return _alias
+}
+function rimappaTag(tags: { name: string; slug: string }[] | undefined): { name: string; slug: string }[] {
+  const alias = aliasTag()
+  const visti = new Set<string>()
+  const out: { name: string; slug: string }[] = []
+  for (const t of tags || []) {
+    if (!t?.slug) continue
+    const a = alias.get(t.slug)
+    const x = a ? { name: a.canonico_nome, slug: a.canonico_slug } : t
+    if (visti.has(x.slug)) continue // variante + canonico sullo stesso articolo: uno solo
+    visti.add(x.slug); out.push(x)
+  }
+  return out
+}
+
 // Scelta per-articolo del layout della foto in cima. La mappa {slug: "contenuta"}
 // marca gli articoli che NON vogliamo a tutta pagina (default = full-bleed).
 // Il file può non esistere: in quel caso vale il default per tutti.
@@ -163,7 +193,7 @@ export function tuttiArticoli(): Articolo[] {
         const regione: Zona | null = zone[0] ?? null
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, date: a.date || "", category_slug }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
+        return { ...a, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, date: a.date || "", category_slug }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -245,6 +275,9 @@ export function tutteTag(): Tag[] {
   if (!_tag) {
     let base: Tag[] = []
     try { base = read<Tag[]>('tags.json') } catch { base = [] }
+    // Le varianti unite (alias) non hanno piu' una pagina: rimandano al canonico con 301.
+    const alias = aliasTag()
+    base = base.filter(t => !alias.has(t.slug))
     // + i tag "artista + citta'" (lib/tag-artista.ts) che non esistono gia': anche loro
     // hanno una pagina, con tutti gli articoli su quell'artista.
     const esistenti = new Set(base.map(t => t.slug))
@@ -259,14 +292,16 @@ export function tutteTag(): Tag[] {
     }
     for (const t of daArticoli.values()) { nuovi.push(t); esistenti.add(t.slug) }
     for (const [slug, info] of registroArtistaCitta()) {
-      if (!esistenti.has(slug)) nuovi.push({ slug, name: info.name, count: articoliByTag(slug).length })
+      if (!esistenti.has(slug) && !alias.has(slug)) nuovi.push({ slug, name: info.name, count: articoliByTag(slug).length })
     }
     _tag = [...base, ...nuovi]
   }
   return _tag
 }
+let _tagPerSlug: Map<string, Tag> | null = null
 export function tagBySlug(slug: string): Tag | undefined {
-  return tutteTag().find(t => t.slug === slug)
+  if (!_tagPerSlug) { _tagPerSlug = new Map(); for (const t of tutteTag()) if (!_tagPerSlug.has(t.slug)) _tagPerSlug.set(t.slug, t) }
+  return _tagPerSlug.get(slug)
 }
 
 // slug -> { nome, soggetto, lingua } dei tag "artista + citta'" di tutti gli articoli.
@@ -295,6 +330,57 @@ export function articoliByTag(slug: string): Articolo[] {
 // Slug dei tag che hanno una pagina propria (per decidere quali pillole linkare).
 export function tagConPagina(): Set<string> {
   return new Set(tutteTag().map(t => t.slug))
+}
+
+const _nTag = new Map<string, number>()
+function quantiArticoli(slug: string): number {
+  let n = _nTag.get(slug)
+  if (n === undefined) { n = articoliByTag(slug).length; _nTag.set(slug, n) }
+  return n
+}
+/**
+ * La pagina tag va a Google? UNICA regola per <meta robots>, sitemap e gestionale
+ * (app/tag-elenco.json): almeno SOGLIA_TAG_INDEX articoli e non un'etichetta composta
+ * ("Biglietti X", "concerti italiani Basilea, Zurigo"), che e' keyword stuffing.
+ * Le altre pagine restano online come noindex,follow e fuori dalla sitemap.
+ */
+export function tagIndicizzabile(t: { slug: string; name: string }): boolean {
+  return quantiArticoli(t.slug) >= SOGLIA_TAG_INDEX && !tagComposto(t.name)
+}
+
+// Titolo e introduzione scritti dalla redazione per una pagina tag (gestionale, pagina
+// Tag; il sync li scrive in content/tag-info.json). Facoltativi: senza, la pagina usa
+// l'introduzione costruita dai dati (app/tags/[slug]).
+export type TagInfo = { titolo?: string | null; intro?: string | null }
+let _tagInfo: Record<string, TagInfo> | null = null
+export function tagInfo(slug: string): TagInfo | null {
+  if (!_tagInfo) { try { _tagInfo = read<Record<string, TagInfo>>('tag-info.json') } catch { _tagInfo = {} } }
+  return _tagInfo[slug] || null
+}
+
+/**
+ * Argomenti collegati a una pagina tag: i tag che compaiono piu' spesso negli stessi
+ * articoli, nella stessa lingua, solo se hanno a loro volta una pagina indicizzabile.
+ * Niente gemelli del tag stesso ne' etichette generiche: link utili, non rumore.
+ */
+export function tagCollegati(slug: string, arts: Articolo[], n = 6): Tag[] {
+  const proprio = tagBySlug(slug)
+  const conta = new Map<string, { t: { slug: string; name: string }; k: number }>()
+  for (const a of arts) for (const t of a.tags || []) {
+    if (t.slug === slug) continue
+    const x = conta.get(t.slug)
+    if (x) x.k++; else conta.set(t.slug, { t, k: 1 })
+  }
+  const scelti: Tag[] = []
+  for (const { t } of [...conta.values()].sort((a, b) => b.k - a.k || quantiArticoli(b.t.slug) - quantiArticoli(a.t.slug))) {
+    if (scelti.length >= n) break
+    if (RUMORE.test(t.name) || !tagIndicizzabile(t)) continue
+    if (proprio && quasiUguali(proprio.name, t.name)) continue
+    if (scelti.some(s => quasiUguali(s.name, t.name))) continue
+    const pag = tagBySlug(t.slug)
+    if (pag) scelti.push(pag)
+  }
+  return scelti
 }
 
 // ─── Autori (pagine /team/<slug>) ────────────────────────────────────────────
