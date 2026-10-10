@@ -49,10 +49,10 @@ export default function InfoEvento({ e, mappa, cittaHref, categoriaHref }: {
               </span>
             )}
             {(e.venue || e.address) && (
+              // Locale e indirizzo su due righe: l'indirizzo va a capo sotto il nome del locale.
               <span className="block font-sans text-[15px] font-normal text-corpo mt-0.5">
-                {e.venue}
-                {e.venue && e.address ? ', ' : ''}
-                {e.address}
+                {e.venue && <span className="block">{e.venue}</span>}
+                {e.address && <span className="block">{e.address}</span>}
               </span>
             )}
             {mappa && (
