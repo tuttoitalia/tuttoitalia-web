@@ -189,7 +189,7 @@ await esportaArtisti()
 const today = new Date().toISOString().slice(0, 10)
 
 const COLS = [
-  'id', 'base44_id', 'title', 'date', 'data_inizio_iso', 'data_fine_iso', 'orario',
+  'id', 'base44_id', 'title', 'date', 'data_inizio_iso', 'data_fine_iso', 'orario', 'orario_apertura_porte',
   'location', 'venue', 'indirizzo_venue', 'paese', 'geo_lat', 'geo_lng',
   'categoria', 'descrizione', 'poster_url', 'immagine_url', 'immagine_header_upload',
   'ticket_url_esterno1', 'ticket_url_esterno2', 'ticket_info_altro', 'prezzo_biglietto',
@@ -308,6 +308,12 @@ async function fetchAll(conApprovazione = true, periodo = 'futuri') {
   return rows
 }
 
+// Apertura porte: HH:MM valido e non il segnaposto 00:00 (nel gestionale il campo vuoto non deve diventare mezzanotte).
+function orarioPorte(v) {
+  const t = clean(v)?.slice(0, 5)
+  return t && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) && t !== '00:00' ? t : null
+}
+
 function toEvento(r) {
   const image = normalizzaImmagine(clean(r.poster_url) || clean(r.immagine_url) || clean(r.immagine_header_upload))
   // Foto d'artista in testa alla scheda (stile Base44): la foto header caricata nel gestionale,
@@ -328,6 +334,7 @@ function toEvento(r) {
     dateISO: clean(r.data_inizio_iso),
     endISO: clean(r.data_fine_iso),
     time: clean(r.orario)?.slice(0, 5) || null, // HH:MM
+    doors: orarioPorte(r.orario_apertura_porte),
     city: clean(r.location),
     venue: clean(r.venue),
     address: clean(r.indirizzo_venue),

@@ -13,6 +13,8 @@ import CaroselloLocandine from '@/components/CaroselloLocandine'
 import { locandineCarosello } from '@/lib/eventi'
 import { IN_APERTURA, IN_GRIGLIA, PRIMA_PAGINA, articoliRubrica, numeroPagine, hrefPagina } from '@/lib/rubrica-pagine'
 import ElencoMosaico from '@/components/rubrica/ElencoMosaico'
+import BadgeMediaPartner, { CORNICE_MEDIA_PARTNER } from '@/components/rubrica/BadgeMediaPartner'
+import { articoloMediaPartner } from '@/lib/box-auto'
 import PaginazioneRubrica from '@/components/rubrica/PaginazioneRubrica'
 import { SITO, CODA_TITOLO, lettereDi, descrizioneDi, nomeRubrica, HOME_LINGUA, LINGUA_LD } from '@/components/rubrica/testi'
 
@@ -81,6 +83,7 @@ function Apertura({ a }: { a: Articolo }) {
   const testo = (
     <>
       <div className="flex items-center gap-1.5 flex-wrap">
+        {articoloMediaPartner(a) && <BadgeMediaPartner className="mr-1" />}
         {a.category_name && (
           <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
         )}
@@ -122,8 +125,9 @@ const nomeCat = (a: Articolo) => a.category_name?.replace(/\s*\([^)]*\)\s*$/, ''
 // Card della griglia (2-3 colonne): foto bassa, categoria, titolo. Niente sottotitolo ne' data.
 function CardCompatta({ a }: { a: Articolo }) {
   const img = a.thumb || a.image
+  const mp = articoloMediaPartner(a)  // notizia su un evento Official Media Partner: cornice gialla ed etichetta
   return (
-    <div className="flex flex-col">
+    <div className={mp ? `flex flex-col p-3 ${CORNICE_MEDIA_PARTNER}` : 'flex flex-col'}>
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -131,6 +135,7 @@ function CardCompatta({ a }: { a: Articolo }) {
         )}
       </Link>
       <div className="mt-2.5 flex items-center gap-2 flex-wrap">
+        {mp && <BadgeMediaPartner />}
         {nomeCat(a) && <span className="uppercase-cat">{nomeCat(a)}</span>}
       </div>
       <Link href={`/news/${a.slug}`} className="block group mt-1">

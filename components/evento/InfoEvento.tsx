@@ -63,8 +63,11 @@ export default function InfoEvento({ e, mappa, cittaHref, categoriaHref }: {
             )}
           </Riga>
         )}
-        {e.time && (
-          <Riga icona={<IcOrologio />} etichetta="Orario">Inizio evento: {e.time}</Riga>
+        {(e.time || e.doors) && (
+          <Riga icona={<IcOrologio />} etichetta="Orario">
+            {e.doors && <span className="block">Apertura porte: {e.doors}</span>}
+            {e.time && <span className="block">Inizio evento: {e.time}</span>}
+          </Riga>
         )}
         {e.category && (
           <Riga icona={<IcTag />} tinta="ev-cerchio-blu" etichetta="Categoria">

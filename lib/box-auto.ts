@@ -1,4 +1,4 @@
-import { tuttiEventi, type Evento } from './eventi'
+import { tuttiEventi, eventiConArchivio, type Evento } from './eventi'
 import type { Articolo } from './content'
 
 // Box evento AUTOMATICO per gli articoli senza box scelto nel gestionale: cerca nel
@@ -73,4 +73,20 @@ export function eventiDellArticolo(a: Articolo): Evento[] {
   }
   cache.set(a.slug, out)
   return out
+}
+
+/**
+ * L'articolo annuncia un evento ANCORA IN PROGRAMMA di cui tuttoItalia e' Official Media Partner?
+ * Stessa regola delle pagine articolo: se la redazione ha scelto un box nel gestionale vale
+ * l'evento scelto (solo se non e' gia' passato), altrimenti il box automatico (eventiDellArticolo).
+ * Serve alle rubriche per mettere in evidenza queste notizie.
+ */
+export function articoloMediaPartner(a: Articolo): boolean {
+  const box = a.box_cta
+  if (box) {
+    if (box.tipo !== 'evento' || !box.evento_id) return false
+    const ev = eventiConArchivio().find(e => e.id === box.evento_id)
+    return !!ev && ev.mediaPartner && !ev.passato
+  }
+  return eventiDellArticolo(a).some(e => e.mediaPartner)
 }
