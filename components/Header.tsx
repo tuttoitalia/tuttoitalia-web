@@ -12,6 +12,12 @@ import ThemeToggle from './ThemeToggle'
 // lib/lavoro: la testata è in ogni pagina e deve restare leggera.
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 const LAVORO: Record<Lang, string> = { it: 'Lavoro', de: 'Jobs', fr: 'Emploi', en: 'Jobs' }
+// Bottoni dei servizi nel menu mobile: pieni e arrotondati, cosi' non si confondono con le rubriche.
+const BTN_SERVIZIO = 'flex items-center justify-center text-center rounded-full bg-primary text-white font-cooper font-bold text-[14px] leading-tight px-3 py-3 hover:opacity-90'
+const TIT_BLOCCO = 'font-sans text-[11px] font-bold uppercase tracking-[.12em] text-adlabel mb-1'
+// Titoli dei blocchi del menu mobile: rubriche separate dagli altri bottoni (10.10.2026).
+const TIT_RUBRICHE: Record<Lang, string> = { it: 'Rubriche', de: 'Rubriken', fr: 'Rubriques', en: 'Sections' }
+const TIT_SERVIZI: Record<Lang, string> = { it: 'Per te', de: 'Für dich', fr: 'Pour toi', en: 'For you' }
 import AccountMenu from './AccountMenu'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
@@ -186,21 +192,35 @@ export default function Header() {
       {/* Menu mobile */}
       {open && (
         <div className="lg:hidden border-t border-line bg-[rgb(var(--bg))]">
-          <nav className="container-tt py-3 grid grid-cols-2 gap-x-4">
-            <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</LinkCasa>
-            {nav.map(r => (
-              <LinkCasa esterno={isEventi} key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} onClick={() => setOpen(false)}
-                className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">
-                {r.label}
-              </LinkCasa>
-            ))}
-            {!isEventi && <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.chiedi}</LinkCasa>}
-            {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{LAVORO[lang]}</LinkCasa>}
-            <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{LETTERE[lang].voce}</LinkCasa>
-            <a href="https://concorsi.tuttoitalia.ch/contest" className="py-2.5 font-cooper font-bold text-[15px] text-primary border-b border-line">{t.concorsi}</a>
-            <LinkCasa esterno={isEventi} href="/chi-siamo" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.chiSiamo}</LinkCasa>
-            <LinkCasa esterno={isEventi} href="/pubblicita" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.pubblicita}</LinkCasa>
-            <LinkCasa esterno={isEventi} href="/contatti" onClick={() => setOpen(false)} className="py-2.5 font-cooper text-[15px] text-ink border-b border-line">{t.contatti}</LinkCasa>
+          {/* Tre blocchi ben distinti: rubriche (elenco a due colonne), servizi (bottoni pieni)
+              e link istituzionali (piccoli, in fondo). Prima era un'unica griglia uguale per tutto. */}
+          <nav className="container-tt pt-4 pb-5">
+            <div className={TIT_BLOCCO}>{TIT_RUBRICHE[lang]}</div>
+            <div className="grid grid-cols-2 gap-x-4">
+              <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</LinkCasa>
+              {nav.map(r => (
+                <LinkCasa esterno={isEventi} key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} onClick={() => setOpen(false)}
+                  className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">
+                  {r.label}
+                </LinkCasa>
+              ))}
+            </div>
+
+            <div className="mt-6 pt-5 border-t-2 border-ink">
+              <div className={`${TIT_BLOCCO} mb-3`}>{TIT_SERVIZI[lang]}</div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {!isEventi && <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className={`${BTN_SERVIZIO} col-span-2`}>{t.chiedi}</LinkCasa>}
+                {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LAVORO[lang]}</LinkCasa>}
+                <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LETTERE[lang].voce}</LinkCasa>
+                <a href="https://concorsi.tuttoitalia.ch/contest" className={BTN_SERVIZIO}>{t.concorsi}</a>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-sans text-[13px] text-adlabel">
+              <LinkCasa esterno={isEventi} href="/chi-siamo" onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.chiSiamo}</LinkCasa>
+              <LinkCasa esterno={isEventi} href="/pubblicita" onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.pubblicita}</LinkCasa>
+              <LinkCasa esterno={isEventi} href="/contatti" onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.contatti}</LinkCasa>
+            </div>
           </nav>
         </div>
       )}
