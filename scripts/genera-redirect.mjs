@@ -60,8 +60,15 @@ async function main() {
       })
       if (r.ok) {
         const dati = await r.json()
-        // pagina interna presente nel sito appena costruito (out/<percorso>.html)
-        const esiste = p => p === '/' || fs.existsSync(path.join(ROOT, 'out', decodeURIComponent(p).replace(/^\/+/, '') + '.html'))
+        // pagina interna presente nel sito appena costruito. solo-cambiati.mjs lascia in out/
+        // solo i file cambiati: l'elenco COMPLETO sta nel manifest nuovo, se c'e'.
+        let tutti = null
+        try { tutti = JSON.parse(fs.readFileSync(path.join(ROOT, 'out', '_deploy-manifest.next.json'), 'utf8')).file || null } catch {}
+        const esiste = p => {
+          if (p === '/') return true
+          const rel = decodeURIComponent(p).replace(/^\/+/, '') + '.html'
+          return tutti ? Object.prototype.hasOwnProperty.call(tutti, rel) : fs.existsSync(path.join(ROOT, 'out', rel))
+        }
         for (const x of dati) {
           const da = percorso(x.da)
           const dest = percorso(x.a)
