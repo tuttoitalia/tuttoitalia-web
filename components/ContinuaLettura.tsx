@@ -9,7 +9,7 @@ import BannerSlot from '@/components/BannerSlot'
 // altre 12, poi un bottone "Continua" che carica altre notizie a pagine di 24,
 // con una pubblicità in mezzo a ogni pagina. Legge l'elenco articoli dal
 // public/continua-<lingua>.json (generato al build da build-search-index.mjs).
-type Voce = { s: string; t: string; c: string; d: string; l: string; i: string }
+type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; w?: number }
 
 const PAGINA = 24
 const META = 12 // dopo quante notizie mettere la pubblicità (metà pagina)
@@ -76,7 +76,12 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
                   <Link href={`/news/${v.s}`} className="block zoom-foto">
                     {v.i && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img {...imgProps(v.i, '(min-width: 1024px) 260px, 50vw', [240, 320, 480])} alt={v.t} loading="lazy" className="w-full aspect-[3/2] object-cover" />
+                      // Su telefono la foto e' larga tutto lo schermo (prima "50vw": arrivava al massimo la
+                      // versione da 480 px, sgranata). Foto piccole (v.w): mai oltre la loro misura reale,
+                      // intere e centrate, senza ingrandimenti.
+                      <img {...imgProps(v.i, '(min-width: 1024px) 260px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt={v.t} loading="lazy"
+                        className={v.w ? 'block mx-auto h-auto max-w-full' : 'w-full aspect-[3/2] object-cover'}
+                        style={v.w ? { width: v.w } : undefined} />
                     )}
                   </Link>
                   {v.c && <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}

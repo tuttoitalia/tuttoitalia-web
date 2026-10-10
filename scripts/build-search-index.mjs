@@ -53,6 +53,9 @@ const index = arts
       d: a.date || '',
       l: (a.category_slug && CAT_LANG[a.category_slug]) || a.lang,
       i: a.thumb || a.image || '',
+      // larghezza reale della foto se e' piccola (sotto 640 px): "Continua con la lettura"
+      // non la ingrandisce oltre la sua misura, meglio piccola e nitida che grande e sgranata
+      ...((() => { const f = a.thumb ? a.focus_thumb : a.focus_image; return f && f.w > 0 && f.w < 640 ? { w: f.w } : {} })()),
       k,
     }
   })
