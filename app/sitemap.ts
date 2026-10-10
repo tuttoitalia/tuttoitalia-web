@@ -3,6 +3,7 @@ import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabil
 import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
 import { offerteStatiche } from '@/lib/lavoro-dati'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
+import { anniArchivio } from '@/lib/archivio'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
@@ -18,6 +19,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/fr`, changeFrequency: 'hourly', priority: 0.9 },
     { url: `${BASE}/en`, changeFrequency: 'hourly', priority: 0.9 },
     { url: `${BASE}/ultime-news`, changeFrequency: 'hourly', priority: 0.9 },
+    { url: `${BASE}/archivio`, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${BASE}/tags`, changeFrequency: 'weekly', priority: 0.5 },
+    ...anniArchivio().map(({ anno }) => ({ url: `${BASE}/archivio/${anno}`, changeFrequency: 'monthly' as const, priority: 0.4 })),
     { url: `${BASE}/chiedi`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE}/de/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
