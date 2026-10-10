@@ -22,7 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25   # se qualcosa si appende, fallisce in fretta invece di restare ore
     steps:
+      # Sempre l'ULTIMO master al momento in cui il job parte, non il commit di quando e'
+      # stato avviato: una ricostruzione rimasta in coda pubblica anche i commit arrivati
+      # nel frattempo, cosi' nessuna modifica resta fuori (10.10.2026).
       - uses: actions/checkout@v4
+        with:
+          ref: master
 
       - uses: actions/setup-node@v4
         with:
