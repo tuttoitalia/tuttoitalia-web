@@ -33,9 +33,25 @@ const SUCCESSIVI = { paragrafi: 6, caratteri: 1800 }
 const MAX_BANNER_CORPO = 2
 const testoDi = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().length
 
+// Titoli del testo in ordine per Google e lettori di schermo: il titolo dell'articolo e'
+// l'h1, quindi nel testo si parte da h2 e non si salta mai un livello (un h4 subito dopo
+// un h2 diventa h3). L'aspetto resta quello scelto in redazione: data-stile="h4" ha in
+// globals.css lo stesso stile dell'h4.
+function ordinaTitoli(html: string) {
+  let prec = 1          // livello dell'ultimo titolo (1 = titolo dell'articolo)
+  let aperto = 0        // livello nuovo del titolo aperto, per chiuderlo uguale
+  return html.replace(/<(\/?)h([1-6])(?=[\s>])([^>]*)>/gi, (_m, chiusa: string, l: string, resto: string) => {
+    const orig = Number(l)
+    if (chiusa) { const n = aperto || orig; aperto = 0; return `</h${n}>` }
+    const nuovo = Math.max(2, Math.min(orig, prec + 1))
+    prec = nuovo; aperto = nuovo
+    return nuovo === orig ? `<h${orig}${resto}>` : `<h${nuovo} data-stile="h${orig}"${resto}>`
+  })
+}
+
 function corpoConBanner(htmlOriginale: string, lang: string) {
   // foto del testo ridimensionate per lo schermo (lib/img.ts)
-  const html = imgCorpo(htmlOriginale)
+  const html = imgCorpo(ordinaTitoli(htmlOriginale))
   const pezzi = html.split('</p>')
   if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />

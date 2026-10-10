@@ -167,7 +167,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-14">
             <div className="bordered-title flex items-center justify-between gap-3 flex-wrap">
-              <h3 className="bt-heading">{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h3>
+              <h2 className="bt-heading">{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
               <label className="flex items-center gap-1.5 text-[13px] text-corpo">
                 {zona !== 'italia' && (<>
                 <span className="hidden sm:inline">{LA_TUA_ZONA[lang]}:</span>
@@ -177,7 +177,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                 </select>
                 </>)}
                 {(posizione || luogo) && (
-                  <span className="inline-flex items-center gap-1 text-[12px] text-corpo/55" title={posizione ? SCELTA_DA_TE[lang] : luogo === ITALIA[lang] ? DAL_FUSO[lang] : DAL_TUO_IP[lang]}>
+                  <span className="inline-flex items-center gap-1 text-[12px] text-corpo/75" title={posizione ? SCELTA_DA_TE[lang] : luogo === ITALIA[lang] ? DAL_FUSO[lang] : DAL_TUO_IP[lang]}>
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>
                     {posizione ? posizione.label : luogo}
                   </span>
@@ -209,7 +209,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                       <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
                     )}
                     <Link href={`/news/${a.slug}`} className="block group">
-                      <h4 className="card-title-sm !font-normal mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
+                      <h3 className="card-title-sm !font-normal mt-1 group-hover:text-primary transition-colors">{a.title}</h3>
                     </Link>
                     <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{LEGGI[lang]}</Link>
                   </div>

@@ -214,7 +214,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 {/* colonna Ultime News: scorre (allineata in alto), non sticky */}
                 <div className="lg:self-start">
                   <div className="bordered-title !border-t-0 !pt-2.5 !mb-4">
-                    <Link href="/ultime-news"><h3 className="bt-heading hover:text-primary">{t.ultime}</h3></Link>
+                    <Link href="/ultime-news"><h2 className="bt-heading hover:text-primary">{t.ultime}</h2></Link>
                   </div>
                   <div className="space-y-6">
                     {ultime.map((a, i) => (
@@ -228,7 +228,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         <div className="mt-1.5">
                           <MetaRow a={a} mostraReda />
                           <Link href={`/news/${a.slug}`} className="block group">
-                            <h4 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h4>
+                            <h3 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h3>
                           </Link>
                           <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{leggiDi(a)}</Link>
                         </div>
@@ -245,7 +245,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               {blocchi.boxEventi && (
               <div className="text-center mb-8">
                 <a href="https://www.tuttoitalia.ch/eventi" className="block group">
-                  <h3 className="bt-heading font-cooper text-[22px] font-bold text-ink group-hover:text-primary mb-4">{t.eventiBox}</h3>
+                  <h2 className="bt-heading font-cooper text-[22px] font-bold text-ink group-hover:text-primary mb-4">{t.eventiBox}</h2>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/eventi-svizzera.jpg" alt="Eventi italiani in Svizzera" loading="lazy" className="w-full max-w-[380px] mx-auto" />
                 </a>
@@ -264,7 +264,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                           <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 320px, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, posFoto(a, a.thumb || a.image, 2.54))} />
                         </span>
                       )}
-                      <h4 className="card-title mt-2 group-hover:text-primary transition-colors">{a.title}</h4>
+                      <h3 className="card-title mt-2 group-hover:text-primary transition-colors">{a.title}</h3>
                     </Link>
                   </div>
                 ))}
@@ -296,7 +296,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
             <div className="grid lg:grid-cols-[.75fr_.6fr] gap-x-[54px] gap-y-10">
               {video.length > 0 && (
                 <div>
-                  <div className="bordered-title-white"><h3 className="bt-heading">{t.video}</h3></div>
+                  <div className="bordered-title-white"><h2 className="bt-heading">{t.video}</h2></div>
                   <div className="space-y-8">
                     {video.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="block relative group zoom-foto">
@@ -320,7 +320,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               )}
               {cinemaArts.length > 0 && (
                 <div>
-                  <div className="bordered-title-white"><h3 className="bt-heading">{t.cinema}</h3></div>
+                  <div className="bordered-title-white"><h2 className="bt-heading">{t.cinema}</h2></div>
                   <div className="space-y-7">
                     {cinemaArts.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="flex items-start gap-5 border-b border-white/15 pb-7 group">
@@ -331,8 +331,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                           </span>
                         )}
                         <div>
-                          <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-primary">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
-                          <h4 className="font-cooper font-semibold text-white text-[17px] leading-[22px] mt-1 mb-2 group-hover:underline">{a.title}</h4>
+                          <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-[#ff5a5a]">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
+                          <h3 className="font-cooper font-semibold text-white text-[17px] leading-[22px] mt-1 mb-2 group-hover:underline">{a.title}</h3>
                           <span className="inline-block font-cooper font-semibold text-[14px] text-white underline underline-offset-4 decoration-1">{t.scopri}</span>
                         </div>
                       </Link>
@@ -358,7 +358,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* ===== Sezioni per rubrica (Motori / Eventi e concerti / Turismo del sito storico) ===== */}
       {sezioni[0] && (
         <section className="container-tt mb-14">
-          <div className="bordered-title"><h3 className="bt-heading">{sezioni[0].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
+          <div className="bordered-title"><h2 className="bt-heading">{sezioni[0].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
             {sezioni[0].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>
@@ -370,7 +370,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
       {sezioni[1] && (
         <section className="container-tt mb-14">
-          <div className="bordered-title"><h3 className="bt-heading">{sezioni[1].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
+          <div className="bordered-title"><h2 className="bt-heading">{sezioni[1].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
             {sezioni[1].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>
@@ -382,7 +382,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
       {sezioni[2] && (
         <section className="container-tt mb-14">
-          <div className="bordered-title"><h3 className="bt-heading">{sezioni[2].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h3></div>
+          <div className="bordered-title"><h2 className="bt-heading">{sezioni[2].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
             {sezioni[2].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
           </div>
@@ -401,7 +401,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       <section className="bg-night py-24 sm:py-[150px]">
         <div className="container-tt">
           <div className="max-w-[635px] mx-auto text-center">
-            <h4 className="font-cooper font-bold text-white text-[32px] leading-10 sm:text-[48px] sm:leading-[55px] tracking-[-.02em] mb-4">{t.nlTitolo}</h4>
+            <h2 className="font-cooper font-bold text-white text-[32px] leading-10 sm:text-[48px] sm:leading-[55px] tracking-[-.02em] mb-4">{t.nlTitolo}</h2>
             <p className="font-sans font-light text-white/90 text-[18px] sm:text-[20px] leading-7 mb-10">{t.nlTesto}</p>
             <NewsletterForm lang={lang} />
           </div>

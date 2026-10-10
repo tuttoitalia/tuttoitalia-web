@@ -33,7 +33,7 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
           {a.author && <span className="meta-text">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
         </div>
         <Link href={`/news/${a.slug}`} className="block group">
-          <h4 className="card-title mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h4>
+          <h3 className="card-title mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
         </Link>
         <Link href={`/news/${a.slug}`} className="leggi">{leggiDi(a)}</Link>
       </div>

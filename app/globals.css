@@ -121,9 +121,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .article-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .article-body pre { max-width: 100%; overflow-x: auto; }
 .article-body img { background: rgb(var(--line)); }
-.article-body h2 { font-family: 'Cooper Hewitt', sans-serif; font-size: 26px; font-weight: 700; margin: 1.8rem 0 .7rem; line-height: 1.25; color: rgb(var(--ink)); }
-.article-body h3 { font-family: 'Cooper Hewitt', sans-serif; font-size: 21px; font-weight: 700; margin: 1.5rem 0 .6rem; color: rgb(var(--ink)); }
-.article-body h4 { font-family: 'Cooper Hewitt', sans-serif; font-size: 18px; font-weight: 600; margin: 1.3rem 0 .5rem; color: rgb(var(--ink)); }
+.article-body h2, .article-body [data-stile="h1"] { font-family: 'Cooper Hewitt', sans-serif; font-size: 26px; font-weight: 700; margin: 1.8rem 0 .7rem; line-height: 1.25; color: rgb(var(--ink)); }
+.article-body h3, .article-body [data-stile="h3"] { font-family: 'Cooper Hewitt', sans-serif; font-size: 21px; font-weight: 700; margin: 1.5rem 0 .6rem; color: rgb(var(--ink)); }
+.article-body h4, .article-body [data-stile="h4"], .article-body [data-stile="h5"], .article-body [data-stile="h6"] { font-family: 'Cooper Hewitt', sans-serif; font-size: 18px; font-weight: 600; margin: 1.3rem 0 .5rem; color: rgb(var(--ink)); }
 .article-body a { color: rgb(var(--primary)); text-decoration: underline; }
 .article-body img { max-width: 100%; height: auto; margin: 1.2rem auto; display: block; }
 /* Immagini a misura fissa (es. loghi, classe foto-misura dall'editor): allineate a

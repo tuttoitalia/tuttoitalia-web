@@ -14,7 +14,7 @@ export default function HomeLavoro({ lang }: { lang: Lang }) {
   return (
     <section className="container-tt mb-14">
       <div className="bordered-title flex items-center justify-between gap-3 flex-wrap">
-        <h3 className="bt-heading">{TITOLO[lang]}</h3>
+        <h2 className="bt-heading">{TITOLO[lang]}</h2>
         <a href={`${PREF[lang]}/lavoro`} className="leggi">{t.altreOfferte}</a>
       </div>
       <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
