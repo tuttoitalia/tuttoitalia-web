@@ -1,12 +1,15 @@
 name: Rebuild in coda
 
-# Avvia "Rebuild nuovo sito" quando dal gestionale si pubblica un articolo.
-# Il gestionale scrive la richiesta nel database (impostazioni.rebuild_richiesto) e
-# questa Action la raccoglie ogni 5 minuti: non serve nessun token GitHub su Vercel.
+# Avvia "Rebuild nuovo sito" se nel database c'e' una richiesta del gestionale
+# (impostazioni.rebuild_richiesto) non ancora gestita.
+#
+# Solo a mano dal 10.10.2026. Su Vercel c'e' GITHUB_DEPLOY_TOKEN: il gestionale avvia il
+# rebuild direttamente e scrive in coda solo se GitHub rifiuta il token. Dal 2 ottobre i
+# 40 controlli automatici (ogni "5 minuti", in pratica ogni 4-6 ore) non hanno mai trovato
+# una richiesta, ma costavano 1 minuto di Actions ciascuno. Se il token scade, quello che
+# finisce in coda esce comunque col rebuild notturno; per non aspettare si lancia questa.
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
