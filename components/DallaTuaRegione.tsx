@@ -201,7 +201,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                   <Link href={`/news/${a.slug}`} className="block zoom-foto">
                     {a.thumb && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img {...imgProps(a.thumb, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" className="w-full h-[158px] object-cover" style={a.pos ? { objectPosition: a.pos } : undefined} />
+                      <img {...imgProps(a.thumb, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" className="w-full h-[158px] object-cover" style={a.pos ? { objectPosition: a.pos } : undefined} />
                     )}
                   </Link>
                   <div className="mt-1.5">

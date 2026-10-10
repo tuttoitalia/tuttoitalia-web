@@ -42,7 +42,8 @@ const LABEL: Record<string, string> = {
 // Quadrati e verticali non superano l'80% dell'altezza dello schermo. Un solo file (img.php,
 // mai ingrandito) e niente srcset: con srcset il browser perde la misura originale e la stira.
 const MEDIA_CLASS: Record<BannerVariant, string> = {
-  leaderboard: 'block w-auto h-auto max-w-full mx-auto',
+  // Testata: l'immagine riempie lo spazio fisso LEADER_BOX senza deformarsi (vedi sotto).
+  leaderboard: 'block w-full h-full object-contain',
   square: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   vertical: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   // Colonna laterale: il banner (rettangolo o quadrato) riempie tutta la larghezza
@@ -50,6 +51,13 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   // alti non superano il 70% dell'altezza dello schermo.
   sidebar: 'block w-full h-auto max-h-[70vh] object-contain mx-auto',
 }
+
+// Spazio FISSO del banner in testata. Prima l'altezza dipendeva dal creativo: il segnaposto
+// (1400x160) veniva sostituito dalla campagna (es. 1000x220) o arrivava tardi, e tutta la
+// pagina saltava giu' (Cumulative Layout Shift 0,81 su PageSpeed mobile, 10.10.2026).
+// Ora lo spazio e' riservato da subito con la stessa misura per segnaposto, campagna,
+// codice delle reti e house banner: telefono 1000:160 (via di mezzo fra i formati 1400x160 e 1000x220), da 640 px in su alto 160 px.
+const LEADER_BOX = 'w-full max-w-[1400px] aspect-[1000/160] sm:aspect-auto sm:h-[160px] flex items-center justify-center overflow-hidden'
 
 // Gli slot del sito e le posizioni vendibili del gestionale sono nati con due
 // vocabolari diversi ("home-mid-1" qui, "home_middle" in banner-inventory.ts della
@@ -191,7 +199,7 @@ export default function BannerSlot({
     const media = isVideo
       ? <video src={banner.imageUrl} autoPlay muted loop playsInline className={MEDIA_CLASS[variant]} />
       // eslint-disable-next-line @next/next/no-img-element
-      : <img src={imgW(banner.imageUrl, 1600)} alt={banner.cliente || 'Pubblicità'} loading="lazy" className={MEDIA_CLASS[variant]} />
+      : <img src={imgW(banner.imageUrl, 1600)} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={MEDIA_CLASS[variant]} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
     // separato (?action=click&id=) — l'endpoint conta e basta, non redirige.
     content = media
@@ -202,7 +210,7 @@ export default function BannerSlot({
     // Il riempimento porta alla landing page dell'evento (lib/banner-link.ts)
     const img = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={placeholder} alt={LABEL[lang] || LABEL.it} loading="lazy" className={phClass} />
+      <img src={placeholder} alt={LABEL[lang] || LABEL.it} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={phClass} />
     )
     const href = linkSegnaposto(placeholder)
     content = img
@@ -210,7 +218,7 @@ export default function BannerSlot({
   } else {
     // House banner: lo spazio resta visibile e promuove la pubblicità sul portale
     const boxClass =
-      variant === 'leaderboard' ? 'w-full max-w-[1000px] h-[110px] sm:h-[160px]' :
+      variant === 'leaderboard' ? 'w-full h-full' :
       variant === 'vertical' ? 'w-full max-w-[340px] aspect-[3/4]' :
       variant === 'sidebar' ? 'w-full max-w-[420px] aspect-square' :
       'w-full max-w-[500px] aspect-[2/1] sm:aspect-[5/2]'
@@ -239,7 +247,7 @@ export default function BannerSlot({
   const interno = (
     <>
       {label === 'top' && <div className="mb-2">{adLabel}</div>}
-      <div className="flex justify-center">{content}</div>
+      <div className="flex justify-center">{variant === 'leaderboard' ? <div className={LEADER_BOX}>{content}</div> : content}</div>
       {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
     </>
   )

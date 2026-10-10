@@ -33,7 +33,7 @@ export default function Footer() {
     <footer className="bg-night pt-[60px] sm:pt-[75px] pb-[45px]">
       <div className="container-tt flex flex-col items-center text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo-footer.png" alt="tuttoItalia.ch" className="h-14 sm:h-[70px] w-auto mb-10" />
+        <img src="/logo-footer.png" alt="tuttoItalia.ch" width={690} height={163} loading="lazy" className="h-14 sm:h-[70px] w-auto mb-10" />
 
         {/* rubriche (localizzate) */}
         <nav className="flex flex-wrap justify-center items-center gap-x-[17px] gap-y-1 mb-5">
