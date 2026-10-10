@@ -8,6 +8,7 @@ import { tuttiSpeciali } from './impostazioni'
  * nell'altra lingua si finisce sulla home, e dovrebbe capitare di rado.
  *
  *   /rubrica/politik   -> /rubrica/politica     (tabella delle rubriche sorelle)
+ *   /rubrica/eventi/pagina/2 -> /rubrica/veranstaltungen (pagina 1 della sorella: vedi sotto)
  *   /news/<slug>       -> /news/<slug tradotto> (mappa appesa al documento)
  *   /speciale/<slug>   -> lo speciale con lo stesso tag nell'altra lingua
  *   /de/contatti       -> /contatti             (pagine fisse)
@@ -42,11 +43,17 @@ export function urlInLingua(pathname: string, target: Lang): string {
     return altro ? `/news/${altro}` : casa
   }
 
-  // Rubrica: la sorella nell'altra lingua.
+  // Rubrica: la sorella nell'altra lingua. Sotto la rubrica ci sono le pagine dell'archivio
+  // (/rubrica/<slug>/pagina/<n>, n >= 2): lo slug e' il primo segmento, mai tutto il resto del
+  // percorso. Le pagine n NON hanno un equivalente certo nell'altra lingua (le rubriche sorelle
+  // hanno un numero diverso di notizie, quindi pagine diverse): da una pagina n si va alla
+  // pagina 1 della sorella. Nella lingua in cui si e' gia' si resta dove si e', pagina n compresa.
   if (p.startsWith('/rubrica/')) {
-    const slug = p.slice('/rubrica/'.length)
-    const riga = RUBRICHE_PARALLELE.find(r => r.it === slug || r.de === slug || r.fr === slug || r.en === slug)
-    return riga ? `/rubrica/${riga[target]}` : casa
+    const m = p.match(/^\/rubrica\/([^/]+)(\/pagina\/\d+)?$/)
+    const slug = m?.[1]
+    const riga = slug ? RUBRICHE_PARALLELE.find(r => r.it === slug || r.de === slug || r.fr === slug || r.en === slug) : undefined
+    if (!riga) return casa
+    return riga[target] === slug ? p : `/rubrica/${riga[target]}`
   }
 
   // Speciale: quello con lo stesso tag nell'altra lingua.

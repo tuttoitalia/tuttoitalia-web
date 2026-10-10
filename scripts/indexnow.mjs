@@ -6,6 +6,10 @@
  *
  * Gira solo nella GitHub Action (CI=true), mai dalle build locali. Invia: home e indici,
  * gli articoli degli ultimi 3 giorni e le pagine tag di quegli articoli.
+ * NON invia le pagine d'archivio delle rubriche (/rubrica/<slug>/pagina/<n>): a ogni notizia nuova
+ * della rubrica tutto l'archivio scorre di un posto, quindi sarebbero decine di URL da segnalare a
+ * ogni build per un contenuto che non e' una novita'. Le trova Google dalla sitemap. Con --tutto
+ * (invio completo a mano) ci sono, perche' arrivano dalla sitemap.
  * La chiave e' il file public/<chiave>.txt (deve essere online su www.tuttoitalia.ch).
  * Mai bloccante: se l'invio fallisce, il sito si pubblica lo stesso.
  */

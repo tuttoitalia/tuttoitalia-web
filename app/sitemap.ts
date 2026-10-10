@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabile } from '@/lib/content'
+import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
 import { offerteStatiche } from '@/lib/lavoro-dati'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 
@@ -85,6 +86,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const rubriche: MetadataRoute.Sitemap = tutteCategorie().map(c => ({
     url: `${BASE}/rubrica/${c.slug}`, changeFrequency: 'daily', priority: 0.7,
   }))
+  // Pagine successive delle rubriche (/rubrica/<slug>/pagina/<n>, n >= 2): l'archivio, 60 notizie
+  // a pagina. Priorita' bassa perche' il contenuto vero sta negli articoli; "weekly" come tag e
+  // articoli (la prima pagina della rubrica e' "daily"). lastModified = data della notizia piu'
+  // recente della rubrica, come per i tag: ogni nuova notizia sposta di un posto tutto l'archivio.
+  // pagineExtra() elenca solo le pagine che esistono davvero, le stesse di generateStaticParams.
+  const archivio: MetadataRoute.Sitemap = pagineExtra().map(({ slug, n }) => {
+    const ultima = articoliRubrica(slug)[0]?.date
+    return { url: `${BASE}${hrefPagina(slug, n)}`, ...(ultima ? { lastModified: ultima } : {}), changeFrequency: 'weekly' as const, priority: 0.4 }
+  })
   // Solo le pagine tag che sono davvero indicizzabili: elencare in sitemap una
   // pagina `noindex` significa mandare Google a scoprire URL che poi scarta, ed
   // e' esattamente cosi' che sul sito live si erano accumulate 4.413 pagine
@@ -115,5 +125,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Ogni URL una volta sola: alcune rubriche tradotte (musik, events...) e qualche
   // articolo comparivano due volte nella sitemap.
   const visti = new Set<string>()
-  return [...statiche, ...rubriche, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
+  return [...statiche, ...rubriche, ...archivio, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
 }

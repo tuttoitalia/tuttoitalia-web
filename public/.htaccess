@@ -41,6 +41,10 @@ RewriteRule ^(.+)/$ /$1 [L,R=301]
 RewriteRule ^tag/(.+?)(\.html)?$ /tags/$1 [L,R=301]
 # /rubrica senza nome e' solo una cartella (403): rimanda alla home
 RewriteRule ^rubrica$ / [L,R=301]
+# /rubrica/<slug>/pagina e /rubrica/<slug>/pagina/1 non sono pagine: la prima pagina e' la rubrica
+# stessa. La cartella pagina/ esiste sul server (contiene 2.html, 3.html...) e senza questa regola
+# /rubrica/<slug>/pagina darebbe 403, come /rubrica.
+RewriteRule ^rubrica/([^/]+)/pagina(/0*1)?$ /rubrica/$1 [L,R=301]
 
 # === REDIRECT ARTICOLI (generati dal gestionale, non modificare a mano) ===
 # Le regole 301 qui sotto le scrive scripts/genera-redirect.mjs a ogni rebuild,
@@ -250,6 +254,14 @@ RewriteRule ^(tags|news)/(.+)-[0-9a-f]{5}$ /$1/$2 [L,R=301]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html !-f
 RewriteRule ^(news|tags)/([A-Za-z0-9-]+)$ /pagina-persa.php?t=$1&s=$2 [L]
+
+# 3e) Pagine dell'archivio delle rubriche (/rubrica/<slug>/pagina/<n>) sparite: 410. Se una rubrica
+#     scende sotto una soglia il deploy toglie 5.html (scripts/pagine-da-togliere.mjs) ma la cartella
+#     5/ resta sul server: con DirectorySlash Off e -Indexes risponderebbe 403. Vale SOLO per la
+#     cartella rimasta: una pagina mai esistita (/pagina/99) non ha cartella e da 404 da sola.
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteRule ^rubrica/[^/]+/pagina/[0-9]+$ - [G]
 
 # 4) Pagina 404 personalizzata (anche per i 410 della 3d)
 ErrorDocument 404 /404.html

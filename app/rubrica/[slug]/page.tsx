@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Fragment } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tutteCategorie, categoriaBySlug, articoliByCategoria, rubricheSorelle, leggiDi, diAutore, type Articolo, type Lang } from '@/lib/content'
+import { tutteCategorie, categoriaBySlug, rubricheSorelle, leggiDi, diAutore, type Articolo } from '@/lib/content'
 import { larghezzaFotoPiccola, stileFotoNonIngrandita } from '@/lib/foto-focus'
 import { LETTERE, EMAIL_LETTERE } from '@/lib/i18n'
 import BannerSlot from '@/components/BannerSlot'
@@ -11,55 +11,25 @@ import { schemaRaccolta, ldJson } from '@/lib/schema'
 import TurismoGuida from '@/components/TurismoGuida'
 import CaroselloLocandine from '@/components/CaroselloLocandine'
 import { locandineCarosello } from '@/lib/eventi'
+import { IN_APERTURA, IN_GRIGLIA, PRIMA_PAGINA, articoliRubrica, numeroPagine, hrefPagina } from '@/lib/rubrica-pagine'
+import ElencoMosaico from '@/components/rubrica/ElencoMosaico'
+import PaginazioneRubrica from '@/components/rubrica/PaginazioneRubrica'
+import { SITO, CODA_TITOLO, lettereDi, descrizioneDi, nomeRubrica, HOME_LINGUA, LINGUA_LD } from '@/components/rubrica/testi'
 
 export function generateStaticParams() {
   return tutteCategorie().map(c => ({ slug: c.slug }))
 }
-
-const SITO = 'https://www.tuttoitalia.ch'
-
-// La stessa rubrica esiste in quattro lingue e ognuna elenca i SUOI articoli
-// (nessuno in comune, verificato). Ma tutte e quattro si presentavano con lo
-// stesso <title> — "Sport" per /rubrica/sport, /rubrica/sport-french e
-// /rubrica/sport-german — e senza description: Google le ha lette come copie e
-// ne ha indicizzata una sola ("Pagina duplicata, canonica diversa", 54 pagine).
-// Titolo e descrizione nella lingua della pagina, piu' l'hreflang che dichiara
-// che sono versioni della stessa rubrica e non doppioni.
-const CODA_TITOLO: Record<Lang, (n: string) => string> = {
-  it: n => n,
-  de: n => `${n} — Nachrichten auf Deutsch`,
-  fr: n => `${n} — actualités en français`,
-  en: n => `${n} — news in English`,
-}
-// Lettere dei lettori: descrizione e introduzione proprie (la formula "Tutte le
-// notizie di ..." non regge con il nome di questa rubrica).
-const lettereDi = (slug: string) => (Object.values(LETTERE).find(l => l.slug === slug) ? LETTERE : null)
-const descrizioneDi = (slug: string, lang: Lang, nome: string) =>
-  lettereDi(slug) ? LETTERE[lang].intro : DESCRIZIONE[lang](nome)
-
-const DESCRIZIONE: Record<Lang, (n: string) => string> = {
-  it: n => `Tutte le notizie di ${n} per gli italiani in Svizzera: articoli, approfondimenti e aggiornamenti da tuttoItalia.ch.`,
-  de: n => `Alle Nachrichten aus ${n} für die italienische Gemeinschaft in der Schweiz: Artikel und Aktuelles von tuttoItalia.ch.`,
-  fr: n => `Toute l'actualité ${n} pour la communauté italienne en Suisse : articles et mises à jour de tuttoItalia.ch.`,
-  en: n => `All ${n} news for the Italian community in Switzerland: articles and updates from tuttoItalia.ch.`,
-}
-
-/**
- * Il nome pulito della rubrica: a database e' "Cinema (French)".
- * Si taglia PRIMA lo spazio finale: alcuni nomi arrivano come "Sport (French) "
- * e con l'ancora di fine riga la parentesi non veniva riconosciuta — il titolo
- * usciva "Sport (French) — actualités en français".
- */
-const nomeRubrica = (name: string) => name.trim().replace(/\s*\(.*\)\s*$/, '').trim()
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const cat = categoriaBySlug(slug)
   if (!cat) return { title: 'Rubrica', alternates: { canonical: `${SITO}/rubrica/${slug}` } }
 
-  const nome = nomeRubrica(cat.name)
+  const nome = nomeRubrica(cat.name, slug)
   const lang = cat.lang
   const sorelle = rubricheSorelle(slug)
+  // Con piu' pagine la prima dichiara la seconda come "successiva" (nessuna "precedente").
+  const successiva = numeroPagine(slug) > 1 ? `${SITO}${hrefPagina(slug, 2)}` : null
 
   return {
     title: CODA_TITOLO[lang](nome),
@@ -80,13 +50,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
           }
         : {}),
     },
+    ...(successiva ? { pagination: { next: successiva } } : {}),
     openGraph: {
       title: CODA_TITOLO[lang](nome),
       description: descrizioneDi(slug, lang, nome),
       url: `${SITO}/rubrica/${slug}`,
       type: 'website',
       siteName: 'tuttoItalia.ch',
-      ...(() => { const f = articoliByCategoria(slug).find(a => a.lang === lang && (a.image || a.thumb)); return f ? { images: [f.image || f.thumb!] } : {} })(),
+      ...(() => { const f = articoliRubrica(slug).find(a => a.image || a.thumb); return f ? { images: [f.image || f.thumb!] } : {} })(),
     },
   }
 }
@@ -100,18 +71,6 @@ const PROSSIMI: Record<string, string> = {
   fr: 'Prochains événements italiens en Suisse',
   en: 'Upcoming Italian events in Switzerland',
 }
-
-// Tutte le rubriche (elenco lungo): altri spazi banner nel mosaico a due colonne, alternati a sinistra e a
-// destra e distanziati di una decina di righe (circa uno schermo di scorrimento fra uno e l'altro), cosi'
-// accompagnano la lettura senza invaderla. Si aggiungono solo se la lista e' abbastanza lunga da riempire
-// le colonne accanto. 'i' = dopo quale notizia stanno nell'ordine del DOM (sul telefono, a colonna sola);
-// 'pos' = cella nella griglia da md in su (come il banner esistente: col e riga di partenza, cinque righe).
-// Sul telefono solo il primo: uno ogni quattordici notizie basta.
-const BANNER_EXTRA = [
-  { i: 20, min: 28, slot: 'rubrica-elenco-2', pos: 'md:col-start-1 md:row-start-[14] md:row-span-5', soloDesktop: false },
-  { i: 35, min: 44, slot: 'rubrica-elenco-3', pos: 'md:col-start-2 md:row-start-[24] md:row-span-5', soloDesktop: true },
-  { i: 50, min: 58, slot: 'rubrica-elenco-4', pos: 'md:col-start-1 md:row-start-[34] md:row-span-5', soloDesktop: true },
-]
 
 // Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica.
 function Apertura({ a }: { a: Articolo }) {
@@ -181,45 +140,26 @@ function CardCompatta({ a }: { a: Articolo }) {
   )
 }
 
-// Riga dell'elenco (2 colonne): miniatura a sinistra, titolo e "Leggi l'articolo" a destra (niente data).
-function RigaElenco({ a }: { a: Articolo }) {
-  const img = a.thumb || a.image
-  return (
-    <Link href={`/news/${a.slug}`} className="group flex gap-4 items-start py-4 border-b border-line">
-      {img ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img {...imgProps(img, '120px', [240])} alt="" loading="lazy" className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] object-cover shrink-0 rounded-sm" />
-      ) : <span className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] shrink-0 rounded-sm bg-line" />}
-      <span className="min-w-0">
-        <span className="block font-cooper font-semibold text-ink text-[16px] leading-[21px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
-        {/* tutta la riga e' gia' un link: il "Leggi l'articolo" e' solo testo dentro il link (niente <a> annidati) */}
-        <span className="leggi mt-1.5 inline-block group-hover:text-primary">{leggiDi(a)}</span>
-      </span>
-    </Link>
-  )
-}
-
 export default async function RubricaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const cat = categoriaBySlug(slug)
   if (!cat) notFound()
-  // Filtro per lingua della rubrica: una pagina rubrica non mostra mai versioni di
+  // Solo gli articoli nella lingua della rubrica: una pagina rubrica non mostra mai versioni di
   // altre lingue (difesa anche per slug rubrica non standard).
-  const arts = articoliByCategoria(slug).filter(a => a.lang === cat.lang)
+  const arts = articoliRubrica(slug)
   const lang = cat.lang
-  const nome = cat.name.replace(/\s*\([^)]*\)\s*$/, '')
+  const nome = nomeRubrica(cat.name, slug)
   // Impaginazione compatta: la piu' recente grande, poi una griglia di card, poi
   // (dopo il banner) un elenco a due colonne con miniatura e titolo.
   const apertura = arts[0]
-  const griglia = arts.slice(1, 7)
-  const resto = arts.slice(7, 67)
+  const griglia = arts.slice(IN_APERTURA, IN_APERTURA + IN_GRIGLIA)
+  const resto = arts.slice(IN_APERTURA + IN_GRIGLIA, PRIMA_PAGINA)
   // Solo nella rubrica Eventi (nelle quattro lingue): locandine degli eventi media partner
   const locandine = ['eventi', 'veranstaltungen', 'evenements', 'events'].includes(slug) ? locandineCarosello() : []
-  const HOME: Record<string, string> = { it: '/', de: '/de', fr: '/fr', en: '/en' }
   const ld = schemaRaccolta({
     nome: nome, descrizione: descrizioneDi(slug, lang, nome), url: `${SITO}/rubrica/${slug}`, articoli: arts,
-    lingua: ({ it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en' } as Record<string, string>)[lang],
-    percorso: [{ nome: 'tuttoItalia.ch', url: `${SITO}${HOME[lang] || '/'}` }, { nome: nome, url: `${SITO}/rubrica/${slug}` }],
+    lingua: LINGUA_LD[lang],
+    percorso: [{ nome: 'tuttoItalia.ch', url: `${SITO}${HOME_LINGUA[lang]}` }, { nome: nome, url: `${SITO}/rubrica/${slug}` }],
   })
 
   return (
@@ -294,27 +234,11 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
         </div>
       )}
 
-      {resto.length > 0 && (
-        <div className="container-tt mb-14 grid md:grid-cols-2 gap-x-[29px] md:grid-flow-dense">
-          {resto.map((a, i) => (
-            <Fragment key={a.id}>
-              <RigaElenco a={a} />
-              {/* Banner quadrato nella colonna destra, al posto di cinque righe (dalla quinta);
-                  grid-flow-dense fa scorrere le notizie nella colonna sinistra accanto */}
-              {i === 7 && resto.length >= 18 && (
-                <div className="py-4 md:col-start-2 md:row-start-5 md:row-span-5">
-                  <BannerSlot slot="rubrica-elenco" variant="sidebar" lang={lang} label="bottom" />
-                </div>
-              )}
-              {BANNER_EXTRA.filter(b => b.i === i && resto.length >= b.min).map(b => (
-                <div key={b.slot} className={`py-4 ${b.pos} ${b.soloDesktop ? 'hidden md:block' : ''}`}>
-                  <BannerSlot slot={b.slot} variant="sidebar" lang={lang} label="bottom" lazy unico />
-                </div>
-              ))}
-            </Fragment>
-          ))}
-        </div>
-      )}
+      {/* Elenco a due colonne con il mosaico di banner (lo stesso componente delle pagine successive) */}
+      <ElencoMosaico articoli={resto} lang={lang} />
+
+      {/* Altre notizie piu' vecchie: pagina 2, 3... (solo se la rubrica ne ha) */}
+      <PaginazioneRubrica slug={slug} corrente={1} totale={numeroPagine(slug)} lang={lang} />
     </div>
   )
 }

@@ -10,7 +10,9 @@ const N = Number(process.argv[2] || 150)
 const pagine = ['/', '/de', '/fr', '/en', '/ultime-news', '/eventi']
 const sm = await fetch(`${B}/sitemap.xml`).then(r => r.text())
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
-for (const u of locs.filter(u => u.includes('/rubrica/'))) pagine.push(u.replace(B, ''))
+// Solo la prima pagina di ogni rubrica: le pagine dell'archivio (/rubrica/<slug>/pagina/<n>) hanno
+// 60 miniature l'una e poche visite: con una richiesta ogni 700 ms allungherebbero di molto il giro.
+for (const u of locs.filter(u => u.includes('/rubrica/') && !u.includes('/pagina/'))) pagine.push(u.replace(B, ''))
 const news = [...sm.matchAll(/<url><loc>([^<]*\/news\/[^<]+)<\/loc>(?:<lastmod>([^<]*)<\/lastmod>)?/g)]
   .map(m => ({ u: m[1], d: m[2] || '' })).sort((a, b) => b.d.localeCompare(a.d)).slice(0, N)
 for (const x of news) pagine.push(x.u.replace(B, ''))
