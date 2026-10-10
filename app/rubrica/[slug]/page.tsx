@@ -101,13 +101,12 @@ const PROSSIMI: Record<string, string> = {
   en: 'Upcoming Italian events in Switzerland',
 }
 
-// Rubrica Eventi (elenco lungo): altri spazi banner nel mosaico a due colonne, alternati a sinistra e a
+// Tutte le rubriche (elenco lungo): altri spazi banner nel mosaico a due colonne, alternati a sinistra e a
 // destra e distanziati di una decina di righe (circa uno schermo di scorrimento fra uno e l'altro), cosi'
 // accompagnano la lettura senza invaderla. Si aggiungono solo se la lista e' abbastanza lunga da riempire
 // le colonne accanto. 'i' = dopo quale notizia stanno nell'ordine del DOM (sul telefono, a colonna sola);
 // 'pos' = cella nella griglia da md in su (come il banner esistente: col e riga di partenza, cinque righe).
 // Sul telefono solo il primo: uno ogni quattordici notizie basta.
-const RUBRICHE_PIU_BANNER = new Set(['eventi', 'veranstaltungen', 'evenements', 'events'])
 const BANNER_EXTRA = [
   { i: 20, min: 28, slot: 'rubrica-elenco-2', pos: 'md:col-start-1 md:row-start-[14] md:row-span-5', soloDesktop: false },
   { i: 35, min: 44, slot: 'rubrica-elenco-3', pos: 'md:col-start-2 md:row-start-[24] md:row-span-5', soloDesktop: true },
@@ -182,7 +181,7 @@ function CardCompatta({ a }: { a: Articolo }) {
   )
 }
 
-// Riga dell'elenco (2 colonne): miniatura a sinistra, titolo a destra (niente data).
+// Riga dell'elenco (2 colonne): miniatura a sinistra, titolo e "Leggi l'articolo" a destra (niente data).
 function RigaElenco({ a }: { a: Articolo }) {
   const img = a.thumb || a.image
   return (
@@ -193,6 +192,8 @@ function RigaElenco({ a }: { a: Articolo }) {
       ) : <span className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] shrink-0 rounded-sm bg-line" />}
       <span className="min-w-0">
         <span className="block font-cooper font-semibold text-ink text-[16px] leading-[21px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
+        {/* tutta la riga e' gia' un link: il "Leggi l'articolo" e' solo testo dentro il link (niente <a> annidati) */}
+        <span className="leggi mt-1.5 inline-block group-hover:text-primary">{leggiDi(a)}</span>
       </span>
     </Link>
   )
@@ -305,7 +306,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
                   <BannerSlot slot="rubrica-elenco" variant="sidebar" lang={lang} label="bottom" />
                 </div>
               )}
-              {RUBRICHE_PIU_BANNER.has(slug) && BANNER_EXTRA.filter(b => b.i === i && resto.length >= b.min).map(b => (
+              {BANNER_EXTRA.filter(b => b.i === i && resto.length >= b.min).map(b => (
                 <div key={b.slot} className={`py-4 ${b.pos} ${b.soloDesktop ? 'hidden md:block' : ''}`}>
                   <BannerSlot slot={b.slot} variant="sidebar" lang={lang} label="bottom" lazy unico />
                 </div>
