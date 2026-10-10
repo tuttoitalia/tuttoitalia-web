@@ -60,8 +60,16 @@ async function main() {
       })
       if (r.ok) {
         const dati = await r.json()
+        // pagina interna presente nel sito appena costruito (out/<percorso>.html)
+        const esiste = p => p === '/' || fs.existsSync(path.join(ROOT, 'out', decodeURIComponent(p).replace(/^\/+/, '') + '.html'))
         for (const x of dati) {
-          const dest = /^https?:\/\//i.test(x.a) ? x.a : percorso(x.a)
+          const da = percorso(x.da)
+          const dest = percorso(x.a)
+          const interna = !/^https?:\/\//i.test(dest)
+          // Mai rimandare via una pagina che esiste, ne' verso una pagina interna che non
+          // esiste: il 10.10.2026 una riga sbagliata mandava un articolo vivo su un 404.
+          if (!/^https?:\/\//i.test(da) && esiste(da)) { console.log(`[redirect] saltato ${da}: la pagina esiste`); continue }
+          if (interna && !esiste(dest)) { console.log(`[redirect] saltato ${da}: destinazione ${dest} inesistente`); continue }
           righe.push(`RewriteRule ^${patternDa(x.da)}/?$ ${dest} [L,R=301,NE]`)
         }
       } else if (r.status !== 404 && !/relation .*web_redirect/i.test(await r.text().catch(() => ''))) {
