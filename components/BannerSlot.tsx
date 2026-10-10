@@ -8,7 +8,7 @@ import AdCode from '@/components/AdCode'
 import Link from 'next/link'
 import { pescaBanner } from '@/lib/pesca-banner'
 import { imgW } from '@/lib/img'
-import { linkSegnaposto } from '@/lib/banner-link'
+import { linkSegnaposto, stessoArgomento } from '@/lib/banner-link'
 import { luogoBanner } from '@/lib/banner-luogo'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
@@ -130,7 +130,8 @@ export default function BannerSlot({
   // un creativo reale (dai banner caricati). Scelta DETERMINISTICA dallo slot, così
   // il render server e client coincidono (niente flash né mismatch d'idratazione)
   // e ogni spazio ha sempre lo stesso banner.
-  const pool = BANNER_SEGNAPOSTO[variant === 'sidebar' ? 'vertical' : variant] || []
+  // Mai il segnaposto dello stesso evento della pagina (regola in lib/banner-link.ts).
+  const pool = (BANNER_SEGNAPOSTO[variant === 'sidebar' ? 'vertical' : variant] || []).filter(src => !stessoArgomento(pathname, src))
   const placeholder = pool.length
     ? pool[Math.abs([...slot].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % pool.length]
     : null
@@ -157,7 +158,9 @@ export default function BannerSlot({
         // Rotazione a ogni caricamento, secondo la quota (peso) di ogni campagna;
         // se non esce nessuna campagna resta il banner di riempimento.
         if (mostrate.pagina !== pathname) { mostrate.pagina = pathname || ''; mostrate.ids.clear() }
-        const liberi = unico ? arr.filter(x => !mostrate.ids.has(x.id)) : arr
+        // Mai una campagna sullo stesso evento della pagina (regola in lib/banner-link.ts).
+        const adatti = arr.filter(x => !stessoArgomento(pathname, x.imageUrl, x.clickUrl, x.cliente))
+        const liberi = unico ? adatti.filter(x => !mostrate.ids.has(x.id)) : adatti
         if (liberi.length === 0) return
         const b = pescaBanner(liberi)
         if (b) { mostrate.ids.add(b.id); setBanner(b) }

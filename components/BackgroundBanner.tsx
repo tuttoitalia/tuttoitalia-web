@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
+import { stessoArgomento } from '@/lib/banner-link'
 import { imgW } from '@/lib/img'
 import { luogoBanner } from '@/lib/banner-luogo'
 import AdCode from '@/components/AdCode'
@@ -42,7 +43,8 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
   const pathname = usePathname()
   const lang = langFromPath(pathname || '/')
 
-  const pool = BANNER_SEGNAPOSTO.background || []
+  // Mai lo sfondo dello stesso evento della pagina (regola in lib/banner-link.ts).
+  const pool = (BANNER_SEGNAPOSTO.background || []).filter(src => !stessoArgomento(pathname, src))
   const placeholder = pool.length
     ? pool[Math.abs([...slot].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % pool.length]
     : null
@@ -53,7 +55,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}`)
       .then(r => (r.ok ? r.json() : null))
       .then((arr: Banner[] | null) => {
-        if (alive && Array.isArray(arr) && arr.length) { const b = pescaBanner(arr); if (b) setBanner(b) }
+        if (alive && Array.isArray(arr) && arr.length) { const b = pescaBanner(arr.filter(x => !stessoArgomento(pathname, x.imageUrl, x.clickUrl))); if (b) setBanner(b) }
       })
       .catch(() => {})
     return () => { alive = false }

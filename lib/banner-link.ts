@@ -17,3 +17,22 @@ export function linkSegnaposto(src: string): string | null {
   const nome = src.split('/').pop() || ''
   return LANDING.find(l => l.file.test(nome))?.href ?? null
 }
+
+// REGOLA: un banner non esce mai nella pagina che parla dello stesso evento/artista
+// (es. il banner di Laura Pausini nella scheda del concerto di Laura Pausini, 10.10.2026).
+// Vale per segnaposto, campagne del gestionale e sfondi. Il banner e' "dello stesso
+// argomento" se porta proprio a questa pagina, oppure se il suo file/link e il percorso
+// della pagina contengono lo stesso evento (le chiavi di LANDING qui sopra).
+export function stessoArgomento(pagina: string | null | undefined, ...banner: (string | null | undefined)[]): boolean {
+  if (!pagina) return false
+  const p = pagina.replace(/\/+$/, '').toLowerCase()
+  const testi = banner.filter(Boolean) as string[]
+  for (const t of testi) {
+    let dest = t
+    try { dest = new URL(t, 'https://www.tuttoitalia.ch').pathname } catch { /* non e' un link */ }
+    if (dest.replace(/\/+$/, '').toLowerCase() === p) return true
+  }
+  const link = testi.map(t => linkSegnaposto(t)).find(Boolean)
+  if (link && link.replace(/\/+$/, '').toLowerCase() === p) return true
+  return LANDING.some(l => l.file.test(p) && testi.some(t => l.file.test(t)))
+}
