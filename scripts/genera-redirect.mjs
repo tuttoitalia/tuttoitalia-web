@@ -14,7 +14,9 @@ const END = '# === FINE REDIRECT ARTICOLI ==='
 
 // stessa logica del pannello: uno slug "nudo" diventa /news/<slug>
 function percorso(v) {
-  const s = String(v || '').trim()
+  // un indirizzo del sito incollato per intero (https://www.tuttoitalia.ch/news/x) vale
+  // come percorso: altrimenti la RewriteRule "^https://..." non scatta mai
+  const s = String(v || '').trim().replace(/^https?:\/\/(www\.)?tuttoitalia\.ch(?=\/|$)/i, '')
   if (/^https?:\/\//i.test(s)) return s
   const clean = s.replace(/^\/+|\/+$/g, '')
   if (!clean) return '/'

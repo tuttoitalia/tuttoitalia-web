@@ -34,6 +34,14 @@ RewriteRule ^ https://www.tuttoitalia.ch%{REQUEST_URI} [L,R=301]
 RewriteCond %{REQUEST_URI} !^/$
 RewriteRule ^(.+)/$ /$1 [L,R=301]
 
+# 2b) /tag/<slug> (usato dal nuovo sito fino al 01.10.2026) -> /tags/<slug>. Sta PRIMA
+#     della #3: sul server restano i file tag/<slug>.html dei vecchi deploy, la #3 li
+#     serviva e al giro dopo questa regola rimandava a /tags/<slug>.html (404). Search
+#     Console ne contava decine (10.10.2026).
+RewriteRule ^tag/(.+?)(\.html)?$ /tags/$1 [L,R=301]
+# /rubrica senza nome e' solo una cartella (403): rimanda alla home
+RewriteRule ^rubrica$ / [L,R=301]
+
 # === REDIRECT ARTICOLI (generati dal gestionale, non modificare a mano) ===
 # Le regole 301 qui sotto le scrive scripts/genera-redirect.mjs a ogni rebuild,
 # leggendole dalla tabella web_redirect. Modificale da /admin/sito/redirect.
@@ -47,8 +55,7 @@ RewriteRule ^(.+?)/?$ $1.html [L]
 
 # 3b) Tag: l'indirizzo vero e' /tags/<slug>, lo stesso del vecchio Webflow (cosi' le
 #     pagine che Google conosce restano valide). /tag/<slug> (usato dal nuovo sito fino
-#     al 01.10.2026) rimanda li' con 301.
-RewriteRule ^tag/(.+?)/?$ /tags/$1 [L,R=301]
+#     al 01.10.2026) rimanda li' con 301 (regola 2b, piu' in alto).
 # Tag Webflow con un indirizzo diverso da quello del nuovo sito (stesso nome, slug con
 # suffisso -xxxxx o apostrofo trattato diversamente): confronto Webflow/nuovo sito 01.10.2026.
 RewriteRule ^tags/111-ans-dalfa-romeo/?$ /tags/111-ans-d-alfa-romeo [L,R=301]
@@ -193,6 +200,8 @@ RewriteRule ^tags/zucchero-konzert-zuerich/?$ /tags/zucchero-konzert-zurich [L,R
 # 3c) Indirizzi del vecchio sito Webflow che qui hanno un altro nome (30.09.2026: dei 2.100
 #     indirizzi della sitemap Webflow, questi 66 davano 404 sul nuovo sito). 301 = Google
 #     trasferisce il posizionamento alla pagina nuova.
+# intervista a Rosaria Genovese, versione tedesca (Search Console 404, 10.10.2026)
+RewriteRule ^news/chancen-und-herausforderungen-der-italienischen-sprache-in-der-schweiz-interview-mit-der-schulleiterin-rosaria-genovese/?$ /news/was-sind-die-kurse-fuer-italienische-sprache-und-kultur [L,R=301]
 # autori: su Webflow una pagina per lingua (-ita/-eng/-fra/-ger), qui una sola per autore
 RewriteRule ^team/(les-redacteurs|die-redaktion|the-editors)/?$ /team/la-redazione [L,R=301]
 RewriteRule ^team/(.+?)-(ita|eng|fra|ger|ted|iger)/?$ /team/$1 [L,R=301]
