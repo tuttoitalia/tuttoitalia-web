@@ -43,7 +43,8 @@ const LABEL: Record<string, string> = {
 // mai ingrandito) e niente srcset: con srcset il browser perde la misura originale e la stira.
 const MEDIA_CLASS: Record<BannerVariant, string> = {
   // Testata: l'immagine riempie lo spazio fisso LEADER_BOX senza deformarsi (vedi sotto).
-  leaderboard: 'block w-full h-full object-contain',
+  // Sul telefono prende sempre tutta la larghezza della cornice (altezza in proporzione).
+  leaderboard: 'block w-full h-auto sm:h-full object-contain',
   square: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   vertical: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   // Colonna laterale: il banner (rettangolo o quadrato) riempie tutta la larghezza
@@ -56,8 +57,11 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
 // (1400x160) veniva sostituito dalla campagna (es. 1000x220) o arrivava tardi, e tutta la
 // pagina saltava giu' (Cumulative Layout Shift 0,81 su PageSpeed mobile, 10.10.2026).
 // Ora lo spazio e' riservato da subito con la stessa misura per segnaposto, campagna,
-// codice delle reti e house banner: telefono 1000:160 (via di mezzo fra i formati 1400x160 e 1000x220), da 640 px in su alto 160 px.
-const LEADER_BOX = 'w-full max-w-[1400px] aspect-[1000/160] sm:aspect-auto sm:h-[160px] flex items-center justify-center overflow-hidden'
+// codice delle reti e house banner. Telefono 1000:220, il formato piu' alto: un 1000x220
+// riempie la cornice da lato a lato, un 1400x160 resta largo quanto la cornice con un po' di
+// grigio sopra e sotto (prima con 1000:160 il 1000x220 restava stretto in mezzo, 10.10.2026).
+// Da 640 px in su alto 160 px.
+const LEADER_BOX = 'w-full max-w-[1400px] aspect-[1000/220] sm:aspect-auto sm:h-[160px] flex items-center justify-center overflow-hidden'
 
 // Gli slot del sito e le posizioni vendibili del gestionale sono nati con due
 // vocabolari diversi ("home-mid-1" qui, "home_middle" in banner-inventory.ts della
