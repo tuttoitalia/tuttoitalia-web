@@ -7,9 +7,10 @@ import { partiData, type FotoScheda } from '@/lib/evento-vista'
 //  - piena: foto d'artista grande abbastanza, ritaglio 2:1 ancorato verso l'alto (i volti);
 //  - contenuta: una sola foto piccola (anteprime di biglietteria 222x222): ingrandirla a
 //    tutta larghezza la sgranerebbe, quindi si mostra intera su un suo sfondo sfocato;
-//  - grafica: nessuna foto d'artista. Una locandina verticale non si ritaglia mai in un
-//    banner orizzontale: si usa un riquadro con la data in grande (sfondo sfocato della
-//    locandina se c'e', altrimenti scuro). Il titolo resta solo nell'h1 sotto.
+//  - locandina: nessuna foto d'artista ma una locandina verticale. Non si ritaglia mai in un
+//    banner orizzontale: si mostra intera come la contenuta;
+//  - grafica: nessuna foto di nessun tipo: riquadro scuro con la data in grande. Il
+//    titolo resta solo nell'h1 sotto.
 const CORNICE = 'relative overflow-hidden aspect-[4/3] sm:aspect-[2/1]'
 
 export default function FotoTesta({ titolo, data, citta, foto }: {
@@ -33,14 +34,18 @@ export default function FotoTesta({ titolo, data, citta, foto }: {
     )
   }
 
-  if (h) {
+  // Foto intera su sfondo sfocato: foto piccola (contenuta) oppure, senza foto d'artista,
+  // la locandina verticale. Mai la data in grande al posto di una foto che c'e'
+  // (richiesta dell'utente, 11.10.2026: "voglio la foto").
+  const intera = h ? h.src : foto.poster?.src
+  if (intera) {
     return (
       <div className={`${CORNICE} bg-night`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imgW(h.src, 320)} alt="" aria-hidden loading="eager" className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60" />
+        <img src={imgW(intera, 320)} alt="" aria-hidden loading="eager" className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-60" />
         <div className="absolute inset-0 bg-black/25" aria-hidden />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...imgProps(h.src, '(min-width: 640px) 420px, 80vw', [320, 480, 640])}
+        <img {...imgProps(intera, '(min-width: 640px) 420px, 80vw', [320, 480, 640])}
           alt={titolo} fetchPriority="high"
           className="absolute inset-0 m-auto h-[82%] w-auto max-w-[86%] object-contain rounded-md shadow-[0_10px_40px_rgba(0,0,0,.55)]" />
       </div>
@@ -50,10 +55,6 @@ export default function FotoTesta({ titolo, data, citta, foto }: {
   const p = partiData(data)
   return (
     <div className="relative overflow-hidden aspect-[16/9] sm:aspect-[3/1] bg-night">
-      {foto.poster && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={imgW(foto.poster.src, 320)} alt="" aria-hidden loading="eager" className="absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-80" />
-      )}
       <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-black/25 to-black/55" aria-hidden />
       {p && (
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6" aria-hidden>
