@@ -22,7 +22,8 @@ export function faqEvento(e: Evento, o: { annullata: boolean; rimandata: boolean
 
   if (data) {
     out.push({
-      d: `Quando ${e.passato ? 'si è svolto' : 'si svolge'} ${e.title}?`,
+      // il titolo e' spesso un nome di persona: "Laura Pausini: quando si svolge?"
+      d: `${e.title}: quando ${e.passato ? 'si è svolto' : 'si svolge'}?`,
       r: e.passato ? `Il ${data}.`
         : o.annullata ? `La data del ${data} risulta annullata.`
         : o.rimandata ? `La data del ${data} risulta rinviata: la nuova data sarà indicata in questa pagina appena è ufficiale.`
