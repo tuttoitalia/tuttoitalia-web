@@ -6,6 +6,9 @@ import type { Articolo } from '@/lib/content'
 const B = 'https://www.tuttoitalia.ch'
 export const ORG_ID = `${B}/#organization`
 export const SITO_ID = `${B}/#website`
+// Scheda Wikidata della testata (es. 'Q123456789'): appena esiste, va scritta qui e finisce
+// nei sameAs. E' il segnale piu' forte per farsi riconoscere come "entita'" da Google e AI.
+const WIKIDATA = ''
 
 /** Testata + sito: va su ogni pagina (layout). */
 export function schemaSito() {
@@ -31,6 +34,8 @@ export function schemaSito() {
           'https://www.linkedin.com/company/tuttoitalia-gmbh',
           'https://www.tiktok.com/@tuttoitalia_ch',
           'https://www.youtube.com/tuttoitaliaweb',
+          'https://www.pinterest.ch/tuttoitalia_ch/',
+          ...(WIKIDATA ? [`https://www.wikidata.org/wiki/${WIKIDATA}`] : []),
         ],
       },
       {
