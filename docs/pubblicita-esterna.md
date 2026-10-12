@@ -8,7 +8,7 @@ e mostra ciò che riceve. Se non c'è nulla, mostra un creativo **segnaposto**
 
 ## Cosa può restituire l'ad-server (array di oggetti)
 
-1. **Banner interno** — caricato dal cliente col suo login riservato nel gestionale:
+1. **Banner interno**: caricato dal cliente col suo login riservato nel gestionale:
    ```json
    { "id": "abc", "tipo": "immagine", "imageUrl": "https://…/creativo.webp",
      "clickUrl": "https://sito-inserzionista", "cliente": "Nome" }
@@ -25,7 +25,7 @@ e mostra ciò che riceve. Se non c'è nulla, mostra un creativo **segnaposto**
    L'impression/click li conta la rete stessa. Qui va lo snippet di TradeDoubler,
    il tag GAM (`googletag`), un iframe affiliato, ecc.
 
-## Google AdSense — attivazione
+## Google AdSense: attivazione
 
 1. Ottieni l'ID publisher (`ca-pub-XXXXXXXXXXXXXXXX`).
 2. Impostalo come variabile d'ambiente al build: `NEXT_PUBLIC_ADSENSE_CLIENT=ca-pub-XXXX`.

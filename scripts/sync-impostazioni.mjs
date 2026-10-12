@@ -14,6 +14,7 @@
  * impostazioni conosciute invece di restare senza menu.
  */
 import fs from 'node:fs'
+import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -74,7 +75,7 @@ async function main() {
   const voci = Object.values(nuovo.menu).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0)
   console.log(`Impostazioni: ${voci} voci di menu, ${(nuovo.speciali || []).length} speciali.`)
 
-  if (!DRY) fs.writeFileSync(FILE, JSON.stringify(nuovo, null, 1) + '\n')
+  if (!DRY) fs.writeFileSync(FILE, JSON.stringify(senzaTrattinoDeep(nuovo), null, 1) + '\n')
 
   // ── 2. rimanda al gestionale il catalogo delle rubriche ─────────────────
   try {

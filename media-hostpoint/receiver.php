@@ -1,6 +1,6 @@
 <?php
 /**
- * Ricevitore media Tuttoitalia — da caricare nel docroot di media.tuttoitalia.ch (Hostpoint).
+ * Ricevitore media Tuttoitalia, da caricare nel docroot di media.tuttoitalia.ch (Hostpoint).
  *
  * Riceve un file via HTTP POST (token-auth), lo salva sotto questa cartella e ritorna
  * l'URL pubblico. Sostituisce il CDN Webflow: gli script/gestionale caricano qui le

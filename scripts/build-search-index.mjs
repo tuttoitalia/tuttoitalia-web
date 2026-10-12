@@ -1,13 +1,14 @@
 // Genera public/search-index.json per la ricerca client-side.
 // Oltre a titolo/categoria/data/lingua/immagine, include un TESTO CERCABILE (campo k)
-// normalizzato — titolo + sottotitolo + tag + categoria + estratto del corpo, senza
-// accenti — così la ricerca trova gli articoli per CONTENUTO e non solo per titolo
+// normalizzato (titolo + sottotitolo + tag + categoria + estratto del corpo, senza
+// accenti): così la ricerca trova gli articoli per CONTENUTO e non solo per titolo
 // (es. "caffè" trova l'intervista a Caffeonline, "salento" trova gli articoli sul Salento).
 import fs from 'fs'
+import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'path'
 
 const root = path.join(process.cwd())
-const arts = JSON.parse(fs.readFileSync(path.join(root, 'content', 'articoli.json'), 'utf-8'))
+const arts = senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(root, 'content', 'articoli.json'), 'utf-8')))
 
 // stessa mappa slug categoria → lingua di lib/content.ts (la lingua dell'export è inaffidabile)
 const CAT_LANG = {

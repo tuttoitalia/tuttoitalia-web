@@ -12,25 +12,25 @@ const T: Record<Lang, {
 }> = {
   it: {
     placeholder: 'Inserisci la tua e-mail', continua: 'Continua', iscriviti: 'Iscriviti',
-    ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', err: 'Iscrizione al momento non disponibile — scrivici a info@tuttoitalia.ch',
+    ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', err: 'Iscrizione al momento non disponibile: scrivici a info@tuttoitalia.ch',
     prefTitolo: 'Cosa ti interessa di più?', prefSotto: 'Scegli uno o più argomenti: ti manderemo soprattutto quelli.',
     paeseLabel: 'Il tuo Paese', paesePh: 'Scrivi il tuo Paese…', capLabel: 'CAP / Codice postale', capPh: 'Es. 8048',
   },
   de: {
     placeholder: 'E-Mail-Adresse eingeben', continua: 'Weiter', iscriviti: 'Abonnieren',
-    ok: 'Danke! Wir haben deine Anmeldung erhalten.', err: 'Anmeldung derzeit nicht verfügbar — schreib uns an info@tuttoitalia.ch',
+    ok: 'Danke! Wir haben deine Anmeldung erhalten.', err: 'Anmeldung derzeit nicht verfügbar: schreib uns an info@tuttoitalia.ch',
     prefTitolo: 'Was interessiert dich am meisten?', prefSotto: 'Wähle ein oder mehrere Themen: die schicken wir dir bevorzugt.',
     paeseLabel: 'Dein Land', paesePh: 'Land eingeben…', capLabel: 'PLZ / Postleitzahl', capPh: 'z. B. 8048',
   },
   fr: {
     placeholder: 'Saisis ton e-mail', continua: 'Continuer', iscriviti: "S'inscrire",
-    ok: 'Merci ! Nous avons bien reçu ton inscription.', err: 'Inscription momentanément indisponible — écris-nous à info@tuttoitalia.ch',
+    ok: 'Merci ! Nous avons bien reçu ton inscription.', err: 'Inscription momentanément indisponible : écris-nous à info@tuttoitalia.ch',
     prefTitolo: "Qu'est-ce qui t'intéresse le plus ?", prefSotto: 'Choisis un ou plusieurs sujets : nous te les enverrons en priorité.',
     paeseLabel: 'Ton pays', paesePh: 'Saisis ton pays…', capLabel: 'Code postal', capPh: 'Ex. 8048',
   },
   en: {
     placeholder: 'Enter your e-mail', continua: 'Continue', iscriviti: 'Subscribe',
-    ok: 'Thanks! We received your subscription.', err: 'Subscription temporarily unavailable — write to info@tuttoitalia.ch',
+    ok: 'Thanks! We received your subscription.', err: 'Subscription temporarily unavailable: write to info@tuttoitalia.ch',
     prefTitolo: 'What interests you most?', prefSotto: 'Pick one or more topics: those are what we’ll send you first.',
     paeseLabel: 'Your country', paesePh: 'Type your country…', capLabel: 'Postal code', capPh: 'e.g. 8048',
   },

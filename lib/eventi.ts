@@ -1,6 +1,7 @@
 import fs from 'fs'
 import type { Focus } from './foto-focus'
 import path from 'path'
+import { senzaTrattinoDeep } from './senza-trattino.mjs'
 
 // Gli eventi vivono su un sottodominio dedicato: eventi.tuttoitalia.ch
 // (URL puliti alla radice: eventi.tuttoitalia.ch/<slug>/). Il route Next resta
@@ -68,7 +69,8 @@ function focusFoto(url: string | null): Focus | null {
 }
 
 function leggi(file: string): Evento[] {
-  const lista = fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf-8')) as Evento[]) : []
+  // senzaTrattinoDeep: rete di sicurezza contro il trattino lungo nei dati eventi
+  const lista = fs.existsSync(file) ? (senzaTrattinoDeep(JSON.parse(fs.readFileSync(file, 'utf-8'))) as Evento[]) : []
   for (const e of lista) { e.focus = focusFoto(e.image); e.headerFocus = focusFoto(e.headerImage ?? null) }
   return lista
 }
@@ -87,7 +89,7 @@ export function tuttiEventi(): Evento[] {
 let _arch: Evento[] | null = null
 /**
  * Archivio: eventi già passati che hanno un testo redazionale vero.
- * Tengono la stessa URL che avevano da futuri — una pagina che il giorno dopo
+ * Tengono la stessa URL che avevano da futuri: una pagina che il giorno dopo
  * il concerto diventa 404 butta via tutto il posizionamento che si era fatto.
  * Non entrano nel calendario né negli hub: quelli restano "cosa c'è in giro".
  */

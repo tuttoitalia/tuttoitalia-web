@@ -4,6 +4,7 @@
 // (Va rilanciato quando cambiano gli eventi. Fetcha le locandine, quindi richiede rete.)
 import sharp from 'sharp'
 import fs from 'fs'
+import { senzaTrattinoDeep, TRATTINO_LUNGO } from '../lib/senza-trattino.mjs'
 import path from 'path'
 
 const ROOT = process.cwd()
@@ -61,7 +62,7 @@ function wrap(text, maxChars, maxLines) {
 
 // Spezza il titolo in "grande" (artista/nome) + "sottotitolo" (nome tour) sul primo separatore.
 function spezzaTitolo(title) {
-  const m = String(title).split(/\s+[-–—·:]\s+/)
+  const m = String(title).split(new RegExp(String.raw`\s+[-–${TRATTINO_LUNGO}·:]\s+`))
   const big = m[0].trim()
   const sub = m.length > 1 ? m.slice(1).join(' · ').trim() : ''
   return { big, sub }
@@ -144,9 +145,9 @@ async function main() {
   fs.rmSync(OUT, { recursive: true, force: true }) // pulizia: via le card vecchie (slug diversi)
   fs.mkdirSync(OUT, { recursive: true })
   const eventi = [
-    ...JSON.parse(fs.readFileSync(EVENTI, 'utf-8')),
+    ...senzaTrattinoDeep(JSON.parse(fs.readFileSync(EVENTI, 'utf-8'))),
     // le schede brevi usano la locandina come og:image: niente card (sarebbero mille in piu' a ogni build)
-    ...(fs.existsSync(EVENTI_ARCHIVIO) ? JSON.parse(fs.readFileSync(EVENTI_ARCHIVIO, 'utf-8')).filter(e => !e.breve) : []),
+    ...(fs.existsSync(EVENTI_ARCHIVIO) ? senzaTrattinoDeep(JSON.parse(fs.readFileSync(EVENTI_ARCHIVIO, 'utf-8'))).filter(e => !e.breve) : []),
   ]
   let ok = 0, conPoster = 0
   for (const e of eventi) {

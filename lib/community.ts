@@ -3,6 +3,7 @@
 // Helper dei servizi community (annunci, incontri, messaggi, club, membership).
 // Il sito è statico: tutto passa dalle API di my.tuttoitalia.ch col token membro.
 import { leggiMembro, salvaMembro } from '@/lib/membro'
+import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
 export const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -14,7 +15,8 @@ export async function api(path: string, init?: RequestInit): Promise<{ ok: boole
     headers: { 'Content-Type': 'application/json', ...(m ? { Authorization: `Bearer ${m.token}` } : {}), ...(init?.headers || {}) },
   })
   if (r.status === 401 && m) salvaMembro(null)   // token scaduto: si torna ospiti
-  const dati = await r.json().catch(() => ({}))
+  // senzaTrattinoDeep: il trattino lungo non deve mai comparire sul sito
+  const dati = senzaTrattinoDeep(await r.json().catch(() => ({})))
   return { ok: r.ok, status: r.status, dati }
 }
 

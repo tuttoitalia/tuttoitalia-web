@@ -61,4 +61,4 @@ for i, name in enumerate(files):
         print(f"  …{up+skip}/{len(files)} (caricati {up}, saltati {skip})")
 try: f.quit()
 except Exception: pass
-print(f"FATTO — caricati {up}, gia' presenti {skip}, errori {err}")
+print(f"FATTO: caricati {up}, gia' presenti {skip}, errori {err}")

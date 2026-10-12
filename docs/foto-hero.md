@@ -7,7 +7,7 @@ Ogni articolo può avere la foto di apertura in cinque misure. La scelta è
 
 | Valore       | Resa                                                        |
 |--------------|-------------------------------------------------------------|
-| `piena`      | a tutta pagina (full-bleed), da bordo a bordo — **default** |
+| `piena`      | a tutta pagina (full-bleed), da bordo a bordo, **default** |
 | `alta`       | a tutta larghezza, alta fino a ~760px                       |
 | `media`      | a tutta larghezza, alta fino a ~560px                       |
 | `bassa`      | a tutta larghezza, alta fino a ~380px                       |
@@ -37,7 +37,7 @@ Il valore viene caricato in `lib/content.ts` (`fotoLayout()` →
 Tailwind **letterali** (`max-h-[760px]`, `max-h-[560px]`, …) così restano nel
 CSS di build.
 
-## Toggle nel gestionale (my.tuttoitalia.ch) — passo successivo
+## Toggle nel gestionale (my.tuttoitalia.ch): passo successivo
 
 Obiettivo: la redazione sceglie la misura da un menù a tendina sull'articolo,
 senza toccare file. Piano di collegamento (attraversa il repo `tuttoitalia-platform`

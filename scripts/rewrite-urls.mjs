@@ -70,6 +70,6 @@ if (DO_DB) {
       }
     }
   }
-  console.log(`[db] articoli da aggiornare: ${patched} (campi toccati: ${campi})${DRY ? ' [dry]' : ' — scritti'}`)
+  console.log(`[db] articoli da aggiornare: ${patched} (campi toccati: ${campi})${DRY ? ' [dry]' : ': scritti'}`)
 }
 console.log('Fatto.')

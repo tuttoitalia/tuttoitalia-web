@@ -74,7 +74,7 @@ async function scaricaEcarica(url, convert) {
 }
 
 // ── 1. carica tutti gli articoli (paginati) ───────────────────────────────────
-console.log(DRY ? '— DRY-RUN (nessuna scrittura) —' : '— MODALITÀ REALE —')
+console.log(DRY ? 'DRY-RUN (nessuna scrittura)' : 'MODALITÀ REALE')
 let articoli = [], from = 0
 for (;;) {
   const page = await sbGet(`web_articoli?select=id,foto_piccola,foto_grande,foto_cinema,foto_gallery,articolo&order=id&limit=1000&offset=${from}`)
@@ -108,7 +108,7 @@ let done = 0, err = 0
 const lista = [...distinte].slice(0, LIMIT || undefined)
 for (const url of lista) {
   try { mapping.set(url, await scaricaEcarica(url, !NO_CONVERT)); done++; if (done % 25 === 0) console.log(`  …${done}/${lista.length}`) }
-  catch (e) { err++; console.warn(`  ✗ ${url.slice(-60)} — ${e.message}`) }
+  catch (e) { err++; console.warn(`  ✗ ${url.slice(-60)}: ${e.message}`) }
 }
 console.log(`Caricate: ${done}, errori: ${err}`)
 

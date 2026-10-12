@@ -11,6 +11,7 @@
  * versionato nel repo): il sito non si costruisce mai senza menu.
  */
 import dati from '@/content/impostazioni.json'
+import { senzaTrattinoDeep } from './senza-trattino.mjs'
 
 export type Lang = 'it' | 'de' | 'fr' | 'en'
 
@@ -47,7 +48,7 @@ type Impostazioni = {
   speciali?: Speciale[]
 }
 
-const I = dati as Impostazioni
+const I = senzaTrattinoDeep(dati) as Impostazioni
 
 const BLOCCHI_BASE: BlocchiHome = {
   heroEvidenza: true, sezioneVideo: true, boxEventi: true, newsletter: true,

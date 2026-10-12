@@ -1,4 +1,4 @@
-# sitemap-hreflang.xml — le traduzioni di www dichiarate lato server
+# sitemap-hreflang.xml: le traduzioni di www dichiarate lato server
 
 `public/sitemap-hreflang.xml` finisce, con il deploy del sottosito eventi, su
 **https://eventi.tuttoitalia.ch/sitemap-hreflang.xml**. Non riguarda gli eventi:
@@ -10,7 +10,7 @@ delle quattro lingue.
 Sul sito principale (ancora Webflow) i tag `hreflang` li scrive uno script nel
 Footer: esistono solo nel DOM renderizzato. Google il JavaScript lo esegue, ma
 in differita e senza garanzie, e in Search Console ~519 articoli tradotti
-risultavano "Scansionata, non indicizzata" — il sospetto è che le versioni
+risultavano "Scansionata, non indicizzata": il sospetto è che le versioni
 de/fr/en non venissero lette come traduzioni di una pagina italiana ma come
 pagine autonome in concorrenza fra loro.
 

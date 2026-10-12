@@ -10,8 +10,8 @@ export const SITO = 'https://www.tuttoitalia.ch'
 
 // La stessa rubrica esiste in quattro lingue e ognuna elenca i SUOI articoli
 // (nessuno in comune, verificato). Ma tutte e quattro si presentavano con lo
-// stesso <title> — "Sport" per /rubrica/sport, /rubrica/sport-french e
-// /rubrica/sport-german — e senza description: Google le ha lette come copie e
+// stesso <title> ("Sport" per /rubrica/sport, /rubrica/sport-french e
+// /rubrica/sport-german) e senza description: Google le ha lette come copie e
 // ne ha indicizzata una sola ("Pagina duplicata, canonica diversa", 54 pagine).
 // Titolo e descrizione nella lingua della pagina, piu' l'hreflang che dichiara
 // che sono versioni della stessa rubrica e non doppioni.
@@ -43,8 +43,8 @@ const NOME_ACCENTATO: Record<string, string> = { evenements: 'Événements', 'ci
 /**
  * Il nome pulito della rubrica: a database e' "Cinema (French)".
  * Si taglia PRIMA lo spazio finale: alcuni nomi arrivano come "Sport (French) "
- * e con l'ancora di fine riga la parentesi non veniva riconosciuta — il titolo
- * usciva "Sport (French) — actualités en français".
+ * e con l'ancora di fine riga la parentesi non veniva riconosciuta: il titolo
+ * usciva "Sport (French): actualités en français".
  */
 export const nomeRubrica = (name: string, slug?: string) =>
   (slug && NOME_ACCENTATO[slug]) || name.trim().replace(/\s*\(.*\)\s*$/, '').trim()

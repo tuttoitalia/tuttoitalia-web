@@ -54,8 +54,8 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
   const [cat, setCat] = useState<string | null>(null)
   const [city, setCity] = useState<string | null>(null)
   // La pagina si chiama "Eventi italiani in Svizzera": si apre sulla Svizzera.
-  // Le date all'estero (tour americani, tappe tedesche) restano a un clic —
-  // "Tutti" — e hanno le loro pagine per paese, ma non devono essere la prima
+  // Le date all'estero (tour americani, tappe tedesche) restano a un clic
+  // ("Tutti") e hanno le loro pagine per paese, ma non devono essere la prima
   // cosa che si legge qui.
   const [paese, setPaese] = useState<string | null>(
     () => (eventi.some(e => e.country === 'Svizzera') ? 'Svizzera' : null)
@@ -77,7 +77,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
   const paesi = useMemo(() => conteggio('country'), [eventi])
 
   // Filtri in prima fila: quelli che servono a quasi tutti. Il resto sta sotto
-  // "Mostra filtri" — con quaranta pillole in testata gli eventi finivano sotto
+  // "Mostra filtri": con quaranta pillole in testata gli eventi finivano sotto
   // due schermate di verde, e su telefono era anche peggio.
   const CITTA_MIN = 4 // sotto questa soglia la citta' va nei filtri estesi
   const cittaPrincipali = useMemo(() => {
@@ -440,8 +440,8 @@ function Bandiera({ paese }: { paese: string | null }) {
 // ---------------------------------------------------------------------------
 // Preferiti: il sito e' statico e senza login, quindi il cuore vive nel
 // browser di chi guarda (localStorage). Sul calendario di riferimento c'e' un
-// account dietro; qui la promessa e' piu' piccola e onesta — "me lo ricordo su
-// questo dispositivo" — ma il gesto e' lo stesso.
+// account dietro; qui la promessa e' piu' piccola e onesta ("me lo ricordo su
+// questo dispositivo"), ma il gesto e' lo stesso.
 // ---------------------------------------------------------------------------
 const CHIAVE_PREFERITI = 'tuttoitalia-eventi-preferiti'
 

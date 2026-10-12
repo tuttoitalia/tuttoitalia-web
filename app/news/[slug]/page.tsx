@@ -281,7 +281,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       </div>
 
       {/* ===== Immagine principale: a tutta pagina (full-bleed) o contenuta nella
-              larghezza del contenuto — scelta per-articolo in content/foto-layout.json ===== */}
+              larghezza del contenuto, scelta per-articolo in content/foto-layout.json ===== */}
       {a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -394,7 +394,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </div>
               )}
 
-              {/* box autore in fondo — fine articolo (100% barra lettura) */}
+              {/* box autore in fondo: fine articolo (100% barra lettura) */}
               <div id="art-fine" className="border-t border-line mt-8 pt-4 pb-2 flex items-center gap-3.5">
                 {avatar(52, 'text-[18px]')}
                 <div>
@@ -410,7 +410,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             </div>
           </article>
 
-          {/* sidebar correlati sticky — parte sotto al banner agganciato in cima */}
+          {/* sidebar correlati sticky: parte sotto al banner agganciato in cima */}
           <aside id="correlati-col" className="lg:pl-[30px] lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)]">
             {rel.length > 0 && (
               <>

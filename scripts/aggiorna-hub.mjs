@@ -32,7 +32,7 @@ const slugify = (s) => (s || '')
 const CAMPO = { citta: 'city', categoria: 'category', paese: 'country' }
 
 if (!fs.existsSync(EVENTI)) {
-  console.error('[aggiorna-hub] manca content/eventi.json — lancia prima scripts/export-eventi.mjs')
+  console.error('[aggiorna-hub] manca content/eventi.json: lancia prima scripts/export-eventi.mjs')
   process.exit(1)
 }
 const eventi = JSON.parse(fs.readFileSync(EVENTI, 'utf-8'))

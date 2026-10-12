@@ -104,7 +104,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         // Da agganciato scende da hdr-15 a hdr+16: bordo alto sotto il menu, verso i correlati.
         dyFull = ALZA + DOCK_TOP
       } else {
-        // mobile / niente colonna: NIENTE rimpicciolimento — resta a piena
+        // mobile / niente colonna: NIENTE rimpicciolimento: resta a piena
         // larghezza, già allineato al contenuto (notizie e skyscraper).
         sFull = 1
         dxFull = 0

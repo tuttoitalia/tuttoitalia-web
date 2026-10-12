@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!a) return { title: 'Autore' }
   const bio = a.bio.it || a.bio.en || a.bio.de || a.bio.fr || ''
   return {
-    title: `${a.nome}${a.position ? ' — ' + a.position : ''}`,
+    title: `${a.nome}${a.position ? ': ' + a.position : ''}`,
     description: bio || `${a.nome}${a.position ? `, ${a.position}` : ''}: tutti gli articoli su tuttoItalia.ch.`,
     alternates: { canonical: `https://www.tuttoitalia.ch/team/${slug}` },
     openGraph: { title: a.nome, description: bio, images: a.picture ? [a.picture] : [], type: 'profile' },

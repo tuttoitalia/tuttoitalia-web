@@ -68,7 +68,7 @@ if (soloArtista) {
   if (!x) { console.log(`Nessun artista con slug "${soloArtista}". Disponibili: ${[...perArtista.values()].map(v => v.id.slug).join(', ')}`); process.exit(1) }
   const e = x.eventi.find(ev => !ev.passato) ?? x.eventi[0]
   const d = datiArtista(e, { maxArticoli: 9999, maxGallerie: 9999 })
-  console.log(`\n=== ${d.nome} (slug ${d.slug}, pagina tag: ${d.tagSlug || 'nessuna'}) — scheda di riferimento: ${e.slug}`)
+  console.log(`\n=== ${d.nome} (slug ${d.slug}, pagina tag: ${d.tagSlug || 'nessuna'}): scheda di riferimento: ${e.slug}`)
   console.log(`Titoli degli eventi: ${[...x.titoli].join(' | ')}`)
   console.log(`Tour: ${d.tour ? JSON.stringify(d.tour) : '-'}   Tappa: ${d.tappa ? `${d.tappa.numero}/${d.tappa.totale}, in Svizzera ${d.tappa.inSvizzera}, unica CH ${d.tappa.unicaInSvizzera}, prec ${d.tappa.precedente?.citta || '-'}, succ ${d.tappa.successiva?.citta || '-'}` : '-'}`)
   console.log(`\nArticoli (${d.articoliTotale}):`)

@@ -6,13 +6,14 @@
  * se e come citarci. Si rigenera a ogni build dai contenuti veri (dopo `next build`).
  */
 import fs from 'node:fs'
+import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'out')
 const B = 'https://www.tuttoitalia.ch'
-const leggi = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'content', f), 'utf8')) } catch { return [] } }
+const leggi = f => { try { return senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(ROOT, 'content', f), 'utf8'))) } catch { return [] } }
 
 const arts = leggi('articoli.json').filter(a => a.title && a.slug && a.body)
 const cats = leggi('categorie.json')

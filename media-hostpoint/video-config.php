@@ -11,7 +11,7 @@
 
 // La chiave DEVE combaciare con l'env VIDEO_SIGN_SECRET del gestionale su Vercel.
 // NON è committata: vive in video-secret.php (caricato via FTPS, mai nel repo) oppure
-// nell'env del server. Se manca, si FALLISCE CHIUSO (nessun ticket è valido) — mai un
+// nell'env del server. Se manca, si FALLISCE CHIUSO (nessun ticket è valido), mai un
 // fallback hardcoded, che finirebbe nel controllo di versione e diventerebbe la master key.
 @include __DIR__ . '/video-secret.php';   // definisce, se presente, la costante VIDEO_SIGN_SECRET
 $VIDEO_SIGN_SECRET = getenv('VIDEO_SIGN_SECRET') ?: (defined('VIDEO_SIGN_SECRET') ? VIDEO_SIGN_SECRET : '');

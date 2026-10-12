@@ -19,7 +19,7 @@
 .padv .container { max-width: var(--maxw); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
 
 /* Font del sito: Roboto per il testo (ereditato da .padv), Cooper Hewitt per
-   titoli, occhielli, numeri e bottoni — come nel resto di tuttoItalia.ch. */
+   titoli, occhielli, numeri e bottoni, come nel resto di tuttoItalia.ch. */
 .padv .phero__eyebrow,
 .padv .phero__title,
 .padv .psection__eyebrow,

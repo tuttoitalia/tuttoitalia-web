@@ -21,9 +21,9 @@ npm run build    # genera il sito statico in out/
 
 ## Pagine
 - `/` home IT (hero, ultime, sezioni per rubrica)
-- `/rubrica/[slug]` — 40 rubriche (10 topic × 4 lingue)
+- `/rubrica/[slug]`: 40 rubriche (10 topic × 4 lingue)
 - `/rubrica/[slug]/pagina/[n]` (n da 2): archivio delle rubriche con più di 67 notizie, 60 notizie a pagina, ognuna con il suo mosaico di banner; la pagina 1 è `/rubrica/[slug]` (`lib/rubrica-pagine.ts`)
-- `/news/[slug]` — 749 articoli (SEO + canonical + OG)
+- `/news/[slug]`: 749 articoli (SEO + canonical + OG)
 - `/pubblicita` (preventivo self-service), `/chi-siamo`, `/contatti`, `/concorsi`
 
 ## Deploy su Hostpoint (piano)

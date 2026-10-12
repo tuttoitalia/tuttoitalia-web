@@ -5,7 +5,7 @@ import { tuttiHub, hubPath, titoloHub, eventiDelHub, type HubTipo } from '@/lib/
 import { eventiArchivio } from '@/lib/eventi'
 import EventiCalendario from '@/components/EventiCalendario'
 
-const TITLE = 'Eventi italiani in Svizzera — concerti, spettacoli e feste'
+const TITLE = 'Eventi italiani in Svizzera: concerti, spettacoli e feste'
 const DESC = 'Il calendario degli eventi italiani in Svizzera: concerti, opera, teatro, festival e feste delle associazioni. Date, luoghi e biglietti, sempre aggiornati.'
 
 export const metadata: Metadata = {

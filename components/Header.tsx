@@ -87,7 +87,7 @@ export default function Header() {
       <div className="container-tt">
         {/* Riga logo + controlli (come il sito storico). Si compatta allo scroll. */}
         <div className={`flex items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
-          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex items-center select-none" aria-label="tuttoItalia.ch — home">
+          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex items-center select-none" aria-label="tuttoItalia.ch: home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {/* Sul sottosito eventi il logo e' piccolo come sul calendario di
                 riferimento: li' la testata e' una barra sottile e si vedono
@@ -124,7 +124,7 @@ export default function Header() {
             {/* Accedi / Registrati membri del sito (stato condiviso coi commenti) */}
             <AccountMenu lang={lang} />
 
-            {/* selettore lingua con bandierine — mostra la lingua corrente */}
+            {/* selettore lingua con bandierine: mostra la lingua corrente */}
             <div className="relative" ref={langRef}>
               <button onClick={() => setLangOpen(v => !v)} className="flex items-center gap-1.5 p-2 -m-1" aria-label={cur.label} aria-expanded={langOpen}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -150,7 +150,7 @@ export default function Header() {
             <ThemeToggle />
 
             {/* Ricerca: un solo bottone (lente + "Cerca", bordo arrotondato) che
-                porta alla pagina ricerca — dove a sinistra c'è "Chiedi a Tuttoitalia"
+                porta alla pagina ricerca, dove a sinistra c'è "Chiedi a Tuttoitalia"
                 e a destra la ricerca tra gli articoli. */}
             <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}ricerca`} aria-label={t.cerca}
               className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-ink hover:border-primary hover:text-primary transition-colors font-cooper font-semibold text-[13px]">
@@ -169,7 +169,7 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Riga rubriche (desktop) — PROVA stile Corriere Style (30.09.2026): voci maiuscole,
+        {/* Riga rubriche (desktop): PROVA stile Corriere Style (30.09.2026): voci maiuscole,
             grassetto e spaziate; la rubrica in cui si e' (e quella sotto il mouse) in un
             riquadro colorato. Stile in globals.css (.voce-menu). Per tornare a prima: togliere
             la classe voce-menu e rimettere "font-cooper font-medium text-[15px] leading-[30px]

@@ -1,11 +1,11 @@
-# media.tuttoitalia.ch — hosting media su Hostpoint
+# media.tuttoitalia.ch: hosting media su Hostpoint
 
 Sostituisce il CDN Webflow (`cdn.prod.website-files.com`). Alla disdetta di Webflow le
 immagini degli articoli si romperebbero: qui le riospitiamo sui 500 GB di Hostpoint.
 
 ## Cosa fa
-- `receiver.php` — riceve upload via HTTP POST con token, salva il file e ritorna l'URL pubblico.
-- `.htaccess` — cache immutable un anno per i media + niente listing directory.
+- `receiver.php`: riceve upload via HTTP POST con token, salva il file e ritorna l'URL pubblico.
+- `.htaccess`: cache immutable un anno per i media + niente listing directory.
 
 Nessun FTPS da serverless (Hostpoint lo blocca): il gestionale e lo script di rehost
 caricano via HTTP con token, come le gallerie di conisvizzera.

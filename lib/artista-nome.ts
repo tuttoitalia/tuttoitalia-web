@@ -7,6 +7,8 @@
 // (scripts/audit-artista.mjs li stampa tutti con il nome ricavato: rilanciarlo dopo ogni
 // ritocco). Il nome serve a collegare l'evento a articoli, gallerie e date del tour.
 
+import { TRATTINO_LUNGO } from './senza-trattino.mjs'
+
 /** Minuscolo, senza accenti ne' apostrofi, solo lettere e cifre separate da uno spazio: base di ogni confronto. */
 export function normNome(s: string): string {
   return (s || '')
@@ -74,7 +76,9 @@ function maiuscoleMorbide(s: string): string {
     .join(' ')
 }
 
-const SEPARATORI = /\s+[-–—]\s+|:\s+|\s+\|\s+/
+// il trattino lungo e' costruito dal codice (TRATTINO_LUNGO): nel repo non deve comparire
+const SEPARATORI = new RegExp(String.raw`\s+[-–${TRATTINO_LUNGO}]\s+|:\s+|\s+\|\s+`)
+const BORDI = new RegExp(String.raw`^[\s,;:.!?\-–${TRATTINO_LUNGO}"]+|[\s,;:.!?\-–${TRATTINO_LUNGO}"]+$`, 'g')
 
 /**
  * Il titolo e' uno spettacolo di omaggio ("Eine Hommage an Ludovico Einaudi", "Tributo a Ennio
@@ -127,6 +131,6 @@ export function nomeArtistaDaTitolo(titolo: string, opzioni?: { tieniOmaggio?: b
     if (s === prima) break
   }
 
-  s = s.replace(/^[\s,;:.!?\-–—"]+|[\s,;:.!?\-–—"]+$/g, '').trim()
+  s = s.replace(BORDI, '').trim()
   return maiuscoleMorbide(s) || originale
 }

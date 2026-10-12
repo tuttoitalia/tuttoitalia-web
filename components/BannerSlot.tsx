@@ -10,6 +10,7 @@ import { pescaBanner } from '@/lib/pesca-banner'
 import { imgW } from '@/lib/img'
 import { linkSegnaposto, stessoArgomento } from '@/lib/banner-link'
 import { luogoBanner } from '@/lib/banner-luogo'
+import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -153,6 +154,7 @@ export default function BannerSlot({
     const posizione = POSIZIONE_GESTIONALE[slot] ?? slot
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}`)
       .then(r => (r.ok ? r.json() : null))
+      .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {
         if (!alive || !Array.isArray(arr) || arr.length === 0) return
         // Rotazione a ogni caricamento, secondo la quota (peso) di ogni campagna;
@@ -208,7 +210,7 @@ export default function BannerSlot({
       // eslint-disable-next-line @next/next/no-img-element
       : <img src={imgW(banner.imageUrl, 1600)} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={MEDIA_CLASS[variant]} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
-    // separato (?action=click&id=) — l'endpoint conta e basta, non redirige.
+    // separato (?action=click&id=): l'endpoint conta e basta, non redirige.
     content = media
     if (banner.clickUrl) clic = { href: banner.clickUrl, esterno: true }
   } else if (placeholder) {

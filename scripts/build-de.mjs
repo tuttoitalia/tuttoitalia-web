@@ -1,4 +1,4 @@
-// build-de.mjs — genera il SITO STATICO di tuttoitalia.de (edizione estero) dai
+// build-de.mjs: genera il SITO STATICO di tuttoitalia.de (edizione estero) dai
 // contenuti reali (content/articoli.json), nel design "magazine" approvato:
 //   /                     homepage (slot banner + carosello + sezioni)
 //   /news/<slug>/         pagina articolo
@@ -6,6 +6,7 @@
 // Filtra gli articoli IT rilevanti per gli italiani FUORI dalla Svizzera.
 // Output in de-build/. Deploy: zip + unzip.php (vedi deploy nel README/turn).
 import fs from 'fs'
+import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -15,7 +16,7 @@ const OUT = path.join(ROOT, 'de-build')
 fs.rmSync(OUT, { recursive: true, force: true })
 fs.mkdirSync(OUT, { recursive: true })
 
-const art = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/articoli.json'), 'utf8'))
+const art = senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(ROOT, 'content/articoli.json'), 'utf8')))
 
 const CAT_SOLO_CH = /politic|votazion|abstimmung|elezion|cronaca/i
 const CH = /\b(svizzer|schweiz|suisse|zurigo|z[uü]rich|basilea|basel|berna|bern|ginevra|gen[eè]ve|losanna|lausanne|lugano|bellinzona|locarno|lucerna|luzern|winterthur|san gallo|st\.? ?gallen|coira|chur|sciaffusa|argovia|hallenstadion|kaserne|kasernenareal|ticino|romandia|montreux|kkl)\b/i
@@ -54,7 +55,7 @@ const NAV = cats.slice(0, 6)   // voci di menu = le 6 rubriche più ricche
 // Eventi italiani in Germania (curati, da content/eventi-de.json): solo futuri, per data.
 let eventiDE = []
 try {
-  const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/eventi-de.json'), 'utf8'))
+  const raw = senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(ROOT, 'content/eventi-de.json'), 'utf8')))
   const oggi = new Date().toISOString().slice(0, 10)
   eventiDE = raw.filter(e => (e.date || '') >= oggi).sort((a, b) => (a.date).localeCompare(b.date))
 } catch { /* nessun file eventi */ }
@@ -237,7 +238,7 @@ const write = (rel, html) => { const p = path.join(OUT, rel); fs.mkdirSync(path.
 
 // ── HOMEPAGE ─────────────────────────────────────────────────────────────────
 const slides = lista.slice(0, 5), pp = lista.slice(5, 7), promoBg = imgOf(lista[7]), ev = lista.slice(7, 10), st = lista.slice(10, 13)
-const home = head('tuttoItalia.de — Il portale degli italiani in Germania', 'Il portale per gli italiani in Germania: eventi italiani, viaggi in Italia e servizi per la comunità.', imgOf(slides[0]), null) + `
+const home = head('tuttoItalia.de | Il portale degli italiani in Germania', 'Il portale per gli italiani in Germania: eventi italiani, viaggi in Italia e servizi per la comunità.', imgOf(slides[0]), null) + `
 <div class="wrap">
   <div class="adslot" id="adtop">Spazio pubblicitario</div>
   <section class="carousel"><div class="stage">
@@ -272,7 +273,7 @@ write('index.html', home)
 for (const a of lista) {
   const rel = catMap.get(a.category_slug || 'altro')
   const correlati = (rel ? rel.arts : lista).filter(x => x.slug !== a.slug).slice(0, 3)
-  const page = head(`${a.title} — tuttoItalia.de`, (a.subtitle || a.title).slice(0, 180), imgOf(a), a.category_slug) + `
+  const page = head(`${a.title} | tuttoItalia.de`, (a.subtitle || a.title).slice(0, 180), imgOf(a), a.category_slug) + `
 <article class="artwrap">
   <div class="crumb"><a href="/">Home</a> › <a href="${catUrl(a.category_slug || 'altro')}">${esc(cat(a))}</a></div>
   <div class="arthead">
@@ -291,7 +292,7 @@ ${correlati.length ? `<section class="leggi"><h2 class="lt">Leggi anche</h2><div
 
 // ── PAGINE RUBRICA ───────────────────────────────────────────────────────────
 for (const c of cats) {
-  const page = head(`${c.name} — tuttoItalia.de`, `Notizie della rubrica ${c.name} per gli italiani in Germania.`, imgOf(c.arts[0]), c.slug) + `
+  const page = head(`${c.name} | tuttoItalia.de`, `Notizie della rubrica ${c.name} per gli italiani in Germania.`, imgOf(c.arts[0]), c.slug) + `
 <div class="wrap">
   <div class="cathead"><div class="k">Rubrica</div><h1>${esc(c.name)}</h1></div>
   <section class="grid g3" style="margin-top:44px">${c.arts.slice(0, 24).map(card).join('')}</section>
@@ -318,7 +319,7 @@ if (eventiDE.length) {
   const artisti = [...new Set(eventiDE.map(e => e.artist))]
   const anni = [...new Set(eventiDE.map(e => e.date.slice(0, 4)))].sort()
   const annoR = anni.length > 1 ? `${anni[0]}–${anni[anni.length - 1]}` : (anni[0] || '')
-  const evTitle = `Concerti italiani in Germania${annoR ? ' ' + annoR : ''} — tuttoItalia.de`
+  const evTitle = `Concerti italiani in Germania${annoR ? ' ' + annoR : ''} | tuttoItalia.de`
   const evDesc = `Calendario dei concerti italiani in Germania${annoR ? ' ' + annoR : ''}: ${artisti.slice(0, 6).join(', ')}${artisti.length > 6 ? ' e altri' : ''}. Date, città, venue e biglietti.`
   const evOg = imgOf(slides[0])
 
@@ -329,7 +330,7 @@ if (eventiDE.length) {
     const c = CITYDE[e.city] || {}
     const o = {
       '@context': 'https://schema.org', '@type': 'MusicEvent',
-      name: `${e.artist} — ${e.city}${e.tour ? ' · ' + e.tour : ''}`,
+      name: `${e.artist}, ${e.city}${e.tour ? ' · ' + e.tour : ''}`,
       startDate: e.date,
       // Concerto di una sera: Search Console segnala "Campo mancante endDate"
       // se manca, e senza orario la fine coincide con il giorno d'inizio.
@@ -454,4 +455,4 @@ if (fs.existsSync(artDir)) {
   for (const f of fs.readdirSync(artDir)) fs.copyFileSync(path.join(artDir, f), path.join(dst, f))
 }
 
-console.log(`OK — homepage + ${lista.length} articoli + ${cats.length} rubriche. Menu: ${NAV.map(c => c.name).join(', ')}`)
+console.log(`OK: homepage + ${lista.length} articoli + ${cats.length} rubriche. Menu: ${NAV.map(c => c.name).join(', ')}`)

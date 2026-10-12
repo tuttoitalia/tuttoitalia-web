@@ -4,6 +4,7 @@
 // La radice / reindirizza a /eventi/. Prende da out/ (dopo `next build`) e produce dist-eventi/.
 // Uso: node scripts/package-eventi.mjs
 import fs from 'fs'
+import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'path'
 
 const ROOT = process.cwd()
@@ -104,15 +105,15 @@ function slashIndex(dir) {
 slashIndex(eventiDir)
 
 // 5) sitemap.xml + robots.txt + llms.txt del sottodominio (URL native /eventi/<slug>/)
-const eventi = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'eventi.json'), 'utf-8'))
+const eventi = senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'eventi.json'), 'utf-8')))
 const FILE_ARCH = path.join(ROOT, 'content', 'eventi-archivio.json')
-const archivio = fs.existsSync(FILE_ARCH) ? JSON.parse(fs.readFileSync(FILE_ARCH, 'utf-8')) : []
+const archivio = fs.existsSync(FILE_ARCH) ? senzaTrattinoDeep(JSON.parse(fs.readFileSync(FILE_ARCH, 'utf-8'))) : []
 const today = new Date().toISOString().slice(0, 10)
 // Hub per citta'/categoria/paese: in sitemap solo quelli che oggi hanno almeno
 // un evento (gli altri sono in noindex, elencarli sarebbe un segnale
 // contraddittorio). Stesso registro che legge lib/eventi-hub.ts.
 const REG = path.join(ROOT, 'content', 'hub-eventi.json')
-const hubs = fs.existsSync(REG) ? JSON.parse(fs.readFileSync(REG, 'utf-8')) : []
+const hubs = fs.existsSync(REG) ? senzaTrattinoDeep(JSON.parse(fs.readFileSync(REG, 'utf-8'))) : []
 const CAMPO = { citta: 'city', categoria: 'category', paese: 'country' }
 const slugify = (s) => (s || '')
   .normalize('NFD').replace(/[̀-ͯ]/g, '')
@@ -143,13 +144,13 @@ fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap, 'utf-8')
 fs.writeFileSync(path.join(DIST, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`, 'utf-8')
 
-// GEO: llms.txt — mappa leggibile dagli assistenti AI (ChatGPT/Perplexity/AI Overviews)
+// GEO: llms.txt: mappa leggibile dagli assistenti AI (ChatGPT/Perplexity/AI Overviews)
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
 const dataIt = (d) => { if (!d) return ''; const [y, m, g] = d.split('-'); return `${Number(g)} ${MESI[Number(m) - 1]} ${y}` }
 const strip = (h) => (h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
-const llms = `# TuttoItalia — Eventi italiani in Svizzera\n\n`
+const llms = `# TuttoItalia: Eventi italiani in Svizzera\n\n`
   + `> Calendario degli eventi italiani in Svizzera e dintorni: concerti, opera, teatro, festival e feste della comunità italiana. Ogni evento ha una pagina con data, luogo, biglietti e dati strutturati.\n\n`
-  + `Fonte: ${BASE}/eventi/ — parte di TuttoItalia.ch (https://www.tuttoitalia.ch), media italiana in Svizzera.\n\n`
+  + `Fonte: ${BASE}/eventi/, parte di TuttoItalia.ch (https://www.tuttoitalia.ch), media italiana in Svizzera.\n\n`
   + `Media Partner Wall (tutti gli eventi di cui TuttoItalia è, è stato e sarà media partner, dal 2008 a oggi): ${BASE}/mediapartner/\n\n`
   + (hubPieni.length
     ? `## Indici per città, categoria e paese\n`
@@ -160,7 +161,7 @@ const llms = `# TuttoItalia — Eventi italiani in Svizzera\n\n`
   + eventi.map(e => {
     const luogo = [e.city, e.country].filter(Boolean).join(', ')
     const d = strip(e.description)
-    return `- [${e.title} — ${luogo}, ${dataIt(e.date)}](${BASE}/eventi/${e.slug}/)${d ? ': ' + d : ''}`
+    return `- [${e.title}, ${luogo}, ${dataIt(e.date)}](${BASE}/eventi/${e.slug}/)${d ? ': ' + d : ''}`
   }).join('\n') + '\n'
 // Gli eventi gia' svolti in coda: per un assistente AI "a che ora ha suonato
 // Jovanotti a Vaduz" e' una domanda come le altre, e la risposta sta qui.
@@ -172,7 +173,7 @@ Indice: ${BASE}/eventi/archivio/
     + archivio.map(e => {
       const luogo = [e.city, e.country].filter(Boolean).join(', ')
       const d = strip(e.description)
-      return `- [${e.title} — ${luogo}, ${dataIt(e.date)}](${BASE}/eventi/${e.slug}/)${d ? ': ' + d : ''}`
+      return `- [${e.title}, ${luogo}, ${dataIt(e.date)}](${BASE}/eventi/${e.slug}/)${d ? ': ' + d : ''}`
     }).join('\n') + '\n'
   : ''
 fs.writeFileSync(path.join(DIST, 'llms.txt'), llms + llmsArchivio, 'utf-8')

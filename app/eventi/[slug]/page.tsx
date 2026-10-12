@@ -89,7 +89,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 // Provato poi a rovesciare la regola escludendo le categorie non-spettacolo:
 // l'unico evento che cadeva nell'esclusione era "Andrea Zeta", categoria
 // 'Festa Associazione' ma in descrizione "ANDREA Zeta live a Uster, energia e
-// grandi hit" — cioe' un concerto. La categoria dice CHI organizza, non se c'e'
+// grandi hit", cioe' un concerto. La categoria dice CHI organizza, non se c'e'
 // qualcuno che si esibisce: non e' un criterio affidabile, e filtrarci sopra
 // sbagliava proprio il caso che voleva prendere.
 

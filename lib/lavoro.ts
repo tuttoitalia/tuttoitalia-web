@@ -2,6 +2,7 @@
 // Le API stanno su my.tuttoitalia.ch (/api/pubblico/lavoro/*); le offerte già online
 // al momento del build sono anche in content/lavoro.json (pagine statiche per Google).
 import type { Lang } from '@/lib/i18n'
+import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
 export const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 export const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
@@ -290,7 +291,8 @@ export async function apiLavoro(path: string, init?: RequestInit & { token?: str
     ...resto,
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(resto.headers || {}) },
   })
-  const dati = await r.json().catch(() => ({}))
+  // senzaTrattinoDeep: il trattino lungo non deve mai comparire sul sito
+  const dati = senzaTrattinoDeep(await r.json().catch(() => ({})))
   return { ok: r.ok, status: r.status, dati }
 }
 

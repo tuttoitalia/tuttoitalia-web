@@ -19,10 +19,10 @@ export function alternatesLingue(path: string, lang: 'it' | 'de' | 'fr' | 'en') 
 }
 
 const FEED = [
-  { url: `${B}/rss.xml`, title: 'TuttoItalia.ch — Notizie' },
-  { url: `${B}/de/rss.xml`, title: 'TuttoItalia.ch — Nachrichten' },
-  { url: `${B}/fr/rss.xml`, title: 'TuttoItalia.ch — Actualités' },
-  { url: `${B}/en/rss.xml`, title: 'TuttoItalia.ch — News' },
+  { url: `${B}/rss.xml`, title: 'TuttoItalia.ch | Notizie' },
+  { url: `${B}/de/rss.xml`, title: 'TuttoItalia.ch | Nachrichten' },
+  { url: `${B}/fr/rss.xml`, title: 'TuttoItalia.ch | Actualités' },
+  { url: `${B}/en/rss.xml`, title: 'TuttoItalia.ch | News' },
 ]
 
 export function alternatesSolo(path: string) {

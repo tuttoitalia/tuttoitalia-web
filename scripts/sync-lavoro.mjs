@@ -14,6 +14,7 @@
  * Se il database non risponde lascia il file com'è: mai bloccare il build.
  */
 import fs from 'node:fs'
+import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -69,7 +70,7 @@ export async function syncLavoro() {
         descrizione: x.descrizione,
       }
     })
-    fs.writeFileSync(FILE, JSON.stringify(offerte, null, 1) + '\n')
+    fs.writeFileSync(FILE, JSON.stringify(senzaTrattinoDeep(offerte), null, 1) + '\n')
     console.log(`Lavoro: ${offerte.length} offerte online scritte in content/lavoro.json.`)
   } catch (e) {
     console.log(`Lavoro: errore non bloccante (${e.message}), tengo il file com’è.`)

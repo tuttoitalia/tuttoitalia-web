@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
 import { leggiMembro, salvaMembro } from '@/lib/membro'
+import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -105,6 +106,7 @@ export default function Commenti({ slug }: { slug: string }) {
   const carica = useCallback(() => {
     fetch(`${ADMIN}/api/pubblico/commenti?articolo=${encodeURIComponent(slug)}`)
       .then(r => (r.ok ? r.json() : Promise.reject()))
+      .then(senzaTrattinoDeep) // niente trattino lungo sul sito
       .then((d: { spunto?: string | null; commenti?: Commento[] }) => {
         setSpunto(d.spunto || null)
         setLista(Array.isArray(d.commenti) ? d.commenti : [])

@@ -1,6 +1,6 @@
 <?php
 /**
- * Upload VIDEO a blocchi su media.tuttoitalia.ch — da caricare nel docroot (accanto a receiver.php).
+ * Upload VIDEO a blocchi su media.tuttoitalia.ch, da caricare nel docroot (accanto a receiver.php).
  *
  * Il browser (pagina admin del gestionale) carica il file in CHUNK sequenziali, perché Vercel
  * non può fare da tramite ai byte (limite ~4.5 MB sul body delle funzioni). Ogni richiesta porta:

@@ -5,6 +5,7 @@ import { tuttiArticoli, tagBySlug, aliasTag, type Articolo } from './content'
 import { slugTag } from './tag-artista'
 import { chiaveData, normalizzaCitta } from './tour-chiave'
 import { nomeArtistaDaTitolo, eSpettacoloOmaggio, normNome, contieneFrase, nomeDiUnaParola } from './artista-nome'
+import { senzaTrattinoDeep } from './senza-trattino.mjs'
 
 // CONTRATTO dati della scheda evento "stile Base44" (artista, tappa, tour, articoli, gallerie).
 // Il tipo e' fisso: la pagina (app/eventi/[slug]/page.tsx + componenti) lo consuma, questo
@@ -76,7 +77,7 @@ export type DatiArtista = {
 
 const DIR = path.join(process.cwd(), 'content')
 function leggiJson(file: string): unknown {
-  try { return JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf-8')) } catch { return null }
+  try { return senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf-8'))) } catch { return null }
 }
 const testo = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null)
 const oggiZurigo = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })

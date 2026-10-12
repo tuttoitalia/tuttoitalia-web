@@ -12,22 +12,22 @@ const BASE = 'https://www.tuttoitalia.ch'
 
 const TESTATA: Record<Lang, { titolo: string; descrizione: string; lingua: string; path: string }> = {
   it: {
-    titolo: 'TuttoItalia.ch — Notizie',
+    titolo: 'TuttoItalia.ch | Notizie',
     descrizione: 'Notizie, eventi e storie della comunità italiana in Svizzera.',
     lingua: 'it-CH', path: '',
   },
   de: {
-    titolo: 'TuttoItalia.ch — Nachrichten',
+    titolo: 'TuttoItalia.ch | Nachrichten',
     descrizione: 'Nachrichten, Veranstaltungen und Geschichten der italienischen Gemeinschaft in der Schweiz.',
     lingua: 'de-CH', path: '/de',
   },
   fr: {
-    titolo: 'TuttoItalia.ch — Actualités',
+    titolo: 'TuttoItalia.ch | Actualités',
     descrizione: 'Actualités, événements et histoires de la communauté italienne en Suisse.',
     lingua: 'fr-CH', path: '/fr',
   },
   en: {
-    titolo: 'TuttoItalia.ch — News',
+    titolo: 'TuttoItalia.ch | News',
     descrizione: 'News, events and stories of the Italian community in Switzerland.',
     lingua: 'en', path: '/en',
   },

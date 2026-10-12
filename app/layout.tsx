@@ -34,8 +34,8 @@ const montserrat = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.tuttoitalia.ch'),
   title: {
-    default: 'tuttoItalia.ch — Il portale degli italiani in Svizzera',
-    template: '%s — tuttoItalia.ch',
+    default: 'tuttoItalia.ch | Il portale degli italiani in Svizzera',
+    template: '%s | tuttoItalia.ch',
   },
   description: 'Attualità, eventi, cultura, gastronomia e servizi per gli italiani in Svizzera. Il primo giornale online in lingua italiana in Svizzera, dal 2003.',
   openGraph: { type: 'website', siteName: 'tuttoItalia.ch', locale: 'it_CH', images: [{ url: '/og/tuttoitalia.png', width: 1200, height: 630, alt: 'tuttoItalia.ch' }] },
@@ -48,10 +48,10 @@ export const metadata: Metadata = {
     // li trovano senza che nessuno debba conoscere l'indirizzo a memoria.
     types: {
       'application/rss+xml': [
-        { url: 'https://www.tuttoitalia.ch/rss.xml', title: 'TuttoItalia.ch — Notizie' },
-        { url: 'https://www.tuttoitalia.ch/de/rss.xml', title: 'TuttoItalia.ch — Nachrichten' },
-        { url: 'https://www.tuttoitalia.ch/fr/rss.xml', title: 'TuttoItalia.ch — Actualités' },
-        { url: 'https://www.tuttoitalia.ch/en/rss.xml', title: 'TuttoItalia.ch — News' },
+        { url: 'https://www.tuttoitalia.ch/rss.xml', title: 'TuttoItalia.ch | Notizie' },
+        { url: 'https://www.tuttoitalia.ch/de/rss.xml', title: 'TuttoItalia.ch | Nachrichten' },
+        { url: 'https://www.tuttoitalia.ch/fr/rss.xml', title: 'TuttoItalia.ch | Actualités' },
+        { url: 'https://www.tuttoitalia.ch/en/rss.xml', title: 'TuttoItalia.ch | News' },
       ],
     },
   },

@@ -1,5 +1,5 @@
 -- ============================================================================
--- tuttoitalia-web — Schema Supabase (da eseguire nel SQL editor di Supabase)
+-- tuttoitalia-web: Schema Supabase (da eseguire nel SQL editor di Supabase)
 -- Abilita: (1) contenuti articoli indipendenti da Webflow, (2) ad-server banner.
 -- Tutto in tabelle prefissate `web_` per non toccare le tabelle della piattaforma.
 -- ============================================================================

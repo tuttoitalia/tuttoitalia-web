@@ -1,5 +1,5 @@
 -- ============================================================
--- TUTTOITALIA — Commenti dei lettori + membri del sito (public)
+-- TUTTOITALIA: Commenti dei lettori + membri del sito (public)
 -- Esegui UNA VOLTA nell'SQL Editor di Supabase (my.tuttoitalia.ch).
 -- ADDITIVA: non tocca profiles/auth.users/clienti/membri esistenti.
 -- Le tabelle sono raggiunte SOLO dagli endpoint /api/pubblico/* con la

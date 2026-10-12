@@ -18,6 +18,7 @@
  * (../tuttoitalia-platform/.env.local). Sovrascrivibile con PLATFORM_ENV=<path>.
  */
 import fs from 'node:fs'
+import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -129,7 +130,8 @@ function boxCta(b) {
 
 // scrittura nello stesso stile del file esistente: indent 1 spazio, CRLF
 const readJson = f => JSON.parse(fs.readFileSync(path.join(CONTENT, f), 'utf8'))
-const writeJson = (f, data) => fs.writeFileSync(path.join(CONTENT, f), JSON.stringify(data, null, 1).replace(/\n/g, '\r\n'))
+// senzaTrattinoDeep: il trattino lungo (em dash) non deve mai arrivare sul sito
+const writeJson = (f, data) => fs.writeFileSync(path.join(CONTENT, f), JSON.stringify(senzaTrattinoDeep(data), null, 1).replace(/\n/g, '\r\n'))
 
 const { url, key } = loadCreds()
 let scaricati = 0   // byte ricevuti dal gestionale, per il riepilogo nel log

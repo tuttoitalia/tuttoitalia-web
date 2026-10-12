@@ -379,7 +379,7 @@ function Newsletter({ t, lang, auth }: { t: Tt; lang: Lang; auth: Auth }) {
               onChange={e => setP({ ...p, cap: e.target.value.replace(/\D/g, '').slice(0, 4) })} className={campo} /></label>
           <label className="block flex-1"><span className="meta-text block mb-1">{(RESID[lang] || RESID.it).cantone}</span>
             <select value={p.cantone || ''} onChange={e => setP({ ...p, cantone: e.target.value })} className={campo}>
-              <option value="">—</option>
+              <option value="">-</option>
               {CANTONI_CH.map(c => <option key={c} value={c}>{c}</option>)}
             </select></label>
         </div>

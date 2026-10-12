@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { CHAT, type Lang } from '@/lib/i18n'
+import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -115,7 +116,7 @@ export default function ChiediChat({ lang = 'it', onActiveChange }: { lang?: Lan
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: dom, lang }),
       })
-      const d = await r.json()
+      const d = senzaTrattinoDeep(await r.json()) // niente trattino lungo nelle risposte
       if (!r.ok) { setError(d?.error || 'Errore'); return }
       setTurns(prev => [...prev, { q: dom, answer: d.answer || '', sources: d.sources || [] }])
       setPending('')

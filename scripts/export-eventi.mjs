@@ -10,6 +10,7 @@
 // parte non fa mai fallire l'export degli eventi.
 //   node scripts/export-eventi.mjs --solo-artisti   (solo artisti, per provarla)
 import fs from 'fs'
+import { senzaTrattinoDeep, TRATTINO_LUNGO } from '../lib/senza-trattino.mjs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -35,7 +36,7 @@ const OUT = path.join(ROOT, 'content', 'eventi.json')
 const OUT_APPROVAZIONE = path.join(ROOT, 'content', 'eventi-in-approvazione.json')
 const OUT_ARCHIVIO = path.join(ROOT, 'content', 'eventi-archivio.json')
 
-// ARCHIVIO — perche' esiste.
+// ARCHIVIO: perche' esiste.
 // Fino al 26 ago 2026 il sottosito pubblicava SOLO gli eventi futuri: il giorno
 // dopo il concerto la pagina diventava 404 e tutto il posizionamento costruito
 // su "Jovanotti Vaduz" veniva buttato via. In piu' 1106 eventi passati su 1243
@@ -108,7 +109,7 @@ async function leggiTabellaPubblica(percorso) {
 async function esportaArtisti() {
   // clean() del resto del file e' una const definita piu' sotto: qui serve gia' adesso
   const testo = (v) => (v == null ? null : String(v).trim() || null)
-  const scrivi =(file, dati) => fs.writeFileSync(file, JSON.stringify(dati, null, 0), 'utf-8')
+  const scrivi =(file, dati) => fs.writeFileSync(file, JSON.stringify(senzaTrattinoDeep(dati), null, 0), 'utf-8')
   const vuoti = () => { scrivi(OUT_ARTISTI, []); scrivi(OUT_ARTISTI_DATE, []) }
   // senza dati nuovi si tiene quello che c'e'; se non c'e' niente si parte da array vuoti
   const tieniOVuoti = () => { for (const f of [OUT_ARTISTI, OUT_ARTISTI_DATE]) if (!fs.existsSync(f)) scrivi(f, []) }
@@ -400,10 +401,10 @@ const PACCHETTO = /(hospitality|package|paket|zus(ä|ae)tz|upgrade|vip[\s-]|meet
 // Chiave del doppione: stessa data, stesso posto, stesso nome d'artista.
 // Il nome lo prendiamo da quello che sta PRIMA del primo trattino, cosi'
 // "Eros Ramazzotti - You Are Special Hospitality Package" e "Eros Ramazzotti"
-// cadono insieme. Il posto: il venue se c'e', se no la citta' — perche' la
+// cadono insieme. Il posto: il venue se c'e', se no la citta', perche' la
 // stessa sala arriva scritta in due lingue (Lausanna / Losanna).
 function chiaveDoppione(e) {
-  const nome = slugify((e.title || '').split(/\s+[-–—]\s+/)[0])
+  const nome = slugify((e.title || '').split(new RegExp(String.raw`\s+[-–${TRATTINO_LUNGO}]\s+`))[0])
   const dove = slugify(e.venue || e.city || '')
   return `${e.date || ''}|${dove}|${nome}`
 }
@@ -435,7 +436,7 @@ async function locandinaViva(url) {
       signal: AbortSignal.timeout(15000),
     })
     // Solo un 4xx e' una risposta definitiva: "questa immagine non esiste".
-    // Su timeout o 5xx teniamo l'evento — un intoppo di rete non deve far
+    // Su timeout o 5xx teniamo l'evento: un intoppo di rete non deve far
     // sparire dal sito un concerto che c'e'.
     if (r.status >= 400 && r.status < 500) return { ok: false, motivo: `foto ${r.status}` }
     return { ok: true }
@@ -515,6 +516,8 @@ try {
     else { const { breve, ...f } = e; eventi.push(f) }
   }
 
+  // rete di sicurezza: niente trattino lungo nei dati che finiscono sul sito
+  senzaTrattinoDeep(eventi); senzaTrattinoDeep(archivio)
   fs.mkdirSync(path.dirname(OUT), { recursive: true })
   fs.writeFileSync(OUT, JSON.stringify(eventi, null, 0), 'utf-8')
   fs.writeFileSync(OUT_ARCHIVIO, JSON.stringify(archivio, null, 0), 'utf-8')

@@ -60,7 +60,7 @@ async function worker() {
       map[url] = `${BASE_URL}/articoli/${name}`
       ok++
       if (ok % 50 === 0) { fs.writeFileSync(MAPFILE, JSON.stringify(map, null, 0)); console.log(`  …${ok} scaricate`) }
-    } catch (e) { err++; if (err <= 20) console.warn(`  ✗ ${url.slice(-70)} — ${e.message}`) }
+    } catch (e) { err++; if (err <= 20) console.warn(`  ✗ ${url.slice(-70)}: ${e.message}`) }
   }
 }
 await Promise.all(Array.from({ length: CONC }, worker))

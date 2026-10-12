@@ -195,7 +195,7 @@ html,body{overflow-x:clip}
         </div>
         <div class="fld--row">
           <div class="fld"><label for="tt-zg">Area / pubblico</label>
-            <select id="tt-zg"><option value="">— seleziona —</option><option>Svizzera tedesca</option><option>Svizzera romanda</option><option>Ticino</option><option>Tutta la Svizzera</option><option>Ho bisogno di consulenza</option></select></div>
+            <select id="tt-zg"><option value="">Seleziona</option><option>Svizzera tedesca</option><option>Svizzera romanda</option><option>Ticino</option><option>Tutta la Svizzera</option><option>Ho bisogno di consulenza</option></select></div>
           <div class="fld"><label for="tt-dal">Da quando vuoi iniziare?</label><input id="tt-dal" type="date"></div>
         </div>
         <div class="fld">
@@ -220,7 +220,7 @@ var lab=function(id){var l=document.querySelector('label[for="'+id+'"]');return 
 var noidea=document.getElementById('tt-noidea');var bi=document.getElementById('tt-budget');
 if(noidea){noidea.addEventListener('change',function(){bi.disabled=this.checked;if(this.checked)bi.value='';});}
 document.getElementById('tt-send').addEventListener('click',async function(){var b=this;if(!g('tt-email')){document.getElementById('tt-email').focus();return;}b.disabled=true;
-var budget=(noidea&&noidea.checked)?'Non so — chiede consulenza':g('tt-budget');
+var budget=(noidea&&noidea.checked)?'Non so: chiede consulenza':g('tt-budget');
 var payload={tipo:'pubblicita',lang:'it',replyTo:g('tt-email'),pagina:location.href,hp:(document.getElementById('tt-hp')||{}).value||'',campi:[{label:lab('tt-firma'),value:g('tt-firma')},{label:lab('tt-nome'),value:g('tt-nome')},{label:lab('tt-email'),value:g('tt-email')},{label:lab('tt-agenzia'),value:g('tt-agenzia')},{label:lab('tt-zg'),value:g('tt-zg')},{label:lab('tt-dal'),value:g('tt-dal')},{label:lab('tt-budget'),value:budget},{label:lab('tt-msg'),value:g('tt-msg')}]};
 try{var r=await fetch(EP,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});var j=await r.json();if(j&&j.success){document.getElementById('tt-book').style.display='none';document.getElementById('tt-done').style.display='block';}else{b.disabled=false;alert('Invio non riuscito. Riprova più tardi.');}}catch(e){b.disabled=false;alert('Invio non riuscito. Riprova più tardi.');}});
 })();

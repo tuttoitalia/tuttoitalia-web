@@ -1,4 +1,4 @@
-# tuttoitalia.ch — sito statico su Hostpoint (Apache)
+# tuttoitalia.ch: sito statico su Hostpoint (Apache)
 # URL IDENTICI al vecchio Webflow: /news/slug SENZA slash finale, cosi' Google
 # riconosce lo storico e non ci sono broken link.
 # NB: Next (trailingSlash:false) crea per ogni pagina SIA "pagina.html" SIA una

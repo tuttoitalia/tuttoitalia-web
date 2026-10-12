@@ -4,7 +4,7 @@
 
 /* Roboto è caricato via next/font (--font-roboto), self-hosted al build. */
 
-/* Cooper Hewitt — stesso font del sito storico, self-hosted */
+/* Cooper Hewitt: stesso font del sito storico, self-hosted */
 @font-face {
   font-family: 'Cooper Hewitt';
   src: url('/fonts/CooperHewitt-Book.woff2') format('woff2'), url('/fonts/CooperHewitt-Book.otf') format('opentype');
@@ -86,7 +86,7 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .card-title { font-family: 'Cooper Hewitt', sans-serif; font-size: 17px; font-weight: 600; line-height: 20px; color: rgb(var(--ink)); }
 .card-title-sm { font-family: 'Cooper Hewitt', sans-serif; font-size: 15px; font-weight: 600; line-height: 19px; color: rgb(var(--ink)); }
 
-/* meta autore/data — grigio leggibile (contrasto AA su bianco, ~5:1) */
+/* meta autore/data: grigio leggibile (contrasto AA su bianco, ~5:1) */
 .meta-text { font-family: var(--font-roboto), Roboto, sans-serif; font-size: 14px; font-weight: 400; line-height: 16px; color: rgb(var(--meta)); }
 
 /* link "Leggi l'articolo" */

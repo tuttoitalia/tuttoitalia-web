@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { tuttiEventi, EVENTI_BASE, type Evento } from './eventi'
+import { senzaTrattinoDeep } from './senza-trattino.mjs'
 
 // ---------------------------------------------------------------------------
 // PAGINE HUB del sottosito eventi (eventi.tuttoitalia.ch)
@@ -64,7 +65,7 @@ let _reg: Hub[] | null = null
 function registro(): Hub[] {
   if (!_reg) {
     _reg = fs.existsSync(REGISTRO)
-      ? (JSON.parse(fs.readFileSync(REGISTRO, 'utf-8')) as Hub[])
+      ? (senzaTrattinoDeep(JSON.parse(fs.readFileSync(REGISTRO, 'utf-8'))) as Hub[])
       : []
   }
   return _reg
@@ -151,8 +152,8 @@ export function titoloHub(h: Hub): string {
 
 // Titolo del <title>: aggiunge il contesto geografico alle categorie.
 export function metaTitoloHub(h: Hub): string {
-  if (h.tipo === 'categoria') return `${titoloHub(h)} in Svizzera — calendario e biglietti`
-  return `${titoloHub(h)} — calendario, date e biglietti`
+  if (h.tipo === 'categoria') return `${titoloHub(h)} in Svizzera: calendario e biglietti`
+  return `${titoloHub(h)}: calendario, date e biglietti`
 }
 
 export function descrizioneHub(h: Hub): string {

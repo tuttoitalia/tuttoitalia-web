@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const foto = arts.find(a => a.image || a.thumb)
   const titolo = titoloPagina(slug, tag.name, lang)
   return {
-    // il marchio lo aggiunge il template del layout ("— tuttoItalia.ch")
+    // il marchio lo aggiunge il template del layout ("| tuttoItalia.ch")
     title: titolo,
     // Descrizione unica per pagina: l'introduzione della redazione o quella costruita
     // dai dati (numero di articoli, anni, rubriche), non una frase uguale per tutti i tag.

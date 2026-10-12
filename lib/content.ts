@@ -7,6 +7,7 @@ import type { Focus } from './foto-focus'
 import { tagArtistaCitta, parlaDi } from './tag-artista'
 import { tagComposto, quasiUguali, RUMORE, type TagAlias } from './tag-norm'
 import { SOGLIA_TAG_INDEX } from './tag'
+import { senzaTrattinoDeep } from './senza-trattino.mjs'
 
 // Re-esporta le costanti/helper puri (Lang, fmtData, LEGGI, DI, NAV, UI, ...)
 // così i Server Component possono continuare a importare da '@/lib/content'.
@@ -114,7 +115,8 @@ export type AutoreProfilo = {
 
 const DIR = path.join(process.cwd(), 'content')
 function read<T>(f: string): T {
-  return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf-8')) as T
+  // rete di sicurezza: il trattino lungo non deve mai arrivare nelle pagine
+  return senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf-8'))) as T
 }
 
 let _art: Articolo[] | null = null

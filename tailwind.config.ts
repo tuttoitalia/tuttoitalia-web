@@ -17,8 +17,8 @@ const config: Config = {
         corpo: 'rgb(var(--corpo) / <alpha-value>)',
         adlabel: 'rgb(var(--adlabel) / <alpha-value>)',
         meta: 'rgb(var(--meta) / <alpha-value>)',
-        page: 'rgb(var(--bg) / <alpha-value>)',    // sfondo pagina (theme-aware) — usa bg-page
-        card: 'rgb(var(--card) / <alpha-value>)',  // superfici/box (theme-aware) — usa bg-card al posto di bg-white
+        page: 'rgb(var(--bg) / <alpha-value>)',    // sfondo pagina (theme-aware): usa bg-page
+        card: 'rgb(var(--card) / <alpha-value>)',  // superfici/box (theme-aware): usa bg-card al posto di bg-white
         // brand storico (badge, accenti secondari)
         brand: {
           green: '#009246',

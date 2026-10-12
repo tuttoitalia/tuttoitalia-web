@@ -8,6 +8,7 @@ import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import { stessoArgomento } from '@/lib/banner-link'
 import { imgW } from '@/lib/img'
 import { luogoBanner } from '@/lib/banner-luogo'
+import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import AdCode from '@/components/AdCode'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -54,6 +55,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
     const pos = POSIZIONE[slot] ?? (slot.startsWith('articolo') ? 'articolo_background' : slot)
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}`)
       .then(r => (r.ok ? r.json() : null))
+      .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {
         if (alive && Array.isArray(arr) && arr.length) { const b = pescaBanner(arr.filter(x => !stessoArgomento(pathname, x.imageUrl, x.clickUrl))); if (b) setBanner(b) }
       })
