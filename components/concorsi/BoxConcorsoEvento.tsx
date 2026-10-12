@@ -9,9 +9,11 @@ import SoloSeInCorso from './StatoLive'
  * indirizzo assoluto (un'ancora vera, non un <Link>), cosi' funziona dal sottodominio. Non fa altro:
  * la partecipazione avviene sulla pagina del concorso.
  *
- * La scheda si ricostruisce solo di notte: SoloSeInCorso toglie il riquadro se nel frattempo il concorso e' stato
- * chiuso o estratto (stato dato dal gestionale) o se la chiusura e' passata (orologio di chi legge, se il gestionale
- * non risponde). Un concorso pubblicato dopo l'ultimo build compare invece alla ricostruzione successiva.
+ * La scheda si ricostruisce solo di notte (deploy-eventi.yml, 03:00 UTC) o a mano con «Pubblica sul sito» della pagina Eventi
+ * del gestionale: NON con «Pubblica sul sito» dei concorsi, che ricostruisce solo www.tuttoitalia.ch. SoloSeInCorso toglie il
+ * riquadro se nel frattempo il concorso e' stato chiuso o estratto (stato dato dal gestionale) o se la chiusura e' passata
+ * (orologio di chi legge, se il gestionale non risponde). Un concorso pubblicato dopo l'ultimo build compare invece alla
+ * ricostruzione successiva degli eventi (lo dice anche il pannello dei concorsi, docs/concorsi.md).
  */
 export default function BoxConcorsoEvento({ concorso, className = '' }: { concorso: ConcorsoPubblico; className?: string }) {
   const premio = etichettaPremio(concorso)

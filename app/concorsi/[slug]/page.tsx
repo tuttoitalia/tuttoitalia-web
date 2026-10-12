@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import {
-  tuttiConcorsi, concorsoBySlug, concorsiAttivi, faseConcorso, eventoDelConcorso, terminiDelConcorso, htmlPulito,
+  tuttiConcorsi, concorsoBySlug, concorsiAttivi, faseConcorso, eventoDelConcorso, terminiDelConcorso, htmlPulito, titoloPagina,
   type FaseConcorso,
 } from '@/lib/concorsi'
 import { testoPiano } from '@/lib/eventi'
@@ -10,9 +10,10 @@ import { ldJson } from '@/lib/schema'
 import { INTERVALLO_ISCRIZIONI_MINUTI, type ConcorsoPubblico } from '@/components/concorsi/tipi'
 import { etichettaPremio, etichettaOrdine, fmtData, fmtDataEvento, fmtDataOra } from '@/components/concorsi/formato'
 import ImmagineConcorso from '@/components/concorsi/ImmagineConcorso'
-import { BadgeFase, CardAttuale, doveQuando } from '@/components/concorsi/CardConcorso'
+import { CardAttuale, doveQuando } from '@/components/concorsi/CardConcorso'
+import { BadgeFase } from '@/components/concorsi/BadgeFase'
 import { BadgeFaseLive, AncoraPartecipa } from '@/components/concorsi/TestataLive'
-import SoloSeInCorso from '@/components/concorsi/StatoLive'
+import SoloSeInCorso, { SoloSeRiaperto } from '@/components/concorsi/StatoLive'
 import Vincitori from '@/components/concorsi/Vincitori'
 import GalleriaConcorso from '@/components/concorsi/GalleriaConcorso'
 import FormPartecipazione from '@/components/concorsi/FormPartecipazione'
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = concorsoBySlug(slug)
   if (!c) return { title: 'Concorso', robots: { index: false, follow: false } }
   const fase = faseConcorso(c)
-  const titolo = c.seo_title || c.titolo
+  const titolo = titoloPagina(c)
   const descr = descrizione(c, fase)
   const img = immagineSocial(c, eventoDelConcorso(c)?.immagine ?? null)
   return {
@@ -109,7 +110,10 @@ export default async function ConcorsoPage({ params }: { params: Promise<{ slug:
   const estrazione = fmtDataOra(c.data_estrazione, 'it', true)
   const altri = concorsiAttivi(adesso).filter(x => x.slug !== c.slug).slice(0, 3)
   // un concorso datato (gia' concluso, inserito a mano o dall'archivio) non ha mai il modulo, qualunque sia lo stato scritto nel gestionale
-  const conModulo = c.stato === 'pubblicato' && !c.datato
+  // Anche un concorso chiuso a mano (stato «chiuso») ha il modulo nella pagina: se lo staff preme «Riapri le iscrizioni» la pagina statica
+  // non si ricostruisce, e senza modulo il visitatore vedrebbe «Iscrizioni aperte» e nessun modo di iscriversi. Finche' e' chiuso il
+  // modulo resta nascosto (SoloSeRiaperto) e compare da solo alla riapertura.
+  const conModulo = (c.stato === 'pubblicato' || c.stato === 'chiuso') && !c.datato
 
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -192,6 +196,7 @@ export default async function ConcorsoPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Modulo di partecipazione ===== */}
       {conModulo && (
+        <SoloSeRiaperto slug={c.slug} attivo={c.stato === 'chiuso'}>
         <section id="partecipa" aria-labelledby="conc-partecipa" className="mt-12 scroll-mt-[calc(var(--hdr-h,80px)+16px)]">
           <div className="bordered-title"><h2 id="conc-partecipa" className="bt-heading">Come partecipare</h2></div>
           <div className="max-w-[820px]">
@@ -216,6 +221,7 @@ export default async function ConcorsoPage({ params }: { params: Promise<{ slug:
             />
           </div>
         </section>
+        </SoloSeRiaperto>
       )}
 
       {/* ===== Termini e condizioni (anche senza JavaScript); un concorso datato non ha iscrizioni, quindi niente termini ===== */}

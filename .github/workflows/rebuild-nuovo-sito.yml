@@ -120,7 +120,8 @@ jobs:
 
       # unzip.php aggiunge e sovrascrive ma non cancella. Le pagine dell'archivio delle rubriche
       # (rubrica/<slug>/pagina/<n>) che la build non ha piu', per esempio perche' una rubrica e'
-      # scesa sotto una soglia, le toglie ftps_elimina.py da da-eliminare.txt, scritto da
+      # scesa sotto una soglia, come le pagine dei concorsi (concorsi/<slug>…) tornati in bozza o archiviati,
+      # le toglie ftps_elimina.py da da-eliminare.txt, scritto da
       # scripts/solo-cambiati.mjs (solo quei file, mai altro). Non blocca mai la pubblicazione.
       - name: Togli le pagine d'archivio che non esistono piu'
         env:

@@ -176,6 +176,15 @@ prova('archivio vero: nessuna email e nessun telefono, nomi gia abbreviati', () 
   assert.ok(!/\d{5,}/.test(testo.replace(/"(larghezza|altezza)":\s*\d+/g, '').replace(/\d{4}-\d{2}-\d{2}/g, '')), 'una sequenza di cifre lunga come un telefono')
   for (const v of archivio) for (const nome of v.vincitori) assert.ok(F.nomeVincitoreSicuro(nome), `nome non mostrabile: ${nome}`)
 })
+prova('archivio vero: una parola sola solo se e un nome di battesimo noto, mai un cognome intero', () => {
+  // la pagina promette "solo il nome e l'iniziale del cognome": una parola sola non si puo' abbreviare, quindi ogni voce fatta cosi'
+  // deve essere elencata qui a mano (e controllata da una persona)
+  const soloNome = new Set(['Alice', 'Partecipante'])
+  const tutti = archivio.flatMap(v => v.vincitori)
+  for (const n of tutti.filter(x => x.trim().split(/\s+/).length === 1)) assert.ok(soloNome.has(n), `vincitore di una parola sola non riconosciuto come nome: "${n}" (un cognome intero? correggi il JSON)`)
+  assert.ok(!tutti.includes('Genovese'), 'il cognome intero "Genovese" non deve comparire')
+  assert.equal(tutti.length, 104, 'il numero dei vincitori non cambia')
+})
 prova('archivio vero: ogni immagine esiste in public/ ed e locale', () => {
   for (const v of archivio) {
     if (!v.immagine) continue
@@ -265,6 +274,8 @@ const contenuto = [
   riga({ slug: 'scaduto', stato: 'pubblicato', data_fine: ISO(-1), data_estrazione: ISO(1) }),
   riga({ slug: 'futuro', data_inizio: ISO(20), data_fine: ISO(30), data_estrazione: ISO(31) }),
   riga({ slug: 'senza-data-term', stato: 'estratto', data_inizio: null, data_fine: null, data_estrazione: null }),
+  // opzioni del quiz con spazi ai bordi (come in un concorso importato da Base44): devono restare identiche, quelle vuote cadono
+  riga({ slug: 'opzioni-con-spazi', stato: 'chiuso', data_fine: ISO(-2), data_estrazione: ISO(3), usa_quiz: true, domande: [dom('q1', { opzioni: ['Sette ', ' Otto', '', '   ', 7, null, 'Nove'] })] }),
   riga({ slug: 'bozza', stato: 'bozza' }), riga({ slug: 'attivo' }), { slug: 'rotto' },
   // lo stesso concorso dell'archivio ("Nek", 2026-04-11): deve far sparire la voce storica
   riga({ slug: 'nek', titolo: 'Nek', stato: 'estratto', data_evento: '2026-04-11', data_estrazione: ISO(-170), vincitori_pubblici: [{ nome: 'Laura C.', premio: '' }] }),
@@ -299,6 +310,11 @@ prova('lib/concorsi: obbligatoria del quiz (predefinita si) e del sondaggio (sol
   assert.equal(a.sondaggio[0].introduzione, 'Descrizione del sondaggio', 'la descrizione del sondaggio resta, ripulita')
   assert.equal('introduzione' in a.sondaggio[1], false, 'una descrizione vuota non diventa un campo')
 })
+prova('lib/concorsi: le opzioni del quiz restano identiche al JSON (niente trim), solo le vuote cadono', () => {
+  // il gestionale confronta la risposta sul testo ESATTO: se il sito tagliasse gli spazi, "Sette " non si potrebbe mai scegliere
+  assert.deepEqual(per('opzioni-con-spazi').domande[0].opzioni, ['Sette ', ' Otto', 'Nove'])
+  assert.deepEqual(per('attivo').domande[0].opzioni, ['a', 'b'])
+})
 prova('lib/concorsi: faseConcorso', () => {
   assert.equal(L.faseConcorso(per('attivo'), adesso), 'aperto')
   assert.equal(L.faseConcorso(per('futuro'), adesso), 'non_ancora')
@@ -319,6 +335,24 @@ prova('lib/concorsi: concorsiAttivi e concorsiTerminati', () => {
   assert.equal(term.indexOf('senza-data-term') > term.indexOf('nek'), true)
   assert.ok(term.indexOf('estratto') < term.indexOf('datato-pubblicato'), 'estratto (7 giorni fa) prima del datato (60 giorni fa)')
   void ultimi
+})
+prova('lib/concorsi: titoloPagina distingue le serate omonime con la data, il resto resta com e', () => {
+  // le due serate di Andrea Pucci dell'archivio: stesso titolo, date diverse
+  const p15 = L.concorsoBySlug('andrea-pucci-2025-09-15'), p16 = L.concorsoBySlug('andrea-pucci-2025-09-16')
+  assert.ok(p15 && p16, 'le due serate esistono nell archivio')
+  assert.equal(L.titoloPagina(p15), 'Andrea Pucci (15 settembre 2025)')
+  assert.equal(L.titoloPagina(p16), 'Andrea Pucci (16 settembre 2025)')
+  assert.notEqual(L.titoloPagina(p15), L.titoloPagina(p16))
+  // un titolo unico non cambia
+  assert.equal(L.titoloPagina(L.concorsoBySlug('ligabue')), 'Ligabue')
+  assert.equal(L.titoloPagina(L.concorsoBySlug('ligabue-zurigo')), 'Ligabue Zurigo')
+  // il titolo SEO scritto a mano vince sempre
+  assert.equal(L.titoloPagina({ ...p15, seo_title: 'Titolo scritto a mano' }), 'Titolo scritto a mano')
+  // senza data non si inventa niente
+  assert.equal(L.titoloPagina({ ...p15, data_evento: null }), 'Andrea Pucci')
+  // ogni pagina dell'archivio ha un titolo diverso dalle altre
+  const titoli = L.tuttiConcorsi().filter(c => c.storico).map(c => L.titoloPagina(c))
+  assert.equal(new Set(titoli).size, titoli.length, 'nessun titolo ripetuto fra le pagine dell archivio')
 })
 prova('lib/concorsi: archivio storico unito, senza doppioni', () => {
   const tutti = L.tuttiConcorsi()
@@ -361,6 +395,103 @@ prova('lib/concorsi: nessuna voce dell archivio mostra email o telefono', () => 
   const testo = JSON.stringify(L.tuttiConcorsi().filter(c => c.storico))
   assert.ok(!/@/.test(testo))
 })
+
+// ── 6. quiz a passi e modulo: gli errori del gestionale che cambiano la schermata ───────────────────────────────────
+prova('quiz a passi: i codici che il quiz passa al modulo sono tutti e soli quelli che daServer sa gestire', () => {
+  // un codice che il modulo non sa tradurre in una schermata non deve mai finire li' (resterebbe muto): il quiz lo mostra da se'
+  const modulo = fs.readFileSync(path.join(ROOT, 'components/concorsi/FormPartecipazione.tsx'), 'utf8')
+  const quiz = fs.readFileSync(path.join(ROOT, 'components/concorsi/QuizAPassi.tsx'), 'utf8')
+  const inizio = modulo.indexOf('const daServer = useCallback'), fine = modulo.indexOf('default: carica()', inizio)
+  assert.ok(inizio > 0 && fine > inizio, 'non trovo daServer')
+  const gestiti = [...modulo.slice(inizio, fine).matchAll(/case '([a-z_]+)'/g)].map(m => m[1]).sort()
+  const elenco = /const CODICI_SCHERMATA = \[([^\]]*)\]/.exec(quiz)
+  assert.ok(elenco, 'non trovo CODICI_SCHERMATA')
+  const passati = [...elenco[1].matchAll(/'([a-z_]+)'/g)].map(x => x[1]).sort()
+  assert.deepEqual(passati, gestiti)
+  assert.ok(!passati.includes('risposte_mancanti'), 'risposte_mancanti si mostra nel quiz, non va al modulo')
+  assert.match(quiz, /errore === 'risposte_mancanti'\) setErrore\(T\.qzNonDisponibile\)/, 'risposte_mancanti ha un messaggio')
+})
+
+// ── 7. pagine dei concorsi da togliere dal server (concorso tornato in bozza o archiviato) ────────────────────────────────
+{
+  const { pagineDaTogliere, PAGINE_CONCORSI } = await import(pathToFileURL(path.join(ROOT, 'scripts/pagine-da-togliere.mjs')).href)
+  const fileDi = slug => [`concorsi/${slug}.html`, `concorsi/${slug}.txt`, `concorsi/${slug}/__next._full.txt`, `concorsi/${slug}/__next._head.txt`, `concorsi/${slug}/__next.concorsi/${slug}/__PAGE__.txt`]
+  const ELENCO = ['concorsi.html', 'concorsi.txt', 'concorsi/__next._full.txt', 'concorsi/__next._index.txt', 'concorsi/__next.concorsi.txt', 'concorsi/__next.concorsi/__PAGE__.txt']
+  const manifest = (...liste) => Object.fromEntries(liste.flat().map(p => [p, 'h']))
+  const ALTRI = ['index.html', 'eventi.html', 'news/un-articolo.html', 'rubrica/cultura/pagina/2.html', 'rubrica/cultura/pagina/2.txt', 'rubrica/cultura/pagina/2/__next._full.txt']
+
+  prova('pagine-da-togliere: quali percorsi sono pagine di concorso', () => {
+    for (const p of fileDi('del-piero-contro-ronaldinho')) assert.ok(PAGINE_CONCORSI.test(p), p)
+    for (const p of [...ELENCO, ...ALTRI, 'concorsi-extra.html', 'evento/concorsi/x.html', 'news/concorsi/x.html']) assert.ok(!PAGINE_CONCORSI.test(p), `${p} non e' una pagina di concorso`)
+  })
+  prova('pagine-da-togliere: un concorso riportato in bozza o archiviato perde la pagina dal server', () => {
+    const online = manifest(ELENCO, ALTRI, fileDi('concorso-vivo'), fileDi('concorso-in-bozza'))
+    const nuovo = manifest(ELENCO, ALTRI, fileDi('concorso-vivo'))
+    const r = pagineDaTogliere(nuovo, online)
+    assert.deepEqual([...r.elenco].sort(), fileDi('concorso-in-bozza').sort(), 'tutti e solo i file di quel concorso')
+    assert.equal(r.sospese, 0)
+    assert.deepEqual([...r.riprova].sort(), fileDi('concorso-in-bozza').sort(), 'e si riprova una volta al deploy dopo')
+    // al deploy dopo (tolti dal manifest online) le pendenti vengono riprovate una volta e poi dimenticate
+    const dopo = pagineDaTogliere(nuovo, manifest(ELENCO, ALTRI, fileDi('concorso-vivo')), r.riprova)
+    assert.deepEqual([...dopo.elenco].sort(), fileDi('concorso-in-bozza').sort())
+    assert.deepEqual(dopo.riprova, [])
+  })
+  prova('pagine-da-togliere: l\'elenco dei concorsi, gli articoli e il resto del sito non si toccano mai', () => {
+    const online = manifest(ELENCO, ALTRI, fileDi('concorso-vivo'), fileDi('altro'))
+    const r = pagineDaTogliere(manifest(fileDi('concorso-vivo')), online)   // build molto ridotta: tutto il resto "sparisce"
+    assert.ok(r.elenco.every(p => PAGINE_CONCORSI.test(p) || /^rubrica\/[^/]+\/pagina(\/|\.)/.test(p)), 'solo pagine di concorso o archivio rubriche')
+    for (const p of [...ELENCO, 'index.html', 'eventi.html', 'news/un-articolo.html']) assert.ok(!r.elenco.includes(p), `${p} resta`)
+  })
+  prova('pagine-da-togliere: una build senza nessun concorso vero (esportazione fallita) non toglie le loro pagine', () => {
+    const online = manifest(ELENCO, ALTRI, fileDi('concorso-uno'), fileDi('concorso-due'), fileDi('concorso-tre'))
+    // l'esportazione fallisce: array vuoto, l'export statico vuole almeno un percorso e genera il segnaposto
+    const vuota = manifest(ELENCO, ALTRI, fileDi('nessun-concorso'))
+    const r = pagineDaTogliere(vuota, online)
+    assert.deepEqual(r.elenco.filter(p => PAGINE_CONCORSI.test(p)), [], 'niente da cancellare dei concorsi')
+    assert.equal(r.sospese, 15, 'le 15 pagine protette sono contate come sospese')
+    assert.equal(r.riprova.filter(p => PAGINE_CONCORSI.test(p)).length, 15, 'e annotate per il giro dopo')
+    // senza nemmeno il segnaposto, stesso risultato
+    assert.deepEqual(pagineDaTogliere(manifest(ELENCO, ALTRI), online).elenco.filter(p => PAGINE_CONCORSI.test(p)), [])
+    // appena la build ha almeno un concorso vero, quelli spariti si tolgono
+    const sana = pagineDaTogliere(manifest(ELENCO, ALTRI, fileDi('concorso-uno')), online)
+    assert.equal(sana.elenco.filter(p => PAGINE_CONCORSI.test(p)).length, 10, 'due concorsi spariti = 10 file')
+    // il segnaposto da solo non conta come concorso vero, ma un archivio rubriche sparito si toglie lo stesso
+    const conRubrica = pagineDaTogliere(vuota, manifest(ELENCO, ALTRI, ['rubrica/cultura/pagina/3.html'], fileDi('concorso-uno')))
+    assert.deepEqual(conRubrica.elenco, ['rubrica/cultura/pagina/3.html'], 'l\'archivio rubriche segue la regola di sempre (si toglie), i concorsi restano')
+    assert.equal(conRubrica.sospese, 5)
+  })
+  prova('pagine-da-togliere: la rete di sicurezza della soglia vale anche per i concorsi', () => {
+    // 40 concorsi online (200 file), la build ne ha solo 1: oltre la soglia si sospende tutto
+    const online = manifest(ELENCO, Array.from({ length: 40 }, (_, i) => fileDi(`c${i}`)).flat())
+    const r = pagineDaTogliere(manifest(ELENCO, fileDi('c0')), online)
+    assert.deepEqual(r.elenco, [])
+    assert.ok(r.sospese >= 190)
+  })
+  prova('pagina del concorso: il modulo c\'e\' anche per un concorso chiuso a mano (si riapre senza ricostruire) e resta nascosto finche\' e\' chiuso', () => {
+    const pag = fs.readFileSync(path.join(ROOT, 'app/concorsi/[slug]/page.tsx'), 'utf8')
+    assert.match(pag, /const conModulo = \(c\.stato === 'pubblicato' \|\| c\.stato === 'chiuso'\) && !c\.datato/)
+    assert.match(pag, /<SoloSeRiaperto slug=\{c\.slug\} attivo=\{c\.stato === 'chiuso'\}>[\s\S]*id="partecipa"[\s\S]*<\/SoloSeRiaperto>/, 'la sezione del modulo e\' dentro SoloSeRiaperto')
+    const live = fs.readFileSync(path.join(ROOT, 'components/concorsi/StatoLive.tsx'), 'utf8')
+    assert.match(live, /export function SoloSeRiaperto\(\{ slug, attivo, children \}/)
+    assert.match(live, /live === 'aperto' \|\| live === 'non_ancora' \? <>\{children\}<\/> : null/, 'compare solo se il gestionale dice aperto o in apertura')
+  })
+  prova('elenco /concorsi: le card usano lo stato vivo (badge e pulsante), tranne l\'archivio gia\' estratto', () => {
+    const card = fs.readFileSync(path.join(ROOT, 'components/concorsi/CardConcorso.tsx'), 'utf8')
+    assert.match(card, /<BadgeFaseLive slug=\{c\.slug\} fase=\{fase\} \/>/, 'la card dei concorsi attuali ha il badge vivo')
+    assert.match(card, /<PulsanteCardLive slug=\{c\.slug\} fase=\{fase\}/, 'e il pulsante vivo')
+    assert.match(card, /fase === 'estratto' \? <BadgeFase fase=\{fase\} \/> : <BadgeFaseLive/, 'l\'estratto e\' definitivo: nessuna richiesta per le decine di voci dell\'archivio')
+    assert.ok(!/const testoPulsante/.test(card), 'il testo del pulsante non e\' piu\' fissato al build')
+    const testata = fs.readFileSync(path.join(ROOT, 'components/concorsi/TestataLive.tsx'), 'utf8')
+    assert.match(testata, /from '\.\/BadgeFase'/, 'TestataLive non importa piu\' da CardConcorso (nessun giro di import)')
+    assert.ok(!/from '\.\/TestataLive'/.test(fs.readFileSync(path.join(ROOT, 'components/concorsi/BadgeFase.tsx'), 'utf8')))
+  })
+  prova('pagine-da-togliere: solo-cambiati.mjs usa davvero questa funzione e la scrive in da-eliminare.txt', () => {
+    const s = fs.readFileSync(path.join(ROOT, 'scripts/solo-cambiati.mjs'), 'utf8')
+    assert.match(s, /import \{ pagineDaTogliere \} from '\.\/pagine-da-togliere\.mjs'/)
+    assert.match(s, /da-eliminare\.txt/)
+    assert.match(s, /pagineDaTogliere\(nuovo, online\.file/)
+  })
+}
 
 fs.rmSync(tmp, { recursive: true, force: true })
 console.log(process.exitCode ? `\n${prove} prove passate, ALCUNE FALLITE` : `${prove} prove passate`)

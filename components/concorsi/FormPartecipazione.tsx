@@ -119,6 +119,7 @@ export default function FormPartecipazione(p: Props) {
   const ctrl = useRef<AbortController | null>(null)
   const fatto = useRef(false)
   const dopoLogin = useRef(false)
+  const dopoQuiz = useRef(false)   // il quiz appena superato ha lasciato il posto al modulo: il focus va al suo titolo
   const slug = p.slug
 
   const carica = useCallback(async () => {
@@ -243,14 +244,14 @@ export default function FormPartecipazione(p: Props) {
             {avvisoQuiz && <div role="alert" className="conc-avviso mb-4">{avvisoQuiz}</div>}
             <QuizAPassi
               slug={slug} domande={p.domande} email={email} T={T} lang={lang} onServer={daServer}
-              onSuperato={q => { setSuperato({ q, email }); setAvvisoQuiz(null) }}
+              onSuperato={q => { dopoQuiz.current = true; setSuperato({ q, email }); setAvvisoQuiz(null) }}
             />
           </>
         )
       } else {
         corpo = (
           <Modulo
-            p={p} T={T} stato={s} focusIniziale={dopoLogin.current}
+            p={p} T={T} stato={s} focusIniziale={dopoLogin.current || dopoQuiz.current}
             quizSuperato={gettone}
             onFatto={() => { fatto.current = true; dimenticaQuizSuperato(slug); setFase({ t: 'fatto', email, estrazione: s.estrazione || p.estrazione }) }}
             onServer={daServer}

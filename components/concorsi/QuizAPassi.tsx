@@ -32,6 +32,12 @@ import Scadenza from './Scadenza'
 /** Un errore del gestionale che cambia la schermata del concorso: lo gestisce chi sta sopra (FormPartecipazione). */
 export type ErroreServer = { errore: string; riprova_dopo?: string }
 
+/** I codici che FormPartecipazione (daServer) sa tradurre in una nuova schermata: gli altri li mostra il quiz stesso. */
+const CODICI_SCHERMATA = [
+  'non_autenticato', 'concorso_inesistente', 'concorso_non_aperto', 'concorso_chiuso', 'gia_partecipato',
+  'attendi_intervallo', 'quiz_non_superato', 'quiz_bloccato',
+]
+
 type Props = {
   slug: string
   domande: DomandaQuiz[]
@@ -61,6 +67,8 @@ export default function QuizAPassi({ slug, domande, email, T, lang, onServer, on
   const [errore, setErrore] = useState<string | null>(null)
   const [risultato, setRisultato] = useState<Risultato | null>(null)
   const [puoRiprovare, setPuoRiprovare] = useState(false)
+  /** quante volte si e' ricominciato: fa scattare il focus sulla prima domanda anche quando `i` era gia' 0 */
+  const [giro, setGiro] = useState(0)
   const occupatoRef = useRef(false)
   const spostato = useRef(false)       // il focus segue il cambio di domanda, ma non al primo caricamento
   const titoloRef = useRef<HTMLHeadingElement>(null)
@@ -69,16 +77,22 @@ export default function QuizAPassi({ slug, domande, email, T, lang, onServer, on
 
   useEffect(() => { if (esito) esitoRef.current?.focus() }, [esito])
   useEffect(() => { if (risultato) risultatoRef.current?.focus() }, [risultato])
-  useEffect(() => { if (spostato.current) titoloRef.current?.focus() }, [i])
+  useEffect(() => { if (spostato.current) titoloRef.current?.focus() }, [i, giro])
 
   const d = domande[i]
 
-  /** Errori del gestionale: alcuni cambiano la schermata (li passa a chi sta sopra), gli altri restano qui sotto il pulsante. */
+  /**
+   * Errori del gestionale: quelli che cambiano la schermata (CODICI_SCHERMATA) li passa a chi sta sopra, tutti gli altri restano
+   * qui sotto il pulsante. Mai silenzio: un codice che chi sta sopra non saprebbe mostrare diventa un messaggio qui.
+   */
   function gestisciErrore(e: { errore: string; riprova_dopo?: string }, locale: string) {
     if (e.errore === 'troppe_richieste') setErrore(T.sTroppeRichieste)
     else if (e.errore === 'errore_server') setErrore(T.sErroreServer)
     else if (e.errore === 'dati_non_validi') setErrore(locale)
-    else onServer(e)
+    // la pagina e' rimasta indietro rispetto al gestionale (una risposta o una domanda cambiata dopo l'ultima ricostruzione): lo si dice
+    else if (e.errore === 'risposte_mancanti') setErrore(T.qzNonDisponibile)
+    else if (CODICI_SCHERMATA.includes(e.errore)) onServer(e)
+    else setErrore(locale)
   }
 
   async function conferma(ev: React.FormEvent) {
@@ -141,8 +155,10 @@ export default function QuizAPassi({ slug, domande, email, T, lang, onServer, on
   }
 
   function ricomincia() {
-    spostato.current = false
+    // il pulsante "Rifai il quiz" sparisce: il focus passa al titolo della prima domanda (anche se `i` era gia' 0, per questo `giro`)
+    spostato.current = true
     setI(0); setRisposte({}); setScelta(''); setEsito(null); setErrore(null); setRisultato(null); setPuoRiprovare(false); setChiuso(null)
+    setGiro(g => g + 1)
   }
 
   // ── punteggio ──

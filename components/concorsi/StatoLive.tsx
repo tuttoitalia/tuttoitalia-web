@@ -59,6 +59,17 @@ export function faseEffettiva(build: FaseConcorso, live: StatoIscrizione | null)
 }
 
 /**
+ * Il contrario di SoloSeInCorso, per un contenuto che il build ha scritto anche se il concorso era CHIUSO a mano (stato «chiuso» nel
+ * gestionale): resta nascosto, e compare solo se il gestionale dice che nel frattempo si e' riaperto («Riapri le iscrizioni» non
+ * ricostruisce il sito). Con `attivo` falso (il concorso e' aperto o in apertura al build) mostra sempre i contenuti, come se non ci fosse.
+ */
+export function SoloSeRiaperto({ slug, attivo, children }: { slug: string; attivo: boolean; children: ReactNode }) {
+  const live = useStatoLive(slug)
+  if (!attivo) return <>{children}</>
+  return live === 'aperto' || live === 'non_ancora' ? <>{children}</> : null
+}
+
+/**
  * Mostra i contenuti (gia' scritti nella pagina statica, quindi visibili anche per chi non ha JavaScript) solo
  * finche' il concorso e' in corso. Quando il gestionale dice che e' chiuso, estratto o tolto, spariscono. Se il
  * gestionale non risponde decide l'orologio di chi legge rispetto alla chiusura (data_fine, altrimenti estrazione).

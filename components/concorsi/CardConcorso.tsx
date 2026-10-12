@@ -3,17 +3,11 @@ import type { ConcorsoPubblico } from './tipi'
 import type { FaseConcorso, EventoCollegato } from '@/lib/concorsi'
 import { vincitoriMostrabili, etichettaPremio, etichettaOrdine, fmtDataOra, fmtDataEvento } from './formato'
 import ImmagineConcorso from './ImmagineConcorso'
+import { BadgeFase } from './BadgeFase'
+import { BadgeFaseLive, PulsanteCardLive } from './TestataLive'
 import { IcPin, IcCalendario, IcOrologio, IcBiglietto } from '@/components/evento/Icone'
 
-const BADGE = 'inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide'
-
-/** Etichetta di stato del concorso (a colori sobri, testo sempre leggibile in chiaro e in scuro). */
-export function BadgeFase({ fase }: { fase: FaseConcorso }) {
-  if (fase === 'aperto') return <span className={`${BADGE} bg-[#0a7d33] text-white`}>Iscrizioni aperte</span>
-  if (fase === 'non_ancora') return <span className={`${BADGE} bg-[#8a5a00] text-white`}>In arrivo</span>
-  if (fase === 'estratto') return <span className={`${BADGE} bg-ink text-page`}>Concorso concluso</span>
-  return <span className={`${BADGE} bg-ink text-page`}>Iscrizioni chiuse</span>
-}
+// L'etichetta di stato sta in BadgeFase.tsx: la usa anche TestataLive, che importiamo qui sopra (cosi' non c'e' nessun giro di import).
 
 /** Una riga di informazione con la sua icona (decorativa: il significato sta nel testo). */
 export function RigaInfo({ icona, children }: { icona: 'pin' | 'data' | 'ora' | 'evento'; children: React.ReactNode }) {
@@ -40,7 +34,6 @@ export function CardAttuale({ c, fase, evento }: { c: ConcorsoPubblico; fase: Fa
   const { luogo, quando } = doveQuando(c, evento)
   const estrazione = fmtDataOra(c.data_estrazione, 'it', true)
   const apre = fase === 'non_ancora' ? fmtDataOra(c.data_inizio, 'it', true) : ''
-  const testoPulsante = fase === 'aperto' ? 'Partecipa' : 'Scopri il concorso'
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
@@ -48,7 +41,8 @@ export function CardAttuale({ c, fase, evento }: { c: ConcorsoPubblico; fase: Fa
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <BadgeFase fase={fase} />
+          {/* la pagina e' statica: badge e pulsante partono dal valore del build e si allineano allo stato vero del gestionale (chiuso, estratto, riaperto) */}
+          <BadgeFaseLive slug={c.slug} fase={fase} />
         </div>
         {premio && <p className="mt-3 font-cooper text-[12px] font-bold uppercase tracking-[.1em] text-primary">{premio}</p>}
         <h3 className="mt-1.5 font-cooper text-[21px] font-bold leading-[26px] text-ink">
@@ -65,9 +59,7 @@ export function CardAttuale({ c, fase, evento }: { c: ConcorsoPubblico; fase: Fa
         </ul>
         <div className="mt-auto pt-5">
           {/* il nome accessibile parte dal testo visibile (WCAG 2.5.3: chi usa il comando vocale dice quello che legge) */}
-          <Link href={href} className="conc-btn" aria-label={`${testoPulsante}: ${c.titolo}`}>
-            {testoPulsante}
-          </Link>
+          <PulsanteCardLive slug={c.slug} fase={fase} href={href} titolo={c.titolo} />
         </div>
       </div>
     </article>
@@ -92,7 +84,8 @@ export function CardTerminato({ c, fase, evento }: { c: ConcorsoPubblico; fase: 
           className="aspect-[16/10] sm:aspect-auto sm:h-full sm:min-h-[200px]" />
       </Link>
       <div className="min-w-0 p-5">
-        <BadgeFase fase={fase} />
+        {/* «estratto» e' definitivo: niente richiesta allo stato live (l'archivio storico ne ha decine). Chiuso o scaduto puo' cambiare. */}
+        {fase === 'estratto' ? <BadgeFase fase={fase} /> : <BadgeFaseLive slug={c.slug} fase={fase} />}
         {premio && <p className="mt-3 font-cooper text-[12px] font-bold uppercase tracking-[.1em] text-primary">{premio}</p>}
         <h3 className="mt-1.5 font-cooper text-[20px] font-bold leading-[25px] text-ink">
           <Link href={href} className="hover:text-primary">{c.titolo}</Link>

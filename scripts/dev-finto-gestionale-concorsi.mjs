@@ -20,7 +20,7 @@
 //   /__stato?v=normale|gia|rete|lento|server500|json-strano|quiz-assente|quiz-no|quiz-si   cosa risponde GET stato
 //   /__post?v=ok|dati|eta|paese|termini|risposte|troppe|server|gia|chiuso|nonaperto|noauth|inesistente|campi|rotta|lenta|rete|sconosciuto|
 //            attendi|attendi-senza|quiz-no|quiz-no-bloccato|quiz-bloccato   cosa risponde partecipa (ok = controlli veri)
-//   /__quiz?v=ok|rete|lento|server500|bloccato|noauth    cosa rispondono quiz/verifica e quiz/esito (ok = logica vera)
+//   /__quiz?v=ok|rete|lento|server500|bloccato|noauth|mancanti|sconosciuto    cosa rispondono quiz/verifica e quiz/esito (ok = logica vera)
 //   /__log (cosa e' arrivato)  ·  /__reset
 // Nessun dato personale vero: tutto finto, email su example.com.
 import http from 'http'
@@ -192,6 +192,9 @@ function quiz(quale, b, c, slug, json, ko, req) {
   if (modoQuiz === 'rete') return req.socket.destroy()
   if (modoQuiz === 'server500') return ko(500, 'errore_server', 'Errore.')
   if (modoQuiz === 'noauth') return ko(401, 'non_autenticato', 'Sessione scaduta.')
+  // pagina rimasta indietro rispetto al gestionale (opzione corretta dopo l'ultima ricostruzione) e codice mai visto: il quiz deve dirlo, non tacere
+  if (modoQuiz === 'mancanti') return ko(400, 'risposte_mancanti', 'Scegli una delle risposte proposte.')
+  if (modoQuiz === 'sconosciuto') return ko(400, 'codice_nuovo_mai_visto', 'Messaggio del server.')
   if (!c || statoDi(c) === 'inesistente') return ko(404, 'concorso_inesistente', 'Non esiste.')
   if (statoDi(c) === 'chiuso' || statoDi(c) === 'estratto') return ko(409, 'concorso_chiuso', 'Chiuso.')
   if (statoDi(c) === 'non_ancora') return ko(409, 'concorso_non_aperto', 'Non ancora aperto.')

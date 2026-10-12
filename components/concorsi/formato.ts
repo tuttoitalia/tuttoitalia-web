@@ -125,6 +125,8 @@ export function nomeVincitoreSicuro(nome: string | null | undefined): string | n
   if ((n.match(/\d/g) || []).length >= 5) return null
   if (SOLO_INIZIALE.test(n)) return n
   const parti = n.split(' ')
+  // una parola sola non si puo' abbreviare e non si sa se e' un nome o un cognome: passa com'e' (l'archivio ha qualche solo nome di
+  // battesimo, "Alice"). Un cognome intero da solo si corregge nei dati: la prova sull'archivio (scripts/test-concorsi-sito.mjs) lo controlla.
   if (parti.length === 1) return n
   const iniziale = parti[parti.length - 1].charAt(0).toLocaleUpperCase('it-IT')
   return `${parti[0]} ${iniziale}.`

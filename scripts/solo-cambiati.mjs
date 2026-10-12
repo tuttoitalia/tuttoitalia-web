@@ -15,11 +15,12 @@
  * genera-redirect.mjs dopo il build).
  *
  * Scrive anche da-eliminare.txt (fuori da out/): le pagine dell'archivio delle rubriche
- * (rubrica/<slug>/pagina/<n>) online che la build non ha piu', per esempio perche' una rubrica
- * e' scesa sotto una soglia. unzip.php aggiunge e sovrascrive soltanto; le toglie
+ * (rubrica/<slug>/pagina/<n>) e le pagine dei concorsi (concorsi/<slug>…) online che la build non ha piu',
+ * per esempio perche' una rubrica e' scesa sotto una soglia o perche' un concorso e' tornato in bozza o
+ * e' stato archiviato (il pannello dice «sparisce dal sito»). unzip.php aggiunge e sovrascrive soltanto; le toglie
  * ftps_elimina.py dopo l'estrazione (rebuild-nuovo-sito.yml). Solo quelle, vedi
  * pagine-da-togliere.mjs: per il resto del sito non si cancella niente dal server.
- * Il manifest nuovo porta anche daTogliere: le pagine d'archivio date da togliere in questo giro,
+ * Il manifest nuovo porta anche daTogliere: le pagine date da togliere in questo giro,
  * che il deploy dopo riprova una volta se la cancellazione di adesso non fosse andata a buon fine.
  */
 import fs from 'node:fs'
@@ -53,7 +54,7 @@ if (online && typeof online === 'object' && online.file) {
   const { elenco, sospese, limite, riprova: daRiprovare } = pagineDaTogliere(nuovo, online.file, Array.isArray(online.daTogliere) ? online.daTogliere : [])
   daEliminare = elenco
   riprova = daRiprovare
-  if (sospese) console.log(`::warning::solo-cambiati: ${sospese} file dell'archivio rubriche non sono piu' nella build (limite ${limite}): non se ne cancella nessuno`)
+  if (sospese) console.log(`::warning::solo-cambiati: ${sospese} file dell'archivio rubriche o delle pagine dei concorsi non sono piu' nella build (limite ${limite}, oppure build senza nessun concorso): non se ne cancella nessuno`)
   for (const [p, h] of Object.entries(nuovo)) {
     if (MAI.has(p)) continue
     if (online.file[p] === h) { fs.unlinkSync(path.join(OUT, p)); tolti++ }
@@ -64,4 +65,4 @@ if (online && typeof online === 'object' && online.file) {
 }
 fs.writeFileSync(path.join(OUT, '_deploy-manifest.next.json'), JSON.stringify({ creato: new Date().toISOString(), file: nuovo, daTogliere: riprova }))
 fs.writeFileSync(path.join(ROOT, 'da-eliminare.txt'), daEliminare.join('\n'))
-console.log(online ? `solo-cambiati: ${totale - tolti} file da caricare su ${totale} (${tolti} identici a quelli online), ${daEliminare.length} file d'archivio rubriche da togliere` : `solo-cambiati: manifest online assente, deploy completo di ${totale} file`)
+console.log(online ? `solo-cambiati: ${totale - tolti} file da caricare su ${totale} (${tolti} identici a quelli online), ${daEliminare.length} file di archivio rubriche o di concorsi da togliere` : `solo-cambiati: manifest online assente, deploy completo di ${totale} file`)

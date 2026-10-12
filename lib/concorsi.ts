@@ -14,8 +14,8 @@
 import fs from 'fs'
 import path from 'path'
 import type { ConcorsoPubblico, DomandaQuiz, DomandaSondaggio, Premio, StatoConcorso, TerminiPubblici, VincitorePubblico } from '@/components/concorsi/tipi'
-import { vincitoriMostrabili } from '@/components/concorsi/formato'
-import { leggiVociStorico, unisciStorico } from '@/components/concorsi/storico'
+import { fmtDataEvento, vincitoriMostrabili } from '@/components/concorsi/formato'
+import { leggiVociStorico, normalizzaTitolo, unisciStorico } from '@/components/concorsi/storico'
 import { eventiConArchivio, eventoUrl } from '@/lib/eventi'
 
 const DIR = path.join(process.cwd(), 'content')
@@ -49,7 +49,11 @@ function normalizza(raw: unknown): ConcorsoPubblico | null {
 
   const domande: DomandaQuiz[] = lista(r.domande).flatMap(d => {
     const o = d as Record<string, unknown> | null
-    const idd = testo(o?.id), t = testo(o?.testo), opzioni = stringhe(o?.opzioni)
+    // le opzioni del quiz restano ESATTAMENTE come sono nel JSON (niente trim): il gestionale confronta la risposta sul testo
+    // esatto, e un concorso importato da Base44 puo' avere un'opzione con lo spazio in coda ("Sette ") uguale alla risposta corretta.
+    // Si scartano solo le opzioni vuote.
+    const idd = testo(o?.id), t = testo(o?.testo)
+    const opzioni = lista(o?.opzioni).filter((x): x is string => typeof x === 'string' && x.trim() !== '')
     return o && idd && t && opzioni.length ? [{ id: idd, testo: t, opzioni, obbligatoria: o.obbligatoria !== false }] : []
   })
 
@@ -118,6 +122,21 @@ export function tuttiConcorsi(): ConcorsoPubblico[] {
 
 export function concorsoBySlug(slug: string): ConcorsoPubblico | undefined {
   return tuttiConcorsi().find(c => c.slug === slug)
+}
+
+/**
+ * Titolo della pagina per i motori di ricerca: quello SEO scritto nel gestionale, altrimenti il titolo del concorso. Due
+ * concorsi con lo stesso titolo (due serate dello stesso artista: nell'archivio di Base44 "Andrea Pucci" ce n'e' due, e restano
+ * due anche dopo l'importazione) avrebbero due pagine con lo stesso <title>: in quel caso si aggiunge la data dell'evento,
+ * che li distingue. Senza data, o con un titolo SEO scritto a mano, resta il titolo com'e'.
+ */
+export function titoloPagina(c: ConcorsoPubblico): string {
+  if (c.seo_title) return c.seo_title
+  const data = fmtDataEvento(c.data_evento, 'it')
+  if (!data) return c.titolo
+  const mio = normalizzaTitolo(c.titolo)
+  const omonimo = tuttiConcorsi().some(x => x.slug !== c.slug && !x.seo_title && normalizzaTitolo(x.titolo) === mio)
+  return omonimo ? `${c.titolo} (${data})` : c.titolo
 }
 
 // ── Stato a una certa ora ─────────────────────────────────────────────────────
