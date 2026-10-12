@@ -19,6 +19,9 @@ import CalendarioDate from '@/components/evento/CalendarioDate'
 import ArticoliArtista from '@/components/evento/ArticoliArtista'
 import GallerieArtista from '@/components/evento/GallerieArtista'
 import { IcFreccia } from '@/components/evento/Icone'
+import { concorsoPerEvento } from '@/lib/concorsi'
+import type { ConcorsoPubblico } from '@/components/concorsi/tipi'
+import BoxConcorsoEvento from '@/components/concorsi/BoxConcorsoEvento'
 
 const CALENDARIO = 'https://www.tuttoitalia.ch/eventi'
 
@@ -246,6 +249,10 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
   const hcat = hubCategoria(e)
   const foto = fotoScheda(e)
 
+  // Concorso ATTIVO collegato a questo evento (riquadro "Vinci i biglietti"). Mai un errore di build per questo.
+  let concorso: ConcorsoPubblico | undefined
+  try { concorso = e.passato ? undefined : concorsoPerEvento(e.id) } catch { concorso = undefined }
+
   // Dati dell'artista (tappa, tour, date, articoli, gallerie). Se per qualunque motivo il
   // calcolo fallisce la scheda esce comunque, solo senza queste sezioni: una build di
   // trecento pagine non deve fermarsi per un'anagrafica scritta male.
@@ -352,6 +359,7 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
               <PosterUfficiale src={foto.poster.src} w={foto.poster.w} h={foto.poster.h}
                 titolo={e.title} mediaPartner={e.mediaPartner} className="order-2 lg:order-none w-full max-w-[460px] mx-auto lg:max-w-none" />
             )}
+            {concorso && <BoxConcorsoEvento concorso={concorso} className="order-3 lg:order-none" />}
             {d && <BoxTappa dati={d} haCalendario={haCalendario} className="order-3 lg:order-none" />}
             <div className="order-4 lg:order-none ev-banner-fisso w-full max-w-[460px] mx-auto lg:max-w-none">
               <BannerSlot slot="evento-sidebar" variant="sidebar" lang="it" label="top" />

@@ -32,3 +32,8 @@ public/eventi-archivio-ricerca.json
 
 # generati al build (scripts/build-search-index.mjs)
 public/continua-*.json
+
+# concorsi dal gestionale, generati al build (scripts/export-concorsi.mjs): mai da committare. Anche la fixture di prova
+# (scripts/dev-fixture-concorsi.mjs) scrive qui: ignorarli evita che dei concorsi finti finiscano online per sbaglio
+content/concorsi.json
+content/concorsi-termini.json
