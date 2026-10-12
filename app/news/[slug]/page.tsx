@@ -19,6 +19,7 @@ import { eventiDellArticolo } from '@/lib/box-auto'
 import LangMark from '@/components/LangMark'
 import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID, schemaVideo, ldJson } from '@/lib/schema'
+import { competenzeAutore } from '@/lib/autori-competenze'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -104,6 +105,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: a.title, description: desc, images: a.image ? [a.image] : [], type: 'article',
       locale,
       ...(a.date ? { publishedTime: a.date } : {}),
+      ...((a as { modified?: string | null }).modified ? { modifiedTime: (a as { modified?: string | null }).modified! } : {}),
       ...(a.category_name ? { section: a.category_name.replace(/\s*\([^)]*\)\s*$/, '') } : {}),
       ...(a.tags?.length ? { tags: a.tags.slice(0, 10).map(t => t.name) } : {}),
     },
@@ -210,6 +212,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // soprattutto l'ELENCO delle immagini (hero + galleria) associate all'articolo →
   // migliore comprensione e resa nella ricerca (anche immagini).
   const descLd = (a.subtitle || '').slice(0, 250)
+  // ultima modifica vera, scritta da scripts/sync_nuovo_sito.mjs solo per gli articoli nati nel gestionale
+  const modificato = (a as { modified?: string | null }).modified
   const immaginiLd = [...new Set([a.image, ...(a.gallery || [])].filter((u): u is string => !!u && /^https?:\/\//i.test(u)))]
   const ld = {
     '@context': 'https://schema.org',
@@ -217,7 +221,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     headline: a.title,
     ...(descLd ? { description: descLd } : {}),
     ...(immaginiLd.length ? { image: immaginiLd } : {}),
-    ...(a.date ? { datePublished: a.date, dateModified: a.date } : {}),
+    ...(a.date ? { datePublished: a.date, dateModified: modificato && Date.parse(modificato) > Date.parse(a.date) ? modificato : a.date } : {}),
     inLanguage: a.lang,
     // autore collegato alla sua pagina /team/ (autorevolezza per Google e motori AI)
     author: (() => {
@@ -225,7 +229,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       const p = sl ? autoreBySlug(sl) : undefined
       // "La Redazione" e' la testata, non una persona
       if (!a.author || p?.slug === 'la-redazione') return { '@type': 'Organization', '@id': ORG_ID, name: 'tuttoItalia.ch' }
-      return { '@type': 'Person', name: autore, ...(p ? { '@id': `https://www.tuttoitalia.ch/team/${p.slug}#person`, url: `https://www.tuttoitalia.ch/team/${p.slug}`, ...(p.picture ? { image: p.picture } : {}), ...(p.position ? { jobTitle: p.position } : {}), worksFor: { '@id': ORG_ID } } : {}) }
+      return { '@type': 'Person', name: autore, ...(p ? { '@id': `https://www.tuttoitalia.ch/team/${p.slug}#person`, url: `https://www.tuttoitalia.ch/team/${p.slug}`, ...(p.picture ? { image: p.picture } : {}), ...(p.position ? { jobTitle: p.position } : {}), ...(competenzeAutore(p.slug).length ? { knowsAbout: competenzeAutore(p.slug) } : {}), worksFor: { '@id': ORG_ID } } : {}) }
     })(),
     // editore = la testata (stesso @id dei dati del layout); logo PNG: Google non accetta SVG qui
     publisher: { '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: 'tuttoItalia.ch', logo: { '@type': 'ImageObject', url: 'https://www.tuttoitalia.ch/logo-footer.png', width: 690, height: 163 } },

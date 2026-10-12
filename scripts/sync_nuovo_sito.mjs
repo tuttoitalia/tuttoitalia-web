@@ -100,7 +100,21 @@ function convert(r) {
     // Box evento/prodotto a sinistra (gestionale): chiave solo se c'e', cosi' gli articoli
     // senza box restano byte-identici nel file.
     ...(boxCta(r.box_cta) ? { box_cta: boxCta(r.box_cta) } : {}),
+    // Data dell'ultima modifica vera (dateModified per Google): chiave solo se c'e'.
+    ...(modificato(r) ? { modified: modificato(r) } : {}),
   }
+}
+
+// updated_at vale solo per gli articoli NATI nel gestionale: quelli importati da Webflow
+// hanno come updated_at il giorno dell'importazione (un articolo del 2018 "aggiornato" nel
+// 2026 sarebbe una finta freschezza, che Google penalizza). Sotto l'ora dalla data non conta.
+const ORA = 3600e3
+function modificato(r) {
+  const t = s => { const v = Date.parse(s || ''); return Number.isFinite(v) ? v : null }
+  const data = t(r.data), creato = t(r.created_at), agg = t(r.updated_at)
+  if (data === null || creato === null || agg === null) return null
+  if (Math.abs(creato - data) > 3 * 24 * ORA) return null
+  return agg - Math.max(data, creato) > ORA ? new Date(agg).toISOString() : null
 }
 
 // web_articoli.box_cta -> solo i campi noti, stringhe pulite. Senza link e senza evento

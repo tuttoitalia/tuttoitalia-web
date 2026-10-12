@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { autoriProfili, autoreBySlug, articoliByAutore } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
 import { ORG_ID, ldJson } from '@/lib/schema'
+import { competenzeAutore } from '@/lib/autori-competenze'
 
 export function generateStaticParams() {
   return autoriProfili().map(a => ({ slug: a.slug }))
@@ -72,6 +73,7 @@ export default async function AutorePage({ params }: { params: Promise<{ slug: s
       ...(a.position ? { jobTitle: a.position } : {}),
       description: bio || sintesi,
       worksFor: { '@id': ORG_ID },
+      ...(competenzeAutore(slug).length ? { knowsAbout: competenzeAutore(slug) } : {}),
       ...(sameAs.length ? { sameAs } : {}),
     },
   }
