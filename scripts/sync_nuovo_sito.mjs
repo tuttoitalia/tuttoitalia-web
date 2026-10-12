@@ -115,6 +115,7 @@ function modificato(r) {
   const data = t(r.data), creato = t(r.created_at), agg = t(r.updated_at)
   if (data === null || creato === null || agg === null) return null
   if (Math.abs(creato - data) > 3 * 24 * ORA) return null
+  if (MASSA.has(Math.floor(agg / (10 * 60e3)))) return null
   return agg - Math.max(data, creato) > ORA ? new Date(agg).toISOString() : null
 }
 
@@ -236,6 +237,15 @@ if (!DRY) {
   fs.writeFileSync(CACHE, JSON.stringify({ creato: new Date().toISOString(), righe }))
 }
 if (righe.length === 0) { console.log('Niente da sincronizzare.'); process.exit(0) }
+
+// Modifiche di massa (script che ritoccano tag o campi su centinaia di articoli insieme,
+// es. il re-tag dei 378 articoli 2026 del 12.10.2026): non sono aggiornamenti del testo,
+// quindi non diventano dateModified. Soglia: 20 articoli nella stessa finestra di 10 minuti.
+const MASSA = (() => {
+  const conta = new Map()
+  for (const r of righe) { const v = Date.parse(r.updated_at || ''); if (Number.isFinite(v)) { const k = Math.floor(v / (10 * 60e3)); conta.set(k, (conta.get(k) || 0) + 1) } }
+  return new Set([...conta].filter(([, n]) => n >= 20).map(([k]) => k))
+})()
 
 const articoli = readJson('articoli.json')
 const categorie = readJson('categorie.json')
