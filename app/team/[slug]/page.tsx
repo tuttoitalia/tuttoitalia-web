@@ -39,7 +39,11 @@ export default async function AutorePage({ params }: { params: Promise<{ slug: s
   const redazione = slug === 'la-redazione'
   // Presentazione costruita sui fatti (articoli firmati, da quando, rubriche) per chi non ha
   // ancora una biografia: una pagina autore vuota non dice niente a lettori, Google e motori AI.
-  const tutti = articoliByAutore(slug)
+  // le traduzioni non sono articoli in piu': si contano gli originali italiani (se ci sono),
+  // cosi' anche i nomi delle rubriche escono in italiano
+  const tuttiLingue = articoliByAutore(slug)
+  const soloIt = tuttiLingue.filter(x => x.lang === 'it')
+  const tutti = soloIt.length ? soloIt : tuttiLingue
   const sintesi = (() => {
     if (!tutti.length) return ''
     const anni = tutti.map(x => (x.date || '').slice(0, 4)).filter(Boolean).sort()
