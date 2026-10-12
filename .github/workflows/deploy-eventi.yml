@@ -58,6 +58,9 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           node scripts/export-eventi.mjs
+          # concorsi attivi collegati agli eventi (riquadro "Vinci i biglietti" nella scheda): se non
+          # riesce si va avanti senza, la scheda esce lo stesso
+          node scripts/export-concorsi.mjs || echo "::warning::concorsi non aggiornati, proseguo senza"
           node scripts/generate-og-cards.mjs || echo "::warning::og-card non rigenerate, proseguo"
           node scripts/build-search-index.mjs || echo "::warning::search-index non rigenerato, proseguo"
           npx next build
