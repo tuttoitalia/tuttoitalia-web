@@ -189,6 +189,24 @@ prova('archivio vero: quattro senza data, quattro con immagine piccola', () => {
   assert.equal(new Set(archivio.map(v => v.slug)).size, 28, 'indirizzi tutti diversi')
 })
 
+// ── 3b. nomi dei vincitori: il sito non si fida e non mostra mai un cognome intero, un'email o un telefono ──────────
+prova('nomeVincitoreSicuro: abbreviato resta, nome intero si riduce, email e telefoni cadono', () => {
+  assert.equal(F.nomeVincitoreSicuro('Laura F.'), 'Laura F.')
+  assert.equal(F.nomeVincitoreSicuro('Maria Camilla R.'), 'Maria Camilla R.', 'due nomi e iniziale: gia abbreviato')
+  assert.equal(F.nomeVincitoreSicuro('  Laura   Ferrari '), 'Laura F.', 'cognome intero: ridotto all iniziale')
+  assert.equal(F.nomeVincitoreSicuro('Maria Camilla Rossi'), 'Maria R.')
+  assert.equal(F.nomeVincitoreSicuro('laura.ferrari@example.com'), null, 'email')
+  assert.equal(F.nomeVincitoreSicuro('0791234567'), null, 'telefono senza spazi')
+  assert.equal(F.nomeVincitoreSicuro('079 123 45 67'), null, 'telefono con spazi')
+  assert.equal(F.nomeVincitoreSicuro('Alice'), 'Alice', 'una parola sola, come nell archivio di Base44')
+  assert.equal(F.nomeVincitoreSicuro('   '), null); assert.equal(F.nomeVincitoreSicuro(null), null); assert.equal(F.nomeVincitoreSicuro(undefined), null)
+})
+prova('vincitoriMostrabili: toglie le righe non mostrabili e ripulisce il premio', () => {
+  const r = F.vincitoriMostrabili([{ nome: 'Laura Ferrari', premio: ' 1x biglietti ' }, { nome: 'a@b.ch', premio: 'x' }, { nome: '', premio: 'y' }, null, { nome: 'Test C.' }])
+  assert.deepEqual(r, [{ nome: 'Laura F.', premio: '1x biglietti' }, { nome: 'Test C.', premio: '' }])
+  assert.deepEqual(F.vincitoriMostrabili(null), []); assert.deepEqual(F.vincitoriMostrabili(undefined), [])
+})
+
 // ── 4. orari del modulo (pausa di 6 ore, quiz fermo) ─────────────────────────────────────────────────────────────
 prova('fmtOraSempre: ora di Zurigo, anche a mezzanotte', () => {
   assert.equal(F.fmtOraSempre('2026-10-22T10:30:00.000Z'), '12:30')           // ora legale
@@ -320,6 +338,19 @@ prova('lib/concorsi: riepilogoSvolti conta i soli conclusi e i soli nomi mostrab
   // non conta: chiuso da estrarre, scaduto, attivo, futuro
   const senzaArchivio = L.tuttiConcorsi().filter(c => !c.storico && L.faseConcorso(c, adesso) === 'estratto').map(c => c.slug).sort()
   assert.deepEqual(senzaArchivio, ['datato-pubblicato', 'estratto', 'nek', 'senza-data-term'])
+})
+// Il totale che si legge in /concorsi nel giorno dello spegnimento di Base44: solo l'archivio, nessun concorso del gestionale
+fs.mkdirSync(path.join(tmp, 'solo-archivio/content'), { recursive: true })
+fs.writeFileSync(path.join(tmp, 'solo-archivio/content/concorsi.json'), '[]')
+fs.writeFileSync(path.join(tmp, 'solo-archivio/content/concorsi-termini.json'), '[]')
+fs.copyFileSync(path.join(ROOT, 'content/concorsi-storico.json'), path.join(tmp, 'solo-archivio/content/concorsi-storico.json'))
+process.chdir(path.join(tmp, 'solo-archivio'))
+const L2 = await importa('lib/concorsi.ts', '?v=2')
+process.chdir(cwdPrima)
+prova('lib/concorsi: con il solo archivio il totale e 28 concorsi svolti e 104 vincitori, nessun concorso in corso', () => {
+  assert.deepEqual(L2.riepilogoSvolti(adesso), { concorsi: 28, vincitori: 104 })
+  assert.equal(L2.concorsiAttivi(adesso).length, 0)
+  assert.equal(L2.concorsiTerminati(adesso).length, 28)
 })
 prova('lib/concorsi: termini con id, scelti e ripuliti', () => {
   const t = L.terminiDelConcorso(per('attivo'))
