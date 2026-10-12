@@ -18,7 +18,7 @@ import BoxCta, { BoxEventiMulti } from '@/components/BoxCta'
 import { eventiDellArticolo } from '@/lib/box-auto'
 import LangMark from '@/components/LangMark'
 import { imgProps, imgCorpo, imgW } from '@/lib/img'
-import { ORG_ID } from '@/lib/schema'
+import { ORG_ID, schemaVideo, ldJson } from '@/lib/schema'
 import type { ReactNode } from 'react'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -154,7 +154,13 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // Link alla pagina del giornalista (/team/<slug>) se ha un profilo: così la
   // firma dell'articolo diventa cliccabile e porta a tutti i suoi articoli.
   const slugAutore = autoreSlug(a.author)
-  const autoreUrl = slugAutore && autoreBySlug(slugAutore) ? `/team/${slugAutore}` : null
+  const profilo = slugAutore && !lettera ? autoreBySlug(slugAutore) : undefined
+  const autoreUrl = profilo ? `/team/${profilo.slug}` : null
+  // Volto di chi firma (se ha un profilo con foto), altrimenti le iniziali
+  const avatar = (px: number, testo: string) => profilo?.picture
+    // eslint-disable-next-line @next/next/no-img-element
+    ? <img src={imgW(profilo.picture, px * 2)} alt={autore} width={px} height={px} loading="lazy" className="rounded-full object-cover bg-line flex-none" style={{ width: px, height: px }} />
+    : <span className={`rounded-full bg-line flex items-center justify-center font-cooper font-bold ${testo} text-night flex-none`} style={{ width: px, height: px }}>{iniziali(autore)}</span>
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
   // box evento: quello scelto nel gestionale, altrimenti gli eventi del calendario di cui l'articolo parla
   const evAuto = a.box_cta ? [] : eventiDellArticolo(a)
@@ -217,7 +223,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     author: (() => {
       const sl = autoreSlug(a.author)
       const p = sl ? autoreBySlug(sl) : undefined
-      return a.author ? { '@type': 'Person', name: autore, ...(p ? { url: `https://www.tuttoitalia.ch/team/${p.slug}` } : {}) } : { '@type': 'Organization', '@id': ORG_ID, name: 'tuttoItalia.ch' }
+      // "La Redazione" e' la testata, non una persona
+      if (!a.author || p?.slug === 'la-redazione') return { '@type': 'Organization', '@id': ORG_ID, name: 'tuttoItalia.ch' }
+      return { '@type': 'Person', name: autore, ...(p ? { '@id': `https://www.tuttoitalia.ch/team/${p.slug}#person`, url: `https://www.tuttoitalia.ch/team/${p.slug}`, ...(p.picture ? { image: p.picture } : {}), ...(p.position ? { jobTitle: p.position } : {}), worksFor: { '@id': ORG_ID } } : {}) }
     })(),
     // editore = la testata (stesso @id dei dati del layout); logo PNG: Google non accetta SVG qui
     publisher: { '@type': 'NewsMediaOrganization', '@id': ORG_ID, name: 'tuttoItalia.ch', logo: { '@type': 'ImageObject', url: 'https://www.tuttoitalia.ch/logo-footer.png', width: 690, height: 163 } },
@@ -239,11 +247,14 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     url: shareUrl,
     isAccessibleForFree: true,
   } : ld
+  // Scheda dei video (VideoObject): su Webflow c'era, nel sito nuovo mancava
+  const ldVideo = schemaVideo(a, shareUrl)
 
   return (
     <div>
       <LangMark lang={a.lang} traduzioni={traduzioniDi(a.slug)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ldFinale) }} />
+      {ldVideo && <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ldVideo)} />}
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
       <div className="border-t border-line">
         {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'
@@ -309,9 +320,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               qui sotto puo' restare agganciato mentre si legge, fino alla fine dell'articolo */}
           <aside className="mb-8 lg:mb-0 lg:self-stretch">
             <div className="flex lg:flex-col items-center lg:items-start gap-4">
-              <span className="w-[65px] h-[65px] rounded-full bg-line flex items-center justify-center font-cooper font-bold text-[20px] text-night flex-none">
-                {iniziali(autore)}
-              </span>
+              {avatar(65, 'text-[20px]')}
               <div>
                 <div className="meta-text">{lettera ? tl.inviataDa : SCRITTO_DA[a.lang]}</div>
                 {autoreUrl ? (
@@ -383,9 +392,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
               {/* box autore in fondo — fine articolo (100% barra lettura) */}
               <div id="art-fine" className="border-t border-line mt-8 pt-4 pb-2 flex items-center gap-3.5">
-                <span className="w-[52px] h-[52px] rounded-full bg-line flex items-center justify-center font-cooper font-bold text-[18px] text-night flex-none">
-                  {iniziali(autore)}
-                </span>
+                {avatar(52, 'text-[18px]')}
                 <div>
                   <div className="meta-text">{lettera ? tl.inviataDa : SCRITTO_DA[a.lang]}</div>
                   {autoreUrl ? (
@@ -393,6 +400,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   ) : (
                     <div className="font-cooper font-semibold text-[16px] text-ink">{autore}</div>
                   )}
+                  {profilo?.position && <div className="meta-text mt-0.5">{profilo.position}</div>}
                 </div>
               </div>
             </div>

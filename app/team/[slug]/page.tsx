@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { autoriProfili, autoreBySlug, articoliByAutore } from '@/lib/content'
 import ArticleCard from '@/components/ArticleCard'
+import { ORG_ID, ldJson } from '@/lib/schema'
 
 export function generateStaticParams() {
   return autoriProfili().map(a => ({ slug: a.slug }))
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const bio = a.bio.it || a.bio.en || a.bio.de || a.bio.fr || ''
   return {
     title: `${a.nome}${a.position ? ' — ' + a.position : ''}`,
-    description: bio,
+    description: bio || `${a.nome}${a.position ? `, ${a.position}` : ''}: tutti gli articoli su tuttoItalia.ch.`,
     alternates: { canonical: `https://www.tuttoitalia.ch/team/${slug}` },
     openGraph: { title: a.nome, description: bio, images: a.picture ? [a.picture] : [], type: 'profile' },
   }
@@ -35,9 +36,45 @@ export default async function AutorePage({ params }: { params: Promise<{ slug: s
   arts = arts.slice(0, 24)
 
   const iniziali = a.nome.split(/\s+/).map(s => s[0]).slice(0, 2).join('').toUpperCase()
+  const redazione = slug === 'la-redazione'
+  // Presentazione costruita sui fatti (articoli firmati, da quando, rubriche) per chi non ha
+  // ancora una biografia: una pagina autore vuota non dice niente a lettori, Google e motori AI.
+  const tutti = articoliByAutore(slug)
+  const sintesi = (() => {
+    if (!tutti.length) return ''
+    const anni = tutti.map(x => (x.date || '').slice(0, 4)).filter(Boolean).sort()
+    const conta = new Map<string, number>()
+    for (const x of tutti) {
+      const r = (x.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim()
+      if (r) conta.set(r, (conta.get(r) || 0) + 1)
+    }
+    const rub = [...conta.entries()].sort((p, q) => q[1] - p[1]).slice(0, 3).map(r => r[0])
+    const elenco = rub.length > 1 ? `${rub.slice(0, -1).join(', ')} e ${rub[rub.length - 1]}` : rub[0]
+    const chi = redazione ? 'La redazione di tuttoItalia.ch firma' : `${a.nome} firma`
+    return `${chi} ${tutti.length} articoli${anni[0] ? ` dal ${anni[0]}` : ''}${elenco ? `, soprattutto nelle rubriche ${elenco}` : ''}.`
+  })()
+  const url = `https://www.tuttoitalia.ch/team/${slug}`
+  const sameAs = [a.linkedin, a.twitter].filter((s): s is string => !!s && /^https?:\/\//.test(s))
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url,
+    mainEntity: redazione ? { '@id': ORG_ID } : {
+      '@type': 'Person',
+      '@id': `${url}#person`,
+      name: a.nome,
+      url,
+      ...(a.picture ? { image: a.picture } : {}),
+      ...(a.position ? { jobTitle: a.position } : {}),
+      description: bio || sintesi,
+      worksFor: { '@id': ORG_ID },
+      ...(sameAs.length ? { sameAs } : {}),
+    },
+  }
 
   return (
     <div className="container-tt py-8 sm:py-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
       {/* ===== Banner + avatar sovrapposto (come 20min) ===== */}
       <div className="relative">
         <div className="h-[180px] sm:h-[240px] rounded-2xl overflow-hidden bg-gradient-to-br from-night via-[#242424] to-[#3a1414] flex items-center justify-center">
@@ -68,8 +105,11 @@ export default async function AutorePage({ params }: { params: Promise<{ slug: s
       <hr className="my-6 sm:my-7 border-line" />
 
       {/* ===== Bio ===== */}
-      {bio && (
-        <p className="max-w-[820px] font-sans text-[17px] sm:text-[18px] leading-[28px] sm:leading-[30px] text-corpo">{bio}</p>
+      {(bio || sintesi) && (
+        <div className="max-w-[820px] font-sans text-[17px] sm:text-[18px] leading-[28px] sm:leading-[30px] text-corpo space-y-3">
+          {bio && <p>{bio}</p>}
+          {sintesi && <p>{sintesi}</p>}
+        </div>
       )}
 
       {/* ===== Contatti: email + LinkedIn (come 20min) ===== */}

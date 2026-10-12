@@ -80,5 +80,47 @@ export function schemaRaccolta(o: { nome: string; descrizione: string; url: stri
   }
 }
 
+/** Video di un articolo (campo video + iframe YouTube/Vimeo nel testo), senza doppioni. */
+export function videoDiArticolo(a: Pick<Articolo, 'video' | 'body'>): { embed: string; yt: string | null }[] {
+  const srcs = [a.video, ...[...(a.body || '').matchAll(/<iframe[^>]*?\ssrc="([^"]+)"/gi)].map(m => m[1])]
+  const visti = new Set<string>()
+  const out: { embed: string; yt: string | null }[] = []
+  for (const s0 of srcs) {
+    if (!s0) continue
+    // embedly incapsula il video vero nel parametro src
+    let s = s0.replace(/&amp;/g, '&')
+    const emb = s.match(/embedly\.com\/widgets\/media\.html\?[^"]*?src=([^&]+)/)
+    if (emb) s = decodeURIComponent(emb[1])
+    const yt = s.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/)
+    const vi = s.match(/vimeo\.com\/(?:video\/)?(\d+)/)
+    const embed = yt ? `https://www.youtube.com/embed/${yt[1]}` : vi ? `https://player.vimeo.com/video/${vi[1]}` : null
+    if (!embed || visti.has(embed)) continue
+    visti.add(embed)
+    out.push({ embed, yt: yt ? yt[1] : null })
+  }
+  return out
+}
+
+/** VideoObject per ogni video dell'articolo: Google Video e motori AI li riconoscono come video.
+ *  Data = pubblicazione dell'articolo (ISO 8601), titolo e descrizione dell'articolo. */
+export function schemaVideo(a: Articolo, url: string) {
+  if (!a.date) return null
+  const desc = (a.subtitle || a.title).slice(0, 300)
+  const video = videoDiArticolo(a).map((v, i, tutti) => ({
+    '@type': 'VideoObject',
+    name: tutti.length > 1 ? `${a.title} (video ${i + 1})` : a.title,
+    description: desc,
+    uploadDate: a.date,
+    thumbnailUrl: v.yt ? [`https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg`] : [a.image || a.thumb].filter(Boolean),
+    embedUrl: v.embed,
+    ...(v.yt ? { contentUrl: `https://www.youtube.com/watch?v=${v.yt}` } : {}),
+    inLanguage: a.lang,
+    publisher: { '@id': ORG_ID },
+    isPartOf: { '@id': url },
+  })).filter(v => v.thumbnailUrl.length)
+  if (!video.length) return null
+  return { '@context': 'https://schema.org', '@graph': video }
+}
+
 /** <script type="application/ld+json"> sicuro (niente </script> nel testo). */
 export const ldJson = (dati: unknown) => ({ __html: JSON.stringify(dati).replace(/</g, '\\u003c') })

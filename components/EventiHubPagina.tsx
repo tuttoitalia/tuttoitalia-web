@@ -7,6 +7,8 @@ import {
 } from '@/lib/eventi-hub'
 import EventoCard from '@/components/EventoCard'
 import BannerSlot from '@/components/BannerSlot'
+import FaqSezione from '@/components/FaqSezione'
+import { faqHub } from '@/lib/faq'
 
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
   'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
@@ -149,6 +151,8 @@ export default function EventiHubPagina({ hub }: { hub: Hub }) {
             </Link>
           </div>
         )}
+
+        <FaqSezione faq={faqHub(hub, eventi)} className="mt-12" />
 
         <div className="mt-12">
           <BannerSlot slot="eventi-hub" variant="leaderboard" lang="it" label="top" />
