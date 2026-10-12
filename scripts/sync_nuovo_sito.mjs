@@ -194,8 +194,15 @@ async function fetchRighe() {
     return fetchPagine('*')
   }
   const vecchie = new Map(copia.filter(r => r?.id).map(r => [r.id, r]))
-  const elenco = await fetchPagine('id,updated_at')
-  const cambiati = new Set(elenco.filter(x => !x.updated_at || vecchie.get(x.id)?.updated_at !== x.updated_at).map(x => x.id))
+  // Non basta updated_at: il trigger web_articoli_touch nel DB non c'e' (scoperto il
+  // 12.10.2026, articolo ripubblicato rimasto vecchio online). Una ripubblicazione cambia
+  // comunque published_at, un cambio di data cambia data.
+  const CHIAVI = ['updated_at', 'published_at', 'data']
+  const elenco = await fetchPagine('id,' + CHIAVI.join(','))
+  const cambiati = new Set(elenco.filter(x => {
+    const v = vecchie.get(x.id)
+    return !v || !x.updated_at || CHIAVI.some(k => (v[k] ?? null) !== (x[k] ?? null))
+  }).map(x => x.id))
   const nuove = new Map()
   const lista = [...cambiati]
   for (let i = 0; i < lista.length; i += 80) {
