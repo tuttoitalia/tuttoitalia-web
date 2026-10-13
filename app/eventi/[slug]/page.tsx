@@ -20,6 +20,7 @@ import ArticoliArtista from '@/components/evento/ArticoliArtista'
 import GallerieArtista from '@/components/evento/GallerieArtista'
 import { IcFreccia } from '@/components/evento/Icone'
 import FaqSezione from '@/components/FaqSezione'
+import DomandeEvento from '@/components/DomandeEvento'
 import { faqEvento } from '@/lib/faq'
 
 const CALENDARIO = 'https://www.tuttoitalia.ch/eventi'
@@ -385,6 +386,8 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
         )}
         {d && gallerie.length > 0 && <GallerieArtista nome={d.nome} gallerie={gallerie} />}
         <FaqSezione faq={faqEvento(e, { annullata: annullata || e.stato === 'Annullato', rimandata: rimandata || e.stato === 'Rimandato' })} className="mt-14" />
+        {/* Domande e commenti dei lettori: privata alla redazione, domanda pubblica, commento */}
+        <DomandeEvento eventoId={e.id} titolo={e.title} dataEvento={e.date ? `${dataLunga}${e.time ? `, ore ${e.time}` : ''}` : null} />
       </div>
 
       {/* ===== Eventi correlati ===== */}

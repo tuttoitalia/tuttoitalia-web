@@ -8,7 +8,7 @@ import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
-type Commento = {
+export type Commento = {
   id: string
   nome: string
   testo: string
@@ -21,7 +21,7 @@ type Commento = {
 
 type Membro = { token: string; nome: string } | null
 
-const T: Record<string, Record<string, string>> = {
+export const T: Record<string, Record<string, string>> = {
   it: {
     titolo: 'Commenti', spunto: 'Lo spunto della redazione', scrivi: 'Scrivi un commento…',
     invia: 'Pubblica', rispondi: 'Rispondi', rispondiA: 'Rispondi a', annulla: 'Annulla',
@@ -170,8 +170,8 @@ export default function Commenti({ slug }: { slug: string }) {
 }
 
 // ── Riga commento con risposte annidate e reazioni ──────────────────────────
-function CommentoRiga({ c, figli, t, slug, membro, onCambia }:
-  { c: Commento; figli: Commento[]; t: Record<string, string>; slug: string; membro: Membro; onCambia: () => void }) {
+export function CommentoRiga({ c, figli, t, slug, membro, onCambia, extra }:
+  { c: Commento; figli: Commento[]; t: Record<string, string>; slug: string; membro: Membro; onCambia: () => void; extra?: Record<string, string> }) {
   const [rispondendo, setRispondendo] = useState(false)
   const [su, setSu] = useState(c.su)
   const [giu, setGiu] = useState(c.giu)
@@ -214,7 +214,7 @@ function CommentoRiga({ c, figli, t, slug, membro, onCambia }:
 
           {rispondendo && membro && (
             <div className="mt-3">
-              <Composer slug={slug} membro={membro} t={t} parentId={c.id} compatto
+              <Composer slug={slug} membro={membro} t={t} parentId={c.id} compatto extra={extra}
                 onNuovo={() => { setRispondendo(false); onCambia() }} />
             </div>
           )}
@@ -222,7 +222,7 @@ function CommentoRiga({ c, figli, t, slug, membro, onCambia }:
           {figli.length > 0 && (
             <div className="mt-4 space-y-4">
               {figli.map(f => (
-                <CommentoRiga key={f.id} c={f} figli={[]} t={t} slug={slug} membro={membro} onCambia={onCambia} />
+                <CommentoRiga key={f.id} c={f} figli={[]} t={t} slug={slug} membro={membro} onCambia={onCambia} extra={extra} />
               ))}
             </div>
           )}
@@ -233,8 +233,9 @@ function CommentoRiga({ c, figli, t, slug, membro, onCambia }:
 }
 
 // ── Composer (nuovo commento o risposta) ────────────────────────────────────
-function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci }:
-  { slug: string; membro: Membro; t: Record<string, string>; parentId?: string; compatto?: boolean; onNuovo: () => void; onEsci?: () => void }) {
+export function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci, extra }:
+  { slug: string; membro: Membro; t: Record<string, string>; parentId?: string; compatto?: boolean; onNuovo: () => void; onEsci?: () => void
+    extra?: Record<string, string> }) {
   const [testo, setTesto] = useState('')
   const [invio, setInvio] = useState(false)
   const [err, setErr] = useState('')
@@ -246,7 +247,7 @@ function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci }:
       const r = await fetch(`${ADMIN}/api/pubblico/commenti`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${membro!.token}` },
-        body: JSON.stringify({ articolo: slug, testo: testo.trim(), parent_id: parentId || null }),
+        body: JSON.stringify({ ...extra, articolo: slug, testo: testo.trim(), parent_id: parentId || null }),
       })
       if (!r.ok) throw new Error()
       setTesto(''); onNuovo()
@@ -278,7 +279,7 @@ function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci }:
 }
 
 // ── Gate login/registrazione inline (resta sulla pagina) ────────────────────
-function AuthGate({ t, lang, onEntra }: { t: Record<string, string>; lang: string; onEntra: (m: { token: string; nome: string }) => void }) {
+export function AuthGate({ t, lang, onEntra }: { t: Record<string, string>; lang: string; onEntra: (m: { token: string; nome: string }) => void }) {
   const [aperto, setAperto] = useState(false)
   const [modo, setModo] = useState<'login' | 'registra' | 'reset'>('login')
   const [nome, setNome] = useState('')
