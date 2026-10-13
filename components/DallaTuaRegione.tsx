@@ -78,6 +78,7 @@ function perVicinanza(cards: CardRegione[], p: Posizione | null): CardRegione[] 
 // Zona decisa (menu, profilo o posizione scelta): da qui in poi il geo IP ancora in volo non la tocca piu'.
 function mostra(z: ZonaFascia) {
   document.documentElement.removeAttribute('data-zona-provvisoria')
+  document.documentElement.removeAttribute('data-zona-auto')
   document.documentElement.setAttribute('data-zona', z)
 }
 

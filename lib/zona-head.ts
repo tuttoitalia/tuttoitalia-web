@@ -18,12 +18,16 @@ export const LS_POS = 'zona-posizione'
 // Ordine: (0) ?zona= nell'URL, (1) scelta manuale di questa sessione, (1b) posizione
 // scritta dal lettore («Modifica posizione»), (2) zona
 // automatica ricordata (7 giorni), (3) prima visita in home: la Svizzera tedesca (la zona
-// con piu' lettori). (2) e (3) sono provvisorie: in home il geo IP viene chiesto SEMPRE e
-// le corregge sul posto, cosi chi era a Zurigo e oggi si collega dall'Italia non vede
-// piu' la zona svizzera ricordata. Dall'Italia la zona e' 'italia' (solo notizie
-// sull'Italia, se ci sono); da qualunque altro paese nessuna fascia. Finche' la zona e'
-// provvisoria la fascia occupa il suo spazio ma resta invisibile (globals.css): chi e'
-// in Italia non vede mai, nemmeno per un istante, notizie di una zona svizzera.
+// con piu' lettori; col fuso orario italiano 'italia'). In home il geo IP viene chiesto
+// SEMPRE e corregge (2) e (3) sul posto, cosi chi era a Zurigo e oggi si collega
+// dall'Italia non vede piu' la zona svizzera ricordata. Dall'Italia la zona e' 'italia'
+// (solo notizie sull'Italia, se ci sono); da qualunque altro paese nessuna fascia.
+// Se la zona e' coerente col fuso orario del dispositivo (zona svizzera con fuso
+// svizzero, 'italia' con fuso italiano) la fascia si vede SUBITO (data-zona-auto) e il
+// geo IP la cambia solo se serve: prima restava invisibile fino alla risposta del geo e
+// in home c'era un buco bianco (13.10.2026). Altrimenti la zona e' provvisoria
+// (data-zona-provvisoria): la fascia occupa il suo spazio ma resta invisibile
+// (globals.css), cosi chi e' in Italia non vede mai notizie di una zona svizzera.
 // data-paese="it" (su TUTTE le pagine): il lettore e' in Italia (fuso orario italiano,
 // posizione italiana scelta a mano o geo IP italiano ricordato). Serve ai banner: niente
 // segnaposto svizzeri (globals.css) e luogo=it all'ad-server (lib/banner-luogo.ts).
@@ -42,15 +46,17 @@ if(ok(z)){d.setAttribute('data-zona',z);return}
 var ps=null;try{ps=JSON.parse(localStorage.getItem('${LS_POS}')||'null')}catch(e){}if(ps&&ok(ps.z)){d.setAttribute('data-zona',ps.z);return}
 var home=/^\\/(de|fr|en)?\\/?$/.test(location.pathname),c=null;
 try{c=JSON.parse(localStorage.getItem('${LS_AUTO}')||'null');if(c&&!(Date.now()-c.t<6048e5))c=null}catch(e){}
-if(c&&ok(c.z))d.setAttribute('data-zona',c.z);else if(!c&&home)d.setAttribute('data-zona','tedesca');
+var ch=/^Europe\\/(Zurich|Busingen)$/.test(tz),gz=(c&&ok(c.z))?c.z:(!c&&home)?(fi?'italia':'tedesca'):null;
+if(gz)d.setAttribute('data-zona',gz);
 if(!home)return;
-d.setAttribute('data-zona-provvisoria','1');
+d.setAttribute(gz&&(gz==='italia'?fi:ch)?'data-zona-auto':'data-zona-provvisoria','1');
+var fine=function(){d.removeAttribute('data-zona-provvisoria')};
 fetch('${ADMIN}/api/pubblico/geo').then(function(r){return r.ok?r.json():null}).then(function(g){
-if(!g){d.removeAttribute('data-zona-provvisoria');return}var p=String(g.country||'').toUpperCase(),n=(p==='IT'||p==='SM'||p==='VA'||(p==='CH'&&fi))?'italia':(p==='CH'&&ok(g.zona))?g.zona:'nessuna';
+if(!g){fine();return}var p=String(g.country||'').toUpperCase(),n=(p==='IT'||p==='SM'||p==='VA'||(p==='CH'&&fi))?'italia':(p==='CH'&&ok(g.zona))?g.zona:'nessuna';
 try{localStorage.setItem('${LS_AUTO}',JSON.stringify({z:n,t:Date.now()}))}catch(e){}
 if(n==='italia')d.setAttribute('data-paese','it');else if(!fi)d.removeAttribute('data-paese');
-if(!d.getAttribute('data-zona-provvisoria'))return;
-d.removeAttribute('data-zona-provvisoria');
-if(n==='nessuna')d.removeAttribute('data-zona');else d.setAttribute('data-zona',n);
-}).catch(function(){d.removeAttribute('data-zona-provvisoria')});
+if(!d.hasAttribute('data-zona-provvisoria')&&!d.hasAttribute('data-zona-auto'))return;
+fine();d.removeAttribute('data-zona-auto');
+if(n==='nessuna')d.removeAttribute('data-zona');else if(d.getAttribute('data-zona')!==n)d.setAttribute('data-zona',n);
+}).catch(fine);
 }catch(e){}})();`
