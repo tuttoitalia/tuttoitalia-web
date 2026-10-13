@@ -261,10 +261,24 @@ const categorie = readJson('categorie.json')
 const bySlug = new Map(articoli.map((a, i) => [a.slug, i]))
 const catSet = new Set(categorie.map(c => `${c.slug}__${c.lang}`))
 
-let nuovi = 0, aggiornati = 0, catNuove = 0
+// Stesso articolo = stesso id (o lo stesso id Webflow per quelli importati), non stesso slug:
+// fondendo solo per slug, uno slug corretto nel gestionale lasciava nell'archivio anche la
+// voce col vecchio slug, la pagina vecchia restava online e il suo redirect 301 veniva
+// saltato perche' "la pagina esiste" (13.10.2026, 33 slug troncati corretti).
+const byId = new Map(articoli.map((a, i) => [String(a.id), i]))
+let nuovi = 0, aggiornati = 0, catNuove = 0, rinominati = 0
 for (const r of righe) {
   if (!r.slug || !r.lang) { console.log(`   ! saltato (slug/lang mancante): ${r.id}`); continue }
   const a = convert(r)
+  const iPrima = byId.get(String(r.id)) ?? (r.webflow_id ? byId.get(String(r.webflow_id)) : undefined)
+  if (iPrima !== undefined && articoli[iPrima] && articoli[iPrima].slug !== a.slug && !bySlug.has(a.slug)) {
+    const vecchioSlug = articoli[iPrima].slug
+    bySlug.delete(vecchioSlug)
+    bySlug.set(a.slug, iPrima)
+    articoli[iPrima] = { ...articoli[iPrima], slug: a.slug }
+    console.log(`   ~ slug cambiato: ${vecchioSlug} -> ${a.slug}`)
+    rinominati++
+  }
   if (bySlug.has(a.slug)) {
     // Tag: se nel gestionale l'articolo non ne ha (succede per centinaia di articoli importati
     // da Webflow), si tengono quelli dell'archivio. Senza, il sito perdeva ~4.000 tag:
@@ -280,7 +294,18 @@ for (const r of righe) {
     console.log(`   + categoria nuova: ${a.category_slug} (${a.lang})`)
   }
 }
-console.log(`Riepilogo: nuovi ${nuovi}, aggiornati ${aggiornati}, categorie nuove ${catNuove}`)
+// Voci rimaste col vecchio slug da giri precedenti (gia' duplicate prima di questa correzione):
+// se lo stesso id compare due volte, resta solo quella con lo slug attuale del gestionale.
+const slugAttuale = new Map(righe.filter(r => r.slug).flatMap(r => [[String(r.id), r.slug], ...(r.webflow_id ? [[String(r.webflow_id), r.slug]] : [])]))
+const primaDiPulire = articoli.length
+for (let i = articoli.length - 1; i >= 0; i--) {
+  const s = slugAttuale.get(String(articoli[i].id))
+  if (s && articoli[i].slug !== s && articoli.some(x => x.slug === s)) {
+    console.log(`   - tolta voce col vecchio slug: ${articoli[i].slug}`)
+    articoli.splice(i, 1)
+  }
+}
+console.log(`Riepilogo: nuovi ${nuovi}, aggiornati ${aggiornati}, slug cambiati ${rinominati}, voci vecchie tolte ${primaDiPulire - articoli.length}, categorie nuove ${catNuove}`)
 
 // ── Collegamenti fra lingue decisi nel gestionale ──────────────────────────
 // «Traduci + collega» salva sulle righe versione_it/de/fr/en (id delle sorelle).
