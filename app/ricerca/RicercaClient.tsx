@@ -12,10 +12,10 @@ type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; 
 const norm = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 
 const L: Record<Lang, { chiedi: string; cerca: string; ph: string; ris: (n: number) => string; nessuno: string }> = {
-  it: { chiedi: 'Chiedi a Tuttoitalia', cerca: 'Cerca tra gli articoli', ph: 'Cerca articoli, rubriche…', ris: n => `${n} risultati`, nessuno: 'Nessun risultato' },
-  de: { chiedi: 'Frag Tuttoitalia', cerca: 'In den Artikeln suchen', ph: 'Artikel, Rubriken suchen…', ris: n => `${n} Ergebnisse`, nessuno: 'Keine Ergebnisse' },
-  fr: { chiedi: 'Demande à Tuttoitalia', cerca: 'Chercher dans les articles', ph: 'Rechercher articles, rubriques…', ris: n => `${n} résultats`, nessuno: 'Aucun résultat' },
-  en: { chiedi: 'Ask Tuttoitalia', cerca: 'Search the articles', ph: 'Search articles, sections…', ris: n => `${n} results`, nessuno: 'No results' },
+  it: { chiedi: 'Hai una domanda?', cerca: 'Cerca su www.tuttoitalia.ch', ph: 'Cerca articoli, rubriche…', ris: n => `${n} risultati`, nessuno: 'Nessun risultato' },
+  de: { chiedi: 'Hast du eine Frage?', cerca: 'Auf www.tuttoitalia.ch suchen', ph: 'Artikel, Rubriken suchen…', ris: n => `${n} Ergebnisse`, nessuno: 'Keine Ergebnisse' },
+  fr: { chiedi: 'Vous avez une question ?', cerca: 'Rechercher sur www.tuttoitalia.ch', ph: 'Rechercher articles, rubriques…', ris: n => `${n} résultats`, nessuno: 'Aucun résultat' },
+  en: { chiedi: 'Have a question?', cerca: 'Search www.tuttoitalia.ch', ph: 'Search articles, sections…', ris: n => `${n} results`, nessuno: 'No results' },
 }
 
 export default function RicercaClient() {
@@ -76,15 +76,9 @@ export default function RicercaClient() {
     <div className="container-tt py-8 min-h-[60vh]">
       {/* Due colonne (chat + ricerca); a tutta pagina quando si dialoga */}
       <div className={chatActive ? 'block' : 'grid lg:grid-cols-2 gap-y-12'}>
-        {/* ── Sinistra: Chiedi a Tuttoitalia (chat) ── */}
-        <section className={chatActive ? '' : 'lg:pr-12'}>
-          <div className="bordered-title"><h1 className="bt-heading text-[24px]">{t.chiedi}</h1></div>
-          <ChiediChat lang={lang} onActiveChange={setChatActive} />
-        </section>
-
-        {/* ── Destra: ricerca tra gli articoli (nascosta durante la conversazione) ── */}
-        <section className={`lg:pl-12 lg:border-l lg:border-line lg:shadow-[-18px_0_24px_-22px_rgba(0,0,0,0.35)] ${chatActive ? 'hidden' : ''}`}>
-          <div className="bordered-title"><h2 className="bt-heading text-[24px]">{t.cerca}</h2></div>
+        {/* ── Sinistra: ricerca tra gli articoli (nascosta durante la conversazione) ── */}
+        <section className={chatActive ? 'hidden' : 'lg:pr-12'}>
+          <div className="bordered-title"><h1 className="bt-heading text-[24px]">{t.cerca}</h1></div>
           <input
             type="search" value={q} onChange={e => setQ(e.target.value)}
             placeholder={t.ph}
@@ -109,6 +103,12 @@ export default function RicercaClient() {
               </Link>
             ))}
           </div>
+        </section>
+
+        {/* ── Destra: Hai una domanda? (chat), a tutta pagina quando si dialoga ── */}
+        <section className={chatActive ? '' : 'lg:pl-12 lg:border-l lg:border-line lg:shadow-[-18px_0_24px_-22px_rgba(0,0,0,0.35)]'}>
+          <div className="bordered-title"><h2 className="bt-heading text-[24px]">{t.chiedi}</h2></div>
+          <ChiediChat lang={lang} onActiveChange={setChatActive} />
         </section>
       </div>
     </div>
