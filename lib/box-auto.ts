@@ -10,6 +10,11 @@ import type { Articolo } from './content'
 //    ~6 mesi prima deve citare anche l'anno): cosi' le foto di un concerto del 2015 o
 //    l'annuncio del tour dell'anno scorso non si agganciano al tour nuovo.
 // Piu' date dello stesso tour citate nell'articolo -> il box le mostra tutte.
+// Solo eventi in SVIZZERA: il calendario contiene anche le date estere dei tour mondiali,
+// e un articolo che elenca il tour (Toronto, Montreal...) agganciava Toronto al posto di
+// Losanna e Zurigo (13.10.2026).
+// Il nome puo' stare nel titolo anche solo col cognome ("Brignano ribalta..." per l'evento
+// "Enrico Brignano"), purche' il nome completo sia nel testo.
 
 const norm = (s: string | null | undefined) =>
   (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
@@ -59,10 +64,16 @@ export function eventiDellArticolo(a: Articolo): Evento[] {
     const testo = ` ${norm(grezzo)} `
     for (const e of tuttiEventi()) {
       if (!e.date || e.date < oggi || e.date < uscita) continue
+      if (e.country !== 'Svizzera') continue
       const giorni = (Date.parse(e.date) - Date.parse(uscita)) / GIORNO
-      if (giorni > 400) continue
+      // i tour si annunciano anche un anno e mezzo prima (Ramazzotti: ottobre 2026 per marzo 2028)
+      if (giorni > 600) continue
       const nome = norm(e.title.split(/\s[-–:|]\s|:/)[0])
-      if (nome.length < 4 || !titolo.includes(` ${nome} `)) continue
+      if (nome.length < 4) continue
+      const cognome = nome.split(' ').pop() || ''
+      const nelTitolo = titolo.includes(` ${nome} `)
+        || (cognome.length >= 5 && nome.includes(' ') && titolo.includes(` ${cognome} `) && testo.includes(` ${nome} `))
+      if (!nelTitolo) continue
       const citta = norm(e.city)
       if (!citta || !(CITTA[citta] || [citta]).some(c => testo.includes(` ${c} `))) continue
       if (!citaData(testo.trim(), e.date)) continue
