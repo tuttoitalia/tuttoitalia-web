@@ -2,7 +2,7 @@
 /**
  * Impostazioni del sito: gestionale -> sito statico.
  *
- * Scarica da Supabase (tabella sito_impostazioni) menu, home e speciali e li
+ * Scarica da Supabase (tabella sito_impostazioni) menu, home, speciali e pagine e li
  * scrive in content/impostazioni.json, che il sito importa a build time.
  * Nello stesso giro RIMANDA INDIETRO il catalogo delle rubriche esistenti, cosi'
  * il gestionale sa quali rubriche proporre senza doverle sapere a memoria.
@@ -70,6 +70,7 @@ async function main() {
     menu: valore('menu') ?? attuale.menu ?? {},
     home: valore('home') ?? attuale.home ?? {},
     speciali: valore('speciali') ?? attuale.speciali ?? [],
+    pagine: valore('pagine') ?? attuale.pagine ?? {},
   }
 
   const voci = Object.values(nuovo.menu).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0)

@@ -46,6 +46,7 @@ type Impostazioni = {
   menu?: Partial<Record<Lang, VoceMenu[]>>
   home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome>; quantita?: Partial<QuantitaHome> }
   speciali?: Speciale[]
+  pagine?: Record<string, { bannerTop?: boolean }>
 }
 
 const I = senzaTrattinoDeep(dati) as Impostazioni
@@ -94,4 +95,19 @@ export function specialiDi(lang: Lang): Speciale[] {
 
 export function specialeBySlug(slug: string): Speciale | undefined {
   return tuttiSpeciali().find(s => s.slug === slug)
+}
+
+// Pagine con impostazioni proprie (gestionale, Menu & Home > Pagine): id -> percorso.
+// Il banner TOP sopra la testata e' nascosto se la pagina ha bannerTop = false.
+// Senza impostazione salvata, la pagina Eventi parte senza banner (13.10.2026).
+const PAGINE_PERCORSO: Record<string, string> = { eventi: '/eventi' }
+const BANNER_TOP_BASE: Record<string, boolean> = { eventi: false }
+
+export function bannerTopVisibile(pathname: string): boolean {
+  const p = (pathname || '/').replace(/\/+$/, '') || '/'
+  for (const [id, percorso] of Object.entries(PAGINE_PERCORSO)) {
+    if (p !== percorso) continue
+    return I.pagine?.[id]?.bannerTop ?? BANNER_TOP_BASE[id] ?? true
+  }
+  return true
 }

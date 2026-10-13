@@ -3,7 +3,7 @@ import localFont from 'next/font/local'
 import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import BannerSlot from '@/components/BannerSlot'
+import BannerTop from '@/components/BannerTop'
 import CookieConsent from '@/components/CookieConsent'
 import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
 import { schemaSito, ldJson } from '@/lib/schema'
@@ -87,14 +87,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(schemaSito())} />
         <LangSync />
         <ScrollInCima />
-        {/* Leaderboard sopra la testata, in una fascia grigia, con la stessa cornice
-            degli altri banner: un filo di respiro sopra e sotto, cosi la cornice
-            non tocca il bordo della finestra. */}
-        <section className="bg-line/60 pt-3 pb-3">
-          <div className="container-tt">
-            <BannerSlot slot="top-leaderboard" variant="leaderboard" label="bottom" />
-          </div>
-        </section>
+        {/* Leaderboard sopra la testata (components/BannerTop.tsx), spegnibile per pagina */}
+        <BannerTop />
         <Header />
         <main className="min-h-[60vh]">{children}</main>
         <Footer />
