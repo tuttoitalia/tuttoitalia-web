@@ -6,11 +6,12 @@ import { langFromPath, HOME_HREF } from '@/lib/i18n'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { TC } from '@/lib/community-testi'
 import { MieiAnnunci, Messaggi, Membership } from '@/components/community/AccountCommunity'
+import { MieSegnalazioni } from '@/components/SegnalaEvento'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 type Lang = 'it' | 'de' | 'fr' | 'en'
-type Tab = 'profilo' | 'salvati' | 'concorsi' | 'newsletter' | 'annunci' | 'messaggi' | 'membership'
-const TABS: Tab[] = ['profilo', 'salvati', 'concorsi', 'newsletter', 'annunci', 'messaggi', 'membership']
+type Tab = 'profilo' | 'salvati' | 'concorsi' | 'segnalazioni' | 'newsletter' | 'annunci' | 'messaggi' | 'membership'
+const TABS: Tab[] = ['profilo', 'salvati', 'concorsi', 'segnalazioni', 'newsletter', 'annunci', 'messaggi', 'membership']
 
 type Salvato = { slug: string; titolo: string | null; url: string | null; foto: string | null; lang: string | null; salvato_at: string }
 type Partecipazione = { concorso: string; evento: string | null; esito: string; premio: string | null; data: string }
@@ -19,6 +20,7 @@ type Profilo = { email: string; nome: string; dal: string; origine: string | nul
 
 const T: Record<Lang, Record<string, string>> = {
   it: {
+    segnalazioni: 'Eventi segnalati', segnalaNuovo: 'Segnala un nuovo evento e vinci 2 biglietti',
     titolo: 'Il tuo account', accedi: 'Accedi per vedere la tua area riservata.', esci: 'Esci',
     profilo: 'Profilo', salvati: 'Articoli salvati', concorsi: 'Concorsi', newsletter: 'Newsletter e avvisi',
     nome: 'Nome e cognome', email: 'Email', membroDal: 'Membro dal', salva: 'Salva', salvato: 'Salvato',
@@ -36,6 +38,7 @@ const T: Record<Lang, Record<string, string>> = {
     comune: 'Comune di origine (facoltativo)', prefOk: 'Preferenze salvate.', errGen: 'Qualcosa non ha funzionato, riprova.',
   },
   de: {
+    segnalazioni: 'Gemeldete Events', segnalaNuovo: 'Neues Event melden und 2 Tickets gewinnen',
     titolo: 'Dein Konto', accedi: 'Melde dich an, um deinen Bereich zu sehen.', esci: 'Abmelden',
     profilo: 'Profil', salvati: 'Gespeicherte Artikel', concorsi: 'Gewinnspiele', newsletter: 'Newsletter & Hinweise',
     nome: 'Vor- und Nachname', email: 'E-Mail', membroDal: 'Mitglied seit', salva: 'Speichern', salvato: 'Gespeichert',
@@ -53,6 +56,7 @@ const T: Record<Lang, Record<string, string>> = {
     comune: 'Herkunftsgemeinde (optional)', prefOk: 'Einstellungen gespeichert.', errGen: 'Etwas ist schiefgelaufen, versuch es erneut.',
   },
   fr: {
+    segnalazioni: 'Événements signalés', segnalaNuovo: 'Signaler un nouvel événement et gagner 2 billets',
     titolo: 'Votre compte', accedi: 'Connectez-vous pour voir votre espace.', esci: 'Se déconnecter',
     profilo: 'Profil', salvati: 'Articles enregistrés', concorsi: 'Concours', newsletter: 'Newsletter & alertes',
     nome: 'Nom et prénom', email: 'E-mail', membroDal: 'Membre depuis', salva: 'Enregistrer', salvato: 'Enregistré',
@@ -70,6 +74,7 @@ const T: Record<Lang, Record<string, string>> = {
     comune: 'Commune d\'origine (facultatif)', prefOk: 'Préférences enregistrées.', errGen: 'Une erreur s\'est produite, réessayez.',
   },
   en: {
+    segnalazioni: 'Reported events', segnalaNuovo: 'Report a new event and win 2 tickets',
     titolo: 'Your account', accedi: 'Sign in to see your area.', esci: 'Sign out',
     profilo: 'Profile', salvati: 'Saved articles', concorsi: 'Contests', newsletter: 'Newsletter & alerts',
     nome: 'Full name', email: 'Email', membroDal: 'Member since', salva: 'Save', salvato: 'Saved',
@@ -134,7 +139,7 @@ export default function AccountPanel() {
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'profilo', label: t.profilo }, { id: 'salvati', label: t.salvati },
-    { id: 'concorsi', label: t.concorsi }, { id: 'newsletter', label: t.newsletter },
+    { id: 'concorsi', label: t.concorsi }, { id: 'segnalazioni', label: t.segnalazioni }, { id: 'newsletter', label: t.newsletter },
     { id: 'annunci', label: TC[lang].acc.annunci }, { id: 'messaggi', label: TC[lang].acc.messaggi },
     { id: 'membership', label: TC[lang].acc.membership },
   ]
@@ -159,6 +164,12 @@ export default function AccountPanel() {
       {tab === 'profilo' && <Profilo t={t} auth={auth} />}
       {tab === 'salvati' && <Salvati t={t} lang={lang} auth={auth} />}
       {tab === 'concorsi' && <Concorsi t={t} auth={auth} />}
+      {tab === 'segnalazioni' && (
+        <div>
+          <a href={lang === 'it' ? '/segnala-evento' : `/${lang}/segnala-evento`} className="inline-block mb-5 rounded-full bg-primary text-white font-cooper font-semibold text-[14px] px-4 py-2">{t.segnalaNuovo}</a>
+          <MieSegnalazioni lang={lang} />
+        </div>
+      )}
       {tab === 'newsletter' && <Newsletter t={t} lang={lang} auth={auth} />}
       {tab === 'annunci' && <MieiAnnunci lang={lang} />}
       {tab === 'messaggi' && <Messaggi lang={lang} />}
