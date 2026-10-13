@@ -43,9 +43,18 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     let dxFull = 0     // spostamento orizzontale finale (verso la colonna correlati)
     let dyFull = 0     // spostamento verticale finale (scende sotto il menu)
     let skyEl: HTMLElement | null = null  // skyscraper: ultimo elemento della colonna correlati
+    // Cornice grigia del banner: da agganciato si STRINGE attorno al creativo (niente
+    // fasce grigie ai lati), cosi' il creativo occupa quasi tutta la larghezza della
+    // colonna con solo un piccolo margine (13.10.2026).
+    let cornice: HTMLElement | null = null
+    let corniceW0 = 0  // larghezza cornice da grande
+    let corniceW1 = 0  // larghezza cornice stretta attorno al creativo
 
     const misura = () => {
       banner.style.transform = 'none'
+      banner.style.setProperty('--ad-s', '1')
+      cornice = banner.querySelector<HTMLElement>('[data-banner-slot] > *')
+      if (cornice) cornice.style.width = ''
       const b = banner.getBoundingClientRect()
       const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
       const y = window.scrollY
@@ -86,12 +95,22 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         const ccs = getComputedStyle(col)
         const cPadL = parseFloat(ccs.paddingLeft) || 0
         const cPadR = parseFloat(ccs.paddingRight) || 0
-        const bcs = getComputedStyle(banner)
-        const bPadL = parseFloat(bcs.paddingLeft) || 0
-        const bPadR = parseFloat(bcs.paddingRight) || 0
         const contentLeft = c.left + cPadL
         const contentW = Math.max(1, c.width - cPadL - cPadR)
-        const bContentW = Math.max(1, b.width - bPadL - bPadR)
+        // Larghezza VISIBILE del creativo: l'immagine e' object-contain dentro uno spazio
+        // largo quanto la pagina, quindi si ricava dalle sue proporzioni.
+        const f = cornice ? cornice.getBoundingClientRect() : b
+        corniceW0 = f.width
+        corniceW1 = f.width
+        const media = cornice?.querySelector<HTMLImageElement | HTMLVideoElement>('img, video')
+        if (cornice && media) {
+          const m = media.getBoundingClientRect()
+          const nw = media instanceof HTMLVideoElement ? media.videoWidth : media.naturalWidth
+          const nh = media instanceof HTMLVideoElement ? media.videoHeight : media.naturalHeight
+          const visW = nw > 0 && nh > 0 ? Math.min(m.width, (m.height * nw) / nh) : m.width
+          const spazio = media.parentElement ? media.parentElement.getBoundingClientRect().width : m.width
+          corniceW1 = Math.min(f.width, visW + (f.width - spazio))
+        }
         // Bordo sinistro allineato ai correlati; il riquadro è 100px più grande
         // VERSO DESTRA (scala uniforme → mantiene la proporzione 16:9, cresce anche
         // in altezza), sfruttando lo spazio bianco, senza uscire dallo schermo.
@@ -99,8 +118,8 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         let targetW = contentW + EXTRA
         const maxRight = window.innerWidth - 8
         if (contentLeft + targetW > maxRight) targetW = Math.max(contentW, maxRight - contentLeft)
-        sFull = targetW / bContentW
-        dxFull = contentLeft - b.left - sFull * bPadL
+        sFull = targetW / Math.max(1, corniceW1)
+        dxFull = contentLeft - b.left - sFull * (f.left - b.left)
         // Da agganciato scende da hdr-15 a hdr+16: bordo alto sotto il menu, verso i correlati.
         dyFull = ALZA + DOCK_TOP
       } else {
@@ -109,6 +128,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         sFull = 1
         dxFull = 0
         dyFull = 0
+        corniceW1 = corniceW0
       }
       applica()
     }
@@ -117,7 +137,10 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       ticking = false
       const p = Math.min(1, Math.max(0, (window.scrollY - inizio) / range))
       const s = 1 - p * (1 - sFull)
+      if (cornice && corniceW1 < corniceW0) cornice.style.width = p > 0 ? `${(corniceW0 + p * (corniceW1 - corniceW0)).toFixed(1)}px` : ''
       banner.style.transform = `translate(${(p * dxFull).toFixed(1)}px, ${(p * dyFull).toFixed(1)}px) scale(${s.toFixed(4)})`
+      // La scritta "Pubblicita'" non si rimpicciolisce: resta grande come negli altri banner.
+      banner.style.setProperty('--ad-s', s.toFixed(4))
       banner.style.willChange = p > 0 && p < 1 ? 'transform' : 'auto'
       // Svanisci (fade rapido) PRIMA di toccare lo skyscraper: quando la base del
       // banner si avvicina alla cima dello skyscraper, l'opacità cala a 0 negli
@@ -144,7 +167,16 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     // dell'immagine) e cambiano l'ingombro DOPO il mount: se non rimisuriamo, la
     // geometria resta quella iniziale e il banner agganciato finisce storto o
     // tagliato fuori schermo. Rimisura quando qualcosa cambia misura o carica.
-    const ro = new ResizeObserver(() => misura())
+    // Rimisura solo per cambi veri (larghezza, contenuti caricati): la scritta
+    // "Pubblicita'" che cresce mentre il banner si rimpicciolisce cambia di poco
+    // l'altezza e non deve far ripartire la misura a ogni scroll.
+    let ultimaW = 0, ultimaH = 0
+    const ro = new ResizeObserver(() => {
+      const w = outer.offsetWidth, h = document.body.offsetHeight
+      if (w === ultimaW && Math.abs(h - ultimaH) < 60) return
+      ultimaW = w; ultimaH = h
+      misura()
+    })
     ro.observe(outer)
     ro.observe(document.body)
     const col0 = document.getElementById('correlati-col')
@@ -176,7 +208,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     <div ref={outerRef} className="pointer-events-none sticky top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6">
       {/* bg-page opaco così, mentre si rimpicciolisce/sposta, dietro non traspare
           il contenuto; origin alto-sinistra per ancorare l'angolo durante la morph. */}
-      <div ref={bannerRef} className="pointer-events-auto container-tt py-2 bg-page origin-top-left">
+      <div ref={bannerRef} className="banner-agganciato pointer-events-auto container-tt py-2 bg-page origin-top-left">
         {children}
       </div>
     </div>

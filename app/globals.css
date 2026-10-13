@@ -104,6 +104,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 /* etichetta Pubblicità: centrata, con filetti ai lati (stile "WERBUNG" 20min) */
 .ad-label { color: rgb(var(--adlabel)); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .ad-label::before, .ad-label::after { content: ""; height: 1px; flex: 1; max-width: 90px; background: rgb(var(--line)); }
+/* Banner in cima all'articolo che si rimpicciolisce (BannerAgganciato): la scritta compensa la scala e resta di 11px a schermo */
+.banner-agganciato .ad-label { font-size: calc(11px / var(--ad-s, 1)); line-height: calc(13px / var(--ad-s, 1)); gap: calc(10px / var(--ad-s, 1)); }
+.banner-agganciato .ad-label::before, .banner-agganciato .ad-label::after { height: calc(1px / var(--ad-s, 1)); max-width: calc(90px / var(--ad-s, 1)); }
 
 /* bottone rosso pieno (newsletter, CTA) */
 .btn-red { border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }
