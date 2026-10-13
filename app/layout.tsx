@@ -8,6 +8,7 @@ import CookieConsent from '@/components/CookieConsent'
 import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
 import { schemaSito, ldJson } from '@/lib/schema'
 import LangSync from '@/components/LangSync'
+import ScrollInCima from '@/components/ScrollInCima'
 
 // Roboto self-hosted (woff2 nel repo): niente richiesta a Google al build,
 // evita il bug di Turbopack su next/font/google in output:export.
@@ -85,6 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Chi siamo per Google e i motori AI: testata, sito e ricerca interna (lib/schema.ts) */}
         <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(schemaSito())} />
         <LangSync />
+        <ScrollInCima />
         {/* Leaderboard sopra la testata, in una fascia grigia, con la stessa cornice
             degli altri banner: un filo di respiro sopra e sotto, cosi la cornice
             non tocca il bordo della finestra. */}
