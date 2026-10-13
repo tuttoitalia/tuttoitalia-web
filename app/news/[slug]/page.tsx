@@ -145,6 +145,8 @@ const CORRELATI_T: Record<string, string> = {
 const CONTINUA: Record<string, string> = {
   it: 'Continua con la lettura', de: 'Weiterlesen', fr: 'Continuez la lecture', en: 'Continue reading',
 }
+// "In collaborazione con <cliente>" sugli articoli a pagamento (campo del gestionale)
+const IN_COLLABORAZIONE: Record<string, string> = { it: 'In collaborazione con', de: 'In Zusammenarbeit mit', fr: 'En collaboration avec', en: 'In collaboration with' }
 const TAG_T: Record<string, string> = { it: 'Argomenti', de: 'Themen', fr: 'Sujets', en: 'Topics' }
 
 function iniziali(nome: string): string {
@@ -218,6 +220,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // Dati strutturati NewsArticle: danno a Google titolo, data, autore, editore e
   // soprattutto l'ELENCO delle immagini (hero + galleria) associate all'articolo →
   // migliore comprensione e resa nella ricerca (anche immagini).
+  const collaborazione = (a as { collaborazione?: string | null }).collaborazione || null
   const descLd = (a.subtitle || '').slice(0, 250)
   // ultima modifica vera, scritta da scripts/sync_nuovo_sito.mjs solo per gli articoli nati nel gestionale
   const modificato = (a as { modified?: string | null }).modified
@@ -276,6 +279,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
               {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
             </Link>
+          )}
+          {/* Articolo a pagamento: dichiarato prima del titolo (linee editoriali) */}
+          {collaborazione && (
+            <div className="mt-2 font-sans text-[12px] font-semibold uppercase tracking-[.08em] text-corpo">
+              {IN_COLLABORAZIONE[a.lang] || IN_COLLABORAZIONE.it} {collaborazione}
+            </div>
           )}
           <h1 className="font-cooper font-bold text-ink text-[28px] leading-[33px] sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance]">
             {a.title}

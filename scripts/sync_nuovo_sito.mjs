@@ -103,6 +103,8 @@ function convert(r) {
     ...(boxCta(r.box_cta) ? { box_cta: boxCta(r.box_cta) } : {}),
     // Data dell'ultima modifica vera (dateModified per Google): chiave solo se c'e'.
     ...(modificato(r) ? { modified: modificato(r) } : {}),
+    // Articolo a pagamento: "In collaborazione con <cliente>" sopra il titolo. Chiave solo se c'e'.
+    ...(typeof r.in_collaborazione_con === 'string' && r.in_collaborazione_con.trim() ? { collaborazione: r.in_collaborazione_con.trim().slice(0, 80) } : {}),
     // Titolo e descrizione SEO del gestionale: chiave solo se c'e', cosi' gli articoli
     // senza questi campi restano byte-identici nel file (niente diff/rebuild inutili).
     ...(r.seo_title ? { seo_title: r.seo_title } : {}),
