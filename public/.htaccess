@@ -46,6 +46,28 @@ RewriteRule ^rubrica$ / [L,R=301]
 # /rubrica/<slug>/pagina darebbe 403, come /rubrica.
 RewriteRule ^rubrica/([^/]+)/pagina(/0*1)?$ /rubrica/$1 [L,R=301]
 
+# 2c) Vecchie pagine dell'applicazione Base44, spenta: rimandano a quello che le ha
+#     sostituite invece di dare 404. Il ? finale butta via la query string, cosi'
+#     /dettaglioevento?id=123 non arriva al calendario con un parametro che non significa
+#     piu' niente.
+RewriteRule ^calendarioeventi/?$ https://eventi.tuttoitalia.ch/eventi/? [NC,L,R=301]
+RewriteRule ^dettaglioevento/?$ https://eventi.tuttoitalia.ch/eventi/? [NC,L,R=301]
+RewriteRule ^partecipa/?$ /concorsi? [NC,L,R=301]
+RewriteRule ^(preferiti|avvisi)/?$ /account? [NC,L,R=301]
+
+# 2d) UNA pagina, UN indirizzo: /news/slug.html -> /news/slug.
+#     La #3 piu' sotto serve il file .html sull'indirizzo senza estensione, ma il file
+#     resta raggiungibile anche con l'estensione: tutto il sito rispondeva a due URL
+#     diversi, ed e' da li' che arrivavano le 212 "Pagina alternativa con tag canonical
+#     appropriato" e le 70 "Pagina duplicata" di Search Console (09.10.2026).
+#     Il confronto e' su THE_REQUEST, cioe' sulla riga di richiesta arrivata dal browser:
+#     con un confronto sull'URI scatterebbe anche sulla riscrittura interna della #3 e
+#     si entrerebbe in ciclo. Niente ciclo al contrario: /news/slug non contiene .html.
+RewriteCond %{THE_REQUEST} \s/+(.*/)?index\.html[\s?] [NC]
+RewriteRule ^ /%1 [L,R=301]
+RewriteCond %{THE_REQUEST} \s/+([^?\s]*)\.html[\s?] [NC]
+RewriteRule ^ /%1 [L,R=301]
+
 # === REDIRECT ARTICOLI (generati dal gestionale, non modificare a mano) ===
 # Le regole 301 qui sotto le scrive scripts/genera-redirect.mjs a ogni rebuild,
 # leggendole dalla tabella web_redirect. Modificale da /admin/sito/redirect.
