@@ -17,7 +17,7 @@ import { tuttiSpeciali } from './impostazioni'
 
 // Pagine fisse che esistono in tutte e quattro le lingue: in italiano alla
 // radice, nelle altre sotto il prefisso di lingua.
-const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'ricerca', 'team']
+const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'ricerca', 'team', 'linee-editoriali']
 
 const PREFISSI: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
 

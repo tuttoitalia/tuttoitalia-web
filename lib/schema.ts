@@ -24,6 +24,10 @@ export function schemaSito() {
         logo: { '@type': 'ImageObject', url: `${B}/logo-footer.png`, width: 690, height: 163 },
         image: `${B}/og/tuttoitalia.png`,
         foundingDate: '2003',
+        // linee editoriali e contatto della redazione: Google li cerca sulle testate
+        publishingPrinciples: `${B}/linee-editoriali`,
+        correctionsPolicy: `${B}/linee-editoriali`,
+        ethicsPolicy: `${B}/linee-editoriali`,
         description: "Il primo giornale online in lingua italiana in Svizzera: attualità, eventi, cultura, gastronomia e servizi per la comunità italiana in Svizzera, in italiano, tedesco, francese e inglese.",
         address: { '@type': 'PostalAddress', addressLocality: 'Zürich', addressCountry: 'CH' },
         areaServed: { '@type': 'Country', name: 'Switzerland' },

@@ -29,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/pubblicita`, changeFrequency: 'monthly', priority: 0.6 },
     // pagine dei collaboratori nelle 4 lingue
     ...autoriProfili().flatMap(a => ['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/team/${a.slug}`, changeFrequency: 'monthly' as const, priority: 0.4 }))),
+    ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/linee-editoriali`, changeFrequency: 'yearly' as const, priority: 0.4 })),
     { url: `${BASE}/chi-siamo`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/de/chi-siamo`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/fr/chi-siamo`, changeFrequency: 'yearly', priority: 0.4 },
