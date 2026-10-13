@@ -152,7 +152,12 @@ try {
 // Punto focale delle foto (scripts/foto-focus.mjs): volti + analisi del contenuto,
 // per non tagliare le teste negli spazi del sito. { <url>: { w, h, ft, fb, pa } }
 let FOCUS = {}
+// Appena scritta da foto-focus.mjs nello stesso giro: niente seconda lettura dal database.
 try {
+  const c = JSON.parse(fs.readFileSync(path.join(ROOT, '.cache-sync', 'foto-focus.json'), 'utf8'))
+  if (process.env.GITHUB_RUN_ID && c.run === process.env.GITHUB_RUN_ID && c.valore && typeof c.valore === 'object') FOCUS = c.valore
+} catch { /* nessuna copia di questo giro */ }
+if (!Object.keys(FOCUS).length) try {
   const r = await fetch(`${url}/rest/v1/impostazioni?chiave=eq.foto_focus_cache&select=valore`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
   const t = r.ok ? await r.text() : '[]'
   scaricati += t.length

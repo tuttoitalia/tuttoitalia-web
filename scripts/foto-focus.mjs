@@ -124,6 +124,13 @@ if (fatte) {
   console.log(`foto-focus: analizzate ${fatte}/${coda.length} (con volti ${conVolti}), salvataggio ${r.status}, in cache ${Object.keys(cache).length}`)
 } else console.log(`foto-focus: nessuna foto nuova (in cache ${Object.keys(cache).length})`)
 
+// Copia per sync_nuovo_sito.mjs, che altrimenti riscaricava la stessa cache dal database
+// subito dopo (egress Supabase). Vale solo per questo giro (run id di GitHub Actions).
+try {
+  fs.mkdirSync(path.join(ROOT, '.cache-sync'), { recursive: true })
+  fs.writeFileSync(path.join(ROOT, '.cache-sync', 'foto-focus.json'), JSON.stringify({ run: process.env.GITHUB_RUN_ID || '', valore: cache }))
+} catch { /* sync_nuovo_sito la rilegge dal database */ }
+
 // Mappa url -> punto focale delle sole foto eventi, letta da lib/eventi.ts al build.
 const mappaEventi = {}
 for (const u of fotoEventi) if (cache[u]) mappaEventi[u] = cache[u]

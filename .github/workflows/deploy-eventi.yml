@@ -45,13 +45,6 @@ jobs:
         run: |
           node scripts/sync_nuovo_sito.mjs || echo "::warning::articoli non sincronizzati dal gestionale, uso la copia nel repo"
 
-      - name: Salva la copia degli articoli
-        if: hashFiles('.cache-sync/web_articoli.json') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: .cache-sync
-          key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
-
       - name: Build sottosito eventi
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
@@ -62,6 +55,14 @@ jobs:
           node scripts/build-search-index.mjs || echo "::warning::search-index non rigenerato, proseguo"
           npx next build
           node scripts/package-eventi.mjs
+
+      # Dopo la build: la copia contiene anche l'archivio eventi scritto da export-eventi.mjs.
+      - name: Salva la copia degli articoli
+        if: always() && hashFiles('.cache-sync/web_articoli.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .cache-sync
+          key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Deploy a pacchetto, come il sito principale (rebuild-nuovo-sito.yml). L'azione FTP
       # file per file (SamKirkland/FTP-Deploy-Action) con Hostpoint si appendeva: dall'1 al

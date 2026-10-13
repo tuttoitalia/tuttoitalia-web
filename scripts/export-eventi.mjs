@@ -278,13 +278,15 @@ function determinaPaese(lat, lng, paeseRaw) {
 async function fetchAll(conApprovazione = true, periodo = 'futuri') {
   const rows = []
   const pageSize = 1000
-  const quando = periodo === 'passati' ? `date=lt.${today}` : `date=gte.${today}`
+  const quando = periodo === 'passati' ? `date=lt.${today}`
+    : periodo.startsWith('passatiDal:') ? `date=gte.${periodo.slice(11)}&date=lt.${today}`
+    : `date=gte.${today}`
   for (let from = 0; ; from += pageSize) {
     const to = from + pageSize - 1
     const url = `${SB}/rest/v1/events?select=${colsSelect}`
       + `&${quando}&attivo=eq.True&deleted_at=is.null&stato_evento=neq.Annullato`
       + (conApprovazione ? '&approvato=is.true' : '')
-      + `&order=date.asc`
+      + `&order=date.asc,id.asc`
     const res = await fetch(url, {
       headers: { apikey: KEY, Range: `${from}-${to}`, Prefer: 'count=exact' },
     })
@@ -445,6 +447,36 @@ async function locandinaViva(url) {
   }
 }
 
+// Archivio degli eventi passati: cambia solo quando un evento passa di data, eppure veniva
+// riscaricato intero (descrizioni comprese) a ogni ricostruzione, 15-20 volte al giorno
+// (egress Supabase oltre la quota gratuita, ottobre 2026). Ora la copia dell'ultimo giro
+// sta in .cache-sync/ (GitHub Actions cache, come gli articoli) e si scaricano solo gli
+// eventi diventati passati da allora. Il giro notturno (SYNC_COMPLETO=1) o la copia
+// assente riscaricano tutto: li' rientrano anche le correzioni a eventi passati vecchi.
+const cmp = (x, y) => (x < y ? -1 : x > y ? 1 : 0)
+async function passatiConCopia() {
+  const file = path.join(ROOT, '.cache-sync', 'eventi-passati.json')
+  let copia = null
+  if (process.env.SYNC_COMPLETO !== '1') {
+    try { copia = JSON.parse(fs.readFileSync(file, 'utf8')) } catch { /* nessuna copia */ }
+  }
+  let righe
+  if (copia?.giorno && Array.isArray(copia.righe) && copia.colonne === colsSelect) {
+    const nuovi = copia.giorno < today ? await fetchAll(true, `passatiDal:${copia.giorno}`) : []
+    const ids = new Set(nuovi.map(r => r.id))
+    righe = [...copia.righe.filter(r => !ids.has(r.id)), ...nuovi]
+      .sort((a, b) => cmp(String(a.date), String(b.date)) || cmp(String(a.id), String(b.id))) // come order=date.asc,id.asc
+    console.log(`[export-eventi] Passati dalla copia del ${copia.giorno}: ${copia.righe.length} + ${nuovi.length} nuovi`)
+  } else {
+    righe = await fetchAll(true, 'passati')
+  }
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, JSON.stringify({ giorno: today, colonne: colsSelect, righe }))
+  } catch { /* la prossima volta si riscarica tutto */ }
+  return righe
+}
+
 // Testo della descrizione senza HTML: serve per la soglia dell'archivio.
 const lunghezzaTesto = (html) =>
   (html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().length
@@ -453,7 +485,7 @@ try {
   const rawFuturi = await fetchAll()
   // Gli eventi passati che hanno un testo redazionale vero restano online come
   // archivio: la loro pagina non deve sparire il giorno dopo il concerto.
-  const rawPassati = await fetchAll(true, 'passati')
+  const rawPassati = await passatiConCopia()
   const nLunghi = rawPassati.filter(r => lunghezzaTesto(r.descrizione) >= SOGLIA_ARCHIVIO).length
   console.log(`[export-eventi] Dal database: ${rawFuturi.length} futuri, `
     + `${rawPassati.length} passati (${nLunghi} con descrizione >= ${SOGLIA_ARCHIVIO} caratteri)`)

@@ -57,13 +57,6 @@ jobs:
           node scripts/sync_nuovo_sito.mjs
           node scripts/sync-impostazioni.mjs
 
-      - name: Salva la copia degli articoli
-        if: hashFiles('.cache-sync/web_articoli.json') != ''
-        uses: actions/cache/save@v4
-        with:
-          path: .cache-sync
-          key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
-
       - name: Build del sito statico
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
@@ -78,6 +71,14 @@ jobs:
         run: |
           node scripts/export-eventi.mjs || echo "::warning::eventi non aggiornati, uso la copia nel repo"
           npm run build   # export statico in ./out
+
+      # Dopo la build: la copia contiene anche l'archivio eventi scritto da export-eventi.mjs.
+      - name: Salva la copia degli articoli
+        if: always() && hashFiles('.cache-sync/web_articoli.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .cache-sync
+          key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Scrivi le regole di redirect nell'.htaccess
         env:
