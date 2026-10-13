@@ -177,6 +177,11 @@ await syncTabellaTag('web_tag_alias', 'alias_slug,canonico_slug,canonico_nome&or
   d => d.filter(a => a.alias_slug && a.canonico_slug && a.alias_slug !== a.canonico_slug))
 await syncTabellaTag('web_tag_info', 'slug,titolo,intro&order=slug', 'tag-info.json',
   d => Object.fromEntries(d.filter(t => t.slug && (t.titolo || t.intro)).map(t => [t.slug, { titolo: t.titolo || null, intro: t.intro || null }])))
+// Profili pubblici dei collaboratori (gestionale, Collaboratori > Profili pubblici): genere per
+// il pulsante "Contatta il collaboratore / la collaboratrice" e spunte dei contatti visibili.
+// Senza file (tabella assente) il sito non mostra nessun contatto: e' il default voluto.
+await syncTabellaTag('autori_pubblici', 'slug,genere,mostra_email,mostra_linkedin,mostra_twitter&order=slug', 'collaboratori-visibilita.json',
+  d => Object.fromEntries(d.filter(a => a.slug).map(a => [a.slug, { genere: a.genere || null, email: a.mostra_email === true, linkedin: a.mostra_linkedin === true, twitter: a.mostra_twitter === true }])))
 // PAGINAZIONE: PostgREST ritorna max 1000 righe per richiesta. Con tutti gli articoli
 // gestiti dal gestionale (>2000) un fetch singolo troncava a 1000 e gli altri non si
 // aggiornavano piu'. Qui si scorre a pagine finche' non arrivano tutti.
