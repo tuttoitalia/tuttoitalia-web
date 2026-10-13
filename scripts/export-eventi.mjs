@@ -531,6 +531,13 @@ try {
   fs.writeFileSync(path.join(ROOT, 'public', 'eventi-archivio-ricerca.json'), JSON.stringify(
     archivio.map(e => ({ id: e.id, slug: e.slug, title: e.title, date: e.date, time: e.time, city: e.city, venue: e.venue,
       country: e.country, category: e.category, image: e.image, mediaPartner: e.mediaPartner, focus: focusDi(e.image) }))), 'utf-8')
+  // Eventi futuri per la chat "Hai una domanda?" (my.tuttoitalia.ch/api/pubblico/chat
+  // la scarica da www.tuttoitalia.ch): solo i campi che servono a rispondere.
+  const testoBreve = h => (h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 280)
+  fs.writeFileSync(path.join(ROOT, 'public', 'eventi-chat.json'), JSON.stringify(
+    eventi.map(e => ({ slug: e.slug, title: e.title, date: e.date, time: e.time, city: e.city, venue: e.venue,
+      country: e.country, category: e.category, soldOut: e.soldOut, lastTickets: e.lastTickets, freeEntry: e.freeEntry,
+      text: testoBreve(e.description) }))), 'utf-8')
   fs.writeFileSync(OUT_APPROVAZIONE, JSON.stringify(inApprovazione, null, 2), 'utf-8')
   console.log(`[export-eventi] Archivio ${archivio.length} eventi passati → content/eventi-archivio.json`)
   console.log(`[export-eventi] Online ${eventi.length} eventi futuri → content/eventi.json`)

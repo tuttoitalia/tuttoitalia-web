@@ -29,6 +29,7 @@ site.zip
 # elenco delle pagine d'archivio da togliere dal server, scritto da scripts/solo-cambiati.mjs (solo in CI)
 da-eliminare.txt
 public/eventi-archivio-ricerca.json
+public/eventi-chat.json
 
 # generati al build (scripts/build-search-index.mjs)
 public/continua-*.json
