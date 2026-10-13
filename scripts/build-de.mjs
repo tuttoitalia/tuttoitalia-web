@@ -36,6 +36,10 @@ const imgOf = a => a.thumb || a.image || ''
 const cat = a => (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim()
 const artUrl = a => `/news/${a.slug}/`
 const catUrl = s => `/rubrica/${s}/`
+// Indirizzo ufficiale del sito: senza www, lo stesso che usano sitemap e canonical.
+// Un canonical relativo non esiste, va scritto per esteso. Senza, la stessa pagina
+// viveva su tuttoitalia.de e su www.tuttoitalia.de e Google non sapeva quale tenere.
+const SITO = 'https://tuttoitalia.de'
 
 const lista = art
   .filter(a => a.lang === 'it' && a.title && a.body && imgOf(a) && interessaEstero(a))
@@ -194,9 +198,12 @@ const CSS = `
 
 const navHtml = (active) => `<li><a class="${active === 'eventi-de' ? 'on' : ''}" href="/eventi/">Agenda</a></li>` + NAV.map(c => `<li><a class="${active === c.slug ? 'on' : ''}" href="${catUrl(c.slug)}">${esc(c.name)}</a></li>`).join('')
 
-const head = (title, desc, og, active, extra) => `<!doctype html><html lang="it"><head>
+// `canon` è il percorso della pagina (es. /news/<slug>/): da qui escono canonical e
+// og:url, che prima mancavano su tutte le pagine tranne l'agenda.
+const head = (title, desc, og, active, extra, canon) => `<!doctype html><html lang="it"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+${canon ? `<link rel="canonical" href="${SITO}${canon}"><meta property="og:url" content="${SITO}${canon}">` : ''}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:image" content="${esc(og || '')}"><meta property="og:locale" content="it_IT">
 <meta name="theme-color" content="#ffffff"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -238,7 +245,7 @@ const write = (rel, html) => { const p = path.join(OUT, rel); fs.mkdirSync(path.
 
 // ── HOMEPAGE ─────────────────────────────────────────────────────────────────
 const slides = lista.slice(0, 5), pp = lista.slice(5, 7), promoBg = imgOf(lista[7]), ev = lista.slice(7, 10), st = lista.slice(10, 13)
-const home = head('tuttoItalia.de | Il portale degli italiani in Germania', 'Il portale per gli italiani in Germania: eventi italiani, viaggi in Italia e servizi per la comunità.', imgOf(slides[0]), null) + `
+const home = head('tuttoItalia.de | Il portale degli italiani in Germania', 'Il portale per gli italiani in Germania: eventi italiani, viaggi in Italia e servizi per la comunità.', imgOf(slides[0]), null, '', '/') + `
 <div class="wrap">
   <div class="adslot" id="adtop">Spazio pubblicitario</div>
   <section class="carousel"><div class="stage">
@@ -273,7 +280,7 @@ write('index.html', home)
 for (const a of lista) {
   const rel = catMap.get(a.category_slug || 'altro')
   const correlati = (rel ? rel.arts : lista).filter(x => x.slug !== a.slug).slice(0, 3)
-  const page = head(`${a.title} | tuttoItalia.de`, (a.subtitle || a.title).slice(0, 180), imgOf(a), a.category_slug) + `
+  const page = head(`${a.title} | tuttoItalia.de`, (a.subtitle || a.title).slice(0, 180), imgOf(a), a.category_slug, '', artUrl(a)) + `
 <article class="artwrap">
   <div class="crumb"><a href="/">Home</a> › <a href="${catUrl(a.category_slug || 'altro')}">${esc(cat(a))}</a></div>
   <div class="arthead">
@@ -292,7 +299,7 @@ ${correlati.length ? `<section class="leggi"><h2 class="lt">Leggi anche</h2><div
 
 // ── PAGINE RUBRICA ───────────────────────────────────────────────────────────
 for (const c of cats) {
-  const page = head(`${c.name} | tuttoItalia.de`, `Notizie della rubrica ${c.name} per gli italiani in Germania.`, imgOf(c.arts[0]), c.slug) + `
+  const page = head(`${c.name} | tuttoItalia.de`, `Notizie della rubrica ${c.name} per gli italiani in Germania.`, imgOf(c.arts[0]), c.slug, '', catUrl(c.slug)) + `
 <div class="wrap">
   <div class="cathead"><div class="k">Rubrica</div><h1>${esc(c.name)}</h1></div>
   <section class="grid g3" style="margin-top:44px">${c.arts.slice(0, 24).map(card).join('')}</section>
@@ -382,8 +389,8 @@ if (eventiDE.length) {
   const annoKw = anni.length ? ' ' + anni[anni.length - 1] : ''
   const kw = `concerti italiani in Germania, eventi italiani in Germania, ${artisti.map(a => `${a} Germania${annoKw}`).join(', ')}, biglietti concerti italiani, musica italiana in Germania, italienische Konzerte Deutschland, agenda eventi italiani Germania, tour italiani Germania`
   const nkw = `concerti italiani, eventi italiani in Germania, ${artisti.slice(0, 5).join(', ')}, biglietti Eventim`
+  // canonical e og:url li mette head() dal parametro `canon`: qui sarebbero doppi.
   const extra = `
-<link rel="canonical" href="${BASE}/eventi/">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="keywords" content="${esc(kw)}">
@@ -397,7 +404,6 @@ if (eventiDE.length) {
 <meta name="rating" content="general">
 <link rel="alternate" hreflang="it" href="${BASE}/eventi/">
 <link rel="alternate" hreflang="x-default" href="${BASE}/eventi/">
-<meta property="og:url" content="${BASE}/eventi/">
 <meta property="og:site_name" content="tuttoItalia.de">
 <meta property="og:image:alt" content="Concerti italiani in Germania">
 <meta property="og:updated_time" content="${new Date().toISOString()}">
@@ -409,7 +415,7 @@ ${ld(pageLd)}
 ${ld(breadcrumbLd)}
 ${ld(eventiLd)}`
 
-  const page = head(evTitle, evDesc, evOg, 'eventi-de', extra) + `
+  const page = head(evTitle, evDesc, evOg, 'eventi-de', extra, '/eventi/') + `
 <div class="wrap">
   <div class="cathead"><div class="k">Agenda</div><h1>Concerti italiani in Germania</h1></div>
   ${mapHtml}
@@ -435,6 +441,36 @@ ${urls.map(u => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.mod}</lastmod><chan
 `
   write('sitemap.xml', sitemap)
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${B}/sitemap.xml\n`)
+
+  // .htaccess. Finora il sito non ne aveva uno e si vedeva: rispondeva identico su
+  // tuttoitalia.de e su www.tuttoitalia.de, ogni pagina esisteva anche come
+  // .../index.html, e /news/ dava 403 perché è solo una cartella senza indice.
+  write('.htaccess', [
+    'Options -Indexes',
+    'DirectoryIndex index.html',
+    '',
+    'RewriteEngine On',
+    'RewriteBase /',
+    '',
+    '# 1) Sempre https (Hostpoint chiude il TLS a monte, quindi guarda anche l\'intestazione)',
+    'RewriteCond %{HTTPS} !=on',
+    'RewriteCond %{HTTP:X-Forwarded-Proto} !https',
+    'RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]',
+    '',
+    '# 2) Un solo indirizzo di casa: www -> senza www, come la sitemap e i canonical',
+    'RewriteCond %{HTTP_HOST} ^www\\.tuttoitalia\\.de$ [NC]',
+    `RewriteRule ^ ${B}%{REQUEST_URI} [L,R=301]`,
+    '',
+    '# 3) /news e /rubrica sono cartelle senza indice: senza questa regola Apache risponde 403',
+    'RewriteRule ^(news|rubrica)/?$ / [L,R=301]',
+    '',
+    '# 4) Una pagina, un indirizzo: /x/index.html -> /x/. Il confronto e\' su THE_REQUEST,',
+    '#    cioe\' sulla riga arrivata dal browser: sull\'URI scatterebbe anche sulla',
+    '#    riscrittura interna di DirectoryIndex e si entrerebbe in ciclo.',
+    'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.html[\\s?] [NC]',
+    'RewriteRule ^ /%1 [L,R=301]',
+    '',
+  ].join('\n'))
 }
 
 // ── asset (logo, favicon, cartina, miniature artisti) ────────────────────────

@@ -179,8 +179,30 @@ Indice: ${BASE}/eventi/archivio/
 fs.writeFileSync(path.join(DIST, 'llms.txt'), llms + llmsArchivio, 'utf-8')
 
 // 6) .htaccess: la home del sottodominio è la lista eventi (/ → /eventi/)
-fs.writeFileSync(path.join(DIST, '.htaccess'),
-  `Options -Indexes\nDirectoryIndex index.html\nErrorDocument 404 /eventi/404.html\nRewriteEngine On\nRewriteRule ^$ /eventi/ [R=301,L]\n`, 'utf-8')
+//
+// ErrorDocument punta a /404.html: il file sta nella radice di dist-eventi, non dentro
+// eventi/, e con il percorso sbagliato chi arrivava su una scheda cancellata vedeva la
+// pagina grigia di Apache invece della nostra.
+//
+// Le due regole sull'estensione servono a non avere la stessa pagina a tre indirizzi:
+// /eventi/<slug>/ (quello buono, è anche il canonical), /eventi/<slug>.html e
+// /eventi/<slug>/index.html rispondevano tutti 200. Il confronto è su THE_REQUEST,
+// cioè sulla riga di richiesta arrivata dal browser: sull'URI scatterebbe anche sulla
+// riscrittura interna di DirectoryIndex e si entrerebbe in ciclo. 404.html e
+// _not-found.html restano raggiungibili com'è: li serve ErrorDocument.
+fs.writeFileSync(path.join(DIST, '.htaccess'), [
+  'Options -Indexes',
+  'DirectoryIndex index.html',
+  'ErrorDocument 404 /404.html',
+  'RewriteEngine On',
+  'RewriteRule ^$ /eventi/ [R=301,L]',
+  'RewriteRule ^(404|_not-found)\\.html$ - [L]',
+  'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.html[\\s?] [NC]',
+  'RewriteRule ^ /%1 [L,R=301]',
+  'RewriteCond %{THE_REQUEST} \\s/+([^?\\s]*)\\.html[\\s?] [NC]',
+  'RewriteRule ^ /%1/ [L,R=301]',
+  '',
+].join('\n'), 'utf-8')
 
 console.log(`[package-eventi] dist-eventi/ pronto (NATIVO /eventi/): ${eventi.length} pagine + ${archivio.length} archivio + ${hubPieni.length} hub, ${rewritten} file con link-menu→www, ${indicizzati} index.html (URL con slash→200), sitemap(${smUrls.length}) + robots + .htaccess`)
 process.exit(0)
