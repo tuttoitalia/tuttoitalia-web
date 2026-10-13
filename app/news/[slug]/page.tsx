@@ -95,23 +95,27 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const a = articoloBySlug(slug)
   if (!a) return { title: 'Articolo' }
-  const desc = (a.subtitle || '').slice(0, 160)
+  // Titolo e descrizione SEO scelti nel gestionale (web_articoli.seo_title/seo_description):
+  // vanno nel <title>, og:title, twitter:title e nella meta description. Se mancano, si
+  // torna al titolo e al sottotitolo come prima. L'h1 visibile resta sempre il titolo.
+  const titolo = a.seo_title?.trim() || a.title
+  const desc = (a.seo_description?.trim() || a.subtitle || '').slice(0, 160)
   const locale = ({ it: 'it_CH', de: 'de_CH', fr: 'fr_CH', en: 'en_GB' } as Record<string, string>)[a.lang] || 'it_CH'
   return {
-    title: a.title,
+    title: titolo,
     description: desc,
     // Le lettere dei lettori non si presentano come articoli: og:type website, niente sezione/data da articolo
     openGraph: eLettera(a) ? {
-      title: a.title, description: desc, images: a.image || a.thumb ? [a.image || a.thumb!] : [], type: 'website', locale,
+      title: titolo, description: desc, images: a.image || a.thumb ? [a.image || a.thumb!] : [], type: 'website', locale,
     } : {
-      title: a.title, description: desc, images: a.image ? [a.image] : [], type: 'article',
+      title: titolo, description: desc, images: a.image ? [a.image] : [], type: 'article',
       locale,
       ...(a.date ? { publishedTime: a.date } : {}),
       ...((a as { modified?: string | null }).modified ? { modifiedTime: (a as { modified?: string | null }).modified! } : {}),
       ...(a.category_name ? { section: a.category_name.replace(/\s*\([^)]*\)\s*$/, '') } : {}),
       ...(a.tags?.length ? { tags: a.tags.slice(0, 10).map(t => t.name) } : {}),
     },
-    twitter: { card: 'summary_large_image', title: a.title, description: desc, images: a.image ? [a.image] : [] },
+    twitter: { card: 'summary_large_image', title: titolo, description: desc, images: a.image ? [a.image] : [] },
     alternates: {
       canonical: `https://www.tuttoitalia.ch/news/${a.slug}`,
       // hreflang: lo stesso articolo nelle altre lingue (content/traduzioni.json)

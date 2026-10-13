@@ -103,6 +103,10 @@ function convert(r) {
     ...(boxCta(r.box_cta) ? { box_cta: boxCta(r.box_cta) } : {}),
     // Data dell'ultima modifica vera (dateModified per Google): chiave solo se c'e'.
     ...(modificato(r) ? { modified: modificato(r) } : {}),
+    // Titolo e descrizione SEO del gestionale: chiave solo se c'e', cosi' gli articoli
+    // senza questi campi restano byte-identici nel file (niente diff/rebuild inutili).
+    ...(r.seo_title ? { seo_title: r.seo_title } : {}),
+    ...(r.seo_description ? { seo_description: r.seo_description } : {}),
   }
 }
 

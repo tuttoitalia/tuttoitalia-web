@@ -67,6 +67,11 @@ export type Articolo = {
   portata: string | null
   /** Box a sinistra sotto «Salva articolo»: evento con prevendita o prodotto con «Acquista» (gestionale). */
   box_cta?: BoxCtaDati | null
+  /** Titolo SEO scelto nel gestionale (web_articoli.seo_title): se c'è, diventa <title>, og:title e twitter:title.
+   *  Fallback: il titolo dell'articolo. L'h1 visibile resta sempre il titolo. */
+  seo_title?: string | null
+  /** Descrizione SEO (web_articoli.seo_description): se c'è, diventa la meta description. Fallback: il sottotitolo. */
+  seo_description?: string | null
 }
 
 /** Dati del box (web_articoli.box_cta). Per un evento collegato (evento_id) data, luogo e
