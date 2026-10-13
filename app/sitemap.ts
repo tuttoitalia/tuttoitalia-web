@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabile } from '@/lib/content'
+import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabile, autoriProfili } from '@/lib/content'
 import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
 import { offerteStatiche } from '@/lib/lavoro-dati'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
@@ -27,6 +27,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/en/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/pubblicita`, changeFrequency: 'monthly', priority: 0.6 },
+    // pagine dei collaboratori nelle 4 lingue
+    ...autoriProfili().flatMap(a => ['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/team/${a.slug}`, changeFrequency: 'monthly' as const, priority: 0.4 }))),
     { url: `${BASE}/chi-siamo`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/de/chi-siamo`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/fr/chi-siamo`, changeFrequency: 'yearly', priority: 0.4 },

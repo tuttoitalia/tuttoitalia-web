@@ -163,7 +163,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // firma dell'articolo diventa cliccabile e porta a tutti i suoi articoli.
   const slugAutore = autoreSlug(a.author)
   const profilo = slugAutore && !lettera ? autoreBySlug(slugAutore) : undefined
-  const autoreUrl = profilo ? `/team/${profilo.slug}` : null
+  // pagina del giornalista nella lingua dell'articolo (/de/team/…, /fr/team/…)
+  const autoreUrl = profilo ? `${a.lang === 'it' ? '' : '/' + a.lang}/team/${profilo.slug}` : null
   // Volto di chi firma (se ha un profilo con foto), altrimenti le iniziali
   const avatar = (px: number, testo: string) => profilo?.picture
     // eslint-disable-next-line @next/next/no-img-element

@@ -22,5 +22,14 @@ export function visibilita(slug: string): Visibilita {
   }
 }
 
-export const ETICHETTA_CONTATTA = (g: Visibilita['genere'], nome: string) =>
-  g === 'm' ? 'Contatta il collaboratore' : g === 'f' ? 'Contatta la collaboratrice' : `Scrivi a ${nome.split(/\s+/)[0]}`
+// Testo del pulsante nelle 4 lingue. Senza genere scelto dall'admin: "Scrivi a <nome>".
+const ETICHETTE: Record<'it' | 'de' | 'fr' | 'en', { m: string; f: string; n: (nome: string) => string }> = {
+  it: { m: 'Contatta il collaboratore', f: 'Contatta la collaboratrice', n: n => `Scrivi a ${n}` },
+  de: { m: 'Mitarbeiter kontaktieren', f: 'Mitarbeiterin kontaktieren', n: n => `Nachricht an ${n}` },
+  fr: { m: 'Contacter le collaborateur', f: 'Contacter la collaboratrice', n: n => `Écrire à ${n}` },
+  en: { m: 'Contact the contributor', f: 'Contact the contributor', n: n => `Message ${n}` },
+}
+export function etichettaContatta(g: Visibilita['genere'], nome: string, lang: 'it' | 'de' | 'fr' | 'en' = 'it') {
+  const e = ETICHETTE[lang] || ETICHETTE.it
+  return g === 'm' ? e.m : g === 'f' ? e.f : e.n(nome.split(/\s+/)[0])
+}
