@@ -71,7 +71,9 @@ function corpoConBanner(htmlOriginale: string, lang: string) {
     if (messi < MAX_BANNER_CORPO && par >= soglia.paragrafi && car >= soglia.caratteri && restano >= 2) {
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
       out.push(
-        <div key={'b' + i} className="my-16">
+        // Inserto a meta' larghezza della colonna, centrato (13.10.2026); sul telefono resta
+        // a tutta larghezza, se no le date dei creativi diventano illeggibili.
+        <div key={'b' + i} className="my-16 mx-auto w-full sm:w-1/2">
           <BannerSlot slot={`articolo-inline-${messi + 1}`} variant="square" lang={lang} label="top" boxed />
         </div>,
       )
