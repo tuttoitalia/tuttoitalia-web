@@ -8,7 +8,7 @@ export const ORG_ID = `${B}/#organization`
 export const SITO_ID = `${B}/#website`
 // Scheda Wikidata della testata (es. 'Q123456789'): appena esiste, va scritta qui e finisce
 // nei sameAs. E' il segnale piu' forte per farsi riconoscere come "entita'" da Google e AI.
-const WIKIDATA = ''
+const WIKIDATA = 'Q141724823'
 
 /** Testata + sito: va su ogni pagina (layout). */
 export function schemaSito() {
