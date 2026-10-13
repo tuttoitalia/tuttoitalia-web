@@ -509,10 +509,10 @@ function BadgePoster({ e }: { e: Evento }) {
 }
 
 // `ratio` = larghezza/altezza dello spazio: il ritaglio tiene il volto al centro.
-function Poster({ e, className, ratio }: { e: Evento; className: string; ratio: number }) {
+function Poster({ e, className, ratio, lato = 104 }: { e: Evento; className: string; ratio: number; lato?: number }) {
   return e.image ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img {...(ratio === 1 ? imgProps(e.image, '104px', [160, 240, 320]) : imgProps(e.image, '(min-width: 640px) 370px, 100vw', [480, 640, 960]))} alt={e.title} loading="lazy" style={stileFotoCentrata(e.focus, ratio)} className={`${className} object-cover group-hover:scale-105 transition-transform duration-300`} />
+    <img {...(ratio === 1 ? imgProps(e.image, `${lato}px`, [160, 240, 320, 480]) : imgProps(e.image, '(min-width: 640px) 370px, 100vw', [480, 640, 960]))} alt={e.title} loading="lazy" style={stileFotoCentrata(e.focus, ratio)} className={`${className} object-cover group-hover:scale-105 transition-transform duration-300`} />
   ) : (
     <div className={`${className} bg-night flex items-center justify-center px-2`}><span className="font-cooper text-white/85 text-[13px] text-center leading-tight">{e.title}</span></div>
   )
@@ -525,8 +525,9 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
     <article className={`rounded-2xl p-3 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
       <div className="flex items-center gap-3 sm:gap-4">
         <Cuore e={e} />
-        <Link href={eventoPath(e.slug)} className="group relative block w-[84px] h-[84px] sm:w-[104px] sm:h-[104px] flex-none rounded-xl overflow-hidden bg-line">
-          <Poster e={e} className="w-full h-full" ratio={1} />
+        {/* Media partner: foto piu' grande del 50% (126/156 px invece di 84/104) */}
+        <Link href={eventoPath(e.slug)} className={`group relative block flex-none rounded-xl overflow-hidden bg-line ${gold ? 'w-[126px] h-[126px] sm:w-[156px] sm:h-[156px]' : 'w-[84px] h-[84px] sm:w-[104px] sm:h-[104px]'}`}>
+          <Poster e={e} className="w-full h-full" ratio={1} lato={gold ? 156 : 104} />
         </Link>
         <div className="min-w-0 flex-1">
           {gold && <div className="mb-1"><BadgeMediaPartner compatto /></div>}
