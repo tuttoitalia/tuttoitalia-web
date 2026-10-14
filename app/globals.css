@@ -163,9 +163,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    padding della colonna e arrivano ai bordi. La didascalia resta con un margine
    per la leggibilità. `!important` serve perché le foto hanno width:100% inline. */
 @media (max-width: 767px) {
-  .article-body > img:not(.foto-misura),
-  .article-body > figure:not(.foto-misura),
-  .article-body > p > img:not(.foto-misura) {
+  .article-body > img:not(.foto-misura):not(.foto-cornice),
+  .article-body > figure:not(.foto-misura):not(.foto-cornice),
+  .article-body > p > img:not(.foto-misura):not(.foto-cornice) {
     width: 100vw !important;
     max-width: 100vw !important;
     margin-left: calc(50% - 50vw) !important;
@@ -189,6 +189,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
   .article-body .foto-misura { margin-left: 0 !important; margin-right: auto !important; max-width: 100% !important; }
   .article-body .foto-misura img { margin-left: 0 !important; margin-right: auto !important; }
   .article-body figcaption { padding: 0 16px; }
+  /* Foto con cornice (classe foto-cornice dall'editor): restano larghe quanto la colonna,
+     a tutto schermo i bordi laterali finirebbero sul filo del telefono. */
+  .article-body figure.foto-cornice figcaption { padding: 0; }
 }
 
 .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
