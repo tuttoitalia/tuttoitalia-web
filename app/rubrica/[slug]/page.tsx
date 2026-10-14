@@ -234,7 +234,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
       {arts.length > 7 && (
         <div className="bg-line py-12 my-10">
           <div className="container-tt">
-            <BannerSlot slot={`rubrica-mid`} variant="square" lang={lang} label="top" />
+            <BannerSlot slot={`rubrica-mid`} variant="square" lang={lang} label="top" mezzaAltezza />
           </div>
         </div>
       )}
