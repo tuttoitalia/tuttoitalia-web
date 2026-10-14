@@ -113,8 +113,7 @@ main().catch(e => {
         .map(x => ({ alias: x.chiave.slice('link_breve:'.length), tipo: x.valore?.tipo, id: x.valore?.id }))
         .filter(x => x.alias && (x.tipo === 'e' || x.tipo === 'n') && x.id)
         .sort((a, b) => a.alias.localeCompare(b.alias))
-      if (!DRY) fs.writeFileSync(path.join(CONTENT, 'link-brevi-personalizzati.json'), JSON.stringify(lista, null, 1) + '
-')
+      if (!DRY) fs.writeFileSync(path.join(CONTENT, 'link-brevi-personalizzati.json'), JSON.stringify(lista, null, 1) + '\n')
       console.log(`Link brevi personalizzati: ${lista.length}.`)
     }
   } catch (e) {
