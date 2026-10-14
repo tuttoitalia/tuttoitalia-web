@@ -4,14 +4,16 @@ import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
 import { offerteStatiche } from '@/lib/lavoro-dati'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { anniArchivio } from '@/lib/archivio'
+import { tuttiEventi, eventiArchivio, eventoUrl } from '@/lib/eventi'
+import { tuttiHub, eventiDelHub, hubUrl } from '@/lib/eventi-hub'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
 export const dynamic = 'force-static'
 
-// NB: gli eventi vivono sul sottodominio eventi.tuttoitalia.ch e hanno una sitemap
-// PROPRIA (generata da scripts/build-eventi-sitemap.mjs). Non vanno qui: una sitemap
-// può elencare solo URL dello stesso host.
+// Eventi: dal 14.10.2026 stanno qui (www.tuttoitalia.ch/eventi), non piu' sul sottodominio
+// eventi.tuttoitalia.ch. Stessa scelta della vecchia sitemap del sottosito: hub solo se
+// oggi hanno eventi (gli altri sono noindex), schede in archivio solo se non "brevi".
 export default function sitemap(): MetadataRoute.Sitemap {
   const statiche: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, changeFrequency: 'hourly', priority: 1 },
@@ -132,5 +134,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Ogni URL una volta sola: alcune rubriche tradotte (musik, events...) e qualche
   // articolo comparivano due volte nella sitemap.
   const visti = new Set<string>()
-  return [...statiche, ...rubriche, ...archivio, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
+  const eventiArch = eventiArchivio()
+  const eventi: MetadataRoute.Sitemap = [
+    { url: `${BASE}/eventi`, changeFrequency: 'daily', priority: 0.9 },
+    ...tuttiHub().filter(h => eventiDelHub(h).length > 0)
+      .map(h => ({ url: hubUrl(h), changeFrequency: 'daily' as const, priority: 0.8 })),
+    ...tuttiEventi().map(e => ({
+      url: eventoUrl(e.slug), changeFrequency: 'weekly' as const, priority: 0.8,
+      ...(e.locandina && /^https?:\/\//i.test(e.locandina) ? { images: [e.locandina] } : {}),
+    })),
+    ...(eventiArch.length ? [{ url: `${BASE}/eventi/archivio`, changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
+    ...eventiArch.filter(e => !e.breve).map(e => ({ url: eventoUrl(e.slug), changeFrequency: 'yearly' as const, priority: 0.4 })),
+  ]
+  return [...statiche, ...rubriche, ...archivio, ...eventi, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
 }

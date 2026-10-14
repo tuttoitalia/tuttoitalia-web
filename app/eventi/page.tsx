@@ -12,11 +12,11 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESC,
   keywords: ['eventi italiani in Svizzera', 'concerti italiani Svizzera', 'calendario eventi italiani', 'spettacoli italiani Svizzera', 'biglietti eventi', 'comunità italiana Svizzera'],
-  alternates: { canonical: `${EVENTI_BASE}/eventi/` },
+  alternates: { canonical: `${EVENTI_BASE}/eventi` },
   robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   openGraph: {
     title: 'Eventi italiani in Svizzera', description: DESC,
-    url: `${EVENTI_BASE}/eventi/`, type: 'website', siteName: 'TuttoItalia', locale: 'it_IT',
+    url: `${EVENTI_BASE}/eventi`, type: 'website', siteName: 'TuttoItalia', locale: 'it_IT',
     images: [`${EVENTI_BASE}/eventi-svizzera.jpg`],
   },
   twitter: { card: 'summary_large_image', title: 'Eventi italiani in Svizzera', description: DESC, images: [`${EVENTI_BASE}/eventi-svizzera.jpg`] },
@@ -28,14 +28,14 @@ export default function EventiPage() {
   const jsonld = [
     {
       '@context': 'https://schema.org', '@type': 'CollectionPage',
-      name: TITLE, description: DESC, url: `${EVENTI_BASE}/eventi/`, inLanguage: 'it',
+      name: TITLE, description: DESC, url: `${EVENTI_BASE}/eventi`, inLanguage: 'it',
       isPartOf: { '@type': 'WebSite', name: 'TuttoItalia', url: 'https://www.tuttoitalia.ch' },
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'TuttoItalia', item: 'https://www.tuttoitalia.ch' },
-        { '@type': 'ListItem', position: 2, name: 'Eventi italiani in Svizzera', item: `${EVENTI_BASE}/eventi/` },
+        { '@type': 'ListItem', position: 2, name: 'Eventi italiani in Svizzera', item: `${EVENTI_BASE}/eventi` },
       ],
     },
     {
@@ -80,7 +80,7 @@ function IndiceHub() {
         // (e un lettore) arriva alle schede degli eventi gia' svolti.
         <section className="mb-10">
           <div className="bordered-title"><h2 className="bt-heading">Eventi già svolti</h2></div>
-          <Link href="/eventi/archivio/"
+          <Link href="/eventi/archivio"
             className="font-sans text-[14px] border border-line rounded-full px-4 py-2 text-ink hover:border-[#0a7343] hover:text-[#0a7343] transition-colors inline-block">
             Archivio eventi<span className="text-corpo/60 ml-1.5">{archivio.length}</span>
           </Link>

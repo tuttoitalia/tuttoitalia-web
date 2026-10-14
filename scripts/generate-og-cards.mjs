@@ -1,5 +1,5 @@
 // Genera le card social 1200x630 (og:image) per ogni evento di content/eventi.json.
-// Output: public/og/eventi/<slug>.png  → servito su https://eventi.tuttoitalia.ch/og/eventi/<slug>.png
+// Output: public/og/eventi/<slug>.png  → servito su https://www.tuttoitalia.ch/og/eventi/<slug>.png
 // Uso: node scripts/generate-og-cards.mjs
 // (Va rilanciato quando cambiano gli eventi. Fetcha le locandine, quindi richiede rete.)
 import sharp from 'sharp'
@@ -80,7 +80,7 @@ function quandoIt(e) {
 function pillText(e) {
   if (e.ticketUrl && /ticketcorner/i.test(e.ticketUrl)) return 'Biglietti su Ticketcorner'
   if (e.ticketUrl) return 'Biglietti e informazioni'
-  return 'eventi.tuttoitalia.ch'
+  return 'tuttoitalia.ch/eventi'
 }
 
 async function fetchPoster(url) {

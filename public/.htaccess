@@ -50,8 +50,8 @@ RewriteRule ^rubrica/([^/]+)/pagina(/0*1)?$ /rubrica/$1 [L,R=301]
 #     sostituite invece di dare 404. Il ? finale butta via la query string, cosi'
 #     /dettaglioevento?id=123 non arriva al calendario con un parametro che non significa
 #     piu' niente.
-RewriteRule ^calendarioeventi/?$ https://eventi.tuttoitalia.ch/eventi/? [NC,L,R=301]
-RewriteRule ^dettaglioevento/?$ https://eventi.tuttoitalia.ch/eventi/? [NC,L,R=301]
+RewriteRule ^calendarioeventi/?$ /eventi? [NC,L,R=301]
+RewriteRule ^dettaglioevento/?$ /eventi? [NC,L,R=301]
 RewriteRule ^partecipa/?$ /concorsi? [NC,L,R=301]
 RewriteRule ^(preferiti|avvisi)/?$ /account? [NC,L,R=301]
 

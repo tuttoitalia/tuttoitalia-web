@@ -15,7 +15,7 @@ const EventiMappa = dynamic(() => import('./EventiMappa'), { ssr: false })
 // hero verde + ricerca + chip filtro (categoria/città/paese) + 3 viste (lista/griglia/calendario).
 // Stile gold per i Media Partner. Tutto interattivo lato client.
 
-const eventoPath = (slug: string) => `/eventi/${slug}/`
+const eventoPath = (slug: string) => `/eventi/${slug}`
 const pad2 = (n: number) => String(n).padStart(2, '0')
 const plain = (html: string | null, max = 170) => {
   if (!html) return ''

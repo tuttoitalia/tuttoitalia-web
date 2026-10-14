@@ -116,8 +116,8 @@ export function eventiDelHub(h: Hub): Evento[] {
   })
 }
 
-export const hubPath = (h: Hub) => `/eventi/${h.tipo}/${h.slug}/`
-export const hubUrl = (h: Hub) => `${EVENTI_BASE}/eventi/${h.tipo}/${h.slug}/`
+export const hubPath = (h: Hub) => `/eventi/${h.tipo}/${h.slug}`
+export const hubUrl = (h: Hub) => `${EVENTI_BASE}/eventi/${h.tipo}/${h.slug}`
 
 // --- Testi ------------------------------------------------------------------
 

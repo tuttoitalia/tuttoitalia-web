@@ -213,7 +213,7 @@ function hubCategoria(e: Evento): Hub | undefined {
 function breadcrumbLd(e: Evento): string {
   const hc = hubCitta(e)
   const voci: Record<string, unknown>[] = [
-    { '@type': 'ListItem', position: 1, name: 'Eventi italiani in Svizzera', item: `${EVENTI_BASE}/eventi/` },
+    { '@type': 'ListItem', position: 1, name: 'Eventi italiani in Svizzera', item: `${EVENTI_BASE}/eventi` },
   ]
   if (hc) voci.push({ '@type': 'ListItem', position: 2, name: titoloHub(hc), item: hubUrl(hc) })
   voci.push({ '@type': 'ListItem', position: voci.length + 1, name: e.title, item: eventoUrl(e.slug) })

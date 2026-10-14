@@ -8,7 +8,7 @@ import EventoCard from '@/components/EventoCard'
 // è stato, e dare ai motori un punto d'ingresso HTML verso le schede passate.
 // Senza questa pagina quelle schede sarebbero orfane: raggiungibili solo dal
 // sitemap, che è un suggerimento, non un collegamento.
-const URL_ARCHIVIO = `${EVENTI_BASE}/eventi/archivio/`
+const URL_ARCHIVIO = `${EVENTI_BASE}/eventi/archivio`
 
 export const metadata: Metadata = {
   title: 'Archivio eventi italiani in Svizzera | TuttoItalia',
@@ -79,7 +79,7 @@ export default function ArchivioPagina() {
               <ul className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 ${lista.some(e => !e.breve) ? 'mt-8' : ''}`}>
                 {lista.filter(e => e.breve).map(e => (
                   <li key={e.slug} className="border-b border-line py-2.5">
-                    <Link href={`/eventi/${e.slug}/`} className="group block">
+                    <Link href={`/eventi/${e.slug}`} className="group block">
                       <span className="block font-sans font-semibold text-[15px] text-ink group-hover:text-[#0a7343] transition-colors">{e.title}</span>
                       <span className="block font-sans text-[13px] text-corpo">
                         {[e.date ? new Date(e.date + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' }) : '', e.venue, e.city].filter(Boolean).join(' · ')}

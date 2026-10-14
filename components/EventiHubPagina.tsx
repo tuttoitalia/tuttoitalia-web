@@ -83,7 +83,7 @@ export default function EventiHubPagina({ hub }: { hub: Hub }) {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'TuttoItalia', item: 'https://www.tuttoitalia.ch' },
-        { '@type': 'ListItem', position: 2, name: 'Eventi italiani in Svizzera', item: 'https://eventi.tuttoitalia.ch/eventi/' },
+        { '@type': 'ListItem', position: 2, name: 'Eventi italiani in Svizzera', item: 'https://www.tuttoitalia.ch/eventi' },
         { '@type': 'ListItem', position: 3, name: titolo, item: hubUrl(hub) },
       ],
     },

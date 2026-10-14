@@ -3,15 +3,15 @@ import type { Focus } from './foto-focus'
 import path from 'path'
 import { senzaTrattinoDeep } from './senza-trattino.mjs'
 
-// Gli eventi vivono su un sottodominio dedicato: eventi.tuttoitalia.ch
-// (URL puliti alla radice: eventi.tuttoitalia.ch/<slug>/). Il route Next resta
-// /eventi/[slug]; il packaging di deploy sposta out/eventi/* alla radice del
-// sottodominio e riscrive i link interni /eventi/… → /… (vedi scripts/deploy-eventi).
-export const EVENTI_BASE = 'https://eventi.tuttoitalia.ch'
-// URL nativa della rotta Next (/eventi/[slug]): coincide con file, link e canonical,
-// così il routing client di Next funziona senza hack. Il segmento /eventi/ è neutro per la SEO.
-export const eventoUrl = (slug: string) => `${EVENTI_BASE}/eventi/${slug}/` // URL pubblica canonica
-export const eventoPath = (slug: string) => `/eventi/${slug}/`              // path del route (dev + build)
+// Gli eventi stanno sul sito principale: www.tuttoitalia.ch/eventi/<slug>, senza barra
+// finale come il resto del sito. Fino al 14.10.2026 vivevano sul sottodominio
+// eventi.tuttoitalia.ch, che ora rimanda qui con un 301 pagina per pagina
+// (eventi-redirect/.htaccess, deploy-eventi.yml). Tutto su un dominio: le schede evento
+// prendono la forza di www e i link fra articoli ed eventi restano interni.
+export const EVENTI_BASE = 'https://www.tuttoitalia.ch'
+// URL nativa della rotta Next (/eventi/[slug]): coincide con file, link e canonical.
+export const eventoUrl = (slug: string) => `${EVENTI_BASE}/eventi/${slug}` // URL pubblica canonica
+export const eventoPath = (slug: string) => `/eventi/${slug}`              // path del route (dev + build)
 export const eventoOgImage = (slug: string) => `${EVENTI_BASE}/og/eventi/${slug}.png` // card social brandizzata
 
 export type Evento = {

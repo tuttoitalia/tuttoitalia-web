@@ -1,0 +1,24 @@
+# eventi.tuttoitalia.ch: dal 14.10.2026 gli eventi stanno su www.tuttoitalia.ch/eventi.
+# Ogni indirizzo del sottodominio rimanda con un 301 alla stessa pagina su www, senza barra
+# finale (come il resto di www). Restano qui solo:
+#   /mediapartner/   il Media Partner Wall (progetto a parte: tuttoitalia-eventi-tv)
+#   sitemap.xml      la vecchia sitemap con gli indirizzi del sottodominio: Google la rilegge
+#                    e trova i 301 piu' in fretta (consiglio di Google per i traslochi)
+#   robots.txt, llms.txt
+# Caricato a mano sul server (docroot www/eventi.tuttoitalia.ch). Copia qui per memoria.
+Options -Indexes
+DirectoryIndex index.html
+RewriteEngine On
+
+RewriteRule ^mediapartner(/.*)?$ - [L]
+RewriteRule ^(sitemap\.xml|robots\.txt|llms\.txt)$ - [L]
+
+# home e lista
+RewriteRule ^$ https://www.tuttoitalia.ch/eventi [R=301,L]
+RewriteRule ^eventi(/index\.html|\.html|/)?$ https://www.tuttoitalia.ch/eventi [R=301,L]
+
+# schede, hub (citta/categoria/paese) e archivio: /eventi/<x>/ /eventi/<x>.html /eventi/<x>/index.html
+RewriteRule ^eventi/(.+?)(/index\.html|\.html|/)?$ https://www.tuttoitalia.ch/eventi/$1 [R=301,L]
+
+# tutto il resto (immagini social /og/, asset): stesso percorso su www
+RewriteRule ^(.+)$ https://www.tuttoitalia.ch/$1 [R=301,L]

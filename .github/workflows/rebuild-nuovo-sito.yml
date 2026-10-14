@@ -70,6 +70,9 @@ jobs:
         # riesce, resta l'ultima copia di content/eventi.json e il sito si pubblica lo stesso.
         run: |
           node scripts/export-eventi.mjs || echo "::warning::eventi non aggiornati, uso la copia nel repo"
+          # Card social degli eventi (public/og/eventi/<slug>.png): dal 14.10.2026 gli eventi
+          # stanno su www, prima le generava deploy-eventi.yml per il sottodominio.
+          node scripts/generate-og-cards.mjs || echo "::warning::og-card non rigenerate, proseguo"
           npm run build   # export statico in ./out
 
       # Dopo la build: la copia contiene anche l'archivio eventi scritto da export-eventi.mjs.
