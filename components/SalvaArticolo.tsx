@@ -1,16 +1,31 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { leggiMembro } from '@/lib/membro'
+import { apriAccesso } from '@/lib/community'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 type Lang = 'it' | 'de' | 'fr' | 'en'
 
-const T: Record<Lang, { salva: string; salvato: string; accedi: string }> = {
-  it: { salva: 'Salva articolo', salvato: 'Salvato', accedi: 'Accedi per salvarlo nel tuo account' },
-  de: { salva: 'Artikel speichern', salvato: 'Gespeichert', accedi: 'Melde dich an, um ihn zu speichern' },
-  fr: { salva: 'Enregistrer l\'article', salvato: 'Enregistré', accedi: 'Connectez-vous pour l\'enregistrer' },
-  en: { salva: 'Save article', salvato: 'Saved', accedi: 'Sign in to save it to your account' },
+const T: Record<Lang, { salva: string; salvato: string }> = {
+  it: { salva: 'Salva articolo', salvato: 'Salvato' },
+  de: { salva: 'Artikel speichern', salvato: 'Gespeichert' },
+  fr: { salva: 'Enregistrer l\'article', salvato: 'Enregistré' },
+  en: { salva: 'Save article', salvato: 'Saved' },
+}
+
+// Chi tocca «Salva» senza account: si apre il popup Area membri (components/AccessoModale.tsx)
+// con l'articolo in testa. L'intenzione resta nel sessionStorage, anche se l'accesso passa da
+// Google/Microsoft/Facebook e la pagina si ricarica: appena il membro entra, l'articolo si
+// salva da solo. Dopo mezz'ora la richiesta scade.
+const IN_ATTESA = 'salva-dopo-accesso'
+const VALIDITA_MS = 30 * 60 * 1000
+
+function slugInAttesa(): string | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(IN_ATTESA) || 'null')
+    return v && typeof v.slug === 'string' && Date.now() - v.at < VALIDITA_MS ? v.slug : null
+  } catch { return null }
 }
 
 function Bookmark({ filled }: { filled: boolean }) {
@@ -27,13 +42,26 @@ export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta
   const [loggato, setLoggato] = useState(false)
   const [salvato, setSalvato] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [hint, setHint] = useState(false)
+
+  const aggiungi = (token: string) => fetch(`${ADMIN}/api/pubblico/salvati`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ slug, titolo, url, foto, lang }),
+  })
+  const aggiungiRef = useRef(aggiungi)
+  aggiungiRef.current = aggiungi
 
   useEffect(() => {
     const agg = () => {
       const m = leggiMembro()
       setLoggato(!!m)
       if (!m) { setSalvato(false); return }
+      // Appena entrato dal popup aperto con «Salva»: si salva l'articolo che aveva scelto
+      if (slugInAttesa() === slug) {
+        try { sessionStorage.removeItem(IN_ATTESA) } catch { /* storage non disponibile */ }
+        setSalvato(true)
+        aggiungiRef.current(m.token).then(r => { if (!r.ok) setSalvato(false) }).catch(() => setSalvato(false))
+        return
+      }
       // C'è già tra i salvati?
       fetch(`${ADMIN}/api/pubblico/salvati`, { headers: { Authorization: `Bearer ${m.token}` } })
         .then(r => r.ok ? r.json() : { salvati: [] })
@@ -48,7 +76,12 @@ export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta
 
   async function toggle() {
     const m = leggiMembro()
-    if (!m) { setHint(true); setTimeout(() => setHint(false), 3500); return }
+    if (!m) {
+      try { sessionStorage.setItem(IN_ATTESA, JSON.stringify({ slug, at: Date.now() })) } catch { /* storage non disponibile */ }
+      // `etichetta` arriva solo dalle lettere dei lettori: il popup dice «lettera» invece di «articolo»
+      apriAccesso('registra', { tipo: 'salva', titolo, lettera: !!etichetta })
+      return
+    }
     if (busy) return
     setBusy(true)
     const prima = salvato
@@ -57,10 +90,7 @@ export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta
       if (prima) {
         await fetch(`${ADMIN}/api/pubblico/salvati?slug=${encodeURIComponent(slug)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${m.token}` } })
       } else {
-        await fetch(`${ADMIN}/api/pubblico/salvati`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${m.token}` },
-          body: JSON.stringify({ slug, titolo, url, foto, lang }),
-        })
+        await aggiungi(m.token)
       }
     } catch { setSalvato(prima) } finally { setBusy(false) }
   }
@@ -72,7 +102,6 @@ export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta
         <Bookmark filled={salvato && loggato} />
         {salvato && loggato ? t.salvato : (etichetta || t.salva)}
       </button>
-      {hint && <span className="text-[12px] text-meta">{t.accedi}</span>}
     </div>
   )
 }

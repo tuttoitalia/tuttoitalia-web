@@ -119,13 +119,45 @@ const PROVIDER: { id: string; nome: string; icona: React.ReactNode }[] = [
   ) },
 ]
 
+// Perché si è aperto il popup: chi tocca «Salva articolo» senza account vede in testa
+// l'articolo da salvare (components/SalvaArticolo.tsx lo salva da solo appena entra).
+export type MotivoAccesso = { tipo: 'salva'; titolo?: string; lettera?: boolean }
+
+const TESTI_SALVA: Record<Lang, { art: string; let: string; regArt: string; regLet: string; loginArt: string; loginLet: string }> = {
+  it: {
+    art: 'Salva questo articolo', let: 'Salva questa lettera',
+    regArt: "Ritrovi l'articolo nella tua area membri, dal computer o dal telefono. Lo stesso account vale per commenti, concorsi e preferiti.",
+    regLet: 'Ritrovi la lettera nella tua area membri, dal computer o dal telefono. Lo stesso account vale per commenti, concorsi e preferiti.',
+    loginArt: "Accedi e l'articolo è subito tra i tuoi salvati.", loginLet: 'Accedi e la lettera è subito tra i tuoi salvati.',
+  },
+  de: {
+    art: 'Diesen Artikel speichern', let: 'Diesen Brief speichern',
+    regArt: 'Du findest den Artikel in deinem Mitgliederbereich wieder, am Computer oder auf dem Handy. Dasselbe Konto gilt für Kommentare, Wettbewerbe und Favoriten.',
+    regLet: 'Du findest den Brief in deinem Mitgliederbereich wieder, am Computer oder auf dem Handy. Dasselbe Konto gilt für Kommentare, Wettbewerbe und Favoriten.',
+    loginArt: 'Melde dich an und der Artikel ist sofort gespeichert.', loginLet: 'Melde dich an und der Brief ist sofort gespeichert.',
+  },
+  fr: {
+    art: 'Enregistrer cet article', let: 'Enregistrer cette lettre',
+    regArt: "Vous retrouvez l'article dans votre espace membres, sur ordinateur ou sur mobile. Le même compte sert aux commentaires, concours et favoris.",
+    regLet: 'Vous retrouvez la lettre dans votre espace membres, sur ordinateur ou sur mobile. Le même compte sert aux commentaires, concours et favoris.',
+    loginArt: "Connectez-vous: l'article est enregistré tout de suite.", loginLet: 'Connectez-vous: la lettre est enregistrée tout de suite.',
+  },
+  en: {
+    art: 'Save this article', let: 'Save this letter',
+    regArt: "Find the article again in your members' area, on computer or phone. The same account works for comments, competitions and favourites.",
+    regLet: "Find the letter again in your members' area, on computer or phone. The same account works for comments, competitions and favourites.",
+    loginArt: 'Sign in and the article is saved right away.', loginLet: 'Sign in and the letter is saved right away.',
+  },
+}
+
 declare global { interface Window { turnstile?: { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id: string) => void; remove: (id: string) => void } } }
 
-export default function AccessoModale({ lang: langPagina, iniziale = 'login', errore: erroreIniziale, onChiudi }: {
-  lang: Lang; iniziale?: 'login' | 'registra'; errore?: string; onChiudi: () => void
+export default function AccessoModale({ lang: langPagina, iniziale = 'login', errore: erroreIniziale, onChiudi, motivo }: {
+  lang: Lang; iniziale?: 'login' | 'registra'; errore?: string; onChiudi: () => void; motivo?: MotivoAccesso | null
 }) {
   const [lang, setLang] = useState<Lang>(langPagina)
   const t = TESTI_ACCESSO[lang]
+  const ts = TESTI_SALVA[lang]
   // Schede Accedi / Registrati sempre visibili. Appena l'email è scritta il sito controlla se
   // esiste: se serve passa da solo all'altra scheda, con una riga che spiega il perché.
   const [modo, setModo] = useState<Modo>(iniziale)
@@ -294,6 +326,18 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
               </>
             ) : (
               <>
+                {motivo?.tipo === 'salva' && (
+                  <div className="mb-5 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
+                    <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+                    </span>
+                    <div className="min-w-0 pt-0.5">
+                      <div className="font-sans font-semibold text-[15px] text-[#0b5e30]">{motivo.lettera ? ts.let : ts.art}</div>
+                      {motivo.titolo && <div className="font-sans text-[14px] leading-5 text-[#2b2b2b] mt-0.5 line-clamp-2">{motivo.titolo}</div>}
+                    </div>
+                  </div>
+                )}
+
                 <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#eef1ef] p-1" role="tablist">
                   {(['login', 'registra'] as const).map(m => (
                     <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => vaiA(m)}
@@ -304,7 +348,11 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                 </div>
 
                 <h2 className="font-sans font-bold text-[22px] text-[#131313] mt-5">{modo === 'registra' ? t.titoloRegistra : t.titoloLogin}</h2>
-                <p className="font-sans text-[15px] text-[#62666d] mt-1">{t.sotto}</p>
+                <p className="font-sans text-[15px] text-[#62666d] mt-1">
+                  {motivo?.tipo === 'salva'
+                    ? (modo === 'registra' ? (motivo.lettera ? ts.regLet : ts.regArt) : (motivo.lettera ? ts.loginLet : ts.loginArt))
+                    : t.sotto}
+                </p>
 
                 {social.length > 0 && (
                   <>

@@ -4,6 +4,7 @@
 // Il sito è statico: tutto passa dalle API di my.tuttoitalia.ch col token membro.
 import { leggiMembro, salvaMembro } from '@/lib/membro'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
+import type { MotivoAccesso } from '@/components/AccessoModale'
 
 export const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -20,9 +21,10 @@ export async function api(path: string, init?: RequestInit): Promise<{ ok: boole
   return { ok: r.ok, status: r.status, dati }
 }
 
-/** Apre la modale di accesso/registrazione dell'header. */
-export function apriAccesso(modo: 'login' | 'registra' = 'registra') {
-  window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
+/** Apre la modale di accesso/registrazione dell'header. `motivo`: cosa voleva fare il lettore
+ *  (es. salvare un articolo), mostrato in testa al popup. */
+export function apriAccesso(modo: 'login' | 'registra' = 'registra', motivo?: MotivoAccesso) {
+  window.dispatchEvent(new CustomEvent('apri-accesso', { detail: motivo ? { modo, motivo } : modo }))
 }
 
 /** Rimpicciolisce la foto nel browser (max lato px, JPEG) e la manda al server. */

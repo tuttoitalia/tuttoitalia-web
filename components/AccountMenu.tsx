@@ -5,7 +5,7 @@ import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { HOME_HREF } from '@/lib/i18n'
 import { TC } from '@/lib/community-testi'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
-import AccessoModale, { TESTI_ACCESSO } from './AccessoModale'
+import AccessoModale, { TESTI_ACCESSO, type MotivoAccesso } from './AccessoModale'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -37,6 +37,7 @@ export default function AccountMenu({ lang }: { lang: string }) {
   const [menu, setMenu] = useState(false)          // dropdown utente loggato
   const [erroreSocial, setErroreSocial] = useState('')
   const [iniziale, setIniziale] = useState<'login' | 'registra'>('login')
+  const [motivo, setMotivo] = useState<MotivoAccesso | null>(null) // es. «Salva questo articolo» in testa al popup
   const wrapRef = useRef<HTMLDivElement>(null)
 
   // stato membro dal localStorage, sincronizzato tra header e commenti
@@ -49,8 +50,15 @@ export default function AccountMenu({ lang }: { lang: string }) {
   }, [])
 
   // altre pagine (es. /membri) aprono la modale con: dispatchEvent(new CustomEvent('apri-accesso', { detail: 'registra' }))
+  // oppure con { detail: { modo: 'registra', motivo: { tipo: 'salva', titolo } } } (apriAccesso in lib/community.ts)
   useEffect(() => {
-    const apri = (e: Event) => { setIniziale((e as CustomEvent).detail === 'registra' ? 'registra' : 'login'); setErroreSocial(''); setOpen(true) }
+    const apri = (e: Event) => {
+      const d = (e as CustomEvent).detail
+      const modo = typeof d === 'string' ? d : d?.modo
+      setIniziale(modo === 'registra' ? 'registra' : 'login')
+      setMotivo(d && typeof d === 'object' && d.motivo ? d.motivo : null)
+      setErroreSocial(''); setOpen(true)
+    }
     window.addEventListener('apri-accesso', apri)
     return () => window.removeEventListener('apri-accesso', apri)
   }, [])
@@ -108,12 +116,12 @@ export default function AccountMenu({ lang }: { lang: string }) {
           )}
         </>
       ) : ACCESSO_MEMBRI ? (
-        <button type="button" onClick={() => { setIniziale('login'); setErroreSocial(''); setOpen(true) }} className={pill} aria-label={t.entra}>
+        <button type="button" onClick={() => { setIniziale('login'); setMotivo(null); setErroreSocial(''); setOpen(true) }} className={pill} aria-label={t.entra}>
           <UserIcon /><span className="hidden sm:inline">{t.entra}</span>
         </button>
       ) : null}
 
-      {open && <AccessoModale lang={L} iniziale={iniziale} errore={erroreSocial} onChiudi={chiudi} />}
+      {open && <AccessoModale lang={L} iniziale={iniziale} errore={erroreSocial} onChiudi={chiudi} motivo={motivo} />}
     </div>
   )
 }
