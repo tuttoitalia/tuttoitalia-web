@@ -100,6 +100,27 @@ async function main() {
 main().catch(e => {
   console.log(`Impostazioni: errore non bloccante (${e.message}).`)
 }).then(async () => {
+  // Link brevi personalizzati (tuttoitalia.ch/e/laura-pausini), scelti nel gestionale e
+  // salvati come righe `link_breve:<nome>` di `impostazioni` (chiave unica = niente doppioni).
+  // scripts/link-brevi.mjs li aggiunge alla mappa. Se la lettura fallisce resta il file di prima.
+  try {
+    const c = creds()
+    if (c) {
+      const head = { apikey: c.key, Authorization: `Bearer ${c.key}` }
+      const r = await fetch(`${c.url}/rest/v1/impostazioni?select=chiave,valore&chiave=like.link_breve:*`, { headers: head })
+      if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)
+      const lista = (await r.json())
+        .map(x => ({ alias: x.chiave.slice('link_breve:'.length), tipo: x.valore?.tipo, id: x.valore?.id }))
+        .filter(x => x.alias && (x.tipo === 'e' || x.tipo === 'n') && x.id)
+        .sort((a, b) => a.alias.localeCompare(b.alias))
+      if (!DRY) fs.writeFileSync(path.join(CONTENT, 'link-brevi-personalizzati.json'), JSON.stringify(lista, null, 1) + '
+')
+      console.log(`Link brevi personalizzati: ${lista.length}.`)
+    }
+  } catch (e) {
+    console.log(`Link brevi personalizzati non letti (${e.message}): restano quelli di prima.`)
+  }
+}).then(async () => {
   // Offerte di lavoro (pagine /lavoro/<slug>): stesso passo della GitHub Action, così
   // non serve toccare il workflow. Vedi scripts/sync-lavoro.mjs.
   const { syncLavoro } = await import('./sync-lavoro.mjs')
