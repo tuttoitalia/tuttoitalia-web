@@ -33,3 +33,5 @@ public/eventi-chat.json
 
 # generati al build (scripts/build-search-index.mjs)
 public/continua-*.json
+# mappa dei link brevi (scripts/link-brevi.mjs)
+public/link-brevi.php

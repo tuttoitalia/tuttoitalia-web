@@ -17,6 +17,11 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+# 1a-bis) Link brevi (14.10.2026): tuttoitalia.ch/n/<codice> = articolo, /e/<codice> = evento.
+#     link-breve.php fa il 301 alla pagina (mappa in link-brevi.php, scritta a ogni build da
+#     scripts/link-brevi.mjs). Sta prima del passaggio a www: dall'apex si arriva con un solo 301.
+RewriteRule ^(n|e)/([0-9a-zA-Z]{7})/?$ link-breve.php?t=$1&c=$2 [L]
+
 # 1b) Forza www SOLO dall'apex tuttoitalia.ch (NON dai sottodomini come anteprima,
 #     altrimenti l'anteprima verrebbe rimbalzata al vecchio sito Webflow).
 RewriteCond %{HTTP_HOST} ^tuttoitalia\.ch$ [NC]
