@@ -35,7 +35,7 @@ export default function Header() {
   const langRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
   const lang = usePageLang()
-  const isEventi = (pathname || '').startsWith('/eventi') // sottosito eventi: niente "Chiedi all'AI"
+  const isEventi = /^(\/(de|fr|en))?\/eventi(\/|$)/.test(pathname || '') // sottosito eventi: niente "Chiedi all'AI"
 
   // Sul sottosito eventi (eventi.tuttoitalia.ch) i link verso il sito
   // principale devono essere ANCORE VERE su www, non <Link>.

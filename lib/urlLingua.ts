@@ -64,8 +64,12 @@ export function urlInLingua(pathname: string, target: Lang): string {
     return la ? `/speciale/${la.slug}` : casa
   }
 
-  // Tag ed eventi: sono comuni alle quattro lingue, si resta dove si e'.
-  if (p.startsWith('/tags/') || p.startsWith('/eventi')) return p
+  // Eventi: stessa pagina nell'altra lingua (/eventi/<slug> -> /de/eventi/<slug>), stessi slug.
+  const ev = p.match(/^(?:\/(?:de|fr|en))?(\/eventi(?:\/.*)?)$/)
+  if (ev) return `${PREFISSI[target]}${ev[1]}`
+
+  // Tag: sono comuni alle quattro lingue, si resta dove si e'.
+  if (p.startsWith('/tags/')) return p
 
   // Pagine fisse tradotte.
   const base = senzaPrefisso(p)

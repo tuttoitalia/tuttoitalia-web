@@ -2,6 +2,8 @@ import type { ConcorsoPubblico } from './tipi'
 import { etichettaPremio, fmtDataOra } from './formato'
 import { IcBiglietto, IcEsterno, IcOrologio } from '@/components/evento/Icone'
 import SoloSeInCorso from './StatoLive'
+import type { Lang } from '@/lib/i18n'
+import { TE } from '@/lib/eventi-i18n'
 
 /**
  * Riquadro "Vinci i biglietti" della scheda evento, quando c'e' un concorso ATTIVO collegato a
@@ -15,13 +17,14 @@ import SoloSeInCorso from './StatoLive'
  * (orologio di chi legge, se il gestionale non risponde). Un concorso pubblicato dopo l'ultimo build compare invece alla
  * ricostruzione successiva degli eventi (lo dice anche il pannello dei concorsi, docs/concorsi.md).
  */
-export default function BoxConcorsoEvento({ concorso, className = '' }: { concorso: ConcorsoPubblico; className?: string }) {
+export default function BoxConcorsoEvento({ concorso, className = '', lang = 'it' }: { concorso: ConcorsoPubblico; className?: string; lang?: Lang }) {
+  const t = TE[lang]
   const premio = etichettaPremio(concorso)
-  const estrazione = fmtDataOra(concorso.data_estrazione, 'it', true)
+  const estrazione = fmtDataOra(concorso.data_estrazione, lang, true)
   // Concerto e Cinema regalano biglietti (il vecchio valore "biglietti" arriva dai concorsi scritti prima dei tipi di Base44)
-  const intestazione = ['Concerto', 'Cinema', 'biglietti'].includes(concorso.tipo) ? 'Vinci i biglietti' : concorso.tipo === 'CD' ? 'Vinci il CD' : 'Concorso'
+  const intestazione = ['Concerto', 'Cinema', 'biglietti'].includes(concorso.tipo) ? t.vinciBiglietti : concorso.tipo === 'CD' ? t.vinciCd : t.concorso
   // pagina statica: "non ancora aperto" vale all'ora del build; l'API del gestionale dice com'e' davvero quando si apre la pagina
-  const apertura = Date.parse(concorso.data_inizio ?? '') > Date.now() ? fmtDataOra(concorso.data_inizio, 'it', true) : ''
+  const apertura = Date.parse(concorso.data_inizio ?? '') > Date.now() ? fmtDataOra(concorso.data_inizio, lang, true) : ''
   return (
     <SoloSeInCorso slug={concorso.slug} chiusura={concorso.data_fine || concorso.data_estrazione}>
       <section aria-labelledby="ev-concorso-titolo" className={`rounded-2xl border border-line bg-card p-5 ${className}`}>
@@ -33,17 +36,17 @@ export default function BoxConcorsoEvento({ concorso, className = '' }: { concor
         {apertura && (
           <p className="mt-2 flex items-start gap-2 font-sans text-[14px] leading-5 text-corpo">
             <IcOrologio size={16} className="mt-[2px] flex-none text-meta" />
-            <span>Iscrizioni dal {apertura}</span>
+            <span>{t.iscrizioniDal(apertura)}</span>
           </p>
         )}
         {estrazione && (
           <p className="mt-2 flex items-start gap-2 font-sans text-[14px] leading-5 text-corpo">
             <IcOrologio size={16} className="mt-[2px] flex-none text-meta" />
-            <span>Estrazione: {estrazione}</span>
+            <span>{t.estrazione(estrazione)}</span>
           </p>
         )}
         <a href={`https://www.tuttoitalia.ch/concorsi/${concorso.slug}`} className="ev-btn mt-4">
-          {apertura ? 'Scopri il concorso' : 'Partecipa al concorso'} <IcEsterno size={15} />
+          {apertura ? t.scopriConcorso : t.partecipa} <IcEsterno size={15} />
         </a>
       </section>
     </SoloSeInCorso>

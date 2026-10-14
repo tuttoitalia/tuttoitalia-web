@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { imgProps } from '@/lib/img'
 import Lightbox from './Lightbox'
+import type { Lang } from '@/lib/i18n'
+import { TE } from '@/lib/eventi-i18n'
 
 // Gallerie fotografiche di eventi passati dell'artista. Ogni card ha un mosaico di tre
 // anteprime (le immagini arrivano pigre e ridimensionate da imgProps) e apre un lightbox
@@ -20,14 +22,15 @@ export type GalleriaScheda = {
   images: string[]
 }
 
-export default function GallerieArtista({ nome, gallerie }: { nome: string; gallerie: GalleriaScheda[] }) {
+export default function GallerieArtista({ nome, gallerie, lang = 'it' }: { nome: string; gallerie: GalleriaScheda[]; lang?: Lang }) {
+  const t = TE[lang]
   const [aperta, setAperta] = useState<{ g: number; i: number } | null>(null)
   if (!gallerie.length) return null
   const g = aperta ? gallerie[aperta.g] : null
 
   return (
     <section aria-labelledby="ev-gallerie-titolo" className="mt-14">
-      <div className="bordered-title"><h2 id="ev-gallerie-titolo" className="bt-heading">Gallerie fotografiche di {nome}</h2></div>
+      <div className="bordered-title"><h2 id="ev-gallerie-titolo" className="bt-heading">{t.gallerieDi(nome)}</h2></div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-[30px] gap-y-9">
         {gallerie.map((x, k) => {
           const anteprime = x.images.slice(0, 3)
@@ -35,7 +38,7 @@ export default function GallerieArtista({ nome, gallerie }: { nome: string; gall
           return (
             <div key={x.slug}>
               <button type="button" onClick={() => setAperta({ g: k, i: 0 })} aria-haspopup="dialog"
-                aria-label={`Apri la galleria: ${x.title} (${x.count} foto)`}
+                aria-label={t.apriGalleria(x.title, x.count)}
                 className="group block w-full text-left cursor-zoom-in">
                 <span className="zoom-foto grid grid-cols-3 grid-rows-2 gap-1 aspect-[3/2] bg-line">
                   {anteprime.map((src, j) => (
@@ -50,7 +53,7 @@ export default function GallerieArtista({ nome, gallerie }: { nome: string; gall
                   ))}
                 </span>
                 <span className="block font-cooper font-semibold text-[17px] leading-[22px] text-ink mt-3 line-clamp-2 group-hover:text-primary transition-colors">{x.title}</span>
-                <span className="block meta-text mt-1.5">{[x.data, `${x.count} foto`].filter(Boolean).join(' · ')}</span>
+                <span className="block meta-text mt-1.5">{[x.data, t.nFoto(x.count)].filter(Boolean).join(' · ')}</span>
               </button>
             </div>
           )
@@ -60,8 +63,8 @@ export default function GallerieArtista({ nome, gallerie }: { nome: string; gall
       {aperta && g && (
         <Lightbox immagini={g.images} indice={aperta.i}
           onIndice={i => setAperta({ g: aperta.g, i })} onChiudi={() => setAperta(null)}
-          titolo={g.title} alt={g.title}
-          link={{ href: `${WWW}/news/${g.slug}`, testo: g.count > g.images.length ? `Tutte le ${g.count} foto nell'articolo` : "Leggi l'articolo" }} />
+          titolo={g.title} alt={g.title} lang={lang}
+          link={{ href: `${WWW}/news/${g.slug}`, testo: g.count > g.images.length ? t.tutteFotoArticolo(g.count) : t.leggiArticolo }} />
       )}
     </section>
   )

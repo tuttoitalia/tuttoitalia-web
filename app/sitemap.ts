@@ -161,5 +161,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(eventiArch.length ? [{ url: `${BASE}/eventi/archivio`, changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
     ...eventiArch.filter(e => !e.breve).map(e => ({ url: eventoUrl(e.slug), changeFrequency: 'yearly' as const, priority: 0.4 })),
   ]
-  return [...statiche, ...rubriche, ...archivio, ...eventi, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
+  // Le stesse pagine in tedesco, francese e inglese (/de/eventi/...), ognuna con le sue sorelle
+  // nelle altre lingue (hreflang anche nella sitemap, oltre che nell'HTML).
+  const EV = `${BASE}/eventi`
+  const lingue = (url: string) => Object.fromEntries((['it', 'de', 'fr', 'en'] as const)
+    .map(l => [l, l === 'it' ? url : url.replace(EV, `${BASE}/${l}/eventi`)]))
+  const eventiLingue: MetadataRoute.Sitemap = eventi.flatMap(v => (['it', 'de', 'fr', 'en'] as const).map(l => ({
+    ...v,
+    url: lingue(v.url)[l],
+    // per le lingue tradotte si abbassa di poco la priorita': la pagina madre resta l'italiana
+    ...(l === 'it' ? {} : { priority: Math.round(((v.priority ?? 0.5) - 0.1) * 10) / 10 }),
+    alternates: { languages: lingue(v.url) },
+  })))
+  return [...statiche, ...rubriche, ...archivio, ...eventiLingue, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
 }

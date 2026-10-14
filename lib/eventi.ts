@@ -2,6 +2,8 @@ import fs from 'fs'
 import type { Focus } from './foto-focus'
 import path from 'path'
 import { senzaTrattinoDeep } from './senza-trattino.mjs'
+import { improntaEvento } from './eventi-impronta.mjs'
+import type { Lang } from './i18n'
 
 // Gli eventi stanno sul sito principale: www.tuttoitalia.ch/eventi/<slug>, senza barra
 // finale come il resto del sito. Fino al 14.10.2026 vivevano sul sottodominio
@@ -162,4 +164,36 @@ export function eventiPerMese(): { key: string; label: string; eventi: Evento[] 
     const label = `${MESI[Number(m) - 1] || ''} ${y}`.trim()
     return { key, label: label.charAt(0).toUpperCase() + label.slice(1), eventi }
   })
+}
+
+// ─── Testi tradotti delle schede (/de/eventi, /fr/eventi, /en/eventi) ───────
+// content/eventi-traduzioni.json: id evento -> { h: impronta dei testi italiani, de: {...}, fr: {...}, en: {...} }.
+// Lo scrive scripts/traduci-eventi.mjs (copia anche in Supabase, tabella impostazioni,
+// righe traduzione_evento:<id>, che sync-impostazioni.mjs riscarica a ogni build).
+// Una traduzione vale solo se l'impronta coincide con il testo italiano di oggi: se il
+// testo e' cambiato si mostra l'italiano, mai una traduzione di un testo vecchio.
+type TestiTradotti = { description?: string | null; seoTitle?: string | null; seoDescription?: string | null; ticketInfo?: string | null }
+type Traduzione = { h: string } & Partial<Record<Exclude<Lang, 'it'>, TestiTradotti>>
+const FILE_TRAD = path.join(process.cwd(), 'content', 'eventi-traduzioni.json')
+let _trad: Record<string, Traduzione> | null = null
+function traduzioni(): Record<string, Traduzione> {
+  if (!_trad) {
+    try { _trad = senzaTrattinoDeep(JSON.parse(fs.readFileSync(FILE_TRAD, 'utf-8'))) as Record<string, Traduzione> } catch { _trad = {} }
+  }
+  return _trad!
+}
+
+/** L'evento con i testi nella lingua chiesta, se tradotti e aggiornati; altrimenti com'e'. */
+export function eventoInLingua(e: Evento, lang: Lang): Evento {
+  if (lang === 'it') return e
+  const t = traduzioni()[e.id]
+  const l = t && t.h === improntaEvento(e) ? t[lang] : undefined
+  if (!l) return e
+  return {
+    ...e,
+    description: l.description ?? e.description,
+    seoTitle: l.seoTitle ?? e.seoTitle,
+    seoDescription: l.seoDescription ?? e.seoDescription,
+    ticketInfo: l.ticketInfo ?? e.ticketInfo,
+  }
 }

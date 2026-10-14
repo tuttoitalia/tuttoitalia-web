@@ -4,11 +4,14 @@ import { useState } from 'react'
 import { imgProps } from '@/lib/img'
 import Lightbox from './Lightbox'
 import { IcZoom } from './Icone'
+import type { Lang } from '@/lib/i18n'
+import { TE } from '@/lib/eventi-i18n'
 
 // Riquadro "Locandina ufficiale" della colonna destra. Client solo per aprire la
 // locandina a tutto schermo. Con mediaPartner sotto la locandina c'e' il logo di
 // tuttoItalia e il bollino giallo, come sul calendario di riferimento.
-export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, className = '' }: {
+export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, className = '', lang = 'it' }: {
+  lang?: Lang
   src: string
   w: number | null
   h: number | null
@@ -17,6 +20,7 @@ export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, class
   className?: string
 }) {
   const [aperta, setAperta] = useState(false)
+  const t = TE[lang]
   // Misure note: il riquadro ha subito la proporzione giusta (niente salti quando la foto
   // arriva). Sconosciute: proporzione di una locandina standard, foto intera su sfondo neutro.
   const rapporto = w && h ? `${w} / ${h}` : '5 / 7'
@@ -26,15 +30,15 @@ export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, class
   return (
     <section aria-labelledby="ev-poster-titolo" className={`rounded-2xl border border-line bg-card p-4 sm:p-5 ${className}`}>
       <h2 id="ev-poster-titolo" className="text-center font-cooper font-semibold text-[15px] leading-5 text-[rgb(var(--ev-verde))]">
-        Locandina ufficiale
+        {t.locandinaUfficiale}
       </h2>
       <button type="button" onClick={() => setAperta(true)} aria-haspopup="dialog"
-        aria-label={`Ingrandisci la locandina di ${titolo}`}
+        aria-label={t.ingrandisci(titolo)}
         className="group relative mt-4 mx-auto block w-full overflow-hidden rounded-xl border border-line bg-line cursor-zoom-in"
         style={{ aspectRatio: rapporto, maxWidth: maxW }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img {...imgProps(src, '(min-width: 1024px) 400px, (min-width: 640px) 420px, 90vw', [320, 480, 640, 960])}
-          alt={`Locandina di ${titolo}`} loading="lazy" decoding="async" className="w-full h-full object-contain" />
+          alt={t.locandinaDi(titolo)} loading="lazy" decoding="async" className="w-full h-full object-contain" />
         <span aria-hidden className="absolute bottom-2.5 right-2.5 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center opacity-90 group-hover:opacity-100 group-hover:bg-black/75 transition-opacity">
           <IcZoom size={18} />
         </span>
@@ -55,7 +59,7 @@ export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, class
 
       {aperta && (
         <Lightbox immagini={[src]} indice={0} onIndice={() => {}} onChiudi={() => setAperta(false)}
-          titolo={`Locandina: ${titolo}`} alt={`Locandina di ${titolo}`} />
+          titolo={t.locandinaTitolo(titolo)} alt={t.locandinaDi(titolo)} lang={lang} />
       )}
     </section>
   )

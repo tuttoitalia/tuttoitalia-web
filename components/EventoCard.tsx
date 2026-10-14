@@ -1,13 +1,14 @@
 import Link from 'next/link'
-import { eventoPath, type Evento } from '@/lib/eventi'
+import type { Evento } from '@/lib/eventi'
 import { stileFotoCentrata } from '@/lib/foto-focus'
 import { imgProps } from '@/lib/img'
-import { fmtData } from '@/lib/content'
+import { fmtData, type Lang } from '@/lib/i18n'
+import { eventoPathL, dataEv, nomeCitta, nomeCategoria } from '@/lib/eventi-i18n'
 
 // Card evento riusabile (lista + correlati). Locandina o placeholder scuro col titolo.
-export default function EventoCard({ e }: { e: Evento }) {
+export default function EventoCard({ e, lang = 'it' }: { e: Evento; lang?: Lang }) {
   return (
-    <Link href={eventoPath(e.slug)} className="group block">
+    <Link href={eventoPathL(e.slug, lang)} className="group block">
       <div className="w-full h-[150px] bg-line overflow-hidden relative">
         {e.image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -24,9 +25,9 @@ export default function EventoCard({ e }: { e: Evento }) {
           <span className="absolute top-2 right-2 text-[10px] font-semibold uppercase tracking-wide bg-night text-white px-2 py-0.5 rounded-full">Sold out</span>
         )}
       </div>
-      {e.category && <span className="uppercase-cat text-adlabel mt-3 block">{e.category}</span>}
+      {e.category && <span className="uppercase-cat text-adlabel mt-3 block">{nomeCategoria(e.category, lang)}</span>}
       <h3 className="font-cooper font-semibold text-[16px] leading-5 text-ink group-hover:text-[#0a7343] transition-colors mt-1">{e.title}</h3>
-      <p className="meta-text mt-1">{[fmtData(e.date, 'it'), e.city].filter(Boolean).join(' · ')}</p>
+      <p className="meta-text mt-1">{[lang === 'it' ? fmtData(e.date, 'it') : dataEv(e.date, lang), nomeCitta(e.city, lang)].filter(Boolean).join(' · ')}</p>
     </Link>
   )
 }

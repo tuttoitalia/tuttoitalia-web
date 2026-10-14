@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { Evento } from '@/lib/eventi'
 import { bandieraSrc } from '@/lib/bandiere'
-import { dataConGiorno } from '@/lib/evento-vista'
+import type { Lang } from '@/lib/i18n'
+import { TE, dataConGiornoEv, nomeCitta, nomePaese, nomeCategoria } from '@/lib/eventi-i18n'
 import { IcCalendario, IcPin, IcOrologio, IcTag, IcFreccia } from './Icone'
 
 // Informazioni pratiche con le icone nei cerchi, come sulla scheda di Base44:
@@ -23,22 +24,25 @@ function Riga({ icona, tinta = '', etichetta, children }: {
   )
 }
 
-export default function InfoEvento({ e, mappa, cittaHref, categoriaHref }: {
+export default function InfoEvento({ e, mappa, cittaHref, categoriaHref, lang = 'it' }: {
   e: Evento
   mappa: string | null
   cittaHref: string | null
   categoriaHref: string | null
+  lang?: Lang
 }) {
+  const t = TE[lang]
   const bandiera = bandieraSrc(e.country)
-  const luogoGrande = [e.city, e.country].filter(Boolean).join(', ')
+  const citta = nomeCitta(e.city, lang)
+  const luogoGrande = [citta, nomePaese(e.country, lang)].filter(Boolean).join(', ')
   return (
     <div>
       <dl className="space-y-5">
         {e.date && (
-          <Riga icona={<IcCalendario />} etichetta="Data">{dataConGiorno(e.date)}</Riga>
+          <Riga icona={<IcCalendario />} etichetta={t.data}>{dataConGiornoEv(e.date, lang)}</Riga>
         )}
         {(luogoGrande || e.venue) && (
-          <Riga icona={<IcPin />} etichetta="Luogo">
+          <Riga icona={<IcPin />} etichetta={t.luogo}>
             {luogoGrande && (
               <span className="flex items-center gap-2">
                 {bandiera && (
@@ -58,28 +62,28 @@ export default function InfoEvento({ e, mappa, cittaHref, categoriaHref }: {
             {mappa && (
               <a href={mappa} target="_blank" rel="noopener noreferrer"
                 className="ev-link mt-1 inline-flex items-center gap-1 font-sans text-[14px] font-medium">
-                <IcPin size={14} /> Apri la mappa
+                <IcPin size={14} /> {t.apriMappa}
               </a>
             )}
           </Riga>
         )}
         {(e.time || e.doors) && (
-          <Riga icona={<IcOrologio />} etichetta="Orario">
-            {e.doors && <span className="block">Apertura porte: {e.doors}</span>}
-            {e.time && <span className="block">Inizio evento: {e.time}</span>}
+          <Riga icona={<IcOrologio />} etichetta={t.orario}>
+            {e.doors && <span className="block">{t.porte}: {e.doors}</span>}
+            {e.time && <span className="block">{t.inizio}: {e.time}</span>}
           </Riga>
         )}
         {e.category && (
-          <Riga icona={<IcTag />} tinta="ev-cerchio-blu" etichetta="Categoria">
+          <Riga icona={<IcTag />} tinta="ev-cerchio-blu" etichetta={t.categoria}>
             {categoriaHref
-              ? <Link href={categoriaHref} className="ev-link">{e.category}</Link>
-              : e.category}
+              ? <Link href={categoriaHref} className="ev-link">{nomeCategoria(e.category, lang)}</Link>
+              : nomeCategoria(e.category, lang)}
           </Riga>
         )}
       </dl>
       {cittaHref && e.city && (
         <Link href={cittaHref} className="ev-link mt-6 inline-flex items-center gap-1.5 font-sans text-[14px] font-medium">
-          Tutti gli eventi italiani a {e.city} <IcFreccia size={16} />
+          {t.tuttiA(citta)} <IcFreccia size={16} />
         </Link>
       )}
     </div>

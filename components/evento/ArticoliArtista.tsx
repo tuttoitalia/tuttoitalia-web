@@ -1,4 +1,6 @@
 import { imgProps } from '@/lib/img'
+import type { Lang } from '@/lib/i18n'
+import { TE } from '@/lib/eventi-i18n'
 
 // Articoli gia' pubblicati sull'artista. I link vanno al sito principale con l'indirizzo
 // ASSOLUTO: le pagine /news/ e /tags/ non esistono su eventi.tuttoitalia.ch, e un
@@ -14,20 +16,22 @@ export type ArticoloScheda = {
   thumb: string | null
 }
 
-export default function ArticoliArtista({ nome, articoli, totale, tagSlug }: {
+export default function ArticoliArtista({ nome, articoli, totale, tagSlug, lang = 'it' }: {
+  lang?: Lang
   nome: string
   articoli: ArticoloScheda[]
   totale: number
   tagSlug: string | null
 }) {
   if (!articoli.length) return null
+  const t = TE[lang]
   return (
     <section aria-labelledby="ev-articoli-titolo" className="mt-14">
       <div className="bordered-title flex-wrap gap-y-1">
-        <h2 id="ev-articoli-titolo" className="bt-heading">Articoli su {nome}</h2>
+        <h2 id="ev-articoli-titolo" className="bt-heading">{t.articoliSu(nome)}</h2>
         {tagSlug
-          ? <a href={`${WWW}/tags/${tagSlug}`} className="ev-link font-sans text-[14px] font-medium whitespace-nowrap">Tutti gli articoli su {nome}</a>
-          : totale > articoli.length && <span className="meta-text whitespace-nowrap">{totale} articoli</span>}
+          ? <a href={`${WWW}/tags/${tagSlug}`} className="ev-link font-sans text-[14px] font-medium whitespace-nowrap">{t.tuttiArticoliSu(nome)}</a>
+          : totale > articoli.length && <span className="meta-text whitespace-nowrap">{t.nArticoli(totale)}</span>}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-[30px] gap-y-9">
         {articoli.map(a => (

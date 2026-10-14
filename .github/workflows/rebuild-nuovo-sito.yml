@@ -61,6 +61,11 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          # Traduzione dei testi degli eventi nuovi (scripts/traduci-eventi.mjs, dentro npm run build):
+          # la chiave di servizio per salvarle in Supabase, Anthropic per tradurre. Senza il secret
+          # ANTHROPIC_API_KEY gli eventi nuovi restano in italiano nelle pagine /de /fr /en.
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
           # Statistiche e pubblicita': gli stessi codici del vecchio Webflow (pubblici, visibili
           # in ogni pagina). Mancavano: dopo lo switch del 30.09.2026 Analytics non riceveva nulla.

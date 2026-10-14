@@ -124,4 +124,10 @@ main().catch(e => {
   // non serve toccare il workflow. Vedi scripts/sync-lavoro.mjs.
   const { syncLavoro } = await import('./sync-lavoro.mjs')
   await syncLavoro()
+}).then(async () => {
+  // Testi tradotti delle schede eventi (/de/eventi...), salvati in Supabase da traduci-eventi.mjs:
+  // qui solo si scaricano in content/eventi-traduzioni.json. Le nuove traduzioni le fa la build.
+  if (DRY) return
+  const { spawnSync } = await import('node:child_process')
+  spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'traduci-eventi.mjs'), '--scarica'], { stdio: 'inherit' })
 })

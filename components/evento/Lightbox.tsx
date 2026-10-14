@@ -3,13 +3,16 @@
 import { useEffect, useRef } from 'react'
 import { imgProps, imgW } from '@/lib/img'
 import { IcChevron, IcChiudi, IcEsterno } from './Icone'
+import type { Lang } from '@/lib/i18n'
+import { TE } from '@/lib/eventi-i18n'
 
 // Lightbox a tutto schermo per locandina e gallerie della scheda evento.
 // Usa l'elemento <dialog> aperto con showModal(): il browser tiene il focus dentro la
 // finestra, chiude con Esc e rimette il focus sul pulsante che l'ha aperta. Qui si
 // aggiungono le frecce, le miniature e la chiusura con il clic fuori dalla foto.
 // Le immagini del contenuto grande e delle miniature nascono solo quando si apre.
-export default function Lightbox({ immagini, indice, onIndice, onChiudi, titolo, alt, link }: {
+export default function Lightbox({ immagini, indice, onIndice, onChiudi, titolo, alt, link, lang = 'it' }: {
+  lang?: Lang
   immagini: string[]
   indice: number
   onIndice: (i: number) => void
@@ -23,6 +26,7 @@ export default function Lightbox({ immagini, indice, onIndice, onChiudi, titolo,
   const ref = useRef<HTMLDialogElement>(null)
   const strisciaRef = useRef<HTMLDivElement>(null)
   const n = immagini.length
+  const t = TE[lang]
 
   useEffect(() => {
     const d = ref.current
@@ -58,7 +62,7 @@ export default function Lightbox({ immagini, indice, onIndice, onChiudi, titolo,
   return (
     <dialog ref={ref} className="ev-lightbox" aria-label={titolo} onClose={onChiudi} onKeyDown={tasti}>
       <div className="flex-none flex items-center gap-3 px-4 py-3 text-white">
-        <button type="button" onClick={chiudi} aria-label="Chiudi"
+        <button type="button" onClick={chiudi} aria-label={t.chiudi}
           className="flex-none w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-white/85 hover:text-white hover:bg-white/10">
           <IcChiudi size={26} />
         </button>
@@ -68,16 +72,16 @@ export default function Lightbox({ immagini, indice, onIndice, onChiudi, titolo,
 
       <div className="relative flex-1 min-h-0 flex items-center justify-center px-3 sm:px-20 pb-3" onClick={clicFuori}>
         {n > 1 && (
-          <button type="button" onClick={() => vai(indice - 1)} aria-label="Foto precedente" className={`${freccia} left-1 sm:left-5`}>
+          <button type="button" onClick={() => vai(indice - 1)} aria-label={t.fotoPrec} className={`${freccia} left-1 sm:left-5`}>
             <IcChevron size={32} verso="sinistra" />
           </button>
         )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img key={indice} {...imgProps(immagini[indice], '100vw', [960, 1600, 2000])}
-          alt={n > 1 ? `${alt}, foto ${indice + 1}` : alt}
+          alt={n > 1 ? `${alt}, ${t.fotoN(indice + 1)}` : alt}
           className="max-h-full max-w-full object-contain select-none" />
         {n > 1 && (
-          <button type="button" onClick={() => vai(indice + 1)} aria-label="Foto successiva" className={`${freccia} right-1 sm:right-5`}>
+          <button type="button" onClick={() => vai(indice + 1)} aria-label={t.fotoSucc} className={`${freccia} right-1 sm:right-5`}>
             <IcChevron size={32} verso="destra" />
           </button>
         )}
@@ -87,7 +91,7 @@ export default function Lightbox({ immagini, indice, onIndice, onChiudi, titolo,
         <div ref={strisciaRef} className="flex-none overflow-x-auto px-3 pt-1.5 pb-4">
           <div className="flex gap-2 w-max mx-auto">
             {immagini.map((src, i) => (
-              <button key={i} type="button" onClick={() => vai(i)} aria-label={`Vai alla foto ${i + 1}`}
+              <button key={i} type="button" onClick={() => vai(i)} aria-label={t.vaiFoto(i + 1)}
                 aria-current={i === indice ? 'true' : undefined}
                 className={`flex-none w-[74px] h-[54px] overflow-hidden rounded-sm transition-opacity ${i === indice ? 'ring-2 ring-white opacity-100' : 'opacity-50 hover:opacity-90'}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

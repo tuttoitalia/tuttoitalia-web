@@ -1,6 +1,8 @@
 import { imgProps, imgW } from '@/lib/img'
 import { stileFotoCentrata } from '@/lib/foto-focus'
-import { partiData, type FotoScheda } from '@/lib/evento-vista'
+import type { FotoScheda } from '@/lib/evento-vista'
+import type { Lang } from '@/lib/i18n'
+import { partiDataEv, nomeCitta } from '@/lib/eventi-i18n'
 
 // Foto in testa alla scheda, nella proporzione di Base44 (circa 2:1 su schermo largo,
 // un po' piu' alta su telefono). Tre casi, scelti da fotoScheda():
@@ -13,7 +15,8 @@ import { partiData, type FotoScheda } from '@/lib/evento-vista'
 //    titolo resta solo nell'h1 sotto.
 const CORNICE = 'relative overflow-hidden aspect-[4/3] sm:aspect-[2/1]'
 
-export default function FotoTesta({ titolo, data, citta, foto }: {
+export default function FotoTesta({ titolo, data, citta, foto, lang = 'it' }: {
+  lang?: Lang
   titolo: string
   data: string | null
   citta: string | null
@@ -52,7 +55,7 @@ export default function FotoTesta({ titolo, data, citta, foto }: {
     )
   }
 
-  const p = partiData(data)
+  const p = partiDataEv(data, lang)
   return (
     <div className="relative overflow-hidden aspect-[16/9] sm:aspect-[3/1] bg-night">
       <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-black/25 to-black/55" aria-hidden />
@@ -61,7 +64,7 @@ export default function FotoTesta({ titolo, data, citta, foto }: {
           <span className="text-[12px] sm:text-[13px] font-semibold uppercase tracking-[.28em] text-white/80">{p.nomeGiorno}</span>
           <span className="font-cooper font-bold text-[64px] sm:text-[84px] leading-[.95] mt-1">{p.giorno}</span>
           <span className="font-cooper font-semibold text-[18px] sm:text-[22px] uppercase tracking-[.14em] mt-1">{p.nomeMese} {p.anno}</span>
-          {citta && <span className="mt-3 text-[14px] sm:text-[16px] text-white/85">{citta}</span>}
+          {citta && <span className="mt-3 text-[14px] sm:text-[16px] text-white/85">{nomeCitta(citta, lang)}</span>}
         </div>
       )}
     </div>

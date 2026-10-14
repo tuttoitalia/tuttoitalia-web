@@ -2,7 +2,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
-import { fmtData } from '@/lib/i18n'
+import { createContext, useContext } from 'react'
+import type { Lang } from '@/lib/i18n'
+import { TE, LOCALE, eventoPathL, dataConGiornoEv, dataRigaEv, meseAnnoEv, oraEv, nomeCitta, nomePaese, nomeCategoria, luogoEv } from '@/lib/eventi-i18n'
 import { bandieraSrc } from '@/lib/bandiere'
 import { stileFotoCentrata } from '@/lib/foto-focus'
 import { imgProps } from '@/lib/img'
@@ -15,33 +17,18 @@ const EventiMappa = dynamic(() => import('./EventiMappa'), { ssr: false })
 // hero verde + ricerca + chip filtro (categoria/città/paese) + 3 viste (lista/griglia/calendario).
 // Stile gold per i Media Partner. Tutto interattivo lato client.
 
-const eventoPath = (slug: string) => `/eventi/${slug}`
+// Lingua della pagina (/eventi, /de/eventi...): la leggono le card senza passarla di mano in mano.
+const LinguaCtx = createContext<Lang>('it')
 const pad2 = (n: number) => String(n).padStart(2, '0')
 const plain = (html: string | null, max = 170) => {
   if (!html) return ''
   const t = html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
   return t.length > max ? t.slice(0, max - 1).trimEnd() + '…' : t
 }
-const dataLunga = (e: Evento) => {
-  const s = fmtData(e.date, 'it')
-  if (!e.dateISO && !e.date) return s
-  const d = new Date((e.dateISO || e.date) as string)
-  const g = d.toLocaleDateString('it-IT', { weekday: 'long' })
-  return `${g.charAt(0).toUpperCase() + g.slice(1)} ${s}`
-}
-const dataBreve = (e: Evento) => {
-  if (!e.date) return ''
-  const d = new Date(e.date + 'T00:00:00')
-  return d.toLocaleDateString('it-IT', { weekday: 'short', day: '2-digit', month: 'short' })
-}
-const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
-function raggruppaPerMese(list: Evento[]) {
+function raggruppaPerMese(list: Evento[], lang: Lang) {
   const g = new Map<string, Evento[]>()
   for (const e of list) { const k = (e.date || '0000-00').slice(0, 7); if (!g.has(k)) g.set(k, []); g.get(k)!.push(e) }
-  return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, ev]) => {
-    const [y, mm] = k.split('-')
-    return { k, label: `${(MESI[Number(mm) - 1] || '').replace(/^./, c => c.toUpperCase())} ${y}`, ev }
-  })
+  return [...g.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, ev]) => ({ k, label: meseAnnoEv(k, lang), ev }))
 }
 
 // Voce dell'indice notizie del sito (public/search-index.json)
@@ -49,7 +36,8 @@ type Notizia = { s: string; t: string; c: string; d: string; l: string; i: strin
 const normTesto = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
+export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Evento[]; lang?: Lang }) {
+  const t = TE[lang]
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<string | null>(null)
   const [city, setCity] = useState<string | null>(null)
@@ -101,7 +89,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
     const s = q.trim().toLowerCase()
     return eventi.filter(e => {
       if (s) {
-        return `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''}`
+        return `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''} ${nomiTradotti(e, lang)}`
           .toLowerCase().includes(s)
       }
       if (cat && e.category !== cat) return false
@@ -110,7 +98,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
       if (soloNuovi && !e.nuovo) return false
       return true
     })
-  }, [eventi, q, cat, city, paese, soloNuovi])
+  }, [eventi, q, cat, city, paese, soloNuovi, lang])
 
   // Chi cerca un artista vuole sapere tutto: oltre alle date in programma si
   // mostrano le date gia' svolte (archivio) e poi le notizie che ne parlano.
@@ -125,9 +113,9 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
     const s = q.trim().toLowerCase()
     if (!s || !archivio) return []
     return archivio
-      .filter(e => `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''}`.toLowerCase().includes(s))
+      .filter(e => `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''} ${nomiTradotti(e, lang)}`.toLowerCase().includes(s))
       .sort((a, b) => (b.date || '').localeCompare(a.date || '')) // dalla piu' recente
-  }, [archivio, q])
+  }, [archivio, q, lang])
   const [passatiTutti, setPassatiTutti] = useState(false)
   useEffect(() => { setPassatiTutti(false) }, [q])
   const [indice, setIndice] = useState<Notizia[] | null>(null)
@@ -141,22 +129,22 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
     // parole intere: "nek" non deve trovare "Nekropole" o simili
     const re = parole.map(w => new RegExp(`(^|[^a-z0-9])${escRe(w)}([^a-z0-9]|$)`))
     return indice
-      .filter(v => v.l === 'it' && re.every(r => r.test(v.k || normTesto(v.t))))
+      .filter(v => v.l === lang && re.every(r => r.test(v.k || normTesto(v.t))))
       .map(v => ({ v, titolo: re.every(r => r.test(normTesto(v.t))) ? 1 : 0 }))
       .sort((a, b) => (b.titolo - a.titolo) || (b.v.d || '').localeCompare(a.v.d || ''))
       .slice(0, 12).map(x => x.v)
-  }, [indice, q])
+  }, [indice, q, lang])
 
   const giorniEvento = useMemo(() => new Set(filtrati.map(e => e.date).filter(Boolean) as string[]), [filtrati])
   const eventiCal = useMemo(() => giornoSel ? filtrati.filter(e => e.date === giornoSel) : filtrati, [filtrati, giornoSel])
-  const mesi = useMemo(() => raggruppaPerMese(filtrati), [filtrati])
+  const mesi = useMemo(() => raggruppaPerMese(filtrati, lang), [filtrati, lang])
   // Se quello che si vede sta tutto in un anno, l'anno va nel titolo: e' quello
   // che fa il calendario di riferimento ("Eventi 2026").
   const titoloElenco = useMemo(() => {
     const anni = new Set(filtrati.map(e => (e.date || '').slice(0, 4)).filter(Boolean))
-    return anni.size === 1 ? `Eventi ${[...anni][0]}` : 'Eventi in programma'
-  }, [filtrati])
-  const mesiCal = useMemo(() => raggruppaPerMese(eventiCal), [eventiCal])
+    return anni.size === 1 ? t.eventiAnno([...anni][0]) : t.inProgramma
+  }, [filtrati, t])
+  const mesiCal = useMemo(() => raggruppaPerMese(eventiCal, lang), [eventiCal, lang])
 
   // Colore, bordo e ombra presi di peso dal calendario di riferimento
   // (bg-white/20, bordo bianco al 30%, angoli 6px, ombra leggera; acceso =
@@ -166,51 +154,52 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
       a ? 'bg-white text-emerald-600 border-white' : 'bg-white/20 text-white border-white/30 hover:bg-white/30 shadow-sm'}`
 
   return (
+    <LinguaCtx.Provider value={lang}>
     <div>
       {/* ===== HERO VERDE ===== */}
       <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white">
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-9 pb-7">
-          <h1 className="font-cooper font-bold text-[32px] sm:text-[46px] leading-[1.1]">Eventi Italiani in Svizzera</h1>
-          <p className="text-white/85 text-[16px] sm:text-[18px] mt-2">Scopri concerti, spettacoli, feste e festival della comunità italiana</p>
-          <a href="https://www.tuttoitalia.ch/segnala-evento"
+          <h1 className="font-cooper font-bold text-[32px] sm:text-[46px] leading-[1.1]">{t.h1}</h1>
+          <p className="text-white/85 text-[16px] sm:text-[18px] mt-2">{t.sottotitolo}</p>
+          <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
             className="inline-flex items-center gap-1.5 mt-3 border border-white/40 rounded-full px-4 py-1.5 text-white text-[14px] font-semibold hover:bg-white/15 transition-colors">
-            Manca un evento? Segnalalo e vinci 2 biglietti
+            {t.segnala}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
 
           <div className="mt-6 relative">
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#0a7343]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
             <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCat(null); setCity(null); setPaese(null); setSoloNuovi(false) } }}
-              placeholder="Cerca per nome, città, artista…" aria-label="Cerca eventi"
+              placeholder={t.cercaPh} aria-label={t.cercaAria}
               className="w-full rounded-full bg-card text-ink placeholder:text-adlabel py-3.5 pl-12 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-white/60" />
           </div>
 
           {/* filtri essenziali: categoria principale, citta' svizzere grosse, Svizzera */}
           <div className="mt-4 flex flex-wrap gap-2">
-            <button className={chip(!attivo)} onClick={azzera}>Tutti</button>
+            <button className={chip(!attivo)} onClick={azzera}>{t.tutti}</button>
             {nNuovi > 0 && (
               <button className={chip(soloNuovi)} onClick={() => setSoloNuovi(!soloNuovi)}>
-                Novita{soloNuovi ? ' \u2715' : ` (${nNuovi})`}
+                {t.novita}{soloNuovi ? ' \u2715' : ` (${nNuovi})`}
               </button>
             )}
             {nConcerti > 0 && (
               <button className={chip(cat === 'Concerto')} onClick={() => setCat(cat === 'Concerto' ? null : 'Concerto')}>
-                Concerti{cat === 'Concerto' ? ' \u2715' : ` (${nConcerti})`}
+                {t.concerti}{cat === 'Concerto' ? ' \u2715' : ` (${nConcerti})`}
               </button>
             )}
             {cittaPrincipali.map(([c, n]) => (
               <button key={c} className={chip(city === c)} onClick={() => setCity(city === c ? null : c)}>
-                {c}{city === c ? ' \u2715' : ` (${n})`}
+                {nomeCitta(c, lang)}{city === c ? ' \u2715' : ` (${n})`}
               </button>
             ))}
             {nSvizzera > 0 && (
               <button className={chip(paese === 'Svizzera')} onClick={() => setPaese(paese === 'Svizzera' ? null : 'Svizzera')}>
-                Svizzera{paese === 'Svizzera' ? ' \u2715' : ` (${nSvizzera})`}
+                {nomePaese('Svizzera', lang)}{paese === 'Svizzera' ? ' \u2715' : ` (${nSvizzera})`}
               </button>
             )}
             <button onClick={() => setFiltriAperti(!filtriAperti)}
               className="text-[13px] leading-none rounded-full px-3.5 py-2 border border-white/45 text-white hover:bg-white/15 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
-              {filtriAperti ? 'Nascondi filtri' : 'Mostra filtri'}
+              {filtriAperti ? t.nascondiFiltri : t.mostraFiltri}
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
                 className={filtriAperti ? 'rotate-180 transition-transform' : 'transition-transform'}><path d="m6 9 6 6 6-6" /></svg>
             </button>
@@ -219,27 +208,27 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
           {/* tutto il resto, solo su richiesta */}
           {filtriAperti && (
             <div className="mt-3 rounded-2xl bg-white/10 p-4 space-y-3">
-              <FilaFiltri titolo="Categoria" voci={categorie} valore={cat} scegli={setCat} chip={chip} />
-              <FilaFiltri titolo="Citta" voci={citta} valore={city} scegli={setCity} chip={chip} />
-              <FilaFiltri titolo="Paese" voci={paesi} valore={paese} scegli={setPaese} chip={chip} />
+              <FilaFiltri titolo={t.categoria} voci={categorie} valore={cat} scegli={setCat} chip={chip} nome={c => nomeCategoria(c, lang)} />
+              <FilaFiltri titolo={t.citta} voci={citta} valore={city} scegli={setCity} chip={chip} nome={c => nomeCitta(c, lang)} />
+              <FilaFiltri titolo={t.paese} voci={paesi} valore={paese} scegli={setPaese} chip={chip} nome={c => nomePaese(c, lang)} />
             </div>
           )}
 
           {/* viste: dentro il verde, come sul calendario di riferimento */}
           <div className="mt-5 flex justify-center">
             <div className="inline-flex items-center gap-2 flex-wrap justify-center">
-              <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta="Elenco">
+              <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta={t.vElenco}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
               </BottoneVista>
-              <BottoneVista attiva={vista === 'griglia'} onClick={() => setVista('griglia')} etichetta="Foto grandi">
+              <BottoneVista attiva={vista === 'griglia'} onClick={() => setVista('griglia')} etichetta={t.vFoto}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
               </BottoneVista>
-              <BottoneVista attiva={vista === 'calendario'} onClick={() => setVista('calendario')} etichetta="Calendario">
+              <BottoneVista attiva={vista === 'calendario'} onClick={() => setVista('calendario')} etichetta={t.vCalendario}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
               </BottoneVista>
               <button onClick={() => setVista('mappa')} className={`${chip(vista === 'mappa')} font-semibold`}>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
-                Mostra su cartina
+                {t.vMappa}
               </button>
             </div>
           </div>
@@ -250,31 +239,31 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
       <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-8">
         <div className="flex items-baseline justify-between gap-4 mb-1">
           <h2 className="font-cooper font-bold text-ink text-[22px]">
-            {titoloElenco} <span className="text-adlabel font-sans font-normal text-[16px]">({filtrati.length} appuntament{filtrati.length === 1 ? 'o' : 'i'})</span>
+            {titoloElenco} <span className="text-adlabel font-sans font-normal text-[16px]">({t.appuntamenti(filtrati.length)})</span>
           </h2>
           {attivo && (
             <button onClick={azzera} className="flex-none font-sans text-[14px] text-[#0a7343] hover:underline">
-              Togli i filtri
+              {t.togliFiltri}
             </button>
           )}
         </div>
 
         {vista === 'mappa' ? (
-          <EventiMappa eventi={filtrati} />
+          <EventiMappa eventi={filtrati} lang={lang} />
         ) : vista === 'calendario' ? (
           <div className="grid lg:grid-cols-[300px_1fr] gap-6 mt-5">
             <div className="lg:sticky lg:top-4 self-start">
-              <CalendarWidget mese={calMese} setMese={setCalMese} giorniEvento={giorniEvento} giornoSel={giornoSel} setGiornoSel={setGiornoSel} oggi={oggi} />
+              <CalendarWidget mese={calMese} setMese={setCalMese} giorniEvento={giorniEvento} giornoSel={giornoSel} setGiornoSel={setGiornoSel} oggi={oggi} lang={lang} />
             </div>
             <div>
               {giornoSel && (
                 <div className="flex items-center gap-3 mb-4 text-[14px]">
-                  <span className="font-semibold text-ink">Eventi del {new Date(giornoSel + 'T00:00:00').toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-                  <button onClick={() => setGiornoSel(null)} className="text-[#0a7343] underline">mostra tutti</button>
+                  <span className="font-semibold text-ink">{t.eventiDel(dataRigaEv(giornoSel, lang))}</span>
+                  <button onClick={() => setGiornoSel(null)} className="text-[#0a7343] underline">{t.mostraTutti}</button>
                 </div>
               )}
               {eventiCal.length === 0
-                ? <p className="font-sans text-corpo py-10 text-center">Nessun evento in questa data.</p>
+                ? <p className="font-sans text-corpo py-10 text-center">{t.nessunoData}</p>
                 : mesiCal.map(m => (
                   <section key={m.k} className="mb-6">
                     {!giornoSel && <h3 className="font-sans font-semibold text-corpo text-[15px] mb-3">{m.label}</h3>}
@@ -284,7 +273,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
             </div>
           </div>
         ) : filtrati.length === 0 ? (
-          <p className={`font-sans text-corpo text-center ${q.trim() ? 'py-8' : 'py-14'}`}>{q.trim() ? 'Nessuna data in programma per questa ricerca.' : 'Nessun evento trovato con questi filtri.'}</p>
+          <p className={`font-sans text-corpo text-center ${q.trim() ? 'py-8' : 'py-14'}`}>{q.trim() ? t.nessunoRicerca : t.nessunoFiltri}</p>
         ) : mesi.map(m => (
           <section key={m.k} className="mt-6">
             <h3 className="font-sans font-semibold text-corpo text-[15px] mb-4">{m.label}</h3>
@@ -299,13 +288,13 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
         {q.trim() && passati.length > 0 && (
           <section className="mt-12">
             <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">
-              Date già svolte <span className="text-adlabel font-sans font-normal text-[16px]">({passati.length})</span>
+              {t.giaSvolte} <span className="text-adlabel font-sans font-normal text-[16px]">({passati.length})</span>
             </h2>
             <div className="space-y-3">{(passatiTutti ? passati : passati.slice(0, 20)).map(e => <CardRiga key={e.id} e={e} conAnno />)}</div>
             {!passatiTutti && passati.length > 20 && (
               <button onClick={() => setPassatiTutti(true)}
                 className="mt-4 font-sans text-[14px] font-semibold text-[#0a7343] border border-[#0a7343] rounded-lg px-4 py-2 hover:bg-[#0a7343] hover:text-white transition-colors">
-                Mostra tutte le {passati.length} date
+                {t.mostraTutteDate(passati.length)}
               </button>
             )}
           </section>
@@ -314,7 +303,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
         {q.trim() && notizie.length > 0 && (
           <section className="mt-12">
             <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">
-              Notizie <span className="text-adlabel font-sans font-normal text-[16px]">({notizie.length})</span>
+              {t.notizie} <span className="text-adlabel font-sans font-normal text-[16px]">({notizie.length})</span>
             </h2>
             {/* le notizie stanno su www: sul sottosito eventi un <Link> resterebbe sul sottodominio (404), serve un'ancora vera */}
             <div className="space-y-4">
@@ -328,7 +317,7 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
                   )}
                   <span className="min-w-0">
                     <span className="block font-sans text-[12px] uppercase tracking-wide text-corpo/70">
-                      {[v.c, v.d ? new Date(v.d).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : ''].filter(Boolean).join(' · ')}
+                      {[v.c, v.d ? new Date(v.d).toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric' }) : ''].filter(Boolean).join(' · ')}
                     </span>
                     <span className="font-cooper font-semibold text-[17px] leading-[22px] text-ink group-hover:text-[#0a7343] transition-colors">{v.t}</span>
                   </span>
@@ -339,12 +328,18 @@ export default function EventiCalendario({ eventi }: { eventi: Evento[] }) {
         )}
       </div>
     </div>
+    </LinguaCtx.Provider>
   )
 }
 
+// Nomi di citta', paese e categoria nella lingua della pagina, per la ricerca libera.
+const nomiTradotti = (e: Evento, lang: Lang) =>
+  lang === 'it' ? '' : `${nomeCitta(e.city, lang)} ${nomePaese(e.country, lang)} ${nomeCategoria(e.category, lang)}`
+
 // Una riga di pillole con l'etichetta davanti, usata nel pannello dei filtri estesi.
-function FilaFiltri({ titolo, voci, valore, scegli, chip }: {
+function FilaFiltri({ titolo, voci, valore, scegli, chip, nome }: {
   titolo: string
+  nome: (v: string) => string
   voci: [string, number][]
   valore: string | null
   scegli: (v: string | null) => void
@@ -356,7 +351,7 @@ function FilaFiltri({ titolo, voci, valore, scegli, chip }: {
       <span className="text-white/70 text-[12px] uppercase tracking-wide w-[72px] flex-none">{titolo}</span>
       {voci.map(([v, n]) => (
         <button key={v} className={chip(valore === v)} onClick={() => scegli(valore === v ? null : v)}>
-          {v}{valore === v ? ' \u2715' : ` (${n})`}
+          {nome(v)}{valore === v ? ' \u2715' : ` (${n})`}
         </button>
       ))}
     </div>
@@ -377,16 +372,17 @@ function BottoneVista({ attiva, onClick, etichetta, children }: {
   )
 }
 
-function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, oggi }: {
-  mese: string; setMese: (m: string) => void; giorniEvento: Set<string>; giornoSel: string | null; setGiornoSel: (d: string | null) => void; oggi: string | null
+function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, oggi, lang }: {
+  mese: string; setMese: (m: string) => void; giorniEvento: Set<string>; giornoSel: string | null; setGiornoSel: (d: string | null) => void; oggi: string | null; lang: Lang
 }) {
+  const t = TE[lang]
   const [y, m] = mese.split('-').map(Number)
   const first = new Date(y, m - 1, 1)
   const startCol = (first.getDay() + 6) % 7
   const giorni = new Date(y, m, 0).getDate()
   const celle: (number | null)[] = [...Array(startCol).fill(null), ...Array.from({ length: giorni }, (_, i) => i + 1)]
   while (celle.length % 7 !== 0) celle.push(null)
-  const label = first.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase())
+  const label = meseAnnoEv(mese, lang)
   const shift = (d: number) => { let ny = y, nm = m + d; if (nm < 1) { nm = 12; ny-- } if (nm > 12) { nm = 1; ny++ } setMese(`${ny}-${pad2(nm)}`) }
   const nav = (dir: number, lbl: string) => (
     <button onClick={() => shift(dir)} aria-label={lbl} className="p-1.5 rounded-full text-adlabel hover:text-ink hover:bg-line/60">
@@ -396,12 +392,12 @@ function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, 
   return (
     <div className="border border-line rounded-2xl p-4 bg-card shadow-sm">
       <div className="flex items-center justify-between mb-3">
-        {nav(-1, 'Mese precedente')}
+        {nav(-1, t.mesePrec)}
         <div className="font-cooper font-semibold text-ink text-[15px]">{label}</div>
-        {nav(1, 'Mese successivo')}
+        {nav(1, t.meseSucc)}
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
-        {['Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa', 'Do'].map(d => <div key={d} className="text-[11px] text-adlabel font-semibold py-1">{d}</div>)}
+        {t.giorniSett.map(d => <div key={d} className="text-[11px] text-adlabel font-semibold py-1">{d}</div>)}
         {celle.map((d, i) => {
           if (d === null) return <div key={i} />
           const iso = `${y}-${pad2(m)}-${pad2(d)}`
@@ -422,12 +418,8 @@ function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, 
 
 // Data breve per la riga d'elenco: "domenica 4 ottobre" (l'anno lo dice gia'
 // il titoletto del mese).
-function dataRiga(e: Evento): string {
-  if (!e.date) return ''
-  const d = new Date(e.date + 'T00:00:00')
-  const g = d.toLocaleDateString('it-IT', { weekday: 'long' })
-  const r = d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })
-  return `${g} ${r}`
+function dataRiga(e: Evento, lang: Lang): string {
+  return e.date ? dataRigaEv(e.date, lang) : ''
 }
 
 function Bandiera({ paese }: { paese: string | null }) {
@@ -456,6 +448,7 @@ function scriviPreferito(slug: string, salvato: boolean) {
 }
 
 function Cuore({ e, sopraLaFoto }: { e: Evento; sopraLaFoto?: boolean }) {
+  const t = TE[useContext(LinguaCtx)]
   const [salvato, setSalvato] = useState(false)
   // Si legge dopo il montaggio: al server il preferito non e' noto e un valore
   // diverso fra HTML e browser fa saltare l'idratazione.
@@ -467,8 +460,8 @@ function Cuore({ e, sopraLaFoto }: { e: Evento; sopraLaFoto?: boolean }) {
 
   return (
     <button type="button" onClick={cambia} aria-pressed={salvato}
-      aria-label={salvato ? 'Togli dai preferiti' : 'Salva fra i preferiti'}
-      title={salvato ? 'Salvato su questo dispositivo' : 'Salva fra i preferiti'}
+      aria-label={salvato ? t.togliPreferiti : t.salvaPreferiti}
+      title={salvato ? t.salvatoQui : t.salvaPreferiti}
       className={`${base} ${posizione}`}>
       <svg width="17" height="17" viewBox="0 0 24 24"
         fill={salvato ? '#dc2626' : 'none'} stroke={salvato ? '#dc2626' : '#9ca3af'} strokeWidth="2">
@@ -494,6 +487,7 @@ function Stella() {
 }
 
 function BadgePoster({ e }: { e: Evento }) {
+  const t = TE[useContext(LinguaCtx)]
   return (
     <>
       {e.nuovo && (
@@ -503,7 +497,7 @@ function BadgePoster({ e }: { e: Evento }) {
       )}
       {e.soldOut
         ? <span className="absolute bottom-2.5 left-2.5 z-10 text-[10px] font-bold uppercase tracking-wide bg-night text-white px-2 py-0.5 rounded-full">Sold out</span>
-        : e.lastTickets ? <span className="absolute bottom-2.5 left-2.5 z-10 text-[10px] font-bold uppercase tracking-wide bg-[#b8860b] text-white px-2 py-0.5 rounded-full">Ultimi biglietti</span> : null}
+        : e.lastTickets ? <span className="absolute bottom-2.5 left-2.5 z-10 text-[10px] font-bold uppercase tracking-wide bg-[#b8860b] text-white px-2 py-0.5 rounded-full">{t.ultimiBiglietti}</span> : null}
     </>
   )
 }
@@ -520,6 +514,9 @@ function Poster({ e, className, ratio, lato = 104 }: { e: Evento; className: str
 
 // --- Vista ELENCO: righe compatte, si scorre in fretta ----------------------
 function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
+  const lang = useContext(LinguaCtx)
+  const t = TE[lang]
+  const eventoPath = (slug: string) => eventoPathL(slug, lang)
   const gold = e.mediaPartner
   return (
     <article className={`rounded-2xl p-3 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
@@ -535,21 +532,21 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
             <Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
           </h3>
           <div className="h-px bg-black/10 my-1.5" />
-          <p className="font-sans text-emerald-600 font-medium text-[13px]">{dataRiga(e)}{conAnno && e.date ? ` ${e.date.slice(0, 4)}` : ''}{e.time ? `, ore ${e.time}` : ''}</p>
+          <p className="font-sans text-emerald-600 font-medium text-[13px]">{dataRiga(e, lang)}{conAnno && e.date ? ` ${e.date.slice(0, 4)}` : ''}{oraEv(e.time, lang)}</p>
           <p className="font-sans text-corpo text-[13px] mt-0.5 flex items-center gap-1.5">
             <Bandiera paese={e.country} />
-            <span className="truncate">{[e.city, e.country].filter(Boolean).join(', ')}</span>
+            <span className="truncate">{luogoEv(e.city, e.country, lang)}</span>
           </p>
         </div>
         <Link href={eventoPath(e.slug)}
           className="hidden sm:inline-flex flex-none items-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold px-4 py-2.5 hover:bg-black transition-colors">
-          Dettagli
+          {t.dettagli}
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </Link>
       </div>
       <Link href={eventoPath(e.slug)}
         className="sm:hidden mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold py-2.5">
-        Dettagli
+        {t.dettagli}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </Link>
     </article>
@@ -558,6 +555,9 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
 
 // --- Vista FOTO GRANDI: locandina piena, descrizione, invito a leggere ------
 function CardFoto({ e }: { e: Evento }) {
+  const lang = useContext(LinguaCtx)
+  const t = TE[lang]
+  const eventoPath = (slug: string) => eventoPathL(slug, lang)
   const gold = e.mediaPartner
   return (
     <article className={`rounded-2xl p-3 sm:p-4 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
@@ -572,15 +572,15 @@ function CardFoto({ e }: { e: Evento }) {
           <h3 className={`font-cooper font-bold leading-[1.15] text-[23px] sm:text-[28px] ${gold ? 'text-[#8a6400]' : 'text-ink'}`}>
             <Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
           </h3>
-          <p className="font-sans font-semibold text-corpo text-[15px] mt-1.5">{dataLunga(e)}{e.time ? `, ore ${e.time}` : ''}</p>
+          <p className="font-sans font-semibold text-corpo text-[15px] mt-1.5">{dataConGiornoEv(e.date, lang)}{oraEv(e.time, lang)}</p>
           <p className="font-sans text-corpo text-[14px] mt-1 flex items-center gap-1.5">
             <Bandiera paese={e.country} />
-            <span>{[e.venue, e.city, e.country].filter(Boolean).join(', ')}</span>
+            <span>{[e.venue, nomeCitta(e.city, lang), nomePaese(e.country, lang)].filter(Boolean).join(', ')}</span>
           </p>
           {e.description && <p className="font-sans text-corpo text-[14px] leading-[22px] mt-2.5">{plain(e.description, 165)}</p>}
           <Link href={eventoPath(e.slug)}
             className={`inline-flex items-center gap-2 mt-4 rounded-lg font-semibold text-[14px] px-5 py-2.5 text-white transition-colors ${gold ? 'bg-[#d4a017] hover:bg-[#b8890f]' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
-            Scopri di più
+            {t.scopri}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </Link>
         </div>

@@ -68,6 +68,9 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          # Traduzione dei testi degli eventi nuovi (scripts/traduci-eventi.mjs): senza il secret
+          # gli eventi nuovi restano in italiano nelle pagine /de /fr /en, il resto funziona.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
           NEXT_PUBLIC_GA_ID: G-EHRWQYQJLF,G-QN9N03MQL4
           NEXT_PUBLIC_ADSENSE_CLIENT: ca-pub-8957876484257067
@@ -76,12 +79,13 @@ jobs:
         # (pubblicare la copia vecchia non servirebbe a niente).
         run: |
           node scripts/export-eventi.mjs
+          node scripts/traduci-eventi.mjs
           node scripts/generate-og-cards.mjs || echo "::warning::og-card non rigenerate, proseguo"
           node scripts/aggiorna-hub.mjs
           node scripts/build-traduzioni.mjs
           node scripts/build-search-index.mjs || echo "::warning::indice di ricerca non rigenerato, proseguo"
           node scripts/link-brevi.mjs
-          npx next build --debug-build-paths "app/page.tsx,app/de/page.tsx,app/fr/page.tsx,app/en/page.tsx,app/eventi/page.tsx,app/eventi/[slug]/page.tsx,app/eventi/archivio/page.tsx,app/eventi/citta/[slug]/page.tsx,app/eventi/categoria/[slug]/page.tsx,app/eventi/paese/[slug]/page.tsx,app/sitemap.ts"
+          npx next build --debug-build-paths "app/page.tsx,app/de/page.tsx,app/fr/page.tsx,app/en/page.tsx,app/eventi/page.tsx,app/eventi/[slug]/page.tsx,app/eventi/archivio/page.tsx,app/eventi/citta/[slug]/page.tsx,app/eventi/categoria/[slug]/page.tsx,app/eventi/paese/[slug]/page.tsx,app/de/eventi/page.tsx,app/de/eventi/[slug]/page.tsx,app/de/eventi/archivio/page.tsx,app/de/eventi/citta/[slug]/page.tsx,app/de/eventi/categoria/[slug]/page.tsx,app/de/eventi/paese/[slug]/page.tsx,app/fr/eventi/page.tsx,app/fr/eventi/[slug]/page.tsx,app/fr/eventi/archivio/page.tsx,app/fr/eventi/citta/[slug]/page.tsx,app/fr/eventi/categoria/[slug]/page.tsx,app/fr/eventi/paese/[slug]/page.tsx,app/en/eventi/page.tsx,app/en/eventi/[slug]/page.tsx,app/en/eventi/archivio/page.tsx,app/en/eventi/citta/[slug]/page.tsx,app/en/eventi/categoria/[slug]/page.tsx,app/en/eventi/paese/[slug]/page.tsx,app/sitemap.ts"
           node scripts/lang-html.mjs
           test -f out/eventi.html || { echo "::error::out/eventi.html non generato"; exit 1; }
           echo "Pagine costruite:"; find out -name '*.html' -not -path 'out/_next/*' | wc -l

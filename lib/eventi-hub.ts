@@ -2,6 +2,8 @@ import fs from 'fs'
 import path from 'path'
 import { tuttiEventi, EVENTI_BASE, type Evento } from './eventi'
 import { senzaTrattinoDeep } from './senza-trattino.mjs'
+import type { Lang } from './i18n'
+import { eventiPathL, eventiUrlL, inPaeseL, aCitta, nomeCitta, nomePaese, nomeCategoria, CATEGORIA_TITOLO } from './eventi-i18n'
 
 // ---------------------------------------------------------------------------
 // PAGINE HUB del sottosito eventi (eventi.tuttoitalia.ch)
@@ -116,54 +118,79 @@ export function eventiDelHub(h: Hub): Evento[] {
   })
 }
 
-export const hubPath = (h: Hub) => `/eventi/${h.tipo}/${h.slug}`
-export const hubUrl = (h: Hub) => `${EVENTI_BASE}/eventi/${h.tipo}/${h.slug}`
+export const hubPath = (h: Hub, lang: Lang = 'it') => eventiPathL(lang, `/${h.tipo}/${h.slug}`)
+export const hubUrl = (h: Hub, lang: Lang = 'it') => eventiUrlL(lang, `/${h.tipo}/${h.slug}`)
+export const hubResto = (h: Hub) => `/${h.tipo}/${h.slug}`
 
 // --- Testi ------------------------------------------------------------------
 
-// "in Germania" ma "negli USA", "nei Paesi Bassi".
-export function inPaese(nome: string): string {
-  const s = slugifyHub(nome)
-  if (s === 'usa' || s === 'stati-uniti') return `negli ${nome}`
-  if (s === 'paesi-bassi') return `nei ${nome}`
-  return `in ${nome}`
+// "in Germania" ma "negli USA", "nei Paesi Bassi" (e "in den USA", "aux Pays-Bas"...).
+export function inPaese(nome: string, lang: Lang = 'it'): string {
+  return inPaeseL(nome, lang)
+}
+
+/** Nome dell'hub nella lingua: "Zurigo" -> "Zürich", "Concerto" -> "Konzert" */
+export function nomeHub(h: Hub, lang: Lang = 'it'): string {
+  if (h.tipo === 'citta') return nomeCitta(h.nome, lang)
+  if (h.tipo === 'paese') return nomePaese(h.nome, lang)
+  return nomeCategoria(h.nome, lang)
+}
+
+const PREFISSO_EVENTI: Record<Lang, string> = {
+  it: 'Eventi italiani', de: 'Italienische Events', fr: 'Événements italiens', en: 'Italian events',
 }
 
 // Le categorie a database sono al singolare ("Concerto"): nel titolo di una
-// pagina che ne elenca decine serve il plurale, scritto in italiano corrente.
-const CATEGORIA_TITOLO: Record<string, string> = {
-  concerto: 'Concerti italiani',
-  'opera-lirica': 'Opera lirica italiana',
-  'spettacolo-comico': 'Spettacoli comici italiani',
-  'festa-associazione': 'Feste delle associazioni italiane',
-  festival: 'Festival italiani',
-  teatro: 'Teatro italiano',
-  mostra: 'Mostre italiane',
-  cinema: 'Cinema italiano',
-  sport: 'Sport italiano',
-  gastronomia: 'Eventi gastronomici italiani',
-}
-
-export function titoloHub(h: Hub): string {
-  if (h.tipo === 'citta') return `Eventi italiani a ${h.nome}`
-  if (h.tipo === 'paese') return `Eventi italiani ${inPaese(h.nome)}`
-  return CATEGORIA_TITOLO[h.slug] || `Eventi italiani: ${h.nome}`
+// pagina che ne elenca decine serve il plurale, scritto in lingua corrente.
+export function titoloHub(h: Hub, lang: Lang = 'it'): string {
+  if (h.tipo === 'citta') return `${PREFISSO_EVENTI[lang]} ${aCitta(h.nome, lang)}`
+  if (h.tipo === 'paese') return `${PREFISSO_EVENTI[lang]} ${inPaese(h.nome, lang)}`
+  return CATEGORIA_TITOLO[h.slug]?.[lang] || `${PREFISSO_EVENTI[lang]}: ${nomeHub(h, lang)}`
 }
 
 // Titolo del <title>: aggiunge il contesto geografico alle categorie.
-export function metaTitoloHub(h: Hub): string {
-  if (h.tipo === 'categoria') return `${titoloHub(h)} in Svizzera: calendario e biglietti`
-  return `${titoloHub(h)}: calendario, date e biglietti`
+export function metaTitoloHub(h: Hub, lang: Lang = 'it'): string {
+  const t = titoloHub(h, lang)
+  if (h.tipo === 'categoria') {
+    return lang === 'de' ? `${t} in der Schweiz: Kalender und Tickets`
+      : lang === 'fr' ? `${t} en Suisse : calendrier et billets`
+      : lang === 'en' ? `${t} in Switzerland: calendar and tickets`
+      : `${t} in Svizzera: calendario e biglietti`
+  }
+  return lang === 'de' ? `${t}: Kalender, Daten und Tickets`
+    : lang === 'fr' ? `${t} : calendrier, dates et billets`
+    : lang === 'en' ? `${t}: calendar, dates and tickets`
+    : `${t}: calendario, date e biglietti`
 }
 
-export function descrizioneHub(h: Hub): string {
+export function descrizioneHub(h: Hub, lang: Lang = 'it'): string {
   const ev = eventiDelHub(h)
+  const t = titoloHub(h, lang)
+  const k = ev.length
+  if (lang === 'de') {
+    const dove = h.tipo === 'citta' ? aCitta(h.nome, lang) : h.tipo === 'paese' ? inPaese(h.nome, lang) : 'in der Schweiz und den Nachbarländern'
+    if (!k) return `${t}: Zurzeit sind ${dove} keine Termine geplant. Der Kalender von TuttoItalia wird täglich aktualisiert.`
+    const cosa = h.tipo === 'categoria' ? t : 'Konzerte, Shows, Feste und italienische Veranstaltungen'
+    return `${k} ${k === 1 ? 'Termin' : 'Termine'} ${dove}: ${cosa}. Daten, Orte und Tickets, täglich aktualisiert von TuttoItalia.`
+  }
+  if (lang === 'fr') {
+    const dove = h.tipo === 'citta' ? aCitta(h.nome, lang) : h.tipo === 'paese' ? inPaese(h.nome, lang) : 'en Suisse et dans les pays voisins'
+    if (!k) return `${t} : aucune date n’est prévue ${dove} pour le moment. Le calendrier de TuttoItalia est mis à jour chaque jour.`
+    const cosa = h.tipo === 'categoria' ? t.toLowerCase() : 'concerts, spectacles, fêtes et rendez-vous italiens'
+    return `${k} rendez-vous ${dove} : ${cosa}. Dates, lieux et billets, mis à jour chaque jour par TuttoItalia.`
+  }
+  if (lang === 'en') {
+    const dove = h.tipo === 'citta' ? aCitta(h.nome, lang) : h.tipo === 'paese' ? inPaese(h.nome, lang) : 'in Switzerland and neighbouring countries'
+    if (!k) return `${t}: there are no dates scheduled ${dove} at the moment. The TuttoItalia calendar is updated every day.`
+    const cosa = h.tipo === 'categoria' ? t : 'concerts, shows, celebrations and Italian events'
+    return `${k} ${k === 1 ? 'event' : 'events'} ${dove}: ${cosa}. Dates, venues and tickets, updated daily by TuttoItalia.`
+  }
   const dove = h.tipo === 'citta' ? `a ${h.nome}`
     : h.tipo === 'paese' ? inPaese(h.nome)
     : 'in Svizzera e nei paesi vicini'
-  if (!ev.length) {
-    return `${titoloHub(h)}: al momento non ci sono date in programma ${dove}. Il calendario di TuttoItalia si aggiorna ogni giorno.`
+  if (!k) {
+    return `${t}: al momento non ci sono date in programma ${dove}. Il calendario di TuttoItalia si aggiorna ogni giorno.`
   }
-  const cosa = h.tipo === 'categoria' ? titoloHub(h).toLowerCase() : 'concerti, spettacoli, feste e appuntamenti italiani'
-  return `${ev.length} ${ev.length === 1 ? 'appuntamento' : 'appuntamenti'} ${dove}: ${cosa}. Date, luoghi e biglietti, aggiornati ogni giorno da TuttoItalia.`
+  const cosa = h.tipo === 'categoria' ? t.toLowerCase() : 'concerti, spettacoli, feste e appuntamenti italiani'
+  return `${k} ${k === 1 ? 'appuntamento' : 'appuntamenti'} ${dove}: ${cosa}. Date, luoghi e biglietti, aggiornati ogni giorno da TuttoItalia.`
 }
