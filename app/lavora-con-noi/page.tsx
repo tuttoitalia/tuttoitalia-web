@@ -5,7 +5,7 @@ import LavoraConNoi from '@/components/staff/LavoraConNoi'
 // arrivano dalle API di my.tuttoitalia.ch col token del membro (components/staff/LavoraConNoi.tsx).
 export const metadata: Metadata = {
   title: 'Lavora con noi agli eventi',
-  description: 'Hostess, fotografi, videomaker e promoter agli eventi italiani in Svizzera con tuttoItalia.ch: 20 CHF all\'ora oppure un biglietto omaggio per un concerto.',
+  description: 'Hostess, fotografi, videomaker e promoter agli eventi italiani in Svizzera con tuttoItalia.ch: un compenso per ogni turno oppure un biglietto omaggio per un concerto.',
   alternates: { canonical: 'https://www.tuttoitalia.ch/lavora-con-noi' },
 }
 

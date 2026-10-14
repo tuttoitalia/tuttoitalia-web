@@ -1,0 +1,369 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { salvaMembro } from '@/lib/membro'
+
+// Popup «Area membri» (accesso e registrazione), sul modello di my.tuttoitalia.ch/portal/login:
+// testata verde col logo, verifica Cloudflare Turnstile, 4 lingue. Si scrive prima l'email:
+// il sito controlla subito se esiste (action check-email) e mostra «Accedi» o «Registrati».
+// Accesso anche con Google, Microsoft (Hotmail/Outlook) e Facebook: i bottoni compaiono solo
+// per i provider con le chiavi configurate sul gestionale (src/lib/oauth.ts, tuttoitalia-platform).
+// Il ritorno dal provider arriva su questa stessa pagina con #accesso=... (gestito in AccountMenu).
+const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAEMjaYuHeHghXFjP'
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export type Lang = 'it' | 'de' | 'fr' | 'en'
+type Fase = 'email' | 'login' | 'registra' | 'reset' | 'reset-ok'
+
+type Testi = {
+  area: string; titolo: string; sotto: string; email: string; segnapostoEmail: string; continua: string
+  bentornato: string; nuovo: string; nome: string; password: string; nuovaPassword: string; minimo: string
+  accedi: string; registrati: string; dimenticata: string; cambiaEmail: string; oppure: string
+  con: (p: string) => string; recupera: string; recuperaSotto: string; inviaLink: string; resetInviato: string
+  tornaAccesso: string; errCred: string; errGen: string; mostra: string; nascondi: string; privacy: string
+  social: Record<string, string>
+}
+
+export const TESTI_ACCESSO: Record<Lang, Testi> = {
+  it: {
+    area: 'Area membri', titolo: 'Accedi o registrati', sotto: 'Un solo account per commenti, concorsi, preferiti e candidature.',
+    email: 'Email', segnapostoEmail: 'nome@esempio.ch', continua: 'Continua',
+    bentornato: 'Bentornato! Inserisci la tua password.', nuovo: 'Benvenuto! Crea il tuo account gratuito.',
+    nome: 'Nome e cognome', password: 'Password', nuovaPassword: 'Scegli una password', minimo: 'Almeno 8 caratteri',
+    accedi: 'Accedi', registrati: 'Crea l\'account', dimenticata: 'Password dimenticata?', cambiaEmail: 'Cambia',
+    oppure: 'oppure con la tua email', con: p => `Continua con ${p}`,
+    recupera: 'Recupera la password', recuperaSotto: 'Ti mandiamo un link per sceglierne una nuova.', inviaLink: 'Invia il link',
+    resetInviato: 'Se l\'email è registrata ti abbiamo inviato un link per reimpostare la password.', tornaAccesso: 'Torna all\'accesso',
+    errCred: 'Password non corretta.', errGen: 'Qualcosa non ha funzionato, riprova.', mostra: 'Mostra password', nascondi: 'Nascondi password',
+    privacy: 'Continuando accetti l\'informativa sulla privacy di tuttoItalia.ch.',
+    social: {
+      annullato: 'Accesso annullato.', email: 'Il tuo account non ci ha dato un indirizzo email: registrati con l\'email qui sotto.',
+      bloccato: 'Questo account è sospeso.', scaduto: 'La richiesta è scaduta, riprova.', provider: 'Questo accesso non è disponibile.', generico: 'Accesso non riuscito, riprova.',
+    },
+  },
+  de: {
+    area: 'Mitgliederbereich', titolo: 'Anmelden oder registrieren', sotto: 'Ein Konto für Kommentare, Wettbewerbe, Favoriten und Bewerbungen.',
+    email: 'E-Mail', segnapostoEmail: 'name@beispiel.ch', continua: 'Weiter',
+    bentornato: 'Willkommen zurück! Gib dein Passwort ein.', nuovo: 'Willkommen! Erstelle dein kostenloses Konto.',
+    nome: 'Vor- und Nachname', password: 'Passwort', nuovaPassword: 'Wähle ein Passwort', minimo: 'Mindestens 8 Zeichen',
+    accedi: 'Anmelden', registrati: 'Konto erstellen', dimenticata: 'Passwort vergessen?', cambiaEmail: 'Ändern',
+    oppure: 'oder mit deiner E-Mail', con: p => `Weiter mit ${p}`,
+    recupera: 'Passwort zurücksetzen', recuperaSotto: 'Wir schicken dir einen Link, um ein neues zu wählen.', inviaLink: 'Link senden',
+    resetInviato: 'Falls die E-Mail registriert ist, haben wir dir einen Link zum Zurücksetzen geschickt.', tornaAccesso: 'Zurück zur Anmeldung',
+    errCred: 'Falsches Passwort.', errGen: 'Etwas ist schiefgelaufen, versuch es erneut.', mostra: 'Passwort anzeigen', nascondi: 'Passwort verbergen',
+    privacy: 'Mit dem Fortfahren akzeptierst du die Datenschutzerklärung von tuttoItalia.ch.',
+    social: {
+      annullato: 'Anmeldung abgebrochen.', email: 'Dein Konto hat uns keine E-Mail-Adresse übermittelt: registriere dich unten mit deiner E-Mail.',
+      bloccato: 'Dieses Konto ist gesperrt.', scaduto: 'Die Anfrage ist abgelaufen, versuch es erneut.', provider: 'Diese Anmeldung ist nicht verfügbar.', generico: 'Anmeldung fehlgeschlagen, versuch es erneut.',
+    },
+  },
+  fr: {
+    area: 'Espace membres', titolo: 'Se connecter ou s\'inscrire', sotto: 'Un seul compte pour commentaires, concours, favoris et candidatures.',
+    email: 'E-mail', segnapostoEmail: 'nom@exemple.ch', continua: 'Continuer',
+    bentornato: 'Bon retour! Saisissez votre mot de passe.', nuovo: 'Bienvenue! Créez votre compte gratuit.',
+    nome: 'Nom et prénom', password: 'Mot de passe', nuovaPassword: 'Choisissez un mot de passe', minimo: 'Au moins 8 caractères',
+    accedi: 'Se connecter', registrati: 'Créer le compte', dimenticata: 'Mot de passe oublié?', cambiaEmail: 'Modifier',
+    oppure: 'ou avec votre e-mail', con: p => `Continuer avec ${p}`,
+    recupera: 'Réinitialiser le mot de passe', recuperaSotto: 'Nous vous envoyons un lien pour en choisir un nouveau.', inviaLink: 'Envoyer le lien',
+    resetInviato: 'Si l\'e-mail est enregistrée, nous vous avons envoyé un lien pour réinitialiser le mot de passe.', tornaAccesso: 'Retour à la connexion',
+    errCred: 'Mot de passe incorrect.', errGen: 'Une erreur s\'est produite, réessayez.', mostra: 'Afficher le mot de passe', nascondi: 'Masquer le mot de passe',
+    privacy: 'En continuant, vous acceptez la politique de confidentialité de tuttoItalia.ch.',
+    social: {
+      annullato: 'Connexion annulée.', email: 'Votre compte ne nous a pas transmis d\'adresse e-mail: inscrivez-vous avec votre e-mail ci-dessous.',
+      bloccato: 'Ce compte est suspendu.', scaduto: 'La demande a expiré, réessayez.', provider: 'Cette connexion n\'est pas disponible.', generico: 'Connexion échouée, réessayez.',
+    },
+  },
+  en: {
+    area: 'Members area', titolo: 'Sign in or register', sotto: 'One account for comments, contests, favourites and applications.',
+    email: 'Email', segnapostoEmail: 'name@example.com', continua: 'Continue',
+    bentornato: 'Welcome back! Enter your password.', nuovo: 'Welcome! Create your free account.',
+    nome: 'Full name', password: 'Password', nuovaPassword: 'Choose a password', minimo: 'At least 8 characters',
+    accedi: 'Sign in', registrati: 'Create account', dimenticata: 'Forgot your password?', cambiaEmail: 'Change',
+    oppure: 'or with your email', con: p => `Continue with ${p}`,
+    recupera: 'Reset your password', recuperaSotto: 'We\'ll send you a link to choose a new one.', inviaLink: 'Send the link',
+    resetInviato: 'If the email is registered, we\'ve sent you a link to reset your password.', tornaAccesso: 'Back to sign in',
+    errCred: 'Wrong password.', errGen: 'Something went wrong, please try again.', mostra: 'Show password', nascondi: 'Hide password',
+    privacy: 'By continuing you accept the tuttoItalia.ch privacy policy.',
+    social: {
+      annullato: 'Sign-in cancelled.', email: 'Your account did not share an email address with us: register with your email below.',
+      bloccato: 'This account is suspended.', scaduto: 'The request expired, please try again.', provider: 'This sign-in is not available.', generico: 'Sign-in failed, please try again.',
+    },
+  },
+}
+
+const PROVIDER: { id: string; nome: string; icona: React.ReactNode }[] = [
+  { id: 'google', nome: 'Google', icona: (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" />
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+    </svg>
+  ) },
+  { id: 'microsoft', nome: 'Microsoft', icona: (
+    <svg width="18" height="18" viewBox="0 0 23 23" aria-hidden>
+      <path fill="#F25022" d="M1 1h10v10H1z" /><path fill="#7FBA00" d="M12 1h10v10H12z" />
+      <path fill="#00A4EF" d="M1 12h10v10H1z" /><path fill="#FFB900" d="M12 12h10v10H12z" />
+    </svg>
+  ) },
+  { id: 'facebook', nome: 'Facebook', icona: (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+      <path fill="#1877F2" d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07" />
+    </svg>
+  ) },
+]
+
+declare global { interface Window { turnstile?: { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id: string) => void; remove: (id: string) => void } } }
+
+export default function AccessoModale({ lang: langPagina, errore: erroreIniziale, onChiudi }: {
+  lang: Lang; errore?: string; onChiudi: () => void
+}) {
+  const [lang, setLang] = useState<Lang>(langPagina)
+  const t = TESTI_ACCESSO[lang]
+  const [fase, setFase] = useState<Fase>('email')
+  const [email, setEmail] = useState('')
+  const [nome, setNome] = useState('')
+  const [password, setPassword] = useState('')
+  const [vedi, setVedi] = useState(false)
+  const [invio, setInvio] = useState(false)
+  const [controllo, setControllo] = useState(false)
+  const [err, setErr] = useState(erroreIniziale || '')
+  const [social, setSocial] = useState<string[]>([])
+  const [captcha, setCaptcha] = useState('')
+  const tsRef = useRef<HTMLDivElement | null>(null)
+  const tsId = useRef<string | null>(null)
+  const ultimoControllo = useRef('')
+
+  // bottoni social: solo quelli attivi sul gestionale
+  useEffect(() => {
+    fetch(`${ADMIN}/api/pubblico/auth/oauth`).then(r => r.ok ? r.json() : null).then(d => setSocial(d?.provider ?? [])).catch(() => {})
+  }, [])
+
+  // Esc chiude; niente scroll della pagina sotto il popup
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onChiudi() }
+    document.addEventListener('keydown', esc)
+    const prima = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', esc); document.body.style.overflow = prima }
+  }, [onChiudi])
+
+  // Cloudflare Turnstile: montato quando compare il bottone finale (accedi/registra), nella lingua scelta.
+  const mostraCaptcha = fase === 'login' || fase === 'registra'
+  useEffect(() => {
+    if (!mostraCaptcha) return
+    let vivo = true
+    function render() {
+      if (!vivo || !tsRef.current || tsId.current || !window.turnstile) return
+      tsId.current = window.turnstile.render(tsRef.current, {
+        sitekey: TURNSTILE_SITE_KEY, language: lang, theme: 'light', size: 'flexible',
+        callback: (tk: string) => setCaptcha(tk),
+        'expired-callback': () => setCaptcha(''),
+        'error-callback': () => setCaptcha(''),
+      })
+    }
+    if (window.turnstile) render()
+    else {
+      const ID = 'cf-turnstile-script'
+      let s = document.getElementById(ID) as HTMLScriptElement | null
+      if (!s) {
+        s = document.createElement('script')
+        s.id = ID; s.async = true; s.defer = true
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        document.head.appendChild(s)
+      }
+      s.addEventListener('load', render)
+    }
+    return () => {
+      vivo = false
+      try { if (tsId.current && window.turnstile) window.turnstile.remove(tsId.current) } catch { /* ignora */ }
+      tsId.current = null; setCaptcha('')
+    }
+  }, [mostraCaptcha, lang])
+
+  const verificaEmail = useCallback(async (valore: string) => {
+    const e = valore.trim().toLowerCase()
+    if (!EMAIL_RE.test(e) || e === ultimoControllo.current) return
+    ultimoControllo.current = e
+    setControllo(true); setErr('')
+    try {
+      const r = await fetch(`${ADMIN}/api/pubblico/auth`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'check-email', email: e }),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok) { setErr(d?.error || t.errGen); ultimoControllo.current = ''; return }
+      setFase(d.esiste ? 'login' : 'registra')
+    } catch { setErr(t.errGen); ultimoControllo.current = '' } finally { setControllo(false) }
+  }, [t.errGen])
+
+  // controllo subito, appena l'email è scritta per intero (breve pausa nella digitazione)
+  useEffect(() => {
+    if (fase !== 'email' || !EMAIL_RE.test(email.trim())) return
+    const id = setTimeout(() => verificaEmail(email), 700)
+    return () => clearTimeout(id)
+  }, [email, fase, verificaEmail])
+
+  function cambiaEmail() { setFase('email'); setPassword(''); setErr(''); ultimoControllo.current = '' }
+
+  async function invia() {
+    if (invio) return
+    if (fase === 'email') { await verificaEmail(email); return }
+    if (fase === 'reset') {
+      setInvio(true); setErr('')
+      try {
+        await fetch(`${ADMIN}/api/pubblico/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reset-request', email: email.trim(), lang }) })
+        setFase('reset-ok')
+      } catch { setErr(t.errGen) } finally { setInvio(false) }
+      return
+    }
+    if (password.length < 8 || (fase === 'registra' && nome.trim().length < 2)) return
+    setInvio(true); setErr('')
+    try {
+      const r = await fetch(`${ADMIN}/api/pubblico/auth`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: fase === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined }),
+      })
+      const d = await r.json().catch(() => ({}))
+      if (!r.ok || !d?.token) {
+        setErr(r.status === 401 ? t.errCred : (d?.error || t.errGen))
+        try { if (tsId.current && window.turnstile) { window.turnstile.reset(tsId.current); setCaptcha('') } } catch { /* ignora */ }
+        return
+      }
+      salvaMembro({ token: d.token, nome: d.nome || nome.trim() || email.trim() })
+      onChiudi()
+    } catch { setErr(t.errGen) } finally { setInvio(false) }
+  }
+
+  const ritorno = typeof window !== 'undefined' ? window.location.href.split('#')[0] : ''
+  const campo = 'w-full rounded-xl border border-[#d9dde3] bg-white px-4 py-3 font-sans text-[16px] text-[#131313] placeholder:text-[#8a9099] focus:outline-none focus:border-[#007a3d] focus:ring-2 focus:ring-[#007a3d]/15'
+  const etichetta = 'block font-sans text-[14px] font-medium text-[#131313] mb-1.5'
+  const bottone = 'w-full rounded-xl bg-[#007a3d] text-white font-sans font-semibold text-[16px] py-3.5 hover:bg-[#006532] disabled:opacity-50 transition-colors'
+  const pronto = fase === 'email' ? EMAIL_RE.test(email.trim())
+    : fase === 'reset' ? EMAIL_RE.test(email.trim())
+    : password.length >= 8 && (fase === 'login' || nome.trim().length >= 2)
+
+  return (
+    <div className="fixed inset-0 z-[90] bg-black/60 overflow-y-auto" onClick={onChiudi}>
+      <div className="min-h-full flex items-start sm:items-center justify-center px-4 py-6 sm:py-10">
+        <div role="dialog" aria-modal="true" aria-label={t.area}
+          className="w-full max-w-[440px] rounded-3xl overflow-hidden shadow-2xl bg-white" onClick={e => e.stopPropagation()}>
+          <div className="relative px-6 pt-7 pb-6 text-center" style={{ background: 'linear-gradient(135deg, #0b5e30 0%, #007a3d 100%)' }}>
+            <button type="button" onClick={onChiudi} aria-label="×"
+              className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            </button>
+            <span className="inline-block bg-white rounded-2xl shadow-md px-6 py-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.svg" alt="tuttoItalia.ch" width={170} height={38} className="h-[34px] w-auto" />
+            </span>
+            <div className="mt-3 font-sans font-semibold uppercase tracking-[.12em] text-[13px] text-white/90">{t.area}</div>
+          </div>
+
+          <div className="px-6 sm:px-8 pt-6 pb-6">
+            {fase === 'reset' || fase === 'reset-ok' ? (
+              <>
+                <h2 className="font-sans font-bold text-[22px] text-[#131313]">{t.recupera}</h2>
+                {fase === 'reset-ok' ? (
+                  <p className="font-sans text-[15px] leading-6 text-[#2b2b2b] mt-3">{t.resetInviato}</p>
+                ) : (
+                  <form onSubmit={e => { e.preventDefault(); invia() }} className="mt-1">
+                    <p className="font-sans text-[15px] text-[#62666d]">{t.recuperaSotto}</p>
+                    <label className="block mt-5"><span className={etichetta}>{t.email}</span>
+                      <input value={email} onChange={e => setEmail(e.target.value)} type="email" className={campo} autoComplete="email" placeholder={t.segnapostoEmail} />
+                    </label>
+                    {err && <p className="font-sans text-[14px] text-[#c30d0d] mt-3">{err}</p>}
+                    <button type="submit" disabled={invio || !pronto} className={`${bottone} mt-5`}>{t.inviaLink}</button>
+                  </form>
+                )}
+                <button type="button" onClick={cambiaEmail} className="mt-4 font-sans text-[14px] text-[#007a3d] hover:underline">{t.tornaAccesso}</button>
+              </>
+            ) : (
+              <>
+                <h2 className="font-sans font-bold text-[22px] text-[#131313]">{fase === 'registra' ? t.registrati : fase === 'login' ? t.accedi : t.titolo}</h2>
+                <p className="font-sans text-[15px] text-[#62666d] mt-1">{fase === 'login' ? t.bentornato : fase === 'registra' ? t.nuovo : t.sotto}</p>
+
+                {fase === 'email' && social.length > 0 && (
+                  <>
+                    <div className="mt-5 space-y-2.5">
+                      {PROVIDER.filter(p => social.includes(p.id)).map(p => (
+                        <a key={p.id} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}`}
+                          className="flex items-center justify-center gap-3 w-full rounded-xl border border-[#d9dde3] bg-white py-3 font-sans font-medium text-[15px] text-[#131313] hover:bg-[#f5f6f7] transition-colors">
+                          {p.icona}{t.con(p.nome)}
+                        </a>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-3 my-5 font-sans text-[13px] text-[#62666d]">
+                      <span className="h-px flex-1 bg-[#e3e5e8]" />{t.oppure}<span className="h-px flex-1 bg-[#e3e5e8]" />
+                    </div>
+                  </>
+                )}
+
+                <form onSubmit={e => { e.preventDefault(); invia() }} className={fase === 'email' && social.length > 0 ? '' : 'mt-5'}>
+                  <label className="block"><span className={etichetta}>{t.email}</span>
+                    {fase === 'email' ? (
+                      <div className="relative">
+                        <input value={email} onChange={e => { setEmail(e.target.value); setErr('') }} onBlur={() => verificaEmail(email)}
+                          type="email" className={campo} autoComplete="email" placeholder={t.segnapostoEmail} autoFocus />
+                        {controllo && <span className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-[#007a3d] border-t-transparent animate-spin" aria-hidden />}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between gap-3 rounded-xl bg-[#f3f5f4] px-4 py-3">
+                        <span className="font-sans text-[16px] text-[#131313] truncate">{email.trim()}</span>
+                        <button type="button" onClick={cambiaEmail} className="shrink-0 font-sans text-[14px] font-medium text-[#007a3d] hover:underline">{t.cambiaEmail}</button>
+                      </div>
+                    )}
+                  </label>
+
+                  {fase === 'registra' && (
+                    <label className="block mt-4"><span className={etichetta}>{t.nome}</span>
+                      <input value={nome} onChange={e => setNome(e.target.value)} className={campo} autoComplete="name" autoFocus />
+                    </label>
+                  )}
+
+                  {(fase === 'login' || fase === 'registra') && (
+                    <label className="block mt-4">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className={etichetta}>{fase === 'login' ? t.password : t.nuovaPassword}</span>
+                        {fase === 'login' && <button type="button" onClick={() => { setFase('reset'); setErr('') }} className="font-sans text-[13px] font-medium text-[#007a3d] hover:underline">{t.dimenticata}</button>}
+                      </span>
+                      <div className="relative">
+                        <input value={password} onChange={e => setPassword(e.target.value)} type={vedi ? 'text' : 'password'} className={`${campo} pr-12`}
+                          autoComplete={fase === 'login' ? 'current-password' : 'new-password'} autoFocus={fase === 'login'} />
+                        <button type="button" onClick={() => setVedi(v => !v)} aria-label={vedi ? t.nascondi : t.mostra}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8a9099] hover:text-[#131313]">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+                            {vedi && <path d="M3 3l18 18" />}
+                          </svg>
+                        </button>
+                      </div>
+                      {fase === 'registra' && <span className="block font-sans text-[13px] text-[#62666d] mt-1.5">{t.minimo}</span>}
+                    </label>
+                  )}
+
+                  {mostraCaptcha && <div ref={tsRef} className="mt-5 flex justify-center min-h-[65px]" />}
+
+                  {err && <p className="font-sans text-[14px] text-[#c30d0d] mt-3">{err}</p>}
+
+                  <button type="submit" disabled={invio || controllo || !pronto} className={`${bottone} mt-5`}>
+                    {fase === 'login' ? t.accedi : fase === 'registra' ? t.registrati : t.continua}
+                  </button>
+                  {fase === 'registra' && <p className="font-sans text-[12px] leading-[18px] text-[#62666d] text-center mt-3">{t.privacy}</p>}
+                </form>
+              </>
+            )}
+
+            <div className="mt-6 pt-5 border-t border-[#eceef0] flex justify-center gap-1.5">
+              {(['it', 'de', 'fr', 'en'] as Lang[]).map(l => (
+                <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}
+                  className={`min-w-[40px] rounded-lg px-2.5 py-1 font-sans font-semibold text-[13px] uppercase transition-colors ${lang === l ? 'bg-[#007a3d] text-white' : 'text-[#62666d] hover:text-[#131313]'}`}>{l}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
