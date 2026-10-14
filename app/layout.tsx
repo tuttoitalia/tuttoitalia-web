@@ -78,6 +78,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://my.tuttoitalia.ch" crossOrigin="anonymous" />
         {/* Zona del visitatore (fascia «Dalla tua regione») decisa PRIMA del paint */}
         <script dangerouslySetInnerHTML={{ __html: ZONA_HEAD_SCRIPT }} />
+        {/* Ripiego foto: se la versione ridotta di img.php non arriva (Hostpoint risponde 429
+            quando una pagina d'archivio chiede decine di miniature non ancora in cache), si
+            carica l'originale. Ascolto in cattura sul documento: prende anche le foto che
+            falliscono prima che React sia pronto. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.addEventListener('error',function(e){var i=e.target;if(!i||i.tagName!=='IMG'||i.dataset.ripiego)return;var s=i.currentSrc||i.src||'';if(s.indexOf('/img.php?')<0)return;try{var u=new URL(s).searchParams.get('u');if(!u)return;i.dataset.ripiego='1';i.removeAttribute('srcset');i.removeAttribute('sizes');i.src=u;}catch(x){}},true);" }} />
         {/* preload dei pesi Cooper Hewitt più usati (titoli) per evitare il FOUT */}
         <link rel="preload" href="/fonts/CooperHewitt-Bold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/CooperHewitt-Semibold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
