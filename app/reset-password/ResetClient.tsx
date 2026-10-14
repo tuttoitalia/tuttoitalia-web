@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { HOME_HREF, type Lang } from '@/lib/i18n'
+import { salvaMembro } from '@/lib/membro'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -46,39 +47,49 @@ export default function ResetClient() {
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d?.token) { setErr(d?.error || t.errore); return }
-      try { localStorage.setItem('membro', JSON.stringify({ token: d.token, nome: d.nome })) } catch {}
+      salvaMembro({ token: d.token, nome: d.nome || '' })
       setOk(true)
     } catch { setErr(t.errore) } finally { setInvio(false) }
   }
 
-  const campo = 'w-full h-[52px] rounded-lg border border-line bg-card px-4 font-sans text-[16px] text-ink placeholder:text-meta outline-none focus:border-primary'
+  // Stesso aspetto del popup Area membri (components/AccessoModale.tsx).
+  const campo = 'w-full rounded-xl border border-[#d9dde3] bg-white px-4 py-3 font-sans text-[16px] text-[#131313] placeholder:text-[#8a9099] focus:outline-none focus:border-[#007a3d] focus:ring-2 focus:ring-[#007a3d]/15'
+  const bottone = 'block w-full text-center rounded-xl bg-[#007a3d] text-white font-sans font-semibold text-[16px] py-3.5 hover:bg-[#006532] disabled:opacity-50 transition-colors'
 
   return (
-    <main className="container-tt py-16 min-h-[60vh] flex justify-center">
-      <div className="w-full max-w-[440px]">
-        <div className="uppercase-cat !no-underline text-primary">{t.eyebrow}</div>
-        <h1 className="font-cooper font-bold text-ink text-[26px] sm:text-[30px] mt-1 mb-2">{t.titolo}</h1>
-        {!token || !email ? (
-          <p className="font-sans text-[15px] text-corpo">{t.linkNonValido} <Link href={HOME_HREF[lang]} className="text-primary underline underline-offset-2">{t.home}</Link></p>
-        ) : ok ? (
-          <div>
-            <p className="font-sans text-[16px] text-corpo">{t.fatto}</p>
-            <Link href={HOME_HREF[lang]} className="btn-red mt-5 inline-block">{t.vaiHome}</Link>
-          </div>
-        ) : (
-          <>
-            <p className="font-sans text-[15px] text-corpo mb-5">{t.sotto}</p>
-            <div className="space-y-3">
-              <input value={pw} onChange={e => setPw(e.target.value)} type="password" placeholder={t.nuova} className={campo} autoComplete="new-password" />
-              <input value={pw2} onChange={e => setPw2(e.target.value)} type="password" placeholder={t.ripeti} className={campo} autoComplete="new-password" />
-            </div>
-            {err && <p className="text-[13px] text-primary mt-2">{err}</p>}
-            <button type="button" onClick={submit} disabled={invio || !pw || !pw2}
-              className="mt-5 w-full rounded-full bg-primary text-white font-sans text-[16px] py-3 disabled:opacity-50 hover:bg-primary/90 transition-colors">
-              {t.salva}
-            </button>
-          </>
-        )}
+    <main className="container-tt py-10 sm:py-16 min-h-[60vh] flex justify-center">
+      <div className="w-full max-w-[440px] rounded-3xl overflow-hidden shadow-xl border border-line bg-white">
+        <div className="px-6 pt-7 pb-6 text-center" style={{ background: 'linear-gradient(135deg, #0b5e30 0%, #007a3d 100%)' }}>
+          <span className="inline-block bg-white rounded-2xl shadow-md px-6 py-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="tuttoItalia.ch" width={170} height={38} className="h-[34px] w-auto" />
+          </span>
+          <div className="mt-3 font-sans font-semibold uppercase tracking-[.12em] text-[13px] text-white/90">{t.eyebrow}</div>
+        </div>
+        <div className="px-6 sm:px-8 pt-6 pb-7">
+          <h1 className="font-sans font-bold text-[22px] text-[#131313]">{t.titolo}</h1>
+          {!token || !email ? (
+            <p className="font-sans text-[15px] text-[#2b2b2b] mt-2">{t.linkNonValido} <Link href={HOME_HREF[lang]} className="text-[#007a3d] underline underline-offset-2">{t.home}</Link></p>
+          ) : ok ? (
+            <>
+              <p className="font-sans text-[15px] leading-6 text-[#0b5e30] bg-[#e8f4ec] rounded-lg px-3 py-2.5 mt-3">{t.fatto}</p>
+              <Link href={HOME_HREF[lang]} className={`${bottone} mt-5`}>{t.vaiHome}</Link>
+            </>
+          ) : (
+            <form onSubmit={e => { e.preventDefault(); submit() }}>
+              <p className="font-sans text-[15px] text-[#62666d] mt-1">{t.sotto}</p>
+              <div className="font-sans text-[14px] text-[#131313] bg-[#f3f5f4] rounded-xl px-4 py-3 mt-5 truncate">{email}</div>
+              <label className="block mt-4"><span className="block font-sans text-[14px] font-medium text-[#131313] mb-1.5">{t.nuova}</span>
+                <input value={pw} onChange={e => setPw(e.target.value)} type="password" className={campo} autoComplete="new-password" />
+              </label>
+              <label className="block mt-4"><span className="block font-sans text-[14px] font-medium text-[#131313] mb-1.5">{t.ripeti}</span>
+                <input value={pw2} onChange={e => setPw2(e.target.value)} type="password" className={campo} autoComplete="new-password" />
+              </label>
+              {err && <p className="font-sans text-[14px] text-[#c30d0d] mt-3">{err}</p>}
+              <button type="submit" disabled={invio || !pw || !pw2} className={`${bottone} mt-5`}>{t.salva}</button>
+            </form>
+          )}
+        </div>
       </div>
     </main>
   )

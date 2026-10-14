@@ -7,6 +7,8 @@ import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { TC } from '@/lib/community-testi'
 import { MieiAnnunci, Messaggi, Membership } from '@/components/community/AccountCommunity'
 import { MieSegnalazioni } from '@/components/SegnalaEvento'
+import { TESTI_ACCESSO } from '@/components/AccessoModale'
+import { apriAccesso } from '@/lib/community'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 type Lang = 'it' | 'de' | 'fr' | 'en'
@@ -133,6 +135,11 @@ export default function AccountPanel() {
       <div className="max-w-[900px] mx-auto px-4 py-16">
         <h1 className="font-cooper font-bold text-ink text-[26px] mb-3">{t.titolo}</h1>
         <p className="text-corpo">{t.accedi}</p>
+        {/* login e registrazione: popup unico del sito (components/AccessoModale.tsx) */}
+        <div className="flex flex-wrap gap-3 mt-5">
+          <button type="button" onClick={() => apriAccesso('login')} className="rounded-full bg-primary text-white font-sans font-semibold text-[15px] px-6 py-2.5 hover:bg-primary/90 transition-colors">{TESTI_ACCESSO[lang].tabAccedi}</button>
+          <button type="button" onClick={() => apriAccesso('registra')} className="rounded-full border border-ink text-ink font-sans font-semibold text-[15px] px-6 py-2.5 hover:border-primary hover:text-primary transition-colors">{TESTI_ACCESSO[lang].tabRegistrati}</button>
+        </div>
       </div>
     )
   }

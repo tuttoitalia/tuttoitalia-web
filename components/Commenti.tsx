@@ -278,112 +278,21 @@ export function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci,
   )
 }
 
-// ── Gate login/registrazione inline (resta sulla pagina) ────────────────────
-export function AuthGate({ t, lang, onEntra }: { t: Record<string, string>; lang: string; onEntra: (m: { token: string; nome: string }) => void }) {
-  const [aperto, setAperto] = useState(false)
-  const [modo, setModo] = useState<'login' | 'registra' | 'reset'>('login')
-  const [nome, setNome] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [invio, setInvio] = useState(false)
-  const [err, setErr] = useState('')
-  const [resetOk, setResetOk] = useState(false)
-
-  async function inviaReset() {
-    if (invio || !email.trim()) return
-    setInvio(true); setErr('')
-    try {
-      await fetch(`${ADMIN}/api/pubblico/auth`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'reset-request', email: email.trim(), lang }),
-      })
-      setResetOk(true)   // risposta sempre "ok" per non rivelare se l'email esiste
-    } catch { setErr(t.errGenerico) } finally { setInvio(false) }
-  }
-
-  async function submit() {
-    if (invio) return
-    setInvio(true); setErr('')
-    try {
-      const r = await fetch(`${ADMIN}/api/pubblico/auth`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: modo === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim() }),
-      })
-      const d = await r.json().catch(() => ({}))
-      if (!r.ok || !d?.token) { setErr(r.status === 401 ? t.errCredenziali : (d?.error || t.errGenerico)); return }
-      onEntra({ token: d.token, nome: d.nome || nome.trim() || email.trim() })
-    } catch { setErr(t.errGenerico) } finally { setInvio(false) }
-  }
-
-  if (!aperto) {
-    return (
-      <div className="rounded-xl border border-line bg-page px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-center sm:text-left">
-        <p className="font-sans text-[14px] text-corpo">{t.soloMembri}</p>
-        <button type="button" onClick={() => setAperto(true)}
-          className="rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2 hover:bg-primary/90 transition-colors shrink-0">
-          {t.accedi}
-        </button>
-      </div>
-    )
-  }
-
-  const campo = 'w-full rounded-xl border border-line bg-card px-3 py-2 font-sans text-[15px] text-ink placeholder:text-meta focus:outline-none focus:border-primary'
-
-  if (modo === 'reset') {
-    return (
-      <div className="rounded-2xl border border-line bg-page p-5 sm:p-6">
-        {resetOk ? (
-          <>
-            <p className="font-sans text-[15px] leading-6 text-corpo">{t.resetInviato}</p>
-            <button type="button" onClick={() => { setModo('login'); setResetOk(false); setErr('') }}
-              className="mt-3 font-sans text-[13px] text-primary hover:underline">{t.tornaAccesso}</button>
-          </>
-        ) : (
-          <>
-            <div className="font-cooper font-semibold text-ink text-[16px] mb-3">{t.recupera}</div>
-            <input value={email} onChange={e => setEmail(e.target.value)} placeholder={t.email} type="email" className={campo} autoComplete="email" />
-            {err && <p className="text-[13px] text-primary mt-2">{err}</p>}
-            <button type="button" onClick={inviaReset} disabled={invio || !email.trim()}
-              className="mt-4 w-full rounded-full bg-primary text-white font-sans text-[15px] py-2.5 disabled:opacity-50 hover:bg-primary/90 transition-colors">
-              {t.inviaLink}
-            </button>
-            <button type="button" onClick={() => { setModo('login'); setErr('') }}
-              className="mt-3 block font-sans text-[13px] text-meta hover:text-ink">{t.tornaAccesso}</button>
-          </>
-        )}
-      </div>
-    )
-  }
-
+// ── Invito ad accedere: login e registrazione passano dal popup unico del sito
+// (components/AccessoModale.tsx, aperto da AccountMenu con l'evento 'apri-accesso').
+// Al login salvaMembro emette 'membro' e Commenti/DomandeEvento si aggiornano da soli.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function AuthGate({ t, lang, onEntra }: { t: Record<string, string>; lang: string; onEntra?: (m: { token: string; nome: string }) => void }) {
+  const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
   return (
-    <div className="rounded-2xl border border-line bg-page p-5 sm:p-6">
-      <div className="flex gap-2 mb-4">
-        {(['login', 'registra'] as const).map(m => (
-          <button key={m} type="button" onClick={() => { setModo(m); setErr('') }}
-            className={`font-sans text-[14px] px-4 py-1.5 rounded-full border transition-colors
-              ${modo === m ? 'border-primary text-primary bg-primary/5' : 'border-line text-meta hover:text-ink'}`}>
-            {m === 'login' ? t.login : t.registrati}
-          </button>
-        ))}
+    <div className="rounded-xl border border-line bg-page px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-center sm:text-left">
+      <p className="font-sans text-[15px] text-corpo">{t.soloMembri}</p>
+      <div className="flex justify-center gap-2 shrink-0">
+        <button type="button" onClick={() => apri('registra')}
+          className="rounded-full bg-primary text-white font-sans font-semibold text-[14px] px-5 py-2 hover:bg-primary/90 transition-colors">{t.registrati}</button>
+        <button type="button" onClick={() => apri('login')}
+          className="rounded-full border border-ink text-ink font-sans font-semibold text-[14px] px-5 py-2 hover:border-primary hover:text-primary transition-colors">{t.login}</button>
       </div>
-      <div className="space-y-3">
-        {modo === 'registra' && (
-          <input value={nome} onChange={e => setNome(e.target.value)} placeholder={t.nome} className={campo} autoComplete="name" />
-        )}
-        <input value={email} onChange={e => setEmail(e.target.value)} placeholder={t.email} type="email" className={campo} autoComplete="email" />
-        <input value={password} onChange={e => setPassword(e.target.value)} placeholder={t.password} type="password" className={campo}
-          autoComplete={modo === 'login' ? 'current-password' : 'new-password'} />
-      </div>
-      {err && <p className="text-[13px] text-primary mt-2">{err}</p>}
-      <button type="button" onClick={submit} disabled={invio || !email.trim() || !password}
-        className="mt-4 w-full rounded-full bg-primary text-white font-sans text-[15px] py-2.5 disabled:opacity-50 hover:bg-primary/90 transition-colors">
-        {modo === 'login' ? t.login : t.registrati}
-      </button>
-      {modo === 'login' && (
-        <button type="button" onClick={() => { setModo('reset'); setErr('') }}
-          className="mt-3 block mx-auto font-sans text-[13px] text-meta hover:text-primary">{t.dimenticata}</button>
-      )}
     </div>
   )
 }
