@@ -75,9 +75,10 @@ export type Articolo = {
 }
 
 /** Dati del box (web_articoli.box_cta). Per un evento collegato (evento_id) data, luogo e
- *  link prevendita arrivano dal calendario eventi; i campi qui sono la copia/override. */
+ *  link prevendita arrivano dal calendario eventi; i campi qui sono la copia/override.
+ *  tipo 'nessuno' = nessun box, nemmeno quello automatico (scelto nel gestionale). */
 export type BoxCtaDati = {
-  tipo: 'evento' | 'prodotto'
+  tipo: 'evento' | 'prodotto' | 'nessuno'
   evento_id?: string | null
   titolo?: string | null
   data?: string | null      // YYYY-MM-DD

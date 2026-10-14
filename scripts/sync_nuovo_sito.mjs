@@ -126,8 +126,10 @@ function modificato(r) {
 }
 
 // web_articoli.box_cta -> solo i campi noti, stringhe pulite. Senza link e senza evento
-// collegato il box non avrebbe bottone: si scarta.
+// collegato il box non avrebbe bottone: si scarta. { tipo: 'nessuno' } = la redazione
+// non vuole nessun box, nemmeno quello automatico: passa cosi' com'e'.
 function boxCta(b) {
+  if (b && typeof b === 'object' && b.tipo === 'nessuno') return { tipo: 'nessuno' }
   if (!b || typeof b !== 'object' || !['evento', 'prodotto'].includes(b.tipo)) return null
   const s = v => (typeof v === 'string' && v.trim()) ? v.trim() : null
   const out = { tipo: b.tipo }

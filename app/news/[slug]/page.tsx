@@ -188,7 +188,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     ? <img src={imgW(profilo.picture, px * 2)} alt={autore} width={px} height={px} loading="lazy" className="rounded-full object-cover bg-line flex-none" style={{ width: px, height: px }} />
     : <span className={`rounded-full bg-line flex items-center justify-center font-cooper font-bold ${testo} text-night flex-none`} style={{ width: px, height: px }}>{iniziali(autore)}</span>
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
-  // box evento: quello scelto nel gestionale, altrimenti gli eventi del calendario di cui l'articolo parla
+  // box evento: quello scelto nel gestionale, altrimenti gli eventi del calendario di cui l'articolo parla.
+  // «Nessuno» nel gestionale (tipo 'nessuno') spegne anche il box automatico.
+  const boxScelto = a.box_cta && a.box_cta.tipo !== 'nessuno' ? a.box_cta : null
   const evAuto = a.box_cta ? [] : eventiDellArticolo(a)
   const t = UI[a.lang]
   const conPagina = tagConPagina()
@@ -387,9 +389,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             </div>
             {/* box evento (prevendita) o prodotto (acquista), scelto nel gestionale:
                 segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
-            {(a.box_cta || evAuto.length > 0) && (
+            {(boxScelto || evAuto.length > 0) && (
               <div className="box-cta-largo mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] max-w-[320px] lg:max-w-none">
-                {a.box_cta ? <BoxCta box={a.box_cta} lang={a.lang} />
+                {boxScelto ? <BoxCta box={boxScelto} lang={a.lang} />
                   : evAuto.length === 1 ? <BoxCta box={{ tipo: 'evento', evento_id: evAuto[0].id }} lang={a.lang} />
                   : <BoxEventiMulti eventi={evAuto} lang={a.lang} />}
               </div>
