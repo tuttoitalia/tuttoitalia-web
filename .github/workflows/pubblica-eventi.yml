@@ -4,7 +4,10 @@ name: Pubblica eventi (veloce)
 # gestionale. Invece di ricostruire tutto il sito (circa 10.000 pagine, da 13 a 25 minuti)
 # costruisce solo le pagine che dipendono dagli eventi: le schede /eventi/<slug> (anche
 # l'archivio), la lista /eventi, le pagine per citta', categoria e paese, le home
-# (carosello locandine) e la sitemap. Poi carica solo i file cambiati.
+# (carosello locandine) e la sitemap. Delle schede evento solo quelle indicate dal
+# gestionale (input «eventi»: quelle salvate o approvate), o senza indicazioni quelle in
+# programma: ricostruirle tutte (1.150 con l'archivio) cambiava 10.000 file e il server
+# non finiva l'estrazione. Poi carica solo i file cambiati.
 # Il resto del sito si allinea con la ricostruzione notturna o con «Pubblica ora»
 # (rebuild-nuovo-sito.yml).
 #
@@ -13,6 +16,10 @@ name: Pubblica eventi (veloce)
 on:
   workflow_dispatch:
     inputs:
+      eventi:
+        description: 'Id degli eventi da ricostruire, separati da virgola (vuoto = tutti quelli in programma)'
+        required: false
+        default: ''
       prova:
         description: 'Solo build, senza caricare su Hostpoint'
         required: false
@@ -64,6 +71,7 @@ jobs:
           NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
           NEXT_PUBLIC_GA_ID: G-EHRWQYQJLF,G-QN9N03MQL4
           NEXT_PUBLIC_ADSENSE_CLIENT: ca-pub-8957876484257067
+          SOLO_EVENTI: ${{ inputs.eventi || 'futuri' }}
         # Qui gli eventi freschi sono il punto: se l'export non riesce ci si ferma
         # (pubblicare la copia vecchia non servirebbe a niente).
         run: |

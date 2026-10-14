@@ -33,6 +33,17 @@ const CALENDARIO = 'https://www.tuttoitalia.ch/eventi'
 export function generateStaticParams() {
   // Anche l'archivio: una scheda gia' indicizzata non deve diventare 404 il
   // giorno dopo l'evento, altrimenti si butta via il posizionamento costruito.
+  // Corsia veloce (pubblica-eventi.yml): SOLO_EVENTI=id1,id2 costruisce solo quegli
+  // eventi, SOLO_EVENTI=futuri solo quelli in programma. Le altre schede restano online
+  // come sono (ogni pagina ricostruita cambia impronta e va ricaricata sul server).
+  const solo = (process.env.SOLO_EVENTI || '').trim()
+  if (solo === 'futuri') return tuttiEventi().map(e => ({ slug: e.slug }))
+  if (solo) {
+    const ids = new Set(solo.split(',').map(x => x.trim()).filter(Boolean))
+    const scelti = eventiConArchivio().filter(e => ids.has(e.id))
+    // nessuno trovato (evento sospeso o cancellato): basta una scheda qualsiasi per la build
+    return (scelti.length ? scelti : tuttiEventi().slice(0, 1)).map(e => ({ slug: e.slug }))
+  }
   return eventiConArchivio().map(e => ({ slug: e.slug }))
 }
 
