@@ -116,10 +116,12 @@ export default function Header() {
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {LETTERE[lang].voce}
             </LinkCasa>
-            <a href="https://concorsi.tuttoitalia.ch/contest" target="_blank" rel="noopener noreferrer"
+            {/* Concorsi: dal 15.10.2026 vivono su www.tuttoitalia.ch/concorsi (prima: concorsi.tuttoitalia.ch su Base44).
+                Sul sottosito eventi deve restare un link vero verso www (LinkCasa). */}
+            <LinkCasa href="/concorsi" esterno={isEventi}
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {t.concorsi}
-            </a>
+            </LinkCasa>
 
             {/* Accedi / Registrati membri del sito (stato condiviso coi commenti) */}
             <AccountMenu lang={lang} />
@@ -212,7 +214,7 @@ export default function Header() {
                 {!isEventi && <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className={`${BTN_SERVIZIO} col-span-2`}>{t.chiedi}</LinkCasa>}
                 {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LAVORO[lang]}</LinkCasa>}
                 <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LETTERE[lang].voce}</LinkCasa>
-                <a href="https://concorsi.tuttoitalia.ch/contest" className={BTN_SERVIZIO}>{t.concorsi}</a>
+                <LinkCasa href="/concorsi" esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{t.concorsi}</LinkCasa>
               </div>
             </div>
 

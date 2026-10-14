@@ -35,3 +35,8 @@ public/eventi-chat.json
 public/continua-*.json
 # mappa dei link brevi (scripts/link-brevi.mjs)
 public/link-brevi.php
+
+# concorsi dal gestionale, generati al build (scripts/export-concorsi.mjs): mai da committare. Anche la fixture di prova
+# (scripts/dev-fixture-concorsi.mjs) scrive qui: ignorarli evita che dei concorsi finti finiscano online per sbaglio
+content/concorsi.json
+content/concorsi-termini.json

@@ -19,6 +19,17 @@
 export const ARCHIVIO_RUBRICHE = /^rubrica\/[^/]+\/pagina(\/|\.)/
 
 /**
+ * Le pagine dei concorsi: concorsi/<slug>.html, concorsi/<slug>.txt e la cartella concorsi/<slug>/… . Un concorso riportato in
+ * bozza o archiviato non e' piu' nell'esportazione e la sua pagina, con titolo, premi e nomi dei vincitori, resterebbe online e
+ * indicizzabile. I file dell'elenco (concorsi.html, concorsi/__next.*) non sono pagine di un concorso: non si toccano mai.
+ */
+export const PAGINE_CONCORSI = /^concorsi\/(?!__next)[^/]+(\.html|\.txt|\/)/
+/** Una pagina di un concorso vero (non il segnaposto che l'export statico vuole quando non ce n'e' nessuno). */
+const PAGINA_CONCORSO_VERO = /^concorsi\/(?!__next|nessun-concorso\.)[^/]+\.html$/
+
+const daTogliere = p => ARCHIVIO_RUBRICHE.test(p) || PAGINE_CONCORSI.test(p)
+
+/**
  * @param {Record<string,string>} nuovo   manifest COMPLETO della build appena fatta (percorso -> impronta)
  * @param {Record<string,string>} online  manifest del sito online (stessa forma)
  * @param {string[]} [pendenti]  daTogliere del manifest online: le pagine date da togliere al deploy
@@ -30,13 +41,20 @@ export const ARCHIVIO_RUBRICHE = /^rubrica\/[^/]+\/pagina(\/|\.)/
  *   (quelle che erano gia' pendenti hanno avuto la loro seconda possibilita': non si riprovano ancora).
  */
 export function pagineDaTogliere(nuovo, online, pendenti = []) {
-  const giaProvate = new Set(pendenti.filter(p => ARCHIVIO_RUBRICHE.test(p)))
-  const sulServer = [...new Set([...Object.keys(online).filter(p => ARCHIVIO_RUBRICHE.test(p)), ...giaProvate])]
+  const giaProvate = new Set(pendenti.filter(daTogliere))
+  const sulServer = [...new Set([...Object.keys(online).filter(daTogliere), ...giaProvate])]
   const sparite = sulServer.filter(p => !Object.hasOwn(nuovo, p))
   const riprova = sparite.filter(p => !giaProvate.has(p))
   // Rete di sicurezza, come in eventi-solo-cambiati.mjs: una build con mezzo archivio mancante non
   // deve svuotarlo online. Al giro dopo, a build sana, le pagine tornano a essere caricate.
   const limite = Math.max(100, Math.round(sulServer.length * 0.25))
   if (sparite.length > limite) return { elenco: [], sospese: sparite.length, limite, riprova }
+  // I concorsi sono pochi, quindi la soglia sopra non li protegge: una build SENZA nemmeno una pagina di concorso vero vuol dire
+  // quasi sempre che l'esportazione dal gestionale e' fallita o e' uscita vuota (export-concorsi.mjs non fa mai fallire la build).
+  // In quel caso le loro pagine restano online: al giro dopo, a esportazione sana, tornano nella build oppure si tolgono davvero.
+  if (!Object.keys(nuovo).some(p => PAGINA_CONCORSO_VERO.test(p))) {
+    const protette = sparite.filter(p => PAGINE_CONCORSI.test(p))
+    if (protette.length) return { elenco: sparite.filter(p => !PAGINE_CONCORSI.test(p)), sospese: protette.length, limite, riprova }
+  }
   return { elenco: sparite, sospese: 0, limite, riprova }
 }

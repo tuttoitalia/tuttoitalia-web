@@ -390,3 +390,96 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
   .ev-testo .article-body > p > iframe { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
   .ev-testo .article-body figcaption { padding: 0; }
 }
+
+/* ===== Concorsi (components/concorsi/*, app/concorsi) =====
+   Bottoni, campi del modulo e finestra dei termini. Tutto con i token del sito, quindi segue il tema:
+   in scuro il rosso diventa piu' chiaro e il testo del bottone passa a scuro (il bianco su quel rosso
+   darebbe un contrasto di circa 3:1, cosi' arriva a circa 5,6:1). Il contorno del campo e' il grigio
+   "meta" e non il filetto chiaro delle card: un campo deve vedersi anche da solo (contrasto 3:1). */
+/* titoli, luoghi e nomi molto lunghi (una parola sola piu' larga dello schermo) vanno a capo invece di uscire dalla pagina
+   o di venire tagliati dentro le card; il testo scritto nel gestionale (.article-body) ci pensa gia' da solo */
+.conc-pagina { overflow-wrap: anywhere; }
+.conc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 24px; border-radius: 9999px; border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; font-family: 'Cooper Hewitt', sans-serif; font-size: 15px; font-weight: 600; line-height: 22px; text-align: center; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
+.conc-btn:hover { background: #a50b0b; border-color: #a50b0b; color: #fff; }
+.conc-btn:disabled { opacity: .6; cursor: progress; }
+.conc-btn-piccolo { min-height: 40px; padding: 7px 18px; font-size: 14px; }
+.conc-btn-contorno { background: transparent; color: rgb(var(--ink)); border-color: rgb(var(--ink)); }
+.conc-btn-contorno:hover { background: rgb(var(--ink)); border-color: rgb(var(--ink)); color: rgb(var(--bg)); }
+:root[data-theme="dark"] .conc-btn { color: rgb(var(--night)); }
+:root[data-theme="dark"] .conc-btn:hover { background: #ff8585; border-color: #ff8585; color: rgb(var(--night)); }
+:root[data-theme="dark"] .conc-btn-contorno { background: transparent; color: rgb(var(--ink)); border-color: rgb(var(--ink)); }
+:root[data-theme="dark"] .conc-btn-contorno:hover { background: rgb(var(--ink)); border-color: rgb(var(--ink)); color: rgb(var(--bg)); }
+.conc-btn:focus-visible, .conc-campo:focus-visible, .conc-link:focus-visible, .conc-chiudi:focus-visible,
+.conc-opz:has(input:focus-visible), .conc-avviso a:focus-visible, .conc-dialog-corpo:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+
+.conc-label, .conc-domanda-testo, .conc-legenda { display: block; font-family: var(--font-roboto), Roboto, sans-serif; font-size: 15px; font-weight: 600; line-height: 22px; color: rgb(var(--ink)); }
+.conc-legenda { font-family: 'Cooper Hewitt', sans-serif; font-size: 17px; font-weight: 700; padding: 0; margin-bottom: 12px; }
+.conc-label-opz { font-weight: 400; color: rgb(var(--meta)); }
+/* niente "margin": le utilita' di Tailwind (mt-5...) vengono prima nel file e le sovrascriverebbe */
+.conc-gruppo, .conc-domanda { border: 0; padding: 0; min-width: 0; }
+.conc-campo { display: block; width: 100%; min-height: 46px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid rgb(var(--meta) / .8); background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: var(--font-roboto), Roboto, sans-serif; font-size: 16px; line-height: 24px; }
+.conc-campo[readonly] { background: rgb(var(--line) / .5); color: rgb(var(--corpo)); }
+.conc-campo[aria-invalid="true"] { border-color: rgb(var(--primary)); }
+.conc-aiuto { margin-top: 4px; font-size: 13px; line-height: 18px; color: rgb(var(--meta)); }
+.conc-err { margin-top: 4px; font-size: 14px; line-height: 20px; font-weight: 500; color: rgb(var(--primary)); }
+.conc-avviso { padding: 12px 14px; border-radius: 10px; border: 1.5px solid rgb(var(--primary)); background: rgb(var(--primary) / .07); font-size: 15px; line-height: 22px; color: rgb(var(--ink)); }
+.conc-avviso a { text-decoration: underline; font-weight: 600; }
+
+/* risposta a scelta (radio e caselle): riga ampia da toccare, evidenziata quando e' scelta */
+.conc-opz { display: flex; align-items: flex-start; gap: 10px; min-height: 46px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid rgb(var(--meta) / .55); background: rgb(var(--bg)); cursor: pointer; font-size: 16px; line-height: 24px; color: rgb(var(--corpo)); }
+.conc-opz:hover { border-color: rgb(var(--ink)); }
+.conc-opz:has(input:checked) { border-color: rgb(var(--ink)); background: rgb(var(--ink) / .05); color: rgb(var(--ink)); }
+.conc-opz input { flex: none; width: 20px; height: 20px; margin-top: 2px; accent-color: rgb(var(--primary)); }
+.conc-opz-semplice { min-height: 0; padding: 0; border: 0; background: transparent; gap: 12px; }
+.conc-opz-semplice:hover, .conc-opz-semplice:has(input:checked) { border: 0; background: transparent; }
+.conc-link { display: inline; padding: 0; border: 0; background: none; font: inherit; color: rgb(var(--primary)); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.conc-link:hover { text-decoration-thickness: 2px; }
+
+/* campo trappola dei robot: fuori dallo schermo, non display:none (alcuni robot saltano i campi nascosti) */
+.conc-hp { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* controllo dello stato nel modulo di iscrizione: riserva l'altezza di quello che comparira' (--conc-attesa su schermo stretto,
+   --conc-attesa-sm da 640px), cosi' il resto della pagina non salta; solo con JavaScript attivo, che poi riempie lo spazio */
+@media (scripting: enabled) { .conc-attesa { min-height: var(--conc-attesa, 0); } }
+@media (scripting: enabled) and (min-width: 640px) { .conc-attesa { min-height: var(--conc-attesa-sm, var(--conc-attesa, 0)); } }
+
+/* finestra dei termini e condizioni (<dialog> nativo aperto con showModal) */
+.conc-dialog { width: min(720px, calc(100vw - 24px)); max-height: min(86dvh, 780px); padding: 0; border: 1px solid rgb(var(--line)); border-radius: 16px; background: rgb(var(--card)); color: rgb(var(--corpo)); box-shadow: 0 24px 64px rgba(0, 0, 0, .4); }
+.conc-dialog[open] { display: flex; flex-direction: column; }
+.conc-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+body:has(.conc-dialog[open]) { overflow: hidden; }
+.conc-dialog-testa { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid rgb(var(--line)); }
+.conc-dialog-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px; }
+.conc-dialog-piede { padding: 14px 20px; border-top: 1px solid rgb(var(--line)); display: flex; justify-content: flex-end; }
+.conc-chiudi { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9999px; border: 0; background: transparent; color: rgb(var(--ink)); cursor: pointer; }
+.conc-chiudi:hover { background: rgb(var(--ink) / .08); }
+@media (prefers-reduced-motion: no-preference) { .conc-btn, .conc-opz { transition: background-color .15s, border-color .15s, color .15s; } }
+
+/* quiz a passi (components/concorsi/QuizAPassi.tsx): barra di avanzamento, risposta giusta o sbagliata, esito.
+   Il verde e il rosso hanno SEMPRE anche un testo ("Risposta giusta", "La tua risposta", "Corretto!"): il colore non e' l'unico segnale.
+   Verde e rosso sono i token del tema (--ev-verde, --primary), quindi in scuro si schiariscono da soli. */
+.conc-quiz-barra { height: 8px; border-radius: 9999px; background: rgb(var(--line)); overflow: hidden; }
+.conc-quiz-barra > span { display: block; height: 100%; border-radius: 9999px; background: rgb(var(--primary)); }
+@media (prefers-reduced-motion: no-preference) { .conc-quiz-barra > span { transition: width .25s ease; } }
+.conc-opz:has(input:disabled) { cursor: default; }
+/* piu' specifici di .conc-opz:has(input:checked), che altrimenti terrebbe il bordo scuro sulla risposta scelta */
+.conc-opz.conc-opz-giusta, .conc-opz.conc-opz-giusta:has(input:checked) { border-color: rgb(var(--ev-verde)); background: rgb(var(--ev-verde) / .12); color: rgb(var(--ink)); }
+.conc-opz.conc-opz-sbagliata, .conc-opz.conc-opz-sbagliata:has(input:checked) { border-color: rgb(var(--primary)); background: rgb(var(--primary) / .09); color: rgb(var(--ink)); }
+.conc-quiz-marca { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; letter-spacing: .06em; line-height: 18px; text-transform: uppercase; }
+.conc-opz-giusta .conc-quiz-marca { color: rgb(var(--ev-verde-testo)); }
+.conc-opz-sbagliata .conc-quiz-marca { color: rgb(var(--primary)); }
+.conc-quiz-esito { padding: 12px 14px; border-radius: 10px; border: 1.5px solid transparent; outline: none; }
+.conc-quiz-esito-ok { border-color: rgb(var(--ev-verde)); background: rgb(var(--ev-verde) / .10); color: rgb(var(--ev-verde-testo)); }
+.conc-quiz-esito-ko { border-color: rgb(var(--primary)); background: rgb(var(--primary) / .07); color: rgb(var(--ink)); }
+.conc-quiz-esito-ko > p:first-child { color: rgb(var(--primary)); }
+.conc-quiz-superato { color: rgb(var(--ev-verde-testo)); }
+
+/* galleria foto dei concorsi conclusi (components/concorsi/GalleriaConcorso.tsx): anteprime nel lightbox della scheda evento */
+.conc-foto:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
+.conc-pagina .ev-lightbox :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .conc-foto img { transition: transform .25s ease; }
+  .conc-foto:hover img { transform: scale(1.04); }
+}
+/* quando il focus passa all'esito, alla domanda dopo o al punteggio, la pagina scorre fin li' lasciando libera l'intestazione fissa */
+.conc-quiz [tabindex="-1"], .conc-quiz form { scroll-margin-top: calc(var(--hdr-h, 80px) + 16px); }

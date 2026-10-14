@@ -6,6 +6,7 @@ import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { anniArchivio } from '@/lib/archivio'
 import { tuttiEventi, eventiArchivio, eventoUrl } from '@/lib/eventi'
 import { tuttiHub, eventiDelHub, hubUrl } from '@/lib/eventi-hub'
+import { tuttiConcorsi, faseConcorso } from '@/lib/concorsi'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
@@ -15,6 +16,7 @@ export const dynamic = 'force-static'
 // eventi.tuttoitalia.ch. Stessa scelta della vecchia sitemap del sottosito: hub solo se
 // oggi hanno eventi (gli altri sono noindex), schede in archivio solo se non "brevi".
 export default function sitemap(): MetadataRoute.Sitemap {
+  const concorsi = tuttiConcorsi()
   const statiche: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, changeFrequency: 'hourly', priority: 1 },
     { url: `${BASE}/de`, changeFrequency: 'hourly', priority: 0.9 },
@@ -82,7 +84,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/de/contatti`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/fr/contatti`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/en/contatti`, changeFrequency: 'yearly', priority: 0.4 },
-    { url: `${BASE}/concorsi`, changeFrequency: 'weekly', priority: 0.5 },
+    // L'elenco /concorsi e' noindex quando non c'e' nessun concorso (app/concorsi/page.tsx: attivi + terminati
+    // = tutti i concorsi non in bozza): in quel caso resta fuori anche dalla sitemap, come gli altri hub vuoti.
+    ...(concorsi.length > 0 ? [{ url: `${BASE}/concorsi`, changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
+    // Una pagina per ogni concorso non in bozza (l'export legge solo pubblicati, chiusi ed estratti):
+    // quelli in corso con priorita' piu' alta, quelli finiti restano come archivio dei vincitori.
+    ...concorsi.map(c => {
+      const inCorso = ['aperto', 'non_ancora'].includes(faseConcorso(c))
+      return {
+        url: `${BASE}/concorsi/${c.slug}`,
+        ...(c.updated_at ? { lastModified: c.updated_at } : {}),
+        changeFrequency: inCorso ? 'daily' as const : 'monthly' as const,
+        priority: inCorso ? 0.6 : 0.3,
+      }
+    }),
     { url: `${BASE}/impressum`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/de/impressum`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/fr/impressum`, changeFrequency: 'yearly', priority: 0.3 },

@@ -1,0 +1,714 @@
+[
+ {
+  "slug": "del-piero-al-charity-all-stars-di-losanna",
+  "titolo": "Del Piero al Charity All Stars di Losanna",
+  "dataEvento": null,
+  "venue": null,
+  "citta": null,
+  "paese": null,
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "2x ingressi omaggio"
+   }
+  ],
+  "vincitori": [
+   "Sonia S."
+  ],
+  "immagine": "/concorsi/storico/del-piero-al-charity-all-stars-di-losanna.jpg",
+  "larghezza": 1000,
+  "altezza": 563,
+  "fonte": "base44"
+ },
+ {
+  "slug": "caliente",
+  "titolo": "Caliente",
+  "dataEvento": "2026-07-03",
+  "venue": "Kasernenareal",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Laura F.",
+   "Maria Camilla R.",
+   "Gerardo C.",
+   "Leonardo C.",
+   "Alessandra C."
+  ],
+  "immagine": "/concorsi/storico/caliente.jpg",
+  "larghezza": 700,
+  "altezza": 700,
+  "fonte": "base44"
+ },
+ {
+  "slug": "ludovico-einaudi",
+  "titolo": "Ludovico Einaudi",
+  "dataEvento": "2026-05-14",
+  "venue": "Tonhalle",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Marco S."
+  ],
+  "immagine": "/concorsi/storico/ludovico-einaudi.jpg",
+  "larghezza": 900,
+  "altezza": 506,
+  "fonte": "base44"
+ },
+ {
+  "slug": "ligabue",
+  "titolo": "Ligabue",
+  "dataEvento": "2026-05-16",
+  "venue": "The Hall",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "3x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Monika P.",
+   "Maria S.",
+   "Gemma T.",
+   "Maria Barbara P.",
+   "Daniele T.",
+   "Eleonora C."
+  ],
+  "immagine": "/concorsi/storico/ligabue.jpg",
+  "larghezza": 819,
+  "altezza": 390,
+  "fonte": "base44"
+ },
+ {
+  "slug": "zucchero-a-ginevra",
+  "titolo": "Zucchero a Ginevra",
+  "dataEvento": "2026-05-21",
+  "venue": "Arena",
+  "citta": "Ginevra",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Marcello C.",
+   "Fiorella C.",
+   "Sara D.",
+   "Francesca R.",
+   "Tatiana S.",
+   "Daniela O."
+  ],
+  "immagine": "/concorsi/storico/zucchero-a-ginevra.jpg",
+  "larghezza": 819,
+  "altezza": 468,
+  "fonte": "base44"
+ },
+ {
+  "slug": "max-pezzali-zurigo",
+  "titolo": "Max Pezzali Zurigo",
+  "dataEvento": "2026-04-19",
+  "venue": "Hallenstadion",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "3x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Jessy S.",
+   "Davide C.",
+   "Claudio P.",
+   "Cristina R.",
+   "Davide P.",
+   "Alice"
+  ],
+  "immagine": "/concorsi/storico/max-pezzali-zurigo.jpg",
+  "larghezza": 650,
+  "altezza": 490,
+  "fonte": "base44"
+ },
+ {
+  "slug": "nek",
+  "titolo": "Nek",
+  "dataEvento": "2026-04-11",
+  "venue": "X-Tra",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Laura C.",
+   "Reto V.",
+   "Angela C."
+  ],
+  "immagine": "/concorsi/storico/nek.jpg",
+  "larghezza": 820,
+  "altezza": 547,
+  "fonte": "base44"
+ },
+ {
+  "slug": "film-la-grazia",
+  "titolo": "Film: La Grazia",
+  "dataEvento": null,
+  "venue": null,
+  "citta": null,
+  "paese": null,
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "2x ingressi"
+   },
+   {
+    "ordine": 2,
+    "descrizione": "2x ingressi"
+   },
+   {
+    "ordine": 3,
+    "descrizione": "2x ingressi"
+   }
+  ],
+  "vincitori": [
+   "Chiara G.",
+   "Gaia M.",
+   "Alice S."
+  ],
+  "immagine": "/concorsi/storico/film-la-grazia.jpg",
+  "larghezza": 500,
+  "altezza": 544,
+  "fonte": "base44"
+ },
+ {
+  "slug": "eros-ramazzotti-ginevra",
+  "titolo": "Eros Ramazzotti Ginevra",
+  "dataEvento": "2026-03-24",
+  "venue": "Arena",
+  "citta": "Ginevra",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "2x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Leana V.",
+   "Dayana X.",
+   "Alessandro M.",
+   "Luca D."
+  ],
+  "immagine": "/concorsi/storico/eros-ramazzotti-ginevra.jpg",
+  "larghezza": 820,
+  "altezza": 548,
+  "fonte": "base44"
+ },
+ {
+  "slug": "angelo-branduardi",
+  "titolo": "Angelo Branduardi",
+  "dataEvento": "2026-03-10",
+  "venue": "Volkshaus",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "3x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Gianni T.",
+   "Francesco S.",
+   "Emanuela C."
+  ],
+  "immagine": "/concorsi/storico/angelo-branduardi.jpg",
+  "larghezza": 820,
+  "altezza": 547,
+  "fonte": "base44"
+ },
+ {
+  "slug": "mario-biondi",
+  "titolo": "Mario Biondi",
+  "dataEvento": "2026-03-08",
+  "venue": "Kaufleuten",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "3x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Sara V.",
+   "Laura G.",
+   "Federico M.",
+   "Alessandro C.",
+   "Federica B."
+  ],
+  "immagine": "/concorsi/storico/mario-biondi.jpg",
+  "larghezza": 819,
+  "altezza": 390,
+  "fonte": "base44"
+ },
+ {
+  "slug": "vinci-biglietti-per-litaliana-in-algeri",
+  "titolo": "Vinci biglietti per L'italiana in Algeri",
+  "dataEvento": "2026-01-23",
+  "venue": "Grand Théâtre",
+  "citta": "Ginevra",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Renato R.",
+   "Giuditta L."
+  ],
+  "immagine": "/concorsi/storico/vinci-biglietti-per-litaliana-in-algeri.jpg",
+  "larghezza": 800,
+  "altezza": 824,
+  "fonte": "base44"
+ },
+ {
+  "slug": "eros-ramazzotti-zurigo",
+  "titolo": "Eros Ramazzotti Zurigo",
+  "dataEvento": "2026-03-16",
+  "venue": "Hallenstadion",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   },
+   {
+    "ordine": 2,
+    "descrizione": "1 di 3x T-Shirt"
+   },
+   {
+    "ordine": 3,
+    "descrizione": "1 di 2x CD"
+   }
+  ],
+  "vincitori": [
+   "Stefano R.",
+   "Giuseppe E.",
+   "Giorgia B.",
+   "Aurora F.",
+   "Sofia R."
+  ],
+  "immagine": "/concorsi/storico/eros-ramazzotti-zurigo.jpg",
+  "larghezza": 500,
+  "altezza": 281,
+  "fonte": "base44"
+ },
+ {
+  "slug": "film-buen-camino",
+  "titolo": "Film: Buen Camino",
+  "dataEvento": null,
+  "venue": null,
+  "citta": null,
+  "paese": null,
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "2 biglietti omaggio"
+   },
+   {
+    "ordine": 2,
+    "descrizione": "2 biglietti omaggio"
+   },
+   {
+    "ordine": 3,
+    "descrizione": "2 biglietti omaggio"
+   }
+  ],
+  "vincitori": [
+   "Aurora C.",
+   "Giulia P.",
+   "Alice V."
+  ],
+  "immagine": "/concorsi/storico/film-buen-camino.jpg",
+  "larghezza": 750,
+  "altezza": 750,
+  "fonte": "base44"
+ },
+ {
+  "slug": "ligabue-zurigo",
+  "titolo": "Ligabue Zurigo",
+  "dataEvento": "2026-05-16",
+  "venue": "The Hall",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "2x2 biglietti"
+   },
+   {
+    "ordine": 2,
+    "descrizione": "1x T-shirt del tour \"Certe Notti in Europa\""
+   }
+  ],
+  "vincitori": [
+   "Chiara T.",
+   "Giovanni M."
+  ],
+  "immagine": "/concorsi/storico/ligabue-zurigo.jpg",
+  "larghezza": 500,
+  "altezza": 281,
+  "fonte": "base44"
+ },
+ {
+  "slug": "luciano-special-guest-sfera-ebbasta",
+  "titolo": "Luciano special guest Sfera Ebbasta",
+  "dataEvento": "2025-12-09",
+  "venue": "Hallenstadion",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "2x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Federico R.",
+   "Pietro C."
+  ],
+  "immagine": "/concorsi/storico/luciano-special-guest-sfera-ebbasta.jpg",
+  "larghezza": 968,
+  "altezza": 464,
+  "fonte": "base44"
+ },
+ {
+  "slug": "the-kolors",
+  "titolo": "The Kolors",
+  "dataEvento": "2025-12-10",
+  "venue": "Komplex 457",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Mattia B.",
+   "Carmine V.",
+   "Stefano P.",
+   "Elena S.",
+   "Anna L."
+  ],
+  "immagine": "/concorsi/storico/the-kolors.jpg",
+  "larghezza": 819,
+  "altezza": 390,
+  "fonte": "base44"
+ },
+ {
+  "slug": "il-volo",
+  "titolo": "Il Volo",
+  "dataEvento": "2025-12-11",
+  "venue": "Hallenstadion",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Martina C.",
+   "Francesca F.",
+   "Ludovica P.",
+   "Riccardo C.",
+   "Edoardo F."
+  ],
+  "immagine": "/concorsi/storico/il-volo.jpg",
+  "larghezza": 819,
+  "altezza": 390,
+  "fonte": "base44"
+ },
+ {
+  "slug": "marco-mengoni-ginevra",
+  "titolo": "Marco Mengoni Ginevra",
+  "dataEvento": "2025-11-19",
+  "venue": "Arena",
+  "citta": "Ginevra",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "3x2 biglietti in piedi"
+   }
+  ],
+  "vincitori": [
+   "Daniela O.",
+   "Serena B.",
+   "Simona B.",
+   "Patrizia L."
+  ],
+  "immagine": "/concorsi/storico/marco-mengoni-ginevra.jpg",
+  "larghezza": 500,
+  "altezza": 281,
+  "fonte": "base44"
+ },
+ {
+  "slug": "marco-mengoni-zurigo",
+  "titolo": "Marco Mengoni Zurigo",
+  "dataEvento": "2025-11-24",
+  "venue": "Hallenstadion",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   },
+   {
+    "ordine": 2,
+    "descrizione": "1 di 3 t-shirt del tour"
+   }
+  ],
+  "vincitori": [
+   "Pietro C.",
+   "Giacomo F.",
+   "Beatrice D.",
+   "Antonio G.",
+   "Vittoria B."
+  ],
+  "immagine": "/concorsi/storico/marco-mengoni-zurigo.jpg",
+  "larghezza": 500,
+  "altezza": 281,
+  "fonte": "base44"
+ },
+ {
+  "slug": "nek-berna",
+  "titolo": "Nek Berna",
+  "dataEvento": "2026-04-12",
+  "venue": "Bierhübeli",
+  "citta": "Berna",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "3x2 biglietti"
+   },
+   {
+    "ordine": 2,
+    "descrizione": "1 di 3 CD a scelta"
+   },
+   {
+    "ordine": 3,
+    "descrizione": "1 di 2 T-shirt del concerto"
+   }
+  ],
+  "vincitori": [
+   "Alexandra M.",
+   "Veronica V.",
+   "Doriana Z."
+  ],
+  "immagine": "/concorsi/storico/nek-berna.jpg",
+  "larghezza": 500,
+  "altezza": 281,
+  "fonte": "base44"
+ },
+ {
+  "slug": "sasa-salvaggio",
+  "titolo": "Sasà Salvaggio",
+  "dataEvento": "2025-11-08",
+  "venue": "Bürgersaal",
+  "citta": "Rheinfelden (Baden)",
+  "paese": "Germania",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "4x2 biglietti omaggio"
+   }
+  ],
+  "vincitori": [
+   "Giovanna P.",
+   "Angela V.",
+   "Beatrice O.",
+   "Irene C."
+  ],
+  "immagine": "/concorsi/storico/sasa-salvaggio.jpg",
+  "larghezza": 500,
+  "altezza": 281,
+  "fonte": "base44"
+ },
+ {
+  "slug": "amalfi-halloween-edition",
+  "titolo": "AMALFI Halloween Edition",
+  "dataEvento": "2025-10-25",
+  "venue": "Five Hotel Penthouse",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "Cena per 2 persone del valore di 200 CHF"
+   },
+   {
+    "ordine": 2,
+    "descrizione": "4x2 biglietti per il party"
+   }
+  ],
+  "vincitori": [
+   "Sara D.",
+   "Vincenzo P.",
+   "Davide F.",
+   "Manuel F.",
+   "Christian D."
+  ],
+  "immagine": "/concorsi/storico/amalfi-halloween-edition.jpg",
+  "larghezza": 500,
+  "altezza": 281,
+  "fonte": "base44"
+ },
+ {
+  "slug": "marco-masini",
+  "titolo": "Marco Masini",
+  "dataEvento": "2025-10-20",
+  "venue": "Volkshaus",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5x2 biglietti"
+   },
+   {
+    "ordine": 2,
+    "descrizione": "1x T-Shirt del Tour"
+   }
+  ],
+  "vincitori": [
+   "Cirano T.",
+   "Sabrina M.",
+   "Vincenza R.",
+   "Paola M.",
+   "Domenico M.",
+   "Nicoletta T."
+  ],
+  "immagine": "/concorsi/storico/marco-masini.jpg",
+  "larghezza": 220,
+  "altezza": 152,
+  "fonte": "base44"
+ },
+ {
+  "slug": "damiano-david",
+  "titolo": "Damiano David",
+  "dataEvento": "2025-10-04",
+  "venue": "Halle 622",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "2x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Corrado B.",
+   "Annalisa S."
+  ],
+  "immagine": "/concorsi/storico/damiano-david.jpg",
+  "larghezza": 220,
+  "altezza": 152,
+  "fonte": "base44"
+ },
+ {
+  "slug": "marco-mengoni-nuovo-cd-atlantico",
+  "titolo": "Marco Mengoni nuovo CD \"Atlantico\"",
+  "dataEvento": null,
+  "venue": null,
+  "citta": null,
+  "paese": null,
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "5 CD"
+   }
+  ],
+  "vincitori": [
+   "Patrizia C."
+  ],
+  "immagine": "/concorsi/storico/marco-mengoni-nuovo-cd-atlantico.jpg",
+  "larghezza": 500,
+  "altezza": 500,
+  "fonte": "base44"
+ },
+ {
+  "slug": "andrea-pucci-2025-09-15",
+  "titolo": "Andrea Pucci",
+  "dataEvento": "2025-09-15",
+  "venue": "Volkshaus",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "3x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Rosanna M.",
+   "Francesco V."
+  ],
+  "immagine": "/concorsi/storico/andrea-pucci-2025-09-15.jpg",
+  "larghezza": 220,
+  "altezza": 152,
+  "fonte": "base44"
+ },
+ {
+  "slug": "andrea-pucci-2025-09-16",
+  "titolo": "Andrea Pucci",
+  "dataEvento": "2025-09-16",
+  "venue": "Volkshaus",
+  "citta": "Zurigo",
+  "paese": "Svizzera",
+  "premi": [
+   {
+    "ordine": 1,
+    "descrizione": "3x2 biglietti"
+   }
+  ],
+  "vincitori": [
+   "Gianluca L.",
+   "Gianni T.",
+   "Rossana P.",
+   "Alex G.",
+   "Partecipante"
+  ],
+  "immagine": "/concorsi/storico/andrea-pucci-2025-09-16.jpg",
+  "larghezza": 220,
+  "altezza": 152,
+  "fonte": "base44"
+ }
+]
