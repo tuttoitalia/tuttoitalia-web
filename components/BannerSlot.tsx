@@ -107,6 +107,7 @@ export default function BannerSlot({
   boxed = false,
   lazy = false,
   unico = false,
+  mezzaAltezza = false,
 }: {
   slot: string
   variant?: BannerVariant
@@ -119,6 +120,9 @@ export default function BannerSlot({
   lazy?: boolean
   /** non ripete una campagna gia' mostrata in un altro spazio della stessa pagina (se non ce n'e' un'altra resta il riempimento) */
   unico?: boolean
+  /** da tablet in su il creativo non supera il 40% dell'altezza dello schermo invece dell'80%:
+   *  i manifesti verticali negli spazi larghi della home erano alti quasi quanto lo schermo */
+  mezzaAltezza?: boolean
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
   const [vicino, setVicino] = useState(!lazy)
@@ -198,6 +202,7 @@ export default function BannerSlot({
   // Destinazione del clic per i banner immagine: la porta TUTTA la cornice
   // (bordo, fondo grigio e scritta "Pubblicità"), non solo l'immagine.
   let clic: { href: string; esterno: boolean } | null = null
+  const mediaClass = mezzaAltezza ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[40vh]') : MEDIA_CLASS[variant]
   if (banner && banner.tipo === 'codice' && banner.codice) {
     // Rete esterna (Google Ads/AdSense, TradeDoubler, Google Ad Manager, affiliati):
     // lo snippet della rete viene reso ed eseguito. Impression/click li conta la
@@ -206,16 +211,16 @@ export default function BannerSlot({
   } else if (banner && banner.imageUrl) {
     const isVideo = /\.(mp4|webm)(\?|$)/i.test(banner.imageUrl)
     const media = isVideo
-      ? <video src={banner.imageUrl} autoPlay muted loop playsInline className={MEDIA_CLASS[variant]} />
+      ? <video src={banner.imageUrl} autoPlay muted loop playsInline className={mediaClass} />
       // eslint-disable-next-line @next/next/no-img-element
-      : <img src={imgW(banner.imageUrl, 1600)} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={MEDIA_CLASS[variant]} />
+      : <img src={imgW(banner.imageUrl, 1600)} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={mediaClass} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
     // separato (?action=click&id=): l'endpoint conta e basta, non redirige.
     content = media
     if (banner.clickUrl) clic = { href: banner.clickUrl, esterno: true }
   } else if (placeholder) {
     // Segnaposto: creativo reale al posto del box "la tua pubblicità qui".
-    const phClass = MEDIA_CLASS[variant]
+    const phClass = mediaClass
     // Il riempimento porta alla landing page dell'evento (lib/banner-link.ts)
     const img = (
       // eslint-disable-next-line @next/next/no-img-element

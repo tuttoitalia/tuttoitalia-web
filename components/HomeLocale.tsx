@@ -282,7 +282,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* ===== Banner orizzontale dopo il digest (section-32) ===== */}
       <section className="mt-10 bg-line/60 py-8">
         <div className="container-tt">
-          <BannerSlot slot="home-mid-1" variant="square" lang={lang} label="top" />
+          <BannerSlot slot="home-mid-1" variant="square" lang={lang} label="top" mezzaAltezza />
         </div>
       </section>
 
