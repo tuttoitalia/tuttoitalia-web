@@ -366,6 +366,14 @@ function toEvento(r) {
   }
 }
 
+// Data nello slug come la scriviamo: 2027-01-09 -> 09-gennaio-2027 (dal 14.10.2026; i
+// vecchi indirizzi con la data ISO rimandano ai nuovi con un 301, vedi public/.htaccess).
+const MESI_SLUG = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
+function dataSlug(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '')
+  return m && MESI_SLUG[Number(m[2]) - 1] ? `${m[3]}-${MESI_SLUG[Number(m[2]) - 1]}-${m[1]}` : (d || '')
+}
+
 // Slug leggibile e unico: titolo-citta-data. Va assegnato SOLO sugli eventi che
 // restano: se lo si fa prima, un doppione poi scartato si porta via lo slug
 // buono e il vincitore finisce con la coda "-2", cioe' con un URL diverso da
@@ -373,7 +381,7 @@ function toEvento(r) {
 function assegnaSlug(list) {
   const usati = new Set()
   for (const e of list) {
-    const base = slugify(`${e.title}-${e.city || ''}-${e.date || ''}`) || slugify(e.id)
+    const base = slugify(`${e.title}-${e.city || ''}-${dataSlug(e.date)}`) || slugify(e.id)
     let slug = base, n = 2
     while (usati.has(slug)) slug = `${base}-${n++}`
     usati.add(slug)
