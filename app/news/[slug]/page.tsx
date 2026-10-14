@@ -113,21 +113,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const titolo = a.seo_title?.trim() || a.title
   const desc = (a.seo_description?.trim() || a.subtitle || '').slice(0, 160)
   const locale = ({ it: 'it_CH', de: 'de_CH', fr: 'fr_CH', en: 'en_GB' } as Record<string, string>)[a.lang] || 'it_CH'
+  // Anteprima nei link condivisi (WhatsApp, Facebook, X): la copertina, cioe' la foto che
+  // l'articolo ha in prima pagina; se manca, la foto grande (come fa la home).
+  const fotoSocial = a.thumb || a.image
   return {
     title: titolo,
     description: desc,
     // Le lettere dei lettori non si presentano come articoli: og:type website, niente sezione/data da articolo
     openGraph: eLettera(a) ? {
-      title: titolo, description: desc, images: a.image || a.thumb ? [a.image || a.thumb!] : [], type: 'website', locale,
+      title: titolo, description: desc, images: fotoSocial ? [fotoSocial] : [], type: 'website', locale,
     } : {
-      title: titolo, description: desc, images: a.image ? [a.image] : [], type: 'article',
+      title: titolo, description: desc, images: fotoSocial ? [fotoSocial] : [], type: 'article',
       locale,
       ...(a.date ? { publishedTime: a.date } : {}),
       ...((a as { modified?: string | null }).modified ? { modifiedTime: (a as { modified?: string | null }).modified! } : {}),
       ...(a.category_name ? { section: a.category_name.replace(/\s*\([^)]*\)\s*$/, '') } : {}),
       ...(a.tags?.length ? { tags: a.tags.slice(0, 10).map(t => t.name) } : {}),
     },
-    twitter: { card: 'summary_large_image', title: titolo, description: desc, images: a.image ? [a.image] : [] },
+    twitter: { card: 'summary_large_image', title: titolo, description: desc, images: fotoSocial ? [fotoSocial] : [] },
     alternates: {
       canonical: `https://www.tuttoitalia.ch/news/${a.slug}`,
       // hreflang: lo stesso articolo nelle altre lingue (content/traduzioni.json)

@@ -65,6 +65,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!e) return { title: 'Evento' }
   const title = metaTitolo(e)
   const description = metaDescr(e)
+  // Anteprima nei link condivisi (WhatsApp, Facebook, X): la locandina; se l'evento non
+  // ce l'ha, la sua foto. La card grafica /og/eventi/<slug>.png resta solo per chi non ha immagini.
+  const fotoSocial = e.locandina || e.image
   return {
     title,
     description,
@@ -75,9 +78,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     robots: e.breve ? { index: false, follow: true } : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
     openGraph: {
       title, description, url: eventoUrl(e.slug), type: 'website', siteName: 'TuttoItalia', locale: 'it_IT',
-      images: e.breve && e.image ? [e.image] : [{ url: eventoOgImage(e.slug), width: 1200, height: 630 }],
+      images: fotoSocial ? [fotoSocial] : [{ url: eventoOgImage(e.slug), width: 1200, height: 630 }],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [e.breve && e.image ? e.image : eventoOgImage(e.slug)] },
+    twitter: { card: 'summary_large_image', title, description, images: [fotoSocial || eventoOgImage(e.slug)] },
   }
 }
 

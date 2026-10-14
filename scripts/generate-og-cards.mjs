@@ -144,11 +144,12 @@ function buildSvg(e, hasPoster) {
 async function main() {
   fs.rmSync(OUT, { recursive: true, force: true }) // pulizia: via le card vecchie (slug diversi)
   fs.mkdirSync(OUT, { recursive: true })
+  // Dal 14.10.2026 l'og:image di ogni evento e' la sua locandina (o la sua foto):
+  // la card serve solo agli eventi senza nessuna immagine (app/eventi/[slug]/page.tsx).
   const eventi = [
     ...senzaTrattinoDeep(JSON.parse(fs.readFileSync(EVENTI, 'utf-8'))),
-    // le schede brevi usano la locandina come og:image: niente card (sarebbero mille in piu' a ogni build)
-    ...(fs.existsSync(EVENTI_ARCHIVIO) ? senzaTrattinoDeep(JSON.parse(fs.readFileSync(EVENTI_ARCHIVIO, 'utf-8'))).filter(e => !e.breve) : []),
-  ]
+    ...(fs.existsSync(EVENTI_ARCHIVIO) ? senzaTrattinoDeep(JSON.parse(fs.readFileSync(EVENTI_ARCHIVIO, 'utf-8'))) : []),
+  ].filter(e => !e.locandina && !e.image)
   let ok = 0, conPoster = 0
   for (const e of eventi) {
     const poster = e.image ? await fetchPoster(e.image) : null
