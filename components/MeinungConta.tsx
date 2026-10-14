@@ -21,9 +21,10 @@ type Agg = { su: number; giu: number } | null
 // gestionale espone l'aggregato (/api/pubblico/reazioni) mostriamo le
 // percentuali reali; finché non c'è, niente numeri inventati: solo il voto
 // e un ringraziamento.
-export default function MeinungConta({ slug }: { slug: string }) {
+export default function MeinungConta({ slug, lang: langProp }: { slug: string; lang?: string }) {
   const pathname = usePathname()
-  const lang = langFromPath(pathname || '/')
+  // gli articoli stanno su /news/<slug> senza prefisso: la lingua arriva dalla pagina
+  const lang = langProp || langFromPath(pathname || '/')
   const t = T[lang] || T.it
   const key = `reazione:${slug}`
 

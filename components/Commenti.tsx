@@ -84,9 +84,10 @@ function iniziali(nome: string): string {
   return nome.split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
 }
 
-export default function Commenti({ slug }: { slug: string }) {
+export default function Commenti({ slug, lang: langProp }: { slug: string; lang?: string }) {
   const pathname = usePathname()
-  const lang = langFromPath(pathname || '/')
+  // gli articoli stanno su /news/<slug> senza prefisso: la lingua arriva dalla pagina
+  const lang = langProp || langFromPath(pathname || '/')
   const t = T[lang] || T.it
 
   const [stato, setStato] = useState<'loading' | 'off' | 'on'>('loading')

@@ -483,10 +483,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       </div>
 
       {/* ===== La tua opinione conta (pollici, come 20min) ===== */}
-      <MeinungConta slug={a.slug} />
+      <MeinungConta slug={a.slug} lang={a.lang} />
 
       {/* ===== Commenti dei membri (spunto redazione + discussione moderata) ===== */}
-      <Commenti slug={a.slug} />
+      <Commenti slug={a.slug} lang={a.lang} />
 
       {/* ===== Background banner a tutta larghezza: si rivela scrollando (come italians.ch) ===== */}
       <BackgroundBanner slot={`articolo-bg-${a.slug}`} />
