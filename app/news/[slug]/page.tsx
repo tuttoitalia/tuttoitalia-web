@@ -21,6 +21,8 @@ import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID, schemaVideo, ldJson } from '@/lib/schema'
 import { competenzeAutore } from '@/lib/autori-competenze'
 import type { ReactNode } from 'react'
+import LinkBreve from '@/components/LinkBreve'
+import { linkBreveSito } from '@/lib/link-breve-sito'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
 // (come 20min). Conta il TESTO letto, non solo i paragrafi (un titoletto + un
@@ -383,6 +385,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z" /></svg>
               </a>
             </div>
+            {/* link breve, da copiare e mandare su WhatsApp */}
+            <LinkBreve url={linkBreveSito('n', a.id)} lang={a.lang} className="mt-5" />
             {/* salva articolo nell'area membri */}
             <div className="mt-5">
               <SalvaArticolo slug={a.slug} titolo={a.title} url={shareUrl} foto={a.image || undefined} lang={a.lang} etichetta={lettera ? tl.salva : undefined} />

@@ -22,6 +22,8 @@ import { IcFreccia } from '@/components/evento/Icone'
 import FaqSezione from '@/components/FaqSezione'
 import DomandeEvento from '@/components/DomandeEvento'
 import { faqEvento } from '@/lib/faq'
+import LinkBreve from '@/components/LinkBreve'
+import { linkBreveSito } from '@/lib/link-breve-sito'
 
 const CALENDARIO = 'https://www.tuttoitalia.ch/eventi'
 
@@ -349,6 +351,8 @@ export default async function EventoPage({ params }: { params: Promise<{ slug: s
                   cittaHref={hc ? hubPath(hc) : null} categoriaHref={hcat ? hubPath(hcat) : null} />
                 <BoxBiglietti e={e} dataLunga={dataLunga} annullato={annullata} />
               </div>
+              {/* link breve, da copiare e mandare su WhatsApp */}
+              <LinkBreve url={linkBreveSito('e', e.id)} lang="it" className="mt-6" />
             </div>
           </div>
 
