@@ -1,0 +1,124 @@
+name: Pubblica articolo (veloce)
+
+# Corsia veloce per "Pubblica online" e "Ripubblica modifiche" del gestionale.
+# Invece di ricostruire tutto il sito (circa 10.000 pagine, da 6 a 20 minuti) costruisce
+# solo l'articolo pubblicato con le sue traduzioni, le home (it, de, fr, en), Ultime news,
+# le prime pagine delle rubriche, rss e news-sitemap. Poi carica solo i file cambiati.
+# Il resto (pagine tag, archivi, sitemap, llms.txt) si allinea con la ricostruzione
+# notturna o con "Pubblica ora" (rebuild-nuovo-sito.yml).
+#
+# Avvio: /api/admin/sito/rebuild del gestionale con gli slug dell'articolo
+# (workflow_dispatch, input "slugs" separati da virgola).
+
+on:
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: 'Slug degli articoli da pubblicare, separati da virgola'
+        required: true
+      prova:
+        description: 'Solo build, senza caricare su Hostpoint'
+        required: false
+        default: 'no'
+
+concurrency:
+  group: pubblica-articolo
+  cancel-in-progress: false  # mai interrompere un caricamento a meta'
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installa dipendenze
+        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+
+      - name: Ripristina la copia degli articoli
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache-sync
+          key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sync-articoli-
+
+      - name: Sincronizza dal gestionale gli articoli e le impostazioni del sito
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node scripts/foto-focus.mjs || echo 'foto-focus non riuscito: si usa il taglio al centro'
+          node scripts/sync_nuovo_sito.mjs
+          node scripts/sync-impostazioni.mjs
+
+      - name: Build delle sole pagine toccate
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
+          NEXT_PUBLIC_GA_ID: G-EHRWQYQJLF,G-QN9N03MQL4
+          NEXT_PUBLIC_ADSENSE_CLIENT: ca-pub-8957876484257067
+          SOLO_ARTICOLI: ${{ inputs.slugs }}
+        # Stessi passi di "npm run build" prima di next build: le home devono uscire identiche
+        # a quelle della ricostruzione completa (carosello eventi, traduzioni, ricerca).
+        run: |
+          node scripts/export-eventi.mjs || echo "::warning::eventi non aggiornati, uso la copia nel repo"
+          node scripts/aggiorna-hub.mjs
+          node scripts/build-traduzioni.mjs
+          node scripts/build-search-index.mjs || echo "::warning::indice di ricerca non rigenerato, proseguo"
+          npx next build --debug-build-paths "app/page.tsx,app/de/page.tsx,app/fr/page.tsx,app/en/page.tsx,app/news/[slug]/page.tsx,app/ultime-news/page.tsx,app/rubrica/[slug]/page.tsx,app/rss.xml/route.ts,app/de/rss.xml/route.ts,app/fr/rss.xml/route.ts,app/en/rss.xml/route.ts,app/news-sitemap.xml/route.ts"
+          node scripts/lang-html.mjs
+          # controllo: l'articolo deve esserci, altrimenti non si carica niente
+          for s in $(echo "$SOLO_ARTICOLI" | tr ',' ' '); do
+            test -f "out/news/$s.html" || { echo "::error::out/news/$s.html non generato"; exit 1; }
+          done
+          echo "Pagine costruite:"; find out -name '*.html' -not -path 'out/_next/*' | wc -l
+
+      - name: Avvisa i motori di ricerca (IndexNow)
+        if: inputs.prova != 'si'
+        run: node scripts/indexnow.mjs || true
+
+      - name: Tieni solo i file cambiati
+        if: inputs.prova != 'si'
+        env:
+          PARZIALE: '1'
+        run: node scripts/solo-cambiati.mjs
+
+      - name: Impacchetta (zip)
+        if: inputs.prova != 'si'
+        run: |
+          cd out
+          zip -r -q ../site.zip .
+          cd ..
+          echo "Pacchetto:"; ls -lh site.zip
+
+      - name: Carica il pacchetto su Hostpoint (FTPS)
+        if: inputs.prova != 'si'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: python3 scripts/ftps_put.py tuttoitalia-web site.zip unzip.php
+
+      - name: Estrai server-side
+        if: inputs.prova != 'si'
+        run: |
+          start=0
+          for i in $(seq 1 50); do
+            OUT=$(curl -fsS --max-time 180 "https://anteprima.tuttoitalia.ch/unzip.php?k=ttdeploy2026&start=$start") \
+              || { echo "::error::richiesta di estrazione non riuscita"; exit 1; }
+            echo "lotto da $start -> $OUT"
+            case "$OUT" in
+              "OK "*) echo "Estrazione completata: $OUT"; exit 0 ;;
+              "NEXT "*) start=$(echo "$OUT" | awk '{print $2}') ;;
+              *) echo "::error::Estrazione non riuscita: $OUT"; exit 1 ;;
+            esac
+          done
+          echo "::error::Estrazione non terminata"; exit 1

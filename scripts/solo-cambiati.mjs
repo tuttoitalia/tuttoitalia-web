@@ -19,6 +19,10 @@
  * e' scesa sotto una soglia. unzip.php aggiunge e sovrascrive soltanto; le toglie
  * ftps_elimina.py dopo l'estrazione (rebuild-nuovo-sito.yml). Solo quelle, vedi
  * pagine-da-togliere.mjs: per il resto del sito non si cancella niente dal server.
+ *
+ * PARZIALE=1 (pubblica-articolo.yml, build di poche pagine): il manifest nuovo e' quello
+ * online con sopra le impronte delle pagine appena costruite, e non si toglie nulla dal
+ * server (la build non contiene il resto del sito). Senza manifest online si ferma.
  * Il manifest nuovo porta anche daTogliere: le pagine d'archivio date da togliere in questo giro,
  * che il deploy dopo riprova una volta se la cancellazione di adesso non fosse andata a buon fine.
  */
@@ -44,16 +48,26 @@ try {
   if (r.ok) online = await r.json()
 } catch { /* niente manifest: deploy completo */ }
 
+const PARZIALE = process.env.PARZIALE === '1'
+if (PARZIALE && !(online && typeof online === 'object' && online.file)) {
+  console.error('solo-cambiati: build parziale senza manifest online, non si pubblica (serve la ricostruzione completa)')
+  process.exit(1)
+}
+
 const MAI = new Set(['.htaccess'])
 let tolti = 0
 let daEliminare = []
 let riprova = []
 if (online && typeof online === 'object' && online.file) {
   // Calcolato sul manifest completo (nuovo), quindi non dipende dai file tolti da out/ qui sotto.
+  if (PARZIALE) {
+    riprova = Array.isArray(online.daTogliere) ? online.daTogliere : []
+  } else {
   const { elenco, sospese, limite, riprova: daRiprovare } = pagineDaTogliere(nuovo, online.file, Array.isArray(online.daTogliere) ? online.daTogliere : [])
   daEliminare = elenco
   riprova = daRiprovare
   if (sospese) console.log(`::warning::solo-cambiati: ${sospese} file dell'archivio rubriche non sono piu' nella build (limite ${limite}): non se ne cancella nessuno`)
+  }
   for (const [p, h] of Object.entries(nuovo)) {
     if (MAI.has(p)) continue
     if (online.file[p] === h) { fs.unlinkSync(path.join(OUT, p)); tolti++ }
@@ -62,6 +76,7 @@ if (online && typeof online === 'object' && online.file) {
   const pulisci = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { const f = path.join(d, e.name); pulisci(f); if (!fs.readdirSync(f).length) fs.rmdirSync(f) } }
   pulisci(OUT)
 }
-fs.writeFileSync(path.join(OUT, '_deploy-manifest.next.json'), JSON.stringify({ creato: new Date().toISOString(), file: nuovo, daTogliere: riprova }))
+const manifest = PARZIALE ? { ...online.file, ...nuovo } : nuovo
+fs.writeFileSync(path.join(OUT, '_deploy-manifest.next.json'), JSON.stringify({ creato: new Date().toISOString(), file: manifest, daTogliere: riprova }))
 fs.writeFileSync(path.join(ROOT, 'da-eliminare.txt'), daEliminare.join('\n'))
 console.log(online ? `solo-cambiati: ${totale - tolti} file da caricare su ${totale} (${tolti} identici a quelli online), ${daEliminare.length} file d'archivio rubriche da togliere` : `solo-cambiati: manifest online assente, deploy completo di ${totale} file`)

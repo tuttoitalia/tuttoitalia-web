@@ -88,6 +88,18 @@ function corpoConBanner(htmlOriginale: string, lang: string) {
 const HERO_STANDARD_RATIO = 2.89
 
 export function generateStaticParams() {
+  // Pubblicazione veloce (pubblica-articolo.yml): SOLO_ARTICOLI=slug1,slug2 costruisce solo
+  // quegli articoli e le loro traduzioni invece di tutti (circa 6.000 pagine).
+  const solo = (process.env.SOLO_ARTICOLI || '').split(',').map(s => s.trim()).filter(Boolean)
+  if (solo.length) {
+    const scelti = new Set<string>()
+    for (const s of solo) {
+      scelti.add(s)
+      for (const t of Object.values(traduzioniDi(s) || {})) if (t) scelti.add(t)
+    }
+    const trovati = tuttiArticoli().filter(a => scelti.has(a.slug))
+    if (trovati.length) return trovati.map(a => ({ slug: a.slug }))
+  }
   return tuttiArticoli().map(a => ({ slug: a.slug }))
 }
 
