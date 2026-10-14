@@ -195,7 +195,7 @@ const COLS = [
   'categoria', 'descrizione', 'poster_url', 'immagine_url', 'immagine_header_upload',
   'ticket_url_esterno1', 'ticket_url_esterno2', 'ticket_info_altro', 'prezzo_biglietto',
   'is_sold_out', 'is_ingresso_libero', 'is_media_partner', 'is_ultimi_biglietti',
-  'stato_evento', 'seo_title', 'seo_description', 'created_at',
+  'stato_evento', 'seo_title', 'seo_description', 'seo_keywords', 'created_at',
 ].join(',')
 // Casella «Carosello locandine» del gestionale (colonna aggiunta il 04.10.2026). Finche'
 // la colonna non c'e' PostgREST risponde 400: si riprova senza, come per "approvato".
@@ -363,6 +363,8 @@ function toEvento(r) {
     stato: clean(r.stato_evento),
     seoTitle: clean(r.seo_title),
     seoDescription: clean(r.seo_description),
+    // Tags della scheda SEO («Genera Tags SEO Automatici»): meta keywords e JSON-LD
+    keywords: Array.isArray(r.seo_keywords) ? r.seo_keywords.map(k => String(k || '').trim()).filter(Boolean).slice(0, 40) : [],
   }
 }
 

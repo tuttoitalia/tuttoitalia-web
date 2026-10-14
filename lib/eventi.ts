@@ -48,6 +48,7 @@ export type Evento = {
   stato: string | null
   seoTitle: string | null
   seoDescription: string | null
+  keywords?: string[]             // Tags / keywords della scheda SEO del gestionale
   passato?: boolean              // true solo per le schede d'archivio
   breve?: boolean                // archivio senza testo vero: pagina viva ma noindex, fuori dal sitemap
   focus?: Focus | null           // volti nella foto (scripts/foto-focus.mjs): per centrare il ritaglio

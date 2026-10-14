@@ -61,7 +61,9 @@ function metaDescr(e: Evento): string {
 function keywordsFor(e: Evento): string[] {
   const base = [e.title, e.city, e.venue, e.category, 'eventi italiani in Svizzera', 'biglietti']
   if (e.date) base.push(fmtData(e.date, 'it'))
-  return [...new Set(base.filter((k): k is string => Boolean(k)))]
+  // Tags scritti o generati nel gestionale; su un evento passato niente «biglietti»
+  const dalGestionale = (e.keywords || []).filter(k => !e.passato || !/biglietti|tickets/i.test(k))
+  return [...new Set([...base, ...dalGestionale].filter((k): k is string => Boolean(k)))]
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -189,6 +191,10 @@ function jsonLd(e: Evento, statoData: StatoDataTour | null): string {
     }
   }
   data.performer = { '@type': 'PerformingGroup', name: e.title }
+  // Tags della scheda SEO: aiutano motori e assistenti generativi a collegare la pagina
+  // alle domande con cui viene cercata (artista + citta', anno, varianti in tedesco)
+  const kw = keywordsFor(e)
+  if (kw.length) data.keywords = kw.join(', ')
   // Nessuna "offerta" su un evento gia' avvenuto o annullato: i biglietti non sono piu' in
   // vendita e dichiarare InStock sarebbe un dato strutturato falso.
   if (e.ticketUrl && !e.passato && !annullato) {
