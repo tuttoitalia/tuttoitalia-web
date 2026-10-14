@@ -36,6 +36,7 @@ export default function AccountMenu({ lang }: { lang: string }) {
   const [open, setOpen] = useState(false)         // modale accesso
   const [menu, setMenu] = useState(false)          // dropdown utente loggato
   const [erroreSocial, setErroreSocial] = useState('')
+  const [iniziale, setIniziale] = useState<'login' | 'registra'>('login')
   const wrapRef = useRef<HTMLDivElement>(null)
 
   // stato membro dal localStorage, sincronizzato tra header e commenti
@@ -49,7 +50,7 @@ export default function AccountMenu({ lang }: { lang: string }) {
 
   // altre pagine (es. /membri) aprono la modale con: dispatchEvent(new CustomEvent('apri-accesso', { detail: 'registra' }))
   useEffect(() => {
-    const apri = () => { setErroreSocial(''); setOpen(true) }
+    const apri = (e: Event) => { setIniziale((e as CustomEvent).detail === 'registra' ? 'registra' : 'login'); setErroreSocial(''); setOpen(true) }
     window.addEventListener('apri-accesso', apri)
     return () => window.removeEventListener('apri-accesso', apri)
   }, [])
@@ -107,12 +108,12 @@ export default function AccountMenu({ lang }: { lang: string }) {
           )}
         </>
       ) : ACCESSO_MEMBRI ? (
-        <button type="button" onClick={() => { setErroreSocial(''); setOpen(true) }} className={pill} aria-label={t.entra}>
+        <button type="button" onClick={() => { setIniziale('login'); setErroreSocial(''); setOpen(true) }} className={pill} aria-label={t.entra}>
           <UserIcon /><span className="hidden sm:inline">{t.entra}</span>
         </button>
       ) : null}
 
-      {open && <AccessoModale lang={L} errore={erroreSocial} onChiudi={chiudi} />}
+      {open && <AccessoModale lang={L} iniziale={iniziale} errore={erroreSocial} onChiudi={chiudi} />}
     </div>
   )
 }

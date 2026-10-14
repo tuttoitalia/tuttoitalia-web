@@ -14,7 +14,7 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAA
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export type Lang = 'it' | 'de' | 'fr' | 'en'
-type Fase = 'email' | 'login' | 'registra' | 'reset' | 'reset-ok'
+type Modo = 'login' | 'registra' | 'reset' | 'reset-ok'
 
 type Testi = {
   area: string; titolo: string; sotto: string; email: string; segnapostoEmail: string; continua: string
@@ -22,11 +22,13 @@ type Testi = {
   accedi: string; registrati: string; dimenticata: string; cambiaEmail: string; oppure: string
   con: (p: string) => string; recupera: string; recuperaSotto: string; inviaLink: string; resetInviato: string
   tornaAccesso: string; errCred: string; errGen: string; mostra: string; nascondi: string; privacy: string
+  tabAccedi: string; tabRegistrati: string; titoloLogin: string; titoloRegistra: string; giaAccount: string; nonTrovata: string
   social: Record<string, string>
 }
 
 export const TESTI_ACCESSO: Record<Lang, Testi> = {
   it: {
+    tabAccedi: 'Accedi', tabRegistrati: 'Registrati', titoloLogin: 'Bentornato', titoloRegistra: 'Crea il tuo account gratuito', giaAccount: 'Hai già un account con questa email: inserisci la password per accedere.', nonTrovata: 'Non troviamo un account con questa email: completa i dati per registrarti.',
     area: 'Area membri', titolo: 'Accedi o registrati', sotto: 'Un solo account per commenti, concorsi, preferiti e candidature.',
     email: 'Email', segnapostoEmail: 'nome@esempio.ch', continua: 'Continua',
     bentornato: 'Bentornato! Inserisci la tua password.', nuovo: 'Benvenuto! Crea il tuo account gratuito.',
@@ -43,6 +45,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     },
   },
   de: {
+    tabAccedi: 'Anmelden', tabRegistrati: 'Registrieren', titoloLogin: 'Willkommen zurück', titoloRegistra: 'Erstelle dein kostenloses Konto', giaAccount: 'Mit dieser E-Mail gibt es schon ein Konto: gib dein Passwort ein.', nonTrovata: 'Zu dieser E-Mail gibt es kein Konto: ergänze die Angaben, um dich zu registrieren.',
     area: 'Mitgliederbereich', titolo: 'Anmelden oder registrieren', sotto: 'Ein Konto für Kommentare, Wettbewerbe, Favoriten und Bewerbungen.',
     email: 'E-Mail', segnapostoEmail: 'name@beispiel.ch', continua: 'Weiter',
     bentornato: 'Willkommen zurück! Gib dein Passwort ein.', nuovo: 'Willkommen! Erstelle dein kostenloses Konto.',
@@ -59,6 +62,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     },
   },
   fr: {
+    tabAccedi: 'Se connecter', tabRegistrati: "S'inscrire", titoloLogin: 'Bon retour', titoloRegistra: 'Créez votre compte gratuit', giaAccount: 'Un compte existe déjà avec cet e-mail: saisissez votre mot de passe.', nonTrovata: 'Aucun compte avec cet e-mail: complétez les données pour vous inscrire.',
     area: 'Espace membres', titolo: 'Se connecter ou s\'inscrire', sotto: 'Un seul compte pour commentaires, concours, favoris et candidatures.',
     email: 'E-mail', segnapostoEmail: 'nom@exemple.ch', continua: 'Continuer',
     bentornato: 'Bon retour! Saisissez votre mot de passe.', nuovo: 'Bienvenue! Créez votre compte gratuit.',
@@ -75,6 +79,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     },
   },
   en: {
+    tabAccedi: 'Sign in', tabRegistrati: 'Register', titoloLogin: 'Welcome back', titoloRegistra: 'Create your free account', giaAccount: 'There is already an account with this email: enter your password to sign in.', nonTrovata: 'We could not find an account with this email: complete the details to register.',
     area: 'Members area', titolo: 'Sign in or register', sotto: 'One account for comments, contests, favourites and applications.',
     email: 'Email', segnapostoEmail: 'name@example.com', continua: 'Continue',
     bentornato: 'Welcome back! Enter your password.', nuovo: 'Welcome! Create your free account.',
@@ -116,24 +121,29 @@ const PROVIDER: { id: string; nome: string; icona: React.ReactNode }[] = [
 
 declare global { interface Window { turnstile?: { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id: string) => void; remove: (id: string) => void } } }
 
-export default function AccessoModale({ lang: langPagina, errore: erroreIniziale, onChiudi }: {
-  lang: Lang; errore?: string; onChiudi: () => void
+export default function AccessoModale({ lang: langPagina, iniziale = 'login', errore: erroreIniziale, onChiudi }: {
+  lang: Lang; iniziale?: 'login' | 'registra'; errore?: string; onChiudi: () => void
 }) {
   const [lang, setLang] = useState<Lang>(langPagina)
   const t = TESTI_ACCESSO[lang]
-  const [fase, setFase] = useState<Fase>('email')
+  // Schede Accedi / Registrati sempre visibili. Appena l'email è scritta il sito controlla se
+  // esiste: se serve passa da solo all'altra scheda, con una riga che spiega il perché.
+  const [modo, setModo] = useState<Modo>(iniziale)
   const [email, setEmail] = useState('')
   const [nome, setNome] = useState('')
   const [password, setPassword] = useState('')
   const [vedi, setVedi] = useState(false)
   const [invio, setInvio] = useState(false)
   const [controllo, setControllo] = useState(false)
+  const [nota, setNota] = useState('')
   const [err, setErr] = useState(erroreIniziale || '')
   const [social, setSocial] = useState<string[]>([])
   const [captcha, setCaptcha] = useState('')
   const tsRef = useRef<HTMLDivElement | null>(null)
   const tsId = useRef<string | null>(null)
   const ultimoControllo = useRef('')
+  const modoRef = useRef(modo)
+  modoRef.current = modo
 
   // bottoni social: solo quelli attivi sul gestionale
   useEffect(() => {
@@ -149,8 +159,8 @@ export default function AccessoModale({ lang: langPagina, errore: erroreIniziale
     return () => { document.removeEventListener('keydown', esc); document.body.style.overflow = prima }
   }, [onChiudi])
 
-  // Cloudflare Turnstile: montato quando compare il bottone finale (accedi/registra), nella lingua scelta.
-  const mostraCaptcha = fase === 'login' || fase === 'registra'
+  // Cloudflare Turnstile sotto il modulo di accesso/registrazione, nella lingua scelta.
+  const mostraCaptcha = modo === 'login' || modo === 'registra'
   useEffect(() => {
     if (!mostraCaptcha) return
     let vivo = true
@@ -186,48 +196,51 @@ export default function AccessoModale({ lang: langPagina, errore: erroreIniziale
     const e = valore.trim().toLowerCase()
     if (!EMAIL_RE.test(e) || e === ultimoControllo.current) return
     ultimoControllo.current = e
-    setControllo(true); setErr('')
+    setControllo(true)
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/auth`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'check-email', email: e }),
       })
       const d = await r.json().catch(() => ({}))
-      if (!r.ok) { setErr(d?.error || t.errGen); ultimoControllo.current = ''; return }
-      setFase(d.esiste ? 'login' : 'registra')
-    } catch { setErr(t.errGen); ultimoControllo.current = '' } finally { setControllo(false) }
-  }, [t.errGen])
+      if (!r.ok) { ultimoControllo.current = ''; return }
+      const m = modoRef.current
+      if (d.esiste && m === 'registra') { setModo('login'); setNota(t.giaAccount); setErr('') }
+      else if (!d.esiste && m === 'login') { setModo('registra'); setNota(t.nonTrovata); setErr('') }
+      else setNota('')
+    } catch { ultimoControllo.current = '' } finally { setControllo(false) }
+  }, [t.giaAccount, t.nonTrovata])
 
   // controllo subito, appena l'email è scritta per intero (breve pausa nella digitazione)
   useEffect(() => {
-    if (fase !== 'email' || !EMAIL_RE.test(email.trim())) return
+    if (modo === 'reset' || modo === 'reset-ok' || !EMAIL_RE.test(email.trim())) return
     const id = setTimeout(() => verificaEmail(email), 700)
     return () => clearTimeout(id)
-  }, [email, fase, verificaEmail])
+  }, [email, modo, verificaEmail])
 
-  function cambiaEmail() { setFase('email'); setPassword(''); setErr(''); ultimoControllo.current = '' }
+  function vaiA(m: Modo) { setModo(m); setErr(''); setNota('') }
 
   async function invia() {
     if (invio) return
-    if (fase === 'email') { await verificaEmail(email); return }
-    if (fase === 'reset') {
+    if (modo === 'reset') {
       setInvio(true); setErr('')
       try {
         await fetch(`${ADMIN}/api/pubblico/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reset-request', email: email.trim(), lang }) })
-        setFase('reset-ok')
+        setModo('reset-ok')
       } catch { setErr(t.errGen) } finally { setInvio(false) }
       return
     }
-    if (password.length < 8 || (fase === 'registra' && nome.trim().length < 2)) return
+    if (!pronto) return
     setInvio(true); setErr('')
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/auth`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: fase === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined }),
+        body: JSON.stringify({ action: modo === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined }),
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d?.token) {
-        setErr(r.status === 401 ? t.errCred : (d?.error || t.errGen))
+        if (r.status === 409) { setModo('login'); setNota(t.giaAccount); setErr('') }
+        else setErr(r.status === 401 ? t.errCred : (d?.error || t.errGen))
         try { if (tsId.current && window.turnstile) { window.turnstile.reset(tsId.current); setCaptcha('') } } catch { /* ignora */ }
         return
       }
@@ -240,9 +253,9 @@ export default function AccessoModale({ lang: langPagina, errore: erroreIniziale
   const campo = 'w-full rounded-xl border border-[#d9dde3] bg-white px-4 py-3 font-sans text-[16px] text-[#131313] placeholder:text-[#8a9099] focus:outline-none focus:border-[#007a3d] focus:ring-2 focus:ring-[#007a3d]/15'
   const etichetta = 'block font-sans text-[14px] font-medium text-[#131313] mb-1.5'
   const bottone = 'w-full rounded-xl bg-[#007a3d] text-white font-sans font-semibold text-[16px] py-3.5 hover:bg-[#006532] disabled:opacity-50 transition-colors'
-  const pronto = fase === 'email' ? EMAIL_RE.test(email.trim())
-    : fase === 'reset' ? EMAIL_RE.test(email.trim())
-    : password.length >= 8 && (fase === 'login' || nome.trim().length >= 2)
+  const emailOk = EMAIL_RE.test(email.trim())
+  const pronto = modo === 'reset' ? emailOk
+    : emailOk && password.length >= 8 && (modo === 'login' || nome.trim().length >= 2)
 
   return (
     <div className="fixed inset-0 z-[90] bg-black/60 overflow-y-auto" onClick={onChiudi}>
@@ -262,10 +275,10 @@ export default function AccessoModale({ lang: langPagina, errore: erroreIniziale
           </div>
 
           <div className="px-6 sm:px-8 pt-6 pb-6">
-            {fase === 'reset' || fase === 'reset-ok' ? (
+            {modo === 'reset' || modo === 'reset-ok' ? (
               <>
                 <h2 className="font-sans font-bold text-[22px] text-[#131313]">{t.recupera}</h2>
-                {fase === 'reset-ok' ? (
+                {modo === 'reset-ok' ? (
                   <p className="font-sans text-[15px] leading-6 text-[#2b2b2b] mt-3">{t.resetInviato}</p>
                 ) : (
                   <form onSubmit={e => { e.preventDefault(); invia() }} className="mt-1">
@@ -277,14 +290,23 @@ export default function AccessoModale({ lang: langPagina, errore: erroreIniziale
                     <button type="submit" disabled={invio || !pronto} className={`${bottone} mt-5`}>{t.inviaLink}</button>
                   </form>
                 )}
-                <button type="button" onClick={cambiaEmail} className="mt-4 font-sans text-[14px] text-[#007a3d] hover:underline">{t.tornaAccesso}</button>
+                <button type="button" onClick={() => vaiA('login')} className="mt-4 font-sans text-[14px] text-[#007a3d] hover:underline">{t.tornaAccesso}</button>
               </>
             ) : (
               <>
-                <h2 className="font-sans font-bold text-[22px] text-[#131313]">{fase === 'registra' ? t.registrati : fase === 'login' ? t.accedi : t.titolo}</h2>
-                <p className="font-sans text-[15px] text-[#62666d] mt-1">{fase === 'login' ? t.bentornato : fase === 'registra' ? t.nuovo : t.sotto}</p>
+                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#eef1ef] p-1" role="tablist">
+                  {(['login', 'registra'] as const).map(m => (
+                    <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => vaiA(m)}
+                      className={`rounded-lg py-2.5 font-sans font-semibold text-[15px] transition-colors ${modo === m ? 'bg-white text-[#131313] shadow-sm' : 'text-[#62666d] hover:text-[#131313]'}`}>
+                      {m === 'login' ? t.tabAccedi : t.tabRegistrati}
+                    </button>
+                  ))}
+                </div>
 
-                {fase === 'email' && social.length > 0 && (
+                <h2 className="font-sans font-bold text-[22px] text-[#131313] mt-5">{modo === 'registra' ? t.titoloRegistra : t.titoloLogin}</h2>
+                <p className="font-sans text-[15px] text-[#62666d] mt-1">{t.sotto}</p>
+
+                {social.length > 0 && (
                   <>
                     <div className="mt-5 space-y-2.5">
                       {PROVIDER.filter(p => social.includes(p.id)).map(p => (
@@ -294,63 +316,56 @@ export default function AccessoModale({ lang: langPagina, errore: erroreIniziale
                         </a>
                       ))}
                     </div>
-                    <div className="flex items-center gap-3 my-5 font-sans text-[13px] text-[#62666d]">
+                    <div className="flex items-center gap-3 mt-5 font-sans text-[13px] text-[#62666d]">
                       <span className="h-px flex-1 bg-[#e3e5e8]" />{t.oppure}<span className="h-px flex-1 bg-[#e3e5e8]" />
                     </div>
                   </>
                 )}
 
-                <form onSubmit={e => { e.preventDefault(); invia() }} className={fase === 'email' && social.length > 0 ? '' : 'mt-5'}>
+                <form onSubmit={e => { e.preventDefault(); invia() }} className="mt-5">
+                  {nota && <p className="font-sans text-[14px] leading-5 text-[#0b5e30] bg-[#e8f4ec] rounded-lg px-3 py-2.5 mb-4">{nota}</p>}
+
+                  {modo === 'registra' && (
+                    <label className="block mb-4"><span className={etichetta}>{t.nome}</span>
+                      <input value={nome} onChange={e => setNome(e.target.value)} className={campo} autoComplete="name" />
+                    </label>
+                  )}
+
                   <label className="block"><span className={etichetta}>{t.email}</span>
-                    {fase === 'email' ? (
-                      <div className="relative">
-                        <input value={email} onChange={e => { setEmail(e.target.value); setErr('') }} onBlur={() => verificaEmail(email)}
-                          type="email" className={campo} autoComplete="email" placeholder={t.segnapostoEmail} autoFocus />
-                        {controllo && <span className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-[#007a3d] border-t-transparent animate-spin" aria-hidden />}
-                      </div>
-                    ) : (
-                      <div className="flex items-center justify-between gap-3 rounded-xl bg-[#f3f5f4] px-4 py-3">
-                        <span className="font-sans text-[16px] text-[#131313] truncate">{email.trim()}</span>
-                        <button type="button" onClick={cambiaEmail} className="shrink-0 font-sans text-[14px] font-medium text-[#007a3d] hover:underline">{t.cambiaEmail}</button>
-                      </div>
-                    )}
+                    <div className="relative">
+                      <input value={email} onChange={e => { setEmail(e.target.value); setErr('') }} onBlur={() => verificaEmail(email)}
+                        type="email" className={campo} autoComplete="email" placeholder={t.segnapostoEmail} />
+                      {controllo && <span className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-[#007a3d] border-t-transparent animate-spin" aria-hidden />}
+                    </div>
                   </label>
 
-                  {fase === 'registra' && (
-                    <label className="block mt-4"><span className={etichetta}>{t.nome}</span>
-                      <input value={nome} onChange={e => setNome(e.target.value)} className={campo} autoComplete="name" autoFocus />
-                    </label>
-                  )}
-
-                  {(fase === 'login' || fase === 'registra') && (
-                    <label className="block mt-4">
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className={etichetta}>{fase === 'login' ? t.password : t.nuovaPassword}</span>
-                        {fase === 'login' && <button type="button" onClick={() => { setFase('reset'); setErr('') }} className="font-sans text-[13px] font-medium text-[#007a3d] hover:underline">{t.dimenticata}</button>}
-                      </span>
-                      <div className="relative">
-                        <input value={password} onChange={e => setPassword(e.target.value)} type={vedi ? 'text' : 'password'} className={`${campo} pr-12`}
-                          autoComplete={fase === 'login' ? 'current-password' : 'new-password'} autoFocus={fase === 'login'} />
-                        <button type="button" onClick={() => setVedi(v => !v)} aria-label={vedi ? t.nascondi : t.mostra}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8a9099] hover:text-[#131313]">
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
-                            {vedi && <path d="M3 3l18 18" />}
-                          </svg>
-                        </button>
-                      </div>
-                      {fase === 'registra' && <span className="block font-sans text-[13px] text-[#62666d] mt-1.5">{t.minimo}</span>}
-                    </label>
-                  )}
+                  <label className="block mt-4">
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className={etichetta}>{modo === 'login' ? t.password : t.nuovaPassword}</span>
+                      {modo === 'login' && <button type="button" onClick={() => vaiA('reset')} className="font-sans text-[13px] font-medium text-[#007a3d] hover:underline">{t.dimenticata}</button>}
+                    </span>
+                    <div className="relative">
+                      <input value={password} onChange={e => setPassword(e.target.value)} type={vedi ? 'text' : 'password'} className={`${campo} pr-12`}
+                        autoComplete={modo === 'login' ? 'current-password' : 'new-password'} />
+                      <button type="button" onClick={() => setVedi(v => !v)} aria-label={vedi ? t.nascondi : t.mostra}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8a9099] hover:text-[#131313]">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
+                          {vedi && <path d="M3 3l18 18" />}
+                        </svg>
+                      </button>
+                    </div>
+                    {modo === 'registra' && <span className="block font-sans text-[13px] text-[#62666d] mt-1.5">{t.minimo}</span>}
+                  </label>
 
                   {mostraCaptcha && <div ref={tsRef} className="mt-5 flex justify-center min-h-[65px]" />}
 
                   {err && <p className="font-sans text-[14px] text-[#c30d0d] mt-3">{err}</p>}
 
-                  <button type="submit" disabled={invio || controllo || !pronto} className={`${bottone} mt-5`}>
-                    {fase === 'login' ? t.accedi : fase === 'registra' ? t.registrati : t.continua}
+                  <button type="submit" disabled={invio || !pronto} className={`${bottone} mt-5`}>
+                    {modo === 'login' ? t.accedi : t.registrati}
                   </button>
-                  {fase === 'registra' && <p className="font-sans text-[12px] leading-[18px] text-[#62666d] text-center mt-3">{t.privacy}</p>}
+                  {modo === 'registra' && <p className="font-sans text-[12px] leading-[18px] text-[#62666d] text-center mt-3">{t.privacy}</p>}
                 </form>
               </>
             )}
