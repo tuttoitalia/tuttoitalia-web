@@ -2,14 +2,18 @@
 // Estrae site.zip nella document root A LOTTI: ogni richiesta estrae `batch` file,
 // così non si supera il limite di tempo della PHP di Hostpoint (l'estrazione in una
 // sola richiesta di ~4000 file dava 503). Si chiama con ?k=...&start=0 e si ripete
-// con lo `start` restituito finché non risponde "OK". Alla fine si autodistrugge
-// insieme allo zip.
+// con lo `start` restituito finché non risponde "OK". Alla fine cancella lo zip.
 if (($_GET['k'] ?? '') !== 'ttdeploy2026') { http_response_code(403); exit('no'); }
 @set_time_limit(0);
 @ignore_user_abort(true);
 
 $dir = __DIR__;
-$zip = $dir . '/site.zip';
+// Ogni pubblicazione carica il SUO pacchetto (deploy-<run>-<tentativo>.zip, parametro z):
+// con un solo site.zip, una "Pubblica articolo" partita durante una rebuild lo sostituiva e
+// lo cancellava, e l'estrazione della rebuild falliva a meta' (EXTRACT_FAIL, 14.10.2026).
+$nomeZip = (string)($_GET['z'] ?? 'site');
+if (!preg_match('/^(site|deploy-[0-9]+-[0-9]+)$/', $nomeZip)) { http_response_code(400); exit('bad z'); }
+$zip = $dir . '/' . $nomeZip . '.zip';
 if (!file_exists($zip)) { echo 'NO_ZIP'; exit; }
 
 $start = max(0, (int)($_GET['start'] ?? 0));
@@ -44,7 +48,8 @@ if ($end >= $total) {
   // SOLO ora che l'estrazione e' completa, mai a meta' di un deploy interrotto.
   if (file_exists($dir . '/_deploy-manifest.next.json')) @rename($dir . '/_deploy-manifest.next.json', $dir . '/deploy-manifest.json');
   @unlink($zip);
-  @unlink(__FILE__);
+  // unzip.php NON si cancella piu': un'altra pubblicazione in corso potrebbe ancora usarlo.
+  // Resta protetto dalla chiave; ogni deploy lo ricarica identico.
   echo 'OK ' . $total . ' files';
 } else {
   echo 'NEXT ' . $end . ' ' . $total;
