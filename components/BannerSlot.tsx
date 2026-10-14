@@ -62,7 +62,18 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
 // riempie la cornice da lato a lato, un 1400x160 resta largo quanto la cornice con un po' di
 // grigio sopra e sotto (prima con 1000:160 il 1000x220 restava stretto in mezzo, 10.10.2026).
 // Da 640 px in su alto 160 px.
-const LEADER_BOX = 'w-full max-w-[1400px] aspect-[1000/220] sm:aspect-auto sm:h-[160px] flex items-center justify-center overflow-hidden'
+// Sul telefono pero' un banner largo (1400x160) restava in mezzo a una fascia grigia alta
+// quasi il doppio del creativo (14.10.2026): ora la cornice prende la proporzione del banner
+// mostrato (--lb-ar), letta dal nome del file (…-1400x160.webp, nota gia' al primo render,
+// quindi nessuno spostamento) o, se il nome non la dice, dall'immagine appena caricata.
+// Finche' non si conosce resta 1000:220.
+const LEADER_BOX = 'w-full max-w-[1400px] aspect-[var(--lb-ar,1000/220)] sm:aspect-auto sm:h-[160px] flex items-center justify-center overflow-hidden'
+
+// Proporzione "L/A" dal nome del file del creativo (es. banner-1400x160.webp), se c'e'.
+function proporzioneDaNome(src?: string | null): string | null {
+  const m = src?.match(/(\d{3,4})x(\d{2,4})(?=[^/]*$)/)
+  return m ? `${m[1]}/${m[2]}` : null
+}
 
 // Gli slot del sito e le posizioni vendibili del gestionale sono nati con due
 // vocabolari diversi ("home-mid-1" qui, "home_middle" in banner-inventory.ts della
@@ -125,6 +136,8 @@ export default function BannerSlot({
   mezzaAltezza?: boolean
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
+  // proporzione misurata sull'immagine caricata (solo leaderboard, quando il nome del file non la dice)
+  const [misurata, setMisurata] = useState<{ src: string; ar: string } | null>(null)
   const [vicino, setVicino] = useState(!lazy)
   const ref = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
@@ -210,10 +223,13 @@ export default function BannerSlot({
     content = <AdCode html={banner.codice} />
   } else if (banner && banner.imageUrl) {
     const isVideo = /\.(mp4|webm)(\?|$)/i.test(banner.imageUrl)
+    const src = banner.imageUrl
     const media = isVideo
-      ? <video src={banner.imageUrl} autoPlay muted loop playsInline className={mediaClass} />
+      ? <video src={src} autoPlay muted loop playsInline className={mediaClass}
+          onLoadedMetadata={variant === 'leaderboard' ? e => { const v = e.currentTarget; if (v.videoWidth) setMisurata({ src, ar: `${v.videoWidth}/${v.videoHeight}` }) } : undefined} />
       // eslint-disable-next-line @next/next/no-img-element
-      : <img src={imgW(banner.imageUrl, 1600)} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={mediaClass} />
+      : <img src={imgW(src, 1600)} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={mediaClass}
+          onLoad={variant === 'leaderboard' ? e => { const i = e.currentTarget; if (i.naturalWidth) setMisurata({ src, ar: `${i.naturalWidth}/${i.naturalHeight}` }) } : undefined} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
     // separato (?action=click&id=): l'endpoint conta e basta, non redirige.
     content = media
@@ -258,10 +274,18 @@ export default function BannerSlot({
     ? 'rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4'
     : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''
 
+  // Proporzione della cornice in testata sul telefono: quella del creativo mostrato (vedi LEADER_BOX).
+  let leaderStyle: React.CSSProperties | undefined
+  if (variant === 'leaderboard') {
+    const mostrato = banner?.tipo === 'codice' ? null : banner?.imageUrl || (!banner ? placeholder : null)
+    const ar = proporzioneDaNome(mostrato) || (mostrato && misurata?.src === mostrato ? misurata.ar : null)
+    if (ar) leaderStyle = { ['--lb-ar' as string]: ar } as React.CSSProperties
+  }
+
   const interno = (
     <>
       {label === 'top' && <div className="mb-2">{adLabel}</div>}
-      <div className="flex justify-center">{variant === 'leaderboard' ? <div className={LEADER_BOX}>{content}</div> : content}</div>
+      <div className="flex justify-center">{variant === 'leaderboard' ? <div className={LEADER_BOX} style={leaderStyle}>{content}</div> : content}</div>
       {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
     </>
   )
