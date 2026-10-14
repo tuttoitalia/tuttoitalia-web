@@ -21,7 +21,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 #     link-breve.php fa il 301 alla pagina (mappa in link-brevi.php, scritta a ogni build da
 #     scripts/link-brevi.mjs). Sta prima del passaggio a www: dall'apex si arriva con un solo 301.
 #     Dal 14.10.2026 anche i nomi personalizzati scelti nel gestionale (/e/laura-pausini).
-RewriteRule ^(n|e)/([0-9a-zA-Z-]{3,60})/?$ link-breve.php?t=$1&c=$2 [L]
+#     END e non L: con L Apache rileggeva le regole con link-breve.php e la 1b mandava l'apex
+#     a www.tuttoitalia.ch/link-breve.php?t=..., un passaggio in piu' con l'indirizzo tecnico.
+RewriteRule ^(n|e)/([0-9a-zA-Z-]{3,60})/?$ link-breve.php?t=$1&c=$2 [END]
 
 # 1b) Forza www SOLO dall'apex tuttoitalia.ch (NON dai sottodomini come anteprima,
 #     altrimenti l'anteprima verrebbe rimbalzata al vecchio sito Webflow).
