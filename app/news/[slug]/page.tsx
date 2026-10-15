@@ -93,9 +93,9 @@ function corpoConBanner(htmlOriginale: string, lang: string) {
     if (messi < MAX_BANNER_CORPO && par >= soglia.paragrafi && car >= soglia.caratteri && restano >= 2 && !vicinoFoto) {
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
       out.push(
-        // Inserto a meta' larghezza della colonna, centrato (13.10.2026); sul telefono resta
-        // a tutta larghezza, se no le date dei creativi diventano illeggibili.
-        <div key={'b' + i} className="my-16 mx-auto w-full sm:w-1/2">
+        // Inserto centrato, ridotto del 20% (15.10.2026): sul telefono l'80% della colonna
+        // (prima tutta), da tablet in su il 40% (prima la meta').
+        <div key={'b' + i} className="my-16 mx-auto w-[80%] sm:w-2/5">
           <BannerSlot slot={`articolo-inline-${messi + 1}`} variant="square" lang={lang} label="top" boxed />
         </div>,
       )
