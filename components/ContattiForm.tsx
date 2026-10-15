@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -18,11 +18,50 @@ const T: Record<Lang, {
 
 // Modulo "Scrivici": manda al ricevitore unico dei form del gestionale
 // (/api/pubblico/form, tipo 'contatti'), lo stesso di pubblicità e newsletter.
+// Antispam: oltre al campo trappola, Cloudflare Turnstile (stessa chiave del popup
+// di accesso) e i millisecondi passati dall'apertura del modulo.
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAEMjaYuHeHghXFjP'
+
 export default function ContattiForm({ lang }: { lang: Lang }) {
   const t = T[lang] || T.it
   const [sent, setSent] = useState(false)
   const [sending, setSending] = useState(false)
   const [errore, setErrore] = useState(false)
+  const [captcha, setCaptcha] = useState('')
+  const aperto = useRef(Date.now())
+  const tsRef = useRef<HTMLDivElement | null>(null)
+  const tsId = useRef<string | null>(null)
+
+  useEffect(() => {
+    let vivo = true
+    const w = window as any
+    function render() {
+      if (!vivo || !tsRef.current || tsId.current || !w.turnstile) return
+      tsId.current = w.turnstile.render(tsRef.current, {
+        sitekey: TURNSTILE_SITE_KEY, language: lang, theme: 'light', size: 'flexible',
+        callback: (tk: string) => setCaptcha(tk),
+        'expired-callback': () => setCaptcha(''),
+        'error-callback': () => setCaptcha(''),
+      })
+    }
+    if (w.turnstile) render()
+    else {
+      const ID = 'cf-turnstile-script'
+      let s = document.getElementById(ID) as HTMLScriptElement | null
+      if (!s) {
+        s = document.createElement('script')
+        s.id = ID; s.async = true; s.defer = true
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        document.head.appendChild(s)
+      }
+      s.addEventListener('load', render)
+    }
+    return () => {
+      vivo = false
+      try { if (tsId.current && w.turnstile) w.turnstile.remove(tsId.current) } catch { /* ignora */ }
+      tsId.current = null; setCaptcha('')
+    }
+  }, [lang])
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -38,11 +77,15 @@ export default function ContattiForm({ lang }: { lang: Lang }) {
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/form`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tipo: 'contatti', lang, replyTo: email, pagina: 'Contatti', campi }),
+        body: JSON.stringify({ tipo: 'contatti', lang, replyTo: email, pagina: 'Contatti', campi, captcha, ms: Date.now() - aperto.current }),
       })
       if (!r.ok) throw new Error()
       setSent(true)
-    } catch { setErrore(true) } finally { setSending(false) }
+    } catch {
+      setErrore(true)
+      // il token Turnstile vale una volta sola: rigenerarlo per il prossimo tentativo
+      try { const w = window as any; if (tsId.current && w.turnstile) { w.turnstile.reset(tsId.current); setCaptcha('') } } catch { /* ignora */ }
+    } finally { setSending(false) }
   }
 
   if (sent) {
@@ -71,7 +114,8 @@ export default function ContattiForm({ lang }: { lang: Lang }) {
         <label htmlFor="c-msg" className="meta-text block mb-1 normal-case tracking-normal">{t.messaggio}</label>
         <textarea id="c-msg" name="msg" required rows={5} className={`${campo} resize-y`} placeholder={t.phMsg} />
       </div>
-      {errore && <p className="text-[13px] text-primary">{t.err1} <a href="mailto:info@tuttoitalia.ch" className="underline">info@tuttoitalia.ch</a>{t.err2}</p>}
+      <div ref={tsRef} />
+      {errore &&<p className="text-[13px] text-primary">{t.err1} <a href="mailto:info@tuttoitalia.ch" className="underline">info@tuttoitalia.ch</a>{t.err2}</p>}
       <button type="submit" disabled={sending}
         className="rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-7 py-2.5 disabled:opacity-50 hover:bg-primary/90 transition-colors">
         {sending ? t.invio : t.invia}
