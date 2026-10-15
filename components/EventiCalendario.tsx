@@ -592,6 +592,13 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
             <Bandiera paese={e.country} />
             <span className="truncate">{luogoEv(e.city, e.country, lang)}</span>
           </p>
+          {/* Sul telefono bottone piccolo sotto il luogo, come su concorsi.tuttoitalia.ch
+              (prima era largo quanto tutta la scheda) */}
+          <Link href={eventoPath(e.slug)}
+            className="sm:hidden mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold px-3.5 py-2 hover:bg-black transition-colors">
+            {t.dettagli}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </Link>
         </div>
         <Link href={eventoPath(e.slug)}
           className="hidden sm:inline-flex flex-none items-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold px-4 py-2.5 hover:bg-black transition-colors">
@@ -599,11 +606,6 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </Link>
       </div>
-      <Link href={eventoPath(e.slug)}
-        className="sm:hidden mt-3 flex items-center justify-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold py-2.5">
-        {t.dettagli}
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </Link>
     </article>
   )
 }
