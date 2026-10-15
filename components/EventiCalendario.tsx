@@ -4,7 +4,7 @@ import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { createContext, useContext } from 'react'
 import type { Lang } from '@/lib/i18n'
-import { TE, LOCALE, eventoPathL, dataConGiornoEv, dataRigaEv, meseAnnoEv, oraEv, nomeCitta, nomePaese, nomeCategoria, luogoEv } from '@/lib/eventi-i18n'
+import { TE, LOCALE, eventoPathL, dataConGiornoEv, dataRigaEv, meseAnnoEv, oraEv, nomeCitta, nomeCittaFiltro, nomePaese, nomeCategoria, luogoEv } from '@/lib/eventi-i18n'
 import { bandieraSrc } from '@/lib/bandiere'
 import { stileFotoCentrata } from '@/lib/foto-focus'
 import { imgProps } from '@/lib/img'
@@ -39,14 +39,16 @@ const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Evento[]; lang?: Lang }) {
   const t = TE[lang]
   const [q, setQ] = useState('')
-  const [cat, setCat] = useState<string | null>(null)
-  const [city, setCity] = useState<string | null>(null)
+  // Filtri a scelta multipla, come sul calendario di concorsi.tuttoitalia.ch (Base44):
+  // piu' categorie, paesi e citta' insieme (Concerto + Spettacolo comico...).
+  const [cats, setCats] = useState<string[]>([])
+  const [cittaSel, setCittaSel] = useState<string[]>([])
   // La pagina si chiama "Eventi italiani in Svizzera": si apre sulla Svizzera.
   // Le date all'estero (tour americani, tappe tedesche) restano a un clic
   // ("Tutti") e hanno le loro pagine per paese, ma non devono essere la prima
   // cosa che si legge qui.
-  const [paese, setPaese] = useState<string | null>(
-    () => (eventi.some(e => e.country === 'Svizzera') ? 'Svizzera' : null)
+  const [paesiSel, setPaesiSel] = useState<string[]>(
+    () => (eventi.some(e => e.country === 'Svizzera') ? ['Svizzera'] : [])
   )
   const [vista, setVista] = useState<'lista' | 'griglia' | 'calendario' | 'mappa'>('lista')
   const [filtriAperti, setFiltriAperti] = useState(false)
@@ -58,28 +60,25 @@ export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Even
   const conteggio = (key: keyof Evento) => {
     const m = new Map<string, number>()
     for (const e of eventi) { const v = e[key] as string | null; if (v) m.set(v, (m.get(v) || 0) + 1) }
-    return [...m.entries()].sort((a, b) => b[1] - a[1])
+    return [...m.entries()]
   }
   const categorie = useMemo(() => conteggio('category'), [eventi])
   const citta = useMemo(() => conteggio('city'), [eventi])
   const paesi = useMemo(() => conteggio('country'), [eventi])
 
-  // Filtri in prima fila: quelli che servono a quasi tutti. Il resto sta sotto
-  // "Mostra filtri": con quaranta pillole in testata gli eventi finivano sotto
-  // due schermate di verde, e su telefono era anche peggio.
-  const CITTA_MIN = 4 // sotto questa soglia la citta' va nei filtri estesi
-  const cittaPrincipali = useMemo(() => {
-    const m = new Map<string, number>()
-    for (const e of eventi) if (e.country === 'Svizzera' && e.city) m.set(e.city, (m.get(e.city) || 0) + 1)
-    return [...m.entries()].filter(([, n]) => n >= CITTA_MIN).sort((a, b) => b[1] - a[1])
-  }, [eventi])
-  const setCitta = new Set(cittaPrincipali.map(([c]) => c))
-  const nConcerti = categorie.find(([c]) => c === 'Concerto')?.[1] || 0
-  const nSvizzera = paesi.find(([c]) => c === 'Svizzera')?.[1] || 0
+  // In testata restano pochi bottoni (come su concorsi.tuttoitalia.ch): i filtri scelti,
+  // ognuno con la sua X, poi Tutti, Novita' e Filtri. Tutte le possibilita' di ricerca
+  // stanno nella finestra che si apre con "Filtri".
   const nNuovi = eventi.filter(e => e.nuovo).length
   const [soloNuovi, setSoloNuovi] = useState(false)
-  const attivo = !!(cat || city || paese || soloNuovi || q.trim())
-  const azzera = () => { setCat(null); setCity(null); setPaese(null); setSoloNuovi(false); setQ('') }
+  const attivo = !!(cats.length || cittaSel.length || paesiSel.length || soloNuovi || q.trim())
+  const azzera = () => { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false); setQ('') }
+  // filtri scelti raggruppati per nome mostrato (piu' grafie della stessa citta' = una pillola)
+  const unici = (l: string[], nome: (v: string) => string) => {
+    const m = new Map<string, string[]>()
+    for (const v of l) { const k = nome(v); if (!m.has(k)) m.set(k, []); m.get(k)!.push(v) }
+    return [...m.entries()]
+  }
 
   // Quando si scrive nella ricerca si cerca in TUTTO il calendario: i filtri
   // attivi vengono ignorati (e azzerati alla digitazione, cosi' le pillole non
@@ -92,13 +91,13 @@ export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Even
         return `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''} ${nomiTradotti(e, lang)}`
           .toLowerCase().includes(s)
       }
-      if (cat && e.category !== cat) return false
-      if (city && e.city !== city) return false
-      if (paese && e.country !== paese) return false
+      if (cats.length && !cats.includes(e.category || '')) return false
+      if (cittaSel.length && !cittaSel.includes(e.city || '')) return false
+      if (paesiSel.length && !paesiSel.includes(e.country || '')) return false
       if (soloNuovi && !e.nuovo) return false
       return true
     })
-  }, [eventi, q, cat, city, paese, soloNuovi, lang])
+  }, [eventi, q, cats, cittaSel, paesiSel, soloNuovi, lang])
 
   // Chi cerca un artista vuole sapere tutto: oltre alle date in programma si
   // mostrano le date gia' svolte (archivio) e poi le notizie che ne parlano.
@@ -169,49 +168,39 @@ export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Even
 
           <div className="mt-6 relative">
             <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#0a7343]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCat(null); setCity(null); setPaese(null); setSoloNuovi(false) } }}
+            <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false) } }}
               placeholder={t.cercaPh} aria-label={t.cercaAria}
               className="w-full rounded-full bg-card text-ink placeholder:text-adlabel py-3.5 pl-12 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-white/60" />
           </div>
 
-          {/* filtri essenziali: categoria principale, citta' svizzere grosse, Svizzera */}
+          {/* filtri scelti (con la X) + Tutti, Novita', Filtri */}
           <div className="mt-4 flex flex-wrap gap-2">
+            {unici(cats, c => nomeCategoria(c, lang)).map(([n, vv]) => (
+              <button key={'c' + n} className={chip(true)} onClick={() => setCats(cats.filter(x => !vv.includes(x)))}>{n} {'\u2715'}</button>
+            ))}
+            {unici(paesiSel, c => nomePaese(c, lang)).map(([n, vv]) => (
+              <button key={'p' + n} className={chip(true)} onClick={() => setPaesiSel(paesiSel.filter(x => !vv.includes(x)))}>{n} {'\u2715'}</button>
+            ))}
+            {unici(cittaSel, c => nomeCittaFiltro(c, lang)).map(([n, vv]) => (
+              <button key={'t' + n} className={chip(true)} onClick={() => setCittaSel(cittaSel.filter(x => !vv.includes(x)))}>{n} {'\u2715'}</button>
+            ))}
             <button className={chip(!attivo)} onClick={azzera}>{t.tutti}</button>
             {nNuovi > 0 && (
               <button className={chip(soloNuovi)} onClick={() => setSoloNuovi(!soloNuovi)}>
                 {t.novita}{soloNuovi ? ' \u2715' : ` (${nNuovi})`}
               </button>
             )}
-            {nConcerti > 0 && (
-              <button className={chip(cat === 'Concerto')} onClick={() => setCat(cat === 'Concerto' ? null : 'Concerto')}>
-                {t.concerti}{cat === 'Concerto' ? ' \u2715' : ` (${nConcerti})`}
-              </button>
-            )}
-            {cittaPrincipali.map(([c, n]) => (
-              <button key={c} className={chip(city === c)} onClick={() => setCity(city === c ? null : c)}>
-                {nomeCitta(c, lang)}{city === c ? ' \u2715' : ` (${n})`}
-              </button>
-            ))}
-            {nSvizzera > 0 && (
-              <button className={chip(paese === 'Svizzera')} onClick={() => setPaese(paese === 'Svizzera' ? null : 'Svizzera')}>
-                {nomePaese('Svizzera', lang)}{paese === 'Svizzera' ? ' \u2715' : ` (${nSvizzera})`}
-              </button>
-            )}
-            <button onClick={() => setFiltriAperti(!filtriAperti)}
-              className="text-[13px] leading-none rounded-full px-3.5 py-2 border border-white/45 text-white hover:bg-white/15 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
-              {filtriAperti ? t.nascondiFiltri : t.mostraFiltri}
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
-                className={filtriAperti ? 'rotate-180 transition-transform' : 'transition-transform'}><path d="m6 9 6 6 6-6" /></svg>
+            <button className={chip(false)} onClick={() => setFiltriAperti(true)} aria-haspopup="dialog">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
+              {t.filtri}
             </button>
           </div>
 
-          {/* tutto il resto, solo su richiesta */}
           {filtriAperti && (
-            <div className="mt-3 rounded-2xl bg-white/10 p-4 space-y-3">
-              <FilaFiltri titolo={t.categoria} voci={categorie} valore={cat} scegli={setCat} chip={chip} nome={c => nomeCategoria(c, lang)} />
-              <FilaFiltri titolo={t.citta} voci={citta} valore={city} scegli={setCity} chip={chip} nome={c => nomeCitta(c, lang)} />
-              <FilaFiltri titolo={t.paese} voci={paesi} valore={paese} scegli={setPaese} chip={chip} nome={c => nomePaese(c, lang)} />
-            </div>
+            <FinestraFiltri lang={lang} categorie={categorie} paesi={paesi} citta={citta} eventi={eventi}
+              iniziali={{ cats, paesi: paesiSel, citta: cittaSel }}
+              chiudi={() => setFiltriAperti(false)}
+              applica={f => { setCats(f.cats); setPaesiSel(f.paesi); setCittaSel(f.citta); setQ(''); setFiltriAperti(false) }} />
           )}
 
           {/* viste: dentro il verde, come sul calendario di riferimento */}
@@ -336,24 +325,90 @@ export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Even
 const nomiTradotti = (e: Evento, lang: Lang) =>
   lang === 'it' ? '' : `${nomeCitta(e.city, lang)} ${nomePaese(e.country, lang)} ${nomeCategoria(e.category, lang)}`
 
-// Una riga di pillole con l'etichetta davanti, usata nel pannello dei filtri estesi.
-function FilaFiltri({ titolo, voci, valore, scegli, chip, nome }: {
-  titolo: string
-  nome: (v: string) => string
-  voci: [string, number][]
-  valore: string | null
-  scegli: (v: string | null) => void
-  chip: (attivo: boolean) => string
+type SceltaFiltri = { cats: string[]; paesi: string[]; citta: string[] }
+
+// Finestra "Filtra eventi" (come su concorsi.tuttoitalia.ch): categoria, paese e citta',
+// ognuno a scelta multipla, in ordine alfabetico. Le scelte valgono solo con "Applica".
+// Le citta' elencate sono quelle dei paesi scelti, cosi' con la Svizzera non compaiono Berlino o Toronto.
+function FinestraFiltri({ lang, categorie, paesi, citta, eventi, iniziali, chiudi, applica }: {
+  lang: Lang
+  categorie: [string, number][]
+  paesi: [string, number][]
+  citta: [string, number][]
+  eventi: Evento[]
+  iniziali: SceltaFiltri
+  chiudi: () => void
+  applica: (f: SceltaFiltri) => void
 }) {
-  if (!voci.length) return null
+  const t = TE[lang]
+  const [f, setF] = useState<SceltaFiltri>(iniziali)
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') chiudi() }
+    document.addEventListener('keydown', esc)
+    const prima = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.removeEventListener('keydown', esc); document.body.style.overflow = prima }
+  }, [chiudi])
+
+  // Un bottone per nome mostrato: "Lausanne" e "Losanna" nei dati sono la stessa citta'
+  // e devono essere una voce sola (sceglierla prende tutte le grafie).
+  const perNome = (voci: [string, number][], nome: (v: string) => string) => {
+    const m = new Map<string, string[]>()
+    for (const [v] of voci) { const k = nome(v); if (!m.has(k)) m.set(k, []); m.get(k)!.push(v) }
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], LOCALE[lang]))
+  }
+  const cittaVisibili = useMemo(() => {
+    if (!f.paesi.length) return citta
+    const ok = new Set(eventi.filter(e => f.paesi.includes(e.country || '')).map(e => e.city))
+    return citta.filter(([c]) => ok.has(c))
+  }, [citta, eventi, f.paesi])
+  const scambia = (l: string[], valori: string[], acceso: boolean) =>
+    acceso ? l.filter(x => !valori.includes(x)) : [...new Set([...l, ...valori])]
+  const pill = (a: boolean) =>
+    `px-4 py-2 rounded-lg border text-[14px] transition-colors ${a ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-card text-ink border-line hover:border-emerald-600'}`
+
+  const sezione = (titolo: string, tutte: string, voci: [string, number][], nome: (v: string) => string, chiave: keyof SceltaFiltri) => (
+    <section className="mt-7">
+      <h3 className="font-cooper font-bold text-ink text-[19px] mb-3">{titolo}</h3>
+      <div className="flex flex-wrap gap-2">
+        <button className={pill(!f[chiave].length)} onClick={() => setF({ ...f, [chiave]: [] })}>{tutte}</button>
+        {perNome(voci, nome).map(([etichetta, valori]) => { const acceso = valori.every(v => f[chiave].includes(v)); return (
+          <button key={etichetta} className={pill(acceso)} aria-pressed={acceso}
+            onClick={() => {
+              const nuovo = { ...f, [chiave]: scambia(f[chiave], valori, acceso) }
+              // cambiando i paesi, via le citta' che non ci stanno piu'
+              if (chiave === 'paesi' && nuovo.paesi.length) {
+                const ok = new Set(eventi.filter(e => nuovo.paesi.includes(e.country || '')).map(e => e.city))
+                nuovo.citta = nuovo.citta.filter(c => ok.has(c))
+              }
+              setF(nuovo)
+            }}>{etichetta}</button>
+        ) })}
+      </div>
+    </section>
+  )
+
   return (
-    <div className="flex flex-wrap gap-2 items-center">
-      <span className="text-white/70 text-[12px] uppercase tracking-wide w-[72px] flex-none">{titolo}</span>
-      {voci.map(([v, n]) => (
-        <button key={v} className={chip(valore === v)} onClick={() => scegli(valore === v ? null : v)}>
-          {nome(v)}{valore === v ? ' \u2715' : ` (${n})`}
-        </button>
-      ))}
+    <div className="fixed inset-0 z-[90] bg-black/60 flex items-end sm:items-center justify-center sm:p-6" onClick={chiudi}>
+      <div role="dialog" aria-modal="true" aria-label={t.filtraTitolo} onClick={e => e.stopPropagation()}
+        className="bg-card text-ink w-full sm:max-w-[680px] max-h-[92vh] sm:max-h-[88vh] rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col">
+        <div className="overflow-y-auto px-6 pt-6 pb-4 relative">
+          <button onClick={chiudi} aria-label={t.chiudi} className="absolute right-4 top-4 p-2 text-adlabel hover:text-ink">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+          <h2 className="font-cooper font-bold text-[24px] text-center">{t.filtraTitolo}</h2>
+          <p className="text-corpo text-[15px] text-center mt-1">{t.filtraSub}</p>
+          {sezione(t.categoria, t.tutteCat, categorie, c => nomeCategoria(c, lang), 'cats')}
+          {sezione(t.paese, t.tuttiPaesi, paesi, c => nomePaese(c, lang), 'paesi')}
+          {sezione(t.citta, t.tutteCitta, cittaVisibili, c => nomeCittaFiltro(c, lang), 'citta')}
+        </div>
+        <div className="grid grid-cols-2 gap-3 px-6 py-4 border-t border-line">
+          <button onClick={() => setF({ cats: [], paesi: [], citta: [] })}
+            className="py-3 rounded-lg border border-line text-ink font-semibold hover:border-ink">{t.resetFiltri}</button>
+          <button onClick={() => applica(f)}
+            className="py-3 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">{t.applica}</button>
+        </div>
+      </div>
     </div>
   )
 }

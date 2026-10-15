@@ -187,6 +187,14 @@ export function nomeCitta(c: string | null | undefined, lang: Lang): string {
   const r = CITTA.find(x => x.it.toLowerCase() === k || x.de.toLowerCase() === k || x.fr.toLowerCase() === k || x.en.toLowerCase() === k)
   return r ? r[lang] : c
 }
+// Come nomeCitta, ma anche in italiano porta le grafie straniere al nome italiano
+// ("Lausanne" -> "Losanna"): serve ai filtri del calendario, una voce per citta'.
+export function nomeCittaFiltro(c: string | null | undefined, lang: Lang): string {
+  if (!c) return ''
+  const k = c.trim().toLowerCase()
+  const r = CITTA.find(x => x.it.toLowerCase() === k || x.de.toLowerCase() === k || x.fr.toLowerCase() === k || x.en.toLowerCase() === k)
+  return r ? r[lang] : c.trim()
+}
 export function nomePaese(p: string | null | undefined, lang: Lang): string {
   if (!p) return ''
   return lang === 'it' ? p : PAESI[p]?.[lang] ?? p
@@ -238,6 +246,8 @@ const T_IT = {
   cercaPh: 'Cerca per nome, città, artista…', cercaAria: 'Cerca eventi',
   tutti: 'Tutti', novita: 'Novità', concerti: 'Concerti',
   mostraFiltri: 'Mostra filtri', nascondiFiltri: 'Nascondi filtri',
+  filtri: 'Filtri', filtraTitolo: 'Filtra eventi', filtraSub: 'Seleziona uno o più filtri per affinare la tua ricerca.',
+  tutteCat: 'Tutte', tuttiPaesi: 'Tutti i paesi', tutteCitta: 'Tutte le città', resetFiltri: 'Azzera filtri', applica: 'Applica',
   categoria: 'Categoria', citta: 'Città', paese: 'Paese',
   vElenco: 'Elenco', vFoto: 'Foto grandi', vCalendario: 'Calendario', vMappa: 'Mostra su cartina',
   eventiAnno: (y: string) => `Eventi ${y}`, inProgramma: 'Eventi in programma',
@@ -309,6 +319,8 @@ const T_DE: TestiEventi = {
   cercaPh: 'Nach Name, Stadt, Künstler suchen…', cercaAria: 'Events suchen',
   tutti: 'Alle', novita: 'Neu', concerti: 'Konzerte',
   mostraFiltri: 'Filter anzeigen', nascondiFiltri: 'Filter ausblenden',
+  filtri: 'Filter', filtraTitolo: 'Events filtern', filtraSub: 'Wähle einen oder mehrere Filter, um die Suche einzugrenzen.',
+  tutteCat: 'Alle', tuttiPaesi: 'Alle Länder', tutteCitta: 'Alle Städte', resetFiltri: 'Filter zurücksetzen', applica: 'Anwenden',
   categoria: 'Kategorie', citta: 'Stadt', paese: 'Land',
   vElenco: 'Liste', vFoto: 'Grosse Bilder', vCalendario: 'Kalender', vMappa: 'Auf Karte zeigen',
   eventiAnno: y => `Events ${y}`, inProgramma: 'Kommende Events',
@@ -369,6 +381,8 @@ const T_FR: TestiEventi = {
   cercaPh: 'Rechercher par nom, ville, artiste…', cercaAria: 'Rechercher des événements',
   tutti: 'Tous', novita: 'Nouveautés', concerti: 'Concerts',
   mostraFiltri: 'Afficher les filtres', nascondiFiltri: 'Masquer les filtres',
+  filtri: 'Filtres', filtraTitolo: 'Filtrer les événements', filtraSub: 'Choisissez un ou plusieurs filtres pour affiner votre recherche.',
+  tutteCat: 'Toutes', tuttiPaesi: 'Tous les pays', tutteCitta: 'Toutes les villes', resetFiltri: 'Effacer les filtres', applica: 'Appliquer',
   categoria: 'Catégorie', citta: 'Ville', paese: 'Pays',
   vElenco: 'Liste', vFoto: 'Grandes photos', vCalendario: 'Calendrier', vMappa: 'Voir sur la carte',
   eventiAnno: y => `Événements ${y}`, inProgramma: 'Événements à venir',
@@ -429,6 +443,8 @@ const T_EN: TestiEventi = {
   cercaPh: 'Search by name, city, artist…', cercaAria: 'Search events',
   tutti: 'All', novita: 'New', concerti: 'Concerts',
   mostraFiltri: 'Show filters', nascondiFiltri: 'Hide filters',
+  filtri: 'Filters', filtraTitolo: 'Filter events', filtraSub: 'Pick one or more filters to narrow your search.',
+  tutteCat: 'All', tuttiPaesi: 'All countries', tutteCitta: 'All cities', resetFiltri: 'Reset filters', applica: 'Apply',
   categoria: 'Category', citta: 'City', paese: 'Country',
   vElenco: 'List', vFoto: 'Large photos', vCalendario: 'Calendar', vMappa: 'Show on map',
   eventiAnno: y => `Events ${y}`, inProgramma: 'Upcoming events',
