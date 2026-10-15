@@ -36,6 +36,24 @@ const SUCCESSIVI = { paragrafi: 6, caratteri: 1800 }
 const MAX_BANNER_CORPO = 2
 const testoDi = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim().length
 
+// Mai un banner attaccato a una foto (o video/embed) del testo: tra i due ci vuole sempre
+// del testo (15.10.2026). Una figura con didascalia conta come un blocco solo; "attaccato"
+// = meno di 40 caratteri di testo fra la foto e il punto in cui andrebbe il banner.
+const MEDIA = /<(img|picture|video|iframe|embed|object)\b/gi
+const ATTACCO = 40
+const senzaFigure = (h: string) => h.replace(/<figure\b[\s\S]*?<\/figure>/gi, '<img>')
+function finisceConMedia(h: string) {
+  const t = senzaFigure(h)
+  let fine = -1
+  for (const m of t.matchAll(MEDIA)) fine = m.index! + m[0].length
+  return fine >= 0 && testoDi(t.slice(fine).replace(/^[^>]*>/, '')) < ATTACCO
+}
+function iniziaConMedia(h: string) {
+  const t = senzaFigure(h)
+  const m = t.match(new RegExp(MEDIA.source, 'i'))
+  return !!m && testoDi(t.slice(0, m.index)) < ATTACCO
+}
+
 // Titoli del testo in ordine per Google e lettori di schermo: il titolo dell'articolo e'
 // l'h1, quindi nel testo si parte da h2 e non si salta mai un livello (un h4 subito dopo
 // un h2 diventa h3). L'aspetto resta quello scelto in redazione: data-stile="h4" ha in
@@ -70,7 +88,9 @@ function corpoConBanner(htmlOriginale: string, lang: string) {
     par++; car += testoDi(p)
     const soglia = messi === 0 ? PRIMO : SUCCESSIVI
     const restano = totParagrafi - (i + 1)
-    if (messi < MAX_BANNER_CORPO && par >= soglia.paragrafi && car >= soglia.caratteri && restano >= 2) {
+    // Se prima o dopo c'e' una foto, il banner slitta al primo punto libero fra due testi.
+    const vicinoFoto = finisceConMedia(p) || iniziaConMedia(pezzi[i + 1] || '')
+    if (messi < MAX_BANNER_CORPO && par >= soglia.paragrafi && car >= soglia.caratteri && restano >= 2 && !vicinoFoto) {
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
       out.push(
         // Inserto a meta' larghezza della colonna, centrato (13.10.2026); sul telefono resta
