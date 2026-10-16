@@ -9,6 +9,7 @@ import { tagComposto, quasiUguali, RUMORE, type TagAlias } from './tag-norm'
 import { SOGLIA_TAG_INDEX } from './tag'
 import { senzaTrattinoDeep } from './senza-trattino.mjs'
 import { riscriviLinkBase44 } from './link-base44'
+import { senzaCongiunzioniEvidenziate } from './congiunzioni-evidenziate'
 
 // Re-esporta le costanti/helper puri (Lang, fmtData, LEGGI, DI, NAV, UI, ...)
 // così i Server Component possono continuare a importare da '@/lib/content'.
@@ -202,7 +203,7 @@ export function tuttiArticoli(): Articolo[] {
         const regione: Zona | null = zone[0] ?? null
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, body: a.body ? riscriviLinkBase44(a.body) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, date: a.date || "", category_slug }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
+        return { ...a, body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, date: a.date || "", category_slug }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
