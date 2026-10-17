@@ -116,7 +116,8 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         // in altezza), sfruttando lo spazio bianco, senza uscire dallo schermo.
         const EXTRA = 100
         let targetW = contentW + EXTRA
-        const maxRight = window.innerWidth - 8
+        // clientWidth: senza la barra di scorrimento verticale (innerWidth la include)
+        const maxRight = document.documentElement.clientWidth - 8
         if (contentLeft + targetW > maxRight) targetW = Math.max(contentW, maxRight - contentLeft)
         sFull = targetW / Math.max(1, corniceW1)
         dxFull = contentLeft - b.left - sFull * (f.left - b.left)
@@ -205,7 +206,11 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     // quel riquadro vuoto e invisibile bloccava i clic su tutto cio' che gli
     // passava sotto (es. il banner Zurich Wine Festival in fondo all'articolo).
     // I clic li prende solo il banner interno, dove si vede davvero.
-    <div ref={outerRef} className="pointer-events-none sticky top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6">
+    // overflow-x-clip: agganciato a destra, il riquadro del banner (largo quanto la
+    // pagina, rimpicciolito) usciva oltre il bordo destro dello schermo e allargava
+    // tutta la pagina (scorrimento orizzontale, linea rossa piu' lunga dell'header).
+    // clip, a differenza di hidden, non rompe lo sticky.
+    <div ref={outerRef} className="pointer-events-none sticky top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6 overflow-x-clip">
       {/* bg-page opaco così, mentre si rimpicciolisce/sposta, dietro non traspare
           il contenuto; origin alto-sinistra per ancorare l'angolo durante la morph. */}
       <div ref={bannerRef} className="banner-agganciato pointer-events-auto container-tt py-2 bg-page origin-top-left">
