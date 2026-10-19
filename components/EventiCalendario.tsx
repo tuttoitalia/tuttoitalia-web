@@ -181,7 +181,19 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
     return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
   }, [nelPaese])
   // «In evidenza»: i Media Partner in programma (nel paese scelto), fino a cinque
-  const evidenza = useMemo(() => nelPaese.filter(e => e.mediaPartner && e.image).slice(0, 5), [nelPaese])
+  // Un artista con piu' date (Brignano: Berna, Zurigo, Zurigo in tre sere) occupa un posto solo: la sua
+  // prima data, con il numero delle altre. Stesso titolo o stessa locandina = stesso artista.
+  const evidenza = useMemo(() => {
+    const chiave = (e: Evento) => e.title.trim().toLowerCase()
+    const scelti: { e: Evento; altre: number }[] = []
+    for (const e of nelPaese) {
+      if (!e.mediaPartner || !e.image) continue
+      const gia = scelti.find(x => chiave(x.e) === chiave(e) || x.e.image === e.image)
+      if (gia) gia.altre++
+      else scelti.push({ e, altre: 0 })
+    }
+    return scelti.slice(0, 5)
+  }, [nelPaese])
   const mostraEvidenza = !q.trim() && !soloMP && evidenza.length > 0 && (vista === 'lista' || vista === 'griglia') && !cittaSel.length
 
   return (
@@ -298,7 +310,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
             <button onClick={() => setSoloMP(true)} className="font-sans font-semibold text-[13.5px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">{B.tuttiMP} ›</button>
           </div>
           <div className={`grid gap-4 ${evidenza.length >= 3 ? 'md:grid-cols-[1.3fr_1fr_1fr]' : evidenza.length === 2 ? 'md:grid-cols-2' : ''}`}>
-            {evidenza.map((e, i) => <CardEvidenza key={e.id} e={e} grande={i === 0 && evidenza.length >= 3} />)}
+            {evidenza.map((x, i) => <CardEvidenza key={x.e.id} e={x.e} altre={x.altre} grande={i === 0 && evidenza.length >= 3} />)}
           </div>
         </section>
       )}
@@ -684,9 +696,9 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
             {e.nuovo && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-[#e6f4ec] text-[#0a7343]">{t.novita}</span>}
           </div>
         )}
-        <div className="flex sm:hidden items-center gap-2 mt-2.5"><Cuore e={e} /><BottoneBiglietti e={e} href={href} /></div>
+        <div className="flex sm:hidden items-center gap-2 mt-2.5"><Cuore e={e} /><BottoneBiglietti e={e} href={href} /><BottoneDettagli e={e} href={href} /></div>
       </div>
-      <div className="hidden sm:flex items-center gap-2"><Cuore e={e} /><BottoneBiglietti e={e} href={href} /></div>
+      <div className="hidden sm:flex items-center gap-2"><Cuore e={e} /><div className="flex flex-col items-stretch gap-2"><BottoneBiglietti e={e} href={href} /><BottoneDettagli e={e} href={href} /></div></div>
     </article>
   )
 }
@@ -729,11 +741,11 @@ function CardFoto({ e }: { e: Evento }) {
 }
 
 // --- Testi della versione B, nelle quattro lingue ---------------------------
-const TB: Record<Lang, { etichetta: string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; app: (n: number) => string }> = {
-  it: { etichetta: 'Calendario · aggiornato ogni giorno', nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Tutti i Media Partner', biglietti: 'Biglietti', scheda: 'Scheda', app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
-  de: { etichetta: 'Kalender · täglich aktualisiert', nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Media Partner', biglietti: 'Tickets', scheda: 'Details', app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
-  fr: { etichetta: 'Agenda · mis à jour chaque jour', nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Tous les Media Partner', biglietti: 'Billets', scheda: 'Fiche', app: n => `${n} rendez-vous` },
-  en: { etichetta: 'Calendar · updated every day', nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'All Media Partners', biglietti: 'Tickets', scheda: 'Details', app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
+const TB: Record<Lang, { etichetta: string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
+  it: { etichetta: 'Calendario · aggiornato ogni giorno', nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Tutti i Media Partner', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
+  de: { etichetta: 'Kalender · täglich aktualisiert', nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Media Partner', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
+  fr: { etichetta: 'Agenda · mis à jour chaque jour', nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Tous les Media Partner', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
+  en: { etichetta: 'Calendar · updated every day', nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'All Media Partners', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
 }
 
 // Titolo del mese: filo nero sopra, mese grande, quanti appuntamenti
@@ -748,8 +760,9 @@ function TitoloMese({ label, n }: { label: string; n: number }) {
 }
 
 // Locandina grande di «In evidenza»: foto piena, sfumatura, etichetta dorata, titolo bianco
-function CardEvidenza({ e, grande }: { e: Evento; grande: boolean }) {
+function CardEvidenza({ e, grande, altre = 0 }: { e: Evento; grande: boolean; altre?: number }) {
   const lang = useContext(LinguaCtx)
+  const B = TB[lang]
   const href = eventoPathL(e.slug, lang)
   return (
     <article className={`group relative rounded-[22px] overflow-hidden bg-night ${grande ? 'md:row-span-2 min-h-[440px] md:min-h-[560px]' : 'min-h-[320px] md:min-h-[272px]'}`}>
@@ -764,6 +777,7 @@ function CardEvidenza({ e, grande }: { e: Evento; grande: boolean }) {
           <span className="inline-flex items-center gap-1.5 bg-gradient-to-br from-[#f7d774] to-[#d9a520] text-[#3d2a00] font-sans font-extrabold text-[10.5px] tracking-[.1em] uppercase px-2.5 py-1.5 rounded-full"><Stella /> Media Partner</span>
           <span className={`block font-sans font-extrabold tracking-[-.02em] leading-[1.06] mt-2.5 mb-1.5 ${grande ? 'text-[30px] sm:text-[40px]' : 'text-[22px] sm:text-[24px]'}`}>{e.title}</span>
           <span className="block font-sans font-semibold text-[14px] text-white/90">{[dataConGiornoEv(e.date, lang) + oraEv(e.time, lang), nomeCitta(e.city, lang)].filter(Boolean).join(' · ')}</span>
+          {altre > 0 && <span className="mt-2 inline-block rounded-full bg-white/20 backdrop-blur px-2.5 py-1 font-sans font-bold text-[12.5px] text-white">{B.altreDate(altre)}</span>}
         </span>
       </Link>
       <div className="absolute top-3.5 right-3.5 z-10"><Cuore e={e} sopraLaFoto /></div>
@@ -771,10 +785,21 @@ function CardEvidenza({ e, grande }: { e: Evento; grande: boolean }) {
   )
 }
 
+// «Dettagli» sotto «Biglietti»: porta alla scheda. Non serve quando il bottone principale e' gia' la scheda.
+function BottoneDettagli({ e, href }: { e: Evento; href: string }) {
+  const B = TB[useContext(LinguaCtx)]
+  if (!e.ticketUrl || e.soldOut) return null
+  return (
+    <Link href={href} className="inline-flex items-center justify-center h-[40px] px-4 sm:px-5 rounded-full border-[1.5px] border-ink bg-page text-ink font-sans font-bold text-[13.5px] whitespace-nowrap hover:bg-ink hover:text-[rgb(var(--bg))] transition-colors">
+      {B.dettagli}
+    </Link>
+  )
+}
+
 // Bottone d'azione: biglietteria ufficiale se la conosciamo, altrimenti la scheda
 function BottoneBiglietti({ e, href }: { e: Evento; href: string }) {
   const B = TB[useContext(LinguaCtx)]
-  const cls = `inline-flex items-center h-[40px] px-4 sm:px-5 rounded-full font-sans font-bold text-[13.5px] whitespace-nowrap transition-colors ${
+  const cls = `inline-flex items-center justify-center h-[40px] px-4 sm:px-5 rounded-full font-sans font-bold text-[13.5px] whitespace-nowrap transition-colors ${
     e.mediaPartner ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'bg-ink text-[rgb(var(--bg))] hover:bg-black'}`
   return e.ticketUrl && !e.soldOut
     ? <a href={e.ticketUrl} target="_blank" rel="noopener" className={cls}>{B.biglietti}</a>
