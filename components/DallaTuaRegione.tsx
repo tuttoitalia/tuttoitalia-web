@@ -166,7 +166,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         const cards = perVicinanza(perZona[zona] || [], posizione).slice(0, quante)
         if (!cards.length) return null
         return (
-          <section key={zona} data-z={zona} className="zona-band container-tt mb-14">
+          <section key={zona} data-z={zona} className="zona-band container-tt mb-6">
             <div className="bordered-title flex items-center justify-between gap-3 flex-wrap">
               <h2 className="bt-heading">{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
               <label className="flex items-center gap-1.5 text-[13px] text-corpo">
