@@ -115,3 +115,14 @@ jobs:
         env:
           SSH_KEY: ${{ secrets.HOSTPOINT_SSH_KEY }}
         run: bash scripts/estrai-server.sh "deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      # tuttoitalia.de: stessa sincronizzazione, build statica a parte (scripts/deploy-de.sh).
+      # Mai bloccante per www.
+      - name: Aggiorna tuttoitalia.de
+        if: inputs.prova != 'si'
+        continue-on-error: true
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: bash scripts/deploy-de.sh
