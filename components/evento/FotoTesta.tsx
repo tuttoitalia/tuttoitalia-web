@@ -13,7 +13,8 @@ import { partiDataEv, nomeCitta } from '@/lib/eventi-i18n'
 //    banner orizzontale: si mostra intera come la contenuta;
 //  - grafica: nessuna foto di nessun tipo: riquadro scuro con la data in grande. Il
 //    titolo resta solo nell'h1 sotto.
-const CORNICE = 'relative overflow-hidden aspect-[4/3] sm:aspect-[2/1]'
+// Testata a tutta larghezza (ottobre 2026): su schermo largo 5:2, se no la foto riempirebbe lo schermo.
+const CORNICE = 'relative overflow-hidden aspect-[4/3] sm:aspect-[2/1] lg:aspect-[5/2]'
 
 export default function FotoTesta({ titolo, data, citta, foto, lang = 'it' }: {
   lang?: Lang
@@ -28,7 +29,7 @@ export default function FotoTesta({ titolo, data, citta, foto, lang = 'it' }: {
     return (
       <div className={`${CORNICE} bg-line`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...imgProps(h.src, '(min-width: 1280px) 860px, (min-width: 1024px) 66vw, 100vw', [480, 640, 960, 1200, 1600])}
+        <img {...imgProps(h.src, '(min-width: 1320px) 1290px, 100vw', [480, 640, 960, 1200, 1600])}
           alt={titolo} fetchPriority="high"
           // Senza dati sui volti la parte alta della foto: li' stanno le teste.
           style={stileFotoCentrata(h.focus, 2) ?? { objectPosition: '50% 22%' }}
@@ -57,7 +58,7 @@ export default function FotoTesta({ titolo, data, citta, foto, lang = 'it' }: {
 
   const p = partiDataEv(data, lang)
   return (
-    <div className="relative overflow-hidden aspect-[16/9] sm:aspect-[3/1] bg-night">
+    <div className="relative overflow-hidden aspect-[16/9] sm:aspect-[3/1] lg:aspect-[4/1] bg-night">
       <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-black/25 to-black/55" aria-hidden />
       {p && (
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-6" aria-hidden>

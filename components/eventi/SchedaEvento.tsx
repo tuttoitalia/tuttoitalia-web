@@ -14,9 +14,13 @@ import BannerSlot from '@/components/BannerSlot'
 import EventoCard from '@/components/EventoCard'
 import { datiArtista, type DatiArtista, type StatoDataTour } from '@/lib/artista-evento'
 import { fotoScheda, partiData } from '@/lib/evento-vista'
-import FotoTesta from '@/components/evento/FotoTesta'
-import InfoEvento from '@/components/evento/InfoEvento'
-import BoxBiglietti from '@/components/evento/BoxBiglietti'
+import TestataEvento from '@/components/evento/TestataEvento'
+import InBreve from '@/components/evento/InBreve'
+import NavSezioni from '@/components/evento/NavSezioni'
+import SezioneBiglietti from '@/components/evento/SezioneBiglietti'
+import LuogoEvento from '@/components/evento/LuogoEvento'
+import BarraBiglietti from '@/components/evento/BarraBiglietti'
+import { TS } from '@/components/evento/testi-scheda'
 import BoxTappa from '@/components/evento/BoxTappa'
 import PosterUfficiale from '@/components/evento/PosterUfficiale'
 import CalendarioDate from '@/components/evento/CalendarioDate'
@@ -355,13 +359,36 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
     slug: g.slug, title: g.title, data: dataL(g.date, lang), count: g.count, images: g.images.slice(0, 40),
   }))
 
-  // Riquadro giallo con fondo crema per i Media Partner, come su Base44.
+  // Testo dell'evento in un riquadro: giallo con fondo crema per i Media Partner, come su Base44.
   const cornice = e.mediaPartner
     ? 'border-2 border-[#e6b422] bg-[#fffdf2] dark:border-[#a37f12] dark:bg-[#24211a]'
     : 'border border-line bg-card'
+  const s = TS[lang]
+  const url = eventoUrlL(e.slug, lang)
+  const annullataTutta = annullata || e.stato === 'Annullato'
+  const rimandataTutta = rimandata || e.stato === 'Rimandato'
+  // barra fissa dei biglietti su telefono: solo se si possono davvero comprare
+  const barra = !e.passato && !annullataTutta && !e.soldOut && !!e.ticketUrl
+  const haBiglietti = e.passato || annullataTutta || !!(e.ticketUrl || e.ticketUrl2 || e.ticketInfo || e.price || e.soldOut || e.freeEntry)
+  const haLuogo = !!(e.venue || e.address || e.city)
+  const gallerieEvento = galleriePerEvento(e.id)
+  const haFoto = gallerie.length > 0 || gallerieEvento.length > 0
+  const artista = d?.nome || e.title.split(/,|:| - | \| /)[0].trim()
+  const avviso = <AvvisoArtista modo="bottone" artista={artista} lang={lang} />
+  const SCROLL = 'scroll-mt-[calc(var(--hdr-h,64px)+76px)]'
+
+  const voci = [
+    { id: 'panoramica', testo: s.navPanoramica },
+    ...(haBiglietti ? [{ id: 'biglietti', testo: s.navBiglietti }] : []),
+    ...(haLuogo ? [{ id: 'luogo', testo: s.navLuogo }] : []),
+    ...(d && haCalendario ? [{ id: 'date', testo: s.navDate }] : []),
+    ...(d && articoli.length > 0 ? [{ id: 'articoli', testo: s.navArticoli }] : []),
+    ...(haFoto ? [{ id: 'foto', testo: s.navFoto }] : []),
+    { id: 'domande', testo: s.navDomande },
+  ]
 
   return (
-    <div className="ev-scheda">
+    <div className={`ev-scheda ${barra ? 'pb-[88px] lg:pb-0' : ''}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(e, d?.statoCorrente ?? null, lang) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbLd(e, lang) }} />
 
@@ -382,127 +409,119 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
         </nav>
       </div>
 
-      {/* ===== Scheda: riquadro a sinistra, locandina e tour a destra =====
-          Sotto lg tutto in una colonna, nell'ordine foto, titolo e info, biglietti,
-          locandina, tappa e tour, banner, testo: la colonna destra e' "display: contents"
-          cosi' i suoi riquadri si mescolano a quelli di sinistra. L'ordine a schermo e' lo
-          stesso del codice (chi usa la tastiera o uno screen reader non salta su e giu per
-          la pagina): il banner sta quindi prima del testo, non dopo. Da lg il riquadro di
-          sinistra e' uno solo (testata e testo) e la colonna destra gli sta accanto. */}
+      {/* Un solo contenitore per tutta la scheda: il menu delle sezioni resta fisso fino in fondo. */}
       <div className="container-tt">
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,390px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,420px)] gap-x-8 gap-y-5 lg:gap-y-0 lg:grid-rows-[auto_1fr] items-start">
+        {/* ===== Testata premium: foto, titolo, data, luogo, biglietti, calendario, condividi ===== */}
+        <TestataEvento e={e} foto={foto} lang={lang} annullata={annullataTutta} rimandata={rimandataTutta} url={url} dataLunga={dataLunga} />
 
-          {/* testata: foto, titolo, informazioni, biglietti */}
-          <div className={`order-1 min-w-0 overflow-hidden rounded-2xl lg:rounded-b-none lg:border-b-0 lg:col-start-1 lg:row-start-1 ${cornice}`}>
-            <FotoTesta titolo={e.title} data={e.date} citta={e.city} foto={foto} lang={lang} />
-            <div className="p-5 sm:p-8">
-              <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[40px] sm:leading-[48px] tracking-[-.02em]">
-                {e.title}
-              </h1>
-              <p className="font-sans text-[16px] sm:text-[17px] leading-[26px] text-corpo mt-2">
-                {[dataLunga, e.time, e.venue, citta].filter(Boolean).join(' · ')}
-              </p>
-              {/* badge di stato */}
-              <div className="flex flex-wrap gap-2 mt-4 empty:hidden">
-                {/* Chi arriva da una ricerca deve capire in un colpo d'occhio che
-                    l'evento e' gia' passato, prima di cercare i biglietti. */}
-                {e.passato && <span className={`${BADGE} bg-ink text-page`}>{t.concluso}</span>}
-                {e.mediaPartner && <span className={`${BADGE} bg-[#f7c948] text-[#3d2a00]`}>Media Partner</span>}
-                {annullata && <span className={`${BADGE} bg-[#9b1c1c] text-white`}>{t.annullato}</span>}
-                {rimandata && <span className={`${BADGE} bg-[#8a5a00] text-white`}>{t.rimandato}</span>}
-                {!e.passato && !annullata && e.soldOut && <span className={`${BADGE} bg-night text-white ring-1 ring-white/25`}>Sold out</span>}
-                {!e.passato && !annullata && e.lastTickets && !e.soldOut && <span className={`${BADGE} bg-[#8a5a00] text-white`}>{t.ultimiBiglietti}</span>}
-                {e.freeEntry && <span className={`${BADGE} bg-[#0a7d33] text-white`}>{t.ingressoLibero}</span>}
-              </div>
+        {/* ===== In breve: data, porte, inizio, sala, citta, prezzo, biglietti, categoria ===== */}
+        <InBreve e={e} lang={lang} annullata={annullataTutta} rimandata={rimandataTutta}
+          cittaHref={hc ? hubPath(hc, lang) : null} categoriaHref={hcat ? hubPath(hcat, lang) : null} />
 
-              {/* A due colonne (informazioni e biglietti) solo dove il riquadro e' largo abbastanza:
-                  fra lg e xl il riquadro e' stretto, il box biglietti va sotto le informazioni */}
-              <div className="mt-8 grid gap-7 md:grid-cols-[minmax(0,1fr)_minmax(0,290px)] lg:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,290px)] md:gap-8 md:items-start">
-                <InfoEvento e={e} mappa={maps} lang={lang}
-                  cittaHref={hc ? hubPath(hc, lang) : null} categoriaHref={hcat ? hubPath(hcat, lang) : null} />
-                <BoxBiglietti e={e} dataLunga={dataLunga} annullato={annullata} lang={lang} />
+        <NavSezioni voci={voci} etichetta={s.sezioni} />
+
+        {/* ===== Corpo: a sinistra testo, biglietti e luogo; a destra concorso, locandina, tour, banner =====
+            Sotto lg una colonna sola: la colonna destra e' "display: contents" e i suoi riquadri si
+            mettono in fila con order (concorso subito in alto, locandina dopo il luogo). */}
+        <div className="mt-8 grid lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,410px)] gap-x-10 gap-y-10 items-start">
+          <div className="order-2 lg:order-none lg:col-start-1 lg:row-start-1 min-w-0 space-y-12">
+            <section id="panoramica" aria-labelledby="ev-panoramica-titolo" className={SCROLL}>
+              <h2 id="ev-panoramica-titolo" className="font-sans font-extrabold text-ink text-[24px] sm:text-[28px] tracking-[-.025em]">{s.lEvento}</h2>
+              <div className={`ev-testo mt-4 min-w-0 rounded-2xl px-5 py-6 sm:p-8 ${cornice}`}>
+                {e.description
+                  // Il titolo della pagina e' l'unico h1: un h1 dentro il testo scritto nel gestionale (58 eventi su 187) diventa h2.
+                  ? <div className="article-body" dangerouslySetInnerHTML={{ __html: declassaH1(e.description) }} />
+                  : <p className="font-sans text-[17px] leading-[28px] text-corpo">
+                      {[e.title, e.venue, citta].filter(Boolean).join(', ')}
+                      {e.date ? `, ${dataLunga}.` : '.'} {t.fallback}
+                    </p>}
+                {/* link breve, da copiare e mandare su WhatsApp */}
+                <LinkBreve url={linkBreveSito('e', e.id)} lang={lang} className="mt-6" />
               </div>
-              {/* link breve, da copiare e mandare su WhatsApp */}
-              <LinkBreve url={linkBreveSito('e', e.id)} lang={lang} className="mt-6" />
-              {/* avviso email per le nuove date dell'artista (membri) */}
-              <AvvisoArtista modo="bottone" artista={d?.nome || e.title.split(/,|:| - | \| /)[0].trim()} lang={lang} />
-            </div>
+              {!haBiglietti && avviso}
+            </section>
+
+            {haBiglietti && (
+              <SezioneBiglietti e={e} lang={lang} annullata={annullataTutta} dataLunga={dataLunga}>
+                {/* avviso email per le nuove date dell'artista (membri) */}
+                {avviso}
+              </SezioneBiglietti>
+            )}
+
+            {haLuogo && <LuogoEvento e={e} lang={lang} mappa={maps} cittaHref={hc ? hubPath(hc, lang) : null} />}
           </div>
 
-          {/* colonna destra: locandina, tour, banner */}
-          <aside aria-label={t.locandinaTour} className="contents lg:block lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-stretch lg:space-y-6">
+          <aside aria-label={t.locandinaTour} className="contents lg:block lg:col-start-2 lg:row-start-1 lg:self-stretch lg:space-y-6">
+            {concorso && <BoxConcorsoEvento concorso={concorsoInLingua(concorso, lang)} lang={lang} className="order-1 lg:order-none" />}
             {foto.poster && (
               <PosterUfficiale src={foto.poster.src} w={foto.poster.w} h={foto.poster.h}
-                titolo={e.title} mediaPartner={e.mediaPartner} lang={lang} className="order-2 lg:order-none w-full max-w-[460px] mx-auto lg:max-w-none" />
+                titolo={e.title} mediaPartner={e.mediaPartner} lang={lang} className="order-3 lg:order-none w-full max-w-[460px] mx-auto lg:max-w-none" />
             )}
-            {concorso && <BoxConcorsoEvento concorso={concorsoInLingua(concorso, lang)} lang={lang} className="order-3 lg:order-none" />}
-            {d && <BoxTappa dati={d} haCalendario={haCalendario} lang={lang} className="order-3 lg:order-none" />}
-            <div className="order-4 lg:order-none ev-banner-fisso w-full max-w-[460px] mx-auto lg:max-w-none">
+            {d && <BoxTappa dati={d} haCalendario={haCalendario} lang={lang} className="order-4 lg:order-none" />}
+            <div className="order-5 lg:order-none ev-banner-fisso w-full max-w-[460px] mx-auto lg:max-w-none">
               <BannerSlot slot="evento-sidebar" variant="sidebar" lang={lang} label="top" />
             </div>
           </aside>
-
-          {/* testo dell'evento */}
-          <div className={`order-5 lg:order-none ev-testo min-w-0 rounded-2xl px-5 sm:px-8 pb-5 sm:pb-8 pt-6 lg:pt-0 lg:rounded-t-none lg:border-t-0 lg:col-start-1 lg:row-start-2 ${cornice}`}>
-            <div className="lg:border-t lg:border-line lg:pt-8">
-              {e.description
-                // Il titolo della pagina e' l'unico h1: un h1 dentro il testo scritto nel gestionale (58 eventi su 187) diventa h2.
-                ? <div className="article-body" dangerouslySetInnerHTML={{ __html: declassaH1(e.description) }} />
-                : <p className="font-sans text-[17px] leading-[28px] text-corpo">
-                    {[e.title, e.venue, citta].filter(Boolean).join(', ')}
-                    {e.date ? `, ${dataLunga}.` : '.'} {t.fallback}
-                  </p>}
-            </div>
-          </div>
         </div>
-      </div>
 
-      {/* ===== Sezioni a tutta larghezza: si mostrano solo se hanno qualcosa ===== */}
-      <div className="container-tt">
+        {/* ===== Sezioni a tutta larghezza: si mostrano solo se hanno qualcosa ===== */}
         {d && haCalendario && (
           <CalendarioDate nome={d.nome} righe={righe} aggiornato={aggiornato} sitoWeb={d.sitoWeb} lang={lang} />
         )}
         {d && articoli.length > 0 && (
-          <ArticoliArtista nome={d.nome} articoli={articoli} totale={d.articoliTotale} tagSlug={d.tagSlug} lang={lang} />
+          <div id="articoli" className={SCROLL}>
+            <ArticoliArtista nome={d.nome} articoli={articoli} totale={d.articoliTotale} tagSlug={d.tagSlug} lang={lang} />
+          </div>
         )}
-        {d && gallerie.length > 0 && <GallerieArtista nome={d.nome} gallerie={gallerie} lang={lang} />}
-        {/* Gallerie fotografiche di questo evento (www.tuttoitalia.ch/foto, prime 5 dal vecchio sito) */}
-        {galleriePerEvento(e.id).map(g => (
-          <section key={g.slug} aria-label={TITOLO_GALLERIA[lang]} className="mt-14">
-            <div className="bordered-title"><h2 className="bt-heading">{TITOLO_GALLERIA[lang]}</h2></div>
-            <Link href={`/foto/${g.slug}`} className="group grid sm:grid-cols-[minmax(0,320px)_1fr] gap-5 items-center">
-              <div className="aspect-[4/3] overflow-hidden rounded-xl bg-line/50">
-                {g.copertina && /* eslint-disable-next-line @next/next/no-img-element */
-                  <img {...imgProps(g.copertina, '(min-width:640px) 320px, 100vw', [480, 640])} alt={g.titolo} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />}
-              </div>
-              <div>
-                <p className="card-title group-hover:text-primary">{g.titolo}</p>
-                <p className="font-sans text-[15px] text-corpo mt-1">{[dataGalleria(g.data), `${g.foto.length} ${FOTO[lang]}`].filter(Boolean).join(' · ')}</p>
-                <p className="font-sans text-[15px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] font-semibold mt-2">{GUARDA[lang]} ›</p>
-              </div>
-            </Link>
+        {haFoto && (
+          <div id="foto" className={SCROLL}>
+            {d && gallerie.length > 0 && <GallerieArtista nome={d.nome} gallerie={gallerie} lang={lang} />}
+            {/* Gallerie fotografiche di questo evento (www.tuttoitalia.ch/foto, prime 5 dal vecchio sito) */}
+            {gallerieEvento.map(g => (
+              <section key={g.slug} aria-label={TITOLO_GALLERIA[lang]} className="mt-14">
+                <div className="bordered-title"><h2 className="bt-heading">{TITOLO_GALLERIA[lang]}</h2></div>
+                <Link href={`/foto/${g.slug}`} className="group grid sm:grid-cols-[minmax(0,320px)_1fr] gap-5 items-center">
+                  <div className="aspect-[4/3] overflow-hidden rounded-xl bg-line/50">
+                    {g.copertina && /* eslint-disable-next-line @next/next/no-img-element */
+                      <img {...imgProps(g.copertina, '(min-width:640px) 320px, 100vw', [480, 640])} alt={g.titolo} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />}
+                  </div>
+                  <div>
+                    <p className="card-title group-hover:text-primary">{g.titolo}</p>
+                    <p className="font-sans text-[15px] text-corpo mt-1">{[dataGalleria(g.data), `${g.foto.length} ${FOTO[lang]}`].filter(Boolean).join(' · ')}</p>
+                    <p className="font-sans text-[15px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] font-semibold mt-2">{GUARDA[lang]} ›</p>
+                  </div>
+                </Link>
+              </section>
+            ))}
+          </div>
+        )}
+        <div id="domande" className={SCROLL}>
+          <FaqSezione faq={faqEvento(e, { annullata: annullataTutta, rimandata: rimandataTutta }, lang)} className="mt-14" titolo={t.domandeFrequenti} />
+          {/* Voti dei membri da 1 a 5 stelle (con commento), poi domande e commenti */}
+          <VotiEvento eventoId={e.id} lang={lang} />
+          {/* Domande e commenti dei lettori: privata alla redazione, domanda pubblica, commento */}
+          <DomandeEvento eventoId={e.id} titolo={e.title} lang={lang} dataEvento={e.date ? `${dataLunga}${oraEv(e.time, lang)}` : null} />
+        </div>
+
+        {/* ===== Eventi correlati ===== */}
+        {rel.length > 0 && (
+          <section aria-labelledby="ev-altri-titolo" className="mt-14 mb-6">
+            <div className="bordered-title"><h2 id="ev-altri-titolo" className="bt-heading">{t.altriEventi}</h2></div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[30px] gap-y-9">
+              {rel.map(r => <EventoCard key={r.id} e={r} lang={lang} />)}
+            </div>
+            <div className="mt-8 text-center">
+              <a href={eventiUrlL(lang)} className="inline-flex items-center h-[46px] px-6 rounded-full border-[1.5px] border-ink font-sans font-bold text-[15px] text-ink hover:bg-ink hover:text-[rgb(var(--bg))] transition-colors">
+                {t.calendarioCompleto}
+              </a>
+            </div>
           </section>
-        ))}
-        <FaqSezione faq={faqEvento(e, { annullata: annullata || e.stato === 'Annullato', rimandata: rimandata || e.stato === 'Rimandato' }, lang)} className="mt-14" titolo={t.domandeFrequenti} />
-        {/* Voti dei membri da 1 a 5 stelle (con commento), poi domande e commenti */}
-        <VotiEvento eventoId={e.id} lang={lang} />
-        {/* Domande e commenti dei lettori: privata alla redazione, domanda pubblica, commento */}
-        <DomandeEvento eventoId={e.id} titolo={e.title} lang={lang} dataEvento={e.date ? `${dataLunga}${oraEv(e.time, lang)}` : null} />
+        )}
       </div>
 
-      {/* ===== Eventi correlati ===== */}
-      {rel.length > 0 && (
-        <section aria-labelledby="ev-altri-titolo" className="container-tt mt-14 mb-6">
-          <div className="bordered-title"><h2 id="ev-altri-titolo" className="bt-heading">{t.altriEventi}</h2></div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[30px] gap-y-9">
-            {rel.map(r => <EventoCard key={r.id} e={r} lang={lang} />)}
-          </div>
-          <div className="mt-8 text-center">
-            <a href={eventiUrlL(lang)} className="font-sans text-[15px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">
-              {t.calendarioCompleto}
-            </a>
-          </div>
-        </section>
+      {barra && (
+        <BarraBiglietti titolo={e.title} quando={[dataLunga + oraEv(e.time, lang), citta].filter(Boolean).join(' · ')}
+          href={e.ticketUrl!} etichetta={s.biglietti} oro={e.mediaPartner} osserva="ev-cta" />
       )}
     </div>
   )
