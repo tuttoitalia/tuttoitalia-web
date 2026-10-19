@@ -94,8 +94,9 @@ function corpoConBanner(htmlOriginale: string, lang: string) {
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
       out.push(
         // Inserto centrato, ridotto del 20% (15.10.2026): sul telefono l'80% della colonna
-        // (prima tutta), da tablet in su il 40% (prima la meta').
-        <div key={'b' + i} className="my-16 mx-auto w-[80%] sm:w-2/5">
+        // (prima tutta), da tablet in su il 40% (prima la meta'). Su desktop (lg) il 48%:
+        // +20% chiesto il 19.10.2026, solo desktop.
+        <div key={'b' + i} className="my-16 mx-auto w-[80%] sm:w-2/5 lg:w-[48%]">
           <BannerSlot slot={`articolo-inline-${messi + 1}`} variant="square" lang={lang} label="top" boxed />
         </div>,
       )
