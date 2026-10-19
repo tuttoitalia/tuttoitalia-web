@@ -208,7 +208,10 @@ function jsonLd(e: Evento, statoData: StatoDataTour | null, lang: Lang): string 
     isAccessibleForFree: e.freeEntry,
     url: eventoUrlL(e.slug, lang),
   }
-  if (e.endISO) data.endDate = e.endISO
+  // Search Console: "Campo mancante endDate" (230 schede, ottobre 2026). Quasi tutti sono
+  // concerti di una sera senza orario di fine a database: endDate = inizio, come gia' fa
+  // tuttoitalia.de. Un orario di fine inventato sarebbe un dato falso.
+  data.endDate = e.endISO || start
   // "Campo mancante description": 34 eventi su 187 la descrizione a database non
   // ce l'hanno (i tour esteri arrivano dalle biglietterie con solo data e luogo).
   // Si ripiega sulla stessa frase che finisce nel meta description della pagina,
