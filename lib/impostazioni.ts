@@ -42,11 +42,23 @@ export type QuantitaHome = {
   rubrica: number   // ogni rubrica in home
 }
 
+/** Appuntamento del calendario in cima a una rubrica (gestionale: Menu & Home sito > Appuntamenti). */
+export type Appuntamento = {
+  id: string
+  rubrica: string   // slug italiano della rubrica
+  titolo: string
+  luogo?: string
+  articolo?: string  // slug dell'articolo del bottone «Dettagli»
+  giorni: { data: string; dalle?: string; alle?: string }[]
+  visibile?: boolean
+}
+
 type Impostazioni = {
   menu?: Partial<Record<Lang, VoceMenu[]>>
   home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome>; quantita?: Partial<QuantitaHome> }
   speciali?: Speciale[]
   pagine?: Record<string, { bannerTop?: boolean }>
+  appuntamenti?: Appuntamento[]
 }
 
 const I = senzaTrattinoDeep(dati) as Impostazioni
@@ -91,6 +103,11 @@ export function tuttiSpeciali(): Speciale[] {
 
 export function specialiDi(lang: Lang): Speciale[] {
   return tuttiSpeciali().filter(s => s.lang === lang)
+}
+
+/** Tutti gli appuntamenti salvati nel gestionale (anche passati o nascosti: filtra lib/appuntamenti.ts). */
+export function tuttiAppuntamenti(): Appuntamento[] {
+  return Array.isArray(I.appuntamenti) ? I.appuntamenti : []
 }
 
 export function specialeBySlug(slug: string): Speciale | undefined {

@@ -71,6 +71,7 @@ async function main() {
     home: valore('home') ?? attuale.home ?? {},
     speciali: valore('speciali') ?? attuale.speciali ?? [],
     pagine: valore('pagine') ?? attuale.pagine ?? {},
+    appuntamenti: valore('appuntamenti') ?? attuale.appuntamenti ?? [],
   }
 
   const voci = Object.values(nuovo.menu).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0)

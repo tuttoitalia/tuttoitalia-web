@@ -16,6 +16,8 @@ import ElencoMosaico from '@/components/rubrica/ElencoMosaico'
 import BadgeMediaPartner, { CORNICE_MEDIA_PARTNER } from '@/components/rubrica/BadgeMediaPartner'
 import { articoloMediaPartner } from '@/lib/box-auto'
 import PaginazioneRubrica from '@/components/rubrica/PaginazioneRubrica'
+import AppuntamentiRubrica from '@/components/rubrica/AppuntamentiRubrica'
+import { appuntamentiRubrica } from '@/lib/appuntamenti'
 import { SITO, CODA_TITOLO, lettereDi, descrizioneDi, nomeRubrica, HOME_LINGUA, LINGUA_LD } from '@/components/rubrica/testi'
 
 export function generateStaticParams() {
@@ -190,6 +192,8 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
             </p>
           </div>
         )}
+        {/* Calendario degli appuntamenti della rubrica: solo se ce ne sono in arrivo (gestionale: Menu & Home sito > Appuntamenti) */}
+        <AppuntamentiRubrica appuntamenti={appuntamentiRubrica(slug, lang)} lang={lang} />
         <div className="border-t-[1.5px] border-black pt-4">
           <h2 className="font-cooper font-bold text-[19px] leading-[22px] text-ink">{ULTIME[lang]}</h2>
         </div>
