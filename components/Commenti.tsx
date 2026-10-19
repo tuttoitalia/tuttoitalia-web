@@ -124,21 +124,19 @@ export default function Commenti({ slug, lang: langProp }: { slug: string; lang?
   const figli = (id: string) => lista.filter(c => c.parent_id === id)
 
   return (
-    <section className="bg-card">
-      <div className="container-tt py-6">
+    // Compatto (19.10.2026): titolo e spunto della redazione in testa, niente fascia colorata
+    // ne' riquadri doppi; stessa colonna (760px) di «La tua opinione conta».
+    <section className="container-tt mt-6">
         <div className="max-w-[760px] mx-auto">
-          <div className="flex items-baseline justify-between border-b border-line pb-3 mb-4">
-            <h2 className="font-cooper font-bold text-ink text-[21px] sm:text-[24px]">{t.titolo}</h2>
-            {stato === 'on' && <span className="meta-text">{lista.length}</span>}
+          <div className="flex items-baseline gap-2">
+            <h2 className="font-cooper font-bold text-ink text-[18px] leading-6">{t.titolo}</h2>
+            {stato === 'on' && lista.length > 0 && <span className="meta-text">({lista.length})</span>}
           </div>
 
           {/* Spunto della redazione (sempre attribuito, mai un finto lettore) */}
-          <div className="rounded-xl border border-line bg-page p-4 mb-5">
-            <div className="uppercase-cat !no-underline text-primary">{t.spunto}</div>
-            <p className="font-sans text-[15px] leading-6 text-corpo mt-1.5">
-              {spunto || t.invitoTesto}
-            </p>
-          </div>
+          <p className="font-sans text-[14px] leading-6 text-corpo mt-1 mb-3">
+            <span className="font-semibold text-primary">{t.spunto}:</span> {spunto || t.invitoTesto}
+          </p>
 
           {stato === 'loading' && <p className="meta-text">{t.caricamento}</p>}
 
@@ -156,7 +154,7 @@ export default function Commenti({ slug, lang: langProp }: { slug: string; lang?
               )}
 
               {/* Lista commenti */}
-              <div className="mt-6 space-y-6">
+              <div className={radici.length ? 'mt-6 space-y-6' : 'mt-2'}>
                 {radici.length === 0 && <p className="meta-text">{t.nessuno}</p>}
                 {radici.map(c => (
                   <CommentoRiga key={c.id} c={c} figli={figli(c.id)} t={t} slug={slug} membro={membro} onCambia={carica} />
@@ -165,7 +163,6 @@ export default function Commenti({ slug, lang: langProp }: { slug: string; lang?
             </>
           )}
         </div>
-      </div>
     </section>
   )
 }
@@ -256,22 +253,22 @@ export function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci,
   }
 
   return (
-    <div className={compatto ? '' : 'rounded-2xl border border-line bg-page p-4 sm:p-5'}>
-      {!compatto && (
-        <div className="flex items-center justify-between mb-3">
-          <span className="font-sans text-[14px] text-ink">{t.ciao}, {membro!.nome}</span>
-          {onEsci && <button type="button" onClick={onEsci} className="text-[13px] text-meta hover:text-primary">{t.esci}</button>}
-        </div>
-      )}
+    <div>
       <textarea
-        value={testo} onChange={e => setTesto(e.target.value)} rows={compatto ? 2 : 3}
+        value={testo} onChange={e => setTesto(e.target.value)} rows={2}
         placeholder={parentId ? t.rispondi + '…' : t.scrivi}
         className="w-full resize-y rounded-xl border border-line bg-card px-3 py-2 font-sans text-[15px] text-ink placeholder:text-meta focus:outline-none focus:border-primary"
       />
       {err && <p className="text-[13px] text-primary mt-1">{err}</p>}
-      <div className="flex justify-end mt-2">
+      <div className="flex items-center justify-between gap-3 mt-2">
+        {!compatto ? (
+          <span className="font-sans text-[13px] text-meta min-w-0 truncate">
+            {t.ciao}, {membro!.nome}
+            {onEsci && <> · <button type="button" onClick={onEsci} className="underline hover:text-primary">{t.esci}</button></>}
+          </span>
+        ) : <span />}
         <button type="button" onClick={invia} disabled={!testo.trim() || invio}
-          className="rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2 disabled:opacity-50 hover:bg-primary/90 transition-colors">
+          className="shrink-0 rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2 disabled:opacity-50 hover:bg-primary/90 transition-colors">
           {t.invia}
         </button>
       </div>
@@ -286,7 +283,7 @@ export function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci,
 export function AuthGate({ t, lang, onEntra }: { t: Record<string, string>; lang: string; onEntra?: (m: { token: string; nome: string }) => void }) {
   const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
   return (
-    <div className="rounded-xl border border-line bg-page px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-center sm:text-left">
+    <div className="rounded-xl border border-line bg-page px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-center sm:text-left">
       <p className="font-sans text-[15px] text-corpo">{t.soloMembri}</p>
       <div className="flex justify-center gap-2 shrink-0">
         <button type="button" onClick={() => apri('registra')}

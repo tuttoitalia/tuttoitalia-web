@@ -10,6 +10,8 @@ import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
 import MeinungConta from '@/components/MeinungConta'
 import Commenti from '@/components/Commenti'
+import CaroselloArtista from '@/components/CaroselloArtista'
+import { storieArtista } from '@/lib/storie-artista'
 import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
@@ -215,6 +217,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // «Nessuno» nel gestionale (tipo 'nessuno') spegne anche il box automatico.
   const boxScelto = a.box_cta && a.box_cta.tipo !== 'nessuno' ? a.box_cta : null
   const evAuto = a.box_cta ? [] : eventiDellArticolo(a)
+  // altri articoli e servizi fotografici sullo stesso artista (carosello sotto l'articolo)
+  const artista = lettera ? null : storieArtista(a)
   const t = UI[a.lang]
   const conPagina = tagConPagina()
   // Tag: 4-6 visibili sotto l'articolo, TUTTI nei dati strutturati (keywords)
@@ -502,6 +506,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           </aside>
         </div>
       </div>
+
+      {/* ===== Carosello: notizie e foto sullo stesso artista ===== */}
+      {artista && <CaroselloArtista nome={artista.nome} storie={artista.storie} lang={a.lang} />}
 
       {/* ===== La tua opinione conta (pollici, come 20min) ===== */}
       <MeinungConta slug={a.slug} lang={a.lang} />

@@ -53,45 +53,32 @@ export default function MeinungConta({ slug, lang: langProp }: { slug: string; l
   const tot = agg ? agg.su + agg.giu : 0
   const pctSu = tot ? Math.round((agg!.su / tot) * 100) : null
 
-  return (
-    <section className="border-t border-b border-line my-12 py-8">
-      <div className="max-w-[720px] mx-auto text-center px-4">
-        <div className="font-cooper font-bold text-ink text-[22px] sm:text-[26px]">{t.titolo}</div>
-        <p className="meta-text mt-1">{voto ? t.grazie : t.sotto}</p>
+  // Compatto (19.10.2026): una riga sola, domanda a sinistra e due pulsanti a destra;
+  // sul telefono i pulsanti vanno sotto. Stessa colonna (760px) dei commenti che seguono.
+  const btn = (scelta: 'su' | 'giu') => `flex items-center gap-2 h-10 px-4 rounded-full border font-sans text-[14px] transition-colors
+    ${voto === scelta ? (scelta === 'su' ? 'border-primary bg-primary/5 text-primary' : 'border-ink bg-ink/5 text-ink')
+      : voto ? 'border-line text-meta opacity-60'
+      : scelta === 'su' ? 'border-line text-ink hover:border-primary hover:text-primary' : 'border-line text-ink hover:border-ink'}`
 
-        <div className="flex items-center justify-center gap-4 mt-6">
-          <button
-            type="button"
-            onClick={() => vota('su')}
-            disabled={!!voto}
-            aria-label={t.su}
-            aria-pressed={voto === 'su'}
-            className={`group flex flex-col items-center gap-2 w-[112px] py-4 rounded-2xl border transition-colors
-              ${voto === 'su' ? 'border-primary bg-primary/5 text-primary'
-                : voto ? 'border-line text-meta opacity-60'
-                : 'border-line text-ink hover:border-primary hover:text-primary'}`}
-          >
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+  return (
+    <section className="container-tt mt-10">
+      <div className="max-w-[760px] mx-auto rounded-2xl border border-line px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="text-center sm:text-left">
+          <div className="font-cooper font-bold text-ink text-[18px] leading-6">{t.titolo}</div>
+          <p className="meta-text">{voto ? t.grazie : t.sotto}</p>
+        </div>
+        <div className="flex justify-center gap-2 shrink-0">
+          <button type="button" onClick={() => vota('su')} disabled={!!voto} aria-label={t.su} aria-pressed={voto === 'su'} className={btn('su')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M7 10v11" /><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z" />
             </svg>
-            <span className="font-sans text-[13px]">{t.su}{pctSu !== null ? ` · ${pctSu}%` : ''}</span>
+            <span>{t.su}{pctSu !== null ? ` · ${pctSu}%` : ''}</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => vota('giu')}
-            disabled={!!voto}
-            aria-label={t.giu}
-            aria-pressed={voto === 'giu'}
-            className={`group flex flex-col items-center gap-2 w-[112px] py-4 rounded-2xl border transition-colors
-              ${voto === 'giu' ? 'border-ink bg-ink/5 text-ink'
-                : voto ? 'border-line text-meta opacity-60'
-                : 'border-line text-ink hover:border-ink'}`}
-          >
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <button type="button" onClick={() => vota('giu')} disabled={!!voto} aria-label={t.giu} aria-pressed={voto === 'giu'} className={btn('giu')}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M17 14V3" /><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z" />
             </svg>
-            <span className="font-sans text-[13px]">{t.giu}{pctSu !== null ? ` · ${100 - pctSu}%` : ''}</span>
+            <span>{t.giu}{pctSu !== null ? ` · ${100 - pctSu}%` : ''}</span>
           </button>
         </div>
       </div>
