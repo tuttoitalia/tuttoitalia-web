@@ -51,6 +51,7 @@ const index = arts
       s: a.slug,
       t: a.title,
       c: a.category_name ? a.category_name.replace(/\s*\(.*\)$/, '') : '',
+      r: a.category_slug || '', // rubrica: l'etichetta di Continua con la lettura porta li'
       d: a.date || '',
       l: (a.category_slug && CAT_LANG[a.category_slug]) || a.lang,
       i: a.thumb || a.image || '',

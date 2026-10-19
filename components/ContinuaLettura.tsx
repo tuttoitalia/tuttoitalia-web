@@ -9,7 +9,7 @@ import BannerSlot from '@/components/BannerSlot'
 // altre 12, poi un bottone "Continua" che carica altre notizie a pagine di 24,
 // con una pubblicità in mezzo a ogni pagina. Legge l'elenco articoli dal
 // public/continua-<lingua>.json (generato al build da build-search-index.mjs).
-type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; w?: number }
+type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; w?: number; r?: string }
 
 const PAGINA = 24
 const META = 12 // dopo quante notizie mettere la pubblicità (metà pagina)
@@ -40,7 +40,8 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
     if (!tutte) return []
     const esc = new Set(escludi)
     return tutte
-      .filter(v => v.l === lang && !esc.has(v.s))
+      // senza foto la card resta un buco nella griglia: le notizie senza immagine non si mostrano qui
+      .filter(v => v.l === lang && !esc.has(v.s) && !!v.i)
       .sort((a, b) => (b.d || '').localeCompare(a.d || ''))
   }, [tutte, lang, escludi])
 
@@ -84,7 +85,10 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
                         style={v.w ? { width: v.w } : undefined} />
                     )}
                   </Link>
-                  {v.c && <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                  {/* etichetta della rubrica cliccabile: porta alla pagina della rubrica */}
+                  {v.c && (v.r
+                    ? <Link href={`/rubrica/${v.r}`} className="uppercase-cat block mt-3 w-fit hover:underline">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</Link>
+                    : <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>)}
                   <Link href={`/news/${v.s}`} className="block group">
                     <h4 className="font-cooper font-semibold text-ink text-[18px] leading-6 mt-1.5 mb-2 group-hover:text-primary transition-colors line-clamp-3">{v.t}</h4>
                   </Link>
