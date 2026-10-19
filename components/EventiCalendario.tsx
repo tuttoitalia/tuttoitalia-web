@@ -9,6 +9,7 @@ import { bandieraSrc } from '@/lib/bandiere'
 import { stileFotoCentrata } from '@/lib/foto-focus'
 import { imgProps } from '@/lib/img'
 import type { Evento } from '@/lib/eventi'
+import AvvisoArtista from '@/components/eventi/AvvisoArtista'
 
 // La mappa (Leaflet) va solo lato client: import dinamico senza SSR.
 const EventiMappa = dynamic(() => import('./EventiMappa'), { ssr: false })
@@ -387,6 +388,8 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
           </section>
         )}
       </div>
+      {/* avvisi per artista: email alla prossima data (membri) */}
+      <AvvisoArtista modo="box" lang={lang} />
     </div>
     </LinguaCtx.Provider>
   )

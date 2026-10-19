@@ -26,6 +26,7 @@ import { IcFreccia } from '@/components/evento/Icone'
 import FaqSezione from '@/components/FaqSezione'
 import DomandeEvento from '@/components/DomandeEvento'
 import VotiEvento from '@/components/evento/VotiEvento'
+import AvvisoArtista from '@/components/eventi/AvvisoArtista'
 import { galleriePerEvento, dataGalleria } from '@/lib/gallerie'
 import { imgProps } from '@/lib/img'
 import { faqEvento } from '@/lib/faq'
@@ -423,6 +424,8 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
               </div>
               {/* link breve, da copiare e mandare su WhatsApp */}
               <LinkBreve url={linkBreveSito('e', e.id)} lang={lang} className="mt-6" />
+              {/* avviso email per le nuove date dell'artista (membri) */}
+              <AvvisoArtista modo="bottone" artista={d?.nome || e.title.split(/,|:| - | | /)[0].trim()} lang={lang} />
             </div>
           </div>
 
