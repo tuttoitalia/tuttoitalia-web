@@ -3,10 +3,9 @@ import Link from 'next/link'
 import { tuttiEventi, eventoUrl, eventiArchivio, eventoInLingua, EVENTI_BASE } from '@/lib/eventi'
 import { tuttiHub, hubPath, titoloHub, eventiDelHub, type HubTipo } from '@/lib/eventi-hub'
 import type { Lang } from '@/lib/i18n'
-import { TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL } from '@/lib/eventi-i18n'
+import { TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL, nomeCitta, dataEv } from '@/lib/eventi-i18n'
 import EventiCalendario from '@/components/EventiCalendario'
 import FaqSezione from '@/components/FaqSezione'
-import { fmtData } from '@/lib/i18n'
 import type { Evento } from '@/lib/eventi'
 
 // Calendario degli eventi, una pagina per lingua: /eventi, /de/eventi, /fr/eventi, /en/eventi.
@@ -99,8 +98,9 @@ function concertiSvizzera(eventi: Evento[]): Evento[] {
     .filter(e => e.country === 'Svizzera' && (e.category === 'Concerto' || !e.category))
     .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
 }
-const dove = (e: Evento) => [e.venue, e.city].filter(Boolean).join(', ')
-const descrivi = (e: Evento, lang: Lang) => `${e.title} (${[fmtData(e.date, lang), dove(e)].filter(Boolean).join(', ')})`
+// citta' e date nella lingua della pagina (Basilea -> Basel / Bâle / Basel)
+const dove = (e: Evento, lang: Lang) => [e.venue, nomeCitta(e.city, lang)].filter(Boolean).join(', ')
+const descrivi = (e: Evento, lang: Lang) => `${e.title} (${[dataEv(e.date, lang), dove(e, lang)].filter(Boolean).join(', ')})`
 
 export function metadataCalendario(lang: Lang = 'it'): Metadata {
   const conc = concertiSvizzera(tuttiEventi())
@@ -134,7 +134,7 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
   const concTop = cittaTop ? conc.filter(e => e.city === cittaTop.h.nome) : []
   const faq = conc.length ? [
     { d: c.qAnno, r: c.rAnno(conc.length, conc.slice(0, 5).map(e => descrivi(e, lang)).join('; ')) },
-    ...(cittaTop && concTop.length ? [{ d: c.qCitta(cittaTop.h.nome), r: c.rCitta(concTop.slice(0, 5).map(e => descrivi(e, lang)).join('; ')) }] : []),
+    ...(cittaTop && concTop.length ? [{ d: c.qCitta(nomeCitta(cittaTop.h.nome, lang)), r: c.rCitta(concTop.slice(0, 5).map(e => descrivi(e, lang)).join('; ')) }] : []),
     { d: c.qBiglietti, r: c.rBiglietti },
   ] : []
 
@@ -173,7 +173,7 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
             {conc.slice(0, 12).map(e => (
               <li key={e.id} className="font-sans text-[16px] leading-[24px]">
                 <a href={urlEvento(e)} className="font-semibold text-ink hover:text-[#0a7343] underline-offset-2 hover:underline">{e.title}</a>
-                <span className="text-corpo"> · {[fmtData(e.date, lang), dove(e)].filter(Boolean).join(' · ')}</span>
+                <span className="text-corpo"> · {[dataEv(e.date, lang), dove(e, lang)].filter(Boolean).join(' · ')}</span>
               </li>
             ))}
           </ul>
@@ -184,7 +184,7 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
                 {citta.map(({ h, n }) => (
                   <Link key={h.slug} href={hubPath(h, lang)}
                     className="font-sans text-[14px] border border-line rounded-full px-4 py-2 text-ink hover:border-[#0a7343] hover:text-[#0a7343] transition-colors">
-                    {h.nome}<span className="text-corpo ml-1.5">{n}</span>
+                    {nomeCitta(h.nome, lang)}<span className="text-corpo ml-1.5">{n}</span>
                   </Link>
                 ))}
               </div>
