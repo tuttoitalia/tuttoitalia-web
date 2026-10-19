@@ -28,6 +28,9 @@ const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
   { code: 'fr', label: 'Français', href: '/fr', flag: '/flags/fr.svg' },
 ]
 
+
+// voce FOTO della testata (pagina /foto in 4 lingue)
+const FOTO_VOCE: Record<Lang, string> = { it: 'Foto', de: 'Fotos', fr: 'Photos', en: 'Photos' }
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
@@ -185,6 +188,11 @@ export default function Header() {
             className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
             {LETTERE[lang].voce}
           </LinkCasa>
+          {/* Foto: tutte le gallerie (www.tuttoitalia.ch/foto e /de /fr /en) */}
+          <LinkCasa href={`${HOME_HREF[lang]}foto`} esterno={isEventi}
+            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
+            {FOTO_VOCE[lang]}
+          </LinkCasa>
           {/* Concorsi: dal 19.10.2026 in quattro lingue (/concorsi /wettbewerbe /concours /contests) */}
           <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi}
             className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
@@ -216,6 +224,7 @@ export default function Header() {
                 {!isEventi && <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className={`${BTN_SERVIZIO} col-span-2`}>{t.chiedi}</LinkCasa>}
                 {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LAVORO[lang]}</LinkCasa>}
                 <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LETTERE[lang].voce}</LinkCasa>
+                <LinkCasa href={`${HOME_HREF[lang]}foto`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{FOTO_VOCE[lang]}</LinkCasa>
                 <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{t.concorsi}</LinkCasa>
               </div>
             </div>
