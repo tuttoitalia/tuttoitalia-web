@@ -32,7 +32,9 @@ const PRESET_PERC: [string, string, string][] = [['100', '100', '100%'], ['80', 
 
 const campo = 'w-full rounded-xl border border-line bg-page px-3.5 py-3 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-primary'
 const eti = 'block font-sans text-[15px] font-semibold text-ink mb-1.5'
-const opz = (sel: boolean) => `rounded-xl border px-3.5 py-3 font-sans text-[15px] text-left transition-colors ${sel ? 'border-primary bg-primary/10 text-ink font-semibold' : 'border-line bg-page text-ink hover:border-ink/40'}`
+// nomi dei campi negli errori del server, quando sono diversi da quelli del modulo
+const CAMPO_ERRORE: Partial<Record<string, string>> = { email_cand: 'email_candidatura', tel_cand: 'telefono_candidatura' }
+const opz = (sel: boolean) => `rounded-xl border px-3.5 py-3 font-sans text-[15px] text-left transition-colors ${sel ? 'border-brand-green bg-brand-green/10 text-ink font-semibold' : 'border-line bg-page text-ink hover:border-ink/40'}`
 
 /** Pubblica (o, con `modifica`, correggi) un'offerta. Senza account: basta l'email. */
 export default function Pubblica({ lang, modifica, onFatto }: { lang: Lang; modifica?: OffertaMia | null; onFatto?: () => void }) {
@@ -49,7 +51,11 @@ export default function Pubblica({ lang, modifica, onFatto }: { lang: Lang; modi
   const [err, setErr] = useState<{ msg: string; campo?: string } | null>(null)
   const hp = useRef<HTMLInputElement>(null)
   const top = useRef<HTMLDivElement>(null)
-  const set = <K extends keyof Valori>(k: K, x: Valori[K]) => setV(p => ({ ...p, [k]: x }))
+  // appena si corregge il campo segnalato, l'avviso sparisce (prima restava finché non si reinviava)
+  const set = <K extends keyof Valori>(k: K, x: Valori[K]) => {
+    setV(p => ({ ...p, [k]: x }))
+    setErr(e => (e && (e.campo === k || e.campo === CAMPO_ERRORE[k]) ? null : e))
+  }
 
   useEffect(() => {
     const m = leggiMembro(); setLoggato(m?.token || null)
@@ -237,7 +243,7 @@ export default function Pubblica({ lang, modifica, onFatto }: { lang: Lang; modi
                 <>
                   <input value={logoUrl} inputMode="url" placeholder={t.pLogoUrl} aria-label={t.pLogoUrl} className={`${campo + bordo('logo_url')} mt-2`}
                     onChange={e => {
-                      const u = e.target.value; setLogoUrl(u); setLogoUrlOk(false)
+                      const u = e.target.value; setLogoUrl(u); setLogoUrlOk(false); setErr(x => (x?.campo === 'logo_url' ? null : x))
                       // anteprima: si vede solo se il link porta davvero a un'immagine
                       if (/^https?:\/\/\S+\.\S+/i.test(u.trim())) { const img = new Image(); img.onload = () => setLogoUrlOk(true); img.src = u.trim() }
                     }} />
