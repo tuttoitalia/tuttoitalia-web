@@ -70,6 +70,36 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const ULTIME: Record<string, string> = {
   it: 'Ultime notizie', de: 'Neuesten Nachrichten', fr: 'Dernières nouvelles', en: 'Latest news',
 }
+const nomeCat = (a: Articolo) => a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
+
+// Sotto l'apertura, nella colonna di sinistra: notizie con miniatura che riempiono lo spazio accanto
+// alla colonna di destra (agenda, banner), che e' piu' alta della sola notizia d'apertura.
+function NotizieSottoApertura({ articoli }: { articoli: Articolo[] }) {
+  if (!articoli.length) return null
+  return (
+    <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 border-t border-line">
+      {articoli.map(a => {
+        const img = a.thumb || a.image
+        return (
+          <li key={a.id} className="border-b border-line py-4">
+            <Link href={`/news/${a.slug}`} className="flex gap-4 group">
+              {img && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img {...imgProps(img, '140px', [160, 280])} alt="" loading="lazy" className="w-[120px] h-[80px] flex-none rounded object-cover"
+                  style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, { objectPosition: a.rubrica_pos || CENTRO })} />
+              )}
+              <span className="min-w-0">
+                {nomeCat(a) && <span className="uppercase-cat block">{nomeCat(a)}</span>}
+                <span className="mt-1 block font-cooper font-semibold text-ink text-[17px] leading-[22px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 // Notizie senza foto: mai in apertura ne' nella griglia (lasciavano un buco bianco).
 // Vanno a destra, sotto il banner, in un elenco di titoli cliccabili.
 const ALTRE: Record<string, string> = { it: 'Altre notizie', de: 'Weitere Nachrichten', fr: 'Autres nouvelles', en: 'More news' }
@@ -148,7 +178,6 @@ function Apertura({ a }: { a: Articolo }) {
   )
 }
 
-const nomeCat = (a: Articolo) => a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
 
 // Card della griglia (2-3 colonne): foto bassa, categoria, titolo, «Leggi l'articolo». Niente sottotitolo ne' data.
 function CardCompatta({ a }: { a: Articolo }) {
@@ -191,10 +220,13 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   const primi = arts.slice(0, PRIMA_PAGINA)
   const conFoto = primi.filter(haFoto)
   const apertura = conFoto[0]
-  const griglia = conFoto.slice(IN_APERTURA, IN_APERTURA + IN_GRIGLIA)
+  // Rubrica Eventi: a destra c'e' anche l'agenda, la colonna e' molto piu' alta: piu' notizie sotto l'apertura
+  const conAgenda = /^(eventi|events?|veranstaltungen|evenements|événements)$/i.test(slug)
+  const sottoApertura = conFoto.slice(IN_APERTURA, IN_APERTURA + (conAgenda ? 6 : 2))
+  const griglia = conFoto.slice(IN_APERTURA + sottoApertura.length, IN_APERTURA + sottoApertura.length + IN_GRIGLIA)
   const ultimaInAlto = griglia[griglia.length - 1] || apertura
   const senzaFoto = primi.filter(a => !haFoto(a) && (!ultimaInAlto || (a.date || '') >= (ultimaInAlto.date || ''))).slice(0, 8)
-  const inAlto = new Set([apertura, ...griglia, ...senzaFoto].filter(Boolean).map(a => a!.id))
+  const inAlto = new Set([apertura, ...sottoApertura, ...griglia, ...senzaFoto].filter(Boolean).map(a => a!.id))
   const resto = primi.filter(a => !inAlto.has(a.id))
   // Solo nella rubrica Eventi (nelle quattro lingue): locandine degli eventi media partner
   const locandine = ['eventi', 'veranstaltungen', 'evenements', 'events'].includes(slug) ? locandineCarosello() : []
@@ -236,7 +268,12 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
           <>
             {/* In alto: notizia di apertura a sinistra, banner della rubrica (piu' piccolo) a destra */}
             <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-x-[37px] gap-y-8 mt-8">
-              {apertura && <Apertura a={apertura} />}
+              {apertura && (
+                <div className="min-w-0">
+                  <Apertura a={apertura} />
+                  <NotizieSottoApertura articoli={sottoApertura} />
+                </div>
+              )}
               <aside className="lg:pt-0">
                 {/* Agenda della rubrica sopra il banner: solo se ci sono appuntamenti in arrivo (gestionale: Menu & Home sito > Appuntamenti) */}
                 <AppuntamentiRubrica appuntamenti={appuntamentiRubrica(slug, lang)} lang={lang} />
