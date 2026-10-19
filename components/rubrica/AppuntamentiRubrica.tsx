@@ -41,13 +41,14 @@ function orario(dalle: string, alle: string, lang: Lang): string {
   return lang === 'de' ? `ab ${ora(h, lang)} Uhr` : lang === 'fr' ? `dès ${ora(h, lang)}` : lang === 'en' ? `from ${ora(h, lang)}` : `dalle ${ora(h, lang)}`
 }
 
-/** Riquadro data: "23" e "OTT" per un giorno solo, "23-25" e "OTT" per piu' giorni nello stesso mese. */
+/** Riquadro data: "23" e "OTTOBRE" per un giorno solo, "23-25" e "OTTOBRE" per piu' giorni nello stesso mese
+ *  (mese per esteso, richiesta di Cirano 19.10.2026); a cavallo di due mesi resta abbreviato ("23 OTT", "2 NOV"). */
 function blocco(giorni: AppuntamentoPagina['giorni'], lang: Lang) {
   const a = giorni[0].data, b = giorni[giorni.length - 1].data
-  const mese = (iso: string) => fmt(iso, lang, { month: 'short' }).replace(/\.$/, '').toUpperCase()
+  const mese = (iso: string, lungo = false) => fmt(iso, lang, { month: lungo ? 'long' : 'short' }).replace(/\.$/, '').toUpperCase()
   const g = (iso: string) => String(utc(iso).getUTCDate())
-  if (a === b) return { giorno: g(a), mese: mese(a) }
-  if (a.slice(0, 7) === b.slice(0, 7)) return { giorno: `${g(a)}-${g(b)}`, mese: mese(a) }
+  if (a === b) return { giorno: g(a), mese: mese(a, true) }
+  if (a.slice(0, 7) === b.slice(0, 7)) return { giorno: `${g(a)}-${g(b)}`, mese: mese(a, true) }
   return { giorno: `${g(a)} ${mese(a)}`, mese: `${g(b)} ${mese(b)}` }
 }
 
@@ -67,9 +68,9 @@ export default function AppuntamentiRubrica({ appuntamenti, lang }: { appuntamen
           const visibili = oggi ? a.giorni.filter(g => g.data >= oggi) : a.giorni
           return (
             <article key={a.id} className="flex gap-3.5 rounded-xl border border-line bg-card p-4">
-              <div className="flex-none w-[72px] rounded-lg bg-primary text-white text-center py-2.5 px-1 self-start">
+              <div className="flex-none w-[84px] rounded-lg bg-primary text-white text-center py-2.5 px-1 self-start">
                 <div className="font-cooper font-bold text-[19px] leading-6">{b.giorno}</div>
-                <div className="font-sans font-semibold text-[13px] tracking-wide mt-1">{b.mese}</div>
+                <div className="font-sans font-semibold text-[11px] leading-4 mt-1">{b.mese}</div>
               </div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-cooper font-bold text-[17px] leading-[22px] text-ink">{a.titolo}</h3>
