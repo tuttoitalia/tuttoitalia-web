@@ -262,16 +262,30 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
    Passaggio del mouse: grigio ancora piu' chiaro #ececec.
    La voce HOME non si colora mai (richiesta di Cirano). */
 .voce-menu {
-  font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 700; font-size: 14px;
+  font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 700; font-size: 13px;
   line-height: 1; letter-spacing: normal; text-transform: uppercase; color: #000;
-  height: 40px; padding: 0 10px; display: inline-flex; align-items: center;
+  /* Pillole (scelta di Cirano, 19.10.2026): grigio caldo al passaggio del mouse, nera piena sulla rubrica aperta */
+  height: 36px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center;
+  transition: background-color .2s, color .2s; margin-right: 4px;
 }
-.voce-menu:first-child { margin-left: -10px; }
-.voce-menu:hover { background: #ececec; color: #000; }
-.voce-menu-attiva, .voce-menu-attiva:hover { background: #e2e2e2; color: #000; }
+.voce-menu:first-child { margin-left: -14px; }
+.voce-menu:hover { background: #f0eee9; color: #000; }
+.voce-menu-attiva, .voce-menu-attiva:hover { background: #111; color: #fff; }
 :root[data-theme="dark"] .voce-menu { color: rgb(var(--ink)); }
 :root[data-theme="dark"] .voce-menu:hover { background: #2c2f35; color: #fff; }
-:root[data-theme="dark"] .voce-menu-attiva, :root[data-theme="dark"] .voce-menu-attiva:hover { background: #3a3d44; color: #fff; }
+:root[data-theme="dark"] .voce-menu-attiva, :root[data-theme="dark"] .voce-menu-attiva:hover { background: #f2f2f2; color: #111; }
+
+/* Servizi sotto il menu (Foto, Concorsi, Lettere, Lavoro): pillole con contorno e icona,
+   piene al passaggio del mouse (scelta di Cirano, 19.10.2026) */
+.voce-servizio {
+  font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 700; font-size: 12.5px;
+  line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: #000;
+  height: 34px; padding: 0 14px; border: 1.5px solid #000; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 7px; transition: background-color .2s, color .2s;
+}
+.voce-servizio:hover { background: #000; color: #fff; }
+:root[data-theme="dark"] .voce-servizio { color: rgb(var(--ink)); border-color: rgb(var(--ink)); }
+:root[data-theme="dark"] .voce-servizio:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
 
 /* Righe di filtri scorrevoli in orizzontale (bacheca Lavoro): niente barra visibile. */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }

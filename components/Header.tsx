@@ -31,6 +31,13 @@ const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
 
 // voce FOTO della testata (pagina /foto in 4 lingue)
 const FOTO_VOCE: Record<Lang, string> = { it: 'Foto', de: 'Fotos', fr: 'Photos', en: 'Photos' }
+
+// icone dei servizi (16 px, seguono il colore del testo)
+const ICO = { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
+const IcoFoto = () => <svg {...ICO}><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+const IcoConcorsi = () => <svg {...ICO}><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3M16 6h3a3 3 0 0 1-3 3M12 13v4M8 20h8" /></svg>
+const IcoLettere = () => <svg {...ICO}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+const IcoLavoro = () => <svg {...ICO}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></svg>
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
@@ -179,24 +186,24 @@ export default function Header() {
         </nav>
         {/* Servizi in questo ordine (Foto, Concorsi, Lettere, Lavoro): una riga sotto il menu, allineata sotto HOME
             (prima stavano in alto a destra accanto ad Accedi, 19.10.2026). Sul telefono sono nel menu. */}
-        <div className={`hidden sm:flex items-center gap-x-5 gap-y-1 flex-wrap ${compact ? 'pb-1' : 'pb-2'}`}>
+        <div className={`hidden sm:flex items-center gap-x-2 gap-y-2 flex-wrap mt-1 ${compact ? 'pb-1' : 'pb-2'}`}>
           {/* Foto: tutte le gallerie (www.tuttoitalia.ch/foto e /de /fr /en) */}
           <LinkCasa href={`${HOME_HREF[lang]}foto`} esterno={isEventi}
-            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
-            {FOTO_VOCE[lang]}
+            className="voce-servizio">
+            <IcoFoto />{FOTO_VOCE[lang]}
           </LinkCasa>
           {/* Concorsi: dal 19.10.2026 in quattro lingue (/concorsi /wettbewerbe /concours /contests) */}
           <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi}
-            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
-            {t.concorsi}
+            className="voce-servizio">
+            <IcoConcorsi />{t.concorsi}
           </LinkCasa>
           <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi}
-            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
-            {LETTERE[lang].voce}
+            className="voce-servizio">
+            <IcoLettere />{LETTERE[lang].voce}
           </LinkCasa>
           {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
-            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
-            {LAVORO[lang]}
+            className="voce-servizio">
+            <IcoLavoro />{LAVORO[lang]}
           </LinkCasa>}
         </div>
       </div>
