@@ -47,6 +47,8 @@ const CITTA: { chiave: string; varianti: string[]; nome: Record<L, string> }[] =
   { chiave: 'bellinzona', varianti: ['bellinzona', 'bellinzone'], nome: { it: 'Bellinzona', de: 'Bellinzona', fr: 'Bellinzone', en: 'Bellinzona' } },
 ]
 const LINGUE: L[] = ['it', 'de', 'fr', 'en']
+/** Elenco delle citta' svizzere riconosciute (usato anche dalla pagina /foto per contare le citta'). */
+export const cittaSvizzere = () => CITTA
 const sa = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 

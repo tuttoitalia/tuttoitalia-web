@@ -41,6 +41,7 @@ Note per l'uso:
 - [Home tedesca](${B}/de) · [Home francese](${B}/fr) · [Home inglese](${B}/en)
 - [Ultime notizie](${B}/ultime-news): tutti gli articoli in ordine di data
 - [Calendario eventi italiani in Svizzera](${B}/eventi): concerti, teatro, opera, feste, con date, luoghi e biglietti
+- [Foto degli eventi italiani in Svizzera](${B}/foto): tutte le gallerie fotografiche di concerti e serate, cercabili per artista, citta' e anno ([de](${B}/de/foto) · [fr](${B}/fr/foto) · [en](${B}/en/foto))
 - [Ricerca](${B}/ricerca?q=): ricerca nel testo di tutti gli articoli
 - [Chi siamo](${B}/chi-siamo) · [Contatti](${B}/contatti) · [Pubblicità](${B}/pubblicita)
 

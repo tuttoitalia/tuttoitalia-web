@@ -7,6 +7,7 @@
 // almeno meta' delle foto in comune e date entro 60 giorni (mai due articoli della stessa lingua).
 import { tuttiArticoli, traduzioniDi, type Articolo } from '@/lib/content'
 import { tutteGallerie } from '@/lib/gallerie'
+import { cittaSvizzere } from '@/lib/tag-norm'
 
 export type VoceFoto = {
   chiave: string
@@ -16,7 +17,12 @@ export type VoceFoto = {
   numero: number
   /** AAAA-MM-GG */
   data: string | null
+  anno: string | null
   categoria: string | null
+  /** tag dell'articolo (stessi della pagina /tags/<slug>) */
+  tag: { name: string; slug: string }[]
+  /** citta' svizzere della galleria, nome nella lingua della pagina */
+  citta: string[]
 }
 
 function coreImg(url: string): string {
@@ -90,23 +96,58 @@ export function galleriaArticolo(a: Articolo): string[] {
   return perSlug.get(a.slug) || fotoDi(a)
 }
 
-let cache: VoceFoto[] | null = null
+// Citta' svizzere: le 15 di lib/tag-norm.ts piu' qualche localita' dove si fanno spesso eventi italiani
+type L4 = 'it' | 'de' | 'fr' | 'en'
+const ALTRE: { varianti: string[]; nome: Record<L4, string> }[] = [
+  ['Locarno'], ['Ascona'], ['Mendrisio'], ['Chiasso'], ['Montreux'], ['Aarau'], ['Baden'], ['Olten'], ['Thun', 'Thoune'], ['Wettingen'],
+  ['Würenlos', 'Wurenlos'], ['Spreitenbach'], ['Dietikon'], ['Martigny'], ['Yverdon'], ['Kreuzlingen'],
+].map(v => ({ varianti: v, nome: { it: v[0], de: v[0], fr: v[0], en: v[0] } }))
+ALTRE.push({ varianti: ['zugo', 'zug', 'zoug'], nome: { it: 'Zugo', de: 'Zug', fr: 'Zoug', en: 'Zug' } })
+const norm = (s: string) => ` ${s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `
+const TUTTE_CITTA = [...cittaSvizzere().map(c => ({ varianti: c.varianti, nome: c.nome as Record<L4, string> })), ...ALTRE]
+  .map(c => ({ ...c, cerca: c.varianti.map(v => norm(v)) }))
+export function cittaDi(testo: string, lang: L4): string[] {
+  const t = norm(testo)
+  return TUTTE_CITTA.filter(c => c.cerca.some(v => t.includes(v))).map(c => c.nome[lang] || c.nome.it)
+}
 
-export function tutteLeFoto(): VoceFoto[] {
-  if (cache) return cache
+const cache = new Map<string, VoceFoto[]>()
+
+/** Voci della pagina /foto nella lingua `lang`: una per notizia (la versione in quella lingua, se c'e'). */
+export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
+  if (cache.has(lang)) return cache.get(lang)!
   const articoli: VoceFoto[] = gruppi().map(l => {
-    const a = riferimento(l)
+    const ref = riferimento(l)
+    const a = l.find(x => x.lang === lang) || ref
+    const foto = fotoDi(ref)
+    const tag = (a.tags || []).filter(t => t?.name && t?.slug).slice(0, 8)
+    const data = (a.date || '').slice(0, 10) || null
     return {
-      chiave: `a:${a.slug}`, titolo: a.title, href: `/news/${a.slug}`,
-      copertina: fotoDi(a)[0] || a.image || a.thumb || null, numero: fotoDi(a).length,
-      data: (a.date || '').slice(0, 10) || null,
+      chiave: `a:${ref.slug}`, titolo: a.title, href: `/news/${a.slug}`,
+      copertina: foto[0] || a.image || a.thumb || null, numero: foto.length,
+      data, anno: data ? data.slice(0, 4) : null,
       categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
+      tag, citta: cittaDi(`${a.title} ${a.subtitle || ''} ${tag.map(t => t.name).join(' ')}`, lang),
     }
   })
   const vecchie: VoceFoto[] = tutteGallerie().map(g => ({
     chiave: `g:${g.slug}`, titolo: g.titolo, href: `/foto/${g.slug}`, copertina: g.copertina, numero: g.foto.length,
-    data: g.data, categoria: 'Gallerie',
+    data: g.data, anno: g.data ? g.data.slice(0, 4) : null, categoria: null,
+    tag: (g.parole || []).slice(0, 6).map(p => ({ name: p, slug: '' })),
+    citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, lang),
   }))
-  cache = [...articoli, ...vecchie].sort((x, y) => String(y.data || '').localeCompare(String(x.data || '')))
-  return cache
+  // una foto sola non e' una galleria (di solito e' la locandina): sul sito si mostrano solo da 2 in su
+  const out = [...articoli, ...vecchie].filter(v => v.numero >= 2).sort((x, y) => String(y.data || '').localeCompare(String(x.data || '')))
+  cache.set(lang, out)
+  return out
+}
+
+/** Numeri per la testata della pagina: gallerie (eventi), citta' svizzere, foto pubblicate, anni. */
+export function numeriFoto(voci: VoceFoto[]) {
+  return {
+    gallerie: voci.length,
+    citta: new Set(voci.flatMap(v => v.citta)).size,
+    foto: voci.reduce((s, v) => s + v.numero, 0),
+    anni: [...new Set(voci.map(v => v.anno).filter((x): x is string => !!x))].sort().reverse(),
+  }
 }
