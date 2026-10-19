@@ -145,7 +145,7 @@ function boxCta(b) {
   if (!b || typeof b !== 'object' || !['evento', 'prodotto'].includes(b.tipo)) return null
   const s = v => (typeof v === 'string' && v.trim()) ? v.trim() : null
   const out = { tipo: b.tipo }
-  for (const k of ['evento_id', 'titolo', 'data', 'ora', 'luogo', 'prezzo', 'testo', 'url', 'bottone']) if (s(b[k])) out[k] = s(b[k])
+  for (const k of ['evento_id', 'titolo', 'data', 'ora', 'luogo', 'prezzo', 'testo', 'url', 'bottone', 'fino_al']) if (s(b[k])) out[k] = s(b[k])
   return out.url || out.evento_id ? out : null
 }
 

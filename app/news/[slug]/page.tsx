@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
+import { type BoxCtaDati, tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
 import { eventiPathL } from '@/lib/eventi-i18n'
 import { stileFoto } from '@/lib/foto-focus'
@@ -195,6 +195,23 @@ function iniziali(nome: string): string {
   return nome.split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
 }
 
+// Box preso dall'articolo italiano finche' la traduzione non ha il suo (lo crea il gestionale alla
+// prossima pubblicazione, tradotto): intanto si traducono almeno le parole fisse piu' comuni.
+function boxTradottoBase(b: BoxCtaDati, lang: string): BoxCtaDati {
+  if (lang === 'it') return b
+  const P: Record<string, { biglietti: string; acquista: string; da: string }> = {
+    de: { biglietti: 'Tickets', acquista: 'Jetzt kaufen', da: 'ab' }, fr: { biglietti: 'Billets', acquista: 'Acheter', da: 'dès' }, en: { biglietti: 'Tickets', acquista: 'Buy now', da: 'from' },
+  }
+  const p = P[lang]
+  if (!p) return b
+  return {
+    ...b,
+    titolo: b.titolo && /^biglietti$/i.test(b.titolo.trim()) ? p.biglietti : b.titolo,
+    bottone: b.bottone && /^acquista$/i.test(b.bottone.trim()) ? p.acquista : b.bottone,
+    prezzo: b.prezzo ? b.prezzo.replace(/^da\s+/i, `${p.da} `) : b.prezzo,
+  }
+}
+
 export default async function ArticoloPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const a = articoloBySlug(slug)
@@ -221,7 +238,14 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // riconosce gli eventi solo nel testo italiano ("Zurigo", "5 aprile"), non in "Zurich", "April 5th".
   const sorellaIt = !a.box_cta && a.lang !== 'it' ? articoloBySlug(traduzioniDi(a.slug)?.it || '') : undefined
   const fonteBox = sorellaIt || a
-  const boxScelto = fonteBox.box_cta && fonteBox.box_cta.tipo !== 'nessuno' ? fonteBox.box_cta : null
+  // scaduto: «Visibile fino al» passato (o data del prodotto passata) = niente box. Il sito si
+  // ricostruisce ogni notte, quindi sparisce al massimo il giorno dopo.
+  const oggiBox = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+  const bc = fonteBox.box_cta
+  const scaduto = !!bc && bc.tipo === 'prodotto' && ((!!bc.fino_al && bc.fino_al < oggiBox) || (!bc.fino_al && !!bc.data && bc.data < oggiBox))
+  const boxScelto = bc && bc.tipo !== 'nessuno' && !scaduto
+    ? (sorellaIt ? boxTradottoBase(bc, a.lang) : bc)
+    : null
   const evAuto = fonteBox.box_cta ? [] : eventiDellArticolo(fonteBox)
   // altri articoli e servizi fotografici sullo stesso artista (carosello sotto l'articolo)
   const artista = lettera ? null : storieArtista(a)

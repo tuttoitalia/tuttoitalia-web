@@ -94,6 +94,7 @@ export type BoxCtaDati = {
   testo?: string | null
   url?: string | null
   bottone?: string | null   // testo del bottone, se diverso da «Prevendita» / «Acquista»
+  fino_al?: string | null   // YYYY-MM-DD: dopo questo giorno il box non si mostra (prodotto/offerta a tempo)
 }
 
 // Edizione del build. '' = tuttoitalia.ch (completa); 'de' = tuttoitalia.de (estero).
