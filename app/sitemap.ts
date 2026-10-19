@@ -113,6 +113,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/de/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/fr/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/en/privacy`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/condizioni`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/de/condizioni`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/fr/condizioni`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/en/condizioni`, changeFrequency: 'yearly', priority: 0.3 },
   ]
   const rubriche: MetadataRoute.Sitemap = tutteCategorie().map(c => ({
     url: `${BASE}/rubrica/${c.slug}`, changeFrequency: 'daily', priority: 0.7,

@@ -15,11 +15,11 @@ const SOCIAL = [
   { name: 'Pinterest', href: 'https://ch.pinterest.com/tuttoitalia_ch/', d: 'M12 0a12 12 0 0 0-4.37 23.17c-.1-.94-.2-2.4.04-3.44.22-.93 1.4-5.94 1.4-5.94s-.36-.71-.36-1.77c0-1.66.96-2.9 2.16-2.9 1.02 0 1.51.76 1.51 1.68 0 1.02-.65 2.55-.99 3.97-.28 1.19.6 2.16 1.77 2.16 2.12 0 3.76-2.24 3.76-5.47 0-2.86-2.06-4.86-5-4.86a5.18 5.18 0 0 0-5.4 5.19c0 1.03.4 2.13.89 2.73a.36.36 0 0 1 .08.34l-.33 1.36c-.05.22-.17.27-.4.16-1.5-.7-2.43-2.89-2.43-4.65 0-3.78 2.75-7.26 7.93-7.26 4.16 0 7.4 2.97 7.4 6.93 0 4.14-2.6 7.47-6.22 7.47-1.21 0-2.36-.63-2.75-1.38l-.75 2.85c-.27 1.04-1 2.35-1.49 3.14A12 12 0 1 0 12 0z' },
 ]
 
-const LAB: Record<Lang, { membri: string; chi: string; pub: string; con: string; imp: string; priv: string; linee: string; paese: string; scrivici: string; lav: string; seg: string; arch: string }> = {
-  it: { membri: 'Registrati', chi: 'Chi siamo', pub: 'Pubblicità', con: 'Contatti', imp: 'Impressum', priv: 'Privacy', linee: 'Linee editoriali', paese: 'Svizzera', scrivici: 'scrivici', lav: 'Lavora con noi', seg: 'Segnala un evento', arch: 'Archivio' },
-  de: { membri: 'Registrieren', chi: 'Über uns', pub: 'Werbung', con: 'Kontakt', imp: 'Impressum', priv: 'Datenschutz', linee: 'Redaktionelle Richtlinien', paese: 'Schweiz', scrivici: 'schreib uns', lav: 'Arbeite mit uns', seg: 'Event melden', arch: 'Archiv' },
-  fr: { membri: "S'inscrire", chi: 'À propos', pub: 'Publicité', con: 'Contact', imp: 'Impressum', priv: 'Confidentialité', linee: 'Principes éditoriaux', paese: 'Suisse', scrivici: 'écrivez-nous', lav: 'Travailler avec nous', seg: 'Signaler un événement', arch: 'Archives' },
-  en: { membri: 'Register', chi: 'About us', pub: 'Advertising', con: 'Contact', imp: 'Impressum', priv: 'Privacy', linee: 'Editorial guidelines', paese: 'Switzerland', scrivici: 'write to us', lav: 'Work with us', seg: 'Report an event', arch: 'Archive' },
+const LAB: Record<Lang, { membri: string; chi: string; pub: string; con: string; imp: string; priv: string; cond: string; linee: string; paese: string; scrivici: string; lav: string; seg: string; arch: string }> = {
+  it: { cond: "Condizioni d'uso", membri: 'Registrati', chi: 'Chi siamo', pub: 'Pubblicità', con: 'Contatti', imp: 'Impressum', priv: 'Privacy', linee: 'Linee editoriali', paese: 'Svizzera', scrivici: 'scrivici', lav: 'Lavora con noi', seg: 'Segnala un evento', arch: 'Archivio' },
+  de: { cond: 'Nutzungsbedingungen', membri: 'Registrieren', chi: 'Über uns', pub: 'Werbung', con: 'Kontakt', imp: 'Impressum', priv: 'Datenschutz', linee: 'Redaktionelle Richtlinien', paese: 'Schweiz', scrivici: 'schreib uns', lav: 'Arbeite mit uns', seg: 'Event melden', arch: 'Archiv' },
+  fr: { cond: "Conditions d'utilisation", membri: "S'inscrire", chi: 'À propos', pub: 'Publicité', con: 'Contact', imp: 'Impressum', priv: 'Confidentialité', linee: 'Principes éditoriaux', paese: 'Suisse', scrivici: 'écrivez-nous', lav: 'Travailler avec nous', seg: 'Signaler un événement', arch: 'Archives' },
+  en: { cond: 'Terms of use', membri: 'Register', chi: 'About us', pub: 'Advertising', con: 'Contact', imp: 'Impressum', priv: 'Privacy', linee: 'Editorial guidelines', paese: 'Switzerland', scrivici: 'write to us', lav: 'Work with us', seg: 'Report an event', arch: 'Archive' },
 }
 
 export default function Footer() {
@@ -61,6 +61,7 @@ export default function Footer() {
           <LinkCasa esterno={isEventi} href={`${home}linee-editoriali`} className={linkC}>{t.linee}</LinkCasa>
           <LinkCasa esterno={isEventi} href={`${home}impressum`} className={linkC}>{t.imp}</LinkCasa>
           <LinkCasa esterno={isEventi} href={`${home}privacy`} className={linkC}>{t.priv}</LinkCasa>
+          <LinkCasa esterno={isEventi} href={`${home}condizioni`} className={linkC}>{t.cond}</LinkCasa>
         </div>
 
         {/* social */}
