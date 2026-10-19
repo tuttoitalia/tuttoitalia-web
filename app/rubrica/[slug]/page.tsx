@@ -3,7 +3,7 @@ import { Fragment } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tutteCategorie, categoriaBySlug, rubricheSorelle, leggiDi, diAutore, type Articolo } from '@/lib/content'
-import { larghezzaFotoPiccola, stileFotoNonIngrandita } from '@/lib/foto-focus'
+import { larghezzaFotoPiccola, stileFotoNonIngrandita, CENTRO } from '@/lib/foto-focus'
 import { LETTERE, EMAIL_LETTERE } from '@/lib/i18n'
 import BannerSlot from '@/components/BannerSlot'
 import { imgProps } from '@/lib/img'
@@ -112,7 +112,7 @@ function Apertura({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1024px) 860px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" style={a.rubrica_pos ? { objectPosition: a.rubrica_pos } : undefined} />
+          <img {...imgProps(img, '(min-width: 1024px) 860px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" style={{ objectPosition: a.rubrica_pos || CENTRO }} />
         )}
       </Link>
       <div className="mt-3">{testo}</div>
@@ -131,7 +131,7 @@ function CardCompatta({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, a.rubrica_pos ? { objectPosition: a.rubrica_pos } : undefined)} />
+          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, { objectPosition: a.rubrica_pos || CENTRO })} />
         )}
       </Link>
       <div className="mt-2.5 flex items-center gap-2 flex-wrap">

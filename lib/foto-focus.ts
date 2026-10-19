@@ -9,6 +9,12 @@ export type Focus = { w: number; h: number; ft: number | null; fb: number | null
  * lettori con le loro lettere), altrimenti null. Una foto così non si ingrandisce mai oltre
  * le sue dimensioni: ingrandita a tutta colonna si vede sgranata.
  */
+// Posizione "automatica" delle card di rubrica e tag: il centro, come mostra il gestionale
+// («automatica: centrata» nei box Foto articolo in rubrica / in tags). Va scritta nello stile:
+// senza, la regola .zoom-foto img di globals.css ancora la foto in alto (18%) e il sito
+// mostrerebbe un taglio diverso dall'anteprima (Alfa Romeo Cuorerosso, 19.10.2026).
+export const CENTRO = '50% 50%'
+
 export function larghezzaFotoPiccola(f: Focus | null | undefined): number | null {
   return f && f.w > 0 && f.w < 640 ? f.w : null
 }
