@@ -6,6 +6,7 @@ import { leggiMembro, salvaMembro } from '@/lib/membro'
 import { TL, PREF, apiLavoro, fmtLuogo, fmtData } from '@/lib/lavoro'
 import Pubblica, { type OffertaMia } from './Pubblica'
 import { Logo } from './Bacheca'
+import { useTurnstile } from '@/lib/useTurnstile'
 
 type Mia = OffertaMia & { stato: string; nota_moderazione: string | null; visite: number; candidature: number; created_at: string }
 type Candidatura = { id: string; nome: string; email: string; telefono: string | null; messaggio: string | null; cv_nome: string | null; cv_url: string | null; creato: string }
@@ -42,12 +43,13 @@ function Accesso({ lang }: { lang: Lang }) {
   const [stato, setStato] = useState<'' | 'invio' | 'ok'>('')
   const [err, setErr] = useState('')
   const hp = useRef<HTMLInputElement>(null)
+  const ts = useTurnstile(lang)   // verifica anti-bot: il link di accesso parte verso l'email scritta
   async function invia(e: React.FormEvent) {
     e.preventDefault()
     if (stato === 'invio') return
     setStato('invio'); setErr('')
-    const r = await apiLavoro('/aziende', { method: 'POST', body: JSON.stringify({ azione: 'accesso', email, lang, hp: hp.current?.value || '' }) }).catch(() => null)
-    if (!r?.ok) { setErr(r?.dati?.error || t.errGen); setStato(''); return }
+    const r = await apiLavoro('/aziende', { method: 'POST', body: JSON.stringify({ azione: 'accesso', email, lang, hp: hp.current?.value || '', captcha: ts.token }) }).catch(() => null)
+    if (!r?.ok) { setErr(r?.dati?.error || t.errGen); setStato(''); ts.reset(); return }
     setStato('ok')
   }
   return (
@@ -62,8 +64,9 @@ function Accesso({ lang }: { lang: Lang }) {
           <input ref={hp} name="sito_web" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
           <label className="block font-sans text-[15px] font-semibold text-ink" htmlFor="a-email">{t.aEmail}</label>
           <input id="a-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} inputMode="email" autoComplete="email" className={campo} />
+          <div ref={ts.ref} className="min-h-[65px]" />
           {err && <p role="alert" className="font-sans text-[15px] text-primary">{err}</p>}
-          <button type="submit" disabled={stato === 'invio'} className="w-full rounded-full bg-primary text-white font-cooper font-bold text-[16px] px-5 py-3.5 disabled:opacity-60">{t.aBtn}</button>
+          <button type="submit" disabled={stato === 'invio' || !ts.token} className="w-full rounded-full bg-primary text-white font-cooper font-bold text-[16px] px-5 py-3.5 disabled:opacity-60">{t.aBtn}</button>
         </form>
       )}
       <p className="font-sans text-[15px] text-corpo mt-5">

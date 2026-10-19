@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTurnstile } from '@/lib/useTurnstile'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -23,6 +24,7 @@ export default function ContattaCollaboratore({ slug, nome, etichetta, lang = 'i
   const t = T[lang] || T.it
   const [aperto, setAperto] = useState(false)
   const [stato, setStato] = useState<'pronto' | 'invio' | 'ok' | 'errore'>('pronto')
+  const ts = useTurnstile(lang, aperto && stato !== 'ok')   // verifica anti-bot solo a modulo aperto
 
   async function invia(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -34,10 +36,11 @@ export default function ContattaCollaboratore({ slug, nome, etichetta, lang = 'i
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           slug, nome: String(f.get('nome') || ''), email: String(f.get('email') || ''),
-          messaggio: String(f.get('messaggio') || ''), pagina: location.href,
+          messaggio: String(f.get('messaggio') || ''), pagina: location.href, captcha: ts.token,
         }),
       })
       setStato(r.ok ? 'ok' : 'errore')
+      if (!r.ok) ts.reset()
     } catch { setStato('errore') }
   }
 
@@ -81,9 +84,10 @@ export default function ContattaCollaboratore({ slug, nome, etichetta, lang = 'i
           {/* campo trappola per i robot: invisibile alle persone */}
           <input name="sito" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
           <p className="font-sans text-[13px] leading-5 text-corpo">{t.nota(nome)}</p>
+          <div ref={ts.ref} className="min-h-[65px]" />
           {stato === 'errore' && <p className="font-sans text-[14px] text-primary">{t.err}</p>}
           <div className="flex items-center gap-3">
-            <button type="submit" disabled={stato === 'invio'}
+            <button type="submit" disabled={stato === 'invio' || !ts.token}
               className="rounded-full bg-primary px-5 py-2.5 font-cooper font-semibold text-[15px] text-white disabled:opacity-60">
               {stato === 'invio' ? t.invio : t.invia}
             </button>

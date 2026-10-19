@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useTurnstile } from '@/lib/useTurnstile'
 import SchedeLavoro from '@/components/lavoro/SchedeLavoro'
 import type { Lang } from '@/lib/i18n'
 import {
@@ -201,12 +202,13 @@ export function Avvisi({ lang, filtri }: { lang: Lang; filtri?: Partial<Filtri> 
   const [stato, setStato] = useState<'' | 'invio' | 'ok' | 'err'>('')
   const [err, setErr] = useState('')
   useEffect(() => { try { const c = JSON.parse(localStorage.getItem('lavoro-candidato') || 'null'); if (c?.email) setEmail(c.email) } catch { /* */ } }, [])
+  const ts = useTurnstile(lang)   // verifica anti-bot: l'email di conferma parte verso l'indirizzo scritto
   async function invia(e: React.FormEvent) {
     e.preventDefault()
     if (stato === 'invio') return
     setStato('invio'); setErr('')
-    const r = await apiLavoro('/avvisi', { method: 'POST', body: JSON.stringify({ email, lang, filtri: { zona: filtri?.zona, settore: filtri?.settore, q: filtri?.q } }) }).catch(() => null)
-    if (r?.ok) setStato('ok'); else { setStato('err'); setErr(r?.dati?.error || t.errGen) }
+    const r = await apiLavoro('/avvisi', { method: 'POST', body: JSON.stringify({ email, lang, captcha: ts.token, filtri: { zona: filtri?.zona, settore: filtri?.settore, q: filtri?.q } }) }).catch(() => null)
+    if (r?.ok) setStato('ok'); else { setStato('err'); setErr(r?.dati?.error || t.errGen); ts.reset() }
   }
   const riassunto = [filtri?.q, filtri?.zona ? t.zone[filtri.zona] : '', filtri?.settore ? t.settori[filtri.settore] : ''].filter(Boolean).join(' · ')
   return (
@@ -219,9 +221,10 @@ export function Avvisi({ lang, filtri }: { lang: Lang; filtri?: Partial<Filtri> 
         <form onSubmit={invia} className="mt-3 flex flex-col sm:flex-row lg:flex-col gap-2">
           <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={t.avvisiEmail} autoComplete="email" inputMode="email"
             className="flex-1 rounded-full border border-line bg-page px-4 py-3 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-primary" />
-          <button type="submit" disabled={stato === 'invio'} className="rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-5 py-3 disabled:opacity-60">{t.avvisiBtn}</button>
+          <button type="submit" disabled={stato === 'invio' || !ts.token} className="rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-5 py-3 disabled:opacity-60">{t.avvisiBtn}</button>
         </form>
       )}
+      {stato !== 'ok' && <div ref={ts.ref} className="mt-3 min-h-[65px]" />}
       {stato === 'err' && <p className="mt-2 font-sans text-[14px] text-primary">{err}</p>}
     </div>
   )

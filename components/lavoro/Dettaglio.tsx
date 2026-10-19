@@ -7,6 +7,7 @@ import {
   leggiSalvate, scriviSalvate, type Offerta,
 } from '@/lib/lavoro'
 import { Logo } from './Bacheca'
+import { useTurnstile } from '@/lib/useTurnstile'
 
 const LS_CANDIDATO = 'lavoro-candidato'
 
@@ -170,6 +171,7 @@ function FoglioCandidatura({ o, lang, onChiudi }: { o: Offerta; lang: Lang; onCh
     return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', esc); window.scrollTo(0, y) }
   }, [onChiudi])
 
+  const ts = useTurnstile(lang)   // verifica anti-bot: la conferma parte verso l'email scritta
   async function invia(e: React.FormEvent) {
     e.preventDefault()
     if (stato === 'invio') return
@@ -180,9 +182,9 @@ function FoglioCandidatura({ o, lang, onChiudi }: { o: Offerta; lang: Lang; onCh
       if (cvData && cvData.length > 4_300_000) { setErr(lang === 'de' ? 'Der Lebenslauf ist zu gross (max. 3 MB).' : lang === 'fr' ? 'Le CV est trop lourd (3 Mo max.).' : lang === 'en' ? 'The CV is too large (max 3 MB).' : 'Il CV è troppo grande (massimo 3 MB).'); setStato(''); return }
       const r = await apiLavoro('/candidatura', {
         method: 'POST',
-        body: JSON.stringify({ offerta_id: o.id, ...v, cv: cvData, cv_nome: cv?.name || null, lang, hp: hp.current?.value || '' }),
+        body: JSON.stringify({ offerta_id: o.id, ...v, cv: cvData, cv_nome: cv?.name || null, lang, hp: hp.current?.value || '', captcha: ts.token }),
       })
-      if (!r.ok) { setErr(r.dati?.error || t.cErr); setStato(''); return }
+      if (!r.ok) { setErr(r.dati?.error || t.cErr); setStato(''); ts.reset(); return }
       try { localStorage.setItem(LS_CANDIDATO, JSON.stringify({ nome: v.nome, email: v.email, telefono: v.telefono })) } catch { /* */ }
       setStato('ok')
     } catch { setErr(t.cErr); setStato('') }
@@ -235,7 +237,8 @@ function FoglioCandidatura({ o, lang, onChiudi }: { o: Offerta; lang: Lang; onCh
             <div><label className={eti} htmlFor="c-msg">{t.cMsg} <span className="font-normal text-meta">({t.facoltativo})</span></label>
               <textarea id="c-msg" rows={4} value={v.messaggio} onChange={e => setV({ ...v, messaggio: e.target.value })} placeholder={t.cMsgPh} className={campo} /></div>
             {err && <p role="alert" className="font-sans text-[15px] text-primary">{err}</p>}
-            <button type="submit" disabled={stato === 'invio'} className="w-full rounded-full bg-primary text-white font-cooper font-bold text-[17px] px-5 py-3.5 disabled:opacity-60">{stato === 'invio' ? t.cInvio : t.cInvia}</button>
+            <div ref={ts.ref} className="min-h-[65px]" />
+            <button type="submit" disabled={stato === 'invio' || !ts.token} className="w-full rounded-full bg-primary text-white font-cooper font-bold text-[17px] px-5 py-3.5 disabled:opacity-60">{stato === 'invio' ? t.cInvio : t.cInvia}</button>
             <p className="font-sans text-[13px] text-meta text-center">{t.cPrivacy}</p>
           </form>
         )}
