@@ -425,7 +425,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
               {/* link breve, da copiare e mandare su WhatsApp */}
               <LinkBreve url={linkBreveSito('e', e.id)} lang={lang} className="mt-6" />
               {/* avviso email per le nuove date dell'artista (membri) */}
-              <AvvisoArtista modo="bottone" artista={d?.nome || e.title.split(/,|:| - | | /)[0].trim()} lang={lang} />
+              <AvvisoArtista modo="bottone" artista={d?.nome || e.title.split(/,|:| - | \| /)[0].trim()} lang={lang} />
             </div>
           </div>
 
