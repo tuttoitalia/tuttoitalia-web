@@ -192,8 +192,6 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
             </p>
           </div>
         )}
-        {/* Calendario degli appuntamenti della rubrica: solo se ce ne sono in arrivo (gestionale: Menu & Home sito > Appuntamenti) */}
-        <AppuntamentiRubrica appuntamenti={appuntamentiRubrica(slug, lang)} lang={lang} />
         <div className="border-t-[1.5px] border-black pt-4">
           <h2 className="font-cooper font-bold text-[19px] leading-[22px] text-ink">{ULTIME[lang]}</h2>
         </div>
@@ -206,6 +204,8 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
             <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-x-[37px] gap-y-8 mt-8">
               {apertura && <Apertura a={apertura} />}
               <aside className="lg:pt-0">
+                {/* Agenda della rubrica sopra il banner: solo se ci sono appuntamenti in arrivo (gestionale: Menu & Home sito > Appuntamenti) */}
+                <AppuntamentiRubrica appuntamenti={appuntamentiRubrica(slug, lang)} lang={lang} />
                 <BannerSlot slot={`rubrica-top`} variant="sidebar" lang={lang} label="bottom" />
               </aside>
             </div>

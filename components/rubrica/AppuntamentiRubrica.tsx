@@ -6,7 +6,7 @@ import type { AppuntamentoPagina } from '@/lib/appuntamenti'
 
 type Lang = 'it' | 'de' | 'fr' | 'en'
 
-// Calendario «Appuntamenti in vista» in cima a una rubrica. Arriva gia' filtrato al momento della
+// Agenda «Appuntamenti in vista» nella colonna destra di una rubrica, sopra il banner. Arriva gia' filtrato al momento della
 // ricostruzione (solo date da oggi in poi, lib/appuntamenti.ts); qui si tolgono anche nel browser
 // gli appuntamenti finiti dopo l'ultima ricostruzione, cosi' una pagina vecchia di qualche giorno
 // non annuncia un evento gia' chiuso.
@@ -59,27 +59,27 @@ export default function AppuntamentiRubrica({ appuntamenti, lang }: { appuntamen
   const t = T[lang]
 
   return (
-    <section aria-labelledby="appuntamenti-titolo" className="mb-8">
-      <h2 id="appuntamenti-titolo" className="font-cooper font-bold text-[19px] leading-[22px] text-ink mb-4">{t.titolo}</h2>
-      <div className="grid gap-4 md:grid-cols-2">
+    <section aria-labelledby="appuntamenti-titolo" className="mb-6">
+      <h2 id="appuntamenti-titolo" className="font-cooper font-bold text-[19px] leading-[22px] text-ink mb-3">{t.titolo}</h2>
+      <div className="grid gap-4">
         {lista.map(a => {
           const b = blocco(a.giorni, lang)
           const visibili = oggi ? a.giorni.filter(g => g.data >= oggi) : a.giorni
           return (
-            <article key={a.id} className="flex gap-4 rounded-xl border border-line bg-card p-4 sm:p-5">
-              <div className="flex-none w-[84px] rounded-lg bg-primary text-white text-center py-3 px-1 self-start">
-                <div className="font-cooper font-bold text-[22px] leading-6">{b.giorno}</div>
+            <article key={a.id} className="flex gap-3.5 rounded-xl border border-line bg-card p-4">
+              <div className="flex-none w-[72px] rounded-lg bg-primary text-white text-center py-2.5 px-1 self-start">
+                <div className="font-cooper font-bold text-[19px] leading-6">{b.giorno}</div>
                 <div className="font-sans font-semibold text-[13px] tracking-wide mt-1">{b.mese}</div>
               </div>
               <div className="min-w-0 flex-1">
-                <h3 className="font-cooper font-bold text-[18px] leading-[23px] text-ink">{a.titolo}</h3>
+                <h3 className="font-cooper font-bold text-[17px] leading-[22px] text-ink">{a.titolo}</h3>
                 {a.luogo && <p className="font-sans text-[14px] leading-5 text-corpo mt-1">{a.luogo}</p>}
                 <ul className="mt-2.5 space-y-1">
                   {visibili.map(g => {
                     const quando = maiuscola(fmt(g.data, lang, { weekday: 'long', day: 'numeric', month: 'long' }))
                     const h = orario(g.dalle, g.alle, lang)
                     return (
-                      <li key={g.data} className="font-sans text-[14px] leading-5 text-ink">
+                      <li key={g.data} className="font-sans text-[13px] leading-[19px] text-ink">
                         <span className="font-semibold">{quando}</span>{h ? `: ${h}` : ''}
                       </li>
                     )
