@@ -15,28 +15,28 @@ const T: Record<Lang, {
     ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', err: 'Iscrizione al momento non disponibile: scrivici a info@tuttoitalia.ch',
     completa: 'Completa l’iscrizione', completaSotto: 'Ultimo passo: scegli cosa ti interessa e premi «Iscriviti».',
     prefTitolo: 'Cosa ti interessa di più?', prefSotto: 'Scegli uno o più argomenti: ti manderemo soprattutto quelli.',
-    paeseLabel: 'Il tuo Paese', paesePh: 'Scrivi il tuo Paese…', capLabel: 'CAP / Codice postale', capPh: 'Es. 8048',
+    paeseLabel: 'Il tuo Paese', paesePh: 'Scrivi il tuo Paese…', capLabel: 'CAP / Codice postale', capPh: 'Es.',
   },
   de: {
     placeholder: 'E-Mail-Adresse eingeben', continua: 'Weiter', iscriviti: 'Abonnieren',
     ok: 'Danke! Wir haben deine Anmeldung erhalten.', err: 'Anmeldung derzeit nicht verfügbar: schreib uns an info@tuttoitalia.ch',
     completa: 'Anmeldung abschliessen', completaSotto: 'Letzter Schritt: wähle deine Themen und klicke auf «Abonnieren».',
     prefTitolo: 'Was interessiert dich am meisten?', prefSotto: 'Wähle ein oder mehrere Themen: die schicken wir dir bevorzugt.',
-    paeseLabel: 'Dein Land', paesePh: 'Land eingeben…', capLabel: 'PLZ / Postleitzahl', capPh: 'z. B. 8048',
+    paeseLabel: 'Dein Land', paesePh: 'Land eingeben…', capLabel: 'PLZ / Postleitzahl', capPh: 'z. B.',
   },
   fr: {
     placeholder: 'Saisis ton e-mail', continua: 'Continuer', iscriviti: "S'inscrire",
     ok: 'Merci ! Nous avons bien reçu ton inscription.', err: 'Inscription momentanément indisponible : écris-nous à info@tuttoitalia.ch',
     completa: 'Termine ton inscription', completaSotto: 'Dernière étape : choisis tes sujets et clique sur « S’inscrire ».',
     prefTitolo: "Qu'est-ce qui t'intéresse le plus ?", prefSotto: 'Choisis un ou plusieurs sujets : nous te les enverrons en priorité.',
-    paeseLabel: 'Ton pays', paesePh: 'Saisis ton pays…', capLabel: 'Code postal', capPh: 'Ex. 8048',
+    paeseLabel: 'Ton pays', paesePh: 'Saisis ton pays…', capLabel: 'Code postal', capPh: 'Ex.',
   },
   en: {
     placeholder: 'Enter your e-mail', continua: 'Continue', iscriviti: 'Subscribe',
     ok: 'Thanks! We received your subscription.', err: 'Subscription temporarily unavailable: write to info@tuttoitalia.ch',
     completa: 'Complete your subscription', completaSotto: 'Last step: pick your topics and press “Subscribe”.',
     prefTitolo: 'What interests you most?', prefSotto: 'Pick one or more topics: those are what we’ll send you first.',
-    paeseLabel: 'Your country', paesePh: 'Type your country…', capLabel: 'Postal code', capPh: 'e.g. 8048',
+    paeseLabel: 'Your country', paesePh: 'Type your country…', capLabel: 'Postal code', capPh: 'e.g.',
   },
 }
 
@@ -51,39 +51,40 @@ const PREFERENZE: { k: string; l: Record<Lang, string> }[] = [
 
 // Paesi con alias multilingua (per l'autocomplete: "Ger" o "Deutsch" -> Germania).
 // nome = etichetta mostrata; alias = forme accettate (minuscolo, senza accenti).
-const PAESI: { nome: string; alias: string[] }[] = [
-  { nome: 'Svizzera', alias: ['svizzera', 'schweiz', 'suisse', 'svizra', 'switzerland'] },
-  { nome: 'Italia', alias: ['italia', 'italien', 'italie', 'italy'] },
-  { nome: 'Germania', alias: ['germania', 'deutschland', 'allemagne', 'germany'] },
-  { nome: 'Francia', alias: ['francia', 'frankreich', 'france'] },
-  { nome: 'Austria', alias: ['austria', 'osterreich', 'oesterreich', 'autriche'] },
-  { nome: 'Liechtenstein', alias: ['liechtenstein'] },
-  { nome: 'Spagna', alias: ['spagna', 'spanien', 'espagne', 'espana', 'spain'] },
-  { nome: 'Portogallo', alias: ['portogallo', 'portugal'] },
-  { nome: 'Regno Unito', alias: ['regno unito', 'united kingdom', 'uk', 'grossbritannien', 'royaume uni', 'inghilterra', 'england'] },
-  { nome: 'Irlanda', alias: ['irlanda', 'irland', 'irlande', 'ireland'] },
-  { nome: 'Paesi Bassi', alias: ['paesi bassi', 'olanda', 'niederlande', 'nederland', 'pays bas', 'netherlands', 'holland'] },
-  { nome: 'Belgio', alias: ['belgio', 'belgien', 'belgique', 'belgium'] },
-  { nome: 'Lussemburgo', alias: ['lussemburgo', 'luxemburg', 'luxembourg'] },
-  { nome: 'Danimarca', alias: ['danimarca', 'danemark', 'denmark', 'danemark'] },
-  { nome: 'Svezia', alias: ['svezia', 'schweden', 'suede', 'sweden'] },
-  { nome: 'Norvegia', alias: ['norvegia', 'norwegen', 'norvege', 'norway'] },
-  { nome: 'Finlandia', alias: ['finlandia', 'finnland', 'finlande', 'finland'] },
-  { nome: 'Polonia', alias: ['polonia', 'polen', 'pologne', 'poland', 'polska'] },
-  { nome: 'Repubblica Ceca', alias: ['repubblica ceca', 'cechia', 'tschechien', 'tchequie', 'czech', 'cesko'] },
-  { nome: 'Slovacchia', alias: ['slovacchia', 'slowakei', 'slovaquie', 'slovakia'] },
-  { nome: 'Ungheria', alias: ['ungheria', 'ungarn', 'hongrie', 'hungary', 'magyar'] },
-  { nome: 'Slovenia', alias: ['slovenia', 'slowenien', 'slovenie', 'slovenija'] },
-  { nome: 'Croazia', alias: ['croazia', 'kroatien', 'croatie', 'croatia', 'hrvatska'] },
-  { nome: 'Grecia', alias: ['grecia', 'griechenland', 'grece', 'greece'] },
-  { nome: 'Romania', alias: ['romania', 'rumanien', 'roumanie', 'romania'] },
-  { nome: 'Serbia', alias: ['serbia', 'serbien', 'serbie', 'srbija'] },
-  { nome: 'Turchia', alias: ['turchia', 'turkei', 'turquie', 'turkey', 'turkiye'] },
-  { nome: 'Stati Uniti', alias: ['stati uniti', 'usa', 'united states', 'america', 'vereinigte staaten', 'etats unis'] },
-  { nome: 'Canada', alias: ['canada', 'kanada'] },
-  { nome: 'Australia', alias: ['australia', 'australien', 'australie'] },
-  { nome: 'Argentina', alias: ['argentina', 'argentinien', 'argentine'] },
-  { nome: 'Brasile', alias: ['brasile', 'brasilien', 'bresil', 'brazil', 'brasil'] },
+// cap = esempio di codice postale mostrato come segnaposto quando il Paese è scelto.
+const PAESI: { nome: string; alias: string[]; cap: string }[] = [
+  { nome: 'Svizzera', alias: ['svizzera', 'schweiz', 'suisse', 'svizra', 'switzerland'] , cap: '8048' },
+  { nome: 'Italia', alias: ['italia', 'italien', 'italie', 'italy'] , cap: '20121' },
+  { nome: 'Germania', alias: ['germania', 'deutschland', 'allemagne', 'germany'] , cap: '80331' },
+  { nome: 'Francia', alias: ['francia', 'frankreich', 'france'] , cap: '75001' },
+  { nome: 'Austria', alias: ['austria', 'osterreich', 'oesterreich', 'autriche'] , cap: '1010' },
+  { nome: 'Liechtenstein', alias: ['liechtenstein'] , cap: '9490' },
+  { nome: 'Spagna', alias: ['spagna', 'spanien', 'espagne', 'espana', 'spain'] , cap: '28001' },
+  { nome: 'Portogallo', alias: ['portogallo', 'portugal'] , cap: '1100-148' },
+  { nome: 'Regno Unito', alias: ['regno unito', 'united kingdom', 'uk', 'grossbritannien', 'royaume uni', 'inghilterra', 'england'] , cap: 'SW1A 1AA' },
+  { nome: 'Irlanda', alias: ['irlanda', 'irland', 'irlande', 'ireland'] , cap: 'D02 X285' },
+  { nome: 'Paesi Bassi', alias: ['paesi bassi', 'olanda', 'niederlande', 'nederland', 'pays bas', 'netherlands', 'holland'] , cap: '1012 AB' },
+  { nome: 'Belgio', alias: ['belgio', 'belgien', 'belgique', 'belgium'] , cap: '1000' },
+  { nome: 'Lussemburgo', alias: ['lussemburgo', 'luxemburg', 'luxembourg'] , cap: 'L-1009' },
+  { nome: 'Danimarca', alias: ['danimarca', 'danemark', 'denmark', 'danemark'] , cap: '1050' },
+  { nome: 'Svezia', alias: ['svezia', 'schweden', 'suede', 'sweden'] , cap: '111 22' },
+  { nome: 'Norvegia', alias: ['norvegia', 'norwegen', 'norvege', 'norway'] , cap: '0150' },
+  { nome: 'Finlandia', alias: ['finlandia', 'finnland', 'finlande', 'finland'] , cap: '00100' },
+  { nome: 'Polonia', alias: ['polonia', 'polen', 'pologne', 'poland', 'polska'] , cap: '00-001' },
+  { nome: 'Repubblica Ceca', alias: ['repubblica ceca', 'cechia', 'tschechien', 'tchequie', 'czech', 'cesko'] , cap: '110 00' },
+  { nome: 'Slovacchia', alias: ['slovacchia', 'slowakei', 'slovaquie', 'slovakia'] , cap: '811 01' },
+  { nome: 'Ungheria', alias: ['ungheria', 'ungarn', 'hongrie', 'hungary', 'magyar'] , cap: '1051' },
+  { nome: 'Slovenia', alias: ['slovenia', 'slowenien', 'slovenie', 'slovenija'] , cap: '1000' },
+  { nome: 'Croazia', alias: ['croazia', 'kroatien', 'croatie', 'croatia', 'hrvatska'] , cap: '10000' },
+  { nome: 'Grecia', alias: ['grecia', 'griechenland', 'grece', 'greece'] , cap: '105 57' },
+  { nome: 'Romania', alias: ['romania', 'rumanien', 'roumanie', 'romania'] , cap: '010011' },
+  { nome: 'Serbia', alias: ['serbia', 'serbien', 'serbie', 'srbija'] , cap: '11000' },
+  { nome: 'Turchia', alias: ['turchia', 'turkei', 'turquie', 'turkey', 'turkiye'] , cap: '34000' },
+  { nome: 'Stati Uniti', alias: ['stati uniti', 'usa', 'united states', 'america', 'vereinigte staaten', 'etats unis'] , cap: '10001' },
+  { nome: 'Canada', alias: ['canada', 'kanada'] , cap: 'M5V 2T6' },
+  { nome: 'Australia', alias: ['australia', 'australien', 'australie'] , cap: '2000' },
+  { nome: 'Argentina', alias: ['argentina', 'argentinien', 'argentine'] , cap: 'C1002' },
+  { nome: 'Brasile', alias: ['brasile', 'brasilien', 'bresil', 'brazil', 'brasil'] , cap: '01310-100' },
 ]
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
@@ -107,6 +108,10 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
     const contiene = PAESI.filter(p => !inizia.includes(p) && p.alias.some(a => a.includes(q)))
     return [...inizia, ...contiene].slice(0, 6)
   }, [paeseInput])
+
+  // Esempio CAP del Paese scritto (Germania -> 80331); Paese sconosciuto: nessun numero
+  const paeseScelto = PAESI.find(p => p.alias.includes(norm(paeseInput)) || norm(p.nome) === norm(paeseInput))
+  const capPlaceholder = paeseScelto ? `${t.capPh} ${paeseScelto.cap}` : ''
 
   const togglePref = (k: string) =>
     setPrefs(p => (p.includes(k) ? p.filter(x => x !== k) : [...p, k]))
@@ -236,7 +241,7 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
         </div>
         <div>
           <label className="block text-white/70 font-sans text-[13px] mb-1">{t.capLabel} *</label>
-          <input type="text" required value={cap} onChange={e => setCap(e.target.value)} placeholder={t.capPh} className={campoBase} />
+          <input type="text" required value={cap} onChange={e => setCap(e.target.value)} placeholder={capPlaceholder} className={campoBase} />
         </div>
       </div>
 
