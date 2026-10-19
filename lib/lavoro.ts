@@ -49,7 +49,7 @@ type Testi = {
   // pubblicazione
   pTitolo: string; pSub: string; pModoForm: string; pModoFormSub: string; pModoMail: string; pModoMailSub: string
   passo: (a: number, b: number) => string; avanti: string; indietro: string
-  pRuolo: string; pRuoloPh: string; pAzienda: string; pSito: string; pLogo: string; pLogoSub: string; pSettore: string; pCantone: string; pLocalita: string
+  pRuolo: string; pRuoloPh: string; pAzienda: string; pSito: string; pLogo: string; pLogoSub: string; pLogoUrl: string; pLogoTogli: string; pSettore: string; pCantone: string; pLocalita: string
   pDescr: string; pDescrPh: string; pDescrNota: string; pPerc: string; pPercDa: string; pPercA: string; pStip: string; pStipNota: string; pInizio: string; pData: string
   pCome: string; pModi: Record<string, string>; pEmailCv: string; pEmailCand: string; pLink: string; pTel: string; pWa: string
   pTuaEmail: string; pTuaEmailSub: string; pReferente: string; pTelAz: string; pPubblica: string; pInvio: string; pOk: string; pOkSub: string; pOkSubVer: string
@@ -86,7 +86,7 @@ const IT: Testi = {
   pTitolo: 'Pubblica un\'offerta di lavoro', pSub: 'Gratis, sempre. La vedono gli italiani in Svizzera: sul sito, nella newsletter e sui social.',
   pModoForm: 'Compilo io il modulo', pModoFormSub: '3 passi, circa 3 minuti. Online di solito in giornata.', pModoMail: 'Mandatecelo, lo mettete voi', pModoMailSub: 'Incollate il testo o allegate un PDF o una foto: pensiamo noi al resto.',
   passo: (a, b) => `Passo ${a} di ${b}`, avanti: 'Avanti', indietro: 'Indietro',
-  pRuolo: 'Chi cercate?', pRuoloPh: 'Es. Cameriere/a, Muratore/trice, Commesso/a', pAzienda: 'Nome dell\'azienda', pSito: 'Sito web', pLogo: 'Logo', pLogoSub: 'Facoltativo, rende l\'offerta più riconoscibile.',
+  pRuolo: 'Chi cercate?', pRuoloPh: 'Es. Cameriere/a, Muratore/trice, Commesso/a', pAzienda: 'Nome dell\'azienda', pSito: 'Sito web', pLogo: 'Logo', pLogoSub: 'Facoltativo, rende l\'offerta più riconoscibile.', pLogoUrl: 'oppure incolla il link del logo (https://...)', pLogoTogli: 'Togli il file',
   pSettore: 'Settore', pCantone: 'Cantone', pLocalita: 'Località', pDescr: 'Descrizione del lavoro', pDescrPh: 'Mansioni, requisiti, cosa offrite…\n- Una riga che inizia col trattino diventa un punto elenco',
   pDescrNota: 'Scrivete in modo neutro (es. «cerchiamo una persona»): in Svizzera la legge vieta annunci riservati a donne o uomini.',
   pPerc: 'Grado di occupazione', pPercDa: 'da %', pPercA: 'a %', pStip: 'Stipendio (CHF)', pStipNota: 'Facoltativo, ma le offerte con lo stipendio ricevono più candidature.', pInizio: 'Inizio', pData: 'Data',
@@ -130,7 +130,7 @@ const DE: Testi = {
   pTitolo: 'Stellenangebot veröffentlichen', pSub: 'Immer kostenlos. Sichtbar für die Italienerinnen und Italiener in der Schweiz: auf der Website, im Newsletter und in den sozialen Medien.',
   pModoForm: 'Ich fülle das Formular aus', pModoFormSub: '3 Schritte, etwa 3 Minuten. Meist am selben Tag online.', pModoMail: 'Schicken Sie es uns', pModoMailSub: 'Text einfügen oder PDF bzw. Foto anhängen: den Rest machen wir.',
   passo: (a, b) => `Schritt ${a} von ${b}`, avanti: 'Weiter', indietro: 'Zurück',
-  pRuolo: 'Wen suchen Sie?', pRuoloPh: 'z. B. Servicemitarbeiter/in, Maurer/in, Verkäufer/in', pAzienda: 'Name der Firma', pSito: 'Website', pLogo: 'Logo', pLogoSub: 'Freiwillig, macht das Angebot besser erkennbar.',
+  pRuolo: 'Wen suchen Sie?', pRuoloPh: 'z. B. Servicemitarbeiter/in, Maurer/in, Verkäufer/in', pAzienda: 'Name der Firma', pSito: 'Website', pLogo: 'Logo', pLogoSub: 'Freiwillig, macht das Angebot besser erkennbar.', pLogoUrl: 'oder den Link zum Logo einfügen (https://...)', pLogoTogli: 'Datei entfernen',
   pSettore: 'Branche', pCantone: 'Kanton', pLocalita: 'Ort', pDescr: 'Stellenbeschreibung', pDescrPh: 'Aufgaben, Anforderungen, was Sie bieten…\n- Eine Zeile mit Bindestrich wird zum Aufzählungspunkt',
   pDescrNota: 'Bitte neutral formulieren (z. B. «wir suchen eine Person»): in der Schweiz sind Inserate nur für Frauen oder Männer verboten.',
   pPerc: 'Pensum', pPercDa: 'von %', pPercA: 'bis %', pStip: 'Lohn (CHF)', pStipNota: 'Freiwillig, aber Angebote mit Lohnangabe erhalten mehr Bewerbungen.', pInizio: 'Beginn', pData: 'Datum',
@@ -174,7 +174,7 @@ const FR: Testi = {
   pTitolo: "Publier une offre d'emploi", pSub: 'Toujours gratuit. Visible par les Italiens de Suisse : sur le site, dans la newsletter et sur les réseaux sociaux.',
   pModoForm: 'Je remplis le formulaire', pModoFormSub: '3 étapes, environ 3 minutes. En ligne généralement dans la journée.', pModoMail: 'Envoyez-la-nous', pModoMailSub: 'Collez le texte ou joignez un PDF ou une photo : on s\'occupe du reste.',
   passo: (a, b) => `Étape ${a} sur ${b}`, avanti: 'Suivant', indietro: 'Retour',
-  pRuolo: 'Qui cherchez-vous ?', pRuoloPh: 'Ex. Serveur/euse, Maçon/ne, Vendeur/euse', pAzienda: "Nom de l'entreprise", pSito: 'Site web', pLogo: 'Logo', pLogoSub: "Facultatif, rend l'offre plus reconnaissable.",
+  pRuolo: 'Qui cherchez-vous ?', pRuoloPh: 'Ex. Serveur/euse, Maçon/ne, Vendeur/euse', pAzienda: "Nom de l'entreprise", pSito: 'Site web', pLogo: 'Logo', pLogoSub: "Facultatif, rend l'offre plus reconnaissable.", pLogoUrl: 'ou collez le lien du logo (https://...)', pLogoTogli: 'Retirer le fichier',
   pSettore: 'Secteur', pCantone: 'Canton', pLocalita: 'Localité', pDescr: 'Description du poste', pDescrPh: 'Tâches, exigences, ce que vous offrez…\n- Une ligne qui commence par un tiret devient une puce',
   pDescrNota: 'Rédigez de façon neutre (ex. « nous cherchons une personne ») : en Suisse, les annonces réservées aux femmes ou aux hommes sont interdites.',
   pPerc: "Taux d'activité", pPercDa: 'de %', pPercA: 'à %', pStip: 'Salaire (CHF)', pStipNota: 'Facultatif, mais les offres avec salaire reçoivent plus de candidatures.', pInizio: 'Début', pData: 'Date',
@@ -218,7 +218,7 @@ const EN: Testi = {
   pTitolo: 'Post a job', pSub: 'Always free. Seen by Italians in Switzerland: on the website, in the newsletter and on social media.',
   pModoForm: 'I will fill in the form', pModoFormSub: '3 steps, about 3 minutes. Usually online the same day.', pModoMail: 'Send it to us', pModoMailSub: 'Paste the text or attach a PDF or photo: we take care of the rest.',
   passo: (a, b) => `Step ${a} of ${b}`, avanti: 'Next', indietro: 'Back',
-  pRuolo: 'Who are you looking for?', pRuoloPh: 'e.g. Waiter/Waitress, Bricklayer, Sales assistant', pAzienda: 'Company name', pSito: 'Website', pLogo: 'Logo', pLogoSub: 'Optional, makes the job easier to recognise.',
+  pRuolo: 'Who are you looking for?', pRuoloPh: 'e.g. Waiter/Waitress, Bricklayer, Sales assistant', pAzienda: 'Company name', pSito: 'Website', pLogo: 'Logo', pLogoSub: 'Optional, makes the job easier to recognise.', pLogoUrl: 'or paste the logo link (https://...)', pLogoTogli: 'Remove file',
   pSettore: 'Sector', pCantone: 'Canton', pLocalita: 'Town', pDescr: 'Job description', pDescrPh: 'Tasks, requirements, what you offer…\n- A line starting with a dash becomes a bullet point',
   pDescrNota: 'Please write neutrally (e.g. "we are looking for a person"): in Switzerland job ads reserved for women or men are prohibited.',
   pPerc: 'Workload', pPercDa: 'from %', pPercA: 'to %', pStip: 'Salary (CHF)', pStipNota: 'Optional, but jobs with a salary get more applications.', pInizio: 'Start', pData: 'Date',

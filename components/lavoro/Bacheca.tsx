@@ -97,6 +97,10 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
         </div>
       )}
 
+      {/* Desktop: offerte a sinistra, avvisi e box aziende in una colonna a destra che resta ferma
+          mentre si scorre. Telefono: una colonna sola, i box scendono sotto la lista. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 lg:items-start">
+      <div className="min-w-0">
       {/* Ricerca + filtri: restano in cima mentre si scorre (sul telefono a portata di pollice). */}
       <div className="sticky top-[var(--hdr-h,64px)] z-20 -mx-4 px-4 sm:mx-0 sm:px-0 pt-2 pb-3 bg-page/95 backdrop-blur border-b border-line">
         <label className="relative block">
@@ -131,7 +135,7 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
           <p className="font-sans text-corpo text-[15px] mt-1.5 max-w-[460px] mx-auto">{t.nessunoSub}</p>
         </div>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className="grid gap-3">
           {lista.map((o, i) => (
             <li key={o.id}>
               <Scheda o={o} lang={lang} href={hrefOfferta(o, lang, statici)} salvata={salvate.includes(o.id)} onSalva={() => toggleSalva(o.id)} />
@@ -141,16 +145,19 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
         </ul>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2 mt-8">
+      </div>
+
+      <aside className="grid gap-4 mt-8 lg:mt-2 lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)]">
         <div className={lista.length > 5 ? 'hidden lg:block' : ''}><Avvisi lang={lang} filtri={f} /></div>
         <div className="rounded-2xl bg-ink text-page p-5 sm:p-6">
           <p className="font-cooper font-bold text-[21px] leading-tight">{t.aziendeTitolo}</p>
           <p className="font-sans text-[15px] opacity-85 mt-2">{t.aziendeSub}</p>
-          <div className="flex flex-wrap gap-2 mt-4">
+          <div className="flex flex-wrap gap-2 mt-4 lg:flex-col">
             <a href={`${PREF[lang]}/lavoro/pubblica`} className="inline-flex items-center justify-center rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-5 py-3">{t.pubblicaGratis}</a>
             <a href={`${PREF[lang]}/lavoro/aziende`} className="inline-flex items-center justify-center rounded-full border border-page/40 font-cooper font-semibold text-[15px] px-5 py-3">{t.mandaci}</a>
           </div>
         </div>
+      </aside>
       </div>
     </div>
   )
@@ -209,7 +216,7 @@ export function Avvisi({ lang, filtri }: { lang: Lang; filtri?: Partial<Filtri> 
       {stato === 'ok' ? (
         <p role="status" className="mt-3 font-sans text-[15px] text-green-700">{t.avvisiOk}</p>
       ) : (
-        <form onSubmit={invia} className="mt-3 flex flex-col sm:flex-row gap-2">
+        <form onSubmit={invia} className="mt-3 flex flex-col sm:flex-row lg:flex-col gap-2">
           <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={t.avvisiEmail} autoComplete="email" inputMode="email"
             className="flex-1 rounded-full border border-line bg-page px-4 py-3 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-primary" />
           <button type="submit" disabled={stato === 'invio'} className="rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-5 py-3 disabled:opacity-60">{t.avvisiBtn}</button>

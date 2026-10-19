@@ -41,6 +41,8 @@ export default function Pubblica({ lang, modifica, onFatto }: { lang: Lang; modi
   const [passo, setPasso] = useState(1)
   const [v, setV] = useState<Valori>(modifica ? daOfferta(modifica) : VUOTO)
   const [logoFile, setLogoFile] = useState<string | null>(null)
+  const [logoUrl, setLogoUrl] = useState('')
+  const [logoUrlOk, setLogoUrlOk] = useState(false)
   const [loggato, setLoggato] = useState<string | null>(null)
   const [stato, setStato] = useState<'' | 'invio' | 'ok'>('')
   const [esito, setEsito] = useState<{ stato: string } | null>(null)
@@ -86,7 +88,7 @@ export default function Pubblica({ lang, modifica, onFatto }: { lang: Lang; modi
     }
     const r = modifica
       ? await apiLavoro('/aziende', { method: 'PATCH', token: loggato, body: JSON.stringify({ id: modifica.id, modifica: offerta }) }).catch(() => null)
-      : await apiLavoro('', { method: 'POST', token: loggato, body: JSON.stringify({ ...offerta, logo_data: logoFile, email_azienda: v.email_azienda, hp: hp.current?.value || '' }) }).catch(() => null)
+      : await apiLavoro('', { method: 'POST', token: loggato, body: JSON.stringify({ ...offerta, logo_data: logoFile, logo_url: logoFile ? undefined : logoUrl.trim() || undefined, email_azienda: v.email_azienda, hp: hp.current?.value || '' }) }).catch(() => null)
     if (!r?.ok) {
       setStato('')
       const c = r?.dati?.campo as string | undefined
@@ -225,10 +227,24 @@ export default function Pubblica({ lang, modifica, onFatto }: { lang: Lang; modi
             {!modifica && <div><span className={eti}>{t.pLogo} <span className="font-normal text-meta">({t.facoltativo})</span></span>
               <label className="flex items-center gap-3 rounded-xl border border-dashed border-line bg-page px-3 py-2 cursor-pointer min-h-[50px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {logoFile ? <img src={logoFile} alt="" className="w-9 h-9 rounded-lg object-contain bg-white" /> : <span className="w-9 h-9 rounded-lg bg-line" />}
+                {logoFile ? <img src={logoFile} alt="" className="w-9 h-9 rounded-lg object-contain bg-white" />
+                  : logoUrlOk ? <img src={logoUrl.trim()} alt="" className="w-9 h-9 rounded-lg object-contain bg-white" />
+                  : <span className="w-9 h-9 rounded-lg bg-line" />}
                 <span className="font-sans text-[14px] text-meta">{t.pLogoSub}</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={async e => { const f = e.target.files?.[0]; if (f) setLogoFile(await fileInDataUrl(f, 400)) }} />
-              </label></div>}
+              </label>
+              {!logoFile && (
+                <>
+                  <input value={logoUrl} inputMode="url" placeholder={t.pLogoUrl} aria-label={t.pLogoUrl} className={`${campo + bordo('logo_url')} mt-2`}
+                    onChange={e => {
+                      const u = e.target.value; setLogoUrl(u); setLogoUrlOk(false)
+                      // anteprima: si vede solo se il link porta davvero a un'immagine
+                      if (/^https?:\/\/\S+\.\S+/i.test(u.trim())) { const img = new Image(); img.onload = () => setLogoUrlOk(true); img.src = u.trim() }
+                    }} />
+                </>
+              )}
+              {logoFile && <button type="button" onClick={() => setLogoFile(null)} className="font-sans text-[13px] text-meta hover:text-primary mt-1">{t.pLogoTogli}</button>}
+            </div>}
           </div>
 
           {!modifica && !loggato && (
