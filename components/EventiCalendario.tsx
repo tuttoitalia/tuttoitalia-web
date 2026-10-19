@@ -19,6 +19,9 @@ const EventiMappa = dynamic(() => import('./EventiMappa'), { ssr: false })
 
 // Lingua della pagina (/eventi, /de/eventi...): la leggono le card senza passarla di mano in mano.
 const LinguaCtx = createContext<Lang>('it')
+
+// Categorie accese all'apertura del calendario (come il calendario di Base44).
+const CATEGORIE_INIZIALI = ['Concerto', 'Spettacolo comico']
 const pad2 = (n: number) => String(n).padStart(2, '0')
 const plain = (html: string | null, max = 170) => {
   if (!html) return ''
@@ -41,7 +44,11 @@ export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Even
   const [q, setQ] = useState('')
   // Filtri a scelta multipla, come sul calendario di concorsi.tuttoitalia.ch (Base44):
   // piu' categorie, paesi e citta' insieme (Concerto + Spettacolo comico...).
-  const [cats, setCats] = useState<string[]>([])
+  // Si apre come concorsi.tuttoitalia.ch: Concerti e Spettacolo comico (quelle che ci sono), in Svizzera.
+  // "Tutti" o la X sulla pillola li tolgono.
+  const [cats, setCats] = useState<string[]>(
+    () => CATEGORIE_INIZIALI.filter(c => eventi.some(e => e.category === c))
+  )
   const [cittaSel, setCittaSel] = useState<string[]>([])
   // La pagina si chiama "Eventi italiani in Svizzera": si apre sulla Svizzera.
   // Le date all'estero (tour americani, tappe tedesche) restano a un clic
