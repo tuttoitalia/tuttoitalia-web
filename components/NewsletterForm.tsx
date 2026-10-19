@@ -120,6 +120,8 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
   async function iscrivi(e: React.FormEvent) {
     e.preventDefault()
     if (invio) return
+    // Paese e CAP obbligatori (required sul campo non basta: accetta solo spazi)
+    if (!paeseInput.trim() || !cap.trim()) return
     setInvio(true)
     const etichettePref = prefs
       .map(k => PREFERENZE.find(p => p.k === k)?.l.it)
@@ -210,9 +212,9 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
       {/* Paese (autocomplete) + CAP */}
       <div className="grid sm:grid-cols-2 gap-3 max-w-[620px] mx-auto">
         <div className="relative">
-          <label className="block text-white/70 font-sans text-[13px] mb-1">{t.paeseLabel}</label>
+          <label className="block text-white/70 font-sans text-[13px] mb-1">{t.paeseLabel} *</label>
           <input
-            type="text" value={paeseInput} autoComplete="off"
+            type="text" required value={paeseInput} autoComplete="off"
             onChange={e => { setPaeseInput(e.target.value); setPaeseOpen(true) }}
             onFocus={() => setPaeseOpen(true)}
             onBlur={() => setTimeout(() => setPaeseOpen(false), 150)}
@@ -233,8 +235,8 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
           )}
         </div>
         <div>
-          <label className="block text-white/70 font-sans text-[13px] mb-1">{t.capLabel}</label>
-          <input type="text" value={cap} onChange={e => setCap(e.target.value)} placeholder={t.capPh} className={campoBase} />
+          <label className="block text-white/70 font-sans text-[13px] mb-1">{t.capLabel} *</label>
+          <input type="text" required value={cap} onChange={e => setCap(e.target.value)} placeholder={t.capPh} className={campoBase} />
         </div>
       </div>
 
