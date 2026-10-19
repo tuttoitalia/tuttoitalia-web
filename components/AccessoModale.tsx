@@ -23,12 +23,14 @@ type Testi = {
   con: (p: string) => string; recupera: string; recuperaSotto: string; inviaLink: string; resetInviato: string
   tornaAccesso: string; errCred: string; errGen: string; mostra: string; nascondi: string; privacy: string
   tabAccedi: string; tabRegistrati: string; titoloLogin: string; titoloRegistra: string; giaAccount: string; nonTrovata: string; nlIscritto: string
+  attivaTitolo: string; attivaTesto: string; attivaInviato: string
   social: Record<string, string>
 }
 
 export const TESTI_ACCESSO: Record<Lang, Testi> = {
   it: {
     tabAccedi: 'Accedi', tabRegistrati: 'Registrati', titoloLogin: 'Bentornato', titoloRegistra: 'Crea il tuo account gratuito', giaAccount: 'Hai già un account con questa email: inserisci la password per accedere.', nonTrovata: 'Non troviamo un account con questa email: completa i dati per registrarti.', nlIscritto: 'Sei già iscritto alla nostra newsletter: ti mancano solo nome e password per diventare membro.',
+    attivaTitolo: 'Crea la tua password', attivaTesto: 'Il tuo account arriva dal vecchio sito dei concorsi, dove la password non si poteva trasferire. Ti mandiamo un link per crearne una nuova: i tuoi dati e le tue partecipazioni restano.', attivaInviato: 'Ti abbiamo mandato il link per creare la password. Controlla la posta, anche nello spam: il link vale 7 giorni.',
     area: 'Area membri', titolo: 'Accedi o registrati', sotto: 'Un solo account per commenti, concorsi, preferiti e candidature.',
     email: 'Email', segnapostoEmail: 'nome@esempio.ch', continua: 'Continua',
     bentornato: 'Bentornato! Inserisci la tua password.', nuovo: 'Benvenuto! Crea il tuo account gratuito.',
@@ -46,6 +48,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
   },
   de: {
     tabAccedi: 'Anmelden', tabRegistrati: 'Registrieren', titoloLogin: 'Willkommen zurück', titoloRegistra: 'Erstelle dein kostenloses Konto', giaAccount: 'Mit dieser E-Mail gibt es schon ein Konto: gib dein Passwort ein.', nonTrovata: 'Zu dieser E-Mail gibt es kein Konto: ergänze die Angaben, um dich zu registrieren.', nlIscritto: 'Du hast unseren Newsletter schon abonniert: es fehlen nur Name und Passwort, um Mitglied zu werden.',
+    attivaTitolo: 'Erstelle dein Passwort', attivaTesto: 'Dein Konto stammt von der alten Wettbewerbsseite, deren Passwörter sich nicht übertragen liessen. Wir schicken dir einen Link für ein neues Passwort: deine Daten und Teilnahmen bleiben erhalten.', attivaInviato: 'Wir haben dir den Link für dein Passwort geschickt. Schau in dein Postfach, auch im Spam: der Link gilt 7 Tage.',
     area: 'Mitgliederbereich', titolo: 'Anmelden oder registrieren', sotto: 'Ein Konto für Kommentare, Wettbewerbe, Favoriten und Bewerbungen.',
     email: 'E-Mail', segnapostoEmail: 'name@beispiel.ch', continua: 'Weiter',
     bentornato: 'Willkommen zurück! Gib dein Passwort ein.', nuovo: 'Willkommen! Erstelle dein kostenloses Konto.',
@@ -63,6 +66,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
   },
   fr: {
     tabAccedi: 'Se connecter', tabRegistrati: "S'inscrire", titoloLogin: 'Bon retour', titoloRegistra: 'Créez votre compte gratuit', giaAccount: 'Un compte existe déjà avec cet e-mail: saisissez votre mot de passe.', nonTrovata: 'Aucun compte avec cet e-mail: complétez les données pour vous inscrire.', nlIscritto: 'Vous êtes déjà abonné à notre newsletter: il ne manque que le nom et le mot de passe pour devenir membre.',
+    attivaTitolo: 'Créez votre mot de passe', attivaTesto: 'Votre compte vient de l\'ancien site des concours, dont les mots de passe ne pouvaient pas être transférés. Nous vous envoyons un lien pour en créer un nouveau : vos données et vos participations sont conservées.', attivaInviato: 'Nous vous avons envoyé le lien pour créer le mot de passe. Vérifiez votre boîte, aussi les spams : le lien est valable 7 jours.',
     area: 'Espace membres', titolo: 'Se connecter ou s\'inscrire', sotto: 'Un seul compte pour commentaires, concours, favoris et candidatures.',
     email: 'E-mail', segnapostoEmail: 'nom@exemple.ch', continua: 'Continuer',
     bentornato: 'Bon retour! Saisissez votre mot de passe.', nuovo: 'Bienvenue! Créez votre compte gratuit.',
@@ -80,6 +84,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
   },
   en: {
     tabAccedi: 'Sign in', tabRegistrati: 'Register', titoloLogin: 'Welcome back', titoloRegistra: 'Create your free account', giaAccount: 'There is already an account with this email: enter your password to sign in.', nonTrovata: 'We could not find an account with this email: complete the details to register.', nlIscritto: 'You already get our newsletter: only your name and a password are missing to become a member.',
+    attivaTitolo: 'Create your password', attivaTesto: 'Your account comes from our old contests site, whose passwords could not be transferred. We will send you a link to create a new one: your details and entries are kept.', attivaInviato: 'We have sent you the link to create your password. Check your inbox and spam folder: the link is valid for 7 days.',
     area: 'Members area', titolo: 'Sign in or register', sotto: 'One account for comments, contests, favourites and applications.',
     email: 'Email', segnapostoEmail: 'name@example.com', continua: 'Continue',
     bentornato: 'Welcome back! Enter your password.', nuovo: 'Welcome! Create your free account.',
@@ -168,6 +173,8 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   const [invio, setInvio] = useState(false)
   const [controllo, setControllo] = useState(false)
   const [nota, setNota] = useState('')
+  // account arrivato da Base44 senza password: invece della password si offre il link per crearla
+  const [attivazione, setAttivazione] = useState(false)
   const [err, setErr] = useState(erroreIniziale || '')
   const [social, setSocial] = useState<string[]>([])
   const [captcha, setCaptcha] = useState('')
@@ -237,7 +244,8 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
       const d = await r.json().catch(() => ({}))
       if (!r.ok) { ultimoControllo.current = ''; return }
       const m = modoRef.current
-      if (d.esiste && m === 'registra') { setModo('login'); setNota(t.giaAccount); setErr('') }
+      if (d.esiste && d.daAttivare) { setAttivazione(true); setModo('reset'); setNota(''); setErr('') }
+      else if (d.esiste && m === 'registra') { setModo('login'); setNota(t.giaAccount); setErr('') }
       // iscritto alla newsletter senza account: «ti manca solo la password»
       else if (!d.esiste && d.newsletter) { setModo('registra'); setNota(t.nlIscritto); setErr('') }
       else if (!d.esiste && m === 'login') { setModo('registra'); setNota(t.nonTrovata); setErr('') }
@@ -252,14 +260,14 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
     return () => clearTimeout(id)
   }, [email, modo, verificaEmail])
 
-  function vaiA(m: Modo) { setModo(m); setErr(''); setNota('') }
+  function vaiA(m: Modo) { setModo(m); setErr(''); setNota(''); setAttivazione(false) }
 
   async function invia() {
     if (invio) return
     if (modo === 'reset') {
       setInvio(true); setErr('')
       try {
-        await fetch(`${ADMIN}/api/pubblico/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reset-request', email: email.trim(), lang }) })
+        await fetch(`${ADMIN}/api/pubblico/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reset-request', email: email.trim(), lang, ...(attivazione ? { contesto: 'invito' } : {}) }) })
         setModo('reset-ok')
       } catch { setErr(t.errGen) } finally { setInvio(false) }
       return
@@ -311,12 +319,12 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
           <div className="px-6 sm:px-8 pt-6 pb-6">
             {modo === 'reset' || modo === 'reset-ok' ? (
               <>
-                <h2 className="font-sans font-bold text-[22px] text-[#131313]">{t.recupera}</h2>
+                <h2 className="font-sans font-bold text-[22px] text-[#131313]">{attivazione ? t.attivaTitolo : t.recupera}</h2>
                 {modo === 'reset-ok' ? (
-                  <p className="font-sans text-[15px] leading-6 text-[#2b2b2b] mt-3">{t.resetInviato}</p>
+                  <p className="font-sans text-[15px] leading-6 text-[#2b2b2b] mt-3">{attivazione ? t.attivaInviato : t.resetInviato}</p>
                 ) : (
                   <form onSubmit={e => { e.preventDefault(); invia() }} className="mt-1">
-                    <p className="font-sans text-[15px] text-[#62666d]">{t.recuperaSotto}</p>
+                    <p className={`font-sans text-[15px] leading-6 ${attivazione ? "text-[#2b2b2b]" : "text-[#62666d]"}`}>{attivazione ? t.attivaTesto : t.recuperaSotto}</p>
                     <label className="block mt-5"><span className={etichetta}>{t.email}</span>
                       <input value={email} onChange={e => setEmail(e.target.value)} type="email" className={campo} autoComplete="email" placeholder={t.segnapostoEmail} />
                     </label>
