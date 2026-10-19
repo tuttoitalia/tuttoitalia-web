@@ -54,6 +54,10 @@ export type Articolo = {
   thumb_formato?: 'quadrata' | 'verticale' | 'orizzontale' | 'intera' | null
   thumb_pos_x?: number | null
   thumb_pos_y?: number | null
+  /** Parte della foto da tenere nella pagina rubrica e nelle pagine tag, scelta nel gestionale
+   *  («Foto articolo in rubrica» / «in tags»): object-position CSS, null = centrata. */
+  rubrica_pos?: string | null
+  tag_pos?: string | null
   /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
   focus_image?: Focus | null
   focus_thumb?: Focus | null

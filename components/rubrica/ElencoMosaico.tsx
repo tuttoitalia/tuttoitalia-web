@@ -44,7 +44,7 @@ function RigaElenco({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className={`group my-4 flex flex-col gap-3 p-3 sm:p-4 xl:flex-row xl:items-start xl:gap-4 ${CORNICE_MEDIA_PARTNER}`}>
         {img ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1280px) 240px, 300px', [240, 480])} alt="" loading="lazy" className="aspect-[3/2] w-full max-w-[300px] shrink-0 rounded-lg object-cover xl:w-[240px]" />
+          <img {...imgProps(img, '(min-width: 1280px) 240px, 300px', [240, 480])} alt="" loading="lazy" className="aspect-[3/2] w-full max-w-[300px] shrink-0 rounded-lg object-cover xl:w-[240px]" style={a.rubrica_pos ? { objectPosition: a.rubrica_pos } : undefined} />
         ) : <span className="aspect-[3/2] w-full max-w-[300px] shrink-0 rounded-lg bg-line xl:w-[240px]" />}
         <span className="min-w-0">
           <BadgeMediaPartner className="mb-2" />
@@ -58,7 +58,7 @@ function RigaElenco({ a }: { a: Articolo }) {
     <Link href={`/news/${a.slug}`} className="group flex gap-4 items-start py-4 border-b border-line">
       {img ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img {...imgProps(img, '120px', [240])} alt="" loading="lazy" className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] object-cover shrink-0 rounded-sm" />
+        <img {...imgProps(img, '120px', [240])} alt="" loading="lazy" className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] object-cover shrink-0 rounded-sm" style={a.rubrica_pos ? { objectPosition: a.rubrica_pos } : undefined} />
       ) : <span className="w-[104px] h-[70px] sm:w-[120px] sm:h-[80px] shrink-0 rounded-sm bg-line" />}
       <span className="min-w-0">
         <span className="block font-cooper font-semibold text-ink text-[16px] leading-[21px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>

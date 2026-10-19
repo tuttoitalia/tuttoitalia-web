@@ -55,6 +55,14 @@ function embedUrl(u) {
 }
 // web_articoli (gestionale) -> Articolo (content/articoli.json). Stesso ordine di
 // chiavi del file esistente, così le voci invariate restano byte-identiche.
+// Parte della foto scelta a mano nel gestionale ({ pos_x, pos_y } 0-100) -> object-position CSS.
+// Nessuno dei due = null (foto centrata, come prima).
+function posFoto(m) {
+  const n = v => v !== null && v !== undefined && Number.isFinite(Number(v)) ? Math.max(0, Math.min(100, Number(v))) : null
+  const x = n(m?.pos_x), y = n(m?.pos_y)
+  return x == null && y == null ? null : `${x ?? 50}% ${y ?? 50}%`
+}
+
 function convert(r) {
   return {
     id: r.id,
@@ -109,6 +117,10 @@ function convert(r) {
     // senza questi campi restano byte-identici nel file (niente diff/rebuild inutili).
     ...(r.seo_title ? { seo_title: r.seo_title } : {}),
     ...(r.seo_description ? { seo_description: r.seo_description } : {}),
+    // Parte della copertina da tenere nella pagina rubrica e nelle pagine tag (foto_meta.rubrica / .tag),
+    // scelta nel gestionale. Chiave solo se c'e'.
+    ...(posFoto(r.foto_meta?.rubrica) ? { rubrica_pos: posFoto(r.foto_meta?.rubrica) } : {}),
+    ...(posFoto(r.foto_meta?.tag) ? { tag_pos: posFoto(r.foto_meta?.tag) } : {}),
   }
 }
 
