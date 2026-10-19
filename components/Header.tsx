@@ -171,9 +171,9 @@ export default function Header() {
             riquadro colorato. Stile in globals.css (.voce-menu). Per tornare a prima: togliere
             la classe voce-menu e rimettere "font-cooper font-medium text-[15px] leading-[30px]
             text-ink mr-[17px] hover:text-primary". */}
-        <nav className={`hidden lg:flex items-center flex-wrap transition-all duration-200 ${compact ? 'pb-0.5' : 'pb-1.5'}`}>
+        <nav className={`menu-segmenti hidden lg:flex items-center flex-wrap transition-all duration-200 ${compact ? 'mb-1' : 'mb-2'}`}>
           <LinkCasa href={HOME_HREF[lang]} esterno={isEventi}
-            className="voce-menu">{t.home}</LinkCasa>
+            className={`voce-menu ${pathname === HOME_HREF[lang] || pathname === HOME_HREF[lang].replace(/\/$/, '') ? 'voce-menu-attiva' : ''}`}>{t.home}</LinkCasa>
           {nav.map(r => {
             const href = r.href ?? `/rubrica/${r.slug}`
             const attiva = !!pathname && (pathname === href || pathname.startsWith(href.replace(/\/$/, '') + '/'))
@@ -189,20 +189,20 @@ export default function Header() {
         <div className={`hidden sm:flex items-center gap-x-2 gap-y-2 flex-wrap mt-1 ${compact ? 'pb-1' : 'pb-2'}`}>
           {/* Foto: tutte le gallerie (www.tuttoitalia.ch/foto e /de /fr /en) */}
           <LinkCasa href={`${HOME_HREF[lang]}foto`} esterno={isEventi}
-            className="voce-servizio">
+            className="voce-servizio servizio-foto">
             <IcoFoto />{FOTO_VOCE[lang]}
           </LinkCasa>
           {/* Concorsi: dal 19.10.2026 in quattro lingue (/concorsi /wettbewerbe /concours /contests) */}
           <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi}
-            className="voce-servizio">
+            className="voce-servizio servizio-concorsi">
             <IcoConcorsi />{t.concorsi}
           </LinkCasa>
           <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi}
-            className="voce-servizio">
+            className="voce-servizio servizio-lettere">
             <IcoLettere />{LETTERE[lang].voce}
           </LinkCasa>
           {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
-            className="voce-servizio">
+            className="voce-servizio servizio-lavoro">
             <IcoLavoro />{LAVORO[lang]}
           </LinkCasa>}
         </div>

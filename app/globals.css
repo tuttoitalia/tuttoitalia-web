@@ -261,31 +261,36 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
    Rubrica aperta: riquadro grigio chiaro #e2e2e2 (prima rosa #F1869F, cambiato su richiesta).
    Passaggio del mouse: grigio ancora piu' chiaro #ececec.
    La voce HOME non si colora mai (richiesta di Cirano). */
+/* Menu rubriche in stile B «magazine morbido» (scelta di Cirano, 19.10.2026):
+   barra a segmenti color sabbia, la rubrica aperta e' un bottone bianco in rilievo. */
+.menu-segmenti { gap: 4px; background: #efece5; border-radius: 14px; padding: 5px; }
 .voce-menu {
-  font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 700; font-size: 13px;
-  line-height: 1; letter-spacing: normal; text-transform: uppercase; color: #000;
-  /* Pillole (scelta di Cirano, 19.10.2026): grigio caldo al passaggio del mouse, nera piena sulla rubrica aperta */
-  height: 36px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center;
-  transition: background-color .2s, color .2s; margin-right: 4px;
+  font-family: Inter, Arial, sans-serif; font-weight: 600; font-size: 13.5px;
+  line-height: 1; letter-spacing: normal; color: #3a3a3a;
+  height: 34px; padding: 0 13px; border-radius: 10px; display: inline-flex; align-items: center;
+  transition: background-color .2s, color .2s, box-shadow .2s;
 }
-.voce-menu:first-child { margin-left: -14px; }
-.voce-menu:hover { background: #f0eee9; color: #000; }
-.voce-menu-attiva, .voce-menu-attiva:hover { background: #111; color: #fff; }
+.voce-menu:hover { background: rgba(255,255,255,.7); color: #000; }
+.voce-menu-attiva, .voce-menu-attiva:hover { background: #fff; color: #000; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+:root[data-theme="dark"] .menu-segmenti { background: #24272d; }
 :root[data-theme="dark"] .voce-menu { color: rgb(var(--ink)); }
-:root[data-theme="dark"] .voce-menu:hover { background: #2c2f35; color: #fff; }
-:root[data-theme="dark"] .voce-menu-attiva, :root[data-theme="dark"] .voce-menu-attiva:hover { background: #f2f2f2; color: #111; }
+:root[data-theme="dark"] .voce-menu:hover { background: rgba(255,255,255,.08); color: #fff; }
+:root[data-theme="dark"] .voce-menu-attiva, :root[data-theme="dark"] .voce-menu-attiva:hover { background: #3a3e46; color: #fff; box-shadow: none; }
 
-/* Servizi sotto il menu (Foto, Concorsi, Lettere, Lavoro): pillole con contorno e icona,
-   piene al passaggio del mouse (scelta di Cirano, 19.10.2026) */
+/* Servizi sotto il menu (Foto, Concorsi, Lettere, Lavoro): pastiglie colorate con icona,
+   si sollevano appena al passaggio del mouse (stile B, 19.10.2026) */
 .voce-servizio {
-  font-family: var(--font-menu), 'Montserrat', Arial, sans-serif; font-weight: 700; font-size: 12.5px;
-  line-height: 1; letter-spacing: .06em; text-transform: uppercase; color: #000;
-  height: 34px; padding: 0 14px; border: 1.5px solid #000; border-radius: 999px;
-  display: inline-flex; align-items: center; gap: 7px; transition: background-color .2s, color .2s;
+  font-family: Inter, Arial, sans-serif; font-weight: 600; font-size: 13.5px;
+  line-height: 1; color: #121212; background: #f0eee9;
+  height: 34px; padding: 0 13px; border-radius: 12px;
+  display: inline-flex; align-items: center; gap: 7px; transition: transform .15s, filter .2s;
 }
-.voce-servizio:hover { background: #000; color: #fff; }
-:root[data-theme="dark"] .voce-servizio { color: rgb(var(--ink)); border-color: rgb(var(--ink)); }
-:root[data-theme="dark"] .voce-servizio:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
+.voce-servizio:hover { transform: translateY(-1px); filter: brightness(.96); }
+.servizio-foto { background: #fdecef; color: #c8102e; }
+.servizio-concorsi { background: #e6f4ec; color: #0a7343; }
+.servizio-lettere { background: #eef0f5; color: #2b3a55; }
+.servizio-lavoro { background: #fdf3e2; color: #8a5a00; }
+:root[data-theme="dark"] .voce-servizio { background: #24272d; color: rgb(var(--ink)); }
 
 /* Righe di filtri scorrevoli in orizzontale (bacheca Lavoro): niente barra visibile. */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
