@@ -28,12 +28,12 @@ function sezioneDaSlug(slug: string, lang: Lang) {
 
 const L: Record<Lang, {
   ultime: string; evidenza: string; video: string; cinema: string;
-  eventiBox: string; eventiSotto: string; nlTitolo: string; nlTesto: string; scopri: string;
+  nlTitolo: string; nlTesto: string; scopri: string;
 }> = {
-  it: { ultime: 'Ultime News', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', eventiBox: 'Scopri tutti gli eventi', eventiSotto: 'Concerti e spettacoli italiani in Svizzera: date e biglietti', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
-  de: { ultime: 'Aktuelle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', eventiBox: 'Alle Veranstaltungen entdecken', eventiSotto: 'Italienische Konzerte und Shows in der Schweiz: Daten und Tickets', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
-  fr: { ultime: 'Dernières nouvelles', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', eventiBox: 'Découvrir tous les événements', eventiSotto: 'Concerts et spectacles italiens en Suisse : dates et billets', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
-  en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', eventiBox: 'Discover all events', eventiSotto: 'Italian concerts and shows in Switzerland: dates and tickets', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
+  it: { ultime: 'Ultime News', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
+  de: { ultime: 'Aktuelle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
+  fr: { ultime: 'Dernières nouvelles', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
+  en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
 }
 
 // "di La Redazione" è un autore generico/redazionale: in prima pagina non lo
@@ -210,20 +210,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
             {/* colonna destra: eventi + mini articoli + banner (ad-sidebar) */}
             <aside>
-              {/* box "Scopri tutti gli eventi": card bianca arrotondata */}
-              {blocchi.boxEventi && (
-              <div className="bg-card rounded-[18px] border border-line p-[18px] mb-8">
-                <a href={lang === 'it' ? '/eventi' : `/${lang}/eventi`} className="block group">
-                  <h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink group-hover:text-primary mb-3">{t.eventiBox}</h2>
-                  <span className="block zoom-foto">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/eventi-svizzera.jpg" alt={t.eventiBox} loading="lazy" className="w-full aspect-video object-cover" />
-                  </span>
-                  <span className="block mt-2.5 font-sans text-[13.5px] text-meta">{t.eventiSotto}</span>
-                </a>
-              </div>
-
-              )}
+              {/* Il box «Scopri tutti gli eventi» non c'e' piu' (tolto da Cirano il 20.10.2026):
+                  al calendario si arriva dal bottone Eventi della testata. */}
 
               {/* mini articoli sidebar */}
               <div className="space-y-5">
