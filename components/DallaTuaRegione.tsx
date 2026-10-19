@@ -196,25 +196,24 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                 {errore && <span className="w-full text-right text-[12px] text-red-600">{errore}</span>}
               </form>
             )}
-            <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[37px] gap-y-10`}>
+            {/* Card «vetro» (scelta di Cirano, 19.10.2026): foto 4:5 a tutta card, titolo in un pannello
+                scuro trasparente e sfocato che galleggia in basso. Tutta la card e' il link. */}
+            <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[22px] gap-y-6`}>
               {cards.map((a, i) => (
-                <div key={a.id}>
-                  <Link href={`/news/${a.slug}`} className="block zoom-foto">
-                    {a.thumb && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img {...imgProps(a.thumb, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async" className="w-full h-[158px] object-cover" style={a.pos ? { objectPosition: a.pos } : undefined} />
-                    )}
-                  </Link>
-                  <div className="mt-1.5">
+                <Link key={a.id} href={`/news/${a.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  {a.thumb && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img {...imgProps(a.thumb, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" style={a.pos ? { objectPosition: a.pos } : undefined} />
+                  )}
+                  <div className="absolute left-2.5 right-2.5 bottom-2.5 rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3.5 py-3 text-white backdrop-blur-md">
                     {a.category_name && (
-                      <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
+                      <span className="block font-sans font-bold text-[11px] leading-none tracking-[.1em] uppercase text-[#ff9aa8]">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
                     )}
-                    <Link href={`/news/${a.slug}`} className="block group">
-                      <h3 className="card-title-sm !font-normal mt-1 group-hover:text-primary transition-colors">{a.title}</h3>
-                    </Link>
-                    <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{LEGGI[lang]}</Link>
+                    <h3 className="font-cooper font-bold text-[16px] leading-[1.25] mt-1.5 line-clamp-4">{a.title}</h3>
+                    <span className="sr-only">{LEGGI[lang]}</span>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </section>
