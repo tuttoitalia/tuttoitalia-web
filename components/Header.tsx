@@ -108,22 +108,6 @@ export default function Header() {
           </LinkCasa>
 
           <div className="flex items-center gap-2 sm:gap-3 pb-1">
-            {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
-              className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
-              {LAVORO[lang]}
-            </LinkCasa>}
-            {/* Lettere dei lettori: in testata, prima di Concorsi */}
-            <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi}
-              className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
-              {LETTERE[lang].voce}
-            </LinkCasa>
-            {/* Concorsi: dal 19.10.2026 in quattro lingue, /concorsi /wettbewerbe /concours /contests (prima: concorsi.tuttoitalia.ch su Base44).
-                Sul sottosito eventi deve restare un link vero verso www (LinkCasa). */}
-            <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi}
-              className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
-              {t.concorsi}
-            </LinkCasa>
-
             {/* Accedi / Registrati membri del sito (stato condiviso coi commenti) */}
             <AccountMenu lang={lang} />
 
@@ -190,6 +174,23 @@ export default function Header() {
             )
           })}
         </nav>
+        {/* Servizi (Lettere, Concorsi, Lavoro): una riga sotto il menu, allineata sotto HOME
+            (prima stavano in alto a destra accanto ad Accedi, 19.10.2026). Sul telefono sono nel menu. */}
+        <div className={`hidden sm:flex items-center gap-x-5 gap-y-1 flex-wrap ${compact ? 'pb-1' : 'pb-2'}`}>
+          {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
+            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
+            {LAVORO[lang]}
+          </LinkCasa>}
+          <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi}
+            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
+            {LETTERE[lang].voce}
+          </LinkCasa>
+          {/* Concorsi: dal 19.10.2026 in quattro lingue (/concorsi /wettbewerbe /concours /contests) */}
+          <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi}
+            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
+            {t.concorsi}
+          </LinkCasa>
+        </div>
       </div>
 
       {/* Menu mobile */}
