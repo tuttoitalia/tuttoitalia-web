@@ -3,6 +3,7 @@ import localFont from 'next/font/local'
 import './globals.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import NewsletterSezione from '@/components/NewsletterSezione'
 import BannerTop from '@/components/BannerTop'
 import CookieConsent from '@/components/CookieConsent'
 import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BannerTop />
         <Header />
         <main className="min-h-[60vh]">{children}</main>
+        <NewsletterSezione />
         <Footer />
         <CookieConsent />
       </body>

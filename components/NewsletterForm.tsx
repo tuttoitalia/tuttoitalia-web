@@ -8,29 +8,33 @@ type Lang = 'it' | 'de' | 'fr' | 'en'
 
 const T: Record<Lang, {
   placeholder: string; continua: string; iscriviti: string; ok: string; err: string
-  prefTitolo: string; prefSotto: string; paeseLabel: string; paesePh: string; capLabel: string; capPh: string
+  completa: string; completaSotto: string; prefTitolo: string; prefSotto: string; paeseLabel: string; paesePh: string; capLabel: string; capPh: string
 }> = {
   it: {
     placeholder: 'Inserisci la tua e-mail', continua: 'Continua', iscriviti: 'Iscriviti',
     ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', err: 'Iscrizione al momento non disponibile: scrivici a info@tuttoitalia.ch',
+    completa: 'Completa l’iscrizione', completaSotto: 'Ultimo passo: scegli cosa ti interessa e premi «Iscriviti».',
     prefTitolo: 'Cosa ti interessa di più?', prefSotto: 'Scegli uno o più argomenti: ti manderemo soprattutto quelli.',
     paeseLabel: 'Il tuo Paese', paesePh: 'Scrivi il tuo Paese…', capLabel: 'CAP / Codice postale', capPh: 'Es. 8048',
   },
   de: {
     placeholder: 'E-Mail-Adresse eingeben', continua: 'Weiter', iscriviti: 'Abonnieren',
     ok: 'Danke! Wir haben deine Anmeldung erhalten.', err: 'Anmeldung derzeit nicht verfügbar: schreib uns an info@tuttoitalia.ch',
+    completa: 'Anmeldung abschliessen', completaSotto: 'Letzter Schritt: wähle deine Themen und klicke auf «Abonnieren».',
     prefTitolo: 'Was interessiert dich am meisten?', prefSotto: 'Wähle ein oder mehrere Themen: die schicken wir dir bevorzugt.',
     paeseLabel: 'Dein Land', paesePh: 'Land eingeben…', capLabel: 'PLZ / Postleitzahl', capPh: 'z. B. 8048',
   },
   fr: {
     placeholder: 'Saisis ton e-mail', continua: 'Continuer', iscriviti: "S'inscrire",
     ok: 'Merci ! Nous avons bien reçu ton inscription.', err: 'Inscription momentanément indisponible : écris-nous à info@tuttoitalia.ch',
+    completa: 'Termine ton inscription', completaSotto: 'Dernière étape : choisis tes sujets et clique sur « S’inscrire ».',
     prefTitolo: "Qu'est-ce qui t'intéresse le plus ?", prefSotto: 'Choisis un ou plusieurs sujets : nous te les enverrons en priorité.',
     paeseLabel: 'Ton pays', paesePh: 'Saisis ton pays…', capLabel: 'Code postal', capPh: 'Ex. 8048',
   },
   en: {
     placeholder: 'Enter your e-mail', continua: 'Continue', iscriviti: 'Subscribe',
     ok: 'Thanks! We received your subscription.', err: 'Subscription temporarily unavailable: write to info@tuttoitalia.ch',
+    completa: 'Complete your subscription', completaSotto: 'Last step: pick your topics and press “Subscribe”.',
     prefTitolo: 'What interests you most?', prefSotto: 'Pick one or more topics: those are what we’ll send you first.',
     paeseLabel: 'Your country', paesePh: 'Type your country…', capLabel: 'Postal code', capPh: 'e.g. 8048',
   },
@@ -175,7 +179,15 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
 
   // ── Passo 2: preferenze + Paese + CAP ──
   return (
-    <form onSubmit={iscrivi} className="w-full text-left">
+    <form onSubmit={iscrivi} className="w-full text-left rounded-2xl border-2 border-white px-4 py-7 sm:px-8 sm:py-9">
+      {/* titolo del passo 2: senza, chi vede solo le preferenze non capisce che
+          l'iscrizione non è ancora conclusa e se ne va */}
+      <div className="text-center mb-7">
+        <div className="font-cooper font-bold text-white text-[24px] sm:text-[30px] leading-tight">{t.completa}</div>
+        <p className="text-white/85 font-sans text-[15px] mt-2">{t.completaSotto}</p>
+        <p className="text-white/60 font-sans text-[14px] mt-1 break-all">{email}</p>
+      </div>
+
       {/* preferenze */}
       <div className="mb-6">
         <div className="font-cooper font-semibold text-white text-[18px] text-center">{t.prefTitolo}</div>
