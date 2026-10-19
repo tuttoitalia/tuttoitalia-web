@@ -122,7 +122,7 @@ function Apertura({ a }: { a: Articolo }) {
 
 const nomeCat = (a: Articolo) => a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
 
-// Card della griglia (2-3 colonne): foto bassa, categoria, titolo. Niente sottotitolo ne' data.
+// Card della griglia (2-3 colonne): foto bassa, categoria, titolo, «Leggi l'articolo». Niente sottotitolo ne' data.
 function CardCompatta({ a }: { a: Articolo }) {
   const img = a.thumb || a.image
   const mp = articoloMediaPartner(a)  // notizia su un evento Official Media Partner: cornice gialla ed etichetta
@@ -141,6 +141,7 @@ function CardCompatta({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className="block group mt-1">
         <h3 className="font-cooper font-semibold text-ink text-[18px] leading-[23px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</h3>
       </Link>
+      <Link href={`/news/${a.slug}`} className="leggi mt-2 self-start">{leggiDi(a)}</Link>
     </div>
   )
 }
