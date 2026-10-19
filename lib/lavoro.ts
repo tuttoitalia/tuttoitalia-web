@@ -77,7 +77,7 @@ const IT: Testi = {
   candidati: 'Candidati', candidatiSito: 'Candidati sul sito dell\'azienda', chiama: 'Chiama', whatsapp: 'WhatsApp', scrivi: 'Scrivi un\'email', verificata: 'Azienda verificata',
   pubblicata: 'Pubblicata', scade: 'Scade il', chiusa: 'Questa offerta non è più disponibile', chiusaSub: 'Il posto è stato occupato o l\'annuncio è scaduto. Ecco le altre offerte.',
   altreOfferte: 'Tutte le offerte di lavoro', torna: 'Tutte le offerte', caricamento: 'Caricamento…',
-  aziendeTitolo: 'Cercate personale che parla italiano?', aziendeSub: 'Pubblicate la vostra offerta gratis: la vedono gli italiani in Svizzera che leggono tuttoItalia.ch.', pubblicaGratis: 'Pubblica un\'offerta gratis', mandaci: 'Area aziende',
+  aziendeTitolo: 'Cercate personale che parli italiano?', aziendeSub: 'Pubblicate la vostra offerta gratis: la vedono gli italiani in Svizzera che leggono tuttoItalia.ch.', pubblicaGratis: 'Pubblica un\'offerta gratis', mandaci: 'Area aziende',
   avvisiTitolo: 'Ricevi le nuove offerte via email', avvisiSub: 'Con i filtri che hai scelto. Al massimo una email al giorno, ti disiscrivi con un clic.', avvisiEmail: 'La tua email', avvisiBtn: 'Attiva gli avvisi',
   avvisiOk: 'Quasi fatto: ti abbiamo mandato un\'email, clicca sul link per confermare.', avvisiConfermato: 'Avvisi attivati: ti scriviamo quando arrivano nuove offerte.', avvisiStop: 'Fatto: non riceverai più questi avvisi.', avvisiErr: 'Il link non è valido o è scaduto.',
   cTitolo: 'Candidati', cNome: 'Nome e cognome', cEmail: 'Email', cTel: 'Telefono', cMsg: 'Messaggio', cMsgPh: 'Due righe su di te: esperienza, disponibilità, lingue…', cCv: 'Aggiungi il CV',

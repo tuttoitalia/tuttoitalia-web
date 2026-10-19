@@ -6,7 +6,7 @@ const B = 'https://www.tuttoitalia.ch'
 
 export const metadata: Metadata = {
   title: 'Area aziende',
-  description: 'Cercate personale che parla italiano in Svizzera? Pubblicate gratis la vostra offerta su tuttoItalia.ch.',
+  description: 'Cercate personale che parli italiano in Svizzera? Pubblicate gratis la vostra offerta su tuttoItalia.ch.',
   alternates: { canonical: `${B}/lavoro/aziende` },
   robots: { index: false },
 }

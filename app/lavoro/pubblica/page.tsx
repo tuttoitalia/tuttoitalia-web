@@ -7,7 +7,7 @@ const B = 'https://www.tuttoitalia.ch'
 
 export const metadata: Metadata = {
   title: "Pubblica gratis un'offerta di lavoro",
-  description: 'Cercate personale che parla italiano in Svizzera? Pubblicate gratis la vostra offerta su tuttoItalia.ch.',
+  description: 'Cercate personale che parli italiano in Svizzera? Pubblicate gratis la vostra offerta su tuttoItalia.ch.',
   alternates: { canonical: `${B}/lavoro/pubblica`, languages: { 'it-CH': `${B}/lavoro/pubblica`, 'de-CH': `${B}/de/lavoro/pubblica`, 'fr-CH': `${B}/fr/lavoro/pubblica`, 'en': `${B}/en/lavoro/pubblica`, 'x-default': `${B}/lavoro/pubblica` } },
   ...(LAVORO_PUBBLICO ? {} : { robots: { index: false } }),
 }
