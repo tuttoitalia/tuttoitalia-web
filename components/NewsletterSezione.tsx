@@ -20,7 +20,8 @@ const HOME = new Set(Object.values(HOME_HREF).flatMap(h => [h, h.replace(/\/$/, 
 export default function NewsletterSezione() {
   const lang = usePageLang()
   const path = usePathname() || ''
-  if (HOME.has(path)) return null
+  // home: c'è già; pagine di accesso: il modulo distrarrebbe dal passo da finire
+  if (HOME.has(path) || /^\/(attiva-account|reset-password)\/?$/.test(path)) return null
   const t = TESTI[lang]
 
   return (

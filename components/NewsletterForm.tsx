@@ -1,6 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import DiventaMembro, { TESTI_MEMBRO } from '@/components/DiventaMembro'
+import { leggiMembro } from '@/lib/membro'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -100,6 +102,9 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
   const [paeseInput, setPaeseInput] = useState('Svizzera')
   const [paeseOpen, setPaeseOpen] = useState(false)
   const [cap, setCap] = useState('')
+  // invito firmato a diventare membro (solo se l'email non ha ancora un account)
+  const [invito, setInvito] = useState('')
+  const [noGrazie, setNoGrazie] = useState(false)
 
   const suggerimenti = useMemo(() => {
     const q = norm(paeseInput)
@@ -146,6 +151,8 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
           ],
         }),
       })
+      const d = await r.json().catch(() => ({}))
+      if (r.ok && typeof d?.invito === 'string' && !leggiMembro()) setInvito(d.invito)
       setFase(r.ok ? 'ok' : 'err')
     } catch {
       setFase('err')
@@ -156,6 +163,18 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
 
   // Messaggio di conferma: grande e verde, con contorno verde. Leggibile sia sul
   // fondo scuro della sezione newsletter sia, per sicurezza, su fondo chiaro.
+  if (fase === 'ok' && invito && !noGrazie) {
+    // Iscritto senza account: il passo successivo è diventare membro (solo nome + password)
+    return (
+      <div className="w-full text-left rounded-2xl border-2 border-white px-4 py-7 sm:px-8 sm:py-9">
+        <p className="flex items-center justify-center gap-2 font-sans font-semibold text-[15px] text-[#2fce6a] mb-4">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 6 9 17l-5-5" /></svg>
+          {TESTI_MEMBRO[L].iscritto}
+        </p>
+        <DiventaMembro invito={invito} email={email} lang={L} onNoGrazie={() => setNoGrazie(true)} />
+      </div>
+    )
+  }
   if (fase === 'ok') {
     return (
       <div className="mx-auto max-w-[560px] rounded-2xl border-2 border-[#22b455] bg-[#22b455]/10 px-6 py-7 text-center">

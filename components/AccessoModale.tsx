@@ -22,13 +22,13 @@ type Testi = {
   accedi: string; registrati: string; dimenticata: string; cambiaEmail: string; oppure: string
   con: (p: string) => string; recupera: string; recuperaSotto: string; inviaLink: string; resetInviato: string
   tornaAccesso: string; errCred: string; errGen: string; mostra: string; nascondi: string; privacy: string
-  tabAccedi: string; tabRegistrati: string; titoloLogin: string; titoloRegistra: string; giaAccount: string; nonTrovata: string
+  tabAccedi: string; tabRegistrati: string; titoloLogin: string; titoloRegistra: string; giaAccount: string; nonTrovata: string; nlIscritto: string
   social: Record<string, string>
 }
 
 export const TESTI_ACCESSO: Record<Lang, Testi> = {
   it: {
-    tabAccedi: 'Accedi', tabRegistrati: 'Registrati', titoloLogin: 'Bentornato', titoloRegistra: 'Crea il tuo account gratuito', giaAccount: 'Hai già un account con questa email: inserisci la password per accedere.', nonTrovata: 'Non troviamo un account con questa email: completa i dati per registrarti.',
+    tabAccedi: 'Accedi', tabRegistrati: 'Registrati', titoloLogin: 'Bentornato', titoloRegistra: 'Crea il tuo account gratuito', giaAccount: 'Hai già un account con questa email: inserisci la password per accedere.', nonTrovata: 'Non troviamo un account con questa email: completa i dati per registrarti.', nlIscritto: 'Sei già iscritto alla nostra newsletter: ti mancano solo nome e password per diventare membro.',
     area: 'Area membri', titolo: 'Accedi o registrati', sotto: 'Un solo account per commenti, concorsi, preferiti e candidature.',
     email: 'Email', segnapostoEmail: 'nome@esempio.ch', continua: 'Continua',
     bentornato: 'Bentornato! Inserisci la tua password.', nuovo: 'Benvenuto! Crea il tuo account gratuito.',
@@ -45,7 +45,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     },
   },
   de: {
-    tabAccedi: 'Anmelden', tabRegistrati: 'Registrieren', titoloLogin: 'Willkommen zurück', titoloRegistra: 'Erstelle dein kostenloses Konto', giaAccount: 'Mit dieser E-Mail gibt es schon ein Konto: gib dein Passwort ein.', nonTrovata: 'Zu dieser E-Mail gibt es kein Konto: ergänze die Angaben, um dich zu registrieren.',
+    tabAccedi: 'Anmelden', tabRegistrati: 'Registrieren', titoloLogin: 'Willkommen zurück', titoloRegistra: 'Erstelle dein kostenloses Konto', giaAccount: 'Mit dieser E-Mail gibt es schon ein Konto: gib dein Passwort ein.', nonTrovata: 'Zu dieser E-Mail gibt es kein Konto: ergänze die Angaben, um dich zu registrieren.', nlIscritto: 'Du hast unseren Newsletter schon abonniert: es fehlen nur Name und Passwort, um Mitglied zu werden.',
     area: 'Mitgliederbereich', titolo: 'Anmelden oder registrieren', sotto: 'Ein Konto für Kommentare, Wettbewerbe, Favoriten und Bewerbungen.',
     email: 'E-Mail', segnapostoEmail: 'name@beispiel.ch', continua: 'Weiter',
     bentornato: 'Willkommen zurück! Gib dein Passwort ein.', nuovo: 'Willkommen! Erstelle dein kostenloses Konto.',
@@ -62,7 +62,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     },
   },
   fr: {
-    tabAccedi: 'Se connecter', tabRegistrati: "S'inscrire", titoloLogin: 'Bon retour', titoloRegistra: 'Créez votre compte gratuit', giaAccount: 'Un compte existe déjà avec cet e-mail: saisissez votre mot de passe.', nonTrovata: 'Aucun compte avec cet e-mail: complétez les données pour vous inscrire.',
+    tabAccedi: 'Se connecter', tabRegistrati: "S'inscrire", titoloLogin: 'Bon retour', titoloRegistra: 'Créez votre compte gratuit', giaAccount: 'Un compte existe déjà avec cet e-mail: saisissez votre mot de passe.', nonTrovata: 'Aucun compte avec cet e-mail: complétez les données pour vous inscrire.', nlIscritto: 'Vous êtes déjà abonné à notre newsletter: il ne manque que le nom et le mot de passe pour devenir membre.',
     area: 'Espace membres', titolo: 'Se connecter ou s\'inscrire', sotto: 'Un seul compte pour commentaires, concours, favoris et candidatures.',
     email: 'E-mail', segnapostoEmail: 'nom@exemple.ch', continua: 'Continuer',
     bentornato: 'Bon retour! Saisissez votre mot de passe.', nuovo: 'Bienvenue! Créez votre compte gratuit.',
@@ -79,7 +79,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     },
   },
   en: {
-    tabAccedi: 'Sign in', tabRegistrati: 'Register', titoloLogin: 'Welcome back', titoloRegistra: 'Create your free account', giaAccount: 'There is already an account with this email: enter your password to sign in.', nonTrovata: 'We could not find an account with this email: complete the details to register.',
+    tabAccedi: 'Sign in', tabRegistrati: 'Register', titoloLogin: 'Welcome back', titoloRegistra: 'Create your free account', giaAccount: 'There is already an account with this email: enter your password to sign in.', nonTrovata: 'We could not find an account with this email: complete the details to register.', nlIscritto: 'You already get our newsletter: only your name and a password are missing to become a member.',
     area: 'Members area', titolo: 'Sign in or register', sotto: 'One account for comments, contests, favourites and applications.',
     email: 'Email', segnapostoEmail: 'name@example.com', continua: 'Continue',
     bentornato: 'Welcome back! Enter your password.', nuovo: 'Welcome! Create your free account.',
@@ -238,10 +238,12 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
       if (!r.ok) { ultimoControllo.current = ''; return }
       const m = modoRef.current
       if (d.esiste && m === 'registra') { setModo('login'); setNota(t.giaAccount); setErr('') }
+      // iscritto alla newsletter senza account: «ti manca solo la password»
+      else if (!d.esiste && d.newsletter) { setModo('registra'); setNota(t.nlIscritto); setErr('') }
       else if (!d.esiste && m === 'login') { setModo('registra'); setNota(t.nonTrovata); setErr('') }
       else setNota('')
     } catch { ultimoControllo.current = '' } finally { setControllo(false) }
-  }, [t.giaAccount, t.nonTrovata])
+  }, [t.giaAccount, t.nonTrovata, t.nlIscritto])
 
   // controllo subito, appena l'email è scritta per intero (breve pausa nella digitazione)
   useEffect(() => {
