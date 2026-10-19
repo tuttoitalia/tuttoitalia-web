@@ -583,43 +583,37 @@ function Poster({ e, className, ratio, lato = 104 }: { e: Evento; className: str
 }
 
 // --- Vista ELENCO: righe compatte, si scorre in fretta ----------------------
+// Stesso stile del riquadro «L'evento fotografato» delle gallerie (scelto da Cirano, 19.10.2026):
+// bordo sottile arrotondato che si scurisce al passaggio del mouse, locandina quadrata, etichetta
+// maiuscola (categoria, oppure Official Media Partner), titolo, data · ora · sala · citta', link verde.
+const VAI_SCHEDA: Record<Lang, string> = { it: 'Vai alla scheda dell’evento', de: 'Zur Eventseite', fr: 'Voir la fiche de l’événement', en: 'Go to the event page' }
 function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
   const lang = useContext(LinguaCtx)
-  const t = TE[lang]
-  const eventoPath = (slug: string) => eventoPathL(slug, lang)
+  const href = eventoPathL(e.slug, lang)
   const gold = e.mediaPartner
+  const quando = `${dataRiga(e, lang)}${conAnno && e.date ? ` ${e.date.slice(0, 4)}` : ''}${oraEv(e.time, lang)}`
   return (
-    <article className={`rounded-2xl p-3 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
-      <div className="flex items-center gap-3 sm:gap-4">
-        <Cuore e={e} />
-        {/* Media partner: foto piu' grande del 50% (126/156 px invece di 84/104) */}
-        <Link href={eventoPath(e.slug)} className={`group relative block flex-none rounded-xl overflow-hidden bg-line ${gold ? 'w-[126px] h-[126px] sm:w-[156px] sm:h-[156px]' : 'w-[84px] h-[84px] sm:w-[104px] sm:h-[104px]'}`}>
-          <Poster e={e} className="w-full h-full" ratio={1} lato={gold ? 156 : 104} />
+    <article className={`group/riga relative rounded-2xl p-3.5 sm:p-4 transition-colors ${gold ? 'border-2 border-[#e6b422] bg-[#fffdf2] hover:border-[#b8860b] dark:border-[#a37f12] dark:bg-[#24211a]' : 'border border-line bg-card hover:border-ink'}`}>
+      <div className="flex items-center gap-4">
+        <Link href={href} className={`group relative block flex-none rounded-xl overflow-hidden bg-line ${gold ? 'w-[118px] h-[118px] sm:w-[136px] sm:h-[136px]' : 'w-[96px] h-[96px] sm:w-[112px] sm:h-[112px]'}`}>
+          <Poster e={e} className="w-full h-full" ratio={1} lato={gold ? 136 : 112} />
         </Link>
         <div className="min-w-0 flex-1">
-          {gold && <div className="mb-1"><BadgeMediaPartner compatto /></div>}
-          <h3 className={`font-cooper font-bold leading-tight text-[17px] sm:text-[20px] ${gold ? 'text-[#8a6400]' : 'text-ink'}`}>
-            <Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
+          {gold
+            ? <p className="font-sans font-bold text-[11px] tracking-[.1em] uppercase text-[#8a6400] dark:text-[#e6b422] inline-flex items-center gap-1"><Stella /> Official Media Partner</p>
+            : e.category && <p className="font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{nomeCategoria(e.category, lang)}</p>}
+          <h3 className="font-cooper font-bold leading-tight text-[17px] sm:text-[19px] text-ink mt-1">
+            <Link href={href} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
           </h3>
-          <div className="h-px bg-black/10 my-1.5" />
-          <p className="font-sans text-emerald-600 font-medium text-[13px]">{dataRiga(e, lang)}{conAnno && e.date ? ` ${e.date.slice(0, 4)}` : ''}{oraEv(e.time, lang)}</p>
-          <p className="font-sans text-corpo text-[13px] mt-0.5 flex items-center gap-1.5">
+          <p className="font-sans text-corpo text-[14px] mt-1 flex items-center gap-1.5 flex-wrap">
             <Bandiera paese={e.country} />
-            <span className="truncate">{luogoEv(e.city, e.country, lang)}</span>
+            <span>{[quando, e.venue, luogoEv(e.city, e.country, lang)].filter(Boolean).join(' · ')}</span>
           </p>
-          {/* Sul telefono bottone piccolo sotto il luogo, come su concorsi.tuttoitalia.ch
-              (prima era largo quanto tutta la scheda) */}
-          <Link href={eventoPath(e.slug)}
-            className="sm:hidden mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold px-3.5 py-2 hover:bg-black transition-colors">
-            {t.dettagli}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          <Link href={href} className="inline-block mt-2 font-sans font-semibold text-[14px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] underline underline-offset-2 hover:no-underline">
+            {VAI_SCHEDA[lang]} ›
           </Link>
         </div>
-        <Link href={eventoPath(e.slug)}
-          className="hidden sm:inline-flex flex-none items-center gap-1.5 rounded-lg bg-[#1f2937] text-white text-[13px] font-semibold px-4 py-2.5 hover:bg-black transition-colors">
-          {t.dettagli}
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </Link>
+        <div className="self-start"><Cuore e={e} /></div>
       </div>
     </article>
   )
