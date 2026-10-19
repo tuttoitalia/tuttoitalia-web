@@ -5,6 +5,9 @@ import { tuttiHub, hubPath, titoloHub, eventiDelHub, type HubTipo } from '@/lib/
 import type { Lang } from '@/lib/i18n'
 import { TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL } from '@/lib/eventi-i18n'
 import EventiCalendario from '@/components/EventiCalendario'
+import FaqSezione from '@/components/FaqSezione'
+import { fmtData } from '@/lib/i18n'
+import type { Evento } from '@/lib/eventi'
 
 // Calendario degli eventi, una pagina per lingua: /eventi, /de/eventi, /fr/eventi, /en/eventi.
 
@@ -35,8 +38,73 @@ const META: Record<Lang, { title: string; desc: string; og: string; keywords: st
   },
 }
 
+// La ricerca con cui il pubblico svizzero trova Tuttoitalia e' "concerti italiani in
+// svizzera 2026 / 2027" (Search Console, ottobre 2026): titolo, h1 e apertura la usano,
+// con gli anni calcolati alla build (a gennaio diventa "2027 e 2028").
+const ANNO = Number(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }).slice(0, 4))
+const C: Record<Lang, {
+  titolo: string; desc: string; h1: string; sotto: (n: number, prossimo: string) => string; prossimi: string; perCitta: string
+  faqTitolo: string; qAnno: string; rAnno: (n: number, elenco: string) => string; qCitta: (c: string) => string; rCitta: (elenco: string) => string; qBiglietti: string; rBiglietti: string
+}> = {
+  it: {
+    titolo: `Concerti italiani in Svizzera ${ANNO} e ${ANNO + 1}: date e biglietti`,
+    desc: `Tutti i concerti italiani in Svizzera nel ${ANNO} e nel ${ANNO + 1}: date, sale e biglietti a Zurigo, Basilea, Berna, Ginevra e Lugano. Più opera, teatro e feste.`,
+    h1: `Concerti italiani in Svizzera ${ANNO} e ${ANNO + 1}`,
+    sotto: (n, p) => `${n} concerti italiani in calendario in Svizzera. Il prossimo: ${p}. Qui sotto anche spettacoli, opera e feste.`,
+    prossimi: 'I prossimi concerti italiani in Svizzera', perCitta: 'Concerti per città',
+    faqTitolo: 'Domande frequenti sui concerti', qAnno: `Quali concerti italiani ci sono in Svizzera nel ${ANNO}?`,
+    rAnno: (n, e) => `In calendario ci sono ${n} concerti italiani in Svizzera. I prossimi: ${e}.`,
+    qCitta: c => `Quali concerti italiani ci sono a ${c}?`, rCitta: e => `In programma: ${e}.`,
+    qBiglietti: 'Dove si comprano i biglietti?', rBiglietti: 'Ogni scheda concerto ha il link diretto alla biglietteria ufficiale, con il prezzo quando lo conosciamo.',
+  },
+  de: {
+    titolo: `Italienische Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}: Daten und Tickets`,
+    desc: `Alle italienischen Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}: Daten, Hallen und Tickets in Zürich, Basel, Bern, Genf und Lugano. Dazu Oper, Theater und Feste.`,
+    h1: `Italienische Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}`,
+    sotto: (n, p) => `${n} italienische Konzerte in der Schweiz im Kalender. Das nächste: ${p}. Weiter unten auch Shows, Oper und Feste.`,
+    prossimi: 'Die nächsten italienischen Konzerte in der Schweiz', perCitta: 'Konzerte nach Stadt',
+    faqTitolo: 'Häufige Fragen zu den Konzerten', qAnno: `Welche italienischen Konzerte gibt es ${ANNO} in der Schweiz?`,
+    rAnno: (n, e) => `Im Kalender stehen ${n} italienische Konzerte in der Schweiz. Die nächsten: ${e}.`,
+    qCitta: c => `Welche italienischen Konzerte gibt es in ${c}?`, rCitta: e => `Auf dem Programm: ${e}.`,
+    qBiglietti: 'Wo kauft man die Tickets?', rBiglietti: 'Jede Konzertseite verlinkt direkt den offiziellen Ticketverkauf, mit dem Preis, wenn wir ihn kennen.',
+  },
+  fr: {
+    titolo: `Concerts italiens en Suisse ${ANNO} et ${ANNO + 1} : dates et billets`,
+    desc: `Tous les concerts italiens en Suisse en ${ANNO} et ${ANNO + 1} : dates, salles et billets à Zurich, Bâle, Berne, Genève et Lugano. Et aussi opéra, théâtre et fêtes.`,
+    h1: `Concerts italiens en Suisse ${ANNO} et ${ANNO + 1}`,
+    sotto: (n, p) => `${n} concerts italiens en Suisse au calendrier. Le prochain : ${p}. Plus bas, aussi les spectacles, l’opéra et les fêtes.`,
+    prossimi: 'Les prochains concerts italiens en Suisse', perCitta: 'Concerts par ville',
+    faqTitolo: 'Questions fréquentes sur les concerts', qAnno: `Quels concerts italiens y a-t-il en Suisse en ${ANNO} ?`,
+    rAnno: (n, e) => `Le calendrier compte ${n} concerts italiens en Suisse. Les prochains : ${e}.`,
+    qCitta: c => `Quels concerts italiens y a-t-il à ${c} ?`, rCitta: e => `Au programme : ${e}.`,
+    qBiglietti: 'Où acheter les billets ?', rBiglietti: 'Chaque page de concert renvoie directement à la billetterie officielle, avec le prix quand nous le connaissons.',
+  },
+  en: {
+    titolo: `Italian concerts in Switzerland ${ANNO} and ${ANNO + 1}: dates and tickets`,
+    desc: `All Italian concerts in Switzerland in ${ANNO} and ${ANNO + 1}: dates, venues and tickets in Zurich, Basel, Bern, Geneva and Lugano. Plus opera, theatre and celebrations.`,
+    h1: `Italian concerts in Switzerland ${ANNO} and ${ANNO + 1}`,
+    sotto: (n, p) => `${n} Italian concerts in Switzerland on the calendar. Next up: ${p}. Shows, opera and celebrations further down.`,
+    prossimi: 'Upcoming Italian concerts in Switzerland', perCitta: 'Concerts by city',
+    faqTitolo: 'Frequently asked questions about the concerts', qAnno: `Which Italian concerts are there in Switzerland in ${ANNO}?`,
+    rAnno: (n, e) => `There are ${n} Italian concerts in Switzerland on the calendar. The next ones: ${e}.`,
+    qCitta: c => `Which Italian concerts are there in ${c}?`, rCitta: e => `On the programme: ${e}.`,
+    qBiglietti: 'Where can I buy tickets?', rBiglietti: 'Every concert page links directly to the official ticket office, with the price when we know it.',
+  },
+}
+
+// Concerti in Svizzera, in ordine di data. Senza categoria = quasi sempre tour di cantanti
+// arrivati dalle biglietterie (vedi lib/eventi): contano come concerti.
+function concertiSvizzera(eventi: Evento[]): Evento[] {
+  return eventi
+    .filter(e => e.country === 'Svizzera' && (e.category === 'Concerto' || !e.category))
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+}
+const dove = (e: Evento) => [e.venue, e.city].filter(Boolean).join(', ')
+const descrivi = (e: Evento, lang: Lang) => `${e.title} (${[fmtData(e.date, lang), dove(e)].filter(Boolean).join(', ')})`
+
 export function metadataCalendario(lang: Lang = 'it'): Metadata {
-  const m = META[lang]
+  const conc = concertiSvizzera(tuttiEventi())
+  const m = conc.length ? { ...META[lang], title: C[lang].titolo, desc: C[lang].desc } : META[lang]
   return {
     title: m.title,
     description: m.desc,
@@ -54,7 +122,21 @@ export function metadataCalendario(lang: Lang = 'it'): Metadata {
 
 export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
   const eventi = tuttiEventi().map(e => eventoInLingua(e, lang))
-  const m = META[lang]
+  const c = C[lang]
+  const conc = concertiSvizzera(eventi)
+  const m = conc.length ? { ...META[lang], title: c.titolo, desc: c.desc } : META[lang]
+  const urlEvento = (e: Evento) => (lang === 'it' ? eventoUrl(e.slug) : eventoUrlL(e.slug, lang))
+  // citta' svizzere con concerti in programma (gli hub per citta' esistono gia')
+  const citta = tuttiHub('citta')
+    .map(h => ({ h, n: eventiDelHub(h).filter(e => e.country === 'Svizzera' && (e.category === 'Concerto' || !e.category)).length }))
+    .filter(x => x.n > 0).sort((a, b) => b.n - a.n)
+  const cittaTop = citta[0]
+  const concTop = cittaTop ? conc.filter(e => e.city === cittaTop.h.nome) : []
+  const faq = conc.length ? [
+    { d: c.qAnno, r: c.rAnno(conc.length, conc.slice(0, 5).map(e => descrivi(e, lang)).join('; ')) },
+    ...(cittaTop && concTop.length ? [{ d: c.qCitta(cittaTop.h.nome), r: c.rCitta(concTop.slice(0, 5).map(e => descrivi(e, lang)).join('; ')) }] : []),
+    { d: c.qBiglietti, r: c.rBiglietti },
+  ] : []
 
   const jsonld = [
     {
@@ -81,7 +163,36 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
     <div className="eventi-sistema">
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }} />
-      <EventiCalendario eventi={eventi} lang={lang} />
+      <EventiCalendario eventi={eventi} lang={lang}
+        {...(conc.length ? { h1: c.h1, sottotitolo: c.sotto(conc.length, descrivi(conc[0], lang)) } : {})} />
+      {conc.length > 0 && (
+        // HTML statico: i filtri del calendario sono JavaScript, questa lista la leggono anche i motori
+        <section className="container-tt mt-14">
+          <div className="bordered-title"><h2 className="bt-heading">{c.prossimi}</h2></div>
+          <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-3 max-w-[960px]">
+            {conc.slice(0, 12).map(e => (
+              <li key={e.id} className="font-sans text-[16px] leading-[24px]">
+                <a href={urlEvento(e)} className="font-semibold text-ink hover:text-[#0a7343] underline-offset-2 hover:underline">{e.title}</a>
+                <span className="text-corpo"> · {[fmtData(e.date, lang), dove(e)].filter(Boolean).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+          {citta.length > 0 && (
+            <div className="mt-6">
+              <h3 className="font-sans font-semibold text-[15px] text-ink mb-2">{c.perCitta}</h3>
+              <div className="flex flex-wrap gap-2">
+                {citta.map(({ h, n }) => (
+                  <Link key={h.slug} href={hubPath(h, lang)}
+                    className="font-sans text-[14px] border border-line rounded-full px-4 py-2 text-ink hover:border-[#0a7343] hover:text-[#0a7343] transition-colors">
+                    {h.nome}<span className="text-corpo ml-1.5">{n}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+      {faq.length >= 2 && <div className="container-tt"><FaqSezione faq={faq} titolo={c.faqTitolo} className="mt-12" /></div>}
       <IndiceHub lang={lang} />
     </div>
   )

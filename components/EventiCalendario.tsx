@@ -39,7 +39,8 @@ type Notizia = { s: string; t: string; c: string; d: string; l: string; i: strin
 const normTesto = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Evento[]; lang?: Lang }) {
+// h1/sottotitolo: la pagina calendario li passa costruiti sui dati (SEO "concerti italiani in Svizzera")
+export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo }: { eventi: Evento[]; lang?: Lang; h1?: string; sottotitolo?: string }) {
   const t = TE[lang]
   const [q, setQ] = useState('')
   // Filtri a scelta multipla, come sul calendario di concorsi.tuttoitalia.ch (Base44):
@@ -165,8 +166,8 @@ export default function EventiCalendario({ eventi, lang = 'it' }: { eventi: Even
       {/* ===== HERO VERDE ===== */}
       <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white">
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-9 pb-7">
-          <h1 className="font-cooper font-bold text-[32px] sm:text-[46px] leading-[1.1]">{t.h1}</h1>
-          <p className="text-white/85 text-[16px] sm:text-[18px] mt-2">{t.sottotitolo}</p>
+          <h1 className="font-cooper font-bold text-[32px] sm:text-[46px] leading-[1.1]">{h1 || t.h1}</h1>
+          <p className="text-white/85 text-[16px] sm:text-[18px] mt-2">{sottotitolo || t.sottotitolo}</p>
           <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
             className="inline-flex items-center gap-1.5 mt-3 border border-white/40 rounded-full px-4 py-1.5 text-white text-[14px] font-semibold hover:bg-white/15 transition-colors">
             {t.segnala}

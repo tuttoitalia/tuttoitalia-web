@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
+import { eventiPathL } from '@/lib/eventi-i18n'
 import { stileFoto } from '@/lib/foto-focus'
 import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
@@ -454,6 +455,13 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     ))}
                   </div>
                 </div>
+              )}
+
+              {/* Articoli sui concerti: strada verso il calendario (date e biglietti) */}
+              {(evAuto.length > 0 || (a.tags || []).some(tg => /concert|konzert/i.test(tg.slug))) && (
+                <a href={eventiPathL(a.lang)} className="mt-6 inline-flex items-center gap-2 font-sans font-semibold text-[15px] text-[#0a7343] hover:underline">
+                  {({ it: 'Calendario dei concerti italiani in Svizzera: date e biglietti', de: 'Kalender der italienischen Konzerte in der Schweiz: Daten und Tickets', fr: 'Calendrier des concerts italiens en Suisse : dates et billets', en: 'Calendar of Italian concerts in Switzerland: dates and tickets' } as Record<string, string>)[a.lang] || 'Calendario dei concerti italiani in Svizzera: date e biglietti'} →
+                </a>
               )}
 
               {/* box autore in fondo: fine articolo (100% barra lettura) */}

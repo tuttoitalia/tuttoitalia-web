@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { eventiPathL } from '@/lib/eventi-i18n'
 import { tutteTag, tagBySlug, articoliByTag, linguaTag, tagIndicizzabile, tagInfo, tagCollegati, fmtData, leggiDi, diAutore, type Articolo, type Lang } from '@/lib/content'
 import { stileFotoNonIngrandita, CENTRO } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
@@ -175,6 +176,13 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
         </div>
         {arts.length > 0 && (
           <p className="font-sans text-[16px] leading-[25px] text-corpo mt-4 max-w-[760px]">{intro}</p>
+        )}
+        {/* Tag sui concerti: la pagina di riferimento per "concerti italiani in Svizzera" e' il
+            calendario (date e biglietti), non l'elenco degli articoli. Un solo indirizzo forte. */}
+        {/concert|konzert/i.test(slug) && (
+          <a href={eventiPathL(lang)} className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#0a7343] px-5 py-2.5 font-sans font-semibold text-[15px] text-white hover:bg-[#085c36]">
+            {({ it: 'Calendario dei concerti italiani in Svizzera: date e biglietti', de: 'Kalender der italienischen Konzerte in der Schweiz: Daten und Tickets', fr: 'Calendrier des concerts italiens en Suisse : dates et billets', en: 'Calendar of Italian concerts in Switzerland: dates and tickets' })[lang]} →
+          </a>
         )}
         {collegati.length > 0 && (
           <div className="mt-5">
