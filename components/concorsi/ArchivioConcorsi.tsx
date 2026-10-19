@@ -1,7 +1,7 @@
 'use client'
 
 // Concorsi terminati in forma compatta (ottobre 2026, voluto da Cirano dopo la simulazione): una riga per
-// concorso con la locandina in miniatura, divisi per anno, i primi 8 visibili e gli altri con «Mostra tutti».
+// concorso con la locandina 120x120 (come l'elenco del gestionale, /admin/concorsi), divisi per anno, i primi 8 visibili e gli altri con «Mostra tutti».
 // I nomi dei vincitori si aprono con un clic. Tutte le righe e tutti i nomi sono comunque nell'HTML della
 // pagina (nascosti con hidden): li legge anche chi indicizza.
 import { useState } from 'react'
@@ -61,10 +61,10 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
           const aperto = aperti.has(r.id)
           return (
             <li key={r.id} hidden={!visibile} className="border-b border-line">
-              <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-2.5 sm:grid-cols-[104px_minmax(0,1fr)_auto]">
+              <div className="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-2.5 sm:grid-cols-[120px_minmax(0,1fr)_auto]">
                 <Link href={r.href} tabIndex={-1} aria-hidden="true" className="block">
                   <ImmagineConcorso src={r.img} alternativa={r.alternativa} larghezza={r.larghezza}
-                    className="h-[88px] w-[88px] rounded-[10px] sm:h-[104px] sm:w-[104px]" />
+                    className="h-[120px] w-[120px] rounded-lg" />
                 </Link>
                 <div className="min-w-0">
                   <h3 className="font-cooper text-[19px] font-bold leading-6 text-ink">
@@ -82,7 +82,7 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
                 )}
               </div>
               {r.vincitori.length > 0 && (
-                <div id={`vinc-${r.id}`} hidden={!aperto} className="pb-3 sm:pl-[120px]">
+                <div id={`vinc-${r.id}`} hidden={!aperto} className="pb-3 pl-[132px]">
                   <ul className="flex flex-wrap gap-1.5">
                     {r.vincitori.map((v, i) => (
                       <li key={i} className="rounded-full border border-line bg-card px-2.5 py-0.5 font-sans text-[14px] text-ink">{v}</li>
