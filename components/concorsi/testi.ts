@@ -30,6 +30,9 @@ export type TestiForm = {
   // modulo
   titolo: string
   datiTitolo: string
+  /** riquadro con i dati gia' salvati (si compila una volta sola, come su Base44) */
+  datiSalvati: string
+  datiModifica: string
   quizTitolo: string
   quizIntro: string
   sondaggioTitolo: string
@@ -163,6 +166,8 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     nessunJs: 'Per partecipare serve JavaScript attivo nel browser.',
     titolo: 'Partecipa al concorso',
     datiTitolo: 'I tuoi dati',
+    datiSalvati: 'Usiamo i dati della tua ultima partecipazione. Ti restano solo le domande del concorso.',
+    datiModifica: 'Modifica i dati',
     quizTitolo: 'Le domande del concorso',
     quizIntro: 'Scegli una risposta per ogni domanda.',
     sondaggioTitolo: 'Sondaggio facoltativo',
@@ -286,6 +291,8 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     nessunJs: 'Für die Teilnahme muss JavaScript im Browser aktiviert sein.',
     titolo: 'Am Wettbewerb teilnehmen',
     datiTitolo: 'Deine Angaben',
+    datiSalvati: 'Wir verwenden die Angaben deiner letzten Teilnahme. Du beantwortest nur noch die Fragen des Wettbewerbs.',
+    datiModifica: 'Angaben ändern',
     quizTitolo: 'Die Wettbewerbsfragen',
     quizIntro: 'Wähle für jede Frage eine Antwort.',
     sondaggioTitolo: 'Freiwillige Umfrage',
@@ -409,6 +416,8 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     nessunJs: 'JavaScript doit être activé dans le navigateur pour participer.',
     titolo: 'Participer au concours',
     datiTitolo: 'Vos données',
+    datiSalvati: 'Nous utilisons les données de votre dernière participation. Il ne vous reste que les questions du concours.',
+    datiModifica: 'Modifier les données',
     quizTitolo: 'Les questions du concours',
     quizIntro: 'Choisissez une réponse pour chaque question.',
     sondaggioTitolo: 'Sondage facultatif',
@@ -532,6 +541,8 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     nessunJs: 'JavaScript must be enabled in your browser to enter.',
     titolo: 'Enter the contest',
     datiTitolo: 'Your details',
+    datiSalvati: 'We use the details from your last entry. You only need to answer the contest questions.',
+    datiModifica: 'Edit details',
     quizTitolo: 'Contest questions',
     quizIntro: 'Choose one answer for each question.',
     sondaggioTitolo: 'Optional survey',

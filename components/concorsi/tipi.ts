@@ -8,8 +8,8 @@ export type StatoConcorso = 'bozza' | 'pubblicato' | 'chiuso' | 'estratto' | 'ar
 export type TipoConcorso = 'Concerto' | 'Cinema' | 'CD' | 'Altro'
 
 // Regole ereditate da Base44 (copia delle costanti del gestionale: servono ai testi del modulo)
-/** Fra una partecipazione e la successiva, a QUALSIASI concorso, devono passare 6 ore. */
-export const INTERVALLO_ISCRIZIONI_MINUTI = 360
+/** Fra una partecipazione e la successiva, a QUALSIASI concorso, devono passare 2 ore (come su Base44). */
+export const INTERVALLO_ISCRIZIONI_MINUTI = 120
 /** Dopo un quiz a passi non superato si riprova dopo 30 minuti (applicato dal server). */
 export const QUIZ_ATTESA_MINUTI = 30
 /** Validita del gettone di superamento del quiz a passi. */
@@ -108,7 +108,7 @@ export type RispostaStato = {
   quizAPassi?: boolean
   /** solo con token valido: fino a quando il quiz resta bloccato dopo un tentativo non superato (ISO) */
   quizRiprovaDopo?: string
-  /** solo con token valido: prima di questo istante (ISO) non si puo partecipare a nessun concorso (6 ore dall'ultima iscrizione) */
+  /** solo con token valido: prima di questo istante (ISO) non si puo partecipare a nessun concorso (2 ore dall'ultima iscrizione) */
   prossimaIscrizione?: string
   /** solo con token valido */
   giaPartecipato?: boolean

@@ -10,12 +10,12 @@
 // l'invito ad accedere o registrarsi: la finestra di accesso e' quella dell'header (AccountMenu), che si
 // apre con l'evento 'apri-accesso'; dopo l'accesso il modulo si aggiorna da solo, senza lasciare la pagina.
 //
-// Il browser NON decide nulla: la correttezza del quiz, l'eta', il paese, i doppioni, la pausa di 6 ore fra due
+// Il browser NON decide nulla: la correttezza del quiz, l'eta', il paese, i doppioni, la pausa di 2 ore fra due
 // iscrizioni e l'orario di chiusura li stabilisce il server; i controlli qui sotto servono solo a risparmiare un giro
 // a chi sbaglia (e a dare messaggi chiari). Ogni codice errore del contratto ha il suo messaggio (testi.ts).
 //
 // Quale schermata si vede (nell'ordine): concorso inesistente, chiuso, estratto o non ancora aperto · invito
-// all'accesso · gia' partecipato · senza termini attivi non si partecipa · pausa di 6 ore · quiz a passi (bloccato,
+// all'accesso · gia' partecipato · senza termini attivi non si partecipa · pausa di 2 ore · quiz a passi (bloccato,
 // da fare, superato) · modulo con tutti i dati obbligatori.
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -295,7 +295,7 @@ function Invito({ T, scaduta, onClic }: { T: TestiForm; scaduta: boolean; onClic
   )
 }
 
-// ── attesa: pausa di 6 ore fra due iscrizioni, quiz fermo per 30 minuti ────────
+// ── attesa: pausa di 2 ore fra due iscrizioni, quiz fermo per 30 minuti ────────
 
 /** Niente modulo e niente conto alla rovescia: l'orario in cui si potra' partecipare (Zurigo). A quell'ora la schermata si aggiorna da sola. */
 function Attesa({ T, titolo, testo, quando, onScaduto }: { T: TestiForm; titolo: string; testo: string; quando: string; onScaduto: () => void }) {
@@ -392,6 +392,10 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
       nazione: naz && (!paesi.length || paesi.includes(naz)) ? naz : predefinita,
     }
   })
+  // I dati personali si compilano una volta sola (regola di Base44): se arrivano completi dal profilo
+  // il modulo mostra un riassunto con «Modifica i dati» e chiede solo domande e sondaggio.
+  const CAMPI_DATI = ['nome', 'cognome', 'data_nascita', 'sesso', 'telefono', 'indirizzo', 'numero_civico', 'cap', 'luogo', 'nazione'] as const
+  const [modificaDati, setModificaDati] = useState(() => CAMPI_DATI.some(k => !v[k].trim()) || !(SESSI as readonly string[]).includes(v.sesso))
   const [risp, setRisp] = useState<Record<string, string>>({})
   const [sond, setSond] = useState<Record<string, string | string[]>>({})
   const [termini, setTermini] = useState(false)
@@ -409,6 +413,8 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
   const dialogRef = useRef<HTMLDialogElement>(null)
   const errRef = useRef(err)
   errRef.current = err
+  // un errore su un dato personale (anche dal server) riapre i campi, se no non si vedrebbe dove correggere
+  useEffect(() => { if (!modificaDati && Object.keys(err).some(k => (CAMPI_DATI as readonly string[]).includes(k))) setModificaDati(true) }, [err, modificaDati])
 
   // dopo l'accesso dalla finestra dell'header il focus era andato perso: lo si riporta sul titolo del modulo
   useEffect(() => { if (focusIniziale) titoloRef.current?.focus({ preventScroll: true }) }, [focusIniziale])
@@ -639,7 +645,18 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
           </div>
         )}
 
-        <fieldset className="conc-gruppo mt-5">
+        {!modificaDati && (
+          <div className="conc-gruppo mt-5 rounded-xl border border-line bg-card p-4">
+            <p className="conc-legenda">{T.datiTitolo}</p>
+            <p className="font-sans text-[16px] leading-6 text-ink">
+              <strong>{v.nome} {v.cognome}</strong> · {str(stato.email)}<br />
+              {v.indirizzo} {v.numero_civico}, {v.cap} {v.luogo}, {v.nazione} · {v.telefono}
+            </p>
+            <p className="mt-1 font-sans text-[14px] leading-5 text-corpo">{T.datiSalvati}</p>
+            <button type="button" className="conc-btn conc-btn-piccolo mt-3" onClick={() => setModificaDati(true)}>{T.datiModifica}</button>
+          </div>
+        )}
+        <fieldset className="conc-gruppo mt-5" hidden={!modificaDati}>
           <legend className="conc-legenda">{T.datiTitolo}</legend>
           <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
             <Campo id={idc('nome')} name="nome" label={T.nome} valore={v.nome} onChange={imposta('nome')} T={T} errore={err.nome} autoComplete="given-name" maxLength={MAX.nome} />
