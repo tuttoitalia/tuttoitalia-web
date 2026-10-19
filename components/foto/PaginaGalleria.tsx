@@ -13,6 +13,7 @@ import { eventoPathL } from '@/lib/eventi-i18n'
 import { imgW, imgProps } from '@/lib/img'
 import { nomeCitta } from '@/lib/eventi-i18n'
 import GrigliaFoto from '@/components/gallerie/GrigliaFoto'
+import { altFoto, paroleFoto } from '@/lib/foto-meta'
 
 const B = 'https://www.tuttoitalia.ch'
 const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
@@ -56,20 +57,25 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
   const url = `${B}${PREF[lang]}/foto/${g.slug}`
   const ev = g.eventoId ? eventiConArchivio().find(e => e.id === g.eventoId) : undefined
   const conPagina = tagConPagina()
-  const didascalia = (i: number) => [g.titolo, g.citta.join(', '), g.data?.slice(0, 4), `${t.foto} ${i + 1}`].filter(Boolean).join(', ')
+  const alts = g.foto.map(u => altFoto(u, lang))
+  const didascalia = (i: number) => alts[i] || [g.titolo, g.citta.join(', '), g.data?.slice(0, 4), `${t.foto} ${i + 1}`].filter(Boolean).join(', ')
+  // parole chiave della galleria: tag dell'articolo + le piu' frequenti delle singole foto
+  const conta = new Map<string, number>()
+  for (const u of g.foto) for (const p of paroleFoto(u)) conta.set(p, (conta.get(p) || 0) + 1)
+  const paroleGalleria = [...new Set([...g.tag.map(x => x.name), ...[...conta].sort((x, y) => y[1] - x[1]).map(([p]) => p)])].slice(0, 20)
   const luoghi = g.citta.map(c => ({ '@type': 'Place', name: c, address: { '@type': 'PostalAddress', addressLocality: c, addressCountry: 'CH' } }))
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'ImageGallery', name: g.titolo, url, inLanguage: LOCALE[lang],
       description: t.desc(g.titolo, g.foto.length, g.citta.join(', '), dataL(g.data, lang)),
       ...(g.data ? { datePublished: g.data } : {}),
-      ...(g.tag.length ? { keywords: g.tag.map(x => x.name).join(', ') } : {}),
+      ...(paroleGalleria.length ? { keywords: paroleGalleria.join(', ') } : {}),
       ...(luoghi.length ? { contentLocation: luoghi } : {}),
       ...(g.fotografo ? { author: { '@type': 'Person', name: g.fotografo } } : {}),
       publisher: { '@type': 'NewsMediaOrganization', name: 'TuttoItalia', url: B },
       ...(g.articolo ? { isPartOf: { '@type': 'NewsArticle', url: `${B}${g.articolo}` } } : {}),
       numberOfItems: g.foto.length,
-      image: g.foto.slice(0, 100).map((f, i) => ({ '@type': 'ImageObject', contentUrl: f, caption: didascalia(i), ...(g.fotografo ? { creator: { '@type': 'Person', name: g.fotografo } } : {}) })),
+      image: g.foto.slice(0, 100).map((f, i) => ({ '@type': 'ImageObject', contentUrl: f, caption: didascalia(i), ...(paroleFoto(f).length ? { keywords: paroleFoto(f).join(', ') } : {}), ...(g.fotografo ? { creator: { '@type': 'Person', name: g.fotografo } } : {}) })),
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -127,7 +133,7 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
           ))}
         </ul>
       )}
-      <div className="mt-6"><GrigliaFoto foto={g.foto} titolo={g.titolo} /></div>
+      <div className="mt-6"><GrigliaFoto foto={g.foto} titolo={g.titolo} alts={alts} /></div>
     </div>
   )
 }

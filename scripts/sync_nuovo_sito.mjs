@@ -378,4 +378,19 @@ if (DRY) { console.log('DRY: nessuna scrittura.'); process.exit(0) }
 writeJson('articoli.json', articoli)
 if (catNuove) writeJson('categorie.json', categorie)
 fs.writeFileSync(path.join(CONTENT, 'traduzioni-gestionale.json'), JSON.stringify(collegamenti) + '\n')
+// Descrizioni delle singole foto delle gallerie (foto_meta.galleria, scritte a mano nel gestionale o
+// dal lavoro automatico tag-foto-cron.ts): { <url>: { it, de, fr, en, p: [parole chiave] } }.
+// Le usano le pagine /foto e le gallerie degli articoli per alt, didascalie e ricerca (lib/foto-meta.ts).
+const fotoMeta = {}
+for (const r of righe) {
+  for (const [u, m] of Object.entries(r.foto_meta?.galleria || {})) {
+    if (!m || typeof m !== 'object' || !String(m.alt || '').trim() || fotoMeta[u]) continue
+    const v = { [r.lang]: String(m.alt).trim() }
+    for (const [l, t] of Object.entries(m.alt_i18n || {})) if (typeof t === 'string' && t.trim() && !v[l]) v[l] = t.trim()
+    if (Array.isArray(m.parole) && m.parole.length) v.p = m.parole.slice(0, 6)
+    fotoMeta[u] = v
+  }
+}
+fs.writeFileSync(path.join(CONTENT, 'foto-meta.json'), JSON.stringify(senzaTrattinoDeep(fotoMeta)) + '\n')
+console.log(`Descrizioni foto: ${Object.keys(fotoMeta).length}`)
 console.log('Scritto content/articoli.json' + (catNuove ? ' + content/categorie.json' : '') + '. Ora: build + deploy.')

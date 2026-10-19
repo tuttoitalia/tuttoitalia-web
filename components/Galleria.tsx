@@ -7,9 +7,11 @@ import { useCallback, useEffect, useState } from 'react'
 // www.tuttoitalia.ch: click su una miniatura → immagine grande, frecce sinistra/
 // destra, chiusura con X o Esc, striscia di miniature in basso. La griglia è la
 // stessa di prima; cambia solo che le foto ora sono cliccabili.
-export default function Galleria({ images, titolo, soggetto }: { images: string[]; titolo: string; soggetto?: string }) {
+export default function Galleria({ images, titolo, soggetto, alts }: { images: string[]; titolo: string; soggetto?: string; alts?: (string | null)[] }) {
   // Per l'alt (SEO immagini) usa il titolo dell'articolo, non l'etichetta "Galleria".
   const base = soggetto || titolo
+  // descrizione della singola foto (lib/foto-meta.ts) se c'e', altrimenti titolo + numero
+  const altDi = (i: number) => alts?.[i] || `${base}, foto ${i + 1}`
   const [aperta, setAperta] = useState<number | null>(null)
 
   const chiudi = useCallback(() => setAperta(null), [])
@@ -42,7 +44,7 @@ export default function Galleria({ images, titolo, soggetto }: { images: string[
             className="block zoom-foto cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label={`${titolo} ${i + 1}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...imgProps(g, '(min-width: 768px) 240px, 33vw', [240, 320, 480])} alt={`${base}, foto ${i + 1}`} loading="lazy" className="w-full h-40 object-cover" />
+            <img {...imgProps(g, '(min-width: 768px) 240px, 33vw', [240, 320, 480])} alt={altDi(i)} loading="lazy" className="w-full h-40 object-cover" />
           </button>
         ))}
       </div>
@@ -65,7 +67,7 @@ export default function Galleria({ images, titolo, soggetto }: { images: string[
               </button>
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...imgProps(images[aperta], '100vw', [960, 1600, 2000])} alt={`${base}, foto ${aperta + 1}`} className="max-h-full max-w-full object-contain select-none" />
+            <img {...imgProps(images[aperta], '100vw', [960, 1600, 2000])} alt={altDi(aperta)} className="max-h-full max-w-full object-contain select-none" />
             {images.length > 1 && (
               <button type="button" onClick={() => vaiA(aperta + 1)} aria-label="Successiva"
                 className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white">
@@ -82,7 +84,7 @@ export default function Galleria({ images, titolo, soggetto }: { images: string[
                   <button key={i} type="button" onClick={() => vaiA(i)} aria-label={`Foto ${i + 1}`}
                     className={`flex-none w-[74px] h-[54px] overflow-hidden rounded-sm transition-opacity ${i === aperta ? 'ring-2 ring-white opacity-100' : 'opacity-50 hover:opacity-90'}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img {...imgProps(g, '120px', [160, 240])} alt={`${base}, foto ${i + 1}`} loading="lazy" className="w-full h-full object-cover" />
+                    <img {...imgProps(g, '120px', [160, 240])} alt={altDi(i)} loading="lazy" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

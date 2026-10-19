@@ -9,6 +9,7 @@ import { tuttiArticoli, traduzioniDi, type Articolo } from '@/lib/content'
 import { tutteGallerie } from '@/lib/gallerie'
 import { cittaSvizzere } from '@/lib/tag-norm'
 import { eventiConArchivio, type Evento } from '@/lib/eventi'
+import { paroleFoto } from '@/lib/foto-meta'
 
 export type VoceFoto = {
   chiave: string
@@ -24,6 +25,8 @@ export type VoceFoto = {
   tag: { name: string; slug: string }[]
   /** citta' svizzere della galleria, nome nella lingua della pagina */
   citta: string[]
+  /** parole chiave piu' frequenti delle singole foto (per la ricerca) */
+  parole: string
 }
 
 function coreImg(url: string): string {
@@ -117,6 +120,13 @@ export function cittaDi(testo: string, lang: L4): string[] {
   return TUTTE_CITTA.filter(c => c.cerca.some(v => t.includes(v))).map(c => c.nome[lang] || c.nome.it)
 }
 
+// le 10 parole chiave piu' frequenti fra le foto di una galleria, in una stringa per la ricerca
+function paroleGalleria(foto: string[]): string {
+  const conta = new Map<string, number>()
+  for (const u of foto) for (const p of paroleFoto(u)) conta.set(p, (conta.get(p) || 0) + 1)
+  return [...conta].sort((x, y) => y[1] - x[1]).slice(0, 10).map(([p]) => p).join(' ')
+}
+
 const cache = new Map<string, VoceFoto[]>()
 
 /** Voci della pagina /foto nella lingua `lang`: una per notizia (la versione in quella lingua, se c'e'). */
@@ -134,6 +144,7 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
       data, anno: data ? data.slice(0, 4) : null,
       categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
       tag, citta: cittaDi(`${a.title} ${a.subtitle || ''} ${tag.map(t => t.name).join(' ')}`, lang),
+      parole: paroleGalleria(foto),
     }
   })
   const vecchie: VoceFoto[] = tutteGallerie().map(g => ({
@@ -141,6 +152,7 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
     data: g.data, anno: g.data ? g.data.slice(0, 4) : null, categoria: null,
     tag: (g.parole || []).slice(0, 6).map(p => ({ name: p, slug: '' })),
     citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, lang),
+    parole: paroleGalleria(g.foto),
   }))
   // una foto sola non e' una galleria (di solito e' la locandina): sul sito si mostrano solo da 2 in su
   const out = [...articoli, ...vecchie].filter(v => v.numero >= 2).sort((x, y) => String(y.data || '').localeCompare(String(x.data || '')))

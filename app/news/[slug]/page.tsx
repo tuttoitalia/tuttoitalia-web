@@ -26,6 +26,7 @@ import { competenzeAutore } from '@/lib/autori-competenze'
 import type { ReactNode } from 'react'
 import LinkBreve from '@/components/LinkBreve'
 import { galleriaArticolo } from '@/lib/foto'
+import { altFoto } from '@/lib/foto-meta'
 import { linkBreveSito } from '@/lib/link-breve-sito'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -465,7 +466,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {a.body && corpoConBanner(a.body, a.lang)}
 
               {galleria.length > 0 && (
-                <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} />
+                <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} alts={galleria.map(u => altFoto(u, a.lang))} />
               )}
 
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}

@@ -41,7 +41,7 @@ export default function ElencoFoto({ voci, anni, t }: { voci: VoceFoto[]; anni: 
     return voci.filter(v => {
       if (anno && v.anno !== anno) return false
       if (!parole.length) return true
-      const testo = norm(`${v.titolo} ${v.categoria || ''} ${v.anno || ''} ${v.citta.join(' ')} ${v.tag.map(x => x.name).join(' ')}`)
+      const testo = norm(`${v.titolo} ${v.categoria || ''} ${v.anno || ''} ${v.citta.join(' ')} ${v.tag.map(x => x.name).join(' ')} ${v.parole}`)
       return parole.every(p => testo.includes(p))
     })
   }, [voci, q, anno])
