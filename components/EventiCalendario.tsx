@@ -86,8 +86,9 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
   // stanno nella finestra che si apre con "Filtri".
   const nNuovi = eventi.filter(e => e.nuovo).length
   const [soloNuovi, setSoloNuovi] = useState(false)
-  const attivo = !!(cats.length || cittaSel.length || paesiSel.length || soloNuovi || q.trim())
-  const azzera = () => { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false); setQ('') }
+  const [soloMP, setSoloMP] = useState(false)
+  const attivo = !!(cats.length || cittaSel.length || paesiSel.length || soloNuovi || soloMP || q.trim())
+  const azzera = () => { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false); setSoloMP(false); setQ('') }
   // filtri scelti raggruppati per nome mostrato (piu' grafie della stessa citta' = una pillola)
   const unici = (l: string[], nome: (v: string) => string) => {
     const m = new Map<string, string[]>()
@@ -110,9 +111,10 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
       if (cittaSel.length && !cittaSel.includes(e.city || '')) return false
       if (paesiSel.length && !paesiSel.includes(e.country || '')) return false
       if (soloNuovi && !e.nuovo) return false
+      if (soloMP && !e.mediaPartner) return false
       return true
     })
-  }, [eventi, q, cats, cittaSel, paesiSel, soloNuovi, lang])
+  }, [eventi, q, cats, cittaSel, paesiSel, soloNuovi, soloMP, lang])
 
   // Chi cerca un artista vuole sapere tutto: oltre alle date in programma si
   // mostrano le date gia' svolte (archivio) e poi le notizie che ne parlano.
@@ -160,103 +162,157 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
   }, [filtrati, t])
   const mesiCal = useMemo(() => raggruppaPerMese(eventiCal, lang), [eventiCal, lang])
 
-  // Colore, bordo e ombra presi di peso dal calendario di riferimento
-  // (bg-white/20, bordo bianco al 30%, angoli 6px, ombra leggera; acceso =
-  // bianco pieno con testo verde).
+  // Stile B «premium» (scelto da Cirano, 20.10.2026): apertura editoriale su fondo carta,
+  // barra di ricerca che resta in vista, filtri a pillole, Media Partner «In evidenza»
+  // come grandi locandine, elenco per mese con il giorno in grande.
   const chip = (a: boolean) =>
-    `inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-medium border transition-colors whitespace-nowrap ${
-      a ? 'bg-white text-emerald-600 border-white' : 'bg-white/20 text-white border-white/30 hover:bg-white/30 shadow-sm'}`
+    `inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors whitespace-nowrap ${
+      a ? 'bg-ink text-[rgb(var(--bg))] border-ink' : 'bg-card text-ink border-line hover:border-ink'}`
+  const B = TB[lang]
+  // Numeri dell'apertura: quello che c'e' in programma nel paese scelto (di solito la Svizzera)
+  const nelPaese = paesiSel.length ? eventi.filter(e => paesiSel.includes(e.country || '')) : eventi
+  const nCitta = new Set(nelPaese.map(e => e.city).filter(Boolean)).size
+  const nMP = nelPaese.filter(e => e.mediaPartner).length
+  // Scorciatoie per citta': le piu' ricche del paese scelto
+  const cittaRapide = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const e of nelPaese) if (e.city) m.set(e.city, (m.get(e.city) || 0) + 1)
+    return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
+  }, [nelPaese])
+  // «In evidenza»: i Media Partner in programma (nel paese scelto), fino a cinque
+  const evidenza = useMemo(() => nelPaese.filter(e => e.mediaPartner && e.image).slice(0, 5), [nelPaese])
+  const mostraEvidenza = !q.trim() && !soloMP && evidenza.length > 0 && (vista === 'lista' || vista === 'griglia') && !cittaSel.length
 
   return (
     <LinguaCtx.Provider value={lang}>
-    <div>
-      {/* ===== HERO VERDE ===== */}
-      <div className="bg-gradient-to-br from-emerald-500 to-emerald-700 text-white">
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-9 pb-7">
-          <h1 className="font-cooper font-bold text-[32px] sm:text-[46px] leading-[1.1]">{h1 || t.h1}</h1>
-          <p className="text-white/85 text-[16px] sm:text-[18px] mt-2">{sottotitolo || t.sottotitolo}</p>
-          <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
-            className="inline-flex items-center gap-1.5 mt-3 border border-white/40 rounded-full px-4 py-1.5 text-white text-[14px] font-semibold hover:bg-white/15 transition-colors">
-            {t.segnala}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </a>
-
-          <div className="mt-6 relative">
-            <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#0a7343]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false) } }}
-              placeholder={t.cercaPh} aria-label={t.cercaAria}
-              className="w-full rounded-full bg-card text-ink placeholder:text-adlabel py-3.5 pl-12 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-white/60" />
+    <div className="bg-[#f4f2ed] dark:bg-transparent pb-4">
+      {/* ===== APERTURA ===== */}
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-9 sm:pt-12">
+        <div className="grid lg:grid-cols-[1fr_auto] gap-6 lg:gap-10 items-end">
+          <div>
+            <p className="font-sans font-bold text-[11.5px] tracking-[.14em] uppercase text-[#c8102e] dark:text-primary mb-3">{B.etichetta}</p>
+            <h1 className="font-sans font-black text-ink text-[34px] sm:text-[50px] leading-[1.02] tracking-[-.035em] max-w-[820px]">{h1 || t.h1}</h1>
+            <p className="font-sans text-corpo text-[16px] sm:text-[17px] leading-[1.5] mt-3.5 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>
+            <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
+              className="inline-flex items-center gap-1.5 mt-4 bg-card border border-line rounded-full px-4 h-[36px] text-ink text-[13.5px] font-semibold hover:border-ink transition-colors">
+              {t.segnala}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
           </div>
-
-          {/* filtri scelti (con la X) + Tutti, Novita', Filtri */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {unici(cats, c => nomeCategoria(c, lang)).map(([n, vv]) => (
-              <button key={'c' + n} className={chip(true)} onClick={() => setCats(cats.filter(x => !vv.includes(x)))}>{n} {'\u2715'}</button>
-            ))}
-            {unici(paesiSel, c => nomePaese(c, lang)).map(([n, vv]) => (
-              <button key={'p' + n} className={chip(true)} onClick={() => setPaesiSel(paesiSel.filter(x => !vv.includes(x)))}>{n} {'\u2715'}</button>
-            ))}
-            {unici(cittaSel, c => nomeCittaFiltro(c, lang)).map(([n, vv]) => (
-              <button key={'t' + n} className={chip(true)} onClick={() => setCittaSel(cittaSel.filter(x => !vv.includes(x)))}>{n} {'\u2715'}</button>
-            ))}
-            <button className={chip(!attivo)} onClick={azzera}>{t.tutti}</button>
-            {nNuovi > 0 && (
-              <button className={chip(soloNuovi)} onClick={() => setSoloNuovi(!soloNuovi)}>
-                {t.novita}{soloNuovi ? ' \u2715' : ` (${nNuovi})`}
-              </button>
-            )}
-            <button className={chip(false)} onClick={() => setFiltriAperti(true)} aria-haspopup="dialog">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
-              {t.filtri}
-            </button>
-          </div>
-
-          {filtriAperti && (
-            <FinestraFiltri lang={lang} categorie={categorie} paesi={paesi} citta={citta} eventi={eventi}
-              iniziali={{ cats, paesi: paesiSel, citta: cittaSel }}
-              chiudi={() => setFiltriAperti(false)}
-              applica={f => { setCats(f.cats); setPaesiSel(f.paesi); setCittaSel(f.citta); setQ(''); setFiltriAperti(false) }} />
-          )}
-
-          {/* viste: dentro il verde, come sul calendario di riferimento */}
-          <div className="mt-5 flex justify-center">
-            <div className="inline-flex items-center gap-2 flex-wrap justify-center">
-              <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta={t.vElenco}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
-              </BottoneVista>
-              <BottoneVista attiva={vista === 'griglia'} onClick={() => setVista('griglia')} etichetta={t.vFoto}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
-              </BottoneVista>
-              <BottoneVista attiva={vista === 'calendario'} onClick={() => setVista('calendario')} etichetta={t.vCalendario}>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
-              </BottoneVista>
-              <button onClick={() => setVista('mappa')} className={`${chip(vista === 'mappa')} font-semibold`}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
-                {t.vMappa}
-              </button>
-            </div>
+          <div className="flex gap-7 lg:text-right">
+            <div><b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[34px] leading-none tracking-[-.03em]">{nelPaese.length}</b><span className="font-sans text-[12.5px] text-meta">{B.nApp}</span></div>
+            <div><b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[34px] leading-none tracking-[-.03em]">{nCitta}</b><span className="font-sans text-[12.5px] text-meta">{B.nCitta}</span></div>
+            {nMP > 0 && <div><b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[34px] leading-none tracking-[-.03em]">{nMP}</b><span className="font-sans text-[12.5px] text-meta">Media Partner</span></div>}
           </div>
         </div>
       </div>
 
+      {/* ===== BARRA DI RICERCA (resta in vista) ===== */}
+      <div className="sticky top-[calc(var(--hdr-h,72px)+6px)] z-30 max-w-[1180px] mx-auto px-5 sm:px-8 mt-6">
+        <div className="bg-card/95 backdrop-blur border border-line rounded-[18px] p-2 flex flex-wrap items-center gap-2 shadow-[0_6px_20px_rgba(0,0,0,.05)]">
+          <div className="relative flex-1 min-w-[220px]">
+            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-meta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+            <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false); setSoloMP(false) } }}
+              placeholder={t.cercaPh} aria-label={t.cercaAria}
+              className="w-full h-[44px] rounded-[12px] bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] text-ink placeholder:text-meta pl-11 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-ink/15" />
+          </div>
+          <div className="flex bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] rounded-[12px] p-1">
+            <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta={t.vElenco}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+              <span className="hidden md:inline">{t.vElenco}</span>
+            </BottoneVista>
+            <BottoneVista attiva={vista === 'griglia'} onClick={() => setVista('griglia')} etichetta={t.vFoto}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+              <span className="hidden md:inline">{t.vFoto}</span>
+            </BottoneVista>
+            <BottoneVista attiva={vista === 'calendario'} onClick={() => setVista('calendario')} etichetta={t.vCalendario}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>
+              <span className="hidden md:inline">{t.vCalendario}</span>
+            </BottoneVista>
+            <BottoneVista attiva={vista === 'mappa'} onClick={() => setVista('mappa')} etichetta={t.vMappa}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" /><line x1="8" y1="2" x2="8" y2="18" /><line x1="16" y1="6" x2="16" y2="22" /></svg>
+              <span className="hidden md:inline">{t.vMappa}</span>
+            </BottoneVista>
+          </div>
+        </div>
+      </div>
+
+      {/* ===== FILTRI A PILLOLE ===== */}
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 mt-3 flex flex-wrap gap-2">
+        <button className={chip(!attivo)} onClick={azzera}>{t.tutti}</button>
+        {unici(cats, c => nomeCategoria(c, lang)).map(([n, vv]) => (
+          <button key={'c' + n} className={chip(true)} onClick={() => setCats(cats.filter(x => !vv.includes(x)))}>{n} {'✕'}</button>
+        ))}
+        {unici(paesiSel, c => nomePaese(c, lang)).map(([n, vv]) => (
+          <button key={'p' + n} className={chip(true)} onClick={() => setPaesiSel(paesiSel.filter(x => !vv.includes(x)))}>{n} {'✕'}</button>
+        ))}
+        {nMP > 0 && (
+          <button onClick={() => setSoloMP(!soloMP)}
+            className={`inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors whitespace-nowrap ${
+              soloMP ? 'bg-[#d9a520] text-[#2b1d00] border-[#d9a520]' : 'bg-[#fff8e1] dark:bg-[#24211a] text-[#7a5600] dark:text-[#e6b422] border-[#e2c46b] hover:border-[#b8860b]'}`}>
+            <Stella /> {B.soloMP}{soloMP ? ' ✕' : <span className="font-medium opacity-70">{nMP}</span>}
+          </button>
+        )}
+        {cittaRapide.map(([c, n]) => {
+          const on = cittaSel.includes(c)
+          return (
+            <button key={'r' + c} className={chip(on)} onClick={() => setCittaSel(on ? cittaSel.filter(x => x !== c) : [...cittaSel, c])}>
+              {nomeCittaFiltro(c, lang)}{on ? ' ✕' : <span className="font-medium text-meta">{n}</span>}
+            </button>
+          )
+        })}
+        {unici(cittaSel.filter(c => !cittaRapide.some(([r]) => r === c)), c => nomeCittaFiltro(c, lang)).map(([n, vv]) => (
+          <button key={'t' + n} className={chip(true)} onClick={() => setCittaSel(cittaSel.filter(x => !vv.includes(x)))}>{n} {'✕'}</button>
+        ))}
+        {nNuovi > 0 && (
+          <button className={chip(soloNuovi)} onClick={() => setSoloNuovi(!soloNuovi)}>
+            {t.novita}{soloNuovi ? ' ✕' : <span className="font-medium text-meta">{nNuovi}</span>}
+          </button>
+        )}
+        <button className={chip(false)} onClick={() => setFiltriAperti(true)} aria-haspopup="dialog">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
+          {t.filtri}
+        </button>
+      </div>
+
+      {filtriAperti && (
+        <FinestraFiltri lang={lang} categorie={categorie} paesi={paesi} citta={citta} eventi={eventi}
+          iniziali={{ cats, paesi: paesiSel, citta: cittaSel }}
+          chiudi={() => setFiltriAperti(false)}
+          applica={f => { setCats(f.cats); setPaesiSel(f.paesi); setCittaSel(f.citta); setQ(''); setFiltriAperti(false) }} />
+      )}
+
+      {/* ===== IN EVIDENZA: i Media Partner come grandi locandine ===== */}
+      {mostraEvidenza && (
+        <section className="max-w-[1180px] mx-auto px-5 sm:px-8 mt-10">
+          <div className="flex items-baseline justify-between gap-4 mb-4">
+            <h2 className="font-sans font-extrabold text-ink text-[24px] sm:text-[26px] tracking-[-.02em]">{B.evidenza}</h2>
+            <button onClick={() => setSoloMP(true)} className="font-sans font-semibold text-[13.5px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">{B.tuttiMP} ›</button>
+          </div>
+          <div className={`grid gap-4 ${evidenza.length >= 3 ? 'md:grid-cols-[1.3fr_1fr_1fr]' : evidenza.length === 2 ? 'md:grid-cols-2' : ''}`}>
+            {evidenza.map((e, i) => <CardEvidenza key={e.id} e={e} grande={i === 0 && evidenza.length >= 3} />)}
+          </div>
+        </section>
+      )}
+
       {/* ===== RISULTATI ===== */}
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-8">
-        <div className="flex items-baseline justify-between gap-4 mb-1">
-          <h2 className="font-cooper font-bold text-ink text-[22px]">
-            {titoloElenco} <span className="text-adlabel font-sans font-normal text-[16px]">({t.appuntamenti(filtrati.length)})</span>
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="font-sans font-extrabold text-ink text-[22px] tracking-[-.02em]">
+            {titoloElenco} <span className="text-meta font-medium text-[15px] tracking-normal">({t.appuntamenti(filtrati.length)})</span>
           </h2>
           {attivo && (
-            <button onClick={azzera} className="flex-none font-sans text-[14px] text-[#0a7343] hover:underline">
+            <button onClick={azzera} className="flex-none font-sans font-semibold text-[13.5px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">
               {t.togliFiltri}
             </button>
           )}
         </div>
 
         {vista === 'mappa' ? (
-          <EventiMappa eventi={filtrati} lang={lang} />
+          <div className="mt-5"><EventiMappa eventi={filtrati} lang={lang} /></div>
         ) : vista === 'calendario' ? (
           <div className="grid lg:grid-cols-[300px_1fr] gap-6 mt-5">
-            <div className="lg:sticky lg:top-4 self-start">
+            <div className="lg:sticky lg:top-[calc(var(--hdr-h,72px)+90px)] self-start">
               <CalendarWidget mese={calMese} setMese={setCalMese} giorniEvento={giorniEvento} giornoSel={giornoSel} setGiornoSel={setGiornoSel} oggi={oggi} lang={lang} />
             </div>
             <div>
@@ -270,8 +326,8 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
                 ? <p className="font-sans text-corpo py-10 text-center">{t.nessunoData}</p>
                 : mesiCal.map(m => (
                   <section key={m.k} className="mb-6">
-                    {!giornoSel && <h3 className="font-sans font-semibold text-corpo text-[15px] mb-3">{m.label}</h3>}
-                    <div className="space-y-3">{m.ev.map(e => <CardRiga key={e.id} e={e} />)}</div>
+                    {!giornoSel && <TitoloMese label={m.label} n={m.ev.length} />}
+                    <div className="space-y-2.5">{m.ev.map(e => <CardRiga key={e.id} e={e} />)}</div>
                   </section>
                 ))}
             </div>
@@ -279,9 +335,9 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
         ) : filtrati.length === 0 ? (
           <p className={`font-sans text-corpo text-center ${q.trim() ? 'py-8' : 'py-14'}`}>{q.trim() ? t.nessunoRicerca : t.nessunoFiltri}</p>
         ) : mesi.map(m => (
-          <section key={m.k} className="mt-6">
-            <h3 className="font-sans font-semibold text-corpo text-[15px] mb-4">{m.label}</h3>
-            <div className="space-y-3">
+          <section key={m.k} className="mt-8">
+            <TitoloMese label={m.label} n={m.ev.length} />
+            <div className="space-y-2.5">
               {m.ev.map(e => vista === 'lista'
                 ? <CardRiga key={e.id} e={e} />
                 : <CardFoto key={e.id} e={e} />)}
@@ -431,12 +487,11 @@ function FinestraFiltri({ lang, categorie, paesi, citta, eventi, iniziali, chiud
 function BottoneVista({ attiva, onClick, etichetta, children }: {
   attiva: boolean; onClick: () => void; etichetta: string; children: React.ReactNode
 }) {
-  // Stessa pillola dei filtri: bordo bianco al 30% e ombra leggera, acceso =
-  // bianco pieno col simbolo verde.
+  // Segmento della barra: acceso = bianco in rilievo (come il menu delle rubriche)
   return (
-    <button onClick={onClick} aria-label={etichetta} title={etichetta}
-      className={`inline-flex items-center justify-center px-3 py-1.5 rounded-md border transition-colors ${
-        attiva ? 'bg-white text-emerald-600 border-white' : 'bg-white/20 text-white border-white/30 hover:bg-white/30 shadow-sm'}`}>
+    <button onClick={onClick} aria-label={etichetta} title={etichetta} aria-pressed={attiva}
+      className={`inline-flex items-center justify-center gap-1.5 h-[36px] px-3 rounded-[9px] font-sans font-semibold text-[13px] transition-colors ${
+        attiva ? 'bg-card text-ink shadow-[0_1px_3px_rgba(0,0,0,.12)]' : 'text-corpo hover:text-ink'}`}>
       {children}
     </button>
   )
@@ -484,12 +539,6 @@ export function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGior
       </div>
     </div>
   )
-}
-
-// Data breve per la riga d'elenco: "domenica 4 ottobre" (l'anno lo dice gia'
-// il titoletto del mese).
-function dataRiga(e: Evento, lang: Lang): string {
-  return e.date ? dataRigaEv(e.date, lang) : ''
 }
 
 function Bandiera({ paese }: { paese: string | null }) {
@@ -582,39 +631,52 @@ function Poster({ e, className, ratio, lato = 104 }: { e: Evento; className: str
   )
 }
 
-// --- Vista ELENCO: righe compatte, si scorre in fretta ----------------------
-// Stesso stile del riquadro «L'evento fotografato» delle gallerie (scelto da Cirano, 19.10.2026):
-// bordo sottile arrotondato che si scurisce al passaggio del mouse, locandina quadrata, etichetta
-// maiuscola (categoria, oppure Official Media Partner), titolo, data · ora · sala · citta', link verde.
-const VAI_SCHEDA: Record<Lang, string> = { it: 'Vai alla scheda dell’evento', de: 'Zur Eventseite', fr: 'Voir la fiche de l’événement', en: 'Go to the event page' }
+// --- Vista ELENCO (stile B, 20.10.2026) -------------------------------------
+// Giorno in grande a sinistra (mese in rosso, giorno della settimana e ora sotto),
+// locandina verticale, rubrica in rosso, titolo marcato, luogo con bandiera,
+// etichette (Ultimi biglietti, Nuovo, Sold out) e a destra cuore + Biglietti.
+// I Media Partner hanno il bordo dorato e il bottone dorato.
 function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
   const lang = useContext(LinguaCtx)
+  const t = TE[lang]
   const href = eventoPathL(e.slug, lang)
   const gold = e.mediaPartner
-  const quando = `${dataRiga(e, lang)}${conAnno && e.date ? ` ${e.date.slice(0, 4)}` : ''}${oraEv(e.time, lang)}`
+  const d = e.date ? new Date(e.date + 'T12:00:00Z') : null
+  const fmt = (o: Intl.DateTimeFormatOptions) => d ? d.toLocaleDateString(LOCALE[lang], { timeZone: 'UTC', ...o }) : ''
+  const mese = fmt({ month: 'short' }).replace('.', '')
+  const sett = fmt({ weekday: 'short' }).replace('.', '')
   return (
-    <article className={`group/riga relative rounded-2xl p-3.5 sm:p-4 transition-colors ${gold ? 'border-2 border-[#e6b422] bg-[#fffdf2] hover:border-[#b8860b] dark:border-[#a37f12] dark:bg-[#24211a]' : 'border border-line bg-card hover:border-ink'}`}>
-      <div className="flex items-center gap-4">
-        <Link href={href} className={`group relative block flex-none rounded-xl overflow-hidden bg-line ${gold ? 'w-[118px] h-[118px] sm:w-[136px] sm:h-[136px]' : 'w-[96px] h-[96px] sm:w-[112px] sm:h-[112px]'}`}>
-          <Poster e={e} className="w-full h-full" ratio={1} lato={gold ? 136 : 112} />
-        </Link>
-        <div className="min-w-0 flex-1">
-          {gold
-            ? <p className="font-sans font-bold text-[11px] tracking-[.1em] uppercase text-[#8a6400] dark:text-[#e6b422] inline-flex items-center gap-1"><Stella /> Official Media Partner</p>
-            : e.category && <p className="font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{nomeCategoria(e.category, lang)}</p>}
-          <h3 className="font-cooper font-bold leading-tight text-[17px] sm:text-[19px] text-ink mt-1">
-            <Link href={href} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
-          </h3>
-          <p className="font-sans text-corpo text-[14px] mt-1 flex items-center gap-1.5 flex-wrap">
-            <Bandiera paese={e.country} />
-            <span>{[quando, e.venue, luogoEv(e.city, e.country, lang)].filter(Boolean).join(' · ')}</span>
-          </p>
-          <Link href={href} className="inline-block mt-2 font-sans font-semibold text-[14px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] underline underline-offset-2 hover:no-underline">
-            {VAI_SCHEDA[lang]} ›
-          </Link>
-        </div>
-        <div className="self-start"><Cuore e={e} /></div>
+    <article className={`group/riga relative grid grid-cols-[58px_74px_minmax(0,1fr)] sm:grid-cols-[78px_96px_minmax(0,1fr)_auto] gap-3 sm:gap-5 items-center rounded-[18px] border p-3 sm:p-3.5 sm:pr-5 transition-colors ${
+      gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fffaf0] to-card to-40% hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
+      <div className="text-center border-r border-line pr-2 sm:pr-3">
+        <b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[38px] leading-none tracking-[-.04em]">{d ? d.getUTCDate() : ''}</b>
+        <span className="block font-sans font-bold text-[10.5px] sm:text-[11px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary mt-1">{mese}{conAnno && e.date ? ` ${e.date.slice(2, 4)}` : ''}</span>
+        <small className="block font-sans text-[11.5px] text-meta mt-0.5">{sett}{e.time ? ` · ${e.time.slice(0, 5)}` : ''}</small>
       </div>
+      <Link href={href} className="group relative block rounded-[12px] overflow-hidden bg-line aspect-[4/5]">
+        <Poster e={e} className="w-full h-full" ratio={0.8} lato={96} />
+      </Link>
+      <div className="min-w-0">
+        {gold
+          ? <p className="font-sans font-bold text-[11px] tracking-[.1em] uppercase text-[#8a6400] dark:text-[#e6b422] inline-flex items-center gap-1"><Stella /> Official Media Partner</p>
+          : e.category && <p className="font-sans font-bold text-[11px] tracking-[.1em] uppercase text-[#c8102e] dark:text-primary">{nomeCategoria(e.category, lang)}</p>}
+        <h3 className="font-sans font-extrabold text-ink text-[17px] sm:text-[21px] leading-[1.15] tracking-[-.02em] mt-1">
+          <Link href={href} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
+        </h3>
+        <p className="font-sans text-corpo text-[13.5px] sm:text-[14px] mt-1.5 flex items-center gap-1.5 flex-wrap">
+          <Bandiera paese={e.country} />
+          <span>{[e.venue, luogoEv(e.city, e.country, lang)].filter(Boolean).join(' · ')}</span>
+        </p>
+        {(e.soldOut || e.lastTickets || e.nuovo) && (
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {e.soldOut && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-night text-white">Sold out</span>}
+            {!e.soldOut && e.lastTickets && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-[#fdecef] text-[#c8102e]">{t.ultimiBiglietti}</span>}
+            {e.nuovo && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-[#e6f4ec] text-[#0a7343]">{t.novita}</span>}
+          </div>
+        )}
+        <div className="flex sm:hidden items-center gap-2 mt-2.5"><Cuore e={e} /><BottoneBiglietti e={e} href={href} /></div>
+      </div>
+      <div className="hidden sm:flex items-center gap-2"><Cuore e={e} /><BottoneBiglietti e={e} href={href} /></div>
     </article>
   )
 }
@@ -623,20 +685,22 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
 function CardFoto({ e }: { e: Evento }) {
   const lang = useContext(LinguaCtx)
   const t = TE[lang]
-  const eventoPath = (slug: string) => eventoPathL(slug, lang)
+  const href = eventoPathL(e.slug, lang)
   const gold = e.mediaPartner
   return (
-    <article className={`rounded-2xl p-3 sm:p-4 ${gold ? 'border-2 border-[#eab308] bg-[#fffbeb]' : 'border border-line bg-card shadow-sm'}`}>
+    <article className={`rounded-[18px] border p-3 sm:p-4 transition-colors ${gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fffaf0] to-card to-50% hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
-        <Link href={eventoPath(e.slug)} className="group relative block w-full sm:w-[370px] h-[190px] sm:h-[210px] flex-none rounded-xl overflow-hidden bg-line">
-          <Poster e={e} className="w-full h-full" ratio={1.8} />
+        <Link href={href} className="group relative block w-full sm:w-[370px] h-[200px] sm:h-[220px] flex-none rounded-[14px] overflow-hidden bg-line">
+          <Poster e={e} className="w-full h-full" ratio={1.7} />
           <BadgePoster e={e} />
           <Cuore e={e} sopraLaFoto />
         </Link>
         <div className="min-w-0 flex-1">
-          {gold && <div className="mb-2"><BadgeMediaPartner /></div>}
-          <h3 className={`font-cooper font-bold leading-[1.15] text-[23px] sm:text-[28px] ${gold ? 'text-[#8a6400]' : 'text-ink'}`}>
-            <Link href={eventoPath(e.slug)} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
+          {gold
+            ? <p className="font-sans font-bold text-[11px] tracking-[.1em] uppercase text-[#8a6400] dark:text-[#e6b422] inline-flex items-center gap-1"><Stella /> Official Media Partner</p>
+            : e.category && <p className="font-sans font-bold text-[11px] tracking-[.1em] uppercase text-[#c8102e] dark:text-primary">{nomeCategoria(e.category, lang)}</p>}
+          <h3 className="font-sans font-extrabold text-ink text-[23px] sm:text-[27px] leading-[1.12] tracking-[-.02em] mt-1">
+            <Link href={href} className="hover:text-[#0a7343] transition-colors">{e.title}</Link>
           </h3>
           <p className="font-sans font-semibold text-corpo text-[15px] mt-1.5">{dataConGiornoEv(e.date, lang)}{oraEv(e.time, lang)}</p>
           <p className="font-sans text-corpo text-[14px] mt-1 flex items-center gap-1.5">
@@ -644,13 +708,65 @@ function CardFoto({ e }: { e: Evento }) {
             <span>{[e.venue, nomeCitta(e.city, lang), nomePaese(e.country, lang)].filter(Boolean).join(', ')}</span>
           </p>
           {e.description && <p className="font-sans text-corpo text-[14px] leading-[22px] mt-2.5">{plain(e.description, 165)}</p>}
-          <Link href={eventoPath(e.slug)}
-            className={`inline-flex items-center gap-2 mt-4 rounded-lg font-semibold text-[14px] px-5 py-2.5 text-white transition-colors ${gold ? 'bg-[#d4a017] hover:bg-[#b8890f]' : 'bg-emerald-600 hover:bg-emerald-700'}`}>
-            {t.scopri}
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 mt-4">
+            <BottoneBiglietti e={e} href={href} />
+            <Link href={href} className="font-sans font-semibold text-[14px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] underline underline-offset-2 hover:no-underline">{t.scopri} ›</Link>
+          </div>
         </div>
       </div>
     </article>
   )
+}
+
+// --- Testi della versione B, nelle quattro lingue ---------------------------
+const TB: Record<Lang, { etichetta: string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; app: (n: number) => string }> = {
+  it: { etichetta: 'Calendario · aggiornato ogni giorno', nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Tutti i Media Partner', biglietti: 'Biglietti', scheda: 'Scheda', app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
+  de: { etichetta: 'Kalender · täglich aktualisiert', nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Media Partner', biglietti: 'Tickets', scheda: 'Details', app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
+  fr: { etichetta: 'Agenda · mis à jour chaque jour', nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Tous les Media Partner', biglietti: 'Billets', scheda: 'Fiche', app: n => `${n} rendez-vous` },
+  en: { etichetta: 'Calendar · updated every day', nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'All Media Partners', biglietti: 'Tickets', scheda: 'Details', app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
+}
+
+// Titolo del mese: filo nero sopra, mese grande, quanti appuntamenti
+function TitoloMese({ label, n }: { label: string; n: number }) {
+  const lang = useContext(LinguaCtx)
+  return (
+    <div className="flex items-baseline gap-3 border-t border-ink pt-3.5 mb-3.5">
+      <h3 className="font-sans font-extrabold text-ink text-[24px] sm:text-[28px] tracking-[-.025em] first-letter:uppercase">{label}</h3>
+      <span className="font-sans text-[14px] text-meta">{TB[lang].app(n)}</span>
+    </div>
+  )
+}
+
+// Locandina grande di «In evidenza»: foto piena, sfumatura, etichetta dorata, titolo bianco
+function CardEvidenza({ e, grande }: { e: Evento; grande: boolean }) {
+  const lang = useContext(LinguaCtx)
+  const href = eventoPathL(e.slug, lang)
+  return (
+    <article className={`group relative rounded-[22px] overflow-hidden bg-night ${grande ? 'md:row-span-2 min-h-[440px] md:min-h-[560px]' : 'min-h-[320px] md:min-h-[272px]'}`}>
+      <Link href={href} className="absolute inset-0" aria-label={e.title}>
+        {e.image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img {...imgProps(e.image, grande ? '(min-width: 768px) 520px, 100vw' : '(min-width: 768px) 380px, 100vw', [480, 640, 960, 1200])} alt={e.title} loading="lazy"
+            style={stileFotoCentrata(e.focus, grande ? 0.85 : 1.3)} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+        )}
+        <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 via-55% to-transparent" />
+        <span className="absolute left-5 right-5 bottom-5 text-white">
+          <span className="inline-flex items-center gap-1.5 bg-gradient-to-br from-[#f7d774] to-[#d9a520] text-[#3d2a00] font-sans font-extrabold text-[10.5px] tracking-[.1em] uppercase px-2.5 py-1.5 rounded-full"><Stella /> Media Partner</span>
+          <span className={`block font-sans font-extrabold tracking-[-.02em] leading-[1.06] mt-2.5 mb-1.5 ${grande ? 'text-[30px] sm:text-[40px]' : 'text-[22px] sm:text-[24px]'}`}>{e.title}</span>
+          <span className="block font-sans font-semibold text-[14px] text-white/90">{[dataConGiornoEv(e.date, lang) + oraEv(e.time, lang), nomeCitta(e.city, lang)].filter(Boolean).join(' · ')}</span>
+        </span>
+      </Link>
+      <div className="absolute top-3.5 right-3.5 z-10"><Cuore e={e} sopraLaFoto /></div>
+    </article>
+  )
+}
+
+// Bottone d'azione: biglietteria ufficiale se la conosciamo, altrimenti la scheda
+function BottoneBiglietti({ e, href }: { e: Evento; href: string }) {
+  const B = TB[useContext(LinguaCtx)]
+  const cls = `inline-flex items-center h-[40px] px-4 sm:px-5 rounded-full font-sans font-bold text-[13.5px] whitespace-nowrap transition-colors ${
+    e.mediaPartner ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'bg-ink text-[rgb(var(--bg))] hover:bg-black'}`
+  return e.ticketUrl && !e.soldOut
+    ? <a href={e.ticketUrl} target="_blank" rel="noopener" className={cls}>{B.biglietti}</a>
+    : <Link href={href} className={cls}>{B.scheda}</Link>
 }
