@@ -45,13 +45,10 @@ export default function ElencoFoto({ voci, anni, t }: { voci: VoceFoto[]; anni: 
       return parole.every(p => testo.includes(p))
     })
   }, [voci, q, anno])
-  // Torna indietro: alla pagina da cui si e' arrivati (es. la galleria da cui si e' toccato un tag),
-  // altrimenti all'elenco completo senza filtri
+  // Torna indietro: dopo una ricerca o un filtro si torna all'elenco completo di /foto, in cima
   function tornaIndietro() {
-    let dalSito = false
-    try { dalSito = !!document.referrer && new URL(document.referrer).origin === window.location.origin } catch { /* */ }
-    if (dalSito && window.history.length > 1) window.history.back()
-    else { setQ(''); setAnno('') }
+    setQ(''); setAnno('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const fotoTrovate = lista.reduce((s, v) => s + v.numero, 0)
   const fmt = (x: number) => x.toLocaleString(t.locale)
