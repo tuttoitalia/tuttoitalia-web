@@ -13,6 +13,12 @@ RewriteEngine On
 RewriteBase /
 
 # 1a) Forza HTTPS. Hostpoint termina il TLS a monte: controlla anche X-Forwarded-Proto.
+#     Rete di sicurezza e basta: il passaggio da http a https lo fa gia' Hostpoint nella
+#     configurazione del dominio, PRIMA che Apache legga questo file. Per questo chi
+#     arriva su http://tuttoitalia.ch fa due 301 (prima https stesso host, poi la 1b
+#     verso www) e da qui non si puo' accorciare: provato il 19.10.2026 mettendo la
+#     condizione sull'host dentro questa regola, non scatta mai. Si toglierebbe solo
+#     disattivando il reindirizzamento automatico a https nel pannello Hostpoint.
 RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
