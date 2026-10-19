@@ -164,13 +164,11 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
-      <div className="bg-line py-5">
-        <div className="container-tt">
-          <BannerSlot slot="tag-top" variant="square" lang={lang} label="bottom" />
-        </div>
-      </div>
-
-      <div className="container-tt">
+      {/* Articoli a sinistra, banner in una colonna stretta a destra che resta ferma mentre si scorre
+          (prima il banner occupava una fascia intera sopra gli articoli, 19.10.2026). Sul telefono
+          il banner scende sotto i primi articoli, a meta' larghezza. */}
+      <div className="container-tt lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 lg:items-start">
+      <div className="min-w-0">
         <div className="bordered-title !border-t-0 mt-6 flex-wrap">
           <h1 className="bt-heading text-[26px]">{titoloProprio || `${ARTICOLI_SU[lang]} ${tag.name}`}</h1>
         </div>
@@ -203,6 +201,10 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
         ) : (
           primi.map((a, i) => <WideRow key={a.id} a={a} eager={i === 0} />)
         )}
+      </div>
+      <aside className="mt-8 lg:mt-6 mx-auto max-w-[340px] lg:max-w-none lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)]">
+        <BannerSlot slot="tag-top" variant="sidebar" lang={lang} label="bottom" />
+      </aside>
       </div>
 
       {arts.length > 4 && (
