@@ -50,6 +50,8 @@ export async function syncLavoro() {
     const ora = new Date().toISOString()
     const q = `${c.url}/rest/v1/community_annunci?select=id,membro_id,titolo,descrizione,categoria,regione,localita,dettagli,lang,pubblicato_at,scade_at`
       + `&tipo=eq.lavoro&stato=eq.pubblicato&or=(scade_at.is.null,scade_at.gt.${ora})&order=pubblicato_at.desc&limit=1000`
+      // fuori gli annunci "cerco lavoro" dei membri (stesso tipo, stanno in /lavoro/cerco)
+      + `&dettagli=not.cs.${encodeURIComponent('{"offro_cerco":"cerco"}')}`
     const r = await fetch(q, { headers: head })
     if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)
     const righe = await r.json()

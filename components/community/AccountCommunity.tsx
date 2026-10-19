@@ -9,7 +9,7 @@ import { TC } from '@/lib/community-testi'
 import { FormAnnuncio, Segnala, campo, btnPieno, btnVuoto, type Annuncio } from './Annunci'
 
 const box = 'rounded-2xl border border-line bg-card p-5 sm:p-6'
-const PAGINA_TIPO: Record<string, string> = { lavoro: 'lavoro', mercatino: 'mercatino', immobiliare: 'immobiliare', casa_vacanza: 'immobiliare' }
+const PAGINA_TIPO: Record<string, string> = { lavoro: 'lavoro/cerco', mercatino: 'mercatino', immobiliare: 'immobiliare', casa_vacanza: 'immobiliare' }
 
 export function MieiAnnunci({ lang }: { lang: Lang }) {
   const t = TC[lang] || TC.it

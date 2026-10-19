@@ -17,7 +17,8 @@ export type Annuncio = {
 
 // campi extra per tipo (le chiavi coincidono con l'API)
 const CAMPI: Record<TipoAnnuncio, { k: string; tipo: 'testo' | 'numero' | 'scelta'; opz?: string }[]> = {
-  lavoro: [{ k: 'offro_cerco', tipo: 'scelta', opz: 'offro_cerco' }, { k: 'azienda', tipo: 'testo' }, { k: 'contratto', tipo: 'scelta', opz: 'contratto' }, { k: 'percentuale', tipo: 'testo' }, { k: 'lingue', tipo: 'testo' }],
+  // il tipo lavoro qui è solo "cerco lavoro": le offerte delle aziende stanno nella bacheca /lavoro
+  lavoro: [{ k: 'contratto', tipo: 'scelta', opz: 'contratto' }, { k: 'percentuale', tipo: 'testo' }, { k: 'lingue', tipo: 'testo' }],
   mercatino: [{ k: 'condizione', tipo: 'scelta', opz: 'condizione' }],
   immobiliare: [{ k: 'tipologia', tipo: 'scelta', opz: 'tipologia' }, { k: 'locali', tipo: 'numero' }, { k: 'mq', tipo: 'numero' }],
   casa_vacanza: [{ k: 'tipologia', tipo: 'scelta', opz: 'tipologia' }, { k: 'ospiti', tipo: 'numero' }, { k: 'camere', tipo: 'numero' }, { k: 'servizi', tipo: 'testo' }],
@@ -121,6 +122,7 @@ function Lista({ tipo, lang, t, onApri }: { tipo: TipoAnnuncio; lang: Lang; t: T
   const [righe, setRighe] = useState<Annuncio[] | null>(null); const [totale, setTotale] = useState(0); const [pagina, setPagina] = useState(0)
   const [attivo, setAttivo] = useState(true); const [errore, setErrore] = useState(false)
   const conPaese = tipo === 'immobiliare' || tipo === 'casa_vacanza'
+  const conPrezzo = tipo !== 'lavoro'
   const regioni = paese === 'IT' ? REGIONI_IT : paese === 'CH' ? CANTONI : conPaese ? [] : CANTONI
 
   const carica = useCallback(async (pag: number) => {
@@ -160,13 +162,17 @@ function Lista({ tipo, lang, t, onApri }: { tipo: TipoAnnuncio; lang: Lang; t: T
           <option value="">{t.regione}: {t.tutte}</option>
           {regioni.map(r => <option key={r} value={r}>{r}</option>)}
         </select>
-        <select value={ordine} onChange={e => setOrdine(e.target.value)} className={sel} aria-label={t.ordina}>
-          <option value="">{t.recenti}</option><option value="prezzo_su">{t.prezzoSu}</option><option value="prezzo_giu">{t.prezzoGiu}</option>
-        </select>
-        <div className={`flex gap-2 ${conPaese ? 'lg:col-span-4' : 'lg:col-span-5'}`}>
-          <input value={min} onChange={e => setMin(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder={t.prezzoMin} className={sel} aria-label={t.prezzoMin} />
-          <input value={max} onChange={e => setMax(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder={t.prezzoMax} className={sel} aria-label={t.prezzoMax} />
-        </div>
+        {conPrezzo && (
+          <select value={ordine} onChange={e => setOrdine(e.target.value)} className={sel} aria-label={t.ordina}>
+            <option value="">{t.recenti}</option><option value="prezzo_su">{t.prezzoSu}</option><option value="prezzo_giu">{t.prezzoGiu}</option>
+          </select>
+        )}
+        {conPrezzo && (
+          <div className={`flex gap-2 ${conPaese ? 'lg:col-span-4' : 'lg:col-span-5'}`}>
+            <input value={min} onChange={e => setMin(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder={t.prezzoMin} className={sel} aria-label={t.prezzoMin} />
+            <input value={max} onChange={e => setMax(e.target.value.replace(/[^\d]/g, ''))} inputMode="numeric" placeholder={t.prezzoMax} className={sel} aria-label={t.prezzoMax} />
+          </div>
+        )}
         <button type="submit" className={`${btnPieno} !py-2`}>{t.cerca}</button>
       </form>
 
@@ -189,7 +195,7 @@ function Lista({ tipo, lang, t, onApri }: { tipo: TipoAnnuncio; lang: Lang; t: T
 function Card({ a, t, lang, onApri }: { a: Annuncio; t: TestiCommunity; lang: Lang; onApri: (id: string) => void }) {
   const regalo = a.tipo === 'mercatino' && a.dettagli?.regalo === 'si'
   const prezzo = regalo ? t.regalo : formatPrezzo(a.prezzo, a.valuta, a.prezzo_unita, t.perUnita)
-  const sotto = a.tipo === 'lavoro' ? [a.dettagli?.azienda, a.dettagli?.contratto && valoreDettaglio(t, 'contratto', a.dettagli.contratto)].filter(Boolean).join(' · ')
+  const sotto = a.tipo === 'lavoro' ? [a.dettagli?.contratto && valoreDettaglio(t, 'contratto', a.dettagli.contratto), a.dettagli?.percentuale, a.dettagli?.lingue].filter(Boolean).join(' · ')
     : a.tipo === 'immobiliare' || a.tipo === 'casa_vacanza' ? [a.dettagli?.tipologia && valoreDettaglio(t, 'tipologia', a.dettagli.tipologia), a.dettagli?.locali && `${a.dettagli.locali} ${t.dettagli.locali.toLowerCase()}`, a.dettagli?.ospiti && `${a.dettagli.ospiti} ${t.dettagli.ospiti.toLowerCase()}`].filter(Boolean).join(' · ')
     : a.dettagli?.condizione ? valoreDettaglio(t, 'condizione', a.dettagli.condizione) : ''
   return (
@@ -235,7 +241,7 @@ function Dettaglio({ id, lang, t, membro, onIndietro }: { id: string; lang: Lang
   if (!a) return <p className="text-meta">{t.caricamento}</p>
   const regalo = a.tipo === 'mercatino' && a.dettagli?.regalo === 'si'
   const prezzo = regalo ? t.regalo : formatPrezzo(a.prezzo, a.valuta, a.prezzo_unita, t.perUnita)
-  const dettagli = Object.entries(a.dettagli || {}).filter(([k]) => k !== 'regalo' && LABEL_CAMPO[k])
+  const dettagli = Object.entries(a.dettagli || {}).filter(([k]) => k !== 'regalo' && k !== 'offro_cerco' && LABEL_CAMPO[k])
 
   return (
     <div>
@@ -377,7 +383,7 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
     setInvio(true); setErr('')
     const corpo = {
       id: esistente?.id, tipo, titolo, descrizione, categoria, paese, regione, localita, prezzo, valuta, prezzo_unita: unita,
-      dettagli, foto, mostra_email: mostraEmail, telefono, lang,
+      dettagli: tipo === 'lavoro' ? { ...dettagli, offro_cerco: 'cerco' } : dettagli, foto, mostra_email: mostraEmail, telefono, lang,
     }
     try {
       const r = await api('annunci', { method: esistente ? 'PATCH' : 'POST', body: JSON.stringify(corpo) })
@@ -435,9 +441,9 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
               )}
             </div>
 
-            {!(tipo === 'mercatino' && dettagli.regalo === 'si') && (
+            {tipo !== 'lavoro' && !(tipo === 'mercatino' && dettagli.regalo === 'si') && (
               <div className="grid grid-cols-[1fr_auto_auto] gap-2 items-end">
-                <label className="block"><span className={etichetta}>{tipo === 'lavoro' ? t.dettagli.stipendio : t.prezzo}</span>
+                <label className="block"><span className={etichetta}>{t.prezzo}</span>
                   <input value={prezzo} onChange={e => setPrezzo(e.target.value.replace(/[^\d.,]/g, ''))} inputMode="decimal" className={campo} /></label>
                 <select value={valuta} onChange={e => setValuta(e.target.value)} className={`${campo} !w-auto`} aria-label={t.valuta}>
                   <option value="CHF">CHF</option><option value="EUR">EUR</option>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import SchedeLavoro from '@/components/lavoro/SchedeLavoro'
 import type { Lang } from '@/lib/i18n'
 import {
   TL, PREF, SETTORI, ZONE, FASCE, inFascia, apiLavoro, fmtStipendio, fmtPerc, fmtLuogo, fmtQuando, eNuova,
@@ -84,6 +85,7 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
   return (
     <div className="container-tt pb-16">
       <header className="pt-6 pb-4">
+        <div className="mb-4"><SchedeLavoro lang={lang} attiva="offerte" /></div>
         <h1 className="font-cooper font-bold text-ink text-[32px] leading-[38px] sm:text-[42px] sm:leading-[48px]">{t.titolo}</h1>
         <p className="font-sans text-corpo text-[16px] mt-1 max-w-[640px]">{t.sottotitolo}</p>
       </header>

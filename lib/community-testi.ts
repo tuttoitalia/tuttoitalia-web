@@ -58,7 +58,7 @@ const it: TestiCommunity = {
   sicurezza: 'Consiglio: non pagare mai in anticipo senza aver visto l\'oggetto o la casa. Nessuno di tuttoItalia ti chiederà mai dati bancari.',
   ritiraConf: 'Vuoi ritirare questo annuncio? Non sarà più visibile.', valuta: 'Valuta',
   tipi: {
-    lavoro: { titolo: 'Lavoro', intro: 'Offerte di lavoro per chi parla italiano in Svizzera. Le aziende pubblicano gli annunci: tu ti candidi in pochi clic.', nuovo: 'Nuovo annuncio di lavoro',
+    lavoro: { titolo: 'Cerco lavoro', intro: 'Italiani in Svizzera che cercano lavoro. Se hai un locale o un\'azienda scrivi direttamente alla persona: il contatto resta privato.', nuovo: 'Pubblica il tuo annuncio',
       categorie: { ristorazione: 'Ristorazione', edilizia: 'Edilizia', ufficio: 'Ufficio e amministrazione', sanita: 'Sanità e cura', vendita: 'Vendita', pulizie: 'Pulizie', trasporti: 'Trasporti e logistica', informatica: 'Informatica', insegnamento: 'Insegnamento', artigianato: 'Artigianato', altro: 'Altro' } },
     mercatino: { titolo: 'Mercatino', intro: 'Compra e vendi tra italiani in Svizzera: dalla Vespa alla macchina del caffè.', nuovo: 'Vendi un oggetto',
       categorie: { casa: 'Casa e arredamento', elettronica: 'Elettronica', veicoli: 'Veicoli e moto', abbigliamento: 'Abbigliamento', sport: 'Sport e tempo libero', bambini: 'Bambini', libri: 'Libri', musica: 'Musica', altro: 'Altro' } },
@@ -69,7 +69,7 @@ const it: TestiCommunity = {
   },
   unita: { mese: 'al mese', ora: 'all\'ora', anno: 'all\'anno', totale: 'totale', notte: 'a notte', settimana: 'a settimana' },
   perUnita: { mese: '/ mese', ora: '/ ora', anno: '/ anno', notte: '/ notte', settimana: '/ settimana' },
-  dettagli: { azienda: 'Azienda', contratto: 'Contratto', percentuale: 'Grado di occupazione (es. 80-100%)', lingue: 'Lingue richieste', offroCerco: 'Tipo', condizione: 'Condizione',
+  dettagli: { azienda: 'Azienda', contratto: 'Contratto', percentuale: 'Grado di occupazione (es. 80-100%)', lingue: 'Lingue parlate', offroCerco: 'Tipo', condizione: 'Condizione',
     tipologia: 'Tipologia', locali: 'Locali', mq: 'Superficie (m²)', ospiti: 'Ospiti', camere: 'Camere', servizi: 'Servizi (piscina, wifi, parcheggio…)', stipendio: 'Stipendio' },
   opzioni: {
     contratto: { tempo_pieno: 'Tempo pieno', part_time: 'Part time', temporaneo: 'Temporaneo', stage: 'Stage', freelance: 'Freelance' },
@@ -117,7 +117,7 @@ const de: TestiCommunity = {
   sicurezza: 'Tipp: Zahle nie im Voraus, ohne den Gegenstand oder die Wohnung gesehen zu haben. Niemand von tuttoItalia fragt dich nach Bankdaten.',
   ritiraConf: 'Dieses Inserat zurückziehen? Es ist dann nicht mehr sichtbar.', valuta: 'Währung',
   tipi: {
-    lavoro: { titolo: 'Jobs', intro: 'Stellenangebote für Italienischsprachige in der Schweiz. Unternehmen veröffentlichen Inserate: du bewirbst dich mit wenigen Klicks.', nuovo: 'Neues Stelleninserat',
+    lavoro: { titolo: 'Suche Stelle', intro: 'Italienischsprachige in der Schweiz, die eine Stelle suchen. Haben Sie einen Betrieb? Schreiben Sie der Person direkt: der Kontakt bleibt privat.', nuovo: 'Inserat veröffentlichen',
       categorie: { ristorazione: 'Gastronomie', edilizia: 'Bau', ufficio: 'Büro und Verwaltung', sanita: 'Gesundheit und Pflege', vendita: 'Verkauf', pulizie: 'Reinigung', trasporti: 'Transport und Logistik', informatica: 'Informatik', insegnamento: 'Unterricht', artigianato: 'Handwerk', altro: 'Anderes' } },
     mercatino: { titolo: 'Marktplatz', intro: 'Kaufen und verkaufen unter Italienern in der Schweiz: von der Vespa bis zur Kaffeemaschine.', nuovo: 'Etwas verkaufen',
       categorie: { casa: 'Haus und Einrichtung', elettronica: 'Elektronik', veicoli: 'Fahrzeuge und Motorräder', abbigliamento: 'Kleidung', sport: 'Sport und Freizeit', bambini: 'Kinder', libri: 'Bücher', musica: 'Musik', altro: 'Anderes' } },
@@ -176,7 +176,7 @@ const fr: TestiCommunity = {
   sicurezza: 'Conseil : ne payez jamais à l\'avance sans avoir vu l\'objet ou le logement. Personne de tuttoItalia ne vous demandera vos coordonnées bancaires.',
   ritiraConf: 'Retirer cette annonce ? Elle ne sera plus visible.', valuta: 'Devise',
   tipi: {
-    lavoro: { titolo: 'Emploi', intro: 'Offres d\'emploi pour les italophones en Suisse. Les entreprises publient leurs annonces : vous postulez en quelques clics.', nuovo: 'Nouvelle offre d\'emploi',
+    lavoro: { titolo: 'Je cherche un emploi', intro: 'Des italophones en Suisse qui cherchent un emploi. Vous avez un établissement ? Écrivez directement à la personne : le contact reste privé.', nuovo: 'Publier votre annonce',
       categorie: { ristorazione: 'Restauration', edilizia: 'Construction', ufficio: 'Bureau et administration', sanita: 'Santé et soins', vendita: 'Vente', pulizie: 'Nettoyage', trasporti: 'Transport et logistique', informatica: 'Informatique', insegnamento: 'Enseignement', artigianato: 'Artisanat', altro: 'Autre' } },
     mercatino: { titolo: 'Petites annonces', intro: 'Achetez et vendez entre Italiens en Suisse : de la Vespa à la machine à café.', nuovo: 'Vendre un objet',
       categorie: { casa: 'Maison et mobilier', elettronica: 'Électronique', veicoli: 'Véhicules et motos', abbigliamento: 'Vêtements', sport: 'Sport et loisirs', bambini: 'Enfants', libri: 'Livres', musica: 'Musique', altro: 'Autre' } },
@@ -187,7 +187,7 @@ const fr: TestiCommunity = {
   },
   unita: { mese: 'par mois', ora: 'de l\'heure', anno: 'par an', totale: 'total', notte: 'par nuit', settimana: 'par semaine' },
   perUnita: { mese: '/ mois', ora: '/ heure', anno: '/ an', notte: '/ nuit', settimana: '/ semaine' },
-  dettagli: { azienda: 'Entreprise', contratto: 'Contrat', percentuale: 'Taux d\'activité (ex. 80-100%)', lingue: 'Langues requises', offroCerco: 'Type', condizione: 'État',
+  dettagli: { azienda: 'Entreprise', contratto: 'Contrat', percentuale: 'Taux d\'activité (ex. 80-100%)', lingue: 'Langues parlées', offroCerco: 'Type', condizione: 'État',
     tipologia: 'Type de bien', locali: 'Pièces', mq: 'Surface (m²)', ospiti: 'Personnes', camere: 'Chambres', servizi: 'Équipements (piscine, wifi, parking…)', stipendio: 'Salaire' },
   opzioni: {
     contratto: { tempo_pieno: 'Temps plein', part_time: 'Temps partiel', temporaneo: 'Temporaire', stage: 'Stage', freelance: 'Indépendant' },
@@ -235,7 +235,7 @@ const en: TestiCommunity = {
   sicurezza: 'Tip: never pay in advance without seeing the item or the home. Nobody from tuttoItalia will ever ask for your bank details.',
   ritiraConf: 'Withdraw this listing? It will no longer be visible.', valuta: 'Currency',
   tipi: {
-    lavoro: { titolo: 'Jobs', intro: 'Job offers for Italian speakers in Switzerland. Companies post their listings: you apply in a few clicks.', nuovo: 'New job listing',
+    lavoro: { titolo: 'Looking for work', intro: 'Italian speakers in Switzerland looking for a job. Run a business? Write to the person directly: the contact stays private.', nuovo: 'Post your listing',
       categorie: { ristorazione: 'Food service', edilizia: 'Construction', ufficio: 'Office and admin', sanita: 'Health and care', vendita: 'Sales', pulizie: 'Cleaning', trasporti: 'Transport and logistics', informatica: 'IT', insegnamento: 'Teaching', artigianato: 'Crafts', altro: 'Other' } },
     mercatino: { titolo: 'Marketplace', intro: 'Buy and sell among Italians in Switzerland: from a Vespa to a coffee machine.', nuovo: 'Sell an item',
       categorie: { casa: 'Home and furniture', elettronica: 'Electronics', veicoli: 'Vehicles and motorbikes', abbigliamento: 'Clothing', sport: 'Sport and leisure', bambini: 'Kids', libri: 'Books', musica: 'Music', altro: 'Other' } },
@@ -246,7 +246,7 @@ const en: TestiCommunity = {
   },
   unita: { mese: 'per month', ora: 'per hour', anno: 'per year', totale: 'total', notte: 'per night', settimana: 'per week' },
   perUnita: { mese: '/ month', ora: '/ hour', anno: '/ year', notte: '/ night', settimana: '/ week' },
-  dettagli: { azienda: 'Company', contratto: 'Contract', percentuale: 'Workload (e.g. 80-100%)', lingue: 'Languages required', offroCerco: 'Type', condizione: 'Condition',
+  dettagli: { azienda: 'Company', contratto: 'Contract', percentuale: 'Workload (e.g. 80-100%)', lingue: 'Languages spoken', offroCerco: 'Type', condizione: 'Condition',
     tipologia: 'Property type', locali: 'Rooms', mq: 'Size (m²)', ospiti: 'Guests', camere: 'Bedrooms', servizi: 'Amenities (pool, wifi, parking…)', stipendio: 'Salary' },
   opzioni: {
     contratto: { tempo_pieno: 'Full time', part_time: 'Part time', temporaneo: 'Temporary', stage: 'Internship', freelance: 'Freelance' },
