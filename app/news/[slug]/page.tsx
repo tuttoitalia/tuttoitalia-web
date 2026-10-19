@@ -217,8 +217,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const shareUrl = `https://www.tuttoitalia.ch/news/${a.slug}`
   // box evento: quello scelto nel gestionale, altrimenti gli eventi del calendario di cui l'articolo parla.
   // «Nessuno» nel gestionale (tipo 'nessuno') spegne anche il box automatico.
-  const boxScelto = a.box_cta && a.box_cta.tipo !== 'nessuno' ? a.box_cta : null
-  const evAuto = a.box_cta ? [] : eventiDellArticolo(a)
+  // Le traduzioni senza box proprio usano quello dell'articolo italiano: il box automatico
+  // riconosce gli eventi solo nel testo italiano ("Zurigo", "5 aprile"), non in "Zurich", "April 5th".
+  const sorellaIt = !a.box_cta && a.lang !== 'it' ? articoloBySlug(traduzioniDi(a.slug)?.it || '') : undefined
+  const fonteBox = sorellaIt || a
+  const boxScelto = fonteBox.box_cta && fonteBox.box_cta.tipo !== 'nessuno' ? fonteBox.box_cta : null
+  const evAuto = fonteBox.box_cta ? [] : eventiDellArticolo(fonteBox)
   // altri articoli e servizi fotografici sullo stesso artista (carosello sotto l'articolo)
   const artista = lettera ? null : storieArtista(a)
   const t = UI[a.lang]
