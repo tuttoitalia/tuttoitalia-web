@@ -8,7 +8,7 @@ import { coordArticolo } from '@/lib/luoghi-coord'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
-import { stileFoto, latoTesto, stileFotoCentrata, larghezzaFotoPiccola, stileFotoNonIngrandita } from '@/lib/foto-focus'
+import { stileFoto, latoTesto, stileFotoNonIngrandita } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
@@ -28,30 +28,17 @@ function sezioneDaSlug(slug: string, lang: Lang) {
 
 const L: Record<Lang, {
   ultime: string; evidenza: string; video: string; cinema: string;
-  eventiBox: string; nlTitolo: string; nlTesto: string; scopri: string;
+  eventiBox: string; eventiSotto: string; nlTitolo: string; nlTesto: string; scopri: string;
 }> = {
-  it: { ultime: 'Ultime News', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', eventiBox: 'Scopri tutti gli eventi', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
-  de: { ultime: 'Aktuelle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', eventiBox: 'Alle Veranstaltungen entdecken', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
-  fr: { ultime: 'Dernières nouvelles', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', eventiBox: 'Découvrir tous les événements', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
-  en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', eventiBox: 'Discover all events', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
+  it: { ultime: 'Ultime News', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', eventiBox: 'Scopri tutti gli eventi', eventiSotto: 'Concerti e spettacoli italiani in Svizzera: date e biglietti', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
+  de: { ultime: 'Aktuelle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', eventiBox: 'Alle Veranstaltungen entdecken', eventiSotto: 'Italienische Konzerte und Shows in der Schweiz: Daten und Tickets', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
+  fr: { ultime: 'Dernières nouvelles', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', eventiBox: 'Découvrir tous les événements', eventiSotto: 'Concerts et spectacles italiens en Suisse : dates et billets', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
+  en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', eventiBox: 'Discover all events', eventiSotto: 'Italian concerts and shows in Switzerland: dates and tickets', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
 }
 
 // "di La Redazione" è un autore generico/redazionale: in prima pagina non lo
 // mostriamo (è rumore; le firme vere restano).
 const genericoReda = (n?: string | null) => !!n && /redazione|redaktion|rédaction|newsroom/i.test(n)
-
-function MetaRow({ a, mostraReda = false }: { a: Articolo; mostraReda?: boolean }) {
-  return (
-    <div className="flex items-center gap-1.5 flex-wrap">
-      {a.category_name && a.category_slug && (
-        <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
-          {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
-        </Link>
-      )}
-      {a.author && (mostraReda || !genericoReda(a.author)) && <span className="meta-text">{diAutore(a)} {(genericoReda(a.author) ? a.author.replace(/^La\s+/i, '') : a.author).replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-    </div>
-  )
-}
 
 // Crop della foto grande: quello scelto nel gestionale o quello automatico (volti in
 // alto, scripts/hero-crop.mjs), lo stesso della hero dell'articolo. Vale solo quando
@@ -64,30 +51,27 @@ const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
   : src === a.thumb ? stileFoto(a.focus_thumb, ratio)
   : undefined
 
-// Foto dell'articolo principale in prima pagina. Formato scelto nel gestionale
-// (Foto piccola > Formato in prima pagina): quadrata (default), verticale 4:5, orizzontale 16:9 o
-// intera senza tagli. La parte da tenere scelta a mano vince; altrimenti si
-// seguono i volti in tutte e due le direzioni (una locandina larga in un quadrato
-// viene tagliata ai lati, non sopra e sotto).
-function FotoPrincipale({ a }: { a: Articolo }) {
-  const src = a.thumb || a.image
-  if (!src) return null
-  const formato = a.thumb_formato || 'quadrata'
-  const piccola = larghezzaFotoPiccola(src === a.thumb ? a.focus_thumb : a.focus_image)
-  if (formato === 'intera' || piccola) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img {...imgProps(src, '(min-width: 1024px) 560px, 100vw', [480, 640, 960, 1200])} alt={a.title} fetchPriority="high" className="w-full h-auto block bg-line" style={stileFotoNonIngrandita(src === a.thumb ? a.focus_thumb : a.focus_image)} />
-  }
-  const ratio = formato === 'verticale' ? 0.8 : formato === 'orizzontale' ? 16 / 9 : 1
-  const focus = src === a.thumb ? a.focus_thumb : a.focus_image
-  const manuale = a.thumb_pos_x != null || a.thumb_pos_y != null
-  const stile = manuale ? { objectPosition: `${a.thumb_pos_x ?? 50}% ${a.thumb_pos_y ?? 50}%` } : stileFotoCentrata(focus, ratio)
-  // Una foto larga tagliata a quadrato mostra solo una parte della sua larghezza: si
-  // chiede la versione piu' grande, se no la parte visibile arriva sgranata.
+// Notizia principale in stile B: foto grande arrotondata, sfumatura scura in basso,
+// rubrica in pastiglia bianca, titolo bianco Inter molto marcato. La foto usata è
+// quella grande dell'articolo (la copertina piccola sarebbe sgranata a questa misura).
+function LeadB({ a }: { a: Articolo }) {
+  const src = a.image || a.thumb
+  const cat = a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img {...imgProps(src, '(min-width: 1024px) 1200px, 200vw', [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-      className={`w-full ${formato === 'verticale' ? 'aspect-[4/5]' : formato === 'orizzontale' ? 'aspect-video' : 'aspect-square'} object-cover block bg-line`} style={stile} />
+    <Link href={`/news/${a.slug}`} className="block relative zoom-foto !rounded-[20px] group">
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img {...imgProps(src, '(min-width: 1024px) 760px, 100vw', [640, 960, 1200, 1600])} alt={a.title} fetchPriority="high"
+          className="w-full aspect-[4/5] sm:aspect-[5/6] lg:aspect-auto lg:h-[min(680px,calc(100vh-var(--hdr-h,72px)-40px))] lg:min-h-[520px] object-cover block bg-line" style={posFoto(a, src, 0.9)} />
+      ) : <div className="w-full aspect-[4/5] bg-night" />}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 via-45% to-transparent pointer-events-none" />
+      <div className="absolute left-0 right-0 bottom-0 z-10 p-5 sm:p-8 text-white">
+        {cat && <span className="inline-block bg-white text-primary font-sans font-bold text-[11px] leading-none tracking-[.08em] uppercase px-2.5 py-1.5 rounded-full">{cat}</span>}
+        <h1 className="font-sans font-extrabold text-[28px] leading-[1.1] sm:text-[40px] lg:text-[44px] tracking-[-.02em] mt-3 mb-2.5 text-white">{a.title}</h1>
+        {a.subtitle && <p className="font-sans text-[15.5px] leading-[1.45] text-white/90 line-clamp-2 sm:line-clamp-3 max-w-[60ch]">{a.subtitle}</p>}
+        {a.author && !genericoReda(a.author) && <p className="font-sans text-[13px] text-white/75 mt-2">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</p>}
+      </div>
+    </Link>
   )
 }
 
@@ -191,48 +175,33 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 flex-column stirata (dalla griglia esterna) all'altezza della colonna destra,
                 così la griglia interna può crescere e il featured resta fisso per tutto il digest. */}
             <div className="lg:flex lg:flex-col">{/* senza rientro: la notizia principale parte allineata a logo, menu e «Dalla tua regione» */}
-              <div className="relative grid md:grid-cols-[.8fr_.55fr] gap-[27px] items-start lg:grow">
-                {/* articolo in evidenza: resta fisso mentre le colonne scorrono, poi si sblocca alla fine (come il sito storico) */}
+              <div className="relative grid md:grid-cols-[1.45fr_.75fr] gap-[24px] items-start lg:grow">
+                {/* articolo in evidenza (stile B «magazine morbido», 19.10.2026): foto grande con
+                    angoli arrotondati, titolo bianco sulla sfumatura. Resta fisso mentre le colonne
+                    scorrono, poi si sblocca alla fine (come il sito storico). */}
                 {featured && (
                   <div className="lg:self-start lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
-                    <Link href={`/news/${featured.slug}`} className="block zoom-foto">
-                      <FotoPrincipale a={featured} />
-                    </Link>
-                    <div className="mt-3">
-                      <MetaRow a={featured} />
-                      <Link href={`/news/${featured.slug}`} className="block group">
-                        <h1 className="font-cooper text-[26px] leading-8 sm:text-[38px] sm:leading-[42px] font-bold text-ink mt-2 mb-2 group-hover:text-primary transition-colors">
-                          {featured.title}
-                        </h1>
-                        {featured.subtitle && <p className="font-sans text-[16px] leading-6 text-corpo mb-2 line-clamp-3">{featured.subtitle}</p>}
-                      </Link>
-                      <Link href={`/news/${featured.slug}`} className="leggi">{leggiDi(featured)}</Link>
-                    </div>
+                    <LeadB a={featured} />
                   </div>
                 )}
 
-                {/* colonna Ultime News: scorre (allineata in alto), non sticky */}
-                <div className="lg:self-start">
-                  <div className="bordered-title !border-t-0 !pt-2.5 !mb-4">
-                    <Link href="/ultime-news"><h2 className="bt-heading hover:text-primary">{t.ultime}</h2></Link>
-                  </div>
-                  <div className="space-y-6">
+                {/* colonna Ultime News: card bianca con righe compatte (foto quadrata a sinistra) */}
+                <div className="lg:self-start bg-card rounded-[18px] border border-line p-[18px] pb-2">
+                  <Link href="/ultime-news" className="hover:text-primary"><h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink mb-1">{t.ultime}</h2></Link>
+                  <div>
                     {ultime.map((a, i) => (
-                      <div key={a.id}>
-                        <Link href={`/news/${a.slug}`} className="block zoom-foto">
-                          {(a.thumb || a.image) && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 360px, 100vw', [320, 480, 640, 960])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-[210px] sm:h-[240px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, posFoto(a, a.thumb || a.image, 1.45))} />
-                          )}
-                        </Link>
-                        <div className="mt-1.5">
-                          <MetaRow a={a} mostraReda />
-                          <Link href={`/news/${a.slug}`} className="block group">
-                            <h3 className="card-title mt-1 group-hover:text-primary transition-colors">{a.title}</h3>
-                          </Link>
-                          <Link href={`/news/${a.slug}`} className="leggi mt-2 inline-block">{leggiDi(a)}</Link>
-                        </div>
-                      </div>
+                      <Link key={a.id} href={`/news/${a.slug}`} className="flex gap-3 p-2.5 -mx-2.5 rounded-[12px] hover:bg-[#f4f1ea] dark:hover:bg-white/5 transition-colors group">
+                        {(a.thumb || a.image) && (
+                          <span className="block shrink-0 w-[76px] h-[76px] rounded-[12px] overflow-hidden bg-line">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img {...imgProps(a.thumb || a.image!, '160px', [160, 320])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" style={posFoto(a, a.thumb || a.image, 1)} />
+                          </span>
+                        )}
+                        <span className="min-w-0">
+                          {a.category_name && <span className="block font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                          <span className="block font-sans font-bold text-[15px] leading-[1.3] text-ink mt-1 group-hover:text-primary transition-colors">{a.title}</span>
+                        </span>
+                      </Link>
                     ))}
                   </div>
                 </div>
@@ -241,13 +210,16 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
             {/* colonna destra: eventi + mini articoli + banner (ad-sidebar) */}
             <aside>
-              {/* box "Scopri tutti gli eventi" */}
+              {/* box "Scopri tutti gli eventi": card bianca arrotondata */}
               {blocchi.boxEventi && (
-              <div className="text-center mb-8">
-                <a href="https://www.tuttoitalia.ch/eventi" className="block group">
-                  <h2 className="bt-heading font-cooper text-[22px] font-bold text-ink group-hover:text-primary mb-4">{t.eventiBox}</h2>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/eventi-svizzera.jpg" alt="Eventi italiani in Svizzera" loading="lazy" className="w-full max-w-[380px] mx-auto" />
+              <div className="bg-card rounded-[18px] border border-line p-[18px] mb-8">
+                <a href={lang === 'it' ? '/eventi' : `/${lang}/eventi`} className="block group">
+                  <h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink group-hover:text-primary mb-3">{t.eventiBox}</h2>
+                  <span className="block zoom-foto">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/eventi-svizzera.jpg" alt={t.eventiBox} loading="lazy" className="w-full aspect-video object-cover" />
+                  </span>
+                  <span className="block mt-2.5 font-sans text-[13.5px] text-meta">{t.eventiSotto}</span>
                 </a>
               </div>
 
