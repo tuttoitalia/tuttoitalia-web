@@ -31,11 +31,13 @@ const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
 
 // voce FOTO della testata (pagina /foto in 4 lingue)
 const FOTO_VOCE: Record<Lang, string> = { it: 'Foto', de: 'Fotos', fr: 'Photos', en: 'Photos' }
+const EVENTI_VOCE: Record<Lang, string> = { it: 'Eventi', de: 'Events', fr: 'Événements', en: 'Events' }
 
 // icone dei servizi (16 px, seguono il colore del testo)
 const ICO = { width: 15, height: 15, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
 const IcoFoto = () => <svg {...ICO}><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
 const IcoConcorsi = () => <svg {...ICO}><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 3M16 6h3a3 3 0 0 1-3 3M12 13v4M8 20h8" /></svg>
+const IcoEventi = () => <svg {...ICO}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
 const IcoLettere = () => <svg {...ICO}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
 const IcoLavoro = () => <svg {...ICO}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></svg>
 export default function Header() {
@@ -192,6 +194,11 @@ export default function Header() {
             className="voce-servizio servizio-foto">
             <IcoFoto />{FOTO_VOCE[lang]}
           </LinkCasa>
+          {/* Eventi: il calendario (www.tuttoitalia.ch/eventi e /de /fr /en), dopo Foto (20.10.2026) */}
+          <LinkCasa href={`${HOME_HREF[lang]}eventi`} esterno={isEventi}
+            className="voce-servizio servizio-eventi">
+            <IcoEventi />{EVENTI_VOCE[lang]}
+          </LinkCasa>
           {/* Concorsi: dal 19.10.2026 in quattro lingue (/concorsi /wettbewerbe /concours /contests) */}
           <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi}
             className="voce-servizio servizio-concorsi">
@@ -232,6 +239,7 @@ export default function Header() {
                 {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LAVORO[lang]}</LinkCasa>}
                 <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LETTERE[lang].voce}</LinkCasa>
                 <LinkCasa href={`${HOME_HREF[lang]}foto`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{FOTO_VOCE[lang]}</LinkCasa>
+                <LinkCasa href={`${HOME_HREF[lang]}eventi`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{EVENTI_VOCE[lang]}</LinkCasa>
                 <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{t.concorsi}</LinkCasa>
               </div>
             </div>

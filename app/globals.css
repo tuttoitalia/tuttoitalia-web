@@ -287,6 +287,7 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 }
 .voce-servizio:hover { transform: translateY(-1px); filter: brightness(.96); }
 .servizio-foto { background: #fdecef; color: #c8102e; }
+.servizio-eventi { background: #fff0e3; color: #b4500f; }
 .servizio-concorsi { background: #e6f4ec; color: #0a7343; }
 .servizio-lettere { background: #eef0f5; color: #2b3a55; }
 .servizio-lavoro { background: #fdf3e2; color: #8a5a00; }
