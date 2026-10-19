@@ -70,6 +70,31 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const ULTIME: Record<string, string> = {
   it: 'Ultime notizie', de: 'Neuesten Nachrichten', fr: 'Dernières nouvelles', en: 'Latest news',
 }
+// Notizie senza foto: mai in apertura ne' nella griglia (lasciavano un buco bianco).
+// Vanno a destra, sotto il banner, in un elenco di titoli cliccabili.
+const ALTRE: Record<string, string> = { it: 'Altre notizie', de: 'Weitere Nachrichten', fr: 'Autres nouvelles', en: 'More news' }
+const haFoto = (a: Articolo) => !!(a.image || a.thumb)
+
+function NotizieSenzaFoto({ articoli, lang }: { articoli: Articolo[]; lang: string }) {
+  if (!articoli.length) return null
+  return (
+    <div className="mt-8">
+      <div className="border-t-[1.5px] border-black pt-3 mb-1">
+        <h2 className="font-cooper font-bold text-[17px] leading-[22px] text-ink">{ALTRE[lang] || ALTRE.it}</h2>
+      </div>
+      <ul className="divide-y divide-line">
+        {articoli.map(a => (
+          <li key={a.id} className="py-3">
+            <Link href={`/news/${a.slug}`} className="block group">
+              <span className="font-cooper font-semibold text-ink text-[17px] leading-[22px] group-hover:text-primary transition-colors">{a.title}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 const PROSSIMI: Record<string, string> = {
   it: 'Prossimi eventi italiani in Svizzera',
   de: 'Kommende italienische Veranstaltungen in der Schweiz',
@@ -160,9 +185,17 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   const nome = nomeRubrica(cat.name, slug)
   // Impaginazione compatta: la piu' recente grande, poi una griglia di card, poi
   // (dopo il banner) un elenco a due colonne con miniatura e titolo.
-  const apertura = arts[0]
-  const griglia = arts.slice(IN_APERTURA, IN_APERTURA + IN_GRIGLIA)
-  const resto = arts.slice(IN_APERTURA + IN_GRIGLIA, PRIMA_PAGINA)
+  // Apertura e griglia solo con notizie che hanno la foto; quelle senza foto che sarebbero
+  // finite li' vanno nell'elenco a destra. Si rimescola solo dentro la pagina 1: la
+  // paginazione (pagina 2, 3...) non cambia.
+  const primi = arts.slice(0, PRIMA_PAGINA)
+  const conFoto = primi.filter(haFoto)
+  const apertura = conFoto[0]
+  const griglia = conFoto.slice(IN_APERTURA, IN_APERTURA + IN_GRIGLIA)
+  const ultimaInAlto = griglia[griglia.length - 1] || apertura
+  const senzaFoto = primi.filter(a => !haFoto(a) && (!ultimaInAlto || (a.date || '') >= (ultimaInAlto.date || ''))).slice(0, 8)
+  const inAlto = new Set([apertura, ...griglia, ...senzaFoto].filter(Boolean).map(a => a!.id))
+  const resto = primi.filter(a => !inAlto.has(a.id))
   // Solo nella rubrica Eventi (nelle quattro lingue): locandine degli eventi media partner
   const locandine = ['eventi', 'veranstaltungen', 'evenements', 'events'].includes(slug) ? locandineCarosello() : []
   const ld = schemaRaccolta({
@@ -212,6 +245,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
                   <AgendaEventi lang={lang} eventi={tuttiEventi().filter(e => e.country === 'Svizzera' || !e.country).map(e => ({ id: e.id, slug: e.slug, title: e.title, date: e.date, city: e.city, venue: e.venue, image: e.image, mediaPartner: e.mediaPartner }))} />
                 )}
                 <BannerSlot slot={`rubrica-top`} variant="sidebar" lang={lang} label="bottom" />
+                <NotizieSenzaFoto articoli={senzaFoto} lang={lang} />
               </aside>
             </div>
           </>
