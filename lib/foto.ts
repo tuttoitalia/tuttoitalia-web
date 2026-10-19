@@ -8,6 +8,7 @@
 import { tuttiArticoli, traduzioniDi, type Articolo } from '@/lib/content'
 import { tutteGallerie } from '@/lib/gallerie'
 import { cittaSvizzere } from '@/lib/tag-norm'
+import { eventiConArchivio, type Evento } from '@/lib/eventi'
 
 export type VoceFoto = {
   chiave: string
@@ -36,7 +37,12 @@ function coreImg(url: string): string {
 
 const fotoDi = (a: Articolo) => (a.gallery || []).filter(u => typeof u === 'string' && u)
 
+let _gruppi: Articolo[][] | null = null
 function gruppi(): Articolo[][] {
+  if (!_gruppi) _gruppi = calcolaGruppi()
+  return _gruppi
+}
+function calcolaGruppi(): Articolo[][] {
   const conG = tuttiArticoli().filter(a => fotoDi(a).length)
   const idx = new Map(conG.map((a, i) => [a.slug, i]))
   const padre = conG.map((_, i) => i)
@@ -123,7 +129,7 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
     const tag = (a.tags || []).filter(t => t?.name && t?.slug).slice(0, 8)
     const data = (a.date || '').slice(0, 10) || null
     return {
-      chiave: `a:${ref.slug}`, titolo: a.title, href: `/news/${a.slug}`,
+      chiave: `a:${ref.slug}`, titolo: a.title, href: percorsoGalleria(l.find(x => x.lang === lang) ? a : ref),
       copertina: foto[0] || a.image || a.thumb || null, numero: foto.length,
       data, anno: data ? data.slice(0, 4) : null,
       categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
@@ -151,3 +157,85 @@ export function numeriFoto(voci: VoceFoto[]) {
     anni: [...new Set(voci.map(v => v.anno).filter((x): x is string => !!x))].sort().reverse(),
   }
 }
+
+// ── Pagine galleria /foto/<slug> (e /de /fr /en): una per notizia e per lingua ──────────────
+const PREF: Record<string, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
+const percorsoGalleria = (a: { lang: string; slug: string }) => `${PREF[a.lang] ?? ''}/foto/${a.slug}`
+
+export type PaginaGalleria = {
+  lang: L4; slug: string; titolo: string; sottotitolo: string | null
+  foto: string[]; data: string | null; citta: string[]; tag: { name: string; slug: string }[]
+  categoria: string | null
+  /** articolo da cui viene la galleria (null per quelle del vecchio sito) */
+  articolo: string | null
+  /** evento fotografato (id del calendario), se riconosciuto */
+  eventoId: string | null
+  /** copertina dell'articolo, per il riquadro riassuntivo */
+  copertina: string | null
+  fotografo: string | null
+  /** stessa galleria nelle altre lingue: lingua -> percorso */
+  lingue: Partial<Record<L4, string>>
+}
+
+// L'evento fotografato: quello del box dell'articolo, altrimenti un evento del calendario il cui
+// nome (prima parte del titolo, almeno 4 lettere) e' nel titolo dell'articolo e che si e' svolto
+// nei 10 giorni prima dell'articolo (le foto escono dopo la serata) o il giorno stesso.
+let _eventi: Evento[] | null = null
+function eventoFotografato(a: Articolo): string | null {
+  const scelto = (a as { box_cta?: { evento_id?: string | null } | null }).box_cta?.evento_id
+  if (scelto) return scelto
+  const giorno = (a.date || '').slice(0, 10)
+  if (!giorno) return null
+  _eventi ??= eventiConArchivio()
+  const titolo = norm(a.title)
+  const t0 = Date.parse(giorno)
+  let migliore: Evento | null = null
+  for (const e of _eventi) {
+    if (!e.date) continue
+    const giorni = (t0 - Date.parse(e.date)) / 864e5
+    if (giorni < 0 || giorni > 10) continue
+    const nome = norm(e.title.split(/\s[-–:|]\s|:/)[0])
+    if (nome.trim().length < 4 || !titolo.includes(nome)) continue
+    if (!migliore || (e.date > (migliore.date || ''))) migliore = e
+  }
+  return migliore?.id ?? null
+}
+
+let _pagine: Map<string, PaginaGalleria> | null = null
+function pagine(): Map<string, PaginaGalleria> {
+  if (_pagine) return _pagine
+  const out = new Map<string, PaginaGalleria>()
+  for (const g of gruppi()) {
+    const ref = riferimento(g)
+    const foto = fotoDi(ref)
+    if (foto.length < 2) continue
+    const perLingua = new Map<string, Articolo>()
+    for (const x of g) if (!perLingua.has(x.lang)) perLingua.set(x.lang, x)
+    const lingue = Object.fromEntries([...perLingua.values()].map(x => [x.lang, percorsoGalleria(x)])) as Partial<Record<L4, string>>
+    for (const a of perLingua.values()) {
+      const lang = a.lang as L4
+      const tag = (a.tags || []).filter(t => t?.name && t?.slug).slice(0, 10)
+      out.set(`${lang}:${a.slug}`, {
+        lang, slug: a.slug, titolo: a.title, sottotitolo: a.subtitle || null, foto,
+        data: (a.date || '').slice(0, 10) || null, tag,
+        citta: cittaDi(`${a.title} ${a.subtitle || ''} ${tag.map(t => t.name).join(' ')}`, lang),
+        categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
+        articolo: `/news/${a.slug}`, eventoId: eventoFotografato(ref), copertina: ref.image || ref.thumb || foto[0], fotografo: null, lingue,
+      })
+    }
+  }
+  // gallerie del vecchio sito (solo italiano)
+  for (const g of tutteGallerie()) {
+    if (g.foto.length < 2) continue
+    out.set(`it:${g.slug}`, {
+      lang: 'it', slug: g.slug, titolo: g.titolo, sottotitolo: g.descrizione, foto: g.foto, data: g.data,
+      citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, 'it'), tag: (g.parole || []).slice(0, 8).map(p => ({ name: p, slug: '' })),
+      categoria: null, articolo: null, eventoId: g.eventoId, copertina: g.copertina, fotografo: g.fotografo, lingue: { it: `/foto/${g.slug}` },
+    })
+  }
+  _pagine = out
+  return out
+}
+
+export const pagineGallerieLingua = (lang: L4) => [...pagine().values()].filter(p => p.lang === lang)
+export const paginaGalleria = (lang: L4, slug: string) => pagine().get(`${lang}:${slug}`)

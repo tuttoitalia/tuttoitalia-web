@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { tutteGallerie } from '@/lib/gallerie'
+import { pagineGallerieLingua } from '@/lib/foto'
 import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabile, autoriProfili } from '@/lib/content'
 import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
 import { offerteStatiche } from '@/lib/lavoro-dati'
@@ -35,7 +35,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/pubblicita`, changeFrequency: 'monthly', priority: 0.6 },
     // foto: tutte le gallerie + quelle del vecchio sito (solo in italiano)
     ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/foto`, changeFrequency: 'weekly' as const, priority: 0.6 })),
-    ...tutteGallerie().map(g => ({ url: `${BASE}/foto/${g.slug}`, changeFrequency: 'yearly' as const, priority: 0.4 })),
+    // una pagina galleria per notizia e per lingua (lib/foto.ts)
+    ...(['it', 'de', 'fr', 'en'] as const).flatMap(l => pagineGallerieLingua(l).map(g => ({ url: `${BASE}${l === 'it' ? '' : `/${l}`}/foto/${g.slug}`, changeFrequency: 'monthly' as const, priority: 0.5 }))),
     // pagine dei collaboratori nelle 4 lingue
     ...autoriProfili().flatMap(a => ['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/team/${a.slug}`, changeFrequency: 'monthly' as const, priority: 0.4 }))),
     ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/linee-editoriali`, changeFrequency: 'yearly' as const, priority: 0.4 })),
