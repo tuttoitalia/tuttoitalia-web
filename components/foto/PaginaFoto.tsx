@@ -32,7 +32,7 @@ const T: Record<Lang, {
       { d: 'Come cerco le foto di un artista o di una città?', r: 'Scrivi il nome dell’artista, del locale o della città nella casella di ricerca, oppure scegli un anno con i bottoni. Toccando un tag vedi tutte le gallerie con quell’argomento.' },
       { d: 'Di quali anni sono le foto?', r: `Le gallerie coprono questi anni: ${anni}. Le nuove foto arrivano a ogni evento seguito dalla redazione.` },
     ],
-    elenco: { cerca: 'Cerca: artista, evento, città, anno…', cercaLabel: 'Cerca una galleria', tutti: 'Tutti gli anni', una: '1 galleria', molte: '{n} gallerie', nessuna: 'Nessuna galleria trovata', nessunaSub: 'Prova con un’altra parola, per esempio il nome dell’artista o la città.', altre: 'Mostra altre gallerie', foto: 'foto', filtroAnno: 'Filtra per anno', locale: 'it-CH' },
+    elenco: { cerca: 'Cerca: artista, evento, città, anno…', cercaLabel: 'Cerca una galleria', tutti: 'Tutti gli anni', una: '1 galleria', molte: '{n} gallerie', nessuna: 'Nessuna galleria trovata', nessunaSub: 'Prova con un’altra parola, per esempio il nome dell’artista o la città.', altre: 'Mostra altre gallerie', foto: 'foto', filtroAnno: 'Filtra per anno', locale: 'it-CH', indietro: 'Torna indietro' },
   },
   de: {
     h1: 'Fotos', title: 'Fotos italienischer Events in der Schweiz: alle Galerien | TuttoItalia',
@@ -45,7 +45,7 @@ const T: Record<Lang, {
       { d: 'Wie suche ich Fotos eines Künstlers oder einer Stadt?', r: 'Gib den Namen des Künstlers, des Lokals oder der Stadt ins Suchfeld ein oder wähle ein Jahr mit den Knöpfen. Ein Klick auf ein Schlagwort zeigt alle Galerien zu diesem Thema.' },
       { d: 'Aus welchen Jahren sind die Fotos?', r: `Die Galerien umfassen diese Jahre: ${anni}. Neue Fotos kommen bei jedem Event dazu, das die Redaktion begleitet.` },
     ],
-    elenco: { cerca: 'Suche: Künstler, Event, Stadt, Jahr…', cercaLabel: 'Galerie suchen', tutti: 'Alle Jahre', una: '1 Galerie', molte: '{n} Galerien', nessuna: 'Keine Galerie gefunden', nessunaSub: 'Versuch es mit einem anderen Wort, zum Beispiel dem Namen des Künstlers oder der Stadt.', altre: 'Weitere Galerien', foto: 'Fotos', filtroAnno: 'Nach Jahr filtern', locale: 'de-CH' },
+    elenco: { cerca: 'Suche: Künstler, Event, Stadt, Jahr…', cercaLabel: 'Galerie suchen', tutti: 'Alle Jahre', una: '1 Galerie', molte: '{n} Galerien', nessuna: 'Keine Galerie gefunden', nessunaSub: 'Versuch es mit einem anderen Wort, zum Beispiel dem Namen des Künstlers oder der Stadt.', altre: 'Weitere Galerien', foto: 'Fotos', filtroAnno: 'Nach Jahr filtern', locale: 'de-CH', indietro: 'Zurück' },
   },
   fr: {
     h1: 'Photos', title: 'Photos des événements italiens en Suisse : toutes les galeries | TuttoItalia',
@@ -58,7 +58,7 @@ const T: Record<Lang, {
       { d: 'Comment chercher les photos d’un artiste ou d’une ville ?', r: 'Écris le nom de l’artiste, du lieu ou de la ville dans le champ de recherche, ou choisis une année avec les boutons. Un clic sur un mot-clé montre toutes les galeries sur ce sujet.' },
       { d: 'De quelles années sont les photos ?', r: `Les galeries couvrent ces années : ${anni}. De nouvelles photos arrivent à chaque événement suivi par la rédaction.` },
     ],
-    elenco: { cerca: 'Recherche : artiste, événement, ville, année…', cercaLabel: 'Chercher une galerie', tutti: 'Toutes les années', una: '1 galerie', molte: '{n} galeries', nessuna: 'Aucune galerie trouvée', nessunaSub: 'Essaie un autre mot, par exemple le nom de l’artiste ou la ville.', altre: 'Plus de galeries', foto: 'photos', filtroAnno: 'Filtrer par année', locale: 'fr-CH' },
+    elenco: { cerca: 'Recherche : artiste, événement, ville, année…', cercaLabel: 'Chercher une galerie', tutti: 'Toutes les années', una: '1 galerie', molte: '{n} galeries', nessuna: 'Aucune galerie trouvée', nessunaSub: 'Essaie un autre mot, par exemple le nom de l’artiste ou la ville.', altre: 'Plus de galeries', foto: 'photos', filtroAnno: 'Filtrer par année', locale: 'fr-CH', indietro: 'Retour' },
   },
   en: {
     h1: 'Photos', title: 'Photos of Italian events in Switzerland: all galleries | TuttoItalia',
@@ -71,7 +71,7 @@ const T: Record<Lang, {
       { d: 'How do I search for photos of an artist or a city?', r: 'Type the name of the artist, venue or city in the search box, or pick a year with the buttons. Tapping a tag shows every gallery on that topic.' },
       { d: 'Which years do the photos cover?', r: `The galleries cover these years: ${anni}. New photos are added for every event the newsroom covers.` },
     ],
-    elenco: { cerca: 'Search: artist, event, city, year…', cercaLabel: 'Search a gallery', tutti: 'All years', una: '1 gallery', molte: '{n} galleries', nessuna: 'No gallery found', nessunaSub: 'Try another word, for example the artist’s name or the city.', altre: 'Show more galleries', foto: 'photos', filtroAnno: 'Filter by year', locale: 'en-GB' },
+    elenco: { cerca: 'Search: artist, event, city, year…', cercaLabel: 'Search a gallery', tutti: 'All years', una: '1 gallery', molte: '{n} galleries', nessuna: 'No gallery found', nessunaSub: 'Try another word, for example the artist’s name or the city.', altre: 'Show more galleries', foto: 'photos', filtroAnno: 'Filter by year', locale: 'en-GB', indietro: 'Go back' },
   },
 }
 

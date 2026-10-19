@@ -9,7 +9,7 @@ import type { VoceFoto } from '@/lib/foto'
 // nell'indirizzo (?anno=2026&q=...): si possono condividere e il tasto indietro li ritrova.
 export type TestiElenco = {
   cerca: string; cercaLabel: string; tutti: string; una: string; molte: string
-  nessuna: string; nessunaSub: string; altre: string; foto: string; filtroAnno: string; locale: string
+  nessuna: string; nessunaSub: string; altre: string; foto: string; filtroAnno: string; locale: string; indietro: string
 }
 
 const PASSO = 48
@@ -45,6 +45,14 @@ export default function ElencoFoto({ voci, anni, t }: { voci: VoceFoto[]; anni: 
       return parole.every(p => testo.includes(p))
     })
   }, [voci, q, anno])
+  // Torna indietro: alla pagina da cui si e' arrivati (es. la galleria da cui si e' toccato un tag),
+  // altrimenti all'elenco completo senza filtri
+  function tornaIndietro() {
+    let dalSito = false
+    try { dalSito = !!document.referrer && new URL(document.referrer).origin === window.location.origin } catch { /* */ }
+    if (dalSito && window.history.length > 1) window.history.back()
+    else { setQ(''); setAnno('') }
+  }
   const fotoTrovate = lista.reduce((s, v) => s + v.numero, 0)
   const fmt = (x: number) => x.toLocaleString(t.locale)
   const dataL = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(t.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '')
@@ -67,6 +75,12 @@ export default function ElencoFoto({ voci, anni, t }: { voci: VoceFoto[]; anni: 
           </div>
         )}
       </div>
+      {(q.trim() || anno) && (
+        <button type="button" onClick={tornaIndietro}
+          className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-ink text-ink font-sans font-semibold text-[14px] px-4 py-2 hover:border-primary hover:text-primary">
+          <span aria-hidden>‹</span> {t.indietro}
+        </button>
+      )}
       <p className="font-sans text-[14px] text-meta mt-4" aria-live="polite">
         {lista.length === 1 ? t.una : t.molte.replace('{n}', fmt(lista.length))} · {fmt(fotoTrovate)} {t.foto}
       </p>
