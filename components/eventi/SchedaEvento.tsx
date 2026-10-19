@@ -463,11 +463,11 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
           <ArticoliArtista nome={d.nome} articoli={articoli} totale={d.articoliTotale} tagSlug={d.tagSlug} lang={lang} />
         )}
         {d && gallerie.length > 0 && <GallerieArtista nome={d.nome} gallerie={gallerie} lang={lang} />}
-        {/* Gallerie fotografiche di questo evento (www.tuttoitalia.ch/gallerie, prime 5 dal vecchio sito) */}
+        {/* Gallerie fotografiche di questo evento (www.tuttoitalia.ch/foto, prime 5 dal vecchio sito) */}
         {galleriePerEvento(e.id).map(g => (
           <section key={g.slug} aria-label={TITOLO_GALLERIA[lang]} className="mt-14">
             <div className="bordered-title"><h2 className="bt-heading">{TITOLO_GALLERIA[lang]}</h2></div>
-            <Link href={`/gallerie/${g.slug}`} className="group grid sm:grid-cols-[minmax(0,320px)_1fr] gap-5 items-center">
+            <Link href={`/foto/${g.slug}`} className="group grid sm:grid-cols-[minmax(0,320px)_1fr] gap-5 items-center">
               <div className="aspect-[4/3] overflow-hidden rounded-xl bg-line/50">
                 {g.copertina && /* eslint-disable-next-line @next/next/no-img-element */
                   <img {...imgProps(g.copertina, '(min-width:640px) 320px, 100vw', [480, 640])} alt={g.titolo} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />}

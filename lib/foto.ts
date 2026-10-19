@@ -1,0 +1,112 @@
+// Gallerie fotografiche del sito: una sola galleria per NOTIZIA, quella dell'articolo italiano.
+//  - tutteLeFoto(): voci della pagina www.tuttoitalia.ch/foto, senza doppioni fra lingue
+//  - galleriaArticolo(a): le foto da mostrare in un articolo; le versioni de/fr/en usano la
+//    galleria della versione italiana (si gestisce una volta sola, in my.tuttoitalia.ch/admin/sito/gallerie)
+// Le versioni linguistiche si riconoscono come nel gestionale (tuttoitalia-platform/src/lib/galleria-gruppo.ts,
+// tenere uguali): collegamenti fra traduzioni, stessa firma della galleria, oppure lingue diverse con
+// almeno meta' delle foto in comune e date entro 60 giorni (mai due articoli della stessa lingua).
+import { tuttiArticoli, traduzioniDi, type Articolo } from '@/lib/content'
+import { tutteGallerie } from '@/lib/gallerie'
+
+export type VoceFoto = {
+  chiave: string
+  titolo: string
+  href: string
+  copertina: string | null
+  numero: number
+  /** AAAA-MM-GG */
+  data: string | null
+  categoria: string | null
+}
+
+function coreImg(url: string): string {
+  let f = (url || '').split('/').pop() || ''
+  for (let i = 0; i < 4; i++) { const g = f.replace(/%25/gi, '%'); if (g === f) break; f = g }
+  f = f.replace(/%[0-9a-f]{2}/gi, m => { try { return decodeURIComponent(m) } catch { return '' } })
+  f = f.replace(/\.[a-z0-9]{2,5}$/i, '')
+  f = f.replace(/^([0-9a-f]{24}_)+/i, '')
+  return f.toLowerCase().replace(/[^a-z0-9]+/g, '')
+}
+
+const fotoDi = (a: Articolo) => (a.gallery || []).filter(u => typeof u === 'string' && u)
+
+function gruppi(): Articolo[][] {
+  const conG = tuttiArticoli().filter(a => fotoDi(a).length)
+  const idx = new Map(conG.map((a, i) => [a.slug, i]))
+  const padre = conG.map((_, i) => i)
+  const trova = (i: number): number => (padre[i] === i ? i : (padre[i] = trova(padre[i])))
+  const unisci = (a: number, b: number) => { const x = trova(a), y = trova(b); if (x !== y) padre[y] = x }
+  const nuclei = conG.map(a => new Set(fotoDi(a).map(coreImg).filter(Boolean)))
+
+  // 1. traduzioni collegate
+  conG.forEach((a, i) => { for (const s of Object.values(traduzioniDi(a.slug) || {})) if (s && idx.has(s)) unisci(i, idx.get(s)!) })
+  // 2. stessa firma
+  const perFirma = new Map<string, number>()
+  conG.forEach((_, i) => { const f = [...nuclei[i]].sort().join('|'); if (!f) return; if (perFirma.has(f)) unisci(perFirma.get(f)!, i); else perFirma.set(f, i) })
+  // 3. foto in comune fra lingue diverse, le coppie piu' simili per prime, mai due della stessa lingua
+  const perNucleo = new Map<string, number[]>()
+  nuclei.forEach((s, i) => s.forEach(c => { const l = perNucleo.get(c) || []; l.push(i); perNucleo.set(c, l) }))
+  const giorni = (a?: string | null, b?: string | null) => (a && b ? Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / 864e5 : 0)
+  const visti = new Set<string>()
+  const coppie: [number, number, number][] = []
+  for (const lista of perNucleo.values()) {
+    if (lista.length < 2 || lista.length > 20) continue
+    for (let x = 0; x < lista.length; x++) for (let y = x + 1; y < lista.length; y++) {
+      const a = lista[x], b = lista[y], k = a < b ? `${a}|${b}` : `${b}|${a}`
+      if (visti.has(k)) continue
+      visti.add(k)
+      if (conG[a].lang === conG[b].lang || giorni(conG[a].date, conG[b].date) > 60) continue
+      let comuni = 0
+      for (const c of nuclei[a]) if (nuclei[b].has(c)) comuni++
+      const quota = comuni / Math.min(nuclei[a].size, nuclei[b].size)
+      if (quota >= 0.5) coppie.push([quota, a, b])
+    }
+  }
+  const lingue = new Map<number, Set<string>>()
+  const lingueDi = (i: number) => { const r = trova(i); if (!lingue.has(r)) lingue.set(r, new Set(conG.map((x, j) => (trova(j) === r ? x.lang : '')).filter(Boolean))); return lingue.get(r)! }
+  for (const [, a, b] of coppie.sort((x, y) => y[0] - x[0])) {
+    const ra = trova(a), rb = trova(b)
+    if (ra === rb) continue
+    const la = lingueDi(a), lb = lingueDi(b)
+    if ([...la].some(l => lb.has(l))) continue
+    unisci(a, b)
+    const unite = new Set([...la, ...lb]); lingue.delete(ra); lingue.delete(rb); lingue.set(trova(a), unite)
+  }
+  const m = new Map<number, Articolo[]>()
+  conG.forEach((a, i) => { const g = m.get(trova(i)) || []; g.push(a); m.set(trova(i), g) })
+  return [...m.values()]
+}
+
+// la versione di riferimento di ogni notizia: l'italiana, altrimenti quella con piu' foto
+const riferimento = (l: Articolo[]) => l.find(x => x.lang === 'it') || [...l].sort((x, y) => fotoDi(y).length - fotoDi(x).length)[0]
+
+let perSlug: Map<string, string[]> | null = null
+/** Foto della galleria da mostrare nell'articolo: quelle della versione italiana se esiste. */
+export function galleriaArticolo(a: Articolo): string[] {
+  if (!perSlug) {
+    perSlug = new Map()
+    for (const g of gruppi()) { const foto = fotoDi(riferimento(g)); for (const x of g) perSlug.set(x.slug, foto) }
+  }
+  return perSlug.get(a.slug) || fotoDi(a)
+}
+
+let cache: VoceFoto[] | null = null
+
+export function tutteLeFoto(): VoceFoto[] {
+  if (cache) return cache
+  const articoli: VoceFoto[] = gruppi().map(l => {
+    const a = riferimento(l)
+    return {
+      chiave: `a:${a.slug}`, titolo: a.title, href: `/news/${a.slug}`,
+      copertina: fotoDi(a)[0] || a.image || a.thumb || null, numero: fotoDi(a).length,
+      data: (a.date || '').slice(0, 10) || null,
+      categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
+    }
+  })
+  const vecchie: VoceFoto[] = tutteGallerie().map(g => ({
+    chiave: `g:${g.slug}`, titolo: g.titolo, href: `/foto/${g.slug}`, copertina: g.copertina, numero: g.foto.length,
+    data: g.data, categoria: 'Gallerie',
+  }))
+  cache = [...articoli, ...vecchie].sort((x, y) => String(y.data || '').localeCompare(String(x.data || '')))
+  return cache
+}

@@ -25,6 +25,7 @@ import { ORG_ID, schemaVideo, ldJson } from '@/lib/schema'
 import { competenzeAutore } from '@/lib/autori-competenze'
 import type { ReactNode } from 'react'
 import LinkBreve from '@/components/LinkBreve'
+import { galleriaArticolo } from '@/lib/foto'
 import { linkBreveSito } from '@/lib/link-breve-sito'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -269,7 +270,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const descLd = (a.subtitle || '').slice(0, 250)
   // ultima modifica vera, scritta da scripts/sync_nuovo_sito.mjs solo per gli articoli nati nel gestionale
   const modificato = (a as { modified?: string | null }).modified
-  const immaginiLd = [...new Set([a.image, ...(a.gallery || [])].filter((u): u is string => !!u && /^https?:\/\//i.test(u)))]
+  // una sola galleria per notizia: le versioni de/fr/en mostrano quella dell'articolo italiano (lib/foto.ts)
+  const galleria = galleriaArticolo(a)
+  const immaginiLd = [...new Set([a.image, ...galleria].filter((u): u is string => !!u && /^https?:\/\//i.test(u)))]
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -433,8 +436,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             <div className="max-w-[720px] mx-auto">
               {a.body && corpoConBanner(a.body, a.lang)}
 
-              {a.gallery && a.gallery.length > 0 && (
-                <Galleria images={a.gallery} titolo={t.galleria} soggetto={a.title} />
+              {galleria.length > 0 && (
+                <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} />
               )}
 
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}

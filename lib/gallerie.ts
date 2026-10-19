@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 
-// Gallerie fotografiche degli eventi (www.tuttoitalia.ch/gallerie). Le prime 5 vengono dal vecchio
+// Gallerie fotografiche degli eventi (www.tuttoitalia.ch/foto). Le prime 5 vengono dal vecchio
 // sito su Base44, trascritte il 19.10.2026: foto copiate su https://media.tuttoitalia.ch/base44/.
 // Dati in content/gallerie.json (generato da D:\Claude Code\migrazione-base44\genera-gallerie.mjs).
 

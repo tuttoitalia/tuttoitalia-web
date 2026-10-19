@@ -33,9 +33,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/en/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/pubblicita`, changeFrequency: 'monthly', priority: 0.6 },
-    // gallerie fotografiche degli eventi (solo in italiano)
-    { url: `${BASE}/gallerie`, changeFrequency: 'monthly', priority: 0.5 },
-    ...tutteGallerie().map(g => ({ url: `${BASE}/gallerie/${g.slug}`, changeFrequency: 'yearly' as const, priority: 0.4 })),
+    // foto: tutte le gallerie + quelle del vecchio sito (solo in italiano)
+    { url: `${BASE}/foto`, changeFrequency: 'monthly', priority: 0.5 },
+    ...tutteGallerie().map(g => ({ url: `${BASE}/foto/${g.slug}`, changeFrequency: 'yearly' as const, priority: 0.4 })),
     // pagine dei collaboratori nelle 4 lingue
     ...autoriProfili().flatMap(a => ['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/team/${a.slug}`, changeFrequency: 'monthly' as const, priority: 0.4 }))),
     ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/linee-editoriali`, changeFrequency: 'yearly' as const, priority: 0.4 })),

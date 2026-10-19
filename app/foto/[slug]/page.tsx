@@ -1,4 +1,4 @@
-// Una galleria fotografica (www.tuttoitalia.ch/gallerie/<slug>): tutte le foto con lightbox,
+// Una galleria fotografica (www.tuttoitalia.ch/foto/<slug>): tutte le foto con lightbox,
 // collegamento alla scheda dell'evento. Dati: lib/gallerie.ts.
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${g.titolo}: galleria fotografica | TuttoItalia`,
     description: desc,
     keywords: g.parole,
-    alternates: { canonical: `${B}/gallerie/${g.slug}` },
-    openGraph: { title: g.titolo, description: desc, url: `${B}/gallerie/${g.slug}`, type: 'article', locale: 'it_CH', images: g.copertina ? [{ url: imgW(g.copertina, 1200) }] : [] },
+    alternates: { canonical: `${B}/foto/${g.slug}` },
+    openGraph: { title: g.titolo, description: desc, url: `${B}/foto/${g.slug}`, type: 'article', locale: 'it_CH', images: g.copertina ? [{ url: imgW(g.copertina, 1200) }] : [] },
   }
 }
 
@@ -35,7 +35,7 @@ export default async function Pagina({ params }: { params: Promise<{ slug: strin
   if (!g) notFound()
   const ev = g.eventoId ? eventiConArchivio().find(e => e.id === g.eventoId) : undefined
   const ld = {
-    '@context': 'https://schema.org', '@type': 'ImageGallery', name: g.titolo, url: `${B}/gallerie/${g.slug}`,
+    '@context': 'https://schema.org', '@type': 'ImageGallery', name: g.titolo, url: `${B}/foto/${g.slug}`,
     ...(g.descrizione ? { description: g.descrizione } : {}),
     ...(g.fotografo ? { author: { '@type': 'Person', name: g.fotografo } } : {}),
     ...(g.data ? { datePublished: g.data } : {}),
@@ -45,7 +45,7 @@ export default async function Pagina({ params }: { params: Promise<{ slug: strin
   return (
     <div className="container-tt py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <nav aria-label="Percorso" className="meta-text mb-4"><Link href="/gallerie" className="hover:text-primary">‹ Tutte le gallerie</Link></nav>
+      <nav aria-label="Percorso" className="meta-text mb-4"><Link href="/foto" className="hover:text-primary">‹ Tutte le foto</Link></nav>
       <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[40px] sm:leading-[48px]">{g.titolo}</h1>
       <p className="font-sans text-[16px] sm:text-[17px] text-corpo mt-2">
         {[dataGalleria(g.data), g.luogo, `${g.foto.length} foto`, g.fotografo ? `foto di ${g.fotografo}` : null].filter(Boolean).join(' · ')}
