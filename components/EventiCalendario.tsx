@@ -310,7 +310,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
         </div>
 
         {vista === 'mappa' ? (
-          <div className="mt-5"><EventiMappa eventi={filtrati} lang={lang} /></div>
+          <EventiMappa eventi={filtrati} tutti={eventi} lang={lang} />
         ) : vista === 'calendario' ? (
           <div className="grid lg:grid-cols-[300px_1fr] gap-6 mt-5">
             <div className="lg:sticky lg:top-[calc(var(--hdr-h,72px)+90px)] self-start">
