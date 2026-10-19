@@ -3,7 +3,9 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { concorsiAttivi, concorsiTerminati, faseConcorso, eventoDelConcorso, riepilogoSvolti } from '@/lib/concorsi'
 import { concorsoInLingua } from '@/lib/concorsi-lingua'
-import { CardAttuale, CardTerminato } from './CardConcorso'
+import { CardAttuale, doveQuando } from './CardConcorso'
+import ArchivioConcorsi, { type RigaArchivio } from './ArchivioConcorsi'
+import { vincitoriMostrabili, etichettaPremio } from './formato'
 import { ldJson } from '@/lib/schema'
 import type { LangConc } from './formato'
 import { TP, SITO, percorsoConc, alternateConc, LOCALE_OG, PREFISSO_EVENTI } from './lingua'
@@ -34,6 +36,21 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
   const terminati = concorsiTerminati(adesso)
   const svolti = riepilogoSvolti(adesso)
   const tr = (c: Parameters<typeof concorsoInLingua>[0]) => concorsoInLingua(c, lang)
+  // Archivio compatto: una riga per concorso (vedi ArchivioConcorsi.tsx)
+  const righe: RigaArchivio[] = terminati.map(c0 => {
+    const c = tr(c0)
+    const evento = eventoDelConcorso(c0, lang)
+    const { luogo, quando } = doveQuando(c, evento, lang)
+    const vincitori = vincitoriMostrabili(c.vincitori_pubblici).map(v => v.nome)
+    return {
+      id: c.id, href: percorsoConc(lang, c.slug), titolo: c.titolo,
+      anno: (c.data_evento || evento?.data || '').slice(0, 4) || null,
+      meta: [quando, luogo].filter(Boolean).join(' · '),
+      premio: etichettaPremio(c) || '',
+      vincitori, etichettaVincitori: `${vincitori.length} ${t.vincitoriN(vincitori.length)}`,
+      img: c.immagine_url, alternativa: evento?.immagine ?? null, larghezza: c.immagine_larghezza ?? null,
+    }
+  })
 
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -48,25 +65,25 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
     <div className="container-tt conc-pagina pb-16 pt-8 sm:pt-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(breadcrumb)} />
 
-      <div className="bordered-title"><h1 className="bt-heading text-[26px]">{t.concorsi}</h1></div>
-      <p className="max-w-[760px] font-sans text-[17px] leading-7 text-corpo">{t.intro}</p>
+      {/* Testata in una riga: titolo e introduzione a sinistra, i numeri dei concorsi svolti a destra */}
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b-[1.5px] border-ink pb-4">
+        <div className="min-w-0">
+          <h1 className="font-cooper text-[34px] font-bold leading-[38px] text-ink">{t.concorsi}</h1>
+          <p className="mt-1.5 max-w-[640px] font-sans text-[16px] leading-6 text-corpo">{t.intro}</p>
+        </div>
+        {svolti.concorsi > 0 && (
+          <p className="flex flex-wrap items-baseline gap-x-6 font-sans text-[15px] text-corpo" data-totale-svolti="">
+            <span><strong className="mr-1 font-cooper text-[26px] font-bold text-ink">{svolti.concorsi}</strong>{t.svolti(svolti.concorsi)}</span>
+            {svolti.vincitori > 0 && <span><strong className="mr-1 font-cooper text-[26px] font-bold text-ink">{svolti.vincitori}</strong>{t.vincitoriN(svolti.vincitori)}</span>}
+          </p>
+        )}
+      </div>
 
-      <ol className="mt-6 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
-        {t.passi.map((p, i) => (
-          <li key={p.titolo} className="flex gap-3 rounded-xl border border-line bg-card p-3 sm:p-4">
-            <span aria-hidden="true" className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-ink font-cooper text-[14px] font-bold text-page sm:h-8 sm:w-8 sm:text-[15px]">{i + 1}</span>
-            <div>
-              <p className="font-cooper text-[16px] font-bold leading-5 text-ink">{p.titolo}</p>
-              <p className="mt-0.5 font-sans text-[13px] leading-[18px] text-corpo sm:mt-1 sm:text-[14px] sm:leading-5">{p.testo}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
 
-      <section aria-labelledby="conc-attuali" className="mt-12">
+      <section aria-labelledby="conc-attuali" className="mt-8">
         <div className="bordered-title"><h2 id="conc-attuali" className="bt-heading">{t.attuali}</h2></div>
         {attivi.length > 0 ? (
-          <div className="grid gap-x-[30px] gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 lg:grid-cols-2">
             {attivi.map(c => <CardAttuale key={c.id} c={tr(c)} fase={faseConcorso(c, adesso)} evento={eventoDelConcorso(c, lang)} lang={lang} />)}
           </div>
         ) : (
@@ -78,18 +95,9 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
       </section>
 
       {terminati.length > 0 && (
-        <section aria-labelledby="conc-terminati" className="mt-14">
+        <section aria-labelledby="conc-terminati" className="mt-12">
           <div className="bordered-title"><h2 id="conc-terminati" className="bt-heading">{t.terminati}</h2></div>
-          {/* la prova di quanti ne abbiamo fatti: conclusi con l'estrazione, a mano o dall'archivio di Base44 */}
-          {svolti.concorsi > 0 && (
-            <p className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 rounded-xl border border-line bg-card px-5 py-4 font-sans text-[16px] leading-6 text-corpo" data-totale-svolti="">
-              <span><strong className="font-cooper text-[30px] font-bold leading-8 text-ink">{svolti.concorsi}</strong> {t.svolti(svolti.concorsi)}</span>
-              {svolti.vincitori > 0 && <span><strong className="font-cooper text-[30px] font-bold leading-8 text-ink">{svolti.vincitori}</strong> {t.vincitoriN(svolti.vincitori)}</span>}
-            </p>
-          )}
-          <div className="grid gap-6 lg:grid-cols-2">
-            {terminati.map(c => <CardTerminato key={c.id} c={tr(c)} fase={faseConcorso(c, adesso)} evento={eventoDelConcorso(c, lang)} lang={lang} />)}
-          </div>
+          <ArchivioConcorsi righe={righe} lang={lang} />
         </section>
       )}
     </div>

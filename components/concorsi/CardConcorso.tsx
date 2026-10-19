@@ -37,11 +37,12 @@ export function CardAttuale({ c, fase, evento, lang = 'it' }: { c: ConcorsoPubbl
   const estrazione = fmtDataOra(c.data_estrazione, lang, true)
   const apre = fase === 'non_ancora' ? fmtDataOra(c.data_inizio, lang, true) : ''
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
+    // In orizzontale: locandina a sinistra, estrazione, premio e pulsante visibili insieme (sul telefono in colonna)
+    <article className="grid overflow-hidden rounded-2xl border border-line bg-card sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
-        <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} className="aspect-[16/10]" />
+        <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} className="aspect-[16/10] sm:aspect-auto sm:h-full sm:min-h-[260px]" />
       </Link>
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex min-w-0 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
           {/* la pagina e' statica: badge e pulsante partono dal valore del build e si allineano allo stato vero del gestionale (chiuso, estratto, riaperto) */}
           <BadgeFaseLive slug={c.slug} fase={fase} lang={lang} />
