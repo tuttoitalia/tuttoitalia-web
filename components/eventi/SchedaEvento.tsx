@@ -25,6 +25,9 @@ import GallerieArtista from '@/components/evento/GallerieArtista'
 import { IcFreccia } from '@/components/evento/Icone'
 import FaqSezione from '@/components/FaqSezione'
 import DomandeEvento from '@/components/DomandeEvento'
+import VotiEvento from '@/components/evento/VotiEvento'
+import { galleriePerEvento, dataGalleria } from '@/lib/gallerie'
+import { imgProps } from '@/lib/img'
 import { faqEvento } from '@/lib/faq'
 import LinkBreve from '@/components/LinkBreve'
 import { linkBreveSito } from '@/lib/link-breve-sito'
@@ -296,6 +299,10 @@ function mapsHref(e: Evento): string | null {
 // (capita in 58 eventi su 187) diventa h2, che nel corpo ha anche lo stile giusto.
 const declassaH1 = (html: string) => html.replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2')
 
+const TITOLO_GALLERIA: Record<Lang, string> = { it: 'Galleria fotografica', de: 'Fotogalerie', fr: 'Galerie photos', en: 'Photo gallery' }
+const FOTO: Record<Lang, string> = { it: 'foto', de: 'Fotos', fr: 'photos', en: 'photos' }
+const GUARDA: Record<Lang, string> = { it: 'Guarda tutte le foto', de: 'Alle Fotos ansehen', fr: 'Voir toutes les photos', en: 'See all photos' }
+
 const BADGE = 'text-[12px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full'
 
 export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang?: Lang }) {
@@ -456,7 +463,26 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
           <ArticoliArtista nome={d.nome} articoli={articoli} totale={d.articoliTotale} tagSlug={d.tagSlug} lang={lang} />
         )}
         {d && gallerie.length > 0 && <GallerieArtista nome={d.nome} gallerie={gallerie} lang={lang} />}
+        {/* Gallerie fotografiche di questo evento (www.tuttoitalia.ch/gallerie, prime 5 dal vecchio sito) */}
+        {galleriePerEvento(e.id).map(g => (
+          <section key={g.slug} aria-label={TITOLO_GALLERIA[lang]} className="mt-14">
+            <div className="bordered-title"><h2 className="bt-heading">{TITOLO_GALLERIA[lang]}</h2></div>
+            <Link href={`/gallerie/${g.slug}`} className="group grid sm:grid-cols-[minmax(0,320px)_1fr] gap-5 items-center">
+              <div className="aspect-[4/3] overflow-hidden rounded-xl bg-line/50">
+                {g.copertina && /* eslint-disable-next-line @next/next/no-img-element */
+                  <img {...imgProps(g.copertina, '(min-width:640px) 320px, 100vw', [480, 640])} alt={g.titolo} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />}
+              </div>
+              <div>
+                <p className="card-title group-hover:text-primary">{g.titolo}</p>
+                <p className="font-sans text-[15px] text-corpo mt-1">{[dataGalleria(g.data), `${g.foto.length} ${FOTO[lang]}`].filter(Boolean).join(' · ')}</p>
+                <p className="font-sans text-[15px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] font-semibold mt-2">{GUARDA[lang]} ›</p>
+              </div>
+            </Link>
+          </section>
+        ))}
         <FaqSezione faq={faqEvento(e, { annullata: annullata || e.stato === 'Annullato', rimandata: rimandata || e.stato === 'Rimandato' }, lang)} className="mt-14" titolo={t.domandeFrequenti} />
+        {/* Voti dei membri da 1 a 5 stelle (con commento), poi domande e commenti */}
+        <VotiEvento eventoId={e.id} lang={lang} />
         {/* Domande e commenti dei lettori: privata alla redazione, domanda pubblica, commento */}
         <DomandeEvento eventoId={e.id} titolo={e.title} lang={lang} dataEvento={e.date ? `${dataLunga}${oraEv(e.time, lang)}` : null} />
       </div>

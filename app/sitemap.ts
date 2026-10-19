@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { tutteGallerie } from '@/lib/gallerie'
 import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabile, autoriProfili } from '@/lib/content'
 import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
 import { offerteStatiche } from '@/lib/lavoro-dati'
@@ -32,6 +33,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/en/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/pubblicita`, changeFrequency: 'monthly', priority: 0.6 },
+    // gallerie fotografiche degli eventi (solo in italiano)
+    { url: `${BASE}/gallerie`, changeFrequency: 'monthly', priority: 0.5 },
+    ...tutteGallerie().map(g => ({ url: `${BASE}/gallerie/${g.slug}`, changeFrequency: 'yearly' as const, priority: 0.4 })),
     // pagine dei collaboratori nelle 4 lingue
     ...autoriProfili().flatMap(a => ['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/team/${a.slug}`, changeFrequency: 'monthly' as const, priority: 0.4 }))),
     ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/linee-editoriali`, changeFrequency: 'yearly' as const, priority: 0.4 })),
