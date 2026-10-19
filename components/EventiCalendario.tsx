@@ -64,6 +64,13 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
   const [giornoSel, setGiornoSel] = useState<string | null>(null)
   const [oggi, setOggi] = useState<string | null>(null)
   useEffect(() => { setOggi(new Date().toISOString().slice(0, 10)) }, [])
+  // ?giorno=AAAA-MM-GG (dal mini calendario della rubrica Eventi): apre gli eventi di quel giorno
+  useEffect(() => {
+    try {
+      const g = new URLSearchParams(window.location.search).get('giorno')
+      if (g && /^\d{4}-\d{2}-\d{2}$/.test(g)) { setGiornoSel(g); setCalMese(g.slice(0, 7)) }
+    } catch { /* */ }
+  }, [])
 
   const conteggio = (key: keyof Evento) => {
     const m = new Map<string, number>()
@@ -435,7 +442,7 @@ function BottoneVista({ attiva, onClick, etichetta, children }: {
   )
 }
 
-function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, oggi, lang }: {
+export function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, oggi, lang }: {
   mese: string; setMese: (m: string) => void; giorniEvento: Set<string>; giornoSel: string | null; setGiornoSel: (d: string | null) => void; oggi: string | null; lang: Lang
 }) {
   const t = TE[lang]

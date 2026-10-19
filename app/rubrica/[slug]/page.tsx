@@ -10,7 +10,8 @@ import { imgProps } from '@/lib/img'
 import { schemaRaccolta, ldJson } from '@/lib/schema'
 import TurismoGuida from '@/components/TurismoGuida'
 import CaroselloLocandine from '@/components/CaroselloLocandine'
-import { locandineCarosello } from '@/lib/eventi'
+import { locandineCarosello, tuttiEventi } from '@/lib/eventi'
+import AgendaEventi from '@/components/rubrica/AgendaEventi'
 import { IN_APERTURA, IN_GRIGLIA, PRIMA_PAGINA, articoliRubrica, numeroPagine, hrefPagina } from '@/lib/rubrica-pagine'
 import ElencoMosaico from '@/components/rubrica/ElencoMosaico'
 import BadgeMediaPartner, { CORNICE_MEDIA_PARTNER } from '@/components/rubrica/BadgeMediaPartner'
@@ -206,6 +207,10 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
               <aside className="lg:pt-0">
                 {/* Agenda della rubrica sopra il banner: solo se ci sono appuntamenti in arrivo (gestionale: Menu & Home sito > Appuntamenti) */}
                 <AppuntamentiRubrica appuntamenti={appuntamentiRubrica(slug, lang)} lang={lang} />
+                {/* Rubrica Eventi: calendario + prossimi 5 eventi Media Partner, sopra il banner */}
+                {/^(eventi|events?|veranstaltungen|evenements|événements)$/i.test(slug) && (
+                  <AgendaEventi lang={lang} eventi={tuttiEventi().filter(e => e.country === 'Svizzera' || !e.country).map(e => ({ id: e.id, slug: e.slug, title: e.title, date: e.date, city: e.city, venue: e.venue, image: e.image, mediaPartner: e.mediaPartner }))} />
+                )}
                 <BannerSlot slot={`rubrica-top`} variant="sidebar" lang={lang} label="bottom" />
               </aside>
             </div>
