@@ -238,8 +238,9 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
         </div>
       </div>
 
-      {/* ===== FILTRI A PILLOLE ===== */}
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 mt-3 flex flex-wrap gap-2">
+      {/* ===== FILTRI A PILLOLE ===== (a destra, fisso sotto le viste, il bottone Filtri in verde) */}
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 mt-3 flex items-start gap-3">
+      <div className="flex-1 min-w-0 flex flex-wrap gap-2">
         <button className={chip(!attivo)} onClick={azzera}>{t.tutti}</button>
         {unici(cats, c => nomeCategoria(c, lang)).map(([n, vv]) => (
           <button key={'c' + n} className={chip(true)} onClick={() => setCats(cats.filter(x => !vv.includes(x)))}>{n} {'✕'}</button>
@@ -270,9 +271,15 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
             {t.novita}{soloNuovi ? ' ✕' : <span className="font-medium text-meta">{nNuovi}</span>}
           </button>
         )}
-        <button className={chip(false)} onClick={() => setFiltriAperti(true)} aria-haspopup="dialog">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
+      </div>
+        {/* Filtri: sempre a destra, verde e pieno, si distingue dalle pillole */}
+        <button onClick={() => setFiltriAperti(true)} aria-haspopup="dialog"
+          className="shrink-0 inline-flex items-center gap-2 h-[38px] px-4 rounded-full text-[14px] font-bold whitespace-nowrap border-2 border-[#0a7343] bg-[#0a7343] text-white shadow-sm hover:bg-[#085c36] hover:border-[#085c36] transition-colors">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
           {t.filtri}
+          {cats.length + paesiSel.length + cittaSel.length > 0 && (
+            <span className="ml-0.5 min-w-[22px] h-[22px] px-1.5 rounded-full bg-white text-[#0a7343] text-[12px] font-bold inline-flex items-center justify-center">{cats.length + paesiSel.length + cittaSel.length}</span>
+          )}
         </button>
       </div>
 
