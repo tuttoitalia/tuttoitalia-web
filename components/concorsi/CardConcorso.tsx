@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { ConcorsoPubblico } from './tipi'
 import type { FaseConcorso, EventoCollegato } from '@/lib/concorsi'
-import { vincitoriMostrabili, etichettaPremio, etichettaOrdine, fmtDataOra, fmtDataEvento } from './formato'
+import { vincitoriMostrabili, etichettaPremio, etichettaOrdine, fmtDataOra, fmtDataEvento, type LangConc } from './formato'
+import { TP, percorsoConc } from './lingua'
 import ImmagineConcorso from './ImmagineConcorso'
 import { BadgeFase } from './BadgeFase'
 import { BadgeFaseLive, PulsanteCardLive } from './TestataLive'
@@ -21,19 +22,20 @@ export function RigaInfo({ icona, children }: { icona: 'pin' | 'data' | 'ora' | 
 }
 
 /** Dove e quando si svolge l'evento del concorso (testi gia' pronti, vuoti se non ci sono dati). */
-export function doveQuando(c: ConcorsoPubblico, evento: EventoCollegato | null) {
+export function doveQuando(c: ConcorsoPubblico, evento: EventoCollegato | null, lang: LangConc = 'it') {
   const luogo = [c.venue || evento?.venue, c.luogo || evento?.citta].filter(Boolean).join(', ')
-  const quando = fmtDataEvento(c.data_evento || evento?.data, 'it', true)
+  const quando = fmtDataEvento(c.data_evento || evento?.data, lang, true)
   return { luogo, quando }
 }
 
 /** Card di un concorso in corso: immagine, premio, titolo, dove e quando, estrazione, pulsante. */
-export function CardAttuale({ c, fase, evento }: { c: ConcorsoPubblico; fase: FaseConcorso; evento: EventoCollegato | null }) {
-  const href = `/concorsi/${c.slug}`
+export function CardAttuale({ c, fase, evento, lang = 'it' }: { c: ConcorsoPubblico; fase: FaseConcorso; evento: EventoCollegato | null; lang?: LangConc }) {
+  const t = TP[lang]
+  const href = percorsoConc(lang, c.slug)
   const premio = etichettaPremio(c)
-  const { luogo, quando } = doveQuando(c, evento)
-  const estrazione = fmtDataOra(c.data_estrazione, 'it', true)
-  const apre = fase === 'non_ancora' ? fmtDataOra(c.data_inizio, 'it', true) : ''
+  const { luogo, quando } = doveQuando(c, evento, lang)
+  const estrazione = fmtDataOra(c.data_estrazione, lang, true)
+  const apre = fase === 'non_ancora' ? fmtDataOra(c.data_inizio, lang, true) : ''
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
@@ -42,7 +44,7 @@ export function CardAttuale({ c, fase, evento }: { c: ConcorsoPubblico; fase: Fa
       <div className="flex flex-1 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
           {/* la pagina e' statica: badge e pulsante partono dal valore del build e si allineano allo stato vero del gestionale (chiuso, estratto, riaperto) */}
-          <BadgeFaseLive slug={c.slug} fase={fase} />
+          <BadgeFaseLive slug={c.slug} fase={fase} lang={lang} />
         </div>
         {premio && <p className="mt-3 font-cooper text-[12px] font-bold uppercase tracking-[.1em] text-primary">{premio}</p>}
         <h3 className="mt-1.5 font-cooper text-[21px] font-bold leading-[26px] text-ink">
@@ -54,12 +56,12 @@ export function CardAttuale({ c, fase, evento }: { c: ConcorsoPubblico; fase: Fa
           )}
           {luogo && <RigaInfo icona="pin">{luogo}</RigaInfo>}
           {quando && <RigaInfo icona="data">{quando}</RigaInfo>}
-          {apre && <RigaInfo icona="ora">Iscrizioni dal {apre}</RigaInfo>}
-          {estrazione && <RigaInfo icona="ora">Estrazione: {estrazione}</RigaInfo>}
+          {apre && <RigaInfo icona="ora">{t.iscrizioniDal(apre)}</RigaInfo>}
+          {estrazione && <RigaInfo icona="ora">{t.estrazioneDi(estrazione)}</RigaInfo>}
         </ul>
         <div className="mt-auto pt-5">
           {/* il nome accessibile parte dal testo visibile (WCAG 2.5.3: chi usa il comando vocale dice quello che legge) */}
-          <PulsanteCardLive slug={c.slug} fase={fase} href={href} titolo={c.titolo} />
+          <PulsanteCardLive slug={c.slug} fase={fase} href={href} titolo={c.titolo} lang={lang} />
         </div>
       </div>
     </article>
@@ -69,14 +71,15 @@ export function CardAttuale({ c, fase, evento }: { c: ConcorsoPubblico; fase: Fa
 const MAX_VINCITORI_CARD = 6
 
 /** Card di un concorso terminato: premi regalati e vincitori (solo nomi pubblici) con il link alla pagina. */
-export function CardTerminato({ c, fase, evento }: { c: ConcorsoPubblico; fase: FaseConcorso; evento: EventoCollegato | null }) {
-  const href = `/concorsi/${c.slug}`
+export function CardTerminato({ c, fase, evento, lang = 'it' }: { c: ConcorsoPubblico; fase: FaseConcorso; evento: EventoCollegato | null; lang?: LangConc }) {
+  const t = TP[lang]
+  const href = percorsoConc(lang, c.slug)
   const premio = etichettaPremio(c)
-  const { luogo, quando } = doveQuando(c, evento)
+  const { luogo, quando } = doveQuando(c, evento, lang)
   const vincitori = vincitoriMostrabili(c.vincitori_pubblici)
   // la data dell'estrazione si scrive solo se e' ancora futura: un concorso chiuso con la data gia' passata e senza
   // vincitori vuol dire che l'estrazione non e' ancora registrata nel gestionale, e 'in programma' sarebbe falso
-  const estrazione = Date.parse(c.data_estrazione ?? '') > Date.now() ? fmtDataOra(c.data_estrazione, 'it', true) : ''
+  const estrazione = Date.parse(c.data_estrazione ?? '') > Date.now() ? fmtDataOra(c.data_estrazione, lang, true) : ''
   return (
     <article className="grid overflow-hidden rounded-2xl border border-line bg-card sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
@@ -85,7 +88,7 @@ export function CardTerminato({ c, fase, evento }: { c: ConcorsoPubblico; fase: 
       </Link>
       <div className="min-w-0 p-5">
         {/* «estratto» e' definitivo: niente richiesta allo stato live (l'archivio storico ne ha decine). Chiuso o scaduto puo' cambiare. */}
-        {fase === 'estratto' ? <BadgeFase fase={fase} /> : <BadgeFaseLive slug={c.slug} fase={fase} />}
+        {fase === 'estratto' ? <BadgeFase fase={fase} lang={lang} /> : <BadgeFaseLive slug={c.slug} fase={fase} lang={lang} />}
         {premio && <p className="mt-3 font-cooper text-[12px] font-bold uppercase tracking-[.1em] text-primary">{premio}</p>}
         <h3 className="mt-1.5 font-cooper text-[20px] font-bold leading-[25px] text-ink">
           <Link href={href} className="hover:text-primary">{c.titolo}</Link>
@@ -97,34 +100,32 @@ export function CardTerminato({ c, fase, evento }: { c: ConcorsoPubblico; fase: 
 
         {c.premi.length > 0 && (
           <div className="mt-4">
-            <p className="font-sans text-[12px] font-bold uppercase tracking-[.08em] text-meta">Premi</p>
+            <p className="font-sans text-[12px] font-bold uppercase tracking-[.08em] text-meta">{t.premi}</p>
             <ul className="mt-1 font-sans text-[15px] leading-[22px] text-corpo">
               {c.premi.map((p, i) => (
-                <li key={`${p.ordine}-${i}`}><span className="font-semibold text-ink">{etichettaOrdine(p)}:</span> {p.descrizione}{p.vincitori > 1 ? ` (${p.vincitori} vincitori)` : ''}</li>
+                <li key={`${p.ordine}-${i}`}><span className="font-semibold text-ink">{etichettaOrdine(p, lang)}:</span> {p.descrizione}{p.vincitori > 1 ? ` (${t.vincitoriDi(p.vincitori)})` : ''}</li>
               ))}
             </ul>
           </div>
         )}
 
         <div className="mt-4">
-          <p className="font-sans text-[12px] font-bold uppercase tracking-[.08em] text-meta">Vincitori</p>
+          <p className="font-sans text-[12px] font-bold uppercase tracking-[.08em] text-meta">{t.vincitori}</p>
           {vincitori.length > 0 ? (
             <ul className="mt-1 font-sans text-[15px] leading-[22px] text-corpo">
               {vincitori.slice(0, MAX_VINCITORI_CARD).map((v, i) => (
                 <li key={i}><span className="font-semibold text-ink">{v.nome}</span>{v.premio ? `, ${v.premio}` : ''}</li>
               ))}
-              {vincitori.length > MAX_VINCITORI_CARD && <li className="text-meta">e altri {vincitori.length - MAX_VINCITORI_CARD}</li>}
+              {vincitori.length > MAX_VINCITORI_CARD && <li className="text-meta">{t.altriVincitori(vincitori.length - MAX_VINCITORI_CARD)}</li>}
             </ul>
           ) : (
             <p className="mt-1 font-sans text-[15px] leading-[22px] text-corpo">
-              {fase === 'estratto'
-                ? 'Estrazione effettuata.'
-                : estrazione ? `L'estrazione è in programma ${estrazione}.` : "Iscrizioni chiuse: i vincitori saranno pubblicati qui appena disponibili."}
+              {fase === 'estratto' ? t.estrazioneFatta : estrazione ? t.estrazioneInProgramma(estrazione) : t.chiuseAttesa}
             </p>
           )}
         </div>
 
-        <Link href={href} className="leggi mt-2 inline-block py-2" aria-label={`Vedi il concorso: ${c.titolo}`}>Vedi il concorso</Link>
+        <Link href={href} className="leggi mt-2 inline-block py-2" aria-label={t.vediConc(c.titolo)}>{t.vedi}</Link>
       </div>
     </article>
   )

@@ -3,6 +3,7 @@
 // o dove si trova chi legge. I nomi dei mesi sono scritti qui e non vengono dai dati locali del
 // browser (ICU): cosi' server e client producono lo stesso testo e non c'e' disallineamento in idratazione.
 import type { ConcorsoPubblico, Premio, VincitorePubblico } from './tipi'
+import { TP } from './lingua'
 
 export type LangConc = 'it' | 'de' | 'fr' | 'en'
 
@@ -106,9 +107,9 @@ export function etichettaPremio(c: Pick<ConcorsoPubblico, 'sottotitolo' | 'premi
   return p?.descrizione?.trim() || ''
 }
 
-/** "1° premio" per le righe dell'elenco premi. */
-export function etichettaOrdine(p: Premio): string {
-  return `${p.ordine}° premio`
+/** "1° premio" per le righe dell'elenco premi (nella lingua della pagina). */
+export function etichettaOrdine(p: Premio, lang: LangConc = 'it'): string {
+  return TP[lang].ordinePremio(p.ordine)
 }
 
 const SOLO_INIZIALE = /^[^\s@\d]+(?:\s[^\s@\d]+)*\s\p{L}\.$/u

@@ -18,7 +18,11 @@ export const QUIZ_TOKEN_MINUTI = 30
 export type Premio = { ordine: number; descrizione: string; vincitori: number }
 
 /** Domanda del quiz come la vede il pubblico: la risposta corretta NON arriva mai al browser. */
-export type DomandaQuiz = { id: string; testo: string; opzioni: string[]; obbligatoria: boolean }
+export type DomandaQuiz = {
+  id: string; testo: string; opzioni: string[]; obbligatoria: boolean
+  /** opzioni tradotte, solo da mostrare (stesso ordine di `opzioni`): al server va sempre il testo di `opzioni` */
+  etichette?: string[]
+}
 
 export type DomandaSondaggio = {
   id: string; testo: string; tipo: 'scelta' | 'multipla' | 'testo'; opzioni: string[]
@@ -27,6 +31,8 @@ export type DomandaSondaggio = {
   ordine?: number
   /** sulla PRIMA domanda di ogni sondaggio della copia pubblica: la descrizione del sondaggio, da mostrare sopra le sue domande */
   introduzione?: string
+  /** opzioni tradotte, solo da mostrare (stesso ordine di `opzioni`): al server va sempre il testo di `opzioni` */
+  etichette?: string[]
 }
 
 /** Vincitore come si mostra sul sito: SOLO nome e iniziale del cognome ("Laura F."), mai email o telefono. */

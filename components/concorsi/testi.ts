@@ -1,6 +1,5 @@
 // Etichette e messaggi del modulo di partecipazione ai concorsi, in quattro lingue.
-// Oggi /concorsi esiste solo in italiano (il resto del sito lo tratta come una pagina a lingua unica:
-// vedi lib/urlLingua.ts), ma la tabella e' pronta: basta passare lang="de" al modulo.
+// Le pagine dei concorsi esistono in quattro lingue (components/concorsi/lingua.ts): la pagina passa lang al modulo.
 // Stile: niente virgola a ridosso di e/und/et/and, niente trattini lunghi.
 import type { LangConc } from './formato'
 import { INTERVALLO_ISCRIZIONI_MINUTI, QUIZ_ATTESA_MINUTI } from './tipi'

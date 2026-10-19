@@ -7,6 +7,7 @@ import { anniArchivio } from '@/lib/archivio'
 import { tuttiEventi, eventiArchivio, eventoUrl } from '@/lib/eventi'
 import { tuttiHub, eventiDelHub, hubUrl } from '@/lib/eventi-hub'
 import { tuttiConcorsi, faseConcorso } from '@/lib/concorsi'
+import { LINGUE_CONC, percorsoConc } from '@/components/concorsi/lingua'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
@@ -86,18 +87,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/en/contatti`, changeFrequency: 'yearly', priority: 0.4 },
     // L'elenco /concorsi e' noindex quando non c'e' nessun concorso (app/concorsi/page.tsx: attivi + terminati
     // = tutti i concorsi non in bozza): in quel caso resta fuori anche dalla sitemap, come gli altri hub vuoti.
-    ...(concorsi.length > 0 ? [{ url: `${BASE}/concorsi`, changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
+    // Dal 19.10.2026 in quattro lingue: /concorsi /wettbewerbe /concours /contests (components/concorsi/lingua.ts).
+    ...(concorsi.length > 0 ? LINGUE_CONC.map(l => ({ url: `${BASE}${percorsoConc(l)}`, changeFrequency: 'weekly' as const, priority: 0.5 })) : []),
     // Una pagina per ogni concorso non in bozza (l'export legge solo pubblicati, chiusi ed estratti):
     // quelli in corso con priorita' piu' alta, quelli finiti restano come archivio dei vincitori.
-    ...concorsi.map(c => {
+    ...concorsi.flatMap(c => LINGUE_CONC.map(l => {
       const inCorso = ['aperto', 'non_ancora'].includes(faseConcorso(c))
       return {
-        url: `${BASE}/concorsi/${c.slug}`,
+        url: `${BASE}${percorsoConc(l, c.slug)}`,
         ...(c.updated_at ? { lastModified: c.updated_at } : {}),
         changeFrequency: inCorso ? 'daily' as const : 'monthly' as const,
         priority: inCorso ? 0.6 : 0.3,
       }
-    }),
+    })),
     { url: `${BASE}/impressum`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/de/impressum`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/fr/impressum`, changeFrequency: 'yearly', priority: 0.3 },

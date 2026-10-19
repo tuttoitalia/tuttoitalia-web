@@ -248,5 +248,8 @@ export function langFromPath(pathname: string): Lang {
   // questo, l'header su una rubrica DE/FR/EN mostrava la bandiera italiana.
   const m = pathname.match(/^\/rubrica\/([^/?#]+)/)
   if (m && CAT_LANG[m[1]]) return CAT_LANG[m[1]]
+  // Concorsi: la lingua sta nel primo segmento (/wettbewerbe, /concours, /contests: components/concorsi/lingua.ts)
+  const conc = pathname.match(/^\/(wettbewerbe|concours|contests)(?=\/|$)/)
+  if (conc) return conc[1] === 'wettbewerbe' ? 'de' : conc[1] === 'concours' ? 'fr' : 'en'
   return 'it'
 }

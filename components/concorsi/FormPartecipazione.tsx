@@ -696,7 +696,7 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
                           <input type="radio" name={idc(k)} value={o} checked={risp[d.id] === o}
                             data-campo={i === 0 ? k : undefined} aria-invalid={err[k] ? true : undefined}
                             onChange={() => { setRisp(r => ({ ...r, [d.id]: o })); togliErr(k) }} />
-                          <span>{o}</span>
+                          <span>{d.etichette?.[i] ?? o}</span>
                         </label>
                       ))}
                     </div>
@@ -745,7 +745,7 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
                           <label key={o} className="conc-opz">
                             <input type="checkbox" checked={scelte.includes(o)} data-campo={i === 0 ? k : undefined} aria-invalid={err[k] ? true : undefined}
                               onChange={e => { setSond(s => ({ ...s, [d.id]: e.target.checked ? [...scelte, o] : scelte.filter(x => x !== o) })); togliErr(k) }} />
-                            <span>{o}</span>
+                            <span>{d.etichette?.[i] ?? o}</span>
                           </label>
                         ))}
                       </div>
@@ -761,7 +761,7 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
                         value={typeof sond[d.id] === 'string' ? (sond[d.id] as string) : ''}
                         onChange={e => { setSond(s => ({ ...s, [d.id]: e.target.value })); togliErr(k) }}>
                         <option value="">{obbl ? T.scegliRisposta : T.nessunaRisposta}</option>
-                        {d.opzioni.map(o => <option key={o} value={o}>{o}</option>)}
+                        {d.opzioni.map((o, i) => <option key={o} value={o}>{d.etichette?.[i] ?? o}</option>)}
                       </select>
                       {errore}
                     </div>

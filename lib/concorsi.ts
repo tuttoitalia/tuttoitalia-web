@@ -14,7 +14,8 @@
 import fs from 'fs'
 import path from 'path'
 import type { ConcorsoPubblico, DomandaQuiz, DomandaSondaggio, Premio, StatoConcorso, TerminiPubblici, VincitorePubblico } from '@/components/concorsi/tipi'
-import { fmtDataEvento, vincitoriMostrabili } from '@/components/concorsi/formato'
+import { fmtDataEvento, vincitoriMostrabili, type LangConc } from '@/components/concorsi/formato'
+import { SITO, PREFISSO_EVENTI } from '@/components/concorsi/lingua'
 import { leggiVociStorico, normalizzaTitolo, unisciStorico } from '@/components/concorsi/storico'
 import { eventiConArchivio, eventoUrl } from '@/lib/eventi'
 
@@ -130,9 +131,9 @@ export function concorsoBySlug(slug: string): ConcorsoPubblico | undefined {
  * due anche dopo l'importazione) avrebbero due pagine con lo stesso <title>: in quel caso si aggiunge la data dell'evento,
  * che li distingue. Senza data, o con un titolo SEO scritto a mano, resta il titolo com'e'.
  */
-export function titoloPagina(c: ConcorsoPubblico): string {
+export function titoloPagina(c: ConcorsoPubblico, lang: LangConc = 'it'): string {
   if (c.seo_title) return c.seo_title
-  const data = fmtDataEvento(c.data_evento, 'it')
+  const data = fmtDataEvento(c.data_evento, lang)
   if (!data) return c.titolo
   const mio = normalizzaTitolo(c.titolo)
   const omonimo = tuttiConcorsi().some(x => x.slug !== c.slug && !x.seo_title && normalizzaTitolo(x.titolo) === mio)
@@ -261,10 +262,11 @@ export function terminiDelConcorso(c: ConcorsoPubblico): { id: string; titolo: s
 export type EventoCollegato = { titolo: string; url: string; immagine: string | null; data: string | null; citta: string | null; venue: string | null }
 
 /** L'evento del calendario a cui il concorso e' collegato (evento_id), se esiste ancora fra quelli pubblicati. */
-export function eventoDelConcorso(c: ConcorsoPubblico): EventoCollegato | null {
+export function eventoDelConcorso(c: ConcorsoPubblico, lang: LangConc = 'it'): EventoCollegato | null {
   if (!c.evento_id) return null
   try {
     const e = eventiConArchivio().find(x => x.id === c.evento_id)
-    return e ? { titolo: e.title, url: eventoUrl(e.slug), immagine: e.image, data: e.date, citta: e.city, venue: e.venue } : null
+    const url = (slug: string) => (lang === 'it' ? eventoUrl(slug) : `${SITO}${PREFISSO_EVENTI[lang]}/eventi/${slug}`)
+    return e ? { titolo: e.title, url: url(e.slug), immagine: e.image, data: e.date, citta: e.city, venue: e.venue } : null
   } catch { return null }
 }

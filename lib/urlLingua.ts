@@ -1,5 +1,6 @@
 import { RUBRICHE_PARALLELE, HOME_HREF, type Lang } from './i18n'
 import { tuttiSpeciali } from './impostazioni'
+import { linguaDaPercorsoConc, BASE_CONC } from '@/components/concorsi/lingua'
 
 /**
  * Dove porta il selettore di lingua.
@@ -68,6 +69,9 @@ export function urlInLingua(pathname: string, target: Lang): string {
   const ev = p.match(/^(?:\/(?:de|fr|en))?(\/eventi(?:\/.*)?)$/)
   if (ev) return `${PREFISSI[target]}${ev[1]}`
 
+  // Concorsi: stesso slug, primo segmento nella lingua (/concorsi/x -> /wettbewerbe/x).
+  if (linguaDaPercorsoConc(p)) return `/${BASE_CONC[target]}${p.replace(/^\/[^/]+/, '')}`
+
   // Tag: sono comuni alle quattro lingue, si resta dove si e'.
   if (p.startsWith('/tags/')) return p
 
@@ -80,7 +84,7 @@ export function urlInLingua(pathname: string, target: Lang): string {
     return `${PREFISSI[target]}/${primo}${resto}` || casa
   }
 
-  // Tutto il resto (concorsi, pubblicita, ultime-news...) esiste in una
+  // Tutto il resto (pubblicita, ultime-news...) esiste in una
   // lingua sola: si cambia lingua andando a casa.
   return casa
 }

@@ -222,12 +222,12 @@ export default function QuizAPassi({ slug, domande, email, T, lang, onServer, on
         <h4 id={`${uid}-d`} ref={titoloRef} tabIndex={-1} className="font-cooper text-[19px] font-bold leading-6 text-ink outline-none">{d.testo}</h4>
         {!esito && <p className="mt-1 font-sans text-[14px] leading-5 text-meta">{T.qzIstruzione}</p>}
         <div role="radiogroup" aria-labelledby={`${uid}-d`} aria-describedby={errore ? `${uid}-e` : undefined} className="mt-3 grid gap-2">
-          {d.opzioni.map(o => (
+          {d.opzioni.map((o, i) => (
             <label key={o} className={`conc-opz ${classeOpzione(o)}`}>
               <input type="radio" name={nomeGruppo} value={o} checked={scelta === o} disabled={!!esito || occupato}
                 onChange={() => { setScelta(o); setErrore(null) }} />
               <span>
-                {o}
+                {d.etichette?.[i] ?? o}
                 {marca(o) && <span className="conc-quiz-marca">{marca(o)}</span>}
               </span>
             </label>

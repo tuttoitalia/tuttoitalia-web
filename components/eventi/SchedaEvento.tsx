@@ -31,6 +31,7 @@ import { linkBreveSito } from '@/lib/link-breve-sito'
 import { concorsoPerEvento } from '@/lib/concorsi'
 import type { ConcorsoPubblico } from '@/components/concorsi/tipi'
 import BoxConcorsoEvento from '@/components/concorsi/BoxConcorsoEvento'
+import { concorsoInLingua } from '@/lib/concorsi-lingua'
 
 // Scheda di un evento, una per lingua: /eventi/<slug> (italiano) e /de/eventi/<slug>,
 // /fr/eventi/<slug>, /en/eventi/<slug>. Le rotte in app/ sono solo il punto d'ingresso:
@@ -421,7 +422,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
               <PosterUfficiale src={foto.poster.src} w={foto.poster.w} h={foto.poster.h}
                 titolo={e.title} mediaPartner={e.mediaPartner} lang={lang} className="order-2 lg:order-none w-full max-w-[460px] mx-auto lg:max-w-none" />
             )}
-            {concorso && <BoxConcorsoEvento concorso={concorso} lang={lang} className="order-3 lg:order-none" />}
+            {concorso && <BoxConcorsoEvento concorso={concorsoInLingua(concorso, lang)} lang={lang} className="order-3 lg:order-none" />}
             {d && <BoxTappa dati={d} haCalendario={haCalendario} lang={lang} className="order-3 lg:order-none" />}
             <div className="order-4 lg:order-none ev-banner-fisso w-full max-w-[460px] mx-auto lg:max-w-none">
               <BannerSlot slot="evento-sidebar" variant="sidebar" lang={lang} label="top" />

@@ -19,6 +19,7 @@ const TIT_BLOCCO = 'font-sans text-[11px] font-bold uppercase tracking-[.12em] t
 const TIT_RUBRICHE: Record<Lang, string> = { it: 'Rubriche', de: 'Rubriken', fr: 'Rubriques', en: 'Sections' }
 const TIT_SERVIZI: Record<Lang, string> = { it: 'Per te', de: 'Für dich', fr: 'Pour toi', en: 'For you' }
 import AccountMenu from './AccountMenu'
+import { BASE_CONC } from '@/components/concorsi/lingua'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
   { code: 'it', label: 'Italiano', href: '/', flag: '/flags/it.png' },
@@ -116,9 +117,9 @@ export default function Header() {
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {LETTERE[lang].voce}
             </LinkCasa>
-            {/* Concorsi: dal 15.10.2026 vivono su www.tuttoitalia.ch/concorsi (prima: concorsi.tuttoitalia.ch su Base44).
+            {/* Concorsi: dal 19.10.2026 in quattro lingue, /concorsi /wettbewerbe /concours /contests (prima: concorsi.tuttoitalia.ch su Base44).
                 Sul sottosito eventi deve restare un link vero verso www (LinkCasa). */}
-            <LinkCasa href="/concorsi" esterno={isEventi}
+            <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi}
               className="hidden sm:inline font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary mr-1">
               {t.concorsi}
             </LinkCasa>
@@ -214,7 +215,7 @@ export default function Header() {
                 {!isEventi && <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className={`${BTN_SERVIZIO} col-span-2`}>{t.chiedi}</LinkCasa>}
                 {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LAVORO[lang]}</LinkCasa>}
                 <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LETTERE[lang].voce}</LinkCasa>
-                <LinkCasa href="/concorsi" esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{t.concorsi}</LinkCasa>
+                <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{t.concorsi}</LinkCasa>
               </div>
             </div>
 

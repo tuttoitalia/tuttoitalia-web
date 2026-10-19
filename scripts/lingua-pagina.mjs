@@ -7,6 +7,7 @@
  *   rubrica/<slug>                 → la lingua della rubrica
  *   rubrica/<slug>/pagina/<n>      → la lingua della rubrica: conta solo il PRIMO segmento (lo slug)
  *   lavoro/<slug>                  → la lingua dell'offerta
+ *   wettbewerbe/… concours/… contests/… → concorsi in de, fr, en
  *   tags/<slug>                    → la lingua della pagina (dal titolo "Artikel über", "Articles sur"…)
  *   tutto il resto                 → italiano
  */
@@ -39,6 +40,9 @@ export function linguaPagina(rel, html, { perArticolo, perRubrica, perOfferta })
   const p = rel.replace(/\\/g, '/').replace(/(\/index)?\.html$/, '')
   const m = p.match(/^(de|fr|en)(\/|$)/)
   if (m) return m[1]
+  // concorsi: il primo segmento dice la lingua (components/concorsi/lingua.ts, BASE_CONC)
+  const conc = { wettbewerbe: 'de', concours: 'fr', contests: 'en' }[p.split('/')[0]]
+  if (conc) return conc
   let x
   if ((x = p.match(/^news\/(.+)$/))) return perArticolo.get(x[1]) || 'it'
   // Solo il primo segmento e' lo slug: /pagina/<n> dopo la rubrica non cambia la lingua.

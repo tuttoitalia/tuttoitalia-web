@@ -4,6 +4,7 @@ import { IcBiglietto, IcEsterno, IcOrologio } from '@/components/evento/Icone'
 import SoloSeInCorso from './StatoLive'
 import type { Lang } from '@/lib/i18n'
 import { TE } from '@/lib/eventi-i18n'
+import { SITO, percorsoConc } from './lingua'
 
 /**
  * Riquadro "Vinci i biglietti" della scheda evento, quando c'e' un concorso ATTIVO collegato a
@@ -45,7 +46,7 @@ export default function BoxConcorsoEvento({ concorso, className = '', lang = 'it
             <span>{t.estrazione(estrazione)}</span>
           </p>
         )}
-        <a href={`https://www.tuttoitalia.ch/concorsi/${concorso.slug}`} className="ev-btn mt-4">
+        <a href={`${SITO}${percorsoConc(lang, concorso.slug)}`} className="ev-btn mt-4">
           {apertura ? t.scopriConcorso : t.partecipa} <IcEsterno size={15} />
         </a>
       </section>
