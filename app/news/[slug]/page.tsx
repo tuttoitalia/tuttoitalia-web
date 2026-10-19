@@ -516,25 +516,45 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           <aside id="correlati-col" className="lg:pl-[30px] lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)]">
             {rel.length > 0 && (
               <>
-                <div className="border-t-4 border-line pt-4 mb-7">
+                <div className="border-t-4 border-line pt-4 mb-4">
                   <span className="uppercase-cat !no-underline text-adlabel">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
                 </div>
-                <div className="space-y-5">
-                  {rel.map(r => (
-                    <Link key={r.id} href={`/news/${r.slug}`} className="flex items-start gap-5 border-b border-line pb-5 group">
-                      {(r.thumb || r.image) && (
-                        // Sfondo CSS e non <img>: Google non deve poter scegliere la
-                        // foto di un articolo correlato come miniatura di QUESTO
-                        // articolo nei risultati (successo con Brignano → foto Tozzi).
-                        <span className="w-[120px] h-[90px] flex-none block zoom-foto">
-                          <span role="img" aria-label={r.title} className="foto-bg block w-full h-full bg-cover bg-center"
-                            style={{ backgroundImage: `url("${imgW(r.thumb || r.image, 240)}")` }} />
-                        </span>
-                      )}
-                      <span className="block">
-                        <span className="block font-cooper font-semibold text-[15px] leading-5 text-ink group-hover:text-primary transition-colors">{r.title}</span>
-                        <span className="leggi mt-2 inline-block">{leggiDi(r)}</span>
+                {/* Prima notizia in grande con pannello «vetro», poi elenco numerato con la rubrica in una
+                    pastiglia rosa e sfondo morbido al passaggio del mouse (scelta di Cirano, 19.10.2026).
+                    Foto come sfondo CSS e non <img>: Google non deve poter scegliere la foto di un
+                    correlato come miniatura di QUESTO articolo (successo con Brignano, foto Tozzi). */}
+                {rel.slice(0, 1).map(r => (
+                  <Link key={r.id} href={`/news/${r.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-night mb-3">
+                    {(r.thumb || r.image) && (
+                      <span role="img" aria-label={r.title} className="absolute inset-0 block bg-cover bg-center transition-transform duration-500 ease-out group-hover:scale-105"
+                        style={{ backgroundImage: `url("${imgW(r.thumb || r.image, 640)}")` }} />
+                    )}
+                    <span className="absolute left-2 right-2 bottom-2 block rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3 py-2.5 text-white backdrop-blur-md">
+                      <span className="block font-sans font-bold text-[10.5px] leading-none tracking-[.1em] uppercase text-[#ff9aa8]">
+                        {[r.category_name?.replace(/\s*\([^)]*\)\s*$/, ''), fmtData(r.date, r.lang)].filter(Boolean).join(' · ')}
                       </span>
+                      <span className="block font-cooper font-bold text-[15.5px] leading-[1.25] mt-1.5 line-clamp-3">{r.title}</span>
+                    </span>
+                  </Link>
+                ))}
+                <div>
+                  {rel.slice(1).map((r, k) => (
+                    <Link key={r.id} href={`/news/${r.slug}`}
+                      className="group grid grid-cols-[26px_minmax(0,1fr)_64px] gap-3 items-start -mx-2.5 px-2.5 py-3 rounded-xl transition-colors hover:bg-[#f3f1ec] dark:hover:bg-white/5">
+                      <span aria-hidden className="font-cooper font-extrabold text-[26px] leading-none text-primary pt-0.5">{k + 2}</span>
+                      <span className="block min-w-0">
+                        {r.category_name && (
+                          <span className="inline-block rounded-md bg-[#fdecef] dark:bg-primary/20 px-2 py-1 font-sans font-bold text-[10px] leading-none tracking-[.08em] uppercase text-primary">
+                            {r.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
+                          </span>
+                        )}
+                        <span className="block font-cooper font-semibold text-[14.5px] leading-[1.3] text-ink mt-1.5 line-clamp-3 group-hover:text-primary transition-colors">{r.title}</span>
+                        <span className="block font-sans text-[12px] text-meta mt-1">{fmtData(r.date, r.lang)}</span>
+                      </span>
+                      {(r.thumb || r.image) && (
+                        <span role="img" aria-label={r.title} className="block w-16 h-16 rounded-lg bg-cover bg-center bg-line"
+                          style={{ backgroundImage: `url("${imgW(r.thumb || r.image, 160)}")` }} />
+                      )}
                     </Link>
                   ))}
                 </div>
