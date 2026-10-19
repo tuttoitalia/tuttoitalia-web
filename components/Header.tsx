@@ -177,17 +177,9 @@ export default function Header() {
             )
           })}
         </nav>
-        {/* Servizi (Lettere, Concorsi, Lavoro): una riga sotto il menu, allineata sotto HOME
+        {/* Servizi in questo ordine (Foto, Concorsi, Lettere, Lavoro): una riga sotto il menu, allineata sotto HOME
             (prima stavano in alto a destra accanto ad Accedi, 19.10.2026). Sul telefono sono nel menu. */}
         <div className={`hidden sm:flex items-center gap-x-5 gap-y-1 flex-wrap ${compact ? 'pb-1' : 'pb-2'}`}>
-          {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
-            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
-            {LAVORO[lang]}
-          </LinkCasa>}
-          <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi}
-            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
-            {LETTERE[lang].voce}
-          </LinkCasa>
           {/* Foto: tutte le gallerie (www.tuttoitalia.ch/foto e /de /fr /en) */}
           <LinkCasa href={`${HOME_HREF[lang]}foto`} esterno={isEventi}
             className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
@@ -198,6 +190,14 @@ export default function Header() {
             className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
             {t.concorsi}
           </LinkCasa>
+          <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi}
+            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
+            {LETTERE[lang].voce}
+          </LinkCasa>
+          {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
+            className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase underline text-ink hover:text-primary">
+            {LAVORO[lang]}
+          </LinkCasa>}
         </div>
       </div>
 
