@@ -1,10 +1,14 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import DiventaMembro, { TESTI_MEMBRO } from '@/components/DiventaMembro'
 import { leggiMembro } from '@/lib/membro'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
+// Antispam: verifica Cloudflare Turnstile (stessa chiave di Contatti e del popup di accesso)
+// e millisecondi passati dall'apertura del modulo. Senza, un bot poteva iscrivere indirizzi
+// altrui e far partire a ognuno l'email di benvenuto.
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAEMjaYuHeHghXFjP'
 
 type Lang = 'it' | 'de' | 'fr' | 'en'
 
@@ -105,6 +109,44 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
   // invito firmato a diventare membro (solo se l'email non ha ancora un account)
   const [invito, setInvito] = useState('')
   const [noGrazie, setNoGrazie] = useState(false)
+  const [captcha, setCaptcha] = useState('')
+  const aperto = useRef(Date.now())
+  const tsRef = useRef<HTMLDivElement | null>(null)
+  const tsId = useRef<string | null>(null)
+  const conVerifica = fase === 'dettagli' || fase === 'err'
+
+  // La verifica compare nel secondo passaggio (preferenze, Paese, CAP), prima di «Iscriviti»
+  useEffect(() => {
+    if (!conVerifica) return
+    let vivo = true
+    const w = window as any
+    function render() {
+      if (!vivo || !tsRef.current || tsId.current || !w.turnstile) return
+      tsId.current = w.turnstile.render(tsRef.current, {
+        sitekey: TURNSTILE_SITE_KEY, language: L, theme: 'dark', size: 'flexible',
+        callback: (tk: string) => setCaptcha(tk),
+        'expired-callback': () => setCaptcha(''),
+        'error-callback': () => setCaptcha(''),
+      })
+    }
+    if (w.turnstile) render()
+    else {
+      const ID = 'cf-turnstile-script'
+      let sc = document.getElementById(ID) as HTMLScriptElement | null
+      if (!sc) {
+        sc = document.createElement('script')
+        sc.id = ID; sc.async = true; sc.defer = true
+        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        document.head.appendChild(sc)
+      }
+      sc.addEventListener('load', render)
+    }
+    return () => {
+      vivo = false
+      try { if (tsId.current && w.turnstile) w.turnstile.remove(tsId.current) } catch { /* ignora */ }
+      tsId.current = null; setCaptcha('')
+    }
+  }, [conVerifica, L])
 
   const suggerimenti = useMemo(() => {
     const q = norm(paeseInput)
@@ -143,6 +185,7 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tipo: 'newsletter', lang: L, replyTo: email, pagina: 'Newsletter (footer sito)',
+          captcha, ms: Date.now() - aperto.current,
           campi: [
             { label: 'Email', value: email },
             { label: 'Preferenze', value: etichettePref || '(nessuna)' },
@@ -154,6 +197,8 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
       const d = await r.json().catch(() => ({}))
       if (r.ok && typeof d?.invito === 'string' && !leggiMembro()) setInvito(d.invito)
       setFase(r.ok ? 'ok' : 'err')
+      // il token Turnstile vale una volta sola: rigenerarlo per un nuovo tentativo
+      if (!r.ok) { try { const w = window as any; if (tsId.current && w.turnstile) { w.turnstile.reset(tsId.current); setCaptcha('') } } catch { /* ignora */ } }
     } catch {
       setFase('err')
     } finally {
@@ -264,8 +309,10 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
         </div>
       </div>
 
-      <div className="text-center mt-6">
-        <button type="submit" disabled={invio} className="btn-red h-[54px] px-10 disabled:opacity-60">
+      <div ref={tsRef} className="mt-6 flex justify-center min-h-[65px]" />
+
+      <div className="text-center mt-4">
+        <button type="submit" disabled={invio || !captcha} className="btn-red h-[54px] px-10 disabled:opacity-60">
           {t.iscriviti}
         </button>
       </div>
