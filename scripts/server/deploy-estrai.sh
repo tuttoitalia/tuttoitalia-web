@@ -1,0 +1,143 @@
+#!/usr/local/bin/bash
+# Estrazione del pacchetto di deploy di www.tuttoitalia.ch SUL SERVER Hostpoint (account rofipade).
+# Copia di /home/rofipade/bin/deploy-estrai.sh: se lo modifichi qui, ricaricalo con
+#   scp scripts/server/deploy-estrai.sh fd-hostpoint:bin/deploy-estrai.sh
+#
+# Perche': unzip.php estraeva a lotti di 1000 file e il runner GitHub restava ad aspettare
+# (circa 17 minuti per un deploy completo da 100.000 file, minuti di Actions pagati). Il limite
+# e' la scrittura su NFS di ogni file (circa 160 file al secondo con un solo processo, circa 480
+# con 8 in parallelo). Qui l'estrazione gira in background con 8 processi: il runner la avvia,
+# aspetta al massimo un minuto e se ne va; il risultato lo legge la pubblicazione successiva.
+#
+# Lo lancia SOLO la chiave SSH della GitHub Action, con command= in ~/.ssh/authorized_keys:
+# il comando richiesto arriva in SSH_ORIGINAL_COMMAND e accetta solo queste forme:
+#   avvia deploy-<run>-<tentativo>   mette in coda il pacchetto e avvia l'estrazione, risponde AVVIATO
+#   stato deploy-<run>-<tentativo>   IN_CODA | IN_CORSO | OK <n> file ... | ERRORE <motivo>
+#   errori                           errori di estrazione non ancora segnalati (poi li segna come segnalati)
+#
+# Stesse garanzie di unzip.php: PRIMA le risorse (js, css, immagini, font, json), POI le pagine
+# (.html, .txt, .htaccess); deploy-manifest.json si aggiorna solo a estrazione riuscita (un deploy
+# fallito si ripara da solo al giro dopo: si ricaricano tutti i file cambiati). Le pubblicazioni si
+# estraggono una alla volta, nell'ordine in cui sono arrivate. Dopo le pagine si tolgono le pagine
+# d'archivio elencate in deploy-<run>-<tentativo>-elimina.txt (scripts/solo-cambiati.mjs).
+set -u
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin
+
+SITO=/home/rofipade/www/tuttoitalia-web
+BASE=/home/rofipade/deploy-estrai
+CODA=$BASE/coda
+STATO=$BASE/stato
+PARALLELI=8          # il limite dell'account e' 100 processi: oltre 8 non si guadagna nulla
+mkdir -p "$CODA" "$STATO"
+
+ora() { date '+%Y-%m-%d %H:%M:%S'; }
+nome_ok() { [[ "$1" =~ ^deploy-[0-9]+-[0-9]+$ ]]; }
+
+# Estrae in parallelo i nomi elencati in $1 (un file di testo) dal pacchetto $2.
+estrai_elenco() {
+  local elenco=$1 zip=$2 tmp n righe pid fallito=0
+  righe=$(wc -l < "$elenco" | tr -d ' ')
+  [ "$righe" -eq 0 ] && return 0
+  tmp=$(mktemp -d "$BASE/parti.XXXXXX")
+  n=$(( righe / PARALLELI + 1 ))
+  # unzip legge gli argomenti come modelli: [ * ? vanno resi letterali
+  sed -e 's/\[/[[]/g' -e 's/\*/[*]/g' -e 's/?/[?]/g' "$elenco" | split -l "$n" - "$tmp/p."
+  local pids=()
+  for p in "$tmp"/p.*; do
+    ( cd "$SITO" && xargs unzip -o -qq "$zip" < "$p" ) &
+    pids+=($!)
+  done
+  for pid in "${pids[@]}"; do wait "$pid" || fallito=1; done
+  rm -rf "$tmp"
+  return $fallito
+}
+
+estrai() {
+  local nome=$1 zip="$SITO/$1.zip" st="$STATO/$1" t0 nomi file dir ris pag tolti=0
+  t0=$(date +%s)
+  echo "IN_CORSO" > "$st.stato"
+  [ -f "$zip" ] || { echo "ERRORE NO_ZIP" > "$st.stato"; return; }
+  nomi="$st.nomi"
+  unzip -Z1 "$zip" > "$nomi" 2>>"$st.log" || { echo "ERRORE pacchetto illeggibile" > "$st.stato"; return; }
+  grep -v '/$' "$nomi" > "$nomi.file"
+  # Le cartelle prima di tutto: due unzip in parallelo che creano la stessa cartella possono
+  # scartare un file ("checkdir error"). mkdir -p non sbaglia mai se la cartella c'e' gia'.
+  grep '/' "$nomi.file" | sed 's|/[^/]*$||' | sort -u > "$nomi.dir"
+  ( cd "$SITO" && xargs -P "$PARALLELI" -n 300 mkdir -p < "$nomi.dir" ) 2>>"$st.log"
+  grep -Eiv '(\.html|\.txt|\.htaccess)$' "$nomi.file" > "$nomi.ris"
+  grep -Ei '(\.html|\.txt|\.htaccess)$' "$nomi.file" > "$nomi.pag"
+  ris=$(wc -l < "$nomi.ris" | tr -d ' '); pag=$(wc -l < "$nomi.pag" | tr -d ' ')
+  echo "$(ora) $nome: $ris risorse, $pag pagine" >> "$st.log"
+  estrai_elenco "$nomi.ris" "$zip" 2>>"$st.log" || { echo "ERRORE estrazione delle risorse" > "$st.stato"; return; }
+  echo "$(ora) risorse estratte" >> "$st.log"
+  estrai_elenco "$nomi.pag" "$zip" 2>>"$st.log" || { echo "ERRORE estrazione delle pagine" > "$st.stato"; return; }
+  echo "$(ora) pagine estratte" >> "$st.log"
+  [ -f "$SITO/_deploy-manifest.next.json" ] && mv -f "$SITO/_deploy-manifest.next.json" "$SITO/deploy-manifest.json"
+  # Pagine d'archivio che la build non ha piu': solo percorsi relativi, mai fuori dal sito.
+  if [ -f "$SITO/$nome-elimina.txt" ]; then
+    while IFS= read -r p || [ -n "$p" ]; do
+      p=${p%$'\r'}
+      [ -z "$p" ] && continue
+      case "$p" in /*|*..*) continue ;; esac
+      [ -f "$SITO/$p" ] && rm -f "$SITO/$p" && tolti=$((tolti + 1))
+    done < "$SITO/$nome-elimina.txt"
+    rm -f "$SITO/$nome-elimina.txt"
+  fi
+  rm -f "$zip" "$nomi" "$nomi.file" "$nomi.dir" "$nomi.ris" "$nomi.pag"
+  echo "OK $((ris + pag)) file in $(( $(date +%s) - t0 )) s, $tolti pagine d'archivio tolte" > "$st.stato"
+  echo "$(ora) $(cat "$st.stato")" >> "$st.log"
+}
+
+# Svuota la coda in ordine di arrivo. Gira sotto lockf: una sola estrazione alla volta; chi
+# trova il lucchetto occupato aspetta, e quando entra trova la coda gia' svuotata (o ne prende il resto).
+drena() {
+  local voce nome
+  while :; do
+    voce=$(ls "$CODA" 2>/dev/null | sort | head -1)
+    [ -z "$voce" ] && break
+    nome=${voce#*_}
+    nome_ok "$nome" && estrai "$nome"
+    rm -f "$CODA/$voce"
+  done
+  # pulizia: stati vecchi e pacchetti orfani di pubblicazioni annullate
+  find "$STATO" -type f -mtime +14 -delete 2>/dev/null
+  find "$SITO" -maxdepth 1 -name 'deploy-*.zip' -mtime +2 -delete 2>/dev/null
+}
+
+if [ "${1:-}" = "--drena" ]; then
+  lockf -k "$BASE/lucchetto" "$0" --drena-dentro
+  exit 0
+fi
+if [ "${1:-}" = "--drena-dentro" ]; then drena; exit 0; fi
+
+set -f
+set -- ${SSH_ORIGINAL_COMMAND:-}
+cmd=${1:-}; nome=${2:-}
+set +f
+case "$cmd" in
+  avvia)
+    nome_ok "$nome" || { echo "ERRORE nome non valido"; exit 2; }
+    [ -f "$SITO/$nome.zip" ] || { echo "ERRORE NO_ZIP"; exit 1; }
+    echo "IN_CODA" > "$STATO/$nome.stato"
+    touch "$CODA/$(date +%s)_$nome"
+    daemon -f "$0" --drena
+    echo "AVVIATO"
+    ;;
+  stato)
+    nome_ok "$nome" || { echo "ERRORE nome non valido"; exit 2; }
+    cat "$STATO/$nome.stato" 2>/dev/null || echo "SCONOSCIUTO"
+    ;;
+  errori)
+    # un'estrazione ferma da piu' di un'ora (processo interrotto sul server) conta come errore
+    for f in $(find "$STATO" -name '*.stato' -mmin +60 2>/dev/null); do
+      grep -Eq '^(IN_CORSO|IN_CODA)' "$f" && echo "ERRORE estrazione ferma da piu' di un'ora" > "$f"
+    done
+    for f in "$STATO"/*.stato; do
+      [ -f "$f" ] || continue
+      if grep -q '^ERRORE' "$f" && [ ! -f "$f.segnalato" ]; then
+        echo "$(basename "$f" .stato): $(cat "$f")"; touch "$f.segnalato"
+      fi
+    done
+    ;;
+  *) echo "comando non permesso"; exit 2 ;;
+esac
