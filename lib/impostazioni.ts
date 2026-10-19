@@ -100,8 +100,11 @@ export function specialeBySlug(slug: string): Speciale | undefined {
 // Pagine con impostazioni proprie (gestionale, Menu & Home > Pagine): id -> percorso.
 // Il banner TOP sopra la testata e' nascosto se la pagina ha bannerTop = false.
 // Senza impostazione salvata, la pagina Eventi parte senza banner (13.10.2026).
-// La Home vale per tutte le lingue (/, /de, /fr, /en).
-const PAGINE_PERCORSO: Record<string, string[]> = { home: ['/', '/de', '/fr', '/en'], eventi: ['/eventi'] }
+// Home e calendario Eventi valgono per tutte le lingue (/, /de, /fr, /en; /eventi, /de/eventi...).
+const PAGINE_PERCORSO: Record<string, string[]> = {
+  home: ['/', '/de', '/fr', '/en'],
+  eventi: ['/eventi', '/de/eventi', '/fr/eventi', '/en/eventi'],
+}
 const BANNER_TOP_BASE: Record<string, boolean> = { home: true, eventi: false }
 
 export function bannerTopVisibile(pathname: string): boolean {
