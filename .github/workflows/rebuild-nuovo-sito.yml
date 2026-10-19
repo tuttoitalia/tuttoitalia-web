@@ -115,61 +115,14 @@ jobs:
           cp da-eliminare.txt "deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-elimina.txt" 2>/dev/null || : > "deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-elimina.txt"
           python3 scripts/ftps_put.py tuttoitalia-web "deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.zip" "deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-elimina.txt" unzip.php
 
-      # Estrazione SUL SERVER, in background (scripts/server/deploy-estrai.sh, in ~/bin su Hostpoint):
-      # 8 processi in parallelo, una pubblicazione alla volta nell'ordine di arrivo, prima le
-      # risorse poi le pagine, manifest aggiornato solo a estrazione riuscita. Prima il runner
-      # aspettava qui circa 17 minuti (unzip.php a lotti) e i deploy completi superavano i 25
-      # minuti del timeout (19.10.2026). Ora aspetta al massimo 75 secondi: le pubblicazioni
-      # piccole finiscono dentro l'attesa, quelle grandi proseguono sul server e l'esito lo
-      # controlla la pubblicazione successiva (un errore la fa fallire, una volta sola, cosi'
-      # arriva l'email di GitHub). La chiave SSH (secret HOSTPOINT_SSH_KEY) puo' lanciare solo
-      # quello script (command= in authorized_keys). Senza il secret: il vecchio unzip.php a lotti.
+      # Estrazione sul server in background, in coda con le pubblicazioni veloci: vedi
+      # scripts/estrai-server.sh. Prima il runner aspettava qui circa 17 minuti (unzip.php a
+      # lotti) e i deploy completi superavano i 25 minuti del timeout (19.10.2026).
       - name: Estrai server-side e ripulisci
         id: estrai
         env:
           SSH_KEY: ${{ secrets.HOSTPOINT_SSH_KEY }}
-        run: |
-          Z="deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          if [ -n "$SSH_KEY" ]; then
-            echo "via=ssh" >> "$GITHUB_OUTPUT"
-            mkdir -p ~/.ssh
-            echo "$SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
-            echo 'sl163.web.hostpoint.ch ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDgvMDyOU0+jB2T103XmW5jcl6myE2z4b6zF09Sxioe6' > ~/.ssh/known_hosts
-            srv() { ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=30 rofipade@sl163.web.hostpoint.ch "$@"; }
-            PRIMA=$(srv errori) || { echo "::error::SSH verso Hostpoint non riuscito"; exit 1; }
-            OUT=$(srv avvia "$Z") || true
-            [ "$OUT" = "AVVIATO" ] || { echo "::error::Estrazione non avviata: $OUT"; exit 1; }
-            ESITO=""
-            for i in $(seq 1 15); do
-              sleep 5
-              ESITO=$(srv stato "$Z") || ESITO=""
-              case "$ESITO" in OK*|ERRORE*) break ;; esac
-            done
-            echo "Estrazione: ${ESITO:-nessuna risposta}"
-            case "$ESITO" in
-              OK*) ;;
-              ERRORE*) echo "::error::Estrazione non riuscita: $ESITO"; exit 1 ;;
-              *) echo "::notice::Pacchetto grande: l'estrazione prosegue sul server ($ESITO), l'esito lo controlla la prossima pubblicazione" ;;
-            esac
-            if [ -n "$PRIMA" ]; then
-              echo "::error::Una pubblicazione precedente non e' stata estratta del tutto (si ripara con questa): $PRIMA"
-              exit 1
-            fi
-            exit 0
-          fi
-          echo "Estrazione del pacchetto sul server, a lotti…"
-          start=0
-          for i in $(seq 1 200); do
-            OUT=$(curl -fsS --max-time 180 "https://anteprima.tuttoitalia.ch/unzip.php?k=ttdeploy2026&z=deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT&start=$start") \
-              || { echo "::error::richiesta di estrazione non riuscita"; exit 1; }
-            echo "lotto da $start -> $OUT"
-            case "$OUT" in
-              "OK "*) echo "Estrazione completata: $OUT"; exit 0 ;;
-              "NEXT "*) start=$(echo "$OUT" | awk '{print $2}') ;;
-              *) echo "::error::Estrazione non riuscita: $OUT"; exit 1 ;;
-            esac
-          done
-          echo "::error::Estrazione non terminata entro i lotti previsti"; exit 1
+        run: bash scripts/estrai-server.sh "deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 
       # unzip.php aggiunge e sovrascrive ma non cancella. Le pagine dell'archivio delle rubriche
       # (rubrica/<slug>/pagina/<n>) che la build non ha piu', per esempio perche' una rubrica e'

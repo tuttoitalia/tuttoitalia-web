@@ -6,8 +6,10 @@
 # Perche': unzip.php estraeva a lotti di 1000 file e il runner GitHub restava ad aspettare
 # (circa 17 minuti per un deploy completo da 100.000 file, minuti di Actions pagati). Il limite
 # e' la scrittura su NFS di ogni file (circa 160 file al secondo con un solo processo, circa 480
-# con 8 in parallelo). Qui l'estrazione gira in background con 8 processi: il runner la avvia,
-# aspetta al massimo un minuto e se ne va; il risultato lo legge la pubblicazione successiva.
+# con 8 in parallelo). Qui l'estrazione gira in background con 8 processi PHP da riga di comando
+# (deploy-estrai-parte.php, accanto a questo script): il runner la avvia, aspetta al massimo un
+# minuto e se ne va; il risultato lo legge la pubblicazione successiva (scripts/estrai-server.sh).
+# Tutte le pubblicazioni (ricostruzione, articolo veloce, eventi) passano da questa coda.
 #
 # Lo lancia SOLO la chiave SSH della GitHub Action, con command= in ~/.ssh/authorized_keys:
 # il comando richiesto arriva in SSH_ORIGINAL_COMMAND e accetta solo queste forme:
@@ -17,7 +19,10 @@
 #
 # Stesse garanzie di unzip.php: PRIMA le risorse (js, css, immagini, font, json), POI le pagine
 # (.html, .txt, .htaccess); deploy-manifest.json si aggiorna solo a estrazione riuscita (un deploy
-# fallito si ripara da solo al giro dopo: si ricaricano tutti i file cambiati). Le pubblicazioni si
+# fallito si ripara da solo al giro dopo: si ricaricano tutti i file cambiati). Il manifest nuovo
+# si legge dal pacchetto, mai dal file condiviso _deploy-manifest.next.json: due pubblicazioni
+# vicine se lo sovrascrivevano (19.10.2026). Per i file non contenuti nel pacchetto resta
+# l'impronta del manifest online, cioe' quella del file davvero presente sul server. Le pubblicazioni si
 # estraggono una alla volta, nell'ordine in cui sono arrivate. Dopo le pagine si tolgono le pagine
 # d'archivio elencate in deploy-<run>-<tentativo>-elimina.txt (scripts/solo-cambiati.mjs).
 set -u
@@ -40,11 +45,10 @@ estrai_elenco() {
   [ "$righe" -eq 0 ] && return 0
   tmp=$(mktemp -d "$BASE/parti.XXXXXX")
   n=$(( righe / PARALLELI + 1 ))
-  # unzip legge gli argomenti come modelli: [ * ? vanno resi letterali
-  sed -e 's/\[/[[]/g' -e 's/\*/[*]/g' -e 's/?/[?]/g' "$elenco" | split -l "$n" - "$tmp/p."
+  split -l "$n" "$elenco" "$tmp/p."
   local pids=()
   for p in "$tmp"/p.*; do
-    ( cd "$SITO" && xargs unzip -o -qq "$zip" < "$p" ) &
+    php "$(dirname "$0")/deploy-estrai-parte.php" "$zip" "$p" "$SITO" &
     pids+=($!)
   done
   for pid in "${pids[@]}"; do wait "$pid" || fallito=1; done
@@ -59,7 +63,7 @@ estrai() {
   [ -f "$zip" ] || { echo "ERRORE NO_ZIP" > "$st.stato"; return; }
   nomi="$st.nomi"
   unzip -Z1 "$zip" > "$nomi" 2>>"$st.log" || { echo "ERRORE pacchetto illeggibile" > "$st.stato"; return; }
-  grep -v '/$' "$nomi" > "$nomi.file"
+  grep -v '/$' "$nomi" | grep -vx '_deploy-manifest\.next\.json' > "$nomi.file"
   # Le cartelle prima di tutto: due unzip in parallelo che creano la stessa cartella possono
   # scartare un file ("checkdir error"). mkdir -p non sbaglia mai se la cartella c'e' gia'.
   grep '/' "$nomi.file" | sed 's|/[^/]*$||' | sort -u > "$nomi.dir"
@@ -72,7 +76,19 @@ estrai() {
   echo "$(ora) risorse estratte" >> "$st.log"
   estrai_elenco "$nomi.pag" "$zip" 2>>"$st.log" || { echo "ERRORE estrazione delle pagine" > "$st.stato"; return; }
   echo "$(ora) pagine estratte" >> "$st.log"
-  [ -f "$SITO/_deploy-manifest.next.json" ] && mv -f "$SITO/_deploy-manifest.next.json" "$SITO/deploy-manifest.json"
+  if unzip -p "$zip" _deploy-manifest.next.json > "$st.man" 2>/dev/null && [ -s "$st.man" ]; then
+    [ -s "$SITO/deploy-manifest.json" ] || echo '{"file":{}}' > "$SITO/deploy-manifest.json"
+    if jq -c --slurpfile c "$SITO/deploy-manifest.json" --rawfile l "$nomi.file" '
+        ($l | split("\n") | map(select(length > 0) | {key: ., value: true}) | from_entries) as $in
+        | ($c[0].file // {}) as $cf
+        | .file |= with_entries(if $in[.key] then . elif $cf[.key] != null then .value = $cf[.key] else empty end)
+      ' "$st.man" > "$SITO/deploy-manifest.json.nuovo" 2>>"$st.log"; then
+      mv -f "$SITO/deploy-manifest.json.nuovo" "$SITO/deploy-manifest.json"
+    else
+      rm -f "$SITO/deploy-manifest.json.nuovo"
+      echo "$(ora) manifest non aggiornato (jq)" >> "$st.log"
+    fi
+  fi
   # Pagine d'archivio che la build non ha piu': solo percorsi relativi, mai fuori dal sito.
   if [ -f "$SITO/$nome-elimina.txt" ]; then
     while IFS= read -r p || [ -n "$p" ]; do
@@ -83,7 +99,7 @@ estrai() {
     done < "$SITO/$nome-elimina.txt"
     rm -f "$SITO/$nome-elimina.txt"
   fi
-  rm -f "$zip" "$nomi" "$nomi.file" "$nomi.dir" "$nomi.ris" "$nomi.pag"
+  rm -f "$zip" "$nomi" "$nomi.file" "$nomi.dir" "$nomi.ris" "$nomi.pag" "$st.man"
   echo "OK $((ris + pag)) file in $(( $(date +%s) - t0 )) s, $tolti pagine d'archivio tolte" > "$st.stato"
   echo "$(ora) $(cat "$st.stato")" >> "$st.log"
 }
