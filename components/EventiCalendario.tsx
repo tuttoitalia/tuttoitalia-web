@@ -366,9 +366,10 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
         ))}
 
         {q.trim() && passati.length > 0 && (
-          <section className="mt-12">
-            <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">
-              {t.giaSvolte} <span className="text-adlabel font-sans font-normal text-[16px]">({passati.length})</span>
+          // Archivio staccato dalle date in programma: piu' spazio e filo nero sopra (21.10.2026)
+          <section className="mt-20 border-t-2 border-ink pt-5">
+            <h2 className="font-sans font-extrabold text-ink text-[24px] sm:text-[28px] tracking-[-.025em] mb-4">
+              <span className="text-[#c8102e] dark:text-primary">{ARCHIVIO[lang]}</span> · {t.giaSvolte} <span className="text-meta font-medium text-[16px] tracking-normal">({passati.length})</span>
             </h2>
             <div className="space-y-3">{(passatiTutti ? passati : passati.slice(0, 20)).map(e => <CardRiga key={e.id} e={e} conAnno />)}</div>
             {!passatiTutti && passati.length > 20 && (
@@ -740,6 +741,8 @@ function CardFoto({ e }: { e: Evento }) {
     </article>
   )
 }
+
+const ARCHIVIO: Record<Lang, string> = { it: 'Archivio', de: 'Archiv', fr: 'Archives', en: 'Archive' }
 
 // --- Testi della versione B, nelle quattro lingue ---------------------------
 const TB: Record<Lang, { etichetta: string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
