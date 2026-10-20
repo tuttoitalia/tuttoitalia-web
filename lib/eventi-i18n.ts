@@ -117,6 +117,12 @@ const CITTA: Nome[] = [
   n('Varsavia', 'Warschau', 'Varsovie', 'Warsaw'), n('Praga', 'Prag', 'Prague', 'Prague'),
   n('Lisbona', 'Lissabon', 'Lisbonne', 'Lisbon'), n('Atene', 'Athen', 'Athènes', 'Athens'),
   n('Copenaghen', 'Kopenhagen', 'Copenhague', 'Copenhagen'), n('Anversa', 'Antwerpen', 'Anvers', 'Antwerp'),
+  // aggiunte con la pulizia delle citta' a database (21.10.2026)
+  n('Barcellona', 'Barcelona', 'Barcelone', 'Barcelona'), n('Salisburgo', 'Salzburg', 'Salzbourg', 'Salzburg'),
+  n('Dresda', 'Dresden', 'Dresde', 'Dresden'), n('Friburgo in Brisgovia', 'Freiburg im Breisgau', 'Fribourg-en-Brisgau', 'Freiburg im Breisgau'),
+  n('Murten', 'Murten', 'Morat', 'Murten'), n('Edimburgo', 'Edinburgh', 'Édimbourg', 'Edinburgh'), n('Cracovia', 'Krakau', 'Cracovie', 'Krakow'),
+  n('Lione', 'Lyon', 'Lyon', 'Lyon'), n('Lipsia', 'Leipzig', 'Leipzig', 'Leipzig'), n('Tolone', 'Toulon', 'Toulon', 'Toulon'),
+  n('Zagabria', 'Zagreb', 'Zagreb', 'Zagreb'), n('Belgrado', 'Belgrad', 'Belgrade', 'Belgrade'), n('Bucarest', 'Bukarest', 'Bucarest', 'Bucharest'),
 ]
 
 const PAESI: Record<string, Nome & { inDe: string; inFr: string; inEn: string }> = {
