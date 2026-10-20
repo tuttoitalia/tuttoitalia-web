@@ -112,13 +112,14 @@ const ARTICOLI_SU: Record<Lang, string> = {
 
 // Riga orizzontale "wide-post", come nelle pagine rubrica
 function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
-  const img = a.thumb || a.image
+  // foto grande originale (Cirano, 20.10.2026: niente copertine piccole sgranate); il gestionale sceglie il taglio sulla stessa foto
+  const img = a.image || a.thumb
   return (
     <div className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8 md:mt-10">
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, { objectPosition: a.tag_pos || CENTRO })} />
+          <img {...imgProps(img, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.tag_pos || CENTRO })} />
         )}
       </Link>
       <div>

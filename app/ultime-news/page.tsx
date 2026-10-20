@@ -22,9 +22,9 @@ export default function UltimeNewsPage() {
         {arts.slice(0, 6).map((a, i) => (
           <div key={a.id} className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8">
             <Link href={`/news/${a.slug}`} className="block zoom-foto">
-              {(a.thumb || a.image) && (
+              {(a.image || a.thumb) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img {...imgProps(a.thumb || a.image!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image)} />
+                <img {...imgProps(a.image || a.thumb!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.image ? a.focus_image : a.focus_thumb)} />
               )}
             </Link>
             <div>
@@ -55,9 +55,9 @@ export default function UltimeNewsPage() {
         {arts.slice(6).map(a => (
           <div key={a.id} className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8">
             <Link href={`/news/${a.slug}`} className="block zoom-foto">
-              {(a.thumb || a.image) && (
+              {(a.image || a.thumb) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img {...imgProps(a.thumb || a.image!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image)} />
+                <img {...imgProps(a.image || a.thumb!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.image ? a.focus_image : a.focus_thumb)} />
               )}
             </Link>
             <div>

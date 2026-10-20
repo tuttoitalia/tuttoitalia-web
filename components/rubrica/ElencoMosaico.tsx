@@ -36,7 +36,8 @@ const MOSAICO = [
 
 // Riga dell'elenco (2 colonne): miniatura a sinistra, titolo e "Leggi l'articolo" a destra (niente data).
 function RigaElenco({ a }: { a: Articolo }) {
-  const img = a.thumb || a.image
+  // foto grande originale (Cirano, 20.10.2026: niente copertine piccole sgranate); il gestionale sceglie il taglio sulla stessa foto
+  const img = a.image || a.thumb
   // Notizie su eventi di cui tuttoItalia e' Official Media Partner: riga in evidenza, con la foto
   // grande il doppio (240 x 160 contro 120 x 80), titolo piu' grande, cornice gialla arrotondata e
   // l'etichetta. Sotto i 1280 px la colonna e' stretta: foto sopra e testo sotto invece che affiancati.
@@ -45,7 +46,7 @@ function RigaElenco({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className={`group my-4 flex flex-col gap-3 p-3 sm:p-4 xl:flex-row xl:items-start xl:gap-4 ${CORNICE_MEDIA_PARTNER}`}>
         {img ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1280px) 240px, 300px', [240, 480])} alt="" loading="lazy" className="aspect-[3/2] w-full max-w-[300px] shrink-0 rounded-lg object-cover xl:w-[240px]" style={{ objectPosition: a.rubrica_pos || CENTRO }} />
+          <img {...imgProps(img, '(min-width: 1280px) 240px, 300px', [320, 480, 640])} alt="" loading="lazy" className="aspect-[3/2] w-full max-w-[300px] shrink-0 rounded-lg object-cover xl:w-[240px]" style={{ objectPosition: a.rubrica_pos || CENTRO }} />
         ) : <span className="aspect-[3/2] w-full max-w-[300px] shrink-0 rounded-lg bg-line xl:w-[240px]" />}
         <span className="min-w-0">
           <BadgeMediaPartner className="mb-2" />

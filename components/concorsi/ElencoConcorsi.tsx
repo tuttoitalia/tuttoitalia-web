@@ -44,18 +44,19 @@ function CardInEvidenza({ c, fase, evento, lang }: { c: ConcorsoPubblico; fase: 
   const estrazione = fmtDataOra(c.data_estrazione, lang, true)
   const apre = fase === 'non_ancora' ? fmtDataOra(c.data_inizio, lang, true) : ''
   return (
-    <article className="grid overflow-hidden rounded-2xl border border-line bg-card shadow-[0_10px_30px_-18px_rgba(0,0,0,.45)] md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
-        <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} larghezza={c.immagine_larghezza} priorita
-          className="aspect-[16/10] md:aspect-auto md:h-full md:min-h-[340px]" />
+    // Locandina verticale 4:5 a riempimento accanto al testo, come nella simulazione approvata da Cirano (20.10.2026)
+    <article className="grid grid-cols-[110px_minmax(0,1fr)] gap-4 rounded-2xl border border-line bg-card p-3.5 shadow-[0_10px_30px_-18px_rgba(0,0,0,.45)] sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:p-4">
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="block self-start">
+        <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} larghezza={c.immagine_larghezza} priorita riempi
+          className="aspect-[4/5] rounded-xl" />
       </Link>
-      <div className="flex min-w-0 flex-col p-6 sm:p-8">
+      <div className="flex min-w-0 flex-col py-1 sm:py-3 sm:pr-4">
         <div className="flex flex-wrap items-center gap-2">
           <BadgeFaseLive slug={c.slug} fase={fase} lang={lang} />
           {fase === 'aperto' && <ChiudeTra quando={c.data_fine || c.data_estrazione} lang={lang} />}
         </div>
         {premio && <p className="mt-4 font-cooper text-[14px] font-bold uppercase tracking-[.1em] text-primary">{premio}</p>}
-        <h3 className="mt-1.5 font-cooper text-[28px] font-bold leading-[32px] tracking-[-.01em] text-ink sm:text-[32px] sm:leading-[36px]">
+        <h3 className="mt-1.5 font-cooper text-[24px] font-bold leading-[27px] tracking-[-.01em] text-ink sm:text-[34px] sm:leading-[37px]">
           <Link href={href} className="hover:text-primary">{c.titolo}</Link>
         </h3>
         <ul className="mt-4 space-y-1.5">

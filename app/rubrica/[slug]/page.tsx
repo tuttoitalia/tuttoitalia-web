@@ -79,14 +79,14 @@ function NotizieSottoApertura({ articoli }: { articoli: Articolo[] }) {
   return (
     <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 border-t border-line">
       {articoli.map(a => {
-        const img = a.thumb || a.image
+        const img = a.image || a.thumb
         return (
           <li key={a.id} className="border-b border-line py-4">
             <Link href={`/news/${a.slug}`} className="flex gap-4 group">
               {img && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img {...imgProps(img, '140px', [160, 280])} alt="" loading="lazy" className="w-[120px] h-[80px] flex-none rounded object-cover"
-                  style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, { objectPosition: a.rubrica_pos || CENTRO })} />
+                <img {...imgProps(img, '140px', [160, 280, 320])} alt="" loading="lazy" className="w-[120px] h-[80px] flex-none rounded object-cover"
+                  style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || CENTRO })} />
               )}
               <span className="min-w-0">
                 {nomeCat(a) && <span className="uppercase-cat block">{nomeCat(a)}</span>}
@@ -181,14 +181,15 @@ function Apertura({ a }: { a: Articolo }) {
 
 // Card della griglia (2-3 colonne): foto bassa, categoria, titolo, «Leggi l'articolo». Niente sottotitolo ne' data.
 function CardCompatta({ a }: { a: Articolo }) {
-  const img = a.thumb || a.image
+  // foto grande originale (Cirano, 20.10.2026: niente copertine piccole sgranate); il gestionale sceglie il taglio sulla stessa foto
+  const img = a.image || a.thumb
   const mp = articoloMediaPartner(a)  // notizia su un evento Official Media Partner: cornice gialla ed etichetta
   return (
     <div className={mp ? `flex flex-col p-3 ${CORNICE_MEDIA_PARTNER}` : 'flex flex-col'}>
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, { objectPosition: a.rubrica_pos || CENTRO })} />
+          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || CENTRO })} />
         )}
       </Link>
       <div className="mt-2.5 flex items-center gap-2 flex-wrap">

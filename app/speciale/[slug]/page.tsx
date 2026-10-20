@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 function Riga({ a, eager = false }: { a: Articolo; eager?: boolean }) {
-  const img = a.thumb || a.image
+  const img = a.image || a.thumb
   return (
     <div className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8 md:mt-10">
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
