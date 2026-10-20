@@ -42,13 +42,14 @@ const META: Record<Lang, { title: string; desc: string; og: string; keywords: st
 // con gli anni calcolati alla build (a gennaio diventa "2027 e 2028").
 const ANNO = Number(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }).slice(0, 4))
 const C: Record<Lang, {
-  titolo: string; desc: string; h1: string; sotto: (n: number, prossimo: string) => string; prossimi: string; perCitta: string
+  titolo: string; desc: string; h1: string; h1Mondo: string; sotto: (n: number, prossimo: string) => string; prossimi: string; perCitta: string
   faqTitolo: string; qAnno: string; rAnno: (n: number, elenco: string) => string; qCitta: (c: string) => string; rCitta: (elenco: string) => string; qBiglietti: string; rBiglietti: string
 }> = {
   it: {
     titolo: `Concerti italiani in Svizzera ${ANNO} e ${ANNO + 1}: date e biglietti`,
     desc: `Tutti i concerti italiani in Svizzera nel ${ANNO} e nel ${ANNO + 1}: date, sale e biglietti a Zurigo, Basilea, Berna, Ginevra e Lugano. Più opera, teatro e feste.`,
     h1: `Concerti italiani in Svizzera ${ANNO} e ${ANNO + 1}`,
+    h1Mondo: `Concerti italiani nel mondo ${ANNO} e ${ANNO + 1}`,
     sotto: (n, p) => `${n} concerti italiani in calendario in Svizzera. Il prossimo: ${p}. Qui sotto anche spettacoli, opera e feste.`,
     prossimi: 'I prossimi concerti italiani in Svizzera', perCitta: 'Concerti per città',
     faqTitolo: 'Domande frequenti sui concerti', qAnno: `Quali concerti italiani ci sono in Svizzera nel ${ANNO}?`,
@@ -60,6 +61,7 @@ const C: Record<Lang, {
     titolo: `Italienische Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}: Daten und Tickets`,
     desc: `Alle italienischen Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}: Daten, Hallen und Tickets in Zürich, Basel, Bern, Genf und Lugano. Dazu Oper, Theater und Feste.`,
     h1: `Italienische Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}`,
+    h1Mondo: `Italienische Konzerte weltweit ${ANNO} und ${ANNO + 1}`,
     sotto: (n, p) => `${n} italienische Konzerte in der Schweiz im Kalender. Das nächste: ${p}. Weiter unten auch Shows, Oper und Feste.`,
     prossimi: 'Die nächsten italienischen Konzerte in der Schweiz', perCitta: 'Konzerte nach Stadt',
     faqTitolo: 'Häufige Fragen zu den Konzerten', qAnno: `Welche italienischen Konzerte gibt es ${ANNO} in der Schweiz?`,
@@ -71,6 +73,7 @@ const C: Record<Lang, {
     titolo: `Concerts italiens en Suisse ${ANNO} et ${ANNO + 1} : dates et billets`,
     desc: `Tous les concerts italiens en Suisse en ${ANNO} et ${ANNO + 1} : dates, salles et billets à Zurich, Bâle, Berne, Genève et Lugano. Et aussi opéra, théâtre et fêtes.`,
     h1: `Concerts italiens en Suisse ${ANNO} et ${ANNO + 1}`,
+    h1Mondo: `Concerts italiens dans le monde ${ANNO} et ${ANNO + 1}`,
     sotto: (n, p) => `${n} concerts italiens en Suisse au calendrier. Le prochain : ${p}. Plus bas, aussi les spectacles, l’opéra et les fêtes.`,
     prossimi: 'Les prochains concerts italiens en Suisse', perCitta: 'Concerts par ville',
     faqTitolo: 'Questions fréquentes sur les concerts', qAnno: `Quels concerts italiens y a-t-il en Suisse en ${ANNO} ?`,
@@ -82,6 +85,7 @@ const C: Record<Lang, {
     titolo: `Italian concerts in Switzerland ${ANNO} and ${ANNO + 1}: dates and tickets`,
     desc: `All Italian concerts in Switzerland in ${ANNO} and ${ANNO + 1}: dates, venues and tickets in Zurich, Basel, Bern, Geneva and Lugano. Plus opera, theatre and celebrations.`,
     h1: `Italian concerts in Switzerland ${ANNO} and ${ANNO + 1}`,
+    h1Mondo: `Italian concerts worldwide ${ANNO} and ${ANNO + 1}`,
     sotto: (n, p) => `${n} Italian concerts in Switzerland on the calendar. Next up: ${p}. Shows, opera and celebrations further down.`,
     prossimi: 'Upcoming Italian concerts in Switzerland', perCitta: 'Concerts by city',
     faqTitolo: 'Frequently asked questions about the concerts', qAnno: `Which Italian concerts are there in Switzerland in ${ANNO}?`,
@@ -164,7 +168,7 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }} />
       <EventiCalendario eventi={eventi} lang={lang}
-        {...(conc.length ? { h1: c.h1, sottotitolo: c.sotto(conc.length, descrivi(conc[0], lang)) } : {})} />
+        {...(conc.length ? { h1: c.h1, h1Mondo: c.h1Mondo, sottotitolo: c.sotto(conc.length, descrivi(conc[0], lang)) } : {})} />
       {conc.length > 0 && (
         // HTML statico: i filtri del calendario sono JavaScript, questa lista la leggono anche i motori
         <section className="container-tt mt-14">

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { createContext, useContext } from 'react'
@@ -41,7 +41,7 @@ const normTesto = (s: string) => (s || '').toLowerCase().normalize('NFD').replac
 const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // h1/sottotitolo: la pagina calendario li passa costruiti sui dati (SEO "concerti italiani in Svizzera")
-export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo }: { eventi: Evento[]; lang?: Lang; h1?: string; sottotitolo?: string }) {
+export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sottotitolo }: { eventi: Evento[]; lang?: Lang; h1?: string; h1Mondo?: string; sottotitolo?: string }) {
   const t = TE[lang]
   const [q, setQ] = useState('')
   // Filtri a scelta multipla, come sul calendario di concorsi.tuttoitalia.ch (Base44):
@@ -183,17 +183,18 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
   // «In evidenza»: i Media Partner in programma (nel paese scelto), fino a cinque
   // Un artista con piu' date (Brignano: Berna, Zurigo, Zurigo in tre sere) occupa un posto solo: la sua
   // prima data, con il numero delle altre. Stesso titolo o stessa locandina = stesso artista.
+  const oggiIso = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
   const evidenza = useMemo(() => {
     const chiave = (e: Evento) => e.title.trim().toLowerCase()
     const scelti: { e: Evento; altre: number }[] = []
     for (const e of nelPaese) {
-      if (!e.mediaPartner || !e.image) continue
+      if (!e.mediaPartner || !e.image || (e.date && e.date < oggiIso)) continue
       const gia = scelti.find(x => chiave(x.e) === chiave(e) || x.e.image === e.image)
       if (gia) gia.altre++
       else scelti.push({ e, altre: 0 })
     }
-    return scelti.slice(0, 5)
-  }, [nelPaese])
+    return scelti
+  }, [nelPaese, oggiIso])
   const mostraEvidenza = !q.trim() && !soloMP && evidenza.length > 0 && (vista === 'lista' || vista === 'griglia') && !cittaSel.length
 
   return (
@@ -201,10 +202,10 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
     <div className="bg-[#f4f2ed] dark:bg-transparent pb-4">
       {/* ===== APERTURA ===== */}
       <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-9 sm:pt-12">
-        <div className="grid lg:grid-cols-[1fr_auto] gap-6 lg:gap-10 items-end">
+        <div className="grid gap-6 items-end">
           <div>
             <p className="font-sans font-bold text-[11.5px] tracking-[.14em] uppercase text-[#c8102e] dark:text-primary mb-3">{B.etichetta}</p>
-            <h1 className="font-sans font-black text-ink text-[34px] sm:text-[50px] leading-[1.02] tracking-[-.035em] max-w-[820px]">{h1 || t.h1}</h1>
+            <h1 className="font-sans font-black text-ink text-[34px] sm:text-[44px] xl:text-[50px] leading-[1.02] tracking-[-.035em] lg:whitespace-nowrap">{(!paesiSel.includes('Svizzera') && h1Mondo) || h1 || t.h1}</h1>
             <p className="font-sans text-corpo text-[16px] sm:text-[17px] leading-[1.5] mt-3.5 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>
             <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
               className="inline-flex items-center gap-1.5 mt-4 bg-card border border-line rounded-full px-4 h-[36px] text-ink text-[13.5px] font-semibold hover:border-ink transition-colors">
@@ -212,7 +213,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
           </div>
-          <div className="flex gap-7 lg:text-right">
+          <div className="flex gap-7">
             <div><b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[34px] leading-none tracking-[-.03em]">{nelPaese.length}</b><span className="font-sans text-[12.5px] text-meta">{B.nApp}</span></div>
             <div><b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[34px] leading-none tracking-[-.03em]">{nCitta}</b><span className="font-sans text-[12.5px] text-meta">{B.nCitta}</span></div>
             {nMP > 0 && <div><b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[34px] leading-none tracking-[-.03em]">{nMP}</b><span className="font-sans text-[12.5px] text-meta">Media Partner</span></div>}
@@ -309,9 +310,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, sottotitolo 
             <h2 className="font-sans font-extrabold text-ink text-[24px] sm:text-[26px] tracking-[-.02em]">{B.evidenza}</h2>
             <button onClick={() => setSoloMP(true)} className="font-sans font-semibold text-[13.5px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">{B.tuttiMP} ›</button>
           </div>
-          <div className={`grid gap-4 ${evidenza.length >= 3 ? 'md:grid-cols-[1.3fr_1fr_1fr]' : evidenza.length === 2 ? 'md:grid-cols-2' : ''}`}>
-            {evidenza.map((x, i) => <CardEvidenza key={x.e.id} e={x.e} altre={x.altre} grande={i === 0 && evidenza.length >= 3} />)}
-          </div>
+          <EvidenzaRotante key={evidenza.map(x => x.e.id).join(',')} pool={evidenza} />
         </section>
       )}
 
@@ -759,13 +758,56 @@ function TitoloMese({ label, n }: { label: string; n: number }) {
   )
 }
 
+// «In evidenza» che gira come il muro dei Media Partner (eventi.tuttoitalia.ch/mediapartner): cinque posti,
+// ogni 3 secondi una locandina si ribalta e lascia il posto al prossimo evento in cui siamo Media Partner
+// (solo eventi non ancora avvenuti, un posto per artista). Con cinque eventi o meno resta ferma.
+// Niente rotazione per chi chiede meno movimento (prefers-reduced-motion) o con la scheda nascosta.
+function EvidenzaRotante({ pool }: { pool: { e: Evento; altre: number }[] }) {
+  const N = Math.min(5, pool.length)
+  const [mostrati, setMostrati] = useState<number[]>(() => Array.from({ length: N }, (_, i) => i))
+  const [anim, setAnim] = useState<{ s: number; fase: 'out' | 'in' } | null>(null)
+  const coda = useRef(N)
+  const posto = useRef(0)
+  useEffect(() => {
+    if (pool.length <= N || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let t: ReturnType<typeof setTimeout>
+    const id = setInterval(() => {
+      if (document.hidden) return
+      const s = posto.current % N
+      posto.current++
+      setAnim({ s, fase: 'out' })
+      t = setTimeout(() => {
+        setMostrati(m => {
+          let k = coda.current, giri = 0
+          while (m.includes(k % pool.length) && giri++ < pool.length) k++
+          coda.current = k + 1
+          const n = [...m]; n[s] = k % pool.length
+          return n
+        })
+        setAnim({ s, fase: 'in' })
+        requestAnimationFrame(() => requestAnimationFrame(() => setAnim(null)))
+      }, 380)
+    }, 3000)
+    return () => { clearInterval(id); clearTimeout(t) }
+  }, [pool.length, N])
+  return (
+    <div className={`grid gap-4 [perspective:1100px] ${N >= 3 ? 'md:grid-cols-[1.3fr_1fr_1fr]' : N === 2 ? 'md:grid-cols-2' : ''}`}>
+      {mostrati.map((idx, s) => {
+        const x = pool[idx]
+        const cls = anim?.s === s ? (anim.fase === 'out' ? '[transform:rotateX(88deg)] opacity-0' : '[transform:rotateX(-88deg)] opacity-0') : ''
+        return <CardEvidenza key={s} e={x.e} altre={x.altre} grande={s === 0 && N >= 3} cls={cls} />
+      })}
+    </div>
+  )
+}
+
 // Locandina grande di «In evidenza»: foto piena, sfumatura, etichetta dorata, titolo bianco
-function CardEvidenza({ e, grande, altre = 0 }: { e: Evento; grande: boolean; altre?: number }) {
+function CardEvidenza({ e, grande, altre = 0, cls = '' }: { e: Evento; grande: boolean; altre?: number; cls?: string }) {
   const lang = useContext(LinguaCtx)
   const B = TB[lang]
   const href = eventoPathL(e.slug, lang)
   return (
-    <article className={`group relative rounded-[22px] overflow-hidden bg-night ${grande ? 'md:row-span-2 min-h-[440px] md:min-h-[560px]' : 'min-h-[320px] md:min-h-[272px]'}`}>
+    <article className={`group relative rounded-[22px] overflow-hidden bg-night transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(.42,.16,.2,1)] [backface-visibility:hidden] ${grande ? 'md:row-span-2 min-h-[440px] md:min-h-[560px]' : 'min-h-[320px] md:min-h-[272px]'} ${cls}`}>
       <Link href={href} className="absolute inset-0" aria-label={e.title}>
         {e.image && (
           // eslint-disable-next-line @next/next/no-img-element
