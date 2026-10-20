@@ -284,8 +284,12 @@ export default function BannerSlot({
   // e la scritta "Pubblicità" dentro la cornice: si vede subito che è pubblicità.
   // Vale per tutti i banner immagine, anche orizzontali e il leaderboard in testata.
   const incorniciato = !!(banner?.imageUrl || (!banner && placeholder))
+  // La cornice segue la forma del creativo (Cirano, 21.10.2026): quadrata attorno a un banner
+  // quadrato, rettangolare attorno a uno rettangolare, invece di occupare sempre tutta la larghezza.
+  // Il leaderboard in testata resta a tutta larghezza (ha gia' la sua proporzione, LEADER_BOX).
+  const aderente = incorniciato && variant !== 'leaderboard' ? ' w-fit max-w-full mx-auto' : ''
   const boxClass = incorniciato
-    ? 'rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4'
+    ? `rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4${aderente}`
     : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''
 
   // Proporzione della cornice in testata sul telefono: quella del creativo mostrato (vedi LEADER_BOX).
