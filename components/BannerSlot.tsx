@@ -85,7 +85,7 @@ function proporzioneDaNome(src?: string | null): string | null {
 // l'inventario commerciale, che resta la fonte di verità di cosa si vende.
 //
 // Gli slot che NON compaiono in questa tabella (tag-top, tag-mid, ultime-mid,
-// eventi-hub, evento-sidebar, chiedi-bottom) non hanno una posizione a listino:
+// eventi-hub, chiedi-bottom) non hanno una posizione a listino:
 // restano volutamente senza corrispondenza, così un banner venduto per una
 // posizione non finisce anche in pagine che il cliente non ha comprato.
 const POSIZIONE_GESTIONALE: Record<string, string> = {
@@ -99,6 +99,8 @@ const POSIZIONE_GESTIONALE: Record<string, string> = {
   'rubrica-elenco': 'rubrica_square_bottom',
   'articolo-banner': 'articolo_leaderboard',
   'articolo-sidebar': 'articolo_bottom_news',
+  // Scheda evento, colonna destra: posizione a listino "Pagina evento · Sidebar evento" (20.10.2026)
+  'evento-sidebar': 'evento_sidebar',
   // Rubrica Eventi: altri spazi nel mosaico dell'elenco, stessa posizione venduta "Square elenco".
   // Non ripetono mai la campagna gia' mostrata nella pagina (vedi prop "unico").
   'rubrica-elenco-2': 'rubrica_square_bottom',
