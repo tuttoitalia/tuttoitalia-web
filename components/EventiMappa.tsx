@@ -151,7 +151,8 @@ export default function EventiMappa({ eventi, tutti, lang = 'it' }: { eventi: Ev
       if (punti.length) {
         const b = L.latLngBounds(punti).pad(0.12)
         const lontani = punti.length < tutti.length
-        map.setMinZoom(lontani ? 2 : Math.max(2, Math.min(6, map.getBoundsZoom(b))))
+        map.setMinZoom(2)   // prima: getBoundsZoom non scende sotto il minimo attuale
+        if (!lontani) map.setMinZoom(Math.max(2, Math.min(6, map.getBoundsZoom(b))))
         map.fitBounds(b, { maxZoom: 10 })
       }
     }
