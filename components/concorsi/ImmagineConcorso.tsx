@@ -27,11 +27,14 @@ type Props = {
   priorita?: boolean
   /** Larghezza reale dell'immagine in px, se nota (archivio storico). */
   larghezza?: number | null
+  /** Foto a riempimento (object-cover), senza sfondo sfocato: le miniature dell'archivio, come nella
+   *  simulazione approvata da Cirano (20.10.2026). */
+  riempi?: boolean
 }
 
 const SVG = /\.svg(\?|#|$)|^data:image\/svg/i
 
-export default function ImmagineConcorso({ src, alternativa = null, alt = '', className = 'aspect-[16/10] rounded-2xl', priorita = false, larghezza = null }: Props) {
+export default function ImmagineConcorso({ src, alternativa = null, alt = '', className = 'aspect-[16/10] rounded-2xl', priorita = false, larghezza = null, riempi = false }: Props) {
   const elenco = [src, alternativa].filter((u, i, a): u is string => !!u && a.indexOf(u) === i)
   const [scartate, setScartate] = useState(0)
   const [rilevataPiccola, setRilevataPiccola] = useState(false)
@@ -54,6 +57,16 @@ export default function ImmagineConcorso({ src, alternativa = null, alt = '', cl
     else controllaMisura(img)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attuale])
+
+  if (attuale && riempi) {
+    return (
+      <div className={`relative overflow-hidden bg-night ${className}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img ref={principale} src={attuale} alt={alt} loading={priorita ? 'eager' : 'lazy'} decoding="async" fetchPriority={priorita ? 'high' : 'auto'}
+          onError={() => setScartate(n => n + 1)} className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
+      </div>
+    )
+  }
 
   if (attuale && piccola) {
     return (

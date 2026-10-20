@@ -34,6 +34,21 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Colori come CANALI RGB (spazio-separati): così Tailwind può applicare
    l'opacità con rgb(var(--x) / <alpha-value>) e le classi tipo bg-primary/5
    funzionano. Nel CSS diretto qui sotto i token vanno usati con rgb(var(--x)). */
@@ -419,6 +434,11 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 /* titoli, luoghi e nomi molto lunghi (una parola sola piu' larga dello schermo) vanno a capo invece di uscire dalla pagina
    o di venire tagliati dentro le card; il testo scritto nel gestionale (.article-body) ci pensa gia' da solo */
 .conc-pagina { overflow-wrap: anywhere; }
+/* Pagine concorsi: titoli, numeri e bottoni in Barlow Condensed come nella simulazione approvata da
+   Cirano (20.10.2026). Font self-hosted in public/fonts (licenza SIL OFL). */
+.conc-pagina .font-cooper, .conc-pagina .conc-btn { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .005em; }
+.conc-pagina .conc-btn { font-size: 18px; font-weight: 700; }
+.conc-pagina .conc-btn-piccolo { font-size: 16px; }
 .conc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 24px; border-radius: 9999px; border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; font-family: 'Cooper Hewitt', sans-serif; font-size: 15px; font-weight: 600; line-height: 22px; text-align: center; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
 .conc-btn:hover { background: #a50b0b; border-color: #a50b0b; color: #fff; }
 .conc-btn:disabled { opacity: .6; cursor: progress; }

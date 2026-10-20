@@ -63,11 +63,11 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
             <li key={r.id} hidden={!visibile} className="border-b border-line">
               <div className="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-3 sm:grid-cols-[160px_minmax(0,1fr)_auto]">
                 <Link href={r.href} tabIndex={-1} aria-hidden="true" className="block">
-                  <ImmagineConcorso src={r.img} alternativa={r.alternativa} larghezza={r.larghezza}
+                  <ImmagineConcorso src={r.img} alternativa={r.alternativa} larghezza={r.larghezza} riempi
                     className="h-[120px] w-[120px] rounded-lg sm:h-[160px] sm:w-[160px]" />
                 </Link>
                 <div className="min-w-0">
-                  <h3 className="pt-1 font-cooper text-[21px] font-bold leading-[26px] text-ink">
+                  <h3 className="pt-1 font-cooper text-[22px] font-bold leading-[26px] text-ink sm:text-[24px] sm:leading-[28px]">
                     <Link href={r.href} className="hover:text-primary">{r.titolo}</Link>
                   </h3>
                   <p className="mt-0.5 font-sans text-[14px] leading-5 text-corpo">
