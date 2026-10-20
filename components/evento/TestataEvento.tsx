@@ -38,8 +38,10 @@ export default function TestataEvento({ e, foto, lang, annullata, rimandata, url
   const pill = 'font-sans font-extrabold text-[11.5px] tracking-[.1em] uppercase px-2.5 py-1.5 rounded-full'
 
   return (
-    <section aria-labelledby="ev-titolo" className={`relative overflow-hidden rounded-[22px] bg-night text-white ${oro ? 'ring-2 ring-[#e6b422]' : ''}`}>
-      <div className="relative">
+    // niente overflow-hidden sul riquadro: tagliava le tendine di «Aggiungi al calendario» e
+    // «Condividi» (20.10.2026). Gli angoli arrotondati in alto li fa il contenitore della foto.
+    <section aria-labelledby="ev-titolo" className={`relative rounded-[22px] bg-night text-white ${oro ? 'ring-2 ring-[#e6b422]' : ''}`}>
+      <div className="relative overflow-hidden rounded-t-[22px]">
         <FotoTesta titolo={e.title} data={e.date} citta={e.city} foto={foto} lang={lang} />
         {/* sfumatura verso il pannello scuro: la foto e il testo diventano un blocco solo */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night to-transparent" aria-hidden />
