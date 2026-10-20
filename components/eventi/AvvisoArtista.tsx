@@ -135,7 +135,7 @@ export default function AvvisoArtista({ modo, artista: artistaFisso = '', lang: 
   }
 
   return (
-    <section className="max-w-[1180px] mx-auto px-5 sm:px-8 mt-12">
+    <section className="container-tt mt-12">
       <div className="bg-[#121212] text-white rounded-[22px] p-6 sm:p-9 grid md:grid-cols-[1fr_minmax(0,460px)] gap-5 md:gap-8 items-center">
         <div>
           <h2 className="font-sans font-extrabold text-[24px] sm:text-[28px] tracking-[-.02em] leading-tight">{t.titolo}</h2>

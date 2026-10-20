@@ -201,7 +201,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     <LinguaCtx.Provider value={lang}>
     <div className="bg-[#f4f2ed] dark:bg-transparent pb-4">
       {/* ===== APERTURA ===== */}
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-9 sm:pt-12">
+      <div className="container-tt pt-9 sm:pt-12">
         <div className="grid gap-6 items-end">
           <div>
             <p className="font-sans font-bold text-[11.5px] tracking-[.14em] uppercase text-[#c8102e] dark:text-primary mb-3">{B.etichetta}</p>
@@ -222,7 +222,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       </div>
 
       {/* ===== BARRA DI RICERCA (resta in vista) ===== */}
-      <div className="sticky top-[calc(var(--hdr-h,72px)+6px)] z-30 max-w-[1180px] mx-auto px-5 sm:px-8 mt-6">
+      <div className="sticky top-[calc(var(--hdr-h,72px)+6px)] z-30 container-tt mt-6">
         <div className="bg-card/95 backdrop-blur border border-line rounded-[18px] p-2 flex flex-wrap items-center gap-2 shadow-[0_6px_20px_rgba(0,0,0,.05)]">
           <div className="relative flex-1 min-w-[220px]">
             <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-meta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
@@ -252,7 +252,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       </div>
 
       {/* ===== FILTRI A PILLOLE ===== (a destra, fisso sotto le viste, il bottone Filtri in verde) */}
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 mt-3 flex items-start gap-3">
+      <div className="container-tt mt-3 flex items-start gap-3">
       <div className="flex-1 min-w-0 flex flex-wrap gap-2">
         <button className={chip(!attivo)} onClick={azzera}>{t.tutti}</button>
         {unici(cats, c => nomeCategoria(c, lang)).map(([n, vv]) => (
@@ -305,7 +305,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
 
       {/* ===== IN EVIDENZA: i Media Partner come grandi locandine ===== */}
       {mostraEvidenza && (
-        <section className="max-w-[1180px] mx-auto px-5 sm:px-8 mt-10">
+        <section className="container-tt mt-10">
           <div className="flex items-baseline justify-between gap-4 mb-4">
             <h2 className="font-sans font-extrabold text-ink text-[24px] sm:text-[26px] tracking-[-.02em]">{B.evidenza}</h2>
             <button onClick={() => setSoloMP(true)} className="font-sans font-semibold text-[13.5px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">{B.tuttiMP} ›</button>
@@ -315,7 +315,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       )}
 
       {/* ===== RISULTATI ===== */}
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-8">
+      <div className="container-tt pt-8">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="font-sans font-extrabold text-ink text-[22px] tracking-[-.02em]">
             {titoloElenco} <span className="text-meta font-medium text-[15px] tracking-normal">({t.appuntamenti(filtrati.length)})</span>
