@@ -65,6 +65,25 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
   const [giornoSel, setGiornoSel] = useState<string | null>(null)
   const [oggi, setOggi] = useState<string | null>(null)
   useEffect(() => { setOggi(new Date().toISOString().slice(0, 10)) }, [])
+  // Lo stato del calendario vive anche nell'indirizzo: cambiando lingua (o condividendo il link)
+  // si ritrova la stessa ricerca, gli stessi filtri e la stessa vista (21.10.2026).
+  const [letto, setLetto] = useState(false)
+  // filtri di partenza: nell'indirizzo finisce solo quello che il lettore ha cambiato
+  const [partenza] = useState(() => ({ cats: CATEGORIE_INIZIALI.filter(c => eventi.some(e => e.category === c)).join('|'), paesi: eventi.some(e => e.country === 'Svizzera') ? 'Svizzera' : '' }))
+  useEffect(() => {
+    try {
+      const u = new URLSearchParams(window.location.search)
+      const lista = (k: string) => (u.get(k) || '').split('|').filter(Boolean)
+      if (u.has('q')) setQ(u.get('q') || '')
+      if (u.has('cat')) setCats(lista('cat'))
+      if (u.has('paese')) setPaesiSel(lista('paese'))
+      if (u.has('citta')) setCittaSel(lista('citta'))
+      const v = u.get('vista'); if (v === 'lista' || v === 'griglia' || v === 'calendario' || v === 'mappa') setVista(v)
+      if (u.get('mp') === '1') setSoloMP(true)
+      if (u.get('nuovi') === '1') setSoloNuovi(true)
+    } catch { /* */ }
+    setLetto(true)
+  }, [])
   // ?giorno=AAAA-MM-GG (dal mini calendario della rubrica Eventi): apre gli eventi di quel giorno
   useEffect(() => {
     try {
@@ -88,6 +107,22 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
   const nNuovi = eventi.filter(e => e.nuovo).length
   const [soloNuovi, setSoloNuovi] = useState(false)
   const [soloMP, setSoloMP] = useState(false)
+  useEffect(() => {
+    if (!letto) return
+    try {
+      const u = new URLSearchParams(window.location.search)
+      const metti = (k: string, v: string | null) => { if (v === null) u.delete(k); else u.set(k, v) }
+      metti('q', q.trim() ? q : null)
+      metti('cat', cats.join('|') === partenza.cats ? null : cats.join('|'))
+      metti('paese', paesiSel.join('|') === partenza.paesi ? null : paesiSel.join('|'))
+      metti('citta', cittaSel.length ? cittaSel.join('|') : null)
+      metti('vista', vista !== 'lista' ? vista : null)
+      metti('mp', soloMP ? '1' : null)
+      metti('nuovi', soloNuovi ? '1' : null)
+      const qs = u.toString()
+      history.replaceState(history.state, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash)
+    } catch { /* */ }
+  }, [letto, partenza, q, cats, paesiSel, cittaSel, vista, soloMP, soloNuovi])
   const attivo = !!(cats.length || cittaSel.length || paesiSel.length || soloNuovi || soloMP || q.trim())
   const azzera = () => { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false); setSoloMP(false); setQ('') }
   // filtri scelti raggruppati per nome mostrato (piu' grafie della stessa citta' = una pillola)

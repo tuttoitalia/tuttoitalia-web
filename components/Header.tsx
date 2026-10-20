@@ -1,7 +1,7 @@
 'use client'
 
 import LinkCasa from './LinkCasa'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 import { NAV, UI, HOME_HREF, LETTERE, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
@@ -47,6 +47,7 @@ export default function Header() {
   const headerRef = useRef<HTMLElement>(null)
   const langRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
+  const router = useRouter()
   const lang = usePageLang()
   const isEventi = /^(\/(de|fr|en))?\/eventi(\/|$)/.test(pathname || '') // sottosito eventi: niente "Chiedi all'AI"
 
@@ -134,7 +135,15 @@ export default function Header() {
               {langOpen && (
                 <div className="absolute right-0 top-full mt-2 z-50 bg-card border border-line shadow-lg py-1 min-w-[150px]">
                   {LANGS.map(l => (
-                    <LinkCasa key={l.code} href={urlInLingua(pathname || '/', l.code)} esterno={isEventi} onClick={() => setLangOpen(false)}
+                    // Stessa pagina nell'altra lingua, subito e senza ricaricare: porta con se' la ricerca,
+                    // i filtri e la posizione (?q=..., #...), 21.10.2026
+                    <LinkCasa key={l.code} href={urlInLingua(pathname || '/', l.code)} esterno={false}
+                      onClick={ev => {
+                        setLangOpen(false)
+                        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return
+                        ev.preventDefault()
+                        router.push(urlInLingua(pathname || '/', l.code) + window.location.search + window.location.hash, { scroll: false })
+                      }}
                       className={`flex items-center gap-2 px-4 py-2 hover:bg-gray-50 font-cooper text-[14px] ${l.code === lang ? 'text-primary font-semibold' : 'text-ink'}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={l.flag} alt="" className="w-5 h-5 rounded-full object-cover" />
