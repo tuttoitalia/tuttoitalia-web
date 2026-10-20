@@ -419,11 +419,13 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
       {/* ===== Newsletter (sezione scura come il sito storico) ===== */}
       {blocchi.newsletter && (
-      <section className="bg-night py-24 sm:py-[150px]">
+      /* Stesse misure di NewsletterSezione: sulle altre pagine il blocco è identico
+         e due versioni diverse dello stesso modulo si notano subito. */
+      <section className="bg-night py-16 sm:py-[150px]">
         <div className="container-tt">
           <div className="max-w-[635px] mx-auto text-center">
-            <h2 className="font-cooper font-bold text-white text-[32px] leading-10 sm:text-[48px] sm:leading-[55px] tracking-[-.02em] mb-4">{t.nlTitolo}</h2>
-            <p className="font-sans font-light text-white/90 text-[18px] sm:text-[20px] leading-7 mb-10">{t.nlTesto}</p>
+            <h2 className="font-cooper font-bold text-white text-[30px] leading-9 sm:text-[48px] sm:leading-[55px] tracking-[-.02em] mb-3 sm:mb-4">{t.nlTitolo}</h2>
+            <p className="font-sans font-light text-white/90 text-[17px] sm:text-[20px] leading-7 mb-7 sm:mb-10 max-w-[520px] mx-auto">{t.nlTesto}</p>
             <NewsletterForm lang={lang} />
           </div>
         </div>

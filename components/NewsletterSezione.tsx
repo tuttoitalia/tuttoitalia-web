@@ -25,11 +25,14 @@ export default function NewsletterSezione() {
   const t = TESTI[lang]
 
   return (
-    <section className="bg-night pt-20 pb-6 sm:pt-28 sm:pb-10">
+    // Su telefono il blocco respirava troppo: 80px di stacco sopra e 40 sotto il
+    // testo spingevano il modulo fuori dalla prima schermata. Da `sm` in su resta
+    // com'era.
+    <section className="bg-night pt-14 pb-10 sm:pt-28 sm:pb-12">
       <div className="container-tt">
         <div className="max-w-[635px] mx-auto text-center">
-          <h2 className="font-cooper font-bold text-white text-[32px] leading-10 sm:text-[48px] sm:leading-[55px] tracking-[-.02em] mb-4">{t.titolo}</h2>
-          <p className="font-sans font-light text-white/90 text-[18px] sm:text-[20px] leading-7 mb-10">{t.testo}</p>
+          <h2 className="font-cooper font-bold text-white text-[30px] leading-9 sm:text-[48px] sm:leading-[55px] tracking-[-.02em] mb-3 sm:mb-4">{t.titolo}</h2>
+          <p className="font-sans font-light text-white/90 text-[17px] sm:text-[20px] leading-7 mb-7 sm:mb-10 max-w-[520px] mx-auto">{t.testo}</p>
           <NewsletterForm lang={lang} />
         </div>
       </div>

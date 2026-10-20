@@ -13,12 +13,13 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAA
 type Lang = 'it' | 'de' | 'fr' | 'en'
 
 const T: Record<Lang, {
-  placeholder: string; continua: string; iscriviti: string; ok: string; err: string
+  placeholder: string; continua: string; iscriviti: string; ok: string; err: string; nota: string
   completa: string; completaSotto: string; prefTitolo: string; prefSotto: string; paeseLabel: string; paesePh: string; capLabel: string; capPh: string
 }> = {
   it: {
     placeholder: 'Inserisci la tua e-mail', continua: 'Continua', iscriviti: 'Iscriviti',
     ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', err: 'Iscrizione al momento non disponibile: scrivici a info@tuttoitalia.ch',
+    nota: 'Una sintesi al mese. Niente pubblicità a raffica, ti cancelli con un clic.',
     completa: 'Completa l’iscrizione', completaSotto: 'Ultimo passo: scegli cosa ti interessa e premi «Iscriviti».',
     prefTitolo: 'Cosa ti interessa di più?', prefSotto: 'Scegli uno o più argomenti: ti manderemo soprattutto quelli.',
     paeseLabel: 'Il tuo Paese', paesePh: 'Scrivi il tuo Paese…', capLabel: 'CAP / Codice postale', capPh: 'Es.',
@@ -26,6 +27,7 @@ const T: Record<Lang, {
   de: {
     placeholder: 'E-Mail-Adresse eingeben', continua: 'Weiter', iscriviti: 'Abonnieren',
     ok: 'Danke! Wir haben deine Anmeldung erhalten.', err: 'Anmeldung derzeit nicht verfügbar: schreib uns an info@tuttoitalia.ch',
+    nota: 'Eine Zusammenfassung pro Monat. Kein Dauerwerbefeuer, Abmeldung mit einem Klick.',
     completa: 'Anmeldung abschliessen', completaSotto: 'Letzter Schritt: wähle deine Themen und klicke auf «Abonnieren».',
     prefTitolo: 'Was interessiert dich am meisten?', prefSotto: 'Wähle ein oder mehrere Themen: die schicken wir dir bevorzugt.',
     paeseLabel: 'Dein Land', paesePh: 'Land eingeben…', capLabel: 'PLZ / Postleitzahl', capPh: 'z. B.',
@@ -33,6 +35,7 @@ const T: Record<Lang, {
   fr: {
     placeholder: 'Saisis ton e-mail', continua: 'Continuer', iscriviti: "S'inscrire",
     ok: 'Merci ! Nous avons bien reçu ton inscription.', err: 'Inscription momentanément indisponible : écris-nous à info@tuttoitalia.ch',
+    nota: 'Un résumé par mois. Pas de publicité en rafale, désinscription en un clic.',
     completa: 'Termine ton inscription', completaSotto: 'Dernière étape : choisis tes sujets et clique sur « S’inscrire ».',
     prefTitolo: "Qu'est-ce qui t'intéresse le plus ?", prefSotto: 'Choisis un ou plusieurs sujets : nous te les enverrons en priorité.',
     paeseLabel: 'Ton pays', paesePh: 'Saisis ton pays…', capLabel: 'Code postal', capPh: 'Ex.',
@@ -40,6 +43,7 @@ const T: Record<Lang, {
   en: {
     placeholder: 'Enter your e-mail', continua: 'Continue', iscriviti: 'Subscribe',
     ok: 'Thanks! We received your subscription.', err: 'Subscription temporarily unavailable: write to info@tuttoitalia.ch',
+    nota: 'One digest a month. No advertising barrage, unsubscribe with one click.',
     completa: 'Complete your subscription', completaSotto: 'Last step: pick your topics and press “Subscribe”.',
     prefTitolo: 'What interests you most?', prefSotto: 'Pick one or more topics: those are what we’ll send you first.',
     paeseLabel: 'Your country', paesePh: 'Type your country…', capLabel: 'Postal code', capPh: 'e.g.',
@@ -231,19 +235,36 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
   // Campo chiaro (bianco, testo scuro): la sezione newsletter è SEMPRE scura, quindi
   // un campo chiaro stacca netto sia di giorno sia di notte (prima di notte bg-card
   // era scuro e il campo si confondeva col fondo).
-  const campoBase = 'w-full h-[54px] px-5 font-sans text-[17px] text-[#141414] bg-white placeholder:text-[#6b7280] border border-white/25 outline-none focus:border-primary'
+  //
+  // Il bordo è trasparente e diventa rosso al fuoco: così la riga non si sposta di
+  // due pixel quando si entra nel campo. 17px di testo perché sotto i 16 iOS zuma
+  // da solo sul campo e sballa tutta la pagina.
+  const campoBase = 'w-full h-[56px] px-5 font-sans text-[17px] text-[#141414] bg-white placeholder:text-[#6b7280] border-2 border-transparent outline-none focus:border-primary'
+
+  // Bottone: non usa .btn-red perché quella classe sta in globals.css DOPO le utility
+  // Tailwind e vincerebbe sul padding, impedendo di rimpicciolirlo.
+  const bottone = 'inline-flex items-center justify-center rounded-full bg-primary text-white font-cooper font-semibold tracking-[.01em] transition-[filter,transform] hover:brightness-90 active:scale-[.98]'
 
   // ── Passo 1: email ──
   if (fase === 'email') {
     return (
-      <form onSubmit={vaiAiDettagli} className="w-full">
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-0">
+      // `flex-1` vale sull'asse del contenitore: su telefono, dove la riga diventa
+      // una colonna, agiva in verticale e schiacciava il campo a 21px scavalcando
+      // l'altezza (flex-basis batte height sull'asse principale). Da qui in poi
+      // cresce solo da `sm` in su, dove la disposizione è davvero orizzontale.
+      <form onSubmit={vaiAiDettagli} className="w-full max-w-[560px] mx-auto">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:gap-2.5">
           <input
             type="email" required value={email} onChange={e => setEmail(e.target.value)}
-            placeholder={t.placeholder} className={`flex-1 ${campoBase}`}
+            autoComplete="email" inputMode="email" enterKeyHint="go"
+            placeholder={t.placeholder}
+            className={`${campoBase} rounded-full sm:flex-1 sm:h-[58px]`}
           />
-          <button type="submit" className="btn-red h-[54px] whitespace-nowrap">{t.continua}</button>
+          <button type="submit" className={`${bottone} self-center sm:self-auto h-[46px] sm:h-[58px] px-9 text-[15px] whitespace-nowrap`}>
+            {t.continua}
+          </button>
         </div>
+        <p className="mt-4 font-sans text-[13px] leading-5 text-white/65">{t.nota}</p>
       </form>
     )
   }
@@ -287,7 +308,7 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
             onChange={e => { setPaeseInput(e.target.value); setPaeseOpen(true) }}
             onFocus={() => setPaeseOpen(true)}
             onBlur={() => setTimeout(() => setPaeseOpen(false), 150)}
-            placeholder={t.paesePh} className={campoBase}
+            placeholder={t.paesePh} className={`${campoBase} rounded-xl`}
           />
           {paeseOpen && suggerimenti.length > 0 && (
             <ul className="absolute z-20 left-0 right-0 mt-1 bg-white border border-black/10 rounded-lg shadow-lg overflow-hidden max-h-[240px] overflow-y-auto">
@@ -305,14 +326,14 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
         </div>
         <div>
           <label className="block text-white/70 font-sans text-[13px] mb-1">{t.capLabel} *</label>
-          <input type="text" required value={cap} onChange={e => setCap(e.target.value)} placeholder={capPlaceholder} className={campoBase} />
+          <input type="text" required value={cap} onChange={e => setCap(e.target.value)} placeholder={capPlaceholder} className={`${campoBase} rounded-xl`} />
         </div>
       </div>
 
       <div ref={tsRef} className="mt-6 flex justify-center min-h-[65px]" />
 
       <div className="text-center mt-4">
-        <button type="submit" disabled={invio || !captcha} className="btn-red h-[54px] px-10 disabled:opacity-60">
+        <button type="submit" disabled={invio || !captcha} className={`${bottone} h-[50px] px-10 text-[15px] disabled:opacity-50 disabled:hover:brightness-100 disabled:active:scale-100`}>
           {t.iscriviti}
         </button>
       </div>
