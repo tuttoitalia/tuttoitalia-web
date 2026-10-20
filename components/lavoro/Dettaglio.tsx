@@ -298,20 +298,7 @@ export default function Dettaglio({ lang, iniziale, vicine = [] }: { lang: Lang;
               </section>
             )}
 
-            {c.modo === 'tuttoitalia' && (
-              <section aria-labelledby="t-come">
-                <h2 id="t-come" className="font-sans font-black text-ink text-[26px] tracking-[-.02em] mb-4">{d.come}</h2>
-                <ol className="grid gap-3 md:grid-cols-3">
-                  {([[d.p1t, d.p1], [d.p2t, d.p2(o.azienda)], [d.p3t, d.p3]] as [string, string][]).map(([titolo, testo], i) => (
-                    <li key={i} className="rounded-[14px] border border-line bg-card p-[18px] font-sans">
-                      <span aria-hidden className="w-[30px] h-[30px] rounded-full bg-ink text-page font-black text-[14px] flex items-center justify-center">{i + 1}</span>
-                      <b className="block mt-3 text-ink text-[16px]">{titolo}</b>
-                      <p className="mt-1 text-[14px] text-meta leading-[1.45]">{testo}</p>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
+            {/* «Come candidarsi» in 3 passi: tolto da Cirano il 21.10.2026 */}
 
             <section aria-labelledby="t-azienda">
               <h2 id="t-azienda" className="font-sans font-black text-ink text-[26px] tracking-[-.02em] mb-4">{d.azienda}</h2>
