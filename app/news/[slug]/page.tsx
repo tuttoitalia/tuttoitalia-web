@@ -541,7 +541,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 <div>
                   {rel.slice(1).map((r, k) => (
                     <Link key={r.id} href={`/news/${r.slug}`}
-                      className="group grid grid-cols-[26px_minmax(0,1fr)_64px] gap-3 items-start -mx-2.5 px-2.5 py-3 rounded-xl transition-colors hover:bg-[#f3f1ec] dark:hover:bg-white/5">
+                      // foto piu' grandi del 15% (20.10.2026): da 64 a 74 px. La misura sta
+                      // in due posti, la colonna della griglia e il riquadro: vanno cambiate
+                      // insieme, altrimenti resta una fessura vuota a destra.
+                      className="group grid grid-cols-[26px_minmax(0,1fr)_74px] gap-3 items-start -mx-2.5 px-2.5 py-3 rounded-xl transition-colors hover:bg-[#f3f1ec] dark:hover:bg-white/5">
                       <span aria-hidden className="font-cooper font-extrabold text-[26px] leading-none text-primary pt-0.5">{k + 2}</span>
                       <span className="block min-w-0">
                         {r.category_name && (
@@ -553,7 +556,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                         <span className="block font-sans text-[12px] text-meta mt-1">{fmtData(r.date, r.lang)}</span>
                       </span>
                       {(r.image || r.thumb) && (
-                        <span role="img" aria-label={r.title} className="block w-16 h-16 rounded-lg bg-cover bg-center bg-line"
+                        <span role="img" aria-label={r.title} className="block w-[74px] h-[74px] rounded-lg bg-cover bg-center bg-line"
                           style={{ backgroundImage: `url("${imgW(fotoNitida(r, 1).src!, 320)}")`, backgroundPosition: fotoCard(r, 1).pos || 'center' }} />
                       )}
                     </Link>
