@@ -58,6 +58,9 @@ export type Articolo = {
    *  («Foto articolo in rubrica» / «in tags»): object-position CSS, null = centrata. */
   rubrica_pos?: string | null
   tag_pos?: string | null
+  /** Punto focale scelto nel gestionale per le card della prima pagina (0-100, sulla foto
+   *  grande): «Foto nelle card della prima pagina». Assente = automatico (volti). */
+  card_focus?: { x: number; y: number } | null
   /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
   focus_image?: Focus | null
   focus_thumb?: Focus | null

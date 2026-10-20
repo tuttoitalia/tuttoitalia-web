@@ -58,6 +58,8 @@ const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
 const R45 = 0.8
 const pixelUtili = (f: Focus | null | undefined) => (f && f.w && f.h ? Math.min(f.w, f.h * R45) : 0)
 function fotoCard45(a: Articolo): { src: string | null; pos: string | null } {
+  const scelta = fotoCardScelta(a, R45)
+  if (scelta) return scelta
   const usaGrande = !!a.image && (!a.thumb || pixelUtili(a.focus_image) >= pixelUtili(a.focus_thumb))
   const src = usaGrande ? a.image! : (a.thumb || null)
   if (!src) return { src: null, pos: null }
@@ -72,6 +74,28 @@ function fotoCard45(a: Articolo): { src: string | null; pos: string | null } {
     }
   }
   return { src, pos: x == null && y == null ? null : `${x ?? 50}% ${y ?? 50}%` }
+}
+
+// Punto focale scelto a mano nel gestionale (foto_meta.card, sulla foto grande) -> object-position
+// per una cornice di proporzione `ratio`. Stesso conto di posDaFocale in tuttoitalia-platform
+// (ArticoloEditor.tsx), cosi' il sito mostra il taglio dell'anteprima.
+function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string } | null {
+  const k = a.card_focus
+  const src = a.image || a.thumb
+  if (!k || !src) return null
+  const f = src === a.image ? a.focus_image : a.focus_thumb
+  if (!f || !f.w || !f.h) return { src, pos: `${k.x}% ${k.y}%` }
+  const fr = f.w / f.h
+  const asse = (v: number, vis: number) => vis >= 0.999 ? 50 : Math.round(Math.max(0, Math.min(1, (v / 100 - vis / 2) / (1 - vis))) * 100)
+  return { src, pos: `${asse(k.x, Math.min(1, ratio / fr))}% ${asse(k.y, Math.min(1, fr / ratio))}%` }
+}
+// Foto e taglio delle miniature in prima pagina (Ultime News 1:1, colonna notizie 4:3):
+// il punto scelto nel gestionale se c'e', altrimenti la copertina col taglio automatico.
+function fotoMini(a: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
+  const scelta = fotoCardScelta(a, ratio)
+  if (scelta) return { src: scelta.src, pos: { objectPosition: scelta.pos } }
+  const src = a.thumb || a.image
+  return src ? { src, pos: posFoto(a, src, ratio) } : null
 }
 
 // Notizia principale in stile B: foto grande arrotondata, sfumatura scura in basso,
@@ -218,12 +242,12 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <div>
                     {ultime.map((a, i) => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="flex gap-3 p-2.5 -mx-2.5 rounded-[12px] hover:bg-[#f4f1ea] dark:hover:bg-white/5 transition-colors group">
-                        {(a.thumb || a.image) && (
+                        {(() => { const m = fotoMini(a, 1); return m && (
                           <span className="block shrink-0 w-[92px] h-[92px] xl:w-[104px] xl:h-[104px] rounded-[12px] overflow-hidden bg-line">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img {...imgProps(a.thumb || a.image!, '208px', [160, 320])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" style={posFoto(a, a.thumb || a.image, 1)} />
+                            <img {...imgProps(m.src, '208px', [160, 320])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" style={m.pos} />
                           </span>
-                        )}
+                        ) })()}
                         <span className="min-w-0">
                           {a.category_name && <span className="block font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
                           <span className="block font-sans font-bold text-[15px] leading-[1.3] text-ink mt-1 group-hover:text-primary transition-colors">{a.title}</span>
@@ -251,7 +275,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     </span>
                     <span className="block shrink-0 w-[104px] h-[78px] rounded-[12px] overflow-hidden bg-line">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img {...imgProps(a.thumb || a.image!, '208px', [160, 320])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={posFoto(a, a.thumb || a.image, 4 / 3)} />
+                      {(() => { const m = fotoMini(a, 4 / 3)!; return <img {...imgProps(m.src, '208px', [160, 320])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} /> })()}
                     </span>
                   </Link>
                 ))}

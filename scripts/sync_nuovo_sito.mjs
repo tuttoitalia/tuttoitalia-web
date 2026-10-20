@@ -63,6 +63,12 @@ function posFoto(m) {
   return x == null && y == null ? null : `${x ?? 50}% ${y ?? 50}%`
 }
 
+function cardFocus(m) {
+  const n = v => v !== null && v !== undefined && Number.isFinite(Number(v)) ? Math.max(0, Math.min(100, Number(v))) : null
+  const x = n(m?.fx), y = n(m?.fy)
+  return x == null || y == null ? null : { x, y }
+}
+
 function convert(r) {
   return {
     id: r.id,
@@ -121,6 +127,9 @@ function convert(r) {
     // scelta nel gestionale. Chiave solo se c'e'.
     ...(posFoto(r.foto_meta?.rubrica) ? { rubrica_pos: posFoto(r.foto_meta?.rubrica) } : {}),
     ...(posFoto(r.foto_meta?.tag) ? { tag_pos: posFoto(r.foto_meta?.tag) } : {}),
+    // Punto focale delle card della prima pagina (foto_meta.card { fx, fy } 0-100, scelto con un
+    // clic nel gestionale sulla foto grande). Chiave solo se c'e'.
+    ...(cardFocus(r.foto_meta?.card) ? { card_focus: cardFocus(r.foto_meta?.card) } : {}),
   }
 }
 
