@@ -77,7 +77,7 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
 // Finche' non si conosce resta 1000:220.
 // Da tablet in su alta 160 px; un Billboard (970x250, proporzione sotto 4,2:1) ha bisogno di 250 px,
 // altrimenti usciva rimpicciolito: l'altezza la dice --lb-h (20.10.2026).
-const LEADER_BOX = 'w-full max-w-[1400px] aspect-[var(--lb-ar,1000/220)] sm:aspect-auto sm:h-[var(--lb-h,160px)] flex items-center justify-center overflow-hidden'
+const LEADER_BOX = 'w-full max-w-[1400px] aspect-[var(--lb-ar,1000/220)] sm:aspect-auto sm:h-[var(--lb-h,160px)] sm:w-[min(100%,var(--lb-w,100%))] flex items-center justify-center overflow-hidden'
 
 // Proporzione "L/A" dal nome del file del creativo (es. banner-1400x160.webp), se c'e'.
 function proporzioneDaNome(src?: string | null): string | null {
@@ -286,8 +286,8 @@ export default function BannerSlot({
   const incorniciato = !!(banner?.imageUrl || (!banner && placeholder))
   // La cornice segue la forma del creativo (Cirano, 21.10.2026): quadrata attorno a un banner
   // quadrato, rettangolare attorno a uno rettangolare, invece di occupare sempre tutta la larghezza.
-  // Il leaderboard in testata resta a tutta larghezza (ha gia' la sua proporzione, LEADER_BOX).
-  const aderente = incorniciato && variant !== 'leaderboard' ? ' w-fit max-w-full mx-auto' : ''
+  // Vale anche per i leaderboard (21.10.2026): la loro larghezza viene dalla proporzione (--lb-w).
+  const aderente = incorniciato ? ' w-fit max-w-full mx-auto' : ''
   const boxClass = incorniciato
     ? `rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4${aderente}`
     : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''
@@ -300,7 +300,9 @@ export default function BannerSlot({
     if (ar) {
       const [w, h] = ar.split('/').map(Number)
       const alto = w && h && w / h < 4.2 ? '250px' : '160px' // 970x250 = 3,9; i 1000x220 (4,5) restano a 160
-      leaderStyle = { ['--lb-ar' as string]: ar, ['--lb-h' as string]: alto } as React.CSSProperties
+      // larghezza del creativo a quell'altezza: la cornice si stringe attorno al banner (21.10.2026)
+      const largo = w && h ? `${Math.round(parseInt(alto) * w / h)}px` : '100%'
+      leaderStyle = { ['--lb-ar' as string]: ar, ['--lb-h' as string]: alto, ['--lb-w' as string]: largo } as React.CSSProperties
     }
   }
 
