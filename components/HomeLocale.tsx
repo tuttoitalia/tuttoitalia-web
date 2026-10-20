@@ -8,7 +8,7 @@ import { coordArticolo } from '@/lib/luoghi-coord'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
-import { stileFoto, latoTesto, stileFotoNonIngrandita } from '@/lib/foto-focus'
+import { stileFoto, latoTesto } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
@@ -127,7 +127,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Quante notizie per sezione: si decide nell'Anteprima Home del gestionale (lib/impostazioni.ts)
   const Q = quantitaHome()
   const ultime = resto.slice(0, Q.ultime)                        // colonna "Ultime News" accanto alla notizia principale
-  const sidebarMini = resto.slice(Q.ultime, Q.ultime + Q.colonna) // mini-articoli colonna destra
+  // mini-articoli colonna destra: solo notizie con una foto (righe tutte uguali, titolo + miniatura)
+  const sidebarMini = resto.slice(Q.ultime).filter(a => a.thumb || a.image).slice(0, Q.colonna)
 
   // Fascia «Dalla tua regione»: notizie della macrozona del visitatore (risolta nel browser).
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
@@ -213,20 +214,20 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               {/* Il box «Scopri tutti gli eventi» non c'e' piu' (tolto da Cirano il 20.10.2026):
                   al calendario si arriva dal bottone Eventi della testata. */}
 
-              {/* mini articoli sidebar */}
-              <div className="space-y-5">
+              {/* mini articoli sidebar: righe con titolo a sinistra e miniatura 4:3 a destra
+                  (stesso formato per tutte, su mobile e su desktop; 20.10.2026) */}
+              <div className="divide-y divide-line">
                 {sidebarMini.map(a => (
-                  <div key={a.id} className="border-b border-line pb-4 text-center">
-                    <Link href={`/news/${a.slug}`} className="block group">
-                      {(a.thumb || a.image) && (
-                        <span className="block zoom-foto">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 320px, 100vw', [320, 480, 640])} alt={a.title} loading="lazy" className="w-full h-[120px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image, posFoto(a, a.thumb || a.image, 2.54))} />
-                        </span>
-                      )}
-                      <h3 className="card-title mt-2 group-hover:text-primary transition-colors">{a.title}</h3>
-                    </Link>
-                  </div>
+                  <Link key={a.id} href={`/news/${a.slug}`} className="flex items-start gap-3 py-3.5 first:pt-0 group">
+                    <span className="min-w-0 flex-1">
+                      {a.category_name && <span className="block font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                      <h3 className="font-sans font-bold text-[15px] leading-[1.3] text-ink mt-1 group-hover:text-primary transition-colors">{a.title}</h3>
+                    </span>
+                    <span className="block shrink-0 w-[104px] h-[78px] rounded-[12px] overflow-hidden bg-line">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img {...imgProps(a.thumb || a.image!, '208px', [160, 320])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={posFoto(a, a.thumb || a.image, 4 / 3)} />
+                    </span>
+                  </Link>
                 ))}
               </div>
 
