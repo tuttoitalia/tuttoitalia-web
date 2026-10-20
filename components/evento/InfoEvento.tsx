@@ -67,10 +67,11 @@ export default function InfoEvento({ e, mappa, cittaHref, categoriaHref, lang = 
             )}
           </Riga>
         )}
-        {(e.time || e.doors) && (
+        {(e.time || e.doors || e.orariSeguono) && (
           <Riga icona={<IcOrologio />} etichetta={t.orario}>
             {e.doors && <span className="block">{t.porte}: {e.doors}</span>}
             {e.time && <span className="block">{t.inizio}: {e.time}</span>}
+            {!e.time && !e.doors && e.orariSeguono && <span className="block">{t.orariSeguono}</span>}
           </Riga>
         )}
         {e.category && (

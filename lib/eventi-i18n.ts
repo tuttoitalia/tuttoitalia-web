@@ -309,6 +309,7 @@ const T_IT = {
   scopriConcorso: 'Scopri il concorso', partecipa: 'Partecipa al concorso',
   // faq
   domandeFrequenti: 'Domande frequenti',
+  orariSeguono: 'Gli orari seguiranno',
 }
 export type TestiEventi = typeof T_IT
 
@@ -372,6 +373,7 @@ const T_DE: TestiEventi = {
   iscrizioniDal: d => `Teilnahme ab ${d}`, estrazione: d => `Ziehung: ${d}`,
   scopriConcorso: 'Zum Gewinnspiel', partecipa: 'Am Gewinnspiel teilnehmen',
   domandeFrequenti: 'Häufige Fragen',
+  orariSeguono: 'Die Zeiten folgen',
 }
 
 const T_FR: TestiEventi = {
@@ -434,6 +436,7 @@ const T_FR: TestiEventi = {
   iscrizioniDal: d => `Inscriptions dès le ${d}`, estrazione: d => `Tirage : ${d}`,
   scopriConcorso: 'Découvrir le concours', partecipa: 'Participer au concours',
   domandeFrequenti: 'Questions fréquentes',
+  orariSeguono: 'Les horaires suivront',
 }
 
 const T_EN: TestiEventi = {
@@ -496,6 +499,7 @@ const T_EN: TestiEventi = {
   iscrizioniDal: d => `Entries open from ${d}`, estrazione: d => `Draw: ${d}`,
   scopriConcorso: 'See the competition', partecipa: 'Enter the competition',
   domandeFrequenti: 'Frequently asked questions',
+  orariSeguono: 'Times to be announced',
 }
 
 export const TE: Record<Lang, TestiEventi> = { it: T_IT, de: T_DE, fr: T_FR, en: T_EN }

@@ -199,7 +199,8 @@ const COLS = [
 ].join(',')
 // Casella «Carosello locandine» del gestionale (colonna aggiunta il 04.10.2026). Finche'
 // la colonna non c'e' PostgREST risponde 400: si riprova senza, come per "approvato".
-let colsSelect = COLS + ',in_carosello_locandine'
+// Casella «Orari seguono» (colonna aggiunta il 20.10.2026): stessa regola, se manca si toglie.
+let colsSelect = COLS + ',in_carosello_locandine,orari_seguono'
 
 // "NEW": eventi aggiunti negli ultimi 6 giorni (soglia scelta per escludere gli
 // import in blocco storici e badge-are solo gli eventi davvero recenti)
@@ -292,9 +293,14 @@ async function fetchAll(conApprovazione = true, periodo = 'futuri') {
     })
     if (!res.ok) {
       const testo = await res.text()
-      if (res.status === 400 && testo.includes('in_carosello_locandine') && colsSelect !== COLS) {
+      if (res.status === 400 && testo.includes('orari_seguono') && colsSelect.includes(',orari_seguono')) {
+        console.warn('[export-eventi] La colonna "orari_seguono" non esiste ancora: niente "Orari seguono".')
+        colsSelect = colsSelect.replace(',orari_seguono', '')
+        return fetchAll(conApprovazione, periodo)
+      }
+      if (res.status === 400 && testo.includes('in_carosello_locandine') && colsSelect.includes(',in_carosello_locandine')) {
         console.warn('[export-eventi] La colonna "in_carosello_locandine" non esiste ancora: carosello vuoto.')
-        colsSelect = COLS
+        colsSelect = colsSelect.replace(',in_carosello_locandine', '')
         return fetchAll(conApprovazione, periodo)
       }
       if (conApprovazione && res.status === 400 && testo.includes('approvato')) {
@@ -338,6 +344,7 @@ function toEvento(r) {
     endISO: clean(r.data_fine_iso),
     time: clean(r.orario)?.slice(0, 5) || null, // HH:MM
     doors: orarioPorte(r.orario_apertura_porte),
+    orariSeguono: bool(r.orari_seguono) || undefined, // orari non ancora noti: in scheda "Orario: seguono"
     city: clean(r.location),
     venue: clean(r.venue),
     address: clean(r.indirizzo_venue),

@@ -26,6 +26,7 @@ export type Evento = {
   endISO: string | null
   time: string | null            // HH:MM
   doors?: string | null          // HH:MM, apertura porte (colonna orario_apertura_porte, copiata da Base44)
+  orariSeguono?: boolean         // orari non ancora noti: la scheda scrive che seguiranno
   city: string | null
   venue: string | null
   address: string | null
