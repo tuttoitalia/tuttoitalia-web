@@ -142,8 +142,18 @@ export default function EventiMappa({ eventi, tutti, lang = 'it' }: { eventi: Ev
     }
 
     if (adatta) {
-      const punti = gruppi.map(g => [g.lat, g.lng])
-      if (punti.length) map.fitBounds(L.latLngBounds(punti).pad(0.12), { maxZoom: 10 })
+      // Con «Tutti» ci sono anche le date nelle Americhe: con minZoom 6 la cartina si centrava
+      // nell'oceano fra i due continenti e non mostrava nulla (Cirano, 20.10.2026). Se ci sono
+      // date in Europa si inquadra l'Europa; per vedere il resto si allontana con il «-».
+      const tutti = gruppi.map(g => [g.lat, g.lng] as [number, number])
+      const europa = tutti.filter(([la, lo]) => la > 34 && la < 72 && lo > -25 && lo < 45)
+      const punti = europa.length ? europa : tutti
+      if (punti.length) {
+        const b = L.latLngBounds(punti).pad(0.12)
+        const lontani = punti.length < tutti.length
+        map.setMinZoom(lontani ? 2 : Math.max(2, Math.min(6, map.getBoundsZoom(b))))
+        map.fitBounds(b, { maxZoom: 10 })
+      }
     }
     setTimeout(() => map.invalidateSize(), 60)
   }
