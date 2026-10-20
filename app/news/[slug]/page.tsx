@@ -571,11 +571,16 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {/* ===== Carosello: notizie e foto sullo stesso artista ===== */}
       {artista && <CaroselloArtista nome={artista.nome} storie={artista.storie} lang={a.lang} />}
 
-      {/* ===== La tua opinione conta (pollici, come 20min) ===== */}
-      <MeinungConta slug={a.slug} lang={a.lang} />
-
-      {/* ===== Commenti dei membri (spunto redazione + discussione moderata) ===== */}
-      <Commenti slug={a.slug} lang={a.lang} />
+      {/* ===== Commenti e parere dei lettori (proposta B, 20.10.2026): a sinistra la card dei
+           commenti, a destra la colonna fissa con Mi piace / Non mi piace, gradimento e spunto ===== */}
+      <section className="container-tt mt-10">
+        <div className="max-w-[1060px] mx-auto grid lg:grid-cols-[minmax(0,1fr)_300px] gap-[18px] items-start">
+          <div className="order-2 lg:order-1 min-w-0"><Commenti slug={a.slug} lang={a.lang} card /></div>
+          <aside className="order-1 lg:order-2 rounded-[18px] border border-line bg-card p-5 lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)]">
+            <MeinungConta slug={a.slug} lang={a.lang} colonna />
+          </aside>
+        </div>
+      </section>
 
       {/* ===== Background banner a tutta larghezza: si rivela scrollando (come italians.ch) ===== */}
       <BackgroundBanner slot={`articolo-bg-${a.slug}`} />

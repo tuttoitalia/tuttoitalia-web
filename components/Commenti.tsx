@@ -23,6 +23,7 @@ type Membro = { token: string; nome: string } | null
 
 export const T: Record<string, Record<string, string>> = {
   it: {
+    lab: 'Commenti', parola: 'La parola ai lettori', serve: 'Serve l’account gratuito.', o: 'o',
     titolo: 'Commenti', spunto: 'Lo spunto della redazione', scrivi: 'Scrivi un commento…',
     invia: 'Pubblica', rispondi: 'Rispondi', rispondiA: 'Rispondi a', annulla: 'Annulla',
     accedi: 'Accedi per commentare', soloMembri: 'Per commentare devi essere membro di Tuttoitalia.',
@@ -37,6 +38,7 @@ export const T: Record<string, Record<string, string>> = {
     resetInviato: 'Se l\'email è registrata, ti abbiamo inviato un link per reimpostare la password. Controlla la posta.',
   },
   de: {
+    lab: 'Kommentare', parola: 'Das Wort den Lesern', serve: 'Dafür brauchst du das kostenlose Konto.', o: 'oder',
     titolo: 'Kommentare', spunto: 'Der Anstoss der Redaktion', scrivi: 'Schreibe einen Kommentar…',
     invia: 'Veröffentlichen', rispondi: 'Antworten', rispondiA: 'Antwort an', annulla: 'Abbrechen',
     accedi: 'Zum Kommentieren anmelden', soloMembri: 'Zum Kommentieren musst du Tuttoitalia-Mitglied sein.',
@@ -51,6 +53,7 @@ export const T: Record<string, Record<string, string>> = {
     resetInviato: 'Falls die E-Mail registriert ist, haben wir dir einen Link zum Zurücksetzen geschickt. Prüfe dein Postfach.',
   },
   fr: {
+    lab: 'Commentaires', parola: 'La parole aux lecteurs', serve: 'Il faut le compte gratuit.', o: 'ou',
     titolo: 'Commentaires', spunto: 'Le point de départ de la rédaction', scrivi: 'Écrire un commentaire…',
     invia: 'Publier', rispondi: 'Répondre', rispondiA: 'Répondre à', annulla: 'Annuler',
     accedi: 'Se connecter pour commenter', soloMembri: 'Pour commenter, vous devez être membre de Tuttoitalia.',
@@ -65,6 +68,7 @@ export const T: Record<string, Record<string, string>> = {
     resetInviato: "Si l'e-mail est enregistrée, nous vous avons envoyé un lien pour réinitialiser le mot de passe. Vérifiez votre boîte.",
   },
   en: {
+    lab: 'Comments', parola: 'Over to our readers', serve: 'You need the free account.', o: 'or',
     titolo: 'Comments', spunto: "The newsroom's prompt", scrivi: 'Write a comment…',
     invia: 'Post', rispondi: 'Reply', rispondiA: 'Reply to', annulla: 'Cancel',
     accedi: 'Sign in to comment', soloMembri: 'To comment you must be a Tuttoitalia member.',
@@ -84,7 +88,9 @@ function iniziali(nome: string): string {
   return nome.split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
 }
 
-export default function Commenti({ slug, lang: langProp }: { slug: string; lang?: string }) {
+// card: la versione «La parola ai lettori» accanto alla colonna del parere (proposta B, 20.10.2026):
+// lo spunto della redazione passa alla colonna (evento 'spunto-articolo').
+export default function Commenti({ slug, lang: langProp, card }: { slug: string; lang?: string; card?: boolean }) {
   const pathname = usePathname()
   // gli articoli stanno su /news/<slug> senza prefisso: la lingua arriva dalla pagina
   const lang = langProp || langFromPath(pathname || '/')
@@ -110,6 +116,7 @@ export default function Commenti({ slug, lang: langProp }: { slug: string; lang?
       .then(senzaTrattinoDeep) // niente trattino lungo sul sito
       .then((d: { spunto?: string | null; commenti?: Commento[] }) => {
         setSpunto(d.spunto || null)
+        window.dispatchEvent(new CustomEvent('spunto-articolo', { detail: d.spunto || null }))
         setLista(Array.isArray(d.commenti) ? d.commenti : [])
         setStato('on')
       })
@@ -122,6 +129,44 @@ export default function Commenti({ slug, lang: langProp }: { slug: string; lang?
 
   const radici = lista.filter(c => !c.parent_id)
   const figli = (id: string) => lista.filter(c => c.parent_id === id)
+
+  if (card) {
+    const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
+    return (
+      <div className="rounded-[18px] border border-line bg-card px-5 sm:px-6 py-5">
+        <p className="font-sans font-bold text-[11.5px] tracking-[.14em] uppercase text-[#c8102e] dark:text-primary">{t.lab}</p>
+        <h2 className="font-sans font-extrabold text-ink text-[22px] tracking-[-.025em] mt-0.5 mb-3.5">
+          {t.parola}{stato === 'on' && lista.length > 0 && <span className="ml-2 font-medium text-[15px] text-meta tracking-normal">{lista.length}</span>}
+        </h2>
+        {stato === 'loading' && <p className="meta-text">{t.caricamento}</p>}
+        {stato === 'off' && <p className="font-sans text-[15px] leading-7 text-meta">{t.inArrivo}</p>}
+        {stato === 'on' && (
+          <>
+            {membro ? (
+              <Composer slug={slug} membro={membro} t={t} onNuovo={carica} onEsci={esci} />
+            ) : (
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden className="w-10 h-10 flex-none rounded-full border border-dashed border-[#cfc9bc] bg-[#f4f2ed] dark:bg-white/5 flex items-center justify-center font-sans font-bold text-[13px] text-meta">?</span>
+                  <button type="button" onClick={() => apri('registra')} className="flex-1 min-w-0 h-11 rounded-full border border-line bg-[#f4f2ed] dark:bg-white/5 px-[18px] text-left font-sans text-[15px] text-meta hover:border-ink truncate">{t.scrivi}</button>
+                  <button type="button" onClick={() => apri('registra')} className="hidden sm:inline-flex h-11 items-center rounded-full bg-ink text-[rgb(var(--bg))] px-5 font-sans font-bold text-[14px] hover:bg-black">{t.invia}</button>
+                </div>
+                <p className="font-sans text-[12.5px] text-meta mt-2 sm:ml-[50px]">
+                  {t.serve} <button type="button" onClick={() => apri('registra')} className="underline underline-offset-2 text-ink">{t.registrati}</button> {t.o} <button type="button" onClick={() => apri('login')} className="underline underline-offset-2 text-ink">{t.login}</button>
+                </p>
+              </div>
+            )}
+            <div className={radici.length ? 'mt-2 divide-y divide-line' : 'mt-4'}>
+              {radici.length === 0 && <p className="font-sans text-[14.5px] text-corpo">{t.nessuno}</p>}
+              {radici.map(c => (
+                <div key={c.id} className="py-4 first:pt-3"><CommentoRiga c={c} figli={figli(c.id)} t={t} slug={slug} membro={membro} onCambia={carica} /></div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    )
+  }
 
   return (
     // Compatto (19.10.2026): titolo e spunto della redazione in testa, niente fascia colorata
@@ -257,7 +302,7 @@ export function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci,
       <textarea
         value={testo} onChange={e => setTesto(e.target.value)} rows={2}
         placeholder={parentId ? t.rispondi + '…' : t.scrivi}
-        className="w-full resize-y rounded-xl border border-line bg-card px-3 py-2 font-sans text-[15px] text-ink placeholder:text-meta focus:outline-none focus:border-primary"
+        className="w-full resize-y rounded-[12px] border border-line bg-[#f4f2ed] dark:bg-white/5 px-3.5 py-2.5 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-ink focus:bg-card"
       />
       {err && <p className="text-[13px] text-primary mt-1">{err}</p>}
       <div className="flex items-center justify-between gap-3 mt-2">
@@ -268,7 +313,7 @@ export function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci,
           </span>
         ) : <span />}
         <button type="button" onClick={invia} disabled={!testo.trim() || invio}
-          className="shrink-0 rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2 disabled:opacity-50 hover:bg-primary/90 transition-colors">
+          className="shrink-0 h-[40px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] px-5 disabled:opacity-40 hover:bg-black transition-colors">
           {t.invia}
         </button>
       </div>
