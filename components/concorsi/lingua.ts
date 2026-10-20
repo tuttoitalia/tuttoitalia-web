@@ -99,6 +99,27 @@ export type TestiPagina = {
   seoAperto: (t: string, premio: string, estr: string) => string
   /** Termini e condizioni sono scritti solo in italiano: nota per chi legge in un'altra lingua. */
   terminiSoloIt: string
+  // pagina elenco, versione invogliante (ottobre 2026)
+  kicker: string
+  heroTitolo: string
+  heroSub: string
+  inCorsoN: (n: number) => string
+  vaiAiConcorsi: string
+  chiudeTra: string
+  giorni: (n: number) => string
+  ore: (n: number) => string
+  minuti: (n: number) => string
+  chiuso: string
+  invitoTitolo: string
+  invitoPunti: string[]
+  creaAccount: string
+  haiAccount: string
+  accedi: string
+  ciao: (nome: string) => string
+  prontoTesto: string
+  comeFunziona: string
+  ultimiVincitori: string
+  ultimiVincitoriSub: string
 }
 
 const IT: TestiPagina = {
@@ -142,6 +163,26 @@ const IT: TestiPagina = {
   seoConcluso: (t, dove) => `Concorso concluso: ${t}${dove ? ` (${dove})` : ''}. Scopri premi e vincitori su tuttoItalia.ch.`,
   seoChiuso: (t, estr) => `${t}: iscrizioni chiuse.${estr ? ` Estrazione il ${estr}.` : ''} Scopri gli altri concorsi di tuttoItalia.ch.`,
   seoAperto: (t, premio, estr) => `${t}: partecipa gratis al concorso di tuttoItalia.ch${premio ? ` e vinci ${premio.toLowerCase()}` : ''}.${estr ? ` Estrazione il ${estr}.` : ''}`,
+  kicker: 'Concorsi tuttoItalia',
+  heroTitolo: 'Vinci biglietti per i concerti e gli eventi italiani in Svizzera',
+  heroSub: "Partecipare è gratis. Ogni mese mettiamo in palio biglietti per concerti, spettacoli, partite e film italiani: ti serve solo l'account di tuttoItalia.ch.",
+  inCorsoN: n => (n === 1 ? 'concorso in corso' : 'concorsi in corso'),
+  vaiAiConcorsi: 'Scopri i concorsi in corso',
+  chiudeTra: 'Chiude tra',
+  giorni: n => (n === 1 ? '1 giorno' : `${n} giorni`),
+  ore: n => (n === 1 ? '1 ora' : `${n} ore`),
+  minuti: n => (n === 1 ? '1 minuto' : `${n} minuti`),
+  chiuso: 'Iscrizioni chiuse',
+  invitoTitolo: "Crea l'account gratis e partecipa",
+  invitoPunti: ['Gratis, senza abbonamento', 'Un minuto per registrarti', 'Partecipi a tutti i concorsi con un clic'],
+  creaAccount: "Crea l'account gratis",
+  haiAccount: 'Hai già un account?',
+  accedi: 'Accedi',
+  ciao: nome => (nome ? `Ciao ${nome}, sei pronto a vincere` : 'Sei pronto a vincere'),
+  prontoTesto: 'Il tuo account è attivo: scegli un concorso e partecipa.',
+  comeFunziona: 'Come funziona',
+  ultimiVincitori: 'Gli ultimi vincitori',
+  ultimiVincitoriSub: 'Persone vere, biglietti veri: ecco chi ha vinto negli ultimi concorsi.',
   terminiSoloIt: '',
 }
 
@@ -186,6 +227,26 @@ const DE: TestiPagina = {
   seoConcluso: (t, dove) => `Wettbewerb beendet: ${t}${dove ? ` (${dove})` : ''}. Preise und Gewinner auf tuttoItalia.ch.`,
   seoChiuso: (t, estr) => `${t}: Teilnahme geschlossen.${estr ? ` Verlosung am ${estr}.` : ''} Entdecke die anderen Wettbewerbe von tuttoItalia.ch.`,
   seoAperto: (t, premio, estr) => `${t}: Mach gratis beim Wettbewerb von tuttoItalia.ch mit${premio ? `. Zu gewinnen: ${premio}` : ''}.${estr ? ` Verlosung am ${estr}.` : ''}`,
+  kicker: 'Wettbewerbe tuttoItalia',
+  heroTitolo: 'Gewinne Tickets für italienische Konzerte und Events in der Schweiz',
+  heroSub: 'Die Teilnahme ist gratis. Jeden Monat verlosen wir Tickets für italienische Konzerte, Shows, Spiele und Filme: Du brauchst nur ein Konto bei tuttoItalia.ch.',
+  inCorsoN: n => (n === 1 ? 'laufender Wettbewerb' : 'laufende Wettbewerbe'),
+  vaiAiConcorsi: 'Zu den laufenden Wettbewerben',
+  chiudeTra: 'Endet in',
+  giorni: n => (n === 1 ? '1 Tag' : `${n} Tagen`),
+  ore: n => (n === 1 ? '1 Stunde' : `${n} Stunden`),
+  minuti: n => (n === 1 ? '1 Minute' : `${n} Minuten`),
+  chiuso: 'Teilnahme geschlossen',
+  invitoTitolo: 'Konto gratis erstellen und mitmachen',
+  invitoPunti: ['Gratis, ohne Abo', 'In einer Minute registriert', 'Mit einem Klick bei allen Wettbewerben dabei'],
+  creaAccount: 'Gratis-Konto erstellen',
+  haiAccount: 'Schon ein Konto?',
+  accedi: 'Anmelden',
+  ciao: nome => (nome ? `Hallo ${nome}, bereit zum Gewinnen` : 'Bereit zum Gewinnen'),
+  prontoTesto: 'Dein Konto ist aktiv: Wähle einen Wettbewerb und mach mit.',
+  comeFunziona: "So funktioniert's",
+  ultimiVincitori: 'Die letzten Gewinner',
+  ultimiVincitoriSub: 'Echte Menschen, echte Tickets: Das sind die Gewinner der letzten Wettbewerbe.',
   terminiSoloIt: 'Die Teilnahmebedingungen sind auf Italienisch verfasst.',
 }
 
@@ -230,6 +291,26 @@ const FR: TestiPagina = {
   seoConcluso: (t, dove) => `Concours terminé : ${t}${dove ? ` (${dove})` : ''}. Découvre les prix et les gagnants sur tuttoItalia.ch.`,
   seoChiuso: (t, estr) => `${t} : inscriptions closes.${estr ? ` Tirage au sort le ${estr}.` : ''} Découvre les autres concours de tuttoItalia.ch.`,
   seoAperto: (t, premio, estr) => `${t} : participe gratuitement au concours de tuttoItalia.ch${premio ? `. À gagner : ${premio}` : ''}.${estr ? ` Tirage au sort le ${estr}.` : ''}`,
+  kicker: 'Concours tuttoItalia',
+  heroTitolo: 'Gagne des billets pour les concerts et événements italiens en Suisse',
+  heroSub: 'La participation est gratuite. Chaque mois, nous mettons en jeu des billets pour des concerts, spectacles, matchs et films italiens : il te faut seulement un compte tuttoItalia.ch.',
+  inCorsoN: n => (n === 1 ? 'concours en cours' : 'concours en cours'),
+  vaiAiConcorsi: 'Voir les concours en cours',
+  chiudeTra: 'Se termine dans',
+  giorni: n => (n === 1 ? '1 jour' : `${n} jours`),
+  ore: n => (n === 1 ? '1 heure' : `${n} heures`),
+  minuti: n => (n === 1 ? '1 minute' : `${n} minutes`),
+  chiuso: 'Inscriptions closes',
+  invitoTitolo: 'Crée ton compte gratuit et participe',
+  invitoPunti: ['Gratuit, sans abonnement', 'Une minute pour t’inscrire', 'Tu participes à tous les concours en un clic'],
+  creaAccount: 'Créer un compte gratuit',
+  haiAccount: 'Tu as déjà un compte ?',
+  accedi: 'Se connecter',
+  ciao: nome => (nome ? `Salut ${nome}, prêt à gagner` : 'Prêt à gagner'),
+  prontoTesto: 'Ton compte est actif : choisis un concours et participe.',
+  comeFunziona: 'Comment ça marche',
+  ultimiVincitori: 'Les derniers gagnants',
+  ultimiVincitoriSub: 'De vraies personnes, de vrais billets : voici les gagnants des derniers concours.',
   terminiSoloIt: 'Les conditions de participation sont rédigées en italien.',
 }
 
@@ -275,6 +356,26 @@ const EN: TestiPagina = {
   seoConcluso: (t, dove) => `Contest closed: ${t}${dove ? ` (${dove})` : ''}. See the prizes and winners on tuttoItalia.ch.`,
   seoChiuso: (t, estr) => `${t}: entries closed.${estr ? ` Draw on ${estr}.` : ''} Discover the other tuttoItalia.ch contests.`,
   seoAperto: (t, premio, estr) => `${t}: enter the tuttoItalia.ch contest for free${premio ? `. Prize: ${premio}` : ''}.${estr ? ` Draw on ${estr}.` : ''}`,
+  kicker: 'tuttoItalia contests',
+  heroTitolo: 'Win tickets for Italian concerts and events in Switzerland',
+  heroSub: 'Entry is free. Every month we give away tickets for Italian concerts, shows, matches and films: all you need is a tuttoItalia.ch account.',
+  inCorsoN: n => (n === 1 ? 'contest running' : 'contests running'),
+  vaiAiConcorsi: 'See the current contests',
+  chiudeTra: 'Closes in',
+  giorni: n => (n === 1 ? '1 day' : `${n} days`),
+  ore: n => (n === 1 ? '1 hour' : `${n} hours`),
+  minuti: n => (n === 1 ? '1 minute' : `${n} minutes`),
+  chiuso: 'Entries closed',
+  invitoTitolo: 'Create your free account and enter',
+  invitoPunti: ['Free, no subscription', 'One minute to sign up', 'Enter every contest with one click'],
+  creaAccount: 'Create a free account',
+  haiAccount: 'Already have an account?',
+  accedi: 'Sign in',
+  ciao: nome => (nome ? `Hi ${nome}, ready to win` : 'Ready to win'),
+  prontoTesto: 'Your account is active: pick a contest and enter.',
+  comeFunziona: 'How it works',
+  ultimiVincitori: 'The latest winners',
+  ultimiVincitoriSub: 'Real people, real tickets: these are the winners of the latest contests.',
   terminiSoloIt: 'The terms and conditions are written in Italian.',
 }
 

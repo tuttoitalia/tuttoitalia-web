@@ -61,13 +61,13 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
           const aperto = aperti.has(r.id)
           return (
             <li key={r.id} hidden={!visibile} className="border-b border-line">
-              <div className="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-3 gap-y-2 py-2.5 sm:grid-cols-[120px_minmax(0,1fr)_auto]">
+              <div className="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-3 sm:grid-cols-[160px_minmax(0,1fr)_auto]">
                 <Link href={r.href} tabIndex={-1} aria-hidden="true" className="block">
                   <ImmagineConcorso src={r.img} alternativa={r.alternativa} larghezza={r.larghezza}
-                    className="h-[120px] w-[120px] rounded-lg" />
+                    className="h-[120px] w-[120px] rounded-lg sm:h-[160px] sm:w-[160px]" />
                 </Link>
                 <div className="min-w-0">
-                  <h3 className="font-cooper text-[19px] font-bold leading-6 text-ink">
+                  <h3 className="pt-1 font-cooper text-[21px] font-bold leading-[26px] text-ink">
                     <Link href={r.href} className="hover:text-primary">{r.titolo}</Link>
                   </h3>
                   <p className="mt-0.5 font-sans text-[14px] leading-5 text-corpo">
@@ -82,7 +82,7 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
                 )}
               </div>
               {r.vincitori.length > 0 && (
-                <div id={`vinc-${r.id}`} hidden={!aperto} className="pb-3 pl-[132px]">
+                <div id={`vinc-${r.id}`} hidden={!aperto} className="pb-3 pl-[136px] sm:pl-[176px]">
                   <ul className="flex flex-wrap gap-1.5">
                     {r.vincitori.map((v, i) => (
                       <li key={i} className="rounded-full border border-line bg-card px-2.5 py-0.5 font-sans text-[14px] text-ink">{v}</li>
