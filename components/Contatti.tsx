@@ -64,7 +64,7 @@ export default function Contatti({ lang }: { lang: Lang }) {
 
   return (
     <div className="container-tt pt-4 pb-16">
-      <div className="mx-auto max-w-[1160px]">
+      <div>
         <header className="mt-[18px] pt-8 sm:pt-10 pb-2 border-t-[1.5px] border-[rgb(var(--hairline))]">
           <p className="font-sans font-bold text-[12px] tracking-[.14em] uppercase text-[#c8102e] dark:text-primary">{t.occhiello}</p>
           <h1 className="mt-2 font-sans font-black text-ink text-[38px] sm:text-[52px] lg:text-[60px] leading-none tracking-[-.035em] [text-wrap:balance]">{t.h1}</h1>

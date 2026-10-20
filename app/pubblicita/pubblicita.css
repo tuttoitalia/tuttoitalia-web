@@ -24,7 +24,8 @@
 }
 :root[data-theme="dark"] .padv { --p-ombra: 0 22px 50px -28px rgb(0 0 0 / .75); --p-superficie: rgb(var(--ink) / .06); }
 .padv *, .padv *::before, .padv *::after { box-sizing: border-box; }
-.padv__wrap { max-width: 1192px; margin: 0 auto; padding: 0 16px; }
+.padv__wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 768px) { .padv__wrap { padding: 0 30px; } }
 .padv a { color: inherit; }
 .padv :focus-visible { outline: 2px solid var(--p-verde); outline-offset: 2px; border-radius: 6px; }
 
