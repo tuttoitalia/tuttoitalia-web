@@ -167,8 +167,9 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
   // barra di ricerca che resta in vista, filtri a pillole, Media Partner «In evidenza»
   // come grandi locandine, elenco per mese con il giorno in grande.
   const chip = (a: boolean) =>
-    `inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors whitespace-nowrap ${
-      a ? 'bg-ink text-[rgb(var(--bg))] border-ink' : 'bg-card text-ink border-line hover:border-ink'}`
+    // attivo: grigio chiaro con bordo spesso grigio scuro, non piu' nero (Cirano, 21.10.2026)
+    `inline-flex items-center gap-1.5 h-[34px] rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap ${
+      a ? 'px-[13px] border-2 bg-[#e8e6e1] text-ink border-[#55524c] dark:bg-white/15 dark:border-[#b5b0a6]' : 'px-3.5 border bg-card text-ink border-line hover:border-ink'}`
   const B = TB[lang]
   // Numeri dell'apertura: quello che c'e' in programma nel paese scelto (di solito la Svizzera)
   const nelPaese = paesiSel.length ? eventi.filter(e => paesiSel.includes(e.country || '')) : eventi
