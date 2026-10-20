@@ -79,7 +79,6 @@ function perAnno(eventi: ReturnType<typeof eventiArchivio>, senzaData: string) {
 export default function ArchivioEventi({ lang = 'it' }: { lang?: Lang }) {
   const a = TA[lang]
   const eventi = eventiArchivio()
-  const anni = perAnno(eventi, a.senzaData)
   const calendario = <Link href={eventiPathL(lang)} className="underline hover:text-[#0a7343]">{a.calendario}</Link>
 
   return (
@@ -98,10 +97,21 @@ export default function ArchivioEventi({ lang = 'it' }: { lang?: Lang }) {
         </div>
       </div>
 
+      <CorpoArchivio lang={lang} />
+    </div>
+  )
+}
+
+/** Gli eventi dell'archivio anno per anno: la pagina /eventi/archivio e, sotto il calendario, la pagina /eventi. */
+export function CorpoArchivio({ lang = 'it', titoloAnno = 'h2' }: { lang?: Lang; titoloAnno?: 'h2' | 'h3' }) {
+  const a = TA[lang]
+  const anni = perAnno(eventiArchivio(), a.senzaData)
+  const H = titoloAnno
+  return (
       <div className="container-tt pb-16">
         {anni.map(([anno, lista]) => (
           <section key={anno} className="pt-10">
-            <h2 className="font-cooper font-semibold text-ink text-[22px] sm:text-[26px] mb-5">{anno}</h2>
+            <H className="font-cooper font-semibold text-ink text-[22px] sm:text-[26px] mb-5">{anno}</H>
             {/* Gli eventi raccontati hanno la card con la foto; le altre date (dal 2008,
                 importate da Base44) stanno in un elenco compatto: sono centinaia e con la
                 foto la pagina peserebbe megabyte. */}
@@ -128,6 +138,5 @@ export default function ArchivioEventi({ lang = 'it' }: { lang?: Lang }) {
           </section>
         ))}
       </div>
-    </div>
   )
 }

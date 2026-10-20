@@ -6,6 +6,9 @@ import type { Lang } from '@/lib/i18n'
 import { TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL, nomeCitta, dataEv } from '@/lib/eventi-i18n'
 import EventiCalendario from '@/components/EventiCalendario'
 import FaqSezione from '@/components/FaqSezione'
+import { CorpoArchivio } from '@/components/eventi/ArchivioEventi'
+
+const ARCHIVIO: Record<Lang, string> = { it: 'Archivio', de: 'Archiv', fr: 'Archives', en: 'Archive' }
 import type { Evento } from '@/lib/eventi'
 
 // Calendario degli eventi, una pagina per lingua: /eventi, /de/eventi, /fr/eventi, /en/eventi.
@@ -169,6 +172,13 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }} />
       <EventiCalendario eventi={eventi} lang={lang}
         {...(conc.length ? { h1: c.h1, h1Mondo: c.h1Mondo, sottotitolo: c.sotto(conc.length, descrivi(conc[0], lang)) } : {})} />
+      {/* Subito dopo «Non perdere il prossimo concerto»: tutto l'archivio, come /eventi/archivio (Cirano, 21.10.2026) */}
+      <section aria-labelledby="titolo-archivio" className="mt-16">
+        <div className="container-tt">
+          <h2 id="titolo-archivio" className="font-sans font-black text-ink text-[44px] sm:text-[72px] leading-[.95] tracking-[-.04em]">{ARCHIVIO[lang]}</h2>
+        </div>
+        <CorpoArchivio lang={lang} titoloAnno="h3" />
+      </section>
       {conc.length > 0 && (
         // HTML statico: i filtri del calendario sono JavaScript, questa lista la leggono anche i motori
         <section className="container-tt mt-14">
