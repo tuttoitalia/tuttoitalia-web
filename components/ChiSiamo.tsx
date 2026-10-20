@@ -12,6 +12,7 @@ type Testi = {
   statsL: string[]; cosaH: string; cosaP: string
   canaliH: string; canali: { titolo: string; voci: string[] }[]
   teamH: string; telefono: string; scrivici: string; pubblicita: string
+  anniH: string; anniP: string; anniCta: string
 }
 
 const T: Record<Lang, Testi> = {
@@ -30,6 +31,7 @@ const T: Record<Lang, Testi> = {
       { titolo: 'Networking', voci: ['Promozione dell’evento a clienti e partner italiani', 'Coinvolgimento di partner culturali e istituzionali'] },
     ],
     teamH: 'La redazione', telefono: 'Telefono', scrivici: 'Scrivici →', pubblicita: 'Fai pubblicità con noi →',
+    anniH: 'Ventitré anni di TuttoItalia', anniP: 'Dal 2003 a oggi: la rete, i traguardi, gli eventi e la community, in una pagina.', anniCta: 'Scopri la nostra storia →',
   },
   de: {
     titolo: 'Über uns',
@@ -46,6 +48,7 @@ const T: Record<Lang, Testi> = {
       { titolo: 'Networking', voci: ['Bewerbung des Events bei italienischen Kunden und Partnern', 'Einbindung kultureller und institutioneller Partner'] },
     ],
     teamH: 'Die Redaktion', telefono: 'Telefon', scrivici: 'Schreib uns →', pubblicita: 'Wirb mit uns →',
+    anniH: 'Dreiundzwanzig Jahre TuttoItalia', anniP: 'Von 2003 bis heute: das Netzwerk, die Meilensteine, die Events und die Community, auf einer Seite.', anniCta: 'Unsere Geschichte entdecken →',
   },
   fr: {
     titolo: 'À propos',
@@ -62,6 +65,7 @@ const T: Record<Lang, Testi> = {
       { titolo: 'Networking', voci: ['Promotion de l’événement auprès des clients et partenaires italiens', 'Implication de partenaires culturels et institutionnels'] },
     ],
     teamH: 'La rédaction', telefono: 'Téléphone', scrivici: 'Écrivez-nous →', pubblicita: 'Faites de la publicité avec nous →',
+    anniH: 'Vingt-trois ans de TuttoItalia', anniP: 'De 2003 à aujourd’hui : le réseau, les étapes, les événements et la communauté, en une page.', anniCta: 'Découvrir notre histoire →',
   },
   en: {
     titolo: 'About us',
@@ -78,6 +82,7 @@ const T: Record<Lang, Testi> = {
       { titolo: 'Networking', voci: ['Promoting the event to Italian clients and partners', 'Involving cultural and institutional partners'] },
     ],
     teamH: 'The editorial team', telefono: 'Phone', scrivici: 'Write to us →', pubblicita: 'Advertise with us →',
+    anniH: 'Twenty-three years of TuttoItalia', anniP: 'From 2003 to today: the network, the milestones, the events and the community, on one page.', anniCta: 'Discover our story →',
   },
 }
 
@@ -95,6 +100,15 @@ export default function ChiSiamo({ lang }: { lang: Lang }) {
         <p>{t.intro2}</p>
         <p className="!text-ink !text-[18px] !leading-7 font-cooper font-semibold border-l-[3px] border-primary pl-4 my-6">{t.vision}</p>
       </div>
+
+      <a href="/23-anni/" className="mt-8 group flex items-center gap-5 rounded-2xl border border-line bg-card p-6 sm:p-7 hover:border-primary transition-colors">
+        <div className="font-cooper font-bold text-primary leading-none text-[46px] sm:text-[58px] flex-none">23</div>
+        <div>
+          <div className="font-cooper font-bold text-ink text-[18px] sm:text-[20px]">{t.anniH}</div>
+          <p className="font-sans text-[14px] sm:text-[15px] leading-6 text-corpo mt-1">{t.anniP}</p>
+          <span className="inline-block mt-2 font-cooper font-semibold text-primary text-[14px] group-hover:underline">{t.anniCta}</span>
+        </div>
+      </a>
 
       <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {STATS_N.map((n, i) => (
