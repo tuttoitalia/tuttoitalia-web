@@ -456,7 +456,8 @@ function FinestraFiltri({ lang, categorie, paesi, citta, eventi, iniziali, chiud
   const scambia = (l: string[], valori: string[], acceso: boolean) =>
     acceso ? l.filter(x => !valori.includes(x)) : [...new Set([...l, ...valori])]
   const pill = (a: boolean) =>
-    `px-4 py-2 rounded-lg border text-[14px] transition-colors ${a ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-card text-ink border-line hover:border-emerald-600'}`
+    // attivo come le pillole della pagina: grigio chiaro con bordo spesso grigio scuro (21.10.2026)
+    `py-2 rounded-lg text-[14px] transition-colors ${a ? 'px-[15px] border-2 bg-[#e8e6e1] text-ink font-semibold border-[#55524c] dark:bg-white/15 dark:border-[#b5b0a6]' : 'px-4 border bg-card text-ink border-line hover:border-ink'}`
 
   const sezione = (titolo: string, tutte: string, voci: [string, number][], nome: (v: string) => string, chiave: keyof SceltaFiltri) => (
     <section className="mt-7">
