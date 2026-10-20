@@ -54,8 +54,25 @@ const sbHead = SB ? { apikey: SB.key, Authorization: `Bearer ${SB.key}`, 'Conten
 // come lib/eventi.ts: l'impronta si calcola sul testo gia' ripulito, altrimenti non coinciderebbe
 const leggi = f => { try { return senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(CONTENT, f), 'utf8'))) } catch { return null } }
 
+// Nella stessa ricostruzione lo script gira due volte (sync-impostazioni.mjs con --scarica,
+// poi npm run build): la seconda volta usa la copia del primo giro invece di riscaricare
+// tutte le traduzioni (circa 670 KB di egress Supabase a ogni ricostruzione). Vale solo
+// per lo stesso run di GitHub Actions: tra un run e l'altro si riscarica sempre.
+const COPIA = path.join(ROOT, '.cache-sync', 'traduzioni-eventi.json')
+const RUN = process.env.GITHUB_RUN_ID || ''
+function leggiCopia() {
+  if (!RUN) return null
+  try { const c = JSON.parse(fs.readFileSync(COPIA, 'utf8')); return c.run === RUN && c.valore && typeof c.valore === 'object' ? c.valore : null } catch { return null }
+}
+function scriviCopia(valore) {
+  if (!RUN) return
+  try { fs.mkdirSync(path.dirname(COPIA), { recursive: true }); fs.writeFileSync(COPIA, JSON.stringify({ run: RUN, valore })) } catch { /* al prossimo giro si riscarica */ }
+}
+
 async function scaricaDaSupabase() {
   if (!SB) return null
+  const copia = leggiCopia()
+  if (copia) { console.log('Traduzioni eventi: copia di questo giro, niente download.'); return copia }
   const tutte = {}
   for (let da = 0; ; da += 1000) {
     const r = await fetch(`${SB.url}/rest/v1/impostazioni?select=chiave,valore&chiave=like.traduzione_evento:*`, {
@@ -66,6 +83,7 @@ async function scaricaDaSupabase() {
     for (const x of righe) if (x.valore?.h) tutte[x.chiave.slice('traduzione_evento:'.length)] = x.valore
     if (righe.length < 1000) break
   }
+  scriviCopia(tutte)
   return tutte
 }
 
@@ -152,6 +170,8 @@ async function main() {
       console.log(`Tradotti ${fatti}, errori ${errori}.`)
     }
   }
+
+  scriviCopia(trad) // comprende quelle appena tradotte
 
   // Si tengono solo le traduzioni di eventi che esistono ancora: il file resta piccolo.
   // Non con --scarica: gira prima dell'export degli eventi (sync-impostazioni.mjs), quando

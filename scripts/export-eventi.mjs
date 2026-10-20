@@ -184,6 +184,18 @@ async function esportaArtisti() {
 }
 
 if (process.argv.includes('--solo-artisti')) { await esportaArtisti(); process.exit(0) }
+// rebuild-nuovo-sito.yml lancia questo script e poi npm run build, che lo rilancia: il
+// secondo giro dello stesso run riscaricava tutto per scrivere gli stessi file (egress
+// Supabase). Se questo run l'ha gia' fatto e i file ci sono, si salta.
+const SEGNO = path.join(ROOT, '.cache-sync', 'export-eventi-run.txt')
+const RUN_ID = process.env.GITHUB_RUN_ID || ''
+let giaFatto = false
+try { giaFatto = !!RUN_ID && fs.readFileSync(SEGNO, 'utf8').trim() === RUN_ID && fs.existsSync(OUT_ARCHIVIO) } catch { /* primo giro */ }
+if (giaFatto) {
+  console.log('[export-eventi] Già fatto in questo run: file invariati, niente download.')
+  process.exit(0)
+}
+
 await esportaArtisti()
 
 // oggi in formato YYYY-MM-DD (fuso locale del build server: va bene per un taglio giornaliero)
@@ -597,6 +609,7 @@ try {
     console.log(`   · ${e.motivo.padEnd(10)} ${e.date}  ${e.title.slice(0, 60)}`)
   }
   if (inApprovazione.length > 15) console.log(`   · … e altri ${inApprovazione.length - 15}`)
+  if (RUN_ID) try { fs.mkdirSync(path.dirname(SEGNO), { recursive: true }); fs.writeFileSync(SEGNO, RUN_ID) } catch { /* il secondo giro riscarica */ }
   process.exit(0) // uscita pulita (Node 24 su Windows crasha in teardown con fetch)
 } catch (e) {
   console.error('[export-eventi] Errore:', e.message)
