@@ -668,15 +668,16 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
   const sett = fmt({ weekday: 'short' }).replace('.', '')
   return (
     // Media Partner: locandina piu' grande, +10% su telefono (74 -> 81) e +25% su desktop (96 -> 120), 21.10.2026
-    <article className={`group/riga relative grid ${gold ? 'grid-cols-[58px_81px_minmax(0,1fr)] sm:grid-cols-[78px_120px_minmax(0,1fr)_auto]' : 'grid-cols-[58px_74px_minmax(0,1fr)] sm:grid-cols-[78px_96px_minmax(0,1fr)_auto]'} gap-3 sm:gap-5 items-center rounded-[18px] border p-3 sm:p-3.5 sm:pr-5 transition-colors ${
-      gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fffaf0] to-card to-40% hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
+    <article className={`group/riga relative grid ${gold ? 'grid-cols-[58px_81px_minmax(0,1fr)] sm:grid-cols-[78px_132px_minmax(0,1fr)_auto]' : 'grid-cols-[58px_74px_minmax(0,1fr)] sm:grid-cols-[78px_96px_minmax(0,1fr)_auto]'} gap-3 sm:gap-5 items-center rounded-[18px] border p-3 sm:p-3.5 sm:pr-5 transition-colors ${
+      // Media Partner: locandina +10% su desktop e fondo giallo ben visibile (21.10.2026)
+      gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fcecb8] via-[#fff5d6] to-[#fffbef] hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#3a3220] dark:via-[#2a2519] dark:to-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
       <div className="text-center border-r border-line pr-2 sm:pr-3">
         <b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[38px] leading-none tracking-[-.04em]">{d ? d.getUTCDate() : ''}</b>
         <span className="block font-sans font-bold text-[10.5px] sm:text-[11px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary mt-1">{mese}{conAnno && e.date ? ` ${e.date.slice(2, 4)}` : ''}</span>
         <small className="block font-sans text-[11.5px] text-meta mt-0.5">{sett}{e.time ? ` · ${e.time.slice(0, 5)}` : ''}</small>
       </div>
       <Link href={href} className="group relative block rounded-[12px] overflow-hidden bg-line aspect-[4/5]">
-        <Poster e={e} className="w-full h-full" ratio={0.8} lato={gold ? 120 : 96} />
+        <Poster e={e} className="w-full h-full" ratio={0.8} lato={gold ? 132 : 96} />
       </Link>
       <div className="min-w-0">
         {gold
