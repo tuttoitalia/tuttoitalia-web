@@ -82,6 +82,16 @@ jobs:
           done
           echo "Pagine costruite:"; find out -name '*.html' -not -path 'out/_next/*' | wc -l
 
+      # Copia dei dati per la ricostruzione successiva (articoli, archivio eventi): senza,
+      # il giro dopo ripartiva dalla copia dell'ultima ricostruzione completa e riscaricava
+      # di piu' da Supabase (egress oltre la quota gratuita, ottobre 2026).
+      - name: Salva la copia degli articoli
+        if: always() && hashFiles('.cache-sync/web_articoli.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .cache-sync
+          key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Avvisa i motori di ricerca (IndexNow)
         if: inputs.prova != 'si'
         run: node scripts/indexnow.mjs || true
