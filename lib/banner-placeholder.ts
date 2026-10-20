@@ -11,8 +11,7 @@ export const BANNER_SEGNAPOSTO: Record<string, string[]> = {
     "https://media.tuttoitalia.ch/banner/enniomorricone2027-banner-674x674.webp",
     "https://media.tuttoitalia.ch/banner/gnp-afterhours-tuttoitalia-1000x1000.webp",
     "https://media.tuttoitalia.ch/banner/enniomorricone2027-keyvisual-quad-tour.webp",
-    "https://media.tuttoitalia.ch/banner/gvg2026-instagramm-small.webp",
-    "https://media.tuttoitalia.ch/banner/gadget-laurapausini-some-feed-2026-tour.webp"
+    "https://media.tuttoitalia.ch/banner/gvg2026-instagramm-small.webp"
   ],
   "background": [
     "https://media.tuttoitalia.ch/banner/il-volo-slide-3840x2160.webp",
@@ -23,7 +22,6 @@ export const BANNER_SEGNAPOSTO: Record<string, string[]> = {
   ],
   "vertical": [
     "https://media.tuttoitalia.ch/banner/gnp-afterhours-tuttoitalia-230x740.webp",
-    "https://media.tuttoitalia.ch/banner/enniomorricone2027-banner-1080x1920.webp",
-    "https://media.tuttoitalia.ch/banner/gadget-laurapausini-some-story-2026-tour.webp"
+    "https://media.tuttoitalia.ch/banner/enniomorricone2027-banner-1080x1920.webp"
   ]
 }
