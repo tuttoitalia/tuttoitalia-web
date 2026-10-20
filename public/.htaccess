@@ -111,6 +111,13 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.html -f
 RewriteRule ^(.+?)/?$ $1.html [L]
 
+# 3-bis) Cartelle statiche con la loro index.html (es. /23-anni, pagina della campagna): con
+#     DirectorySlash Off e senza un file .html omonimo rispondevano 403 Forbidden (21.10.2026).
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^(.+?)/?$ $1/index.html [L]
+
 # 3b) Tag: l'indirizzo vero e' /tags/<slug>, lo stesso del vecchio Webflow (cosi' le
 #     pagine che Google conosce restano valide). /tag/<slug> (usato dal nuovo sito fino
 #     al 01.10.2026) rimanda li' con 301 (regola 2b, piu' in alto).
