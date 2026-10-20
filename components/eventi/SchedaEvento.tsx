@@ -11,7 +11,7 @@ import {
   TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL, dataEv, oraEv, nomeCitta, nomeCategoria,
 } from '@/lib/eventi-i18n'
 import BannerSlot from '@/components/BannerSlot'
-import EventoCard from '@/components/EventoCard'
+import AltriEventi from '@/components/evento/AltriEventi'
 import { datiArtista, type DatiArtista, type StatoDataTour } from '@/lib/artista-evento'
 import { fotoScheda, partiData } from '@/lib/evento-vista'
 import TestataEvento from '@/components/evento/TestataEvento'
@@ -505,11 +505,9 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
 
         {/* ===== Eventi correlati ===== */}
         {rel.length > 0 && (
-          <section aria-labelledby="ev-altri-titolo" className="mt-14 mb-6">
-            <div className="bordered-title"><h2 id="ev-altri-titolo" className="bt-heading">{t.altriEventi}</h2></div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[30px] gap-y-9">
-              {rel.map(r => <EventoCard key={r.id} e={r} lang={lang} />)}
-            </div>
+          <section aria-labelledby="ev-altri-titolo" className="mt-14 pt-8 border-t-[1.5px] border-[rgb(var(--hairline))] mb-6">
+            <h2 id="ev-altri-titolo" className="mb-4 font-sans font-extrabold text-ink text-[24px] sm:text-[28px] tracking-[-.025em]">{t.altriEventi}</h2>
+            <AltriEventi eventi={rel} lang={lang} />
             <div className="mt-8 text-center">
               <a href={eventiUrlL(lang)} className="inline-flex items-center h-[46px] px-6 rounded-full border-[1.5px] border-ink font-sans font-bold text-[15px] text-ink hover:bg-ink hover:text-[rgb(var(--bg))] transition-colors">
                 {t.calendarioCompleto}
