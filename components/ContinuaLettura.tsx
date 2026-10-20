@@ -2,14 +2,14 @@
 
 import Link from 'next/link'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { imgProps } from '@/lib/img'
+import { imgProps, sizesCover } from '@/lib/img'
 import BannerSlot from '@/components/BannerSlot'
 
 // "Continua con la lettura" a caricamento progressivo: 12 notizie, un banner,
 // altre 12, poi un bottone "Continua" che carica altre notizie a pagine di 24,
 // con una pubblicità in mezzo a ogni pagina. Legge l'elenco articoli dal
 // public/continua-<lingua>.json (generato al build da build-search-index.mjs).
-type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; w?: number; r?: string }
+type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; w?: number; r?: string; p?: string; fr?: number }
 
 const PAGINA = 24
 const META = 12 // dopo quante notizie mettere la pubblicità (metà pagina)
@@ -79,7 +79,8 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
                 <Link key={v.s} href={`/news/${v.s}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                   {v.i && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img {...imgProps(v.i, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt="" loading="lazy" decoding="async"
+                    <img {...imgProps(v.i, sizesCover(v.fr, 0.8, [['(min-width: 1024px)', 300, 'px'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [480, 640, 800, 960, 1200, 1600])} alt="" loading="lazy" decoding="async"
+                      style={v.p ? { objectPosition: v.p } : undefined}
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
                   )}
                   <div className="absolute left-2.5 right-2.5 bottom-2.5 rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3.5 py-3 text-white backdrop-blur-md">

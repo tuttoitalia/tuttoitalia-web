@@ -16,6 +16,7 @@ import { storieArtista } from '@/lib/storie-artista'
 import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
+import { fotoNitida, fotoCard } from '@/lib/foto-card'
 import SalvaArticolo from '@/components/SalvaArticolo'
 import BoxCta, { BoxEventiMulti } from '@/components/BoxCta'
 import { eventiDellArticolo } from '@/lib/box-auto'
@@ -525,9 +526,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     correlato come miniatura di QUESTO articolo (successo con Brignano, foto Tozzi). */}
                 {rel.slice(0, 1).map(r => (
                   <Link key={r.id} href={`/news/${r.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-night mb-3">
-                    {(r.thumb || r.image) && (
+                    {(r.image || r.thumb) && (
                       <span role="img" aria-label={r.title} className="absolute inset-0 block bg-cover bg-center transition-transform duration-500 ease-out group-hover:scale-105"
-                        style={{ backgroundImage: `url("${imgW(r.thumb || r.image, 640)}")` }} />
+                        style={{ backgroundImage: `image-set(url("${imgW(fotoNitida(r, 4 / 3).src!, 640)}") 1x, url("${imgW(fotoNitida(r, 4 / 3).src!, 1200)}") 2x)`, backgroundPosition: fotoCard(r, 4 / 3).pos || 'center' }} />
                     )}
                     <span className="absolute left-2 right-2 bottom-2 block rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3 py-2.5 text-white backdrop-blur-md">
                       <span className="block font-sans font-bold text-[10.5px] leading-none tracking-[.1em] uppercase text-[#ff9aa8]">
@@ -551,9 +552,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                         <span className="block font-cooper font-semibold text-[14.5px] leading-[1.3] text-ink mt-1.5 line-clamp-3 group-hover:text-primary transition-colors">{r.title}</span>
                         <span className="block font-sans text-[12px] text-meta mt-1">{fmtData(r.date, r.lang)}</span>
                       </span>
-                      {(r.thumb || r.image) && (
+                      {(r.image || r.thumb) && (
                         <span role="img" aria-label={r.title} className="block w-16 h-16 rounded-lg bg-cover bg-center bg-line"
-                          style={{ backgroundImage: `url("${imgW(r.thumb || r.image, 160)}")` }} />
+                          style={{ backgroundImage: `url("${imgW(fotoNitida(r, 1).src!, 320)}")`, backgroundPosition: fotoCard(r, 1).pos || 'center' }} />
                       )}
                     </Link>
                   ))}

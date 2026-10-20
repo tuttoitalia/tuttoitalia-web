@@ -8,6 +8,47 @@ import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'path'
 
 const root = path.join(process.cwd())
+// Stesso conto di fotoCard() in lib/foto-card.ts, per la cornice 4:5 (questo script non legge il TypeScript)
+const R45 = 0.8
+const utili = f => (f && f.w && f.h ? Math.min(f.w, f.h * R45) : 0)
+function vert(f) { // = posizioneVerticale() di lib/foto-focus.ts
+  if (!f || !f.w || !f.h) return null
+  const ch = (f.w / R45) / f.h
+  if (ch >= 0.999) return null
+  if (f.ft != null && f.fb != null) {
+    const aria = 0.12 * ch
+    let y0 = Math.min((f.ft + f.fb) / 2 - ch / 2, f.ft - aria)
+    if (f.fb - f.ft > ch - aria) y0 = f.ft - aria
+    y0 = Math.max(0, Math.min(1 - ch, y0))
+    return Math.round(y0 / (1 - ch) * 100)
+  }
+  return f.pa
+}
+function fotoCard45(a) {
+  if (!a.image && !a.thumb) return { i: '' }
+  const grande = !!a.image && (!a.thumb || utili(a.focus_image) >= utili(a.focus_thumb))
+  const i = grande ? a.image : a.thumb
+  const f = grande ? a.focus_image : a.focus_thumb
+  const out = { i }
+  if (f && f.w && f.h) out.fr = Math.round((f.w / f.h) * 100) / 100
+  const k = a.card_focus
+  if (k && grande) {
+    if (!f || !f.w || !f.h) { out.p = `${k.x}% ${k.y}%`; return out }
+    const fr = f.w / f.h
+    const asse = (v, vis) => (vis >= 0.999 ? 50 : Math.round(Math.max(0, Math.min(1, (v / 100 - vis / 2) / (1 - vis))) * 100))
+    out.p = `${asse(k.x, Math.min(1, R45 / fr))}% ${asse(k.y, Math.min(1, fr / R45))}%`
+    return out
+  }
+  const y = grande && a.foto_pos_y != null ? a.foto_pos_y : vert(f)
+  let x = null
+  if (f && f.w && f.h && f.fl != null && f.fr != null) {
+    const cw = (f.h * R45) / f.w
+    if (cw < 0.999) x = Math.round((Math.max(0, Math.min(1 - cw, (f.fl + f.fr) / 2 - cw / 2)) / (1 - cw)) * 100)
+  }
+  if (x != null || y != null) out.p = `${x ?? 50}% ${y ?? 50}%`
+  return out
+}
+
 const arts = senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(root, 'content', 'articoli.json'), 'utf-8')))
 
 // stessa mappa slug categoria → lingua di lib/content.ts (la lingua dell'export è inaffidabile)
@@ -54,10 +95,9 @@ const index = arts
       r: a.category_slug || '', // rubrica: l'etichetta di Continua con la lettura porta li'
       d: a.date || '',
       l: (a.category_slug && CAT_LANG[a.category_slug]) || a.lang,
-      i: a.thumb || a.image || '',
-      // larghezza reale della foto se e' piccola (sotto 640 px): "Continua con la lettura"
-      // non la ingrandisce oltre la sua misura, meglio piccola e nitida che grande e sgranata
-      ...((() => { const f = a.thumb ? a.focus_thumb : a.focus_image; return f && f.w > 0 && f.w < 640 ? { w: f.w } : {} })()),
+      // Card verticali 4:5 di «Continua con la lettura»: la foto grande originale, non la copertina
+      // piccola che si sgranava (Cirano, 20.10.2026). Stessa scelta di lib/foto-card.ts.
+      ...fotoCard45(a),
       k,
     }
   })

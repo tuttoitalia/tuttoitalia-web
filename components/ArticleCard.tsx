@@ -3,11 +3,13 @@ import type { Articolo } from '@/lib/content'
 import { leggiDi, diAutore } from '@/lib/content'
 import { imgProps } from '@/lib/img'
 import { stileFoto, stileFotoNonIngrandita } from '@/lib/foto-focus'
+import { fotoNitida } from '@/lib/foto-card'
 
 // Card in stile "grid-post" del sito storico: immagine, categoria maiuscola,
 // autore/data, titolo Cooper Hewitt 17px, "Leggi l'articolo".
 export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?: boolean }) {
-  const img = a.thumb || a.image
+  // la foto piu' nitida fra originale e copertina (lib/foto-card.ts)
+  const img = fotoNitida(a, 1.35).src
   return (
     <article className="flex flex-col h-full">
       <Link href={`/news/${a.slug}`} className="block">
@@ -15,7 +17,7 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
           cover ? (
             <span className="block zoom-foto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...imgProps(img, '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, stileFoto(img === a.image ? a.focus_image : a.focus_thumb, 1.35))} />
+              <img {...imgProps(img, '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full h-[220px] object-cover" style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, stileFoto(img === a.image ? a.focus_image : a.focus_thumb, 1.35))} />
             </span>
           ) : (
             <span className="flex justify-center zoom-foto">

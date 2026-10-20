@@ -1,0 +1,46 @@
+import type { Articolo } from './content'
+import { posizioneVerticale, type Focus } from './foto-focus'
+
+// Quale foto mettere in una card (Cirano, 20.10.2026: «devi mettere a fuoco le foto, usa gli
+// originali che sono foto grandi»). La copertina (thumb) e' spesso piccola, 600-900 px: allargata
+// su una card verticale si sgrana. Si usa la foto grande originale, salvo quando la copertina ha
+// davvero piu' pixel utili nel ritaglio richiesto. Foto senza misure note: vince la grande.
+// Poi il ritaglio si centra sui volti (o sul punto scelto a mano nel gestionale).
+
+const pixelUtili = (f: Focus | null | undefined, ratio: number) => (f && f.w && f.h ? Math.min(f.w, f.h * ratio) : 0)
+
+type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'> & Partial<Pick<Articolo, 'card_focus' | 'foto_pos_y'>>
+
+/** La foto piu' nitida per una cornice di proporzione `ratio` (larghezza/altezza). */
+export function fotoNitida(a: ConFoto, ratio = 1.5): { src: string | null; focus: Focus | null; grande: boolean } {
+  if (!a.image && !a.thumb) return { src: null, focus: null, grande: false }
+  const grande = !!a.image && (!a.thumb || pixelUtili(a.focus_image, ratio) >= pixelUtili(a.focus_thumb, ratio))
+  return grande
+    ? { src: a.image!, focus: a.focus_image ?? null, grande: true }
+    : { src: a.thumb!, focus: a.focus_thumb ?? null, grande: false }
+}
+
+/** Foto e object-position per una card di proporzione `ratio`: punto scelto nel gestionale, se no i volti. */
+export function fotoCard(a: ConFoto, ratio: number): { src: string | null; pos: string | null; fr: number | null } {
+  const k = a.card_focus
+  if (k && (a.image || a.thumb)) {
+    const src = (a.image || a.thumb)!
+    const f = src === a.image ? a.focus_image : a.focus_thumb
+    if (!f || !f.w || !f.h) return { src, pos: `${k.x}% ${k.y}%`, fr: null }
+    const fr = f.w / f.h
+    const asse = (v: number, vis: number) => (vis >= 0.999 ? 50 : Math.round(Math.max(0, Math.min(1, (v / 100 - vis / 2) / (1 - vis))) * 100))
+    return { src, pos: `${asse(k.x, Math.min(1, ratio / fr))}% ${asse(k.y, Math.min(1, fr / ratio))}%`, fr }
+  }
+  const { src, focus: f, grande } = fotoNitida(a, ratio)
+  if (!src) return { src: null, pos: null, fr: null }
+  const y = grande ? (a.foto_pos_y ?? posizioneVerticale(f, ratio)) : posizioneVerticale(f, ratio)
+  let x: number | null = null
+  if (f && f.w && f.h && f.fl != null && f.fr != null) {
+    const cw = (f.h * ratio) / f.w // larghezza della finestra, in frazione della larghezza della foto
+    if (cw < 0.999) {
+      const x0 = Math.max(0, Math.min(1 - cw, (f.fl + f.fr) / 2 - cw / 2))
+      x = Math.round((x0 / (1 - cw)) * 100)
+    }
+  }
+  return { src, pos: x == null && y == null ? null : `${x ?? 50}% ${y ?? 50}%`, fr: f && f.w && f.h ? f.w / f.h : null }
+}
