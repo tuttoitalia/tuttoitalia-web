@@ -299,7 +299,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
             </div>
 
             {/* colonna destra: eventi + mini articoli + banner (ad-sidebar) */}
-            <aside>
+            {/* Colonna in flex: serve solo per l'ordine sul telefono (vedi il banner in
+                fondo), su schermo largo resta la colonna di prima. */}
+            <aside className="flex flex-col">
               {/* Il box «Scopri tutti gli eventi» non c'e' piu' (tolto da Cirano il 20.10.2026):
                   al calendario si arriva dal bottone Eventi della testata. */}
 
@@ -320,8 +322,12 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 ))}
               </div>
 
-              {/* banner sidebar (sticky come il sito storico) */}
-              <div className="mt-10 lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
+              {/* Banner sidebar: su schermo largo resta in fondo alla colonna destra e
+                  sticky, come il sito storico. Sul telefono sale in cima alla colonna,
+                  cioe' subito sotto il box «Ultime news»: li' finiva attaccato al banner
+                  della fascia grigia sotto il digest e se ne vedevano due di fila. Ora in
+                  mezzo ci sono le notizie della colonna. */}
+              <div className="order-first lg:order-none mb-8 lg:mb-0 lg:mt-10 lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
                 <BannerSlot slot="home-sidebar" variant="sidebar" lang={lang} label="top" />
               </div>
             </aside>

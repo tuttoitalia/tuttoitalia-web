@@ -48,7 +48,12 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   // Mai piu' grande dei suoi pixel (20.10.2026): prima sm:h-full allungava un 728x90 fino a
   // 160 px di altezza (quasi il doppio) e il banner usciva sfocato. Ora resta alla sua misura,
   // centrato; si rimpicciolisce solo se la cornice e' piu' stretta o piu' bassa.
-  leaderboard: 'block w-full h-auto sm:w-auto sm:max-w-full sm:max-h-full object-contain',
+  // 20.10.2026 (seconda correzione): `w-full` sul telefono stirava QUALSIASI creativo
+  // alla larghezza della cornice, anche quelli piu' piccoli. Un 300x250 finito in uno
+  // spazio leaderboard veniva portato a 380 px CSS, cioe' ingrandito, e si vedeva
+  // impastato. Ora vale anche sul telefono la regola di tutti gli altri formati: mai
+  // oltre i propri pixel, al massimo rimpicciolito per stare nella cornice.
+  leaderboard: 'block w-auto max-w-full h-auto max-h-full object-contain mx-auto',
   square: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   vertical: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   // Colonna laterale: il banner si adatta alla colonna ma non supera la sua misura
