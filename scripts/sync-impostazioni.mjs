@@ -133,4 +133,6 @@ main().catch(e => {
   if (DRY) return
   const { spawnSync } = await import('node:child_process')
   spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'traduci-eventi.mjs'), '--scarica'], { stdio: 'inherit' })
+  // Lo stesso per i testi delle offerte di lavoro (/de/lavoro/<slug>...): scripts/traduci-lavoro.mjs.
+  spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'traduci-lavoro.mjs'), '--scarica'], { stdio: 'inherit' })
 })

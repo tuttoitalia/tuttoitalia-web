@@ -13,4 +13,4 @@ export const metadata: Metadata = {
   ...(LAVORO_PUBBLICO ? {} : { robots: { index: false } }),
 }
 
-export default function Page() { return <Bacheca lang="it" iniziali={offerteLista()} /> }
+export default function Page() { return <Bacheca lang="it" iniziali={offerteLista('it')} /> }

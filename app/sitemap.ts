@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import { pagineGallerieLingua } from '@/lib/foto'
 import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabile, autoriProfili } from '@/lib/content'
 import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
-import { offerteStatiche } from '@/lib/lavoro-dati'
+import { offerteStatiche, lingueOfferta, urlOfferta } from '@/lib/lavoro-dati'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { anniArchivio } from '@/lib/archivio'
 import { tuttiEventi, eventiArchivio, eventoUrl } from '@/lib/eventi'
@@ -62,7 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(LAVORO_PUBBLICO ? [
       ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/lavoro`, changeFrequency: 'daily' as const, priority: 0.6 })),
       ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/lavoro/pubblica`, changeFrequency: 'monthly' as const, priority: 0.4 })),
-      ...offerteStatiche().map(o => ({ url: `${BASE}/lavoro/${o.slug}`, lastModified: o.pubblicato_at || undefined, changeFrequency: 'daily' as const, priority: 0.7 })),
+      ...offerteStatiche().flatMap(o => lingueOfferta(o).map(l => ({ url: urlOfferta(o.slug, l), lastModified: o.pubblicato_at || undefined, changeFrequency: 'daily' as const, priority: 0.7 }))),
     ] : []),
     { url: `${BASE}/mercatino`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${BASE}/de/mercatino`, changeFrequency: 'daily', priority: 0.6 },

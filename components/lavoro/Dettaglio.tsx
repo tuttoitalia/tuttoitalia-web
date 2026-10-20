@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import {
   TL, PREF, apiLavoro, fmtStipendio, fmtPerc, fmtLuogo, fmtData, fileInDataUrl,
-  leggiSalvate, scriviSalvate, type Offerta,
+  leggiSalvate, scriviSalvate, conTraduzione, type Offerta,
 } from '@/lib/lavoro'
 import DescrizioneOfferta from './DescrizioneOfferta'
 import { useTurnstile } from '@/lib/useTurnstile'
@@ -112,7 +112,7 @@ export default function Dettaglio({ lang, iniziale, vicine = [] }: { lang: Lang;
     if (!id) { setNonTrovata(true); return }
     setSalvata(leggiSalvate().includes(id))
     apiLavoro(`?id=${encodeURIComponent(id)}`).then(r => {
-      if (r.ok && r.dati.offerta) setO(r.dati.offerta)
+      if (r.ok && r.dati.offerta) setO(conTraduzione(r.dati.offerta, iniziale))
       else if (r.status === 410) setChiusa(true)
       else if (!iniziale) setNonTrovata(true)
     }).catch(() => {})
@@ -357,7 +357,7 @@ export default function Dettaglio({ lang, iniziale, vicine = [] }: { lang: Lang;
                       <img src={v.logo} alt="" loading="lazy" className="w-12 h-12 shrink-0 rounded-xl object-contain bg-white border border-line p-1" />
                     )}
                     <div className="min-w-0">
-                      <a href={`/lavoro/${v.slug}`} className="block font-bold text-ink text-[16px] leading-snug after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:underline">{v.titolo}</a>
+                      <a href={`${PREF[lang]}/lavoro/${v.slug}`} className="block font-bold text-ink text-[16px] leading-snug after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:underline">{v.titolo}</a>
                       <p className="mt-1 text-[14px] text-corpo">{v.azienda}</p>
                       {dettagli && <p className="mt-0.5 text-[13px] text-meta">{dettagli}</p>}
                     </div>

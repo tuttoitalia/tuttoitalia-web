@@ -7,13 +7,13 @@ import SchedeLavoro from '@/components/lavoro/SchedeLavoro'
 import type { Lang } from '@/lib/i18n'
 import {
   TL, PREF, SETTORI, ZONE, FASCE, inFascia, apiLavoro, fmtStipendio, fmtPerc, fmtLuogo, fmtQuando, eNuova,
-  leggiSalvate, scriviSalvate, type Offerta,
+  leggiSalvate, scriviSalvate, conTraduzione, type Offerta,
 } from '@/lib/lavoro'
 
-// Link al dettaglio: pagina statica (con i dati per Google) se esisteva al build,
-// altrimenti la pagina dinamica per id (offerte arrivate dopo l'ultimo aggiornamento).
+// Link al dettaglio nella lingua della bacheca: pagina statica (con i dati per Google) se
+// esisteva al build, altrimenti la pagina dinamica per id (offerte arrivate dopo l'ultimo aggiornamento).
 export function hrefOfferta(o: Pick<Offerta, 'id' | 'slug'>, lang: Lang, statici: Set<string>) {
-  return statici.has(o.slug) ? `/lavoro/${o.slug}` : `${PREF[lang]}/lavoro/offerta?id=${o.id}`
+  return statici.has(o.slug) ? `${PREF[lang]}/lavoro/${o.slug}` : `${PREF[lang]}/lavoro/offerta?id=${o.id}`
 }
 
 export function Logo({ o, grande = false }: { o: Pick<Offerta, 'logo' | 'azienda'>; grande?: boolean }) {
@@ -55,8 +55,10 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
     const a = p.get('avvisi')
     if (a) setAvviso(a === 'ok' ? t.avvisiConfermato : a === 'stop' ? t.avvisiStop : t.avvisiErr)
     pronto.current = true
-    apiLavoro('').then(r => { if (r.ok && Array.isArray(r.dati.offerte)) setOfferte(r.dati.offerte) }).catch(() => {})
-  }, [t])
+    // Titoli tradotti al build: restano finche' il titolo originale non cambia (conTraduzione).
+    const perId = new Map(iniziali.map(o => [o.id, o]))
+    apiLavoro('').then(r => { if (r.ok && Array.isArray(r.dati.offerte)) setOfferte((r.dati.offerte as Offerta[]).map(o => conTraduzione(o, perId.get(o.id)))) }).catch(() => {})
+  }, [t, iniziali])
 
   useEffect(() => {
     if (!pronto.current) return

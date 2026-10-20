@@ -11,7 +11,7 @@
  *   /rubrica/<slug>      → la lingua della rubrica (tabella in lingua-pagina.mjs, poi content/categorie.json)
  *   /rubrica/<slug>/pagina/<n> → come la rubrica: conta solo il primo segmento dopo /rubrica/
  *   /tags/<slug>         → la lingua della pagina (dal titolo "Artikel über", "Articles sur"…)
- *   /lavoro/<slug>       → la lingua dell'offerta (content/lavoro.json)
+ *   /lavoro/<slug>       → italiano (/de/lavoro/<slug> ecc.: la lingua del prefisso)
  *   tutto il resto       → italiano
  * La regola vera sta in lingua-pagina.mjs (funzione pura, provabile senza costruire il sito).
  */
@@ -28,7 +28,6 @@ const leggi = f => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'co
 const mappe = {
   perArticolo: new Map(leggi('articoli.json').map(a => [a.slug, a.lang])),
   perRubrica: new Map(leggi('categorie.json').map(c => [c.slug, c.lang])),
-  perOfferta: new Map(leggi('lavoro.json').map(o => [o.slug, o.lang])),
 }
 
 let cambiate = 0, viste = 0

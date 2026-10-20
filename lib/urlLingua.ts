@@ -75,14 +75,10 @@ export function urlInLingua(pathname: string, target: Lang): string {
   // Concorsi: stesso slug, primo segmento nella lingua (/concorsi/x -> /wettbewerbe/x).
   if (linguaDaPercorsoConc(p)) return `/${BASE_CONC[target]}${p.replace(/^\/[^/]+/, '')}`
 
-  // Lavoro: bacheca e sottopagine (cerco, offerta, pubblica, aziende) esistono nelle quattro
-  // lingue. La singola offerta (/lavoro/<slug>) e' scritta in una lingua sola: si va alla
-  // bacheca nell'altra lingua.
+  // Lavoro: bacheca, sottopagine (cerco, offerta, pubblica, aziende) e singola offerta
+  // (/lavoro/<slug>, tradotta al build da scripts/traduci-lavoro.mjs) esistono nelle quattro lingue.
   const lav = p.match(/^(?:\/(?:de|fr|en))?\/lavoro(\/[^/]+)?$/)
-  if (lav) {
-    const sotto = lav[1] && ['/cerco', '/offerta', '/pubblica', '/aziende'].includes(lav[1]) ? lav[1] : ''
-    return `${PREFISSI[target]}/lavoro${sotto}`
-  }
+  if (lav) return `${PREFISSI[target]}/lavoro${lav[1] || ''}`
 
   // Tag: sono comuni alle quattro lingue, si resta dove si e'.
   if (p.startsWith('/tags/')) return p

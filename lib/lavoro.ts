@@ -15,6 +15,8 @@ export type Offerta = {
   pubblicato_at: string | null; scade_at: string | null; verificata: boolean
   candidatura: { modo: 'tuttoitalia' | 'link' | 'email' | 'telefono'; link: string | null; email: string | null; telefono: string | null; whatsapp: boolean }
   descrizione?: string
+  /** Solo nelle pagine tradotte al build (lib/lavoro-dati.ts, offertaInLingua): il testo originale. */
+  originale?: { titolo: string; descrizione?: string }
 }
 
 export const SETTORI = ['ristorazione', 'vendita', 'edilizia', 'artigianato', 'industria', 'sanita', 'pulizie', 'trasporti', 'ufficio', 'informatica', 'insegnamento', 'altro'] as const
@@ -282,6 +284,19 @@ export function blocchiDescrizione(testo: string): ({ t: 'p'; v: string } | { t:
     chiudiPara(); chiudiLista()
   }
   return out
+}
+
+// ── Traduzioni ──
+// Le pagine statiche arrivano con titolo e descrizione tradotti al build (offertaInLingua in
+// lib/lavoro-dati.ts); nel browser l'offerta si ricarica dall'API, che ha solo il testo
+// originale. Si tiene la traduzione finche' il testo originale e' lo stesso del build.
+const pari = (a?: string | null, b?: string | null) => (a || '').replace(/\r\n?/g, '\n').trim() === (b || '').replace(/\r\n?/g, '\n').trim()
+export function conTraduzione(nuova: Offerta, build: Offerta | null | undefined): Offerta {
+  const orig = build?.originale
+  if (!build || !orig || build.id !== nuova.id) return nuova
+  if (!pari(nuova.titolo, orig.titolo)) return nuova
+  if (orig.descrizione !== undefined && nuova.descrizione !== undefined && !pari(nuova.descrizione, orig.descrizione)) return nuova
+  return { ...nuova, titolo: build.titolo, ...(orig.descrizione !== undefined && build.descrizione !== undefined ? { descrizione: build.descrizione } : {}), originale: orig }
 }
 
 // ── API ──
