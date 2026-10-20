@@ -189,14 +189,12 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
     fetch(`${ADMIN}/api/pubblico/auth/oauth`).then(r => r.ok ? r.json() : null).then(d => setSocial(d?.provider ?? [])).catch(() => {})
   }, [])
 
-  // Esc chiude; niente scroll della pagina sotto il popup
+  // Niente scroll della pagina sotto il popup; si chiude solo con la X
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onChiudi() }
-    document.addEventListener('keydown', esc)
     const prima = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', esc); document.body.style.overflow = prima }
-  }, [onChiudi])
+    return () => { document.body.style.overflow = prima }
+  }, [])
 
   // Cloudflare Turnstile sotto il modulo di accesso/registrazione, nella lingua scelta.
   const mostraCaptcha = modo === 'login' || modo === 'registra'
@@ -300,7 +298,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
     : emailOk && password.length >= 8 && (modo === 'login' || nome.trim().length >= 2)
 
   return (
-    <div className="fixed inset-0 z-[90] bg-black/60 overflow-y-auto" onClick={onChiudi}>
+    <div className="fixed inset-0 z-[90] bg-black/60 overflow-y-auto">
       <div className="min-h-full flex items-start sm:items-center justify-center px-4 py-6 sm:py-10">
         <div role="dialog" aria-modal="true" aria-label={t.area}
           className="w-full max-w-[440px] rounded-3xl overflow-hidden shadow-2xl bg-white" onClick={e => e.stopPropagation()}>

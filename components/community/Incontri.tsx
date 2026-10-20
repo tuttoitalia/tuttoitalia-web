@@ -142,7 +142,7 @@ function SchedaProfilo({ p, lang, t, mioApprovato, onChiudi, onBloccato }: { p: 
     if (r?.ok) onBloccato()
   }
   return (
-    <div className="fixed inset-0 z-[90] bg-black/50 flex items-start justify-center p-4 overflow-y-auto" onClick={onChiudi}>
+    <div className="fixed inset-0 z-[90] bg-black/50 flex items-start justify-center p-4 overflow-y-auto">
       <div className="bg-card rounded-2xl border border-line shadow-xl w-full max-w-[560px] my-8 overflow-hidden relative" onClick={e => e.stopPropagation()}>
         <button type="button" onClick={onChiudi} aria-label={t.chiudi} className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/40 text-white flex items-center justify-center z-10">×</button>
         {p.foto && /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.foto} alt="" className="w-full max-h-[420px] object-cover" />}
@@ -213,7 +213,7 @@ function FormProfilo({ t, esistente, onChiudi, onSalvato }: { t: TestiCommunity;
   }
 
   return (
-    <div className="fixed inset-0 z-[90] bg-black/50 flex items-start justify-center p-4 overflow-y-auto" onClick={onChiudi}>
+    <div className="fixed inset-0 z-[90] bg-black/50 flex items-start justify-center p-4 overflow-y-auto">
       <div className="bg-card rounded-2xl border border-line shadow-xl w-full max-w-[600px] my-8 p-6 relative" onClick={e => e.stopPropagation()}>
         <button type="button" onClick={onChiudi} aria-label={t.chiudi} className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center text-meta hover:text-ink hover:bg-gray-100">×</button>
         <h2 className="font-cooper font-bold text-ink text-[22px] mb-2 pr-8">{esistente ? i.mioProfilo : i.creaProfilo}</h2>

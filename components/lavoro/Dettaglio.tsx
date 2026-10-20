@@ -166,10 +166,8 @@ function FoglioCandidatura({ o, lang, onChiudi }: { o: Offerta; lang: Lang; onCh
     try { const c = JSON.parse(localStorage.getItem(LS_CANDIDATO) || 'null'); if (c) setV(p => ({ ...p, nome: c.nome || '', email: c.email || '', telefono: c.telefono || '' })) } catch { /* */ }
     const y = window.scrollY
     document.body.style.overflow = 'hidden'
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') onChiudi() }
-    window.addEventListener('keydown', esc)
-    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', esc); window.scrollTo(0, y) }
-  }, [onChiudi])
+    return () => { document.body.style.overflow = ''; window.scrollTo(0, y) }
+  }, [])
 
   const ts = useTurnstile(lang)   // verifica anti-bot: la conferma parte verso l'email scritta
   async function invia(e: React.FormEvent) {
@@ -194,7 +192,7 @@ function FoglioCandidatura({ o, lang, onChiudi }: { o: Offerta; lang: Lang; onCh
   const eti = 'block font-sans text-[14px] font-medium text-ink mb-1.5'
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="titolo-cand">
-      <div className="absolute inset-0 bg-black/50" onClick={onChiudi} />
+      <div className="absolute inset-0 bg-black/50" />
       <div className="relative w-full sm:max-w-[520px] max-h-[100dvh] sm:max-h-[90vh] overflow-y-auto bg-card sm:rounded-2xl rounded-t-2xl shadow-xl">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-card border-b border-line px-5 py-3.5">
           <div className="min-w-0">

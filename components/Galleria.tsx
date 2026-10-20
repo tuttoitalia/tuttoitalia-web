@@ -19,19 +19,18 @@ export default function Galleria({ images, titolo, soggetto, alts }: { images: s
     setAperta(() => (i + images.length) % images.length)
   }, [images.length])
 
-  // tastiera: Esc chiude, frecce navigano; blocca lo scroll del body quando aperta
+  // tastiera: le frecce navigano (si chiude solo con la X); blocca lo scroll del body quando aperta
   useEffect(() => {
     if (aperta === null) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') chiudi()
-      else if (e.key === 'ArrowRight') setAperta(p => (p === null ? p : (p + 1) % images.length))
+      if (e.key === 'ArrowRight') setAperta(p => (p === null ? p : (p + 1) % images.length))
       else if (e.key === 'ArrowLeft') setAperta(p => (p === null ? p : (p - 1 + images.length) % images.length))
     }
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
-  }, [aperta, images.length, chiudi])
+  }, [aperta, images.length])
 
   if (!images || images.length === 0) return null
 
@@ -50,8 +49,7 @@ export default function Galleria({ images, titolo, soggetto, alts }: { images: s
       </div>
 
       {aperta !== null && (
-        <div className="fixed inset-0 z-[100] bg-black/95 flex flex-col" role="dialog" aria-modal="true"
-          onClick={chiudi}>
+        <div className="fixed inset-0 z-[100] bg-black/95 flex flex-col" role="dialog" aria-modal="true">
           {/* chiudi */}
           <button type="button" onClick={chiudi} aria-label="Chiudi"
             className="absolute top-4 right-4 z-10 w-11 h-11 flex items-center justify-center text-white/80 hover:text-white">

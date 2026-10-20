@@ -96,7 +96,7 @@ function FormClub({ t, onChiudi }: { t: TestiCommunity; onChiudi: () => void }) 
     if (r?.ok) setOk(true); else setErr(r?.dati?.error || t.errGen)
   }
   return (
-    <div className="fixed inset-0 z-[90] bg-black/50 flex items-start justify-center p-4 overflow-y-auto" onClick={onChiudi}>
+    <div className="fixed inset-0 z-[90] bg-black/50 flex items-start justify-center p-4 overflow-y-auto">
       <div className="bg-card rounded-2xl border border-line shadow-xl w-full max-w-[560px] my-8 p-6 relative" onClick={e => e.stopPropagation()}>
         <button type="button" onClick={onChiudi} aria-label={t.chiudi} className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center text-meta hover:text-ink hover:bg-gray-100">×</button>
         <h2 className="font-cooper font-bold text-ink text-[22px] mb-5 pr-8">{c.proponi}</h2>

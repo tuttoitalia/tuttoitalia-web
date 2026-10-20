@@ -394,7 +394,7 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
   const setD = (k: string, v: string) => setDettagli(d => { const n = { ...d }; if (v === '') delete n[k]; else n[k] = v; return n })
 
   return (
-    <div className="fixed inset-0 z-[90] bg-black/50 flex items-start justify-center p-4 overflow-y-auto" onClick={onChiudi}>
+    <div className="fixed inset-0 z-[90] bg-black/50 flex items-start justify-center p-4 overflow-y-auto">
       <div className="bg-card rounded-2xl border border-line shadow-xl w-full max-w-[640px] my-8 p-6 relative" onClick={e => e.stopPropagation()}>
         <button type="button" onClick={onChiudi} aria-label={t.chiudi} className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center text-meta hover:text-ink hover:bg-gray-100">×</button>
         <h2 className="font-cooper font-bold text-ink text-[22px] mb-5 pr-8">{esistente ? t.modifica : t.tipi[tipo].nuovo}</h2>

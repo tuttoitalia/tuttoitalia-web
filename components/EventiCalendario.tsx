@@ -435,12 +435,10 @@ function FinestraFiltri({ lang, categorie, paesi, citta, eventi, iniziali, chiud
   const t = TE[lang]
   const [f, setF] = useState<SceltaFiltri>(iniziali)
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') chiudi() }
-    document.addEventListener('keydown', esc)
     const prima = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.removeEventListener('keydown', esc); document.body.style.overflow = prima }
-  }, [chiudi])
+    return () => { document.body.style.overflow = prima }
+  }, [])
 
   // Un bottone per nome mostrato: "Lausanne" e "Losanna" nei dati sono la stessa citta'
   // e devono essere una voce sola (sceglierla prende tutte le grafie).
@@ -481,7 +479,7 @@ function FinestraFiltri({ lang, categorie, paesi, citta, eventi, iniziali, chiud
   )
 
   return (
-    <div className="fixed inset-0 z-[90] bg-black/60 flex items-end sm:items-center justify-center sm:p-6" onClick={chiudi}>
+    <div className="fixed inset-0 z-[90] bg-black/60 flex items-end sm:items-center justify-center sm:p-6">
       <div role="dialog" aria-modal="true" aria-label={t.filtraTitolo} onClick={e => e.stopPropagation()}
         className="bg-card text-ink w-full sm:max-w-[680px] max-h-[92vh] sm:max-h-[88vh] rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col">
         <div className="overflow-y-auto px-6 pt-6 pb-4 relative">
