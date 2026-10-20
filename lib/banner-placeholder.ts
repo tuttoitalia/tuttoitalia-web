@@ -1,6 +1,9 @@
 // Generato da scripts/prep-banner.mjs: creativi segnaposto per gli spazi banner.
 // Da sostituire con le campagne reali servite dal gestionale (my.tuttoitalia.ch).
-export const BANNER_SEGNAPOSTO: Record<string, string[]> = {
+import impostazioni from '@/content/impostazioni.json'
+
+// Elenco di riserva: vale finche' nel gestionale (Campagne > Banner segnaposto) non si toglie niente.
+const STATICO: Record<string, string[]> = {
   "leaderboard": [
     "https://media.tuttoitalia.ch/banner/brignano-banner-top-1000x220.webp",
     "https://media.tuttoitalia.ch/banner/brignano-bannerleaderboard-1400x160.webp",
@@ -25,3 +28,8 @@ export const BANNER_SEGNAPOSTO: Record<string, string[]> = {
     "https://media.tuttoitalia.ch/banner/enniomorricone2027-banner-1080x1920.webp"
   ]
 }
+
+// L'elenco vero arriva dal gestionale (sito_impostazioni 'banner_segnaposto', scaricato a ogni
+// ricostruzione in content/impostazioni.json); se manca, resta quello qui sopra.
+const dalGestionale = (impostazioni as { bannerSegnaposto?: Record<string, string[]> | null }).bannerSegnaposto
+export const BANNER_SEGNAPOSTO: Record<string, string[]> = dalGestionale && typeof dalGestionale === 'object' ? dalGestionale : STATICO
