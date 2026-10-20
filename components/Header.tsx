@@ -246,7 +246,7 @@ export default function Header() {
 
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-sans text-[13px] text-adlabel">
               <LinkCasa esterno={isEventi} href="/chi-siamo" onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.chiSiamo}</LinkCasa>
-              <LinkCasa esterno={isEventi} href="/pubblicita" onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.pubblicita}</LinkCasa>
+              <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}pubblicita`} onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.pubblicita}</LinkCasa>
               <LinkCasa esterno={isEventi} href="/contatti" onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.contatti}</LinkCasa>
             </div>
           </nav>

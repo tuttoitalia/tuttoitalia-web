@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { UI, langFromPath } from '@/lib/i18n'
+import { UI, HOME_HREF, langFromPath, type Lang } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import AdCode from '@/components/AdCode'
 import Link from 'next/link'
@@ -268,7 +268,7 @@ export default function BannerSlot({
       'w-full max-w-[500px] aspect-[2/1] sm:aspect-[5/2]'
     const t = UI[lang as keyof typeof UI] || UI.it
     content = (
-      <a href="/pubblicita" className={`${boxClass} border border-line bg-card flex flex-col items-center justify-center gap-2 px-6 text-center hover:border-adlabel transition-colors`}>
+      <a href={`${HOME_HREF[lang as Lang] ?? HOME_HREF.it}pubblicita`} className={`${boxClass} border border-line bg-card flex flex-col items-center justify-center gap-2 px-6 text-center hover:border-adlabel transition-colors`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo.svg" alt="tuttoItalia.ch" className="h-6 sm:h-8 w-auto opacity-80" />
         <span className="font-cooper font-bold text-ink text-base sm:text-lg leading-tight">{t.adQui}</span>

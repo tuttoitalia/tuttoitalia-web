@@ -1,0 +1,124 @@
+// Corpo della pagina Pubblicità, comune alle 4 lingue (rotte: app/pubblicita, app/de|fr|en/pubblicita).
+import BookingForm from './BookingForm'
+import { TESTI_PUBB, type LinguaPubb } from './testi'
+import './pubblicita.css'
+
+const B = 'https://www.tuttoitalia.ch'
+
+/** Canonical e hreflang della pagina nella lingua data (stesso schema di app/de/contatti). */
+export function alternatesPubb(lang: LinguaPubb) {
+  const HREF = { 'it-CH': `${B}/pubblicita`, 'de-CH': `${B}/de/pubblicita`, 'fr-CH': `${B}/fr/pubblicita`, 'en': `${B}/en/pubblicita`, 'x-default': `${B}/pubblicita` }
+  return { canonical: lang === 'it' ? `${B}/pubblicita` : `${B}/${lang}/pubblicita`, languages: HREF }
+}
+
+const MAIL = 'pubblicita@tuttoitalia.ch'
+const TEL = '+41 (0)44 506 30 52'
+const TEL_HREF = 'tel:+41445063052'
+
+// Icone dei canali (stesso ordine di TESTI.pubblico.canali)
+const ICONE_CANALI = [
+  <><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M8 21h8" /></>,
+  <path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" />,
+  <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6 8.5 7 8.5-7" /></>,
+  <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17" /></>,
+]
+
+export default function PaginaPubblicita({ lang }: { lang: LinguaPubb }) {
+  const t = TESTI_PUBB[lang] ?? TESTI_PUBB.it
+  const p = t.pubblico
+  return (
+    <div className="padv">
+      <div className="padv__wrap">
+        {/* TESTATA */}
+        <header className="phero">
+          <p className="pocchiello">{t.hero.occhiello}</p>
+          <h1>{t.hero.titolo} <em>{t.hero.titoloEvid}</em></h1>
+          <p className="phero__lead">
+            {t.hero.leadPrima}<b>{t.hero.leadForte}</b>{t.hero.leadDopo}
+          </p>
+          <div className="phero__azioni">
+            <a className="pbtn" href="#richiesta">{t.hero.cta}</a>
+            <span className="phero__mail">{t.hero.oppure} <a href={`mailto:${MAIL}`}><b>{MAIL}</b></a></span>
+          </div>
+        </header>
+
+        {/* NUMERI */}
+        <dl className="pnumeri">
+          {t.numeri.map(s => (
+            <div key={s.l}>
+              <dt>{s.l}</dt>
+              <dd>{s.pre && <small>{s.pre} </small>}{s.n}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="pfonte">{t.fonte}</p>
+
+        {/* PUBBLICO */}
+        <section className="psezione" aria-labelledby="t-pubblico">
+          <p className="pocchiello">{p.occhiello}</p>
+          <h2 id="t-pubblico">{p.titolo}</h2>
+          <p className="pintro">{p.intro}</p>
+
+          <div className="pmosaico">
+            <article className="ptessera ptessera--forte">
+              <small>{p.doveK}</small>
+              <div className="pgrande">{p.doveNum}</div>
+              <p>{p.doveTesto}</p>
+              <div className="pbarre" role="list" aria-label={p.doveAria}>
+                {p.paesi.map(x => (
+                  <div key={x.l} role="listitem">
+                    <span>{x.l}</span>
+                    <span aria-hidden="true"><i style={{ width: `${x.v}%` }} /></span>
+                    <b>{x.v}%</b>
+                  </div>
+                ))}
+              </div>
+            </article>
+            <article className="ptessera">
+              <small>{p.targetK}</small>
+              <h3>{p.targetT}</h3>
+              <div className="prubriche">
+                {p.rubriche.map(r => <span key={r}>{r}</span>)}
+              </div>
+            </article>
+            <article className="ptessera">
+              <small>{p.datiK}</small>
+              <h3>{p.datiT}</h3>
+              <p>{p.datiTesto}</p>
+            </article>
+            <article className="ptessera ptessera--larga">
+              <small>{p.multiK}</small>
+              <h3>{p.multiT}</h3>
+              <div className="pcanali">
+                {p.canali.map((c, i) => (
+                  <span className="pcanale" key={c}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">{ICONE_CANALI[i]}</svg>
+                    {c}
+                  </span>
+                ))}
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* RICHIESTA A PASSI (l'ancora #prenota resta per i vecchi link) */}
+        <span id="prenota" aria-hidden="true" />
+        <section className="prichiesta" id="richiesta" aria-labelledby="t-richiesta">
+          <div>
+            <p className="pocchiello">{t.richiesta.occhiello}</p>
+            <h2 id="t-richiesta">{t.richiesta.titolo}</h2>
+            <p className="pintro">{t.richiesta.intro}</p>
+            <ul className="pperche">
+              {t.richiesta.perche.map(x => <li key={x}>{x}</li>)}
+            </ul>
+            <div className="pcontatto">
+              <span>{t.richiesta.scriviPrima} <a href={`mailto:${MAIL}`}><b>{MAIL}</b></a></span>
+              <span>{t.richiesta.telefono} <a href={TEL_HREF}><b>{TEL}</b></a></span>
+            </div>
+          </div>
+          <BookingForm lang={lang} />
+        </section>
+      </div>
+    </div>
+  )
+}

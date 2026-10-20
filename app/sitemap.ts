@@ -32,7 +32,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/de/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/en/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${BASE}/pubblicita`, changeFrequency: 'monthly', priority: 0.6 },
+    // pubblicità nelle 4 lingue (app/pubblicita, app/de|fr|en/pubblicita)
+    ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/pubblicita`, changeFrequency: 'monthly' as const, priority: 0.6 })),
     // foto: tutte le gallerie + quelle del vecchio sito (solo in italiano)
     ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/foto`, changeFrequency: 'weekly' as const, priority: 0.6 })),
     // una pagina galleria per notizia e per lingua (lib/foto.ts)

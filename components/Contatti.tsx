@@ -45,8 +45,8 @@ const T: Record<Lang, {
 export const CONTATTI_TITOLO = { it: T.it.titolo, de: T.de.titolo, fr: T.fr.titolo, en: T.en.titolo }
 
 const MAPPA = 'https://www.google.com/maps/search/?api=1&query=Hermetschloostrasse%2077%2C%208048%20Z%C3%BCrich'
-// la pagina Pubblicità esiste solo in italiano (/de/werbung ecc. vi rimandano con un 301)
-const PUBBLICITA = '/pubblicita'
+// la pagina Pubblicità nella lingua della pagina (/pubblicita, /de/pubblicita, /fr/pubblicita, /en/pubblicita)
+const PUBBLICITA: Record<Lang, string> = { it: '/pubblicita', de: '/de/pubblicita', fr: '/fr/pubblicita', en: '/en/pubblicita' }
 
 const IcTelefono = () => (
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" /></svg>
@@ -115,7 +115,7 @@ export default function Contatti({ lang }: { lang: Lang }) {
                 <dd className="mt-1 font-sans font-black text-[24px] tracking-[-.02em] text-ink tabular-nums">650&apos;000+</dd>
               </div>
             </dl>
-            <a href={PUBBLICITA}
+            <a href={PUBBLICITA[lang] || PUBBLICITA.it}
               className="mt-[18px] inline-flex items-center gap-1.5 h-[46px] px-5 rounded-full border-[1.5px] border-ink text-ink font-sans font-bold text-[15px] hover:bg-ink hover:text-page transition-colors">
               {t.pubbCta}
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>

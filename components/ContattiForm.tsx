@@ -204,7 +204,7 @@ export default function ContattiForm({ lang, children }: { lang: Lang; children?
   }
 
   const a = t.aiuto[motivo]
-  const linkAiuto = motivo === 'evento' ? (lang === 'it' ? '/segnala-evento' : `/${lang}/segnala-evento`) : '/pubblicita'
+  const linkAiuto = motivo === 'evento' ? (lang === 'it' ? '/segnala-evento' : `/${lang}/segnala-evento`) : (lang === 'it' ? '/pubblicita' : `/${lang}/pubblicita`)
 
   const campo = 'w-full rounded-xl border-[1.5px] border-line bg-ink/[.025] text-ink font-sans text-[16px] px-3.5 pt-[26px] pb-[9px] placeholder:text-meta/80 transition-colors focus:outline-none focus:border-ink focus:bg-card'
   const etichetta = 'pointer-events-none absolute left-[15px] top-[9px] font-sans font-bold text-[12px] leading-4 tracking-[.06em] uppercase text-meta'

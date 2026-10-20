@@ -49,7 +49,7 @@ export default function Footer() {
         <div className="flex flex-wrap justify-center gap-x-4 mb-6">
           <LinkCasa esterno={isEventi} href={`${home}chi-siamo`} className={linkC}>{t.chi}</LinkCasa>
           {ACCESSO_MEMBRI && <LinkCasa esterno={isEventi} href={`${home}membri`} className={linkC}>{t.membri}</LinkCasa>}
-          <LinkCasa esterno={isEventi} href="/pubblicita" className={linkC}>{t.pub}</LinkCasa>
+          <LinkCasa esterno={isEventi} href={`${home}pubblicita`} className={linkC}>{t.pub}</LinkCasa>
           <LinkCasa esterno={isEventi} href={`${home}contatti`} className={linkC}>{t.con}</LinkCasa>
           {/* staff agli eventi: la pagina e' in italiano per tutte le lingue */}
           <LinkCasa esterno={isEventi} href="/lavora-con-noi" className={linkC}>{t.lav}</LinkCasa>

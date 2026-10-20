@@ -18,6 +18,9 @@ const PREF_LAVORO: Record<LinguaPubb, string> = { it: '', de: '/de', fr: '/fr', 
 export default function BookingForm({ lang = 'it' }: { lang?: LinguaPubb }) {
   const t = TESTI_PUBB[lang] ?? TESTI_PUBB.it
   const f = t.form
+  // La redazione legge sempre in italiano: obiettivo, zone, rubriche e proposta
+  // vanno nell'email con i testi italiani (stessa posizione nelle liste delle 4 lingue).
+  const fIt = TESTI_PUBB.it.form
 
   const [passo, setPasso] = useState(1)
   const [obiettivo, setObiettivo] = useState<Obiettivo | ''>('')
@@ -65,28 +68,35 @@ export default function BookingForm({ lang = 'it' }: { lang?: LinguaPubb }) {
   useEffect(() => { if (sent) fatto.current?.focus() }, [sent])
 
   // ---------- proposta consigliata ----------
+  // budget contiene sempre il valore italiano (budget[].v è uguale nelle 4 lingue)
   const grande = /1'500 a 5'000|oltre/.test(budget)
   const piccolo = /fino a 500/.test(budget)
-  const voci: [string, string][] = []
-  if (obiettivo === 'evento') {
-    voci.push(...f.voci.evento)
-    if (!piccolo) voci.push(f.voci.eventoNewsletter)
-    if (grande) voci.push(f.voci.eventoPartner)
-  } else if (obiettivo === 'prodotto') {
-    voci.push(...f.voci.prodotto)
-    if (grande) voci.push(f.voci.prodottoNewsletter)
-  } else if (obiettivo === 'personale') {
-    voci.push(...(LAVORO_PUBBLICO ? f.voci.personale : f.voci.personaleSenzaBacheca))
-  } else if (obiettivo === 'marca') {
-    voci.push(...f.voci.marca)
-    if (!piccolo) voci.push(f.voci.marcaSocial)
+  const vociDi = (ff: typeof f): [string, string][] => {
+    const voci: [string, string][] = []
+    if (obiettivo === 'evento') {
+      voci.push(...ff.voci.evento)
+      if (!piccolo) voci.push(ff.voci.eventoNewsletter)
+      if (grande) voci.push(ff.voci.eventoPartner)
+    } else if (obiettivo === 'prodotto') {
+      voci.push(...ff.voci.prodotto)
+      if (grande) voci.push(ff.voci.prodottoNewsletter)
+    } else if (obiettivo === 'personale') {
+      voci.push(...(LAVORO_PUBBLICO ? ff.voci.personale : ff.voci.personaleSenzaBacheca))
+    } else if (obiettivo === 'marca') {
+      voci.push(...ff.voci.marca)
+      if (!piccolo) voci.push(ff.voci.marcaSocial)
+    }
+    return voci
   }
+  const voci = vociDi(f)
   const doveTxt = zone.length ? zone.join(', ') : f.zonaTutta
   const cosaTxt = rubriche.length ? rubriche.join(', ') : f.prop.tutteRubriche
-  const fmtData = (v: string) =>
-    v ? new Date(v + 'T12:00:00').toLocaleDateString(t.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  const fmtIn = (v: string, locale: string) =>
+    v ? new Date(v + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  const fmtData = (v: string) => fmtIn(v, t.locale)
   const dalTxt = fmtData(dal) || f.prop.daDefinire
-  const budgetTxt = nonSo || !budget ? f.prop.daConsigliare : budget
+  const budgetScelto = f.budget.find(b => b.v === budget)
+  const budgetTxt = nonSo || !budgetScelto ? f.prop.daConsigliare : `${budgetScelto.t} ${f.chf}`
 
   // ---------- scelte ----------
   function scegliObiettivo(v: Obiettivo) {
@@ -142,24 +152,32 @@ export default function BookingForm({ lang = 'it' }: { lang?: LinguaPubb }) {
     if (m) { setErrore(m); return }
     setErrore('')
 
-    const E = f.email_
-    const obiettivoTxt = f.obiettivi.find(o => o.v === obiettivo)?.t || ''
+    // Email interna: etichette e valori in italiano, qualunque sia la lingua della pagina
+    const E = fIt.email_
+    const inIt = (scelte: string[], lista: string[], listaIt: string[]) =>
+      scelte.map(x => listaIt[lista.indexOf(x)] ?? x)
+    const fmtIt = (v: string) => fmtIn(v, TESTI_PUBB.it.locale)
+    const vociIt = vociDi(fIt)
+    const obiettivoTxt = fIt.obiettivi.find(o => o.v === obiettivo)?.t || ''
+    const doveIt = zone.length ? inIt(zone, f.zone, fIt.zone).join(', ') : fIt.zonaTutta
+    const cosaIt = rubriche.length ? inIt(rubriche, f.rubricheScelta, fIt.rubricheScelta).join(', ') : fIt.prop.tutteRubriche
     const dati = [
+      `Lingua: ${lang}`,
       `${E.obiettivo}: ${obiettivoTxt}`,
-      `${E.zone}: ${doveTxt}`,
-      `${E.rubriche}: ${cosaTxt}`,
+      `${E.zone}: ${doveIt}`,
+      `${E.rubriche}: ${cosaIt}`,
       tel.trim() ? `${E.telefono}: ${tel.trim()}` : null,
-      al ? `${E.al}: ${fmtData(al)}` : null,
+      al ? `${E.al}: ${fmtIt(al)}` : null,
     ].filter(Boolean).join('\n')
-    const proposta = [`${E.proposta}:`, ...voci.map(v => `- ${v[0]}: ${v[1]}`)].join('\n')
+    const proposta = [`${E.proposta}:`, ...vociIt.map(v => `- ${v[0]}: ${v[1]}`)].join('\n')
     const righe = [dati, proposta, msg.trim() ? `${E.noteCliente}:\n${msg.trim()}` : null].filter(Boolean) as string[]
     const campi = [
       { label: E.nome, value: nome.trim() },
       { label: E.azienda, value: azienda.trim() },
       { label: E.email, value: email.trim() },
-      { label: E.formato, value: voci.map(v => v[0]).join(', ') },
-      { label: E.dal, value: dal ? fmtData(dal) : '' },
-      { label: E.budget, value: nonSo || !budget ? f.prop.daConsigliare : budget },
+      { label: E.formato, value: vociIt.map(v => v[0]).join(', ') },
+      { label: E.dal, value: dal ? fmtIt(dal) : '' },
+      { label: E.budget, value: nonSo || !budget ? fIt.prop.daConsigliare : budget },
       { label: E.messaggio, value: righe.join('\n\n') },
     ]
 
