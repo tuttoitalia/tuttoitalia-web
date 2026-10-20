@@ -8,7 +8,7 @@ import { coordArticolo } from '@/lib/luoghi-coord'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
-import { stileFoto, latoTesto } from '@/lib/foto-focus'
+import { stileFoto, latoTesto, posizioneVerticale, type Focus } from '@/lib/foto-focus'
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
@@ -50,6 +50,29 @@ const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
   : src === a.image ? stileFoto(a.focus_image, ratio, a.foto_pos_y)
   : src === a.thumb ? stileFoto(a.focus_thumb, ratio)
   : undefined
+
+// Foto per le card verticali 4:5 di «Dalla tua regione» (20.10.2026: si vedevano sfocate).
+// Si sceglie, tra copertina e foto grande, quella con piu' pixel utili nel ritaglio 4:5
+// (la copertina e' spesso piccola, ~900 px, e allargata a tutta card si sgranava), poi il
+// ritaglio si centra sui volti anche in orizzontale, non solo in verticale.
+const R45 = 0.8
+const pixelUtili = (f: Focus | null | undefined) => (f && f.w && f.h ? Math.min(f.w, f.h * R45) : 0)
+function fotoCard45(a: Articolo): { src: string | null; pos: string | null } {
+  const usaGrande = !!a.image && (!a.thumb || pixelUtili(a.focus_image) >= pixelUtili(a.focus_thumb))
+  const src = usaGrande ? a.image! : (a.thumb || null)
+  if (!src) return { src: null, pos: null }
+  const f = usaGrande ? a.focus_image : a.focus_thumb
+  const y = usaGrande ? (a.foto_pos_y ?? posizioneVerticale(f, R45)) : posizioneVerticale(f, R45)
+  let x: number | null = null
+  if (f && f.w && f.h && f.fl != null && f.fr != null) {
+    const cw = (f.h * R45) / f.w // larghezza della finestra, in frazione della larghezza della foto
+    if (cw < 0.999) {
+      const x0 = Math.max(0, Math.min(1 - cw, (f.fl + f.fr) / 2 - cw / 2))
+      x = Math.round(x0 / (1 - cw) * 100)
+    }
+  }
+  return { src, pos: x == null && y == null ? null : `${x ?? 50}% ${y ?? 50}%` }
+}
 
 // Notizia principale in stile B: foto grande arrotondata, sfumatura scura in basso,
 // rubrica in pastiglia bianca, titolo bianco Inter molto marcato. La foto usata è
@@ -134,7 +157,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
   // si prendono le successive notizie locali non ancora mostrate.
   const inPrimaPagina = new Set<string>([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
-  const slimCard = (a: Articolo): CardRegione => ({ id: a.id, slug: a.slug, title: a.title, thumb: a.thumb || a.image, category_name: a.category_name , pos: stileFoto(a.thumb ? a.focus_thumb : a.focus_image, 1.9)?.objectPosition ?? null, geo: coordArticolo(a.title, a.subtitle) })
+  const slimCard = (a: Articolo): CardRegione => {
+    const { src, pos } = fotoCard45(a)
+    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, geo: coordArticolo(a.title, a.subtitle) }
+  }
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
   // altrimenti la fascia sparirebbe del tutto per chi abita in quella zona.
