@@ -123,18 +123,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
         </div>
       </section>
 
-      <section className="mt-12 grid md:grid-cols-2 gap-4">
-        <div className="rounded-xl border border-line bg-card p-6">
-          <span className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center"><Icona nome="compenso" /></span>
-          <h3 className="font-cooper font-bold text-ink text-[20px] mt-4">{t.compensoTit}</h3>
-          <p className="text-corpo text-[15px] leading-[23px] mt-2">{t.compensoTesto}</p>
-        </div>
-        <div className="rounded-xl border border-line bg-card p-6">
-          <span className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center"><Icona nome="biglietto" /></span>
-          <h3 className="font-cooper font-bold text-ink text-[20px] mt-4">{t.bigliettoTit}</h3>
-          <p className="text-corpo text-[15px] leading-[23px] mt-2">{t.bigliettoTesto}</p>
-        </div>
-      </section>
+      {/* Riquadro «Un compenso per ogni turno / Oppure un biglietto omaggio» tolto (Cirano, 21.10.2026) */}
 
       <section className="mt-12">
         <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px]">{t.comeFunziona}</h2>
