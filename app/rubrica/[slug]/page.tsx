@@ -223,10 +223,13 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   // Rubrica Eventi: a destra c'e' anche l'agenda, la colonna e' molto piu' alta: piu' notizie sotto l'apertura
   const conAgenda = /^(eventi|events?|veranstaltungen|evenements|événements)$/i.test(slug)
   const sottoApertura = conFoto.slice(IN_APERTURA, IN_APERTURA + (conAgenda ? 6 : 2))
-  const griglia = conFoto.slice(IN_APERTURA + sottoApertura.length, IN_APERTURA + sottoApertura.length + IN_GRIGLIA)
+  // Rubrica Eventi: la colonna di destra (agenda, eventi, banner) e' piu' alta dei titoli: sotto, due notizie grandi riempiono il vuoto
+  const grandiSotto = conAgenda ? conFoto.slice(IN_APERTURA + sottoApertura.length, IN_APERTURA + sottoApertura.length + 2) : []
+  const inizioGriglia = IN_APERTURA + sottoApertura.length + grandiSotto.length
+  const griglia = conFoto.slice(inizioGriglia, inizioGriglia + IN_GRIGLIA)
   const ultimaInAlto = griglia[griglia.length - 1] || apertura
   const senzaFoto = primi.filter(a => !haFoto(a) && (!ultimaInAlto || (a.date || '') >= (ultimaInAlto.date || ''))).slice(0, 8)
-  const inAlto = new Set([apertura, ...sottoApertura, ...griglia, ...senzaFoto].filter(Boolean).map(a => a!.id))
+  const inAlto = new Set([apertura, ...sottoApertura, ...grandiSotto, ...griglia, ...senzaFoto].filter(Boolean).map(a => a!.id))
   const resto = primi.filter(a => !inAlto.has(a.id))
   // Solo nella rubrica Eventi (nelle quattro lingue): locandine degli eventi media partner
   const locandine = ['eventi', 'veranstaltungen', 'evenements', 'events'].includes(slug) ? locandineCarosello() : []
@@ -272,6 +275,11 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
                 <div className="min-w-0">
                   <Apertura a={apertura} />
                   <NotizieSottoApertura articoli={sottoApertura} />
+                  {grandiSotto.length > 0 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-[29px] gap-y-9 mt-9">
+                      {grandiSotto.map(a => <CardCompatta key={a.id} a={a} />)}
+                    </div>
+                  )}
                 </div>
               )}
               <aside className="lg:pt-0">
