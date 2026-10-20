@@ -695,9 +695,9 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
             {e.nuovo && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-[#e6f4ec] text-[#0a7343]">{t.novita}</span>}
           </div>
         )}
-        <div className="flex sm:hidden items-center gap-2 mt-2.5"><Cuore e={e} /><BottoneBiglietti e={e} href={href} /><BottoneDettagli e={e} href={href} /></div>
+        <div className="flex sm:hidden items-center gap-2 mt-2.5"><Cuore e={e} /><BottoneDettagli e={e} href={href} /><BottoneBiglietti e={e} href={href} /></div>
       </div>
-      <div className="hidden sm:flex items-center gap-2"><Cuore e={e} /><div className="flex flex-col items-stretch gap-2"><BottoneBiglietti e={e} href={href} /><BottoneDettagli e={e} href={href} /></div></div>
+      <div className="hidden sm:flex items-center gap-2"><Cuore e={e} /><div className="flex flex-col items-stretch gap-2"><BottoneDettagli e={e} href={href} /><BottoneBiglietti e={e} href={href} /></div></div>
     </article>
   )
 }
@@ -828,7 +828,7 @@ function CardEvidenza({ e, grande, altre = 0, cls = '' }: { e: Evento; grande: b
   )
 }
 
-// «Dettagli» sotto «Biglietti»: porta alla scheda. Non serve quando il bottone principale e' gia' la scheda.
+// «Dettagli» sopra «Biglietti» (20.10.2026): porta alla scheda. Non serve quando il bottone principale e' gia' la scheda.
 function BottoneDettagli({ e, href }: { e: Evento; href: string }) {
   const B = TB[useContext(LinguaCtx)]
   if (!e.ticketUrl || e.soldOut) return null
@@ -843,7 +843,7 @@ function BottoneDettagli({ e, href }: { e: Evento; href: string }) {
 function BottoneBiglietti({ e, href }: { e: Evento; href: string }) {
   const B = TB[useContext(LinguaCtx)]
   const cls = `inline-flex items-center justify-center h-[40px] px-4 sm:px-5 rounded-full font-sans font-bold text-[13.5px] whitespace-nowrap transition-colors ${
-    e.mediaPartner ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'bg-ink text-[rgb(var(--bg))] hover:bg-black'}`
+    e.mediaPartner ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'border-[1.5px] border-ink bg-page text-ink hover:bg-ink hover:text-[rgb(var(--bg))]'}`
   return e.ticketUrl && !e.soldOut
     ? <a href={e.ticketUrl} target="_blank" rel="noopener" className={cls}>{B.biglietti}</a>
     : <Link href={href} className={cls}>{B.scheda}</Link>

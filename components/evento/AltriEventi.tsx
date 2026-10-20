@@ -33,17 +33,19 @@ function Riga({ e, lang }: { e: Evento; lang: Lang }) {
   const bandiera = bandieraSrc(e.country)
   const vendita = !!e.ticketUrl && !e.soldOut
   const btn = 'inline-flex items-center justify-center h-[42px] px-5 rounded-full font-sans font-bold text-[14px] whitespace-nowrap transition-colors'
+  // Dettagli sopra, Biglietti sotto (Cirano, 20.10.2026). Bianchi col bordo nero; oro solo il
+  // bottone Biglietti dei Media Partner.
   const bottoni = (
     <>
+      <Link href={href} className={`${btn} border-[1.5px] border-ink bg-page text-ink hover:bg-ink hover:text-[rgb(var(--bg))]`}>
+        {x.dettagli}
+      </Link>
       {vendita && (
         <a href={e.ticketUrl!} target="_blank" rel="noopener noreferrer nofollow"
-          className={`${btn} ${gold ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'bg-ink text-[rgb(var(--bg))] hover:opacity-90'}`}>
+          className={`${btn} ${gold ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'border-[1.5px] border-ink bg-page text-ink hover:bg-ink hover:text-[rgb(var(--bg))]'}`}>
           {x.biglietti}
         </a>
       )}
-      <Link href={href} className={`${btn} ${vendita ? 'border-[1.5px] border-ink bg-page text-ink hover:bg-ink hover:text-[rgb(var(--bg))]' : gold ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'bg-ink text-[rgb(var(--bg))] hover:opacity-90'}`}>
-        {x.dettagli}
-      </Link>
     </>
   )
 
