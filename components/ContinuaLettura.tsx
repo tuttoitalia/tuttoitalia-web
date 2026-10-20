@@ -71,29 +71,23 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
       {blocchi.map((blocco, bi) => (
         <Fragment key={bi}>
           <div className="container-tt">
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[37px] gap-y-10">
+            {/* Card a vetro offuscato come «Dalla tua regione» (scelta di Cirano, 20.10.2026): foto
+                piena in verticale, pannello scuro trasparente e sfocato in basso con rubrica e titolo.
+                Tutta la card e' il link. */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[22px] gap-y-6">
               {blocco.map(v => (
-                <article key={v.s}>
-                  <Link href={`/news/${v.s}`} className="block zoom-foto">
-                    {v.i && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      // Su telefono la foto e' larga tutto lo schermo (prima "50vw": arrivava al massimo la
-                      // versione da 480 px, sgranata). Foto piccole (v.w): mai oltre la loro misura reale,
-                      // intere e centrate, senza ingrandimenti.
-                      <img {...imgProps(v.i, '(min-width: 1024px) 260px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt={v.t} loading="lazy"
-                        className={v.w ? 'block mx-auto h-auto max-w-full' : 'w-full aspect-[3/2] object-cover'}
-                        style={v.w ? { width: v.w } : undefined} />
-                    )}
-                  </Link>
-                  {/* etichetta della rubrica cliccabile: porta alla pagina della rubrica */}
-                  {v.c && (v.r
-                    ? <Link href={`/rubrica/${v.r}`} className="uppercase-cat block mt-3 w-fit hover:underline">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</Link>
-                    : <span className="uppercase-cat block mt-3">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>)}
-                  <Link href={`/news/${v.s}`} className="block group">
-                    <h4 className="font-cooper font-semibold text-ink text-[18px] leading-6 mt-1.5 mb-2 group-hover:text-primary transition-colors line-clamp-3">{v.t}</h4>
-                  </Link>
-                  <Link href={`/news/${v.s}`} className="leggi">{leggi}</Link>
-                </article>
+                <Link key={v.s} href={`/news/${v.s}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  {v.i && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img {...imgProps(v.i, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960])} alt="" loading="lazy" decoding="async"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
+                  )}
+                  <div className="absolute left-2.5 right-2.5 bottom-2.5 rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3.5 py-3 text-white backdrop-blur-md">
+                    {v.c && <span className="block font-sans font-bold text-[11px] leading-none tracking-[.1em] uppercase text-[#ff9aa8]">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                    <h4 className="font-cooper font-bold text-[16px] leading-[1.25] mt-1.5 line-clamp-4">{v.t}</h4>
+                    <span className="sr-only">{leggi}</span>
+                  </div>
+                </Link>
               ))}
             </div>
           </div>
