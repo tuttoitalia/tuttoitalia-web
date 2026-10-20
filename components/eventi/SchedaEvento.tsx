@@ -30,6 +30,7 @@ import { IcFreccia } from '@/components/evento/Icone'
 import FaqSezione from '@/components/FaqSezione'
 import DomandeEvento from '@/components/DomandeEvento'
 import VotiEvento from '@/components/evento/VotiEvento'
+import SchedeDomande from '@/components/evento/SchedeDomande'
 import AvvisoArtista from '@/components/eventi/AvvisoArtista'
 import { galleriePerEvento, dataGalleria } from '@/lib/gallerie'
 import { imgProps } from '@/lib/img'
@@ -370,6 +371,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
   // barra fissa dei biglietti su telefono: solo se si possono davvero comprare
   const barra = !e.passato && !annullataTutta && !e.soldOut && !!e.ticketUrl
   const haBiglietti = e.passato || annullataTutta || !!(e.ticketUrl || e.ticketUrl2 || e.ticketInfo || e.price || e.soldOut || e.freeEntry)
+  const faqDomande = faqEvento(e, { annullata: annullataTutta, rimandata: rimandataTutta }, lang)
   const haLuogo = !!(e.venue || e.address || e.city)
   const gallerieEvento = galleriePerEvento(e.id)
   const haFoto = gallerie.length > 0 || gallerieEvento.length > 0
@@ -496,11 +498,16 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
           </div>
         )}
         <div id="domande" className={SCROLL}>
-          <FaqSezione faq={faqEvento(e, { annullata: annullataTutta, rimandata: rimandataTutta }, lang)} className="mt-14" titolo={t.domandeFrequenti} />
-          {/* Voti dei membri da 1 a 5 stelle (con commento), poi domande e commenti */}
-          <VotiEvento eventoId={e.id} lang={lang} />
-          {/* Domande e commenti dei lettori: privata alla redazione, domanda pubblica, commento */}
-          <DomandeEvento eventoId={e.id} titolo={e.title} lang={lang} dataEvento={e.date ? `${dataLunga}${oraEv(e.time, lang)}` : null} />
+          {/* Riquadro unico «Domande e voti» (proposta B, 20.10.2026): schede Domande frequenti,
+              Chiedi (alla redazione, domanda pubblica, commento) e Dai lettori; a destra il voto. */}
+          <SchedeDomande lang={lang} sopra={[e.title, citta].filter(Boolean).join(' · ')} nFaq={faqDomande.length}
+            faq={<FaqSezione faq={faqDomande} fisarmonica />}
+            chiedi={<DomandeEvento eventoId={e.id} titolo={e.title} lang={lang} dataEvento={e.date ? `${dataLunga}${oraEv(e.time, lang)}` : null} parte="form" />}
+            lettori={<>
+              <DomandeEvento eventoId={e.id} titolo={e.title} lang={lang} parte="elenchi" />
+              <VotiEvento eventoId={e.id} lang={lang} parte="commenti" />
+            </>}
+            voto={<VotiEvento eventoId={e.id} lang={lang} parte="laterale" />} />
         </div>
 
         {/* ===== Eventi correlati ===== */}

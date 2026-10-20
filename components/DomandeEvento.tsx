@@ -27,6 +27,7 @@ const TD = {
     domandeLettori: 'Domande dei lettori', commenti: 'Commenti',
     errore: 'Invio non riuscito, riprova.', grazie: 'Grazie, abbiamo ricevuto la tua domanda.', grazie2: 'La legge la redazione: se possiamo aiutarti, ti scriviamo all’indirizzo che hai indicato.', altra: 'Fai un’altra domanda',
     nome: 'Nome e cognome', email: 'Email', laDomanda: 'La tua domanda', invio: 'Invio…', invia: 'Invia la domanda',
+    vuoto: 'Ancora nessuna domanda o commento dei lettori. Scrivi tu il primo dalla scheda Chiedi.',
   },
   de: {
     schede: { privata: ['Frage an die Redaktion', 'Die Frage geht nur an uns und wird nicht veröffentlicht.'], domanda: ['Frage veröffentlichen', 'Die Frage bleibt hier unten sichtbar: Antworten können die Redaktion und andere Leser.'], commento: ['Kommentar schreiben', 'Erzähl, was du denkst, ob du dabei bist oder wie es war.'] },
@@ -36,6 +37,7 @@ const TD = {
     domandeLettori: 'Fragen der Leser', commenti: 'Kommentare',
     errore: 'Senden fehlgeschlagen, bitte nochmals versuchen.', grazie: 'Danke, wir haben deine Frage erhalten.', grazie2: 'Die Redaktion liest sie: Wenn wir helfen können, schreiben wir dir an die angegebene Adresse.', altra: 'Weitere Frage stellen',
     nome: 'Vor- und Nachname', email: 'E-Mail', laDomanda: 'Deine Frage', invio: 'Wird gesendet…', invia: 'Frage senden',
+    vuoto: 'Noch keine Fragen oder Kommentare von Lesern. Schreib den ersten unter «Fragen».',
   },
   fr: {
     schede: { privata: ['Demander à la rédaction', 'La question arrive seulement chez nous et n’est pas publiée.'], domanda: ['Publier une question', 'La question reste visible ci-dessous : la rédaction et les autres lecteurs peuvent répondre.'], commento: ['Laisser un commentaire', 'Dis ce que tu en penses, si tu y seras ou comment ça s’est passé.'] },
@@ -45,6 +47,7 @@ const TD = {
     domandeLettori: 'Questions des lecteurs', commenti: 'Commentaires',
     errore: 'Envoi impossible, réessaie.', grazie: 'Merci, nous avons bien reçu ta question.', grazie2: 'La rédaction la lit : si nous pouvons t’aider, nous t’écrivons à l’adresse indiquée.', altra: 'Poser une autre question',
     nome: 'Prénom et nom', email: 'E-mail', laDomanda: 'Ta question', invio: 'Envoi…', invia: 'Envoyer la question',
+    vuoto: 'Pas encore de questions ni de commentaires des lecteurs. Écris le premier dans «Demander».',
   },
   en: {
     schede: { privata: ['Ask the editors', 'Your question reaches only us and is not published.'], domanda: ['Post a question', 'The question stays visible below: the editors and other readers can answer.'], commento: ['Leave a comment', 'Tell us what you think, whether you’ll be there or how it went.'] },
@@ -54,12 +57,15 @@ const TD = {
     domandeLettori: 'Readers’ questions', commenti: 'Comments',
     errore: 'Sending failed, please try again.', grazie: 'Thank you, we have received your question.', grazie2: 'The editors read it: if we can help, we will write to the address you gave.', altra: 'Ask another question',
     nome: 'First and last name', email: 'Email', laDomanda: 'Your question', invio: 'Sending…', invia: 'Send the question',
+    vuoto: 'No questions or comments from readers yet. Write the first one under «Ask».',
   },
 }
 type TestiDomande = typeof TD.it
 const MODI: Modo[] = ['privata', 'domanda', 'commento']
 
-export default function DomandeEvento({ eventoId, titolo, dataEvento, lang = 'it' }: { eventoId: string; titolo: string; dataEvento?: string | null; lang?: Lang }) {
+// parte: 'form' = solo la scelta e il modulo, 'elenchi' = solo domande e commenti pubblicati
+// (le due meta' del riquadro «Domande e voti» della scheda evento). Senza: tutto come prima.
+export default function DomandeEvento({ eventoId, titolo, dataEvento, lang = 'it', parte }: { eventoId: string; titolo: string; dataEvento?: string | null; lang?: Lang; parte?: 'form' | 'elenchi' }) {
   const td = TD[lang]
   const chiaveDomande = `evento:${eventoId}#domande`
   const chiaveCommenti = `evento:${eventoId}`
@@ -87,16 +93,68 @@ export default function DomandeEvento({ eventoId, titolo, dataEvento, lang = 'it
 
   const carica = useCallback(() => {
     Promise.all([leggi(chiaveDomande), leggi(chiaveCommenti)])
-      .then(([d, c]) => { setDomande(d); setCommenti(c); setStato('on') })
+      .then(([d, c]) => {
+        setDomande(d); setCommenti(c); setStato('on')
+        if (parte === 'elenchi') window.dispatchEvent(new CustomEvent('domande-lettori', { detail: [...d, ...c].filter(x => !x.parent_id).length }))
+      })
       .catch(() => setStato('off'))
-  }, [chiaveDomande, chiaveCommenti])
+  }, [chiaveDomande, chiaveCommenti, parte])
 
   useEffect(() => { carica() }, [carica])
+  // il modulo e gli elenchi sono due componenti: quando il modulo pubblica, gli elenchi si rileggono
+  useEffect(() => {
+    if (parte !== 'elenchi') return
+    window.addEventListener('domande-aggiorna', carica)
+    return () => window.removeEventListener('domande-aggiorna', carica)
+  }, [parte, carica])
+  const nuovo = () => {
+    if (parte !== 'form') { carica(); return }
+    window.dispatchEvent(new Event('domande-aggiorna'))
+    window.dispatchEvent(new Event('domanda-pubblicata'))
+  }
 
   const t = T[lang]
   const extra = { titolo, pagina }
   const tDomanda = { ...t, scrivi: td.scriviDomanda, invia: td.pubblica, soloMembri: td.soloMembri, accedi: td.accedi }
   const tCommento = { ...t, scrivi: td.scriviCommento }
+
+  if (parte === 'elenchi') {
+    const ciSono = domande.some(c => !c.parent_id) || commenti.some(c => !c.parent_id)
+    return (
+      <div>
+        {stato === 'on' && <Elenco titolo={td.domandeLettori} lista={domande} t={t} chiave={chiaveDomande} membro={membro} onCambia={carica} extra={extra} primo />}
+        {stato === 'on' && <Elenco titolo={td.commenti} lista={commenti} t={t} chiave={chiaveCommenti} membro={membro} onCambia={carica} extra={extra} primo={!domande.some(c => !c.parent_id)} />}
+        {stato !== 'loading' && !ciSono && <p className="font-sans text-[15px] leading-6 text-corpo">{td.vuoto}</p>}
+      </div>
+    )
+  }
+
+  if (parte === 'form') return (
+    <div>
+      <div className="inline-flex flex-wrap gap-0.5 rounded-[12px] bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] p-1" role="tablist" aria-label={td.come}>
+        {MODI.map(id => (
+          <button key={id} type="button" role="tab" aria-selected={modo === id} onClick={() => setModo(id)}
+            className={`h-[34px] px-3 rounded-[9px] font-sans font-semibold text-[13px] transition-colors ${modo === id ? 'bg-card text-ink shadow-[0_1px_3px_rgba(0,0,0,.12)]' : 'text-corpo hover:text-ink'}`}>
+            {td.schede[id][0]}
+          </button>
+        ))}
+      </div>
+      <p className="font-sans text-[13.5px] leading-6 text-meta mt-2.5">{td.schede[modo][1]}</p>
+      <div className="mt-3">
+        {modo === 'privata' && <DomandaPrivata titolo={titolo} dataEvento={dataEvento} membro={membro} pagina={pagina} lang={lang} td={td} premium />}
+        {modo !== 'privata' && stato === 'off' && <p className="font-sans text-[15px] leading-7 text-corpo">{td.off}</p>}
+        {modo !== 'privata' && stato !== 'off' && (
+          membro ? (
+            <Composer key={modo} slug={modo === 'domanda' ? chiaveDomande : chiaveCommenti} membro={membro}
+              t={modo === 'domanda' ? tDomanda : tCommento} extra={extra}
+              onNuovo={nuovo} onEsci={() => { salvaMembro(null); setMembro(null) }} />
+          ) : (
+            <AuthGate t={modo === 'domanda' ? tDomanda : tCommento} lang={lang} onEntra={m => { setMembro(m); salvaMembro(m) }} />
+          )
+        )}
+      </div>
+    </div>
+  )
 
   return (
     <div className="mt-10 max-w-[760px]">
@@ -125,7 +183,7 @@ export default function DomandeEvento({ eventoId, titolo, dataEvento, lang = 'it
             membro ? (
               <Composer key={modo} slug={modo === 'domanda' ? chiaveDomande : chiaveCommenti} membro={membro}
                 t={modo === 'domanda' ? tDomanda : tCommento} extra={extra}
-                onNuovo={carica} onEsci={() => { salvaMembro(null); setMembro(null) }} />
+                onNuovo={nuovo} onEsci={() => { salvaMembro(null); setMembro(null) }} />
             ) : (
               <AuthGate t={modo === 'domanda' ? tDomanda : tCommento} lang={lang} onEntra={m => { setMembro(m); salvaMembro(m) }} />
             )
@@ -139,13 +197,13 @@ export default function DomandeEvento({ eventoId, titolo, dataEvento, lang = 'it
   )
 }
 
-function Elenco({ titolo, lista, chiave, membro, onCambia, extra, t }: {
-  t: Record<string, string>; titolo: string; lista: Commento[]; chiave: string; membro: Membro; onCambia: () => void; extra: Record<string, string>
+function Elenco({ titolo, lista, chiave, membro, onCambia, extra, t, primo }: {
+  t: Record<string, string>; titolo: string; lista: Commento[]; chiave: string; membro: Membro; onCambia: () => void; extra: Record<string, string>; primo?: boolean
 }) {
   const radici = lista.filter(c => !c.parent_id)
   if (!radici.length) return null
   return (
-    <div className="mt-8">
+    <div className={primo ? '' : 'mt-8'}>
       <div className="flex items-baseline justify-between border-b border-line pb-2 mb-4">
         <h3 className="font-cooper font-bold text-ink text-[19px]">{titolo}</h3>
         <span className="meta-text">{radici.length}</span>
@@ -161,7 +219,7 @@ function Elenco({ titolo, lista, chiave, membro, onCambia, extra, t }: {
 }
 
 // Domanda privata: niente login, va nel modulo pubblico del gestionale (Richieste dal sito).
-function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td }: { titolo: string; dataEvento?: string | null; membro: Membro; pagina: string; lang: Lang; td: TestiDomande }) {
+function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td, premium }: { titolo: string; dataEvento?: string | null; membro: Membro; pagina: string; lang: Lang; td: TestiDomande; premium?: boolean }) {
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [domanda, setDomanda] = useState('')
@@ -209,7 +267,9 @@ function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td }: { tito
     )
   }
 
-  const campo = 'w-full rounded-xl border border-line bg-card px-3 py-2 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-primary'
+  const campo = premium
+    ? 'w-full rounded-[12px] border border-line bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] px-3.5 py-2.5 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-ink focus:bg-card'
+    : 'w-full rounded-xl border border-line bg-card px-3 py-2 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-primary'
   return (
     <div className="space-y-3">
       <div className="grid sm:grid-cols-2 gap-3">
@@ -222,7 +282,9 @@ function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td }: { tito
       {esito && <p className="text-[14px] text-primary">{esito}</p>}
       <div className="flex justify-end">
         <button type="button" onClick={invia} disabled={!pronto || invio}
-          className="rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2 disabled:opacity-50 hover:bg-primary/90 transition-colors">
+          className={premium
+            ? 'h-[42px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] px-5 disabled:opacity-40 hover:bg-black transition-colors'
+            : 'rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2 disabled:opacity-50 hover:bg-primary/90 transition-colors'}>
           {invio ? td.invio : td.invia}
         </button>
       </div>
