@@ -429,9 +429,11 @@ export function inEvidenza(lang: Lang): Articolo | undefined {
   const l = articoliByLang(lang)
   return l.find(a => a.featured) ?? l[0]
 }
+// Solo notizie con una foto: nella colonna dei correlati una notizia senza foto lasciava
+// un riquadro scuro vuoto (Cirano, 20.10.2026).
 export function correlati(a: Articolo, n = 4): Articolo[] {
   return tuttiArticoli()
-    .filter(x => x.slug !== a.slug && x.lang === a.lang && x.category_slug === a.category_slug)
+    .filter(x => x.slug !== a.slug && x.lang === a.lang && x.category_slug === a.category_slug && !!(x.thumb || x.image))
     .slice(0, n)
 }
 
