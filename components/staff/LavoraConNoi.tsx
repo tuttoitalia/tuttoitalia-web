@@ -27,9 +27,9 @@ const dataIt = (d?: string | null) => d ? d.slice(0, 10).split('-').reverse().jo
 const quando = (e: Ev) => [dataIt(e.date), e.orario?.slice(0, 5)].filter(Boolean).join(', ')
 const dove = (e: Ev) => [e.location, e.venue].filter(Boolean).join(' · ')
 const accedi = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
-const campo = 'w-full border border-line rounded-lg px-3 py-2 bg-transparent text-ink text-[15px]'
-const etichetta = 'block text-[13px] font-semibold text-ink mb-1'
-const bottone = 'rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-5 py-2.5 disabled:opacity-50'
+const campo = 'w-full h-11 border border-line rounded-[12px] px-3.5 bg-[#f4f2ed] dark:bg-white/5 text-ink text-[16px] focus:outline-none focus:border-ink focus:bg-card'
+const etichetta = 'block text-[11.5px] font-bold uppercase tracking-[.08em] text-meta mb-1.5'
+const bottone = 'inline-flex items-center justify-center h-[42px] rounded-full bg-primary text-white font-sans font-bold text-[14.5px] px-5 disabled:opacity-50 hover:brightness-95'
 
 export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
   const t = TESTI_LAVORA[lang]
@@ -138,7 +138,11 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
         </ol>
       </section>
 
-      {errore && <p className="mt-6 text-red-600">{errore}</p>}
+      {/* Compatto (21.10.2026): a sinistra il profilo e le candidature, a destra gli eventi in cui
+          cerchiamo staff. Senza account gli eventi stanno da soli, a tutta larghezza. */}
+      <div className={`mt-12 grid gap-8 items-start ${membro ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]' : ''}`}>
+        {membro && <div className="min-w-0">
+      {errore && <p className="mb-4 text-red-600">{errore}</p>}
 
       {membro && dati && (!profilo || modificaProfilo) && (
         <ModuloProfilo t={t} lang={lang} iniziale={profilo ? { ...vuoto, ...nonNulli(profilo) } : vuoto} ruoli={dati.ruoli} nuovo={!profilo}
@@ -146,7 +150,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
       )}
 
       {membro && profilo && !modificaProfilo && (
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-line bg-card p-4">
           <div>
             <div className="font-semibold text-ink">{profilo.nome} {profilo.cognome}</div>
             <div className="text-corpo text-[14px]">{[profilo.telefono, profilo.citta, profilo.ruoli?.map(ruoloL).join(', ')].filter(Boolean).join(' · ')}</div>
@@ -195,12 +199,13 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
         </section>
       )}
 
-      <section className="mt-12">
-        <h2 id="eventi" className="scroll-mt-24 font-cooper font-bold text-ink text-[24px] sm:text-[28px] mb-4">{t.eventiStaff}</h2>
+        </div>}
+      <section className={membro ? 'lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)]' : ''}>
+        <h2 id="eventi" className="scroll-mt-24 font-sans font-extrabold text-ink text-[22px] sm:text-[24px] tracking-[-.02em] mb-3">{t.eventiStaff}</h2>
         {!dati ? <p className="text-corpo">…</p>
           : dati.eventi.length === 0 ? <p className="text-corpo">{t.nessunEvento}</p>
           : (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {dati.eventi.map(e => (
                 <EventoAperto key={e.id} t={t} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli} biglietti={dati.biglietti}
                   gia={candidature.find(c => c.event_id === e.id && c.stato !== 'ritirata')}
@@ -210,6 +215,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
             </div>
           )}
       </section>
+      </div>
     </div>
   )
 }
@@ -255,10 +261,12 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
     try { await onSalva(p) } catch (x) { setErr((x as Error).message) } finally { setInvio(false) }
   }
   return (
-    <form onSubmit={invia} className="mt-8 rounded-lg border border-line p-5 space-y-4">
-      <h2 className="font-cooper font-bold text-ink text-[22px]">{nuovo ? t.profiloNuovo : t.modificaProfilo}</h2>
-      {nuovo && <p className="text-corpo text-[15px] -mt-2">{t.unaVolta}</p>}
-      <div className="grid sm:grid-cols-2 gap-4">
+    <form onSubmit={invia} className="rounded-[18px] border border-line bg-card p-5 sm:p-6 space-y-4">
+      <div>
+        <h2 className="font-sans font-extrabold text-ink text-[22px] tracking-[-.02em]">{nuovo ? t.profiloNuovo : t.modificaProfilo}</h2>
+        {nuovo && <p className="text-corpo text-[14px] mt-0.5">{t.unaVolta}</p>}
+      </div>
+      <div className="grid sm:grid-cols-2 gap-x-3 gap-y-3">
         <label><span className={etichetta}>{t.nome}</span><input required value={p.nome} onChange={e => set('nome', e.target.value)} className={campo} /></label>
         <label><span className={etichetta}>{t.cognome}</span><input required value={p.cognome} onChange={e => set('cognome', e.target.value)} className={campo} /></label>
         <label><span className={etichetta}>{t.telefono}</span><input required type="tel" value={p.telefono} onChange={e => set('telefono', e.target.value)} className={campo} /></label>
@@ -271,7 +279,7 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
         <div className="flex flex-wrap gap-2">
           {ruoli.map(r => (
             <button key={r} type="button" onClick={() => alterna('ruoli', r)} aria-pressed={p.ruoli.includes(r)}
-              className={`rounded-full border px-3 py-1.5 text-[14px] ${p.ruoli.includes(r) ? 'bg-ink text-white border-ink' : 'border-line text-ink'}`}>{RUOLI_L[lang][r]?.nome ?? r}</button>
+              className={`rounded-full border px-3 h-[34px] text-[13.5px] font-semibold ${p.ruoli.includes(r) ? 'bg-ink text-white border-ink' : 'border-line text-ink hover:border-ink'}`}>{RUOLI_L[lang][r]?.nome ?? r}</button>
           ))}
         </div>
       </div>
@@ -280,12 +288,14 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
         <div className="flex flex-wrap gap-2">
           {LINGUE.map(l => (
             <button key={l} type="button" onClick={() => alterna('lingue', l)} aria-pressed={p.lingue.includes(l)}
-              className={`rounded-full border px-3 py-1.5 text-[14px] ${p.lingue.includes(l) ? 'bg-ink text-white border-ink' : 'border-line text-ink'}`}>{LINGUE_L[lang][l] ?? l}</button>
+              className={`rounded-full border px-3 h-[34px] text-[13.5px] font-semibold ${p.lingue.includes(l) ? 'bg-ink text-white border-ink' : 'border-line text-ink hover:border-ink'}`}>{LINGUE_L[lang][l] ?? l}</button>
           ))}
         </div>
       </div>
-      <label className="block"><span className={etichetta}>{t.esperienza}</span><textarea rows={3} value={p.esperienza} onChange={e => set('esperienza', e.target.value)} placeholder={t.esperienzaPh} className={campo} /></label>
+      <div className="grid sm:grid-cols-2 gap-3">
+      <label className="block"><span className={etichetta}>{t.esperienza}</span><textarea rows={2} value={p.esperienza} onChange={e => set('esperienza', e.target.value)} placeholder={t.esperienzaPh} className={`${campo} h-auto py-2.5`} /></label>
       <label className="block"><span className={etichetta}>{t.portfolio}</span><input value={p.portfolio_url} onChange={e => set('portfolio_url', e.target.value)} placeholder="https://" className={campo} /></label>
+      </div>
       {err && <p className="text-red-600 text-[14px]">{err}</p>}
       <div className="flex gap-3 items-center">
         <button type="submit" disabled={invio} className={bottone}>{invio ? t.salvataggio : t.salva}</button>
@@ -315,15 +325,15 @@ function EventoAperto({ t, STATO, ruoloL, ev, ruoli, biglietti, gia, puo, onCand
     } catch (x) { setEsito((x as Error).message) } finally { setInvio(false) }
   }
   return (
-    <div className="rounded-xl border border-line bg-card p-4 sm:p-5 flex gap-4">
+    <div className="rounded-[18px] border border-line bg-card p-3.5 sm:p-4 flex gap-3.5 hover:border-ink transition-colors">
       {ev.poster_url && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imgW(ev.poster_url, 240)} alt="" loading="lazy" className="w-[72px] h-[100px] object-cover rounded shrink-0 hidden sm:block" />
+        <img src={imgW(ev.poster_url, 240)} alt="" loading="lazy" className="w-[64px] h-[80px] object-cover rounded-[10px] shrink-0" />
       )}
       <div className="flex-1 min-w-0">
-        <div className="font-cooper font-bold text-ink text-[18px]">{ev.title}</div>
-        <div className="text-corpo text-[15px]">{quando(ev)} · {dove(ev)}</div>
-        <div className="text-corpo text-[14px] mt-1">{t.cerchiamo}{ruoli.map(ruoloL).join(', ')}</div>
+        <div className="font-sans font-extrabold text-ink text-[17px] leading-tight tracking-[-.01em]">{ev.title}</div>
+        <div className="text-corpo text-[13.5px] mt-0.5">{quando(ev)} · {dove(ev)}</div>
+        <div className="text-meta text-[13px] mt-1">{t.cerchiamo}{ruoli.map(ruoloL).join(', ')}</div>
         {ev.staff_biglietto_turni ? <div className="text-corpo text-[14px]">{t.bigliettoEvento(ev.staff_biglietto_turni)}</div> : null}
         {gia ? <p className="mt-2 text-[14px] font-semibold text-ink">{t.giaCandidato}{STATO[gia.stato] ?? gia.stato}</p>
           : !apri ? (
