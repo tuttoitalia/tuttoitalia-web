@@ -85,6 +85,7 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
           {t.dettagli} →
         </a>
       )}
+      {ev?.mediaPartner && <TarghettaMP />}
     </div>
   )
 }
@@ -121,6 +122,19 @@ export function BoxEventiMulti({ eventi, lang }: { eventi: Evento[]; lang: Lang 
           </li>
         ))}
       </ul>
+      {eventi.some(e => e.mediaPartner) && <TarghettaMP />}
+    </div>
+  )
+}
+
+// Targhetta gialla in fondo al riquadro quando tuttoItalia e' Official Media Partner dell'evento
+// (la stessa della locandina sulla scheda evento).
+function TarghettaMP() {
+  return (
+    <div className="mt-4 pt-4 border-t border-line flex justify-center">
+      <span className="inline-block rounded-full bg-gradient-to-r from-[#f7c948] to-[#eba70f] px-4 py-1.5 text-[11.5px] font-extrabold uppercase tracking-[.08em] text-[#3d2a00] shadow-sm whitespace-nowrap">
+        Official Media Partner
+      </span>
     </div>
   )
 }
