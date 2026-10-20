@@ -18,26 +18,26 @@ const HOME: Record<Lang, string> = { it: '/', de: '/de/', fr: '/fr/', en: '/en/'
 
 const T: Record<Lang, {
   bottone: (a: string) => string; attivo: (a: string) => string; gestisci: string
-  titolo: string; testo: string; ph: string; attiva: string; ok: (a: string) => string; errore: string
+  titolo: string; testo: string; iscritto: string; ph: string; attiva: string; ok: (a: string) => string; errore: string
 }> = {
   it: {
     bottone: a => `Avvisami per le nuove date di ${a}`, attivo: a => `Avviso attivo: ti scriviamo per ogni nuova data di ${a}`, gestisci: 'Gestisci i tuoi avvisi',
-    titolo: 'Non perdere il prossimo concerto', testo: 'Scrivi un artista: ti mandiamo una email appena annunciamo una sua nuova data.',
+    titolo: 'Non perdere il prossimo concerto', testo: 'Scrivi un artista: ti mandiamo una email appena annunciamo una sua nuova data.', iscritto: 'Serve l’account gratuito di Tuttoitalia: se non sei ancora iscritto, ti chiediamo di registrarti (bastano email e password).',
     ph: 'Artista, per esempio Laura Pausini', attiva: 'Attiva l’avviso', ok: a => `Fatto: ti scriviamo per ogni nuova data di ${a}.`, errore: 'Non è stato possibile attivare l’avviso, riprova tra poco.',
   },
   de: {
     bottone: a => `Benachrichtige mich bei neuen Daten von ${a}`, attivo: a => `Alert aktiv: wir schreiben dir bei jedem neuen Datum von ${a}`, gestisci: 'Alerts verwalten',
-    titolo: 'Verpasse das nächste Konzert nicht', testo: 'Gib einen Künstler ein: Wir schicken dir eine E-Mail, sobald wir ein neues Datum ankündigen.',
+    titolo: 'Verpasse das nächste Konzert nicht', testo: 'Gib einen Künstler ein: Wir schicken dir eine E-Mail, sobald wir ein neues Datum ankündigen.', iscritto: 'Dafür brauchst du das kostenlose Tuttoitalia-Konto: Wenn du noch nicht registriert bist, bitten wir dich, dich anzumelden (E-Mail und Passwort genügen).',
     ph: 'Künstler, zum Beispiel Laura Pausini', attiva: 'Alert aktivieren', ok: a => `Erledigt: Wir schreiben dir bei jedem neuen Datum von ${a}.`, errore: 'Der Alert konnte nicht aktiviert werden, bitte später nochmals versuchen.',
   },
   fr: {
     bottone: a => `Préviens-moi des nouvelles dates de ${a}`, attivo: a => `Alerte active : nous t’écrivons à chaque nouvelle date de ${a}`, gestisci: 'Gérer tes alertes',
-    titolo: 'Ne rate pas le prochain concert', testo: 'Écris un artiste : nous t’envoyons un e-mail dès que nous annonçons une nouvelle date.',
+    titolo: 'Ne rate pas le prochain concert', testo: 'Écris un artiste : nous t’envoyons un e-mail dès que nous annonçons une nouvelle date.', iscritto: 'Il faut le compte gratuit Tuttoitalia : si tu n’es pas encore inscrit, nous te demanderons de t’inscrire (un e-mail et un mot de passe suffisent).',
     ph: 'Artiste, par exemple Laura Pausini', attiva: 'Activer l’alerte', ok: a => `C’est fait : nous t’écrivons à chaque nouvelle date de ${a}.`, errore: 'Impossible d’activer l’alerte, réessaie dans un moment.',
   },
   en: {
     bottone: a => `Alert me about new dates for ${a}`, attivo: a => `Alert on: we will write to you about every new date for ${a}`, gestisci: 'Manage your alerts',
-    titolo: 'Don’t miss the next concert', testo: 'Type an artist: we will email you as soon as we announce a new date.',
+    titolo: 'Don’t miss the next concert', testo: 'Type an artist: we will email you as soon as we announce a new date.', iscritto: 'You need a free Tuttoitalia account: if you are not registered yet, we will ask you to sign up (just an email and a password).',
     ph: 'Artist, for example Laura Pausini', attiva: 'Turn on the alert', ok: a => `Done: we will write to you about every new date for ${a}.`, errore: 'The alert could not be turned on, please try again shortly.',
   },
 }
@@ -63,6 +63,7 @@ export default function AvvisoArtista({ modo, artista: artistaFisso = '', lang: 
   const lang = ((['it', 'de', 'fr', 'en'] as const).includes(l as Lang) ? l : 'it') as Lang
   const t = T[lang]
   const [testo, setTesto] = useState('')
+  const [loggato, setLoggato] = useState(true)   // finche' non si sa, niente avviso «devi iscriverti»
   const [attivo, setAttivo] = useState(false)      // bottone: avviso gia' acceso per questo artista
   const [fatto, setFatto] = useState<string | null>(null)
   const [errore, setErrore] = useState(false)
@@ -85,6 +86,7 @@ export default function AvvisoArtista({ modo, artista: artistaFisso = '', lang: 
   useEffect(() => {
     const agg = () => {
       const m = leggiMembro()
+      setLoggato(!!m)
       if (!m) { setAttivo(false); return }
       const att = inAttesa()
       // Appena entrato dal popup: parte la richiesta che aveva fatto (solo il componente giusto)
@@ -141,6 +143,7 @@ export default function AvvisoArtista({ modo, artista: artistaFisso = '', lang: 
         <div>
           <h2 className="font-sans font-extrabold text-[24px] sm:text-[28px] tracking-[-.02em] leading-tight">{t.titolo}</h2>
           <p className="font-sans font-medium text-[15px] text-white/95 mt-2">{t.testo}</p>
+          {!loggato && <p className="font-sans text-[13.5px] text-white/85 mt-1.5">{t.iscritto}</p>}
         </div>
         <div>
           {fatto ? (
