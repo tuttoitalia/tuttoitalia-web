@@ -39,11 +39,13 @@ Note per l'uso:
 ## Sezioni principali
 - [Home (italiano)](${B}/): notizie del giorno per gli italiani in Svizzera
 - [Home tedesca](${B}/de) · [Home francese](${B}/fr) · [Home inglese](${B}/en)
-- [Ultime notizie](${B}/ultime-news): tutti gli articoli in ordine di data
+- [Ultime notizie](${B}/ultime-news): tutti gli articoli in ordine di data ([de](${B}/de/ultime-news) · [fr](${B}/fr/ultime-news) · [en](${B}/en/ultime-news))
+- [Archivio](${B}/archivio): tutti gli articoli anno per anno ([de](${B}/de/archivio) · [fr](${B}/fr/archivio) · [en](${B}/en/archivio)) · [Argomenti dalla A alla Z](${B}/tags) ([de](${B}/de/tags) · [fr](${B}/fr/tags) · [en](${B}/en/tags))
 - [Calendario eventi italiani in Svizzera](${B}/eventi): concerti, teatro, opera, feste, con date, luoghi e biglietti
 - [Foto degli eventi italiani in Svizzera](${B}/foto): tutte le gallerie fotografiche di concerti e serate, cercabili per artista, citta' e anno ([de](${B}/de/foto) · [fr](${B}/fr/foto) · [en](${B}/en/foto))
 - [Ricerca](${B}/ricerca?q=): ricerca nel testo di tutti gli articoli
-- [Chi siamo](${B}/chi-siamo) · [Contatti](${B}/contatti) · [Pubblicità](${B}/pubblicita)
+- [Chi siamo](${B}/chi-siamo) · [Contatti](${B}/contatti) · [Pubblicità](${B}/pubblicita) ([de](${B}/de/pubblicita) · [fr](${B}/fr/pubblicita) · [en](${B}/en/pubblicita))
+- [Lavora con noi agli eventi](${B}/lavora-con-noi): staff per stand, foto e interviste ai concerti italiani in Svizzera ([de](${B}/de/lavora-con-noi) · [fr](${B}/fr/lavora-con-noi) · [en](${B}/en/lavora-con-noi))
 
 ## Rubriche (italiano)
 ${rubriche('it')}

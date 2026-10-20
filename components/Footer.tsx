@@ -51,13 +51,13 @@ export default function Footer() {
           {ACCESSO_MEMBRI && <LinkCasa esterno={isEventi} href={`${home}membri`} className={linkC}>{t.membri}</LinkCasa>}
           <LinkCasa esterno={isEventi} href={`${home}pubblicita`} className={linkC}>{t.pub}</LinkCasa>
           <LinkCasa esterno={isEventi} href={`${home}contatti`} className={linkC}>{t.con}</LinkCasa>
-          {/* staff agli eventi: la pagina e' in italiano per tutte le lingue */}
-          <LinkCasa esterno={isEventi} href="/lavora-con-noi" className={linkC}>{t.lav}</LinkCasa>
+          {/* staff agli eventi: pagina nelle 4 lingue dal 21.10.2026 */}
+          <LinkCasa esterno={isEventi} href={`${home}lavora-con-noi`} className={linkC}>{t.lav}</LinkCasa>
           <LinkCasa esterno={isEventi} href={`${home}segnala-evento`} className={linkC}>{t.seg}</LinkCasa>
           {/* URL assoluto: il packaging riscrive solo gli href relativi "/..." verso www */}
           <a href="https://eventi.tuttoitalia.ch/mediapartner/" className={linkC}>Media Partner</a>
           {/* archivio: ogni articolo e ogni argomento a due clic dalla home (anche per Google) */}
-          <LinkCasa esterno={isEventi} href="/archivio" className={linkC}>{t.arch}</LinkCasa>
+          <LinkCasa esterno={isEventi} href={`${home}archivio`} className={linkC}>{t.arch}</LinkCasa>
           <LinkCasa esterno={isEventi} href={`${home}linee-editoriali`} className={linkC}>{t.linee}</LinkCasa>
           <LinkCasa esterno={isEventi} href={`${home}impressum`} className={linkC}>{t.imp}</LinkCasa>
           <LinkCasa esterno={isEventi} href={`${home}privacy`} className={linkC}>{t.priv}</LinkCasa>

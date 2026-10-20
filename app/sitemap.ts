@@ -28,6 +28,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/archivio`, changeFrequency: 'weekly', priority: 0.5 },
     { url: `${BASE}/tags`, changeFrequency: 'weekly', priority: 0.5 },
     ...anniArchivio().map(({ anno }) => ({ url: `${BASE}/archivio/${anno}`, changeFrequency: 'monthly' as const, priority: 0.4 })),
+    // ultime news, archivio, indice dei tag e lavora con noi in de/fr/en (dal 21.10.2026):
+    // le pagine d'anno solo per gli anni con articoli in quella lingua (lib/archivio.ts)
+    ...(['de', 'fr', 'en'] as const).flatMap(l => [
+      { url: `${BASE}/${l}/ultime-news`, changeFrequency: 'hourly' as const, priority: 0.8 },
+      { url: `${BASE}/${l}/archivio`, changeFrequency: 'weekly' as const, priority: 0.5 },
+      { url: `${BASE}/${l}/tags`, changeFrequency: 'weekly' as const, priority: 0.5 },
+      ...anniArchivio(l).map(({ anno }) => ({ url: `${BASE}/${l}/archivio/${anno}`, changeFrequency: 'monthly' as const, priority: 0.4 })),
+    ]),
+    ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/lavora-con-noi`, changeFrequency: 'weekly' as const, priority: 0.5 })),
     { url: `${BASE}/chiedi`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE}/de/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },

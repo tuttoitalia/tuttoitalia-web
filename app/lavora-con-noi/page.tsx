@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
 import LavoraConNoi from '@/components/staff/LavoraConNoi'
+import { META_LAVORA } from '@/components/staff/testi'
+import { alternatesLingue } from '@/lib/seo'
 
 // Candidature per lavorare agli eventi (stand, flyer, foto, interviste): profilo e candidature
 // arrivano dalle API di my.tuttoitalia.ch col token del membro (components/staff/LavoraConNoi.tsx).
+// Stessa pagina in tedesco, francese e inglese: app/de|fr|en/lavora-con-noi.
 export const metadata: Metadata = {
-  title: 'Lavora con noi agli eventi',
-  description: 'Hostess, fotografi, videomaker e promoter agli eventi italiani in Svizzera con tuttoItalia.ch: un compenso per ogni turno oppure un biglietto omaggio per un concerto.',
-  alternates: { canonical: 'https://www.tuttoitalia.ch/lavora-con-noi' },
+  title: META_LAVORA.it.title,
+  description: META_LAVORA.it.description,
+  alternates: alternatesLingue('/lavora-con-noi', 'it'),
 }
 
-export default function Page() { return <LavoraConNoi /> }
+export default function Page() { return <LavoraConNoi lang="it" /> }

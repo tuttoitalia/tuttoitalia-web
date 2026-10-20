@@ -18,7 +18,10 @@ import { linguaDaPercorsoConc, BASE_CONC } from '@/components/concorsi/lingua'
 
 // Pagine fisse che esistono in tutte e quattro le lingue: in italiano alla
 // radice, nelle altre sotto il prefisso di lingua.
-const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'pubblicita', 'ricerca', 'team', 'linee-editoriali']
+// Dal 21.10.2026 anche lavora-con-noi, ultime-news, archivio (con le pagine d'anno: un anno
+// senza articoli in una lingua li' non esiste, ma succede solo per anni con 1-2 articoli) e
+// l'indice /tags (le singole pagine /tags/<slug> restano comuni, vedi sotto).
+const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'pubblicita', 'ricerca', 'team', 'linee-editoriali', 'lavora-con-noi', 'ultime-news', 'archivio', 'tags']
 
 const PREFISSI: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
 
@@ -93,7 +96,6 @@ export function urlInLingua(pathname: string, target: Lang): string {
     return `${PREFISSI[target]}/${primo}${resto}` || casa
   }
 
-  // Tutto il resto (ultime-news, archivio...) esiste in una
-  // lingua sola: si cambia lingua andando a casa.
+  // Tutto il resto esiste in una lingua sola: si cambia lingua andando a casa.
   return casa
 }

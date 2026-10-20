@@ -277,7 +277,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
                 {/* colonna Ultime News: card bianca con righe compatte (foto quadrata a sinistra, 92/104px dal 20.10.2026) */}
                 <div className="lg:self-start bg-card rounded-[18px] border border-line p-[18px] pb-2">
-                  <Link href="/ultime-news" className="hover:text-primary"><h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink mb-1">{t.ultime}</h2></Link>
+                  <Link href={`${lang === 'it' ? '' : `/${lang}`}/ultime-news`} className="hover:text-primary"><h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink mb-1">{t.ultime}</h2></Link>
                   <div>
                     {ultime.map((a, i) => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="flex gap-3 p-2.5 -mx-2.5 rounded-[12px] hover:bg-[#f4f1ea] dark:hover:bg-white/5 transition-colors group">
