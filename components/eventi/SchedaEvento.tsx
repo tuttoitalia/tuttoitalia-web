@@ -316,7 +316,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
   if (!base) notFound()
   const e = eventoInLingua(base, lang)
   const t = TE[lang]
-  const rel = eventiCorrelati(e, 4).map(r => eventoInLingua(r, lang))
+  const rel = eventiCorrelati(e, 6).map(r => eventoInLingua(r, lang))
   const maps = mapsHref(e)
   const dataLunga = dataL(e.date, lang)
   const citta = nomeCitta(e.city, lang)
