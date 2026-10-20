@@ -136,28 +136,29 @@ export default function AvvisoArtista({ modo, artista: artistaFisso = '', lang: 
 
   return (
     <section className="container-tt mt-12">
-      <div className="bg-[#121212] text-white rounded-[22px] p-6 sm:p-9 grid md:grid-cols-[1fr_minmax(0,460px)] gap-5 md:gap-8 items-center">
+      {/* rosso arancio vivo al posto del nero (Cirano, 21.10.2026) */}
+      <div className="bg-gradient-to-br from-[#f2501c] to-[#d4241f] text-white rounded-[22px] p-6 sm:p-9 shadow-[0_18px_40px_-22px_rgba(212,36,31,.7)] grid md:grid-cols-[1fr_minmax(0,460px)] gap-5 md:gap-8 items-center">
         <div>
           <h2 className="font-sans font-extrabold text-[24px] sm:text-[28px] tracking-[-.02em] leading-tight">{t.titolo}</h2>
-          <p className="font-sans text-[15px] text-white/75 mt-2">{t.testo}</p>
+          <p className="font-sans font-medium text-[15px] text-white/95 mt-2">{t.testo}</p>
         </div>
         <div>
           {fatto ? (
             <p className="font-sans text-[15px] text-white">
               <span className="inline-flex items-center gap-2 font-semibold"><Campanella piena />{t.ok(fatto)}</span>{' '}
-              <a href={linkAccount} className="underline underline-offset-2 text-white/80 hover:text-white">{t.gestisci}</a>
+              <a href={linkAccount} className="underline underline-offset-2 text-white hover:text-white/85">{t.gestisci}</a>
             </p>
           ) : (
             <form onSubmit={ev => { ev.preventDefault(); chiedi(testo) }} className="flex flex-col sm:flex-row gap-2">
               <input value={testo} onChange={ev => setTesto(ev.target.value)} placeholder={t.ph} aria-label={t.ph} maxLength={80}
-                className="flex-1 min-w-0 h-[48px] rounded-full bg-white text-[#121212] placeholder:text-[#6f6a60] px-5 text-[15px] outline-none focus:ring-2 focus:ring-white/40" />
+                className="flex-1 min-w-0 h-[48px] rounded-full bg-white text-[#121212] placeholder:text-[#6f6a60] px-5 text-[15px] outline-none focus:ring-2 focus:ring-[#121212]/40" />
               <button type="submit" disabled={busy || testo.trim().length < 2}
-                className="h-[48px] px-6 rounded-full bg-white text-[#121212] font-sans font-bold text-[14.5px] whitespace-nowrap hover:bg-[#f0eee9] disabled:opacity-60 inline-flex items-center justify-center gap-2">
+                className="h-[48px] px-6 rounded-full bg-[#121212] text-white font-sans font-bold text-[14.5px] whitespace-nowrap hover:bg-black disabled:opacity-70 inline-flex items-center justify-center gap-2">
                 <Campanella />{t.attiva}
               </button>
             </form>
           )}
-          {errore && <p className="font-sans text-[13px] text-[#ff8a8a] mt-2">{t.errore}</p>}
+          {errore && <p className="font-sans font-semibold text-[13px] text-white mt-2">{t.errore}</p>}
         </div>
       </div>
     </section>
