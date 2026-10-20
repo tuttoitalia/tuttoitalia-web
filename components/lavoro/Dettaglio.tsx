@@ -219,7 +219,6 @@ export default function Dettaglio({ lang, iniziale, vicine = [] }: { lang: Lang;
 
         {/* ── testata ── */}
         <header className="relative mt-1 rounded-[22px] border border-line bg-ink/[.03] overflow-hidden">
-          <div aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: 'linear-gradient(90deg, #0a7343 0 33.3%, #ffffff 33.3% 66.6%, #c8102e 66.6%)' }} />
           <div className="grid gap-5 md:gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end px-5 pt-[26px] pb-[22px] md:px-[34px] md:pt-[34px] md:pb-[30px]">
             <div className="min-w-0">
               {o.logo && <div className="mb-[22px]"><TesseraLogo src={o.logo} azienda={o.azienda} /></div>}

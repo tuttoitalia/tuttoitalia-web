@@ -62,10 +62,6 @@
   content: ""; position: absolute; right: -140px; top: -160px; width: 520px; height: 520px; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(200, 16, 46, .38), transparent); pointer-events: none;
 }
-.padv .phero::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
-  background: linear-gradient(90deg, #0a7343 0 33.3%, #ffffff 33.3% 66.6%, #c8102e 66.6%);
-}
 .padv .phero .pocchiello { color: var(--p-rosso-chiaro); position: relative; }
 .padv .phero h1 {
   position: relative; margin: 14px 0 0; font-family: var(--p-titoli); font-weight: 700; text-transform: uppercase;
