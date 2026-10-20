@@ -816,8 +816,9 @@ function CardEvidenza({ e, grande, altre = 0, cls = '' }: { e: Evento; grande: b
         )}
         <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 via-55% to-transparent" />
         <span className="absolute left-5 right-5 bottom-5 text-white">
-          <span className="inline-flex items-center gap-1.5 bg-gradient-to-br from-[#f7d774] to-[#d9a520] text-[#3d2a00] font-sans font-extrabold text-[10.5px] tracking-[.1em] uppercase px-2.5 py-1.5 rounded-full"><Stella /> Media Partner</span>
-          <span className={`block font-sans font-extrabold tracking-[-.02em] leading-[1.06] mt-2.5 mb-1.5 ${grande ? 'text-[30px] sm:text-[40px]' : 'text-[22px] sm:text-[24px]'}`}>{e.title}</span>
+          {/* etichetta Media Partner solo sulla locandina grande (scelta di Cirano, 20.10.2026) */}
+          {grande && <span className="inline-flex items-center gap-1.5 bg-gradient-to-br from-[#f7d774] to-[#d9a520] text-[#3d2a00] font-sans font-extrabold text-[10.5px] tracking-[.1em] uppercase px-2.5 py-1.5 rounded-full"><Stella /> Media Partner</span>}
+          <span className={`block font-sans font-extrabold tracking-[-.02em] leading-[1.06] mb-1.5 ${grande ? 'mt-2.5 text-[30px] sm:text-[40px]' : 'text-[22px] sm:text-[24px]'}`}>{e.title}</span>
           <span className="block font-sans font-semibold text-[14px] text-white/90">{[dataConGiornoEv(e.date, lang) + oraEv(e.time, lang), nomeCitta(e.city, lang)].filter(Boolean).join(' · ')}</span>
           {altre > 0 && <span className="mt-2 inline-block rounded-full bg-white/20 backdrop-blur px-2.5 py-1 font-sans font-bold text-[12.5px] text-white">{B.altreDate(altre)}</span>}
         </span>
