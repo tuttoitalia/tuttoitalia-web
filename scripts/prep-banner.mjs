@@ -20,7 +20,6 @@ const POOL = {
     ['GNP_Afterhours_TuttoItalia_1000x1000.jpg', 1000],
     ['EnnioMorricone2027_KeyVisual_Quad_tour.jpg', 1000],
     ['GVG2026_Instagramm_small.jpg', 1000],
-    ['Gadget_ErosRamazotti_SoMe_Feed_Zurich_2027_small.jpg', 1000],
     ['Gadget_LauraPausini_SoMe_Feed_2026_Tour.jpg', 1000],
   ],
   background: [
@@ -33,9 +32,7 @@ const POOL = {
   vertical: [
     ['GNP_Afterhours_TuttoItalia_230x740.jpg', 500],
     ['EnnioMorricone2027_Banner_1080x1920.jpg', 600],
-    ['Gadget_ErosRamazotti_SoMe_Story_Zurich_2027.jpg', 600],
     ['Gadget_LauraPausini_SoMe_Story_2026_Tour.jpg', 600],
-    ['Eros-Ramazott-flyer-Lausanne-2027-Zurigo.jpg', 600],
   ],
 }
 
