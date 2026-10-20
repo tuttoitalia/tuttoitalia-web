@@ -45,13 +45,16 @@ const LABEL: Record<string, string> = {
 const MEDIA_CLASS: Record<BannerVariant, string> = {
   // Testata: l'immagine riempie lo spazio fisso LEADER_BOX senza deformarsi (vedi sotto).
   // Sul telefono prende sempre tutta la larghezza della cornice (altezza in proporzione).
-  leaderboard: 'block w-full h-auto sm:h-full object-contain',
+  // Mai piu' grande dei suoi pixel (20.10.2026): prima sm:h-full allungava un 728x90 fino a
+  // 160 px di altezza (quasi il doppio) e il banner usciva sfocato. Ora resta alla sua misura,
+  // centrato; si rimpicciolisce solo se la cornice e' piu' stretta o piu' bassa.
+  leaderboard: 'block w-full h-auto sm:w-auto sm:max-w-full sm:max-h-full object-contain',
   square: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   vertical: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
-  // Colonna laterale: il banner (rettangolo o quadrato) riempie tutta la larghezza
-  // della colonna, anche oltre la sua misura originale; i formati "story" molto
-  // alti non superano il 70% dell'altezza dello schermo.
-  sidebar: 'block w-full h-auto max-h-[70vh] object-contain mx-auto',
+  // Colonna laterale: il banner si adatta alla colonna ma non supera la sua misura
+  // originale (ingrandito si sfocava); i formati "story" molto alti non superano il
+  // 70% dell'altezza dello schermo.
+  sidebar: 'block w-auto max-w-full h-auto max-h-[70vh] object-contain mx-auto',
 }
 
 // Spazio FISSO del banner in testata. Prima l'altezza dipendeva dal creativo: il segnaposto
@@ -228,7 +231,9 @@ export default function BannerSlot({
       ? <video src={src} autoPlay muted loop playsInline className={mediaClass}
           onLoadedMetadata={variant === 'leaderboard' ? e => { const v = e.currentTarget; if (v.videoWidth) setMisurata({ src, ar: `${v.videoWidth}/${v.videoHeight}` }) } : undefined} />
       // eslint-disable-next-line @next/next/no-img-element
-      : <img src={imgW(src, 1600)} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={mediaClass}
+      // File originale, senza passare dal ridimensionatore: la conversione in WebP con perdita
+      // impasta testo e bordi netti dei banner (le foto invece ci guadagnano)
+      : <img src={src} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={mediaClass}
           onLoad={variant === 'leaderboard' ? e => { const i = e.currentTarget; if (i.naturalWidth) setMisurata({ src, ar: `${i.naturalWidth}/${i.naturalHeight}` }) } : undefined} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
     // separato (?action=click&id=): l'endpoint conta e basta, non redirige.
