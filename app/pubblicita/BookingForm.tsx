@@ -1,111 +1,350 @@
 'use client'
 
-import { useState } from 'react'
+// Percorso di richiesta a passi (obiettivo, pubblico, periodo e budget, proposta e contatto).
+// L'invio usa lo stesso endpoint di prima: POST {ADMIN}/api/pubblico/form con tipo "pubblicita".
+// L'API manda un'email alla redazione e registra la richiesta nel gestionale:
+// NON manda una copia al richiedente, quindi la pagina non la promette.
+
+import { useEffect, useRef, useState } from 'react'
+import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
+import { TESTI_PUBB, type LinguaPubb, type Obiettivo } from './testi'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
+const MAIL = 'pubblicita@tuttoitalia.ch'
+const MAX = 4
+const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PREF_LAVORO: Record<LinguaPubb, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
 
-const FORMATI = [
-  'Banner Background',
-  'Banner Big',
-  'Banner Right / Left',
-  'Articolo redazionale',
-  'Newsletter dedicata',
-  'Social media',
-  'Media partnership',
-  'Esclusiva di rubrica',
-]
+export default function BookingForm({ lang = 'it' }: { lang?: LinguaPubb }) {
+  const t = TESTI_PUBB[lang] ?? TESTI_PUBB.it
+  const f = t.form
 
-export default function BookingForm() {
-  const [sent, setSent] = useState(false)
+  const [passo, setPasso] = useState(1)
+  const [obiettivo, setObiettivo] = useState<Obiettivo | ''>('')
+  const [zone, setZone] = useState<string[]>([f.zonaTutta])
+  const [rubriche, setRubriche] = useState<string[]>([])
+  const [dal, setDal] = useState('')
+  const [al, setAl] = useState('')
+  const [budget, setBudget] = useState('')
+  const [nonSo, setNonSo] = useState(false)
+  const [nome, setNome] = useState('')
+  const [azienda, setAzienda] = useState('')
+  const [email, setEmail] = useState('')
+  const [tel, setTel] = useState('')
+  const [msg, setMsg] = useState('')
+  const [hp, setHp] = useState('') // campo esca per i bot: le persone non lo vedono
+
+  const [errore, setErrore] = useState('')
+  const [erroreInvio, setErroreInvio] = useState(false)
   const [sending, setSending] = useState(false)
-  const [errore, setErrore] = useState(false)
+  const [sent, setSent] = useState(false)
 
+  const inizio = useRef<number>(0)
+  const modulo = useRef<HTMLDivElement>(null)
+  const fatto = useRef<HTMLDivElement>(null)
+  const avanzaTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    inizio.current = Date.now()
+    return () => { if (avanzaTimer.current) clearTimeout(avanzaTimer.current) }
+  }, [])
+
+  // Al cambio di passo il fuoco va al primo campo, solo se l'utente sta già usando il modulo
+  const primoCambio = useRef(true)
+  useEffect(() => {
+    if (primoCambio.current) { primoCambio.current = false; return }
+    const box = modulo.current
+    if (!box) return
+    const attivo = document.activeElement
+    if (attivo && box.contains(attivo)) {
+      const primo = box.querySelector<HTMLInputElement>(`.ppasso[data-passo="${passo}"] input`)
+      primo?.focus()
+    }
+  }, [passo])
+
+  useEffect(() => { if (sent) fatto.current?.focus() }, [sent])
+
+  // ---------- proposta consigliata ----------
+  const grande = /1'500 a 5'000|oltre/.test(budget)
+  const piccolo = /fino a 500/.test(budget)
+  const voci: [string, string][] = []
+  if (obiettivo === 'evento') {
+    voci.push(...f.voci.evento)
+    if (!piccolo) voci.push(f.voci.eventoNewsletter)
+    if (grande) voci.push(f.voci.eventoPartner)
+  } else if (obiettivo === 'prodotto') {
+    voci.push(...f.voci.prodotto)
+    if (grande) voci.push(f.voci.prodottoNewsletter)
+  } else if (obiettivo === 'personale') {
+    voci.push(...(LAVORO_PUBBLICO ? f.voci.personale : f.voci.personaleSenzaBacheca))
+  } else if (obiettivo === 'marca') {
+    voci.push(...f.voci.marca)
+    if (!piccolo) voci.push(f.voci.marcaSocial)
+  }
+  const doveTxt = zone.length ? zone.join(', ') : f.zonaTutta
+  const cosaTxt = rubriche.length ? rubriche.join(', ') : f.prop.tutteRubriche
+  const fmtData = (v: string) =>
+    v ? new Date(v + 'T12:00:00').toLocaleDateString(t.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  const dalTxt = fmtData(dal) || f.prop.daDefinire
+  const budgetTxt = nonSo || !budget ? f.prop.daConsigliare : budget
+
+  // ---------- scelte ----------
+  function scegliObiettivo(v: Obiettivo) {
+    setObiettivo(v)
+    setErrore('')
+    if (avanzaTimer.current) clearTimeout(avanzaTimer.current)
+    // Come nella simulazione: scelto l'obiettivo si passa da soli al passo 2,
+    // tranne «Trovare personale» che mostra prima l'aiuto sulla Bacheca Lavoro.
+    if (v !== 'personale') avanzaTimer.current = setTimeout(() => setPasso(p => (p === 1 ? 2 : p)), 180)
+  }
+
+  function cambiaZona(v: string, on: boolean) {
+    setZone(prev => {
+      if (!on) return prev.filter(x => x !== v)
+      if (v === f.zonaTutta) return prev.filter(x => x === f.zonaItalia).concat(v)
+      if (v === f.zonaItalia) return [...prev, v]
+      return prev.filter(x => x !== f.zonaTutta).concat(v)
+    })
+  }
+
+  function cambiaRubrica(v: string, on: boolean) {
+    setRubriche(prev => (on ? [...prev, v] : prev.filter(x => x !== v)))
+  }
+
+  function valido(n: number): string {
+    if (n === 1 && !obiettivo) return f.errObiettivo
+    if (n === 3 && !budget && !nonSo) return f.errBudget
+    if (n === 4) {
+      if (!nome.trim()) return f.errNome
+      if (!RE_EMAIL.test(email.trim())) return f.errEmail
+    }
+    return ''
+  }
+
+  function vai(n: number) {
+    if (avanzaTimer.current) clearTimeout(avanzaTimer.current)
+    setErrore('')
+    setErroreInvio(false)
+    setPasso(n)
+  }
+
+  function avanti() {
+    const m = valido(passo)
+    if (m) { setErrore(m); return }
+    vai(passo + 1)
+  }
+
+  // ---------- invio (stesso endpoint e stesso formato di prima) ----------
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    const email = String(f.get('email') || '')
+    if (passo < MAX) { avanti(); return }
+    const m = valido(4)
+    if (m) { setErrore(m); return }
+    setErrore('')
+
+    const E = f.email_
+    const obiettivoTxt = f.obiettivi.find(o => o.v === obiettivo)?.t || ''
+    const dati = [
+      `${E.obiettivo}: ${obiettivoTxt}`,
+      `${E.zone}: ${doveTxt}`,
+      `${E.rubriche}: ${cosaTxt}`,
+      tel.trim() ? `${E.telefono}: ${tel.trim()}` : null,
+      al ? `${E.al}: ${fmtData(al)}` : null,
+    ].filter(Boolean).join('\n')
+    const proposta = [`${E.proposta}:`, ...voci.map(v => `- ${v[0]}: ${v[1]}`)].join('\n')
+    const righe = [dati, proposta, msg.trim() ? `${E.noteCliente}:\n${msg.trim()}` : null].filter(Boolean) as string[]
     const campi = [
-      { label: 'Nome / Azienda', value: String(f.get('nome') || '') },
-      { label: 'Email', value: email },
-      { label: 'Agenzia', value: String(f.get('agenzia') || '') },
-      { label: 'Formato', value: String(f.get('formato') || '') },
-      { label: 'Dal', value: String(f.get('dal') || '') },
-      { label: 'Budget indicativo (CHF)', value: String(f.get('budget') || '') },
-      { label: 'Messaggio', value: String(f.get('msg') || '') },
+      { label: E.nome, value: nome.trim() },
+      { label: E.azienda, value: azienda.trim() },
+      { label: E.email, value: email.trim() },
+      { label: E.formato, value: voci.map(v => v[0]).join(', ') },
+      { label: E.dal, value: dal ? fmtData(dal) : '' },
+      { label: E.budget, value: nonSo || !budget ? f.prop.daConsigliare : budget },
+      { label: E.messaggio, value: righe.join('\n\n') },
     ]
-    setSending(true); setErrore(false)
+
+    setSending(true)
+    setErroreInvio(false)
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/form`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tipo: 'pubblicita', lang: 'it', replyTo: email, pagina: 'Pubblicità', campi }),
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tipo: 'pubblicita', lang, replyTo: email.trim(), pagina: 'Pubblicità', campi,
+          // controlli antispam già previsti dall'API: campo esca e tempo di compilazione
+          hp: hp || undefined,
+          ms: inizio.current ? Date.now() - inizio.current : undefined,
+        }),
       })
       if (!r.ok) throw new Error()
       setSent(true)
     } catch {
-      setErrore(true)
+      setErroreInvio(true)
     } finally {
       setSending(false)
     }
   }
 
-  if (sent) {
-    return (
-      <div className="book-done">
-        <b>Grazie, richiesta inviata.</b>
-        <p>Ti risponderemo al più presto. Per qualsiasi cosa: <a href="mailto:pubblicita@tuttoitalia.ch">pubblicita@tuttoitalia.ch</a>.</p>
-      </div>
-    )
-  }
+  const primoNome = nome.trim().split(/\s+/)[0] || ''
 
   return (
-    <form onSubmit={submit}>
-      <div className="fld--row">
-        <div className="fld">
-          <label htmlFor="b-nome">Nome / Azienda</label>
-          <input id="b-nome" name="nome" type="text" placeholder="Es. Rossi Media GmbH" required />
+    <div className="pmodulo" ref={modulo}>
+      {sent ? (
+        <div className="pfatto" role="status" tabIndex={-1} ref={fatto}>
+          <span className="pspunta" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+          </span>
+          <h3>{f.fattoT}</h3>
+          <p>{f.fattoTesto(primoNome, email.trim())}</p>
+          <ol className="pdopo">
+            {f.dopo.map(d => <li key={d.b}><b>{d.b}</b> {d.t}</li>)}
+          </ol>
         </div>
-        <div className="fld">
-          <label htmlFor="b-email">Email</label>
-          <input id="b-email" name="email" type="email" placeholder="commerciale@azienda.ch" required />
-        </div>
-      </div>
-      <div className="fld--row">
-        <div className="fld">
-          <label htmlFor="b-agenzia">Sei un&apos;agenzia?</label>
-          <select id="b-agenzia" name="agenzia" defaultValue="No, inserzionista diretto">
-            <option>No, inserzionista diretto</option>
-            <option>Sì, agenzia (tariffe riservate)</option>
-          </select>
-        </div>
-        <div className="fld">
-          <label htmlFor="b-formato">Formato</label>
-          <select id="b-formato" name="formato" defaultValue={FORMATI[0]}>
-            {FORMATI.map(x => <option key={x}>{x}</option>)}
-          </select>
-        </div>
-      </div>
-      <div className="fld--row">
-        <div className="fld">
-          <label htmlFor="b-dal">Dal</label>
-          <input id="b-dal" name="dal" type="date" />
-        </div>
-        <div className="fld">
-          <label htmlFor="b-budget">Budget indicativo (CHF)</label>
-          <input id="b-budget" name="budget" type="text" placeholder="Es. 2'000 / mese" />
-        </div>
-      </div>
-      <div className="fld">
-        <label htmlFor="b-msg">Messaggio</label>
-        <textarea id="b-msg" name="msg" rows={3} placeholder="Obiettivi, rubriche d'interesse, periodo…" />
-      </div>
-      <button className="btn btn--red btn--block" type="submit" disabled={sending}>
-        {sending ? 'Invio…' : 'Invia richiesta'}
-      </button>
-      {errore && (
-        <p style={{ marginTop: 12, fontSize: 14, color: '#A4222C' }}>
-          Invio non riuscito. Scrivici direttamente a <a href="mailto:pubblicita@tuttoitalia.ch">pubblicita@tuttoitalia.ch</a>.
-        </p>
+      ) : (
+        <>
+          <div className="ppassi-testa" aria-hidden="true">
+            <span>{f.passo(passo, MAX)}</span>
+            <span>{f.nomiPassi[passo - 1]}</span>
+          </div>
+          <div
+            className="pavanzamento" role="progressbar" aria-valuemin={1} aria-valuemax={MAX} aria-valuenow={passo}
+            aria-valuetext={`${f.passo(passo, MAX)}: ${f.nomiPassi[passo - 1]}`}
+          >
+            <i style={{ width: `${(passo / MAX) * 100}%` }} />
+          </div>
+
+          <form onSubmit={submit} noValidate>
+            {/* campo esca antispam, nascosto alle persone */}
+            <div className="pesca" aria-hidden="true">
+              <label>Sito web<input type="text" name="sito_web" tabIndex={-1} autoComplete="off" value={hp} onChange={e => setHp(e.target.value)} /></label>
+            </div>
+
+            {/* 1. obiettivo */}
+            <fieldset className="ppasso" data-passo="1" hidden={passo !== 1}>
+              <legend className="pdomanda">{f.d1}</legend>
+              <div className="popzioni">
+                {f.obiettivi.map(o => (
+                  <label className="popz" key={o.v}>
+                    <input type="radio" name="obiettivo" value={o.v} checked={obiettivo === o.v} onChange={() => scegliObiettivo(o.v)} />
+                    <span><b>{o.t}</b><small>{o.s}</small></span>
+                  </label>
+                ))}
+              </div>
+              {obiettivo === 'personale' && (
+                <p className="paiuto">
+                  {LAVORO_PUBBLICO ? (
+                    <>{f.aiutoPersonalePrima}<a href={`${PREF_LAVORO[lang]}/lavoro/pubblica`}><b>{f.aiutoPersonaleLink}</b></a>{f.aiutoPersonaleDopo}</>
+                  ) : f.aiutoPersonaleSenzaLink}
+                </p>
+              )}
+            </fieldset>
+
+            {/* 2. pubblico */}
+            <fieldset className="ppasso" data-passo="2" hidden={passo !== 2}>
+              <legend className="pdomanda">{f.d2}</legend>
+              <p className="psotto" id="pz-dove">{f.dove}</p>
+              <div className="pscelte" role="group" aria-labelledby="pz-dove">
+                {f.zone.map(z => (
+                  <label className="pscelta" key={z}>
+                    <input type="checkbox" name="zona" value={z} checked={zone.includes(z)} onChange={e => cambiaZona(z, e.target.checked)} />
+                    <span>{z}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="psotto" id="pz-int">{f.interessi}</p>
+              <div className="pscelte" role="group" aria-labelledby="pz-int">
+                {f.rubricheScelta.map(r => (
+                  <label className="pscelta" key={r}>
+                    <input type="checkbox" name="rubrica" value={r} checked={rubriche.includes(r)} onChange={e => cambiaRubrica(r, e.target.checked)} />
+                    <span>{r}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {/* 3. periodo e budget */}
+            <fieldset className="ppasso" data-passo="3" hidden={passo !== 3}>
+              <legend className="pdomanda">{f.d3}</legend>
+              <div className="pcampi">
+                <div className="pcampo">
+                  <label htmlFor="pb-dal">{f.dal}</label>
+                  <input id="pb-dal" type="date" value={dal} onChange={e => setDal(e.target.value)} />
+                </div>
+                <div className="pcampo">
+                  <label htmlFor="pb-al">{f.al}</label>
+                  <input id="pb-al" type="date" value={al} min={dal || undefined} onChange={e => setAl(e.target.value)} />
+                </div>
+              </div>
+              <p className="psotto" id="pz-budget">{f.budgetT}</p>
+              <div className="popzioni popzioni--quattro" role="radiogroup" aria-labelledby="pz-budget">
+                {f.budget.map(b => (
+                  <label className="popz popz--piccola" key={b.v}>
+                    <input type="radio" name="budget" value={b.v} checked={budget === b.v} onChange={() => { setBudget(b.v); setNonSo(false); setErrore('') }} />
+                    <span><b>{b.t}</b><small>{f.chf}</small></span>
+                  </label>
+                ))}
+              </div>
+              <label className="popz-riga">
+                <input type="checkbox" checked={nonSo} onChange={e => { setNonSo(e.target.checked); if (e.target.checked) setBudget(''); setErrore('') }} />
+                {f.nonSo}
+              </label>
+            </fieldset>
+
+            {/* 4. proposta e contatto */}
+            <fieldset className="ppasso" data-passo="4" hidden={passo !== 4}>
+              <legend className="pdomanda">{f.d4}</legend>
+              <div className="pproposta">
+                <div className="pprop-testa">
+                  <span>{f.prop.pubblico}</span><b>{doveTxt} · {cosaTxt}</b>
+                  <span>{f.prop.inizio}</span><b>{dalTxt}</b>
+                  <span>{f.prop.budget}</span><b>{budgetTxt}</b>
+                </div>
+                <ul className="pprop-voci">
+                  {voci.map(v => <li key={v[0]}><b>{v[0]}</b><span>{v[1]}</span></li>)}
+                </ul>
+                <p className="pprop-nota">{f.prop.nota}</p>
+              </div>
+              <p className="psotto">{f.aChi}</p>
+              <div className="pcampi">
+                <div className="pcampo">
+                  <label htmlFor="pb-nome">{f.nome}</label>
+                  <input id="pb-nome" autoComplete="name" placeholder={f.nomePh} value={nome} onChange={e => setNome(e.target.value)} required />
+                </div>
+                <div className="pcampo">
+                  <label htmlFor="pb-azienda">{f.azienda}</label>
+                  <input id="pb-azienda" autoComplete="organization" placeholder={f.aziendaPh} value={azienda} onChange={e => setAzienda(e.target.value)} />
+                </div>
+                <div className="pcampo">
+                  <label htmlFor="pb-email">{f.email}</label>
+                  <input id="pb-email" type="email" inputMode="email" autoComplete="email" placeholder={f.emailPh} value={email} onChange={e => setEmail(e.target.value)} required />
+                </div>
+                <div className="pcampo">
+                  <label htmlFor="pb-tel">{f.tel}</label>
+                  <input id="pb-tel" type="tel" autoComplete="tel" placeholder={f.telPh} value={tel} onChange={e => setTel(e.target.value)} />
+                </div>
+                <div className="pcampo pcampo--largo">
+                  <label htmlFor="pb-msg">{f.msg}</label>
+                  <textarea id="pb-msg" placeholder={f.msgPh} value={msg} onChange={e => setMsg(e.target.value)} />
+                </div>
+              </div>
+            </fieldset>
+
+            {errore && <p className="perrore" role="alert">{errore}</p>}
+            {erroreInvio && (
+              <p className="perrore" role="alert">
+                {f.errInvio} <a href={`mailto:${MAIL}`}>{f.errInvioScrivi}</a>.
+              </p>
+            )}
+
+            <div className="pnavi">
+              {passo > 1 && <button className="pbtn2" type="button" onClick={() => vai(passo - 1)}>{f.indietro}</button>}
+              {passo < MAX
+                ? <button className="pbtn" type="button" onClick={avanti}>{f.avanti}</button>
+                : <button className="pbtn" type="submit" disabled={sending}>{sending ? f.invio : f.invia}</button>}
+            </div>
+          </form>
+        </>
       )}
-    </form>
+    </div>
   )
 }

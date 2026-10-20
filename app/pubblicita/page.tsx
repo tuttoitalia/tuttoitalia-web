@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import BookingForm from './BookingForm'
+import { TESTI_PUBB } from './testi'
 import './pubblicita.css'
 
 export const metadata: Metadata = {
@@ -9,182 +10,114 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.tuttoitalia.ch/pubblicita' },
 }
 
-const STATS: { n: string; l: string; pre?: string; txt?: boolean }[] = [
-  { n: "114'000", l: 'visitatori unici al mese' },
-  { n: '2,1 mio', pre: 'oltre', l: 'pagine viste al mese', txt: true },
-  { n: "82'000", l: 'contatti newsletter profilati' },
-  { n: 'dal 2003', l: 'primo giornale italiano online in CH' },
-]
+const MAIL = 'pubblicita@tuttoitalia.ch'
+const TEL = '+41 (0)44 506 30 52'
+const TEL_HREF = 'tel:+41445063052'
 
-const WHY = [
-  {
-    k: 'Targeting',
-    t: 'Per rubrica e per interesse',
-    d: 'Attualità, Cinema, Eventi, Gastronomia, Imprese, Motori, Musica, Politica, Sport, Turismo, Wellness & Salute. Il 74% dei lettori è in Svizzera, il 14% fra Germania, Francia e Paesi Bassi.',
-  },
-  {
-    k: 'First-party data',
-    t: 'Community registrata',
-    d: "57'200 membri attivi, profili reali e consensi: campagne rilevanti, niente sprechi. Le newsletter segmentate vengono aperte dal 60%.",
-  },
-  {
-    k: 'Multicanale',
-    t: 'Sito, newsletter, social, eventi',
-    d: 'Banner, articoli redazionali, media partnership e presenza agli eventi dal vivo.',
-  },
-]
-
-const FORMATI = [
-  { f: 'Banner Background', p: 'Sfondo dell’intero portale, tutte le pagine', m: 'JPEG, PNG' },
-  { f: 'Banner Big', p: 'Sopra i contenuti, tutte le pagine', m: 'JPEG, PNG, GIF, video' },
-  { f: 'Banner Right / Left', p: 'Colonne laterali, tutte le pagine', m: 'JPEG, PNG, GIF' },
-  { f: 'Articolo redazionale', p: 'Portale, fino a 4 lingue, rilancio su newsletter e social', m: 'Testo + foto / video' },
-  { f: 'Newsletter dedicata', p: "Invio al pubblico selezionato per età, zona e interessi: da 1'800 a 3'000 letture reali per invio", m: 'Contenuto su misura' },
-  { f: 'Social media', p: 'Facebook, Instagram, YouTube, TikTok, LinkedIn, Pinterest', m: 'Post e story' },
-  { f: 'Media partnership', p: 'Sito + newsletter + presenza all’evento', m: 'Su misura' },
+// Icone dei canali (stesso ordine di TESTI.pubblico.canali)
+const ICONE_CANALI = [
+  <><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M8 21h8" /></>,
+  <path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5" />,
+  <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6 8.5 7 8.5-7" /></>,
+  <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17" /></>,
 ]
 
 export default function Pubblicita() {
+  const t = TESTI_PUBB.it
+  const p = t.pubblico
   return (
     <div className="padv">
-      {/* HERO */}
-      <section className="phero">
-        <div className="container">
-          <div className="phero__eyebrow">Advertising &amp; Agenzie</div>
-          <h1 className="phero__title">Parla agli italiani <em>in Svizzera</em>.</h1>
-          <p className="phero__sub">
-            Una community italofona profilata, fedele e altospendente. Formati premium, gestione
-            semplice e un&apos;area dedicata alle agenzie che comprano e rivendono i nostri spazi.
+      <div className="padv__wrap">
+        {/* TESTATA */}
+        <header className="phero">
+          <p className="pocchiello">{t.hero.occhiello}</p>
+          <h1>{t.hero.titolo} <em>{t.hero.titoloEvid}</em></h1>
+          <p className="phero__lead">
+            {t.hero.leadPrima}<b>{t.hero.leadForte}</b>{t.hero.leadDopo}
           </p>
-          <div className="phero__cta">
-            <a className="btn btn--red" href="#prenota">Prenota uno spazio</a>
-            <a className="btn btn--ghost-light" href="#formati">Formati &amp; prezzi →</a>
+          <div className="phero__azioni">
+            <a className="pbtn" href="#richiesta">{t.hero.cta}</a>
+            <span className="phero__mail">{t.hero.oppure} <a href={`mailto:${MAIL}`}><b>{MAIL}</b></a></span>
           </div>
-        </div>
-      </section>
+        </header>
 
-      {/* STATS */}
-      <section className="psection">
-        <div className="container">
-          <div className="stats">
-            {STATS.map(s => (
-              <div key={s.l}>
-                <div className={`stat__num${s.txt ? ' stat__num--txt' : ''}`}>
-                  {s.pre && <span className="stat__pre">{s.pre}</span>}{s.n}
-                </div>
-                <div className="stat__lbl">{s.l}</div>
-              </div>
-            ))}
-          </div>
-          <p className="fonte">Fonte: media data Tuttoitalia, agosto 2026.</p>
-        </div>
-      </section>
-
-      {/* WHY */}
-      <section className="psection psection--line">
-        <div className="container">
-          <div className="psection__head">
-            <div className="psection__eyebrow">Perché tuttoItalia.ch</div>
-            <h2 className="psection__title">Un pubblico che altrove non trovi.</h2>
-            <p className="psection__lead">
-              Italiani e italofoni residenti in Svizzera: alto potere d&apos;acquisto, legame forte
-              con l&apos;Italia, interessi precisi, da eventi e motori a viaggi, gastronomia e casa. E chi arriva resta: il coinvolgimento è fra il 78 e l&apos;81 per cento, tre volte la media dei media online.
-            </p>
-          </div>
-          <div className="grid grid--3">
-            {WHY.map(x => (
-              <article key={x.k} className="lcard">
-                <div className="lcard__body">
-                  <div className="kicker">{x.k}</div>
-                  <h3 className="lcard__title">{x.t}</h3>
-                  <p className="lcard__meta">{x.d}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* FORMATI & PREZZI */}
-      <section className="psection psection--line" id="formati">
-        <div className="container">
-          <div className="section-head-row">
-            <div>
-              <h2>Formati &amp; prezzi</h2>
-              <p>Prezzi su richiesta, IVA esclusa. Pacchetti e tariffe agenzia su richiesta.</p>
+        {/* NUMERI */}
+        <dl className="pnumeri">
+          {t.numeri.map(s => (
+            <div key={s.l}>
+              <dt>{s.l}</dt>
+              <dd>{s.pre && <small>{s.pre} </small>}{s.n}</dd>
             </div>
-          </div>
-          <div className="twrap">
-            <table className="table">
-              <thead>
-                <tr><th>Formato</th><th>Posizione</th><th>Materiali</th><th>Prezzo</th></tr>
-              </thead>
-              <tbody>
-                {FORMATI.map(r => (
-                  <tr key={r.f}>
-                    <td><b>{r.f}</b></td>
-                    <td>{r.p}</td>
-                    <td>{r.m}</td>
-                    <td className="table__price">su richiesta</td>
-                  </tr>
+          ))}
+        </dl>
+        <p className="pfonte">{t.fonte}</p>
+
+        {/* PUBBLICO */}
+        <section className="psezione" aria-labelledby="t-pubblico">
+          <p className="pocchiello">{p.occhiello}</p>
+          <h2 id="t-pubblico">{p.titolo}</h2>
+          <p className="pintro">{p.intro}</p>
+
+          <div className="pmosaico">
+            <article className="ptessera ptessera--forte">
+              <small>{p.doveK}</small>
+              <div className="pgrande">{p.doveNum}</div>
+              <p>{p.doveTesto}</p>
+              <div className="pbarre" role="list" aria-label={p.doveAria}>
+                {p.paesi.map(x => (
+                  <div key={x.l} role="listitem">
+                    <span>{x.l}</span>
+                    <span aria-hidden="true"><i style={{ width: `${x.v}%` }} /></span>
+                    <b>{x.v}%</b>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            </article>
+            <article className="ptessera">
+              <small>{p.targetK}</small>
+              <h3>{p.targetT}</h3>
+              <div className="prubriche">
+                {p.rubriche.map(r => <span key={r}>{r}</span>)}
+              </div>
+            </article>
+            <article className="ptessera">
+              <small>{p.datiK}</small>
+              <h3>{p.datiT}</h3>
+              <p>{p.datiTesto}</p>
+            </article>
+            <article className="ptessera ptessera--larga">
+              <small>{p.multiK}</small>
+              <h3>{p.multiT}</h3>
+              <div className="pcanali">
+                {p.canali.map((c, i) => (
+                  <span className="pcanale" key={c}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">{ICONE_CANALI[i]}</svg>
+                    {c}
+                  </span>
+                ))}
+              </div>
+            </article>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* AREA AGENZIE */}
-      <section className="membership" id="agenzie">
-        <div className="container">
-          <div className="psection__eyebrow">Area Agenzie</div>
-          <h2 className="psection__title">Compra spazi. Rivendili ai tuoi clienti.</h2>
-          <p className="psection__lead">
-            Le agenzie partner accedono a tariffe riservate, spazi in esclusiva e un pannello per
-            gestire i banner dei propri clienti. Tu vendi, noi pubblichiamo.
-          </p>
-          <div className="membership__grid">
-            <div className="plan">
-              <div className="plan__name">Agenzia Partner</div>
-              <div className="plan__price">−25% <small>tariffe riservate</small></div>
-              <ul>
-                <li>Sconto agenzia su tutti i formati</li>
-                <li>Pannello gestione banner multi-cliente</li>
-                <li>Report mensili di rendimento</li>
-                <li>Fatturazione unica</li>
-              </ul>
-              <a className="btn btn--ghost-light btn--block" href="#prenota">Diventa partner</a>
-            </div>
-            <div className="plan plan--featured">
-              <div className="plan__name">Esclusiva di rubrica</div>
-              <div className="plan__price">su misura</div>
-              <ul>
-                <li>Sponsor unico di una rubrica (es. Motori, Eventi)</li>
-                <li>Spazi in esclusiva + articoli redazionali</li>
-                <li>Presenza agli eventi dal vivo</li>
-                <li>Rivendibile ai tuoi clienti</li>
-              </ul>
-              <a className="btn btn--red btn--block" href="#prenota">Richiedi un&apos;offerta</a>
+        {/* RICHIESTA A PASSI (l'ancora #prenota resta per i vecchi link) */}
+        <span id="prenota" aria-hidden="true" />
+        <section className="prichiesta" id="richiesta" aria-labelledby="t-richiesta">
+          <div>
+            <p className="pocchiello">{t.richiesta.occhiello}</p>
+            <h2 id="t-richiesta">{t.richiesta.titolo}</h2>
+            <p className="pintro">{t.richiesta.intro}</p>
+            <ul className="pperche">
+              {t.richiesta.perche.map(x => <li key={x}>{x}</li>)}
+            </ul>
+            <div className="pcontatto">
+              <span>{t.richiesta.scriviPrima} <a href={`mailto:${MAIL}`}><b>{MAIL}</b></a></span>
+              <span>{t.richiesta.telefono} <a href={TEL_HREF}><b>{TEL}</b></a></span>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* PRENOTA */}
-      <section className="psection" id="prenota">
-        <div className="container bookwrap">
-          <div className="psection__head">
-            <div className="psection__eyebrow">Prenota</div>
-            <h2 className="psection__title">Richiedi il tuo spazio</h2>
-            <p className="psection__lead">
-              Compila il modulo: ti rispondiamo entro un giorno lavorativo con disponibilità e
-              preventivo. Oppure scrivici a{' '}
-              <a href="mailto:pubblicita@tuttoitalia.ch" style={{ color: 'var(--red)', textDecoration: 'underline' }}>pubblicita@tuttoitalia.ch</a>.
-            </p>
-          </div>
-          <BookingForm />
-        </div>
-      </section>
+          <BookingForm lang="it" />
+        </section>
+      </div>
     </div>
   )
 }

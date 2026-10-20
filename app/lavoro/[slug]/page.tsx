@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Dettaglio from '@/components/lavoro/Dettaglio'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
-import { offerteStatiche, offertaPerSlug } from '@/lib/lavoro-dati'
-import { blocchiDescrizione, TL, type Offerta } from '@/lib/lavoro'
+import { offerteStatiche, offerteLista, offertaPerSlug } from '@/lib/lavoro-dati'
+import { TL, type Offerta } from '@/lib/lavoro'
+import { blocchiMarkdown, senzaAsterischi } from '@/components/lavoro/DescrizioneOfferta'
 import type { Lang } from '@/lib/i18n'
 
 const B = 'https://www.tuttoitalia.ch'
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!o) return { robots: { index: false } }
   const luogo = [o.localita, o.cantone].filter(Boolean).join(', ')
   const titolo = `${o.titolo} · ${o.azienda}${luogo ? ` · ${luogo}` : ''}`
-  const descr = (o.descrizione || '').replace(/\s+/g, ' ').slice(0, 155)
+  const descr = senzaAsterischi(o.descrizione || '').replace(/\s+/g, ' ').slice(0, 155)
   return {
     title: titolo.slice(0, 70),
     description: descr,
@@ -40,7 +41,7 @@ const UNITA: Record<string, string> = { mese: 'MONTH', ora: 'HOUR', anno: 'YEAR'
 /** Dati strutturati per Google for Jobs (https://developers.google.com/search/docs/appearance/structured-data/job-posting). */
 function jobPosting(o: Offerta) {
   const esc = (s: string) => s.replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]!))
-  const html = blocchiDescrizione(o.descrizione || '').map(b => b.t === 'p' ? `<p>${esc(b.v)}</p>` : `<ul>${b.v.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('')
+  const html = blocchiMarkdown(o.descrizione || '').map(b => b.t === 'h' ? `<p><strong>${esc(b.v)}</strong></p>` : b.t === 'p' ? `<p>${esc(senzaAsterischi(b.v))}</p>` : `<ul>${b.v.map(x => `<li>${esc(senzaAsterischi(x))}</li>`).join('')}</ul>`).join('')
   const tipi = new Set<string>()
   if (o.contratto && TIPO_IMPIEGO[o.contratto]) tipi.add(TIPO_IMPIEGO[o.contratto])
   const max = o.perc_max ?? o.perc_min
@@ -65,6 +66,16 @@ function jobPosting(o: Offerta) {
   }
 }
 
+/** Altre offerte della bacheca nella stessa località (poi stesso cantone), ancora aperte al build. */
+function offerteVicine(o: Offerta): Offerta[] {
+  const ora = Date.now()
+  const punti = (x: Offerta) => (o.localita && x.localita && x.localita.toLowerCase() === o.localita.toLowerCase() ? 2 : 0) + (o.cantone && x.cantone === o.cantone ? 1 : 0)
+  return offerteLista()
+    .filter(x => x.id !== o.id && x.slug && (!x.scade_at || new Date(x.scade_at).getTime() > ora) && punti(x) > 0)
+    .sort((a, b) => punti(b) - punti(a) || (b.pubblicato_at || '').localeCompare(a.pubblicato_at || ''))
+    .slice(0, 3)
+}
+
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const o = offertaPerSlug(slug)
@@ -73,7 +84,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-      <Dettaglio lang={lingua(o.lang)} iniziale={o} />
+      <Dettaglio lang={lingua(o.lang)} iniziale={o} vicine={offerteVicine(o)} />
     </>
   )
 }
