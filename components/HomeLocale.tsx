@@ -62,13 +62,13 @@ function LeadB({ a }: { a: Articolo }) {
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img {...imgProps(src, '(min-width: 1024px) 760px, 100vw', [640, 960, 1200, 1600])} alt={a.title} fetchPriority="high"
-          className="w-full aspect-[4/5] sm:aspect-[5/6] lg:aspect-auto lg:h-[min(680px,calc(100vh-var(--hdr-h,72px)-40px))] lg:min-h-[520px] object-cover block bg-line" style={posFoto(a, src, 0.9)} />
+          className="w-full aspect-[4/5] sm:aspect-[5/6] lg:aspect-auto lg:h-[min(800px,calc(100vh-var(--hdr-h,72px)-24px))] lg:min-h-[600px] object-cover block bg-line" style={posFoto(a, src, 0.9)} />
       ) : <div className="w-full aspect-[4/5] bg-night" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 via-45% to-transparent pointer-events-none" />
-      <div className="absolute left-0 right-0 bottom-0 z-10 p-5 sm:p-8 text-white">
+      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 via-30% to-transparent pointer-events-none" />
+      <div className="absolute left-0 right-0 bottom-0 z-10 p-5 sm:p-7 text-white">
         {cat && <span className="inline-block bg-white text-primary font-sans font-bold text-[11px] leading-none tracking-[.08em] uppercase px-2.5 py-1.5 rounded-full">{cat}</span>}
-        <h1 className="font-sans font-extrabold text-[28px] leading-[1.1] sm:text-[40px] lg:text-[44px] tracking-[-.02em] mt-3 mb-2.5 text-white">{a.title}</h1>
-        {a.subtitle && <p className="font-sans text-[15.5px] leading-[1.45] text-white/90 line-clamp-2 sm:line-clamp-3 max-w-[60ch]">{a.subtitle}</p>}
+        <h1 className="font-sans font-extrabold text-[26px] leading-[1.1] sm:text-[34px] lg:text-[36px] tracking-[-.02em] mt-3 mb-2.5 text-white">{a.title}</h1>
+        {a.subtitle && <p className="font-sans text-[15.5px] leading-[1.45] text-white/90 line-clamp-2 max-w-[60ch]">{a.subtitle}</p>}
         {a.author && !genericoReda(a.author) && <p className="font-sans text-[13px] text-white/75 mt-2">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</p>}
       </div>
     </Link>
@@ -176,7 +176,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 flex-column stirata (dalla griglia esterna) all'altezza della colonna destra,
                 così la griglia interna può crescere e il featured resta fisso per tutto il digest. */}
             <div className="lg:flex lg:flex-col">{/* senza rientro: la notizia principale parte allineata a logo, menu e «Dalla tua regione» */}
-              <div className="relative grid md:grid-cols-[1.45fr_.75fr] gap-[24px] items-start lg:grow">
+              <div className="relative grid md:grid-cols-[1.45fr_.8fr] gap-[24px] items-start lg:grow">
                 {/* articolo in evidenza (stile B «magazine morbido», 19.10.2026): foto grande con
                     angoli arrotondati, titolo bianco sulla sfumatura. Resta fisso mentre le colonne
                     scorrono, poi si sblocca alla fine (come il sito storico). */}
@@ -186,16 +186,16 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   </div>
                 )}
 
-                {/* colonna Ultime News: card bianca con righe compatte (foto quadrata a sinistra) */}
+                {/* colonna Ultime News: card bianca con righe compatte (foto quadrata a sinistra, 92/104px dal 20.10.2026) */}
                 <div className="lg:self-start bg-card rounded-[18px] border border-line p-[18px] pb-2">
                   <Link href="/ultime-news" className="hover:text-primary"><h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink mb-1">{t.ultime}</h2></Link>
                   <div>
                     {ultime.map((a, i) => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="flex gap-3 p-2.5 -mx-2.5 rounded-[12px] hover:bg-[#f4f1ea] dark:hover:bg-white/5 transition-colors group">
                         {(a.thumb || a.image) && (
-                          <span className="block shrink-0 w-[76px] h-[76px] rounded-[12px] overflow-hidden bg-line">
+                          <span className="block shrink-0 w-[92px] h-[92px] xl:w-[104px] xl:h-[104px] rounded-[12px] overflow-hidden bg-line">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img {...imgProps(a.thumb || a.image!, '160px', [160, 320])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" style={posFoto(a, a.thumb || a.image, 1)} />
+                            <img {...imgProps(a.thumb || a.image!, '208px', [160, 320])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" style={posFoto(a, a.thumb || a.image, 1)} />
                           </span>
                         )}
                         <span className="min-w-0">
