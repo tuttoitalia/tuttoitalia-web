@@ -261,10 +261,11 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       <div className="sticky top-[calc(var(--hdr-h,72px)+6px)] z-30 container-tt mt-6">
         <div className="bg-card/95 backdrop-blur border border-line rounded-[18px] p-2 flex flex-wrap items-center gap-2 shadow-[0_6px_20px_rgba(0,0,0,.05)]">
           <div className="relative flex-1 min-w-[220px]">
-            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-meta" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+            {/* campo bianco con bordo e lente verde, come la ricerca del gestionale (21.10.2026) */}
+            <svg className="absolute left-4 top-1/2 -translate-y-1/2 text-[#0a7343] dark:text-[rgb(var(--ev-verde))]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
             <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false); setSoloMP(false) } }}
               placeholder={t.cercaPh} aria-label={t.cercaAria}
-              className="w-full h-[44px] rounded-[12px] bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] text-ink placeholder:text-meta pl-11 pr-4 text-[15px] outline-none focus:ring-2 focus:ring-ink/15" />
+              className="w-full h-[48px] rounded-[14px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-12 pr-4 text-[16px] outline-none transition-colors hover:border-[#bdb8ad] focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
           </div>
           <div className="flex bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] rounded-[12px] p-1">
             <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta={t.vElenco}>
