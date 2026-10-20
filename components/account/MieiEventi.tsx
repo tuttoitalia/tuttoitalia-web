@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
+import FotoArtista from '@/components/account/FotoArtista'
 
 // Scheda "I miei eventi" dell'account: eventi preferiti, avvisi per artista e voti dati.
 // Comprende quanto i membri avevano salvato sul vecchio sito (Base44), trascritto il 19.10.2026.
@@ -18,8 +19,8 @@ const T = {
 const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
 const box = 'rounded-2xl border border-line bg-card p-5 sm:p-6'
 
-type Ev = { evento_id: string; titolo: string; data: string | null; citta: string | null; venue: string | null; link: string }
-type Dati = { attivo: boolean; preferiti: Ev[]; avvisi: { id: string; artista: string; categoria: string | null; luogo: string | null; paese: string | null }[]; voti: (Ev & { voto: number; commento: string | null })[] }
+type Ev = { evento_id: string; titolo: string; data: string | null; citta: string | null; venue: string | null; link: string; foto?: string | null }
+type Dati = { attivo: boolean; preferiti: Ev[]; avvisi: { id: string; artista: string; categoria: string | null; luogo: string | null; paese: string | null; foto?: string | null }[]; voti: (Ev & { voto: number; commento: string | null })[] }
 
 export default function MieiEventi({ lang, auth }: { lang: Lang; auth: (path: string, init?: RequestInit) => Promise<Response> }) {
   const t = T[lang] || T.it
@@ -46,12 +47,13 @@ export default function MieiEventi({ lang, auth }: { lang: Lang; auth: (path: st
         {!d.preferiti.length ? <div className={box}><p className="text-corpo">{t.nessunPreferito}</p></div> : (
           <ul className="space-y-3">
             {d.preferiti.map(e => (
-              <li key={e.evento_id} className={`${box} flex items-start justify-between gap-4`}>
-                <div className="min-w-0">
+              <li key={e.evento_id} className={`${box} flex items-center justify-between gap-4`}>
+                <FotoArtista src={e.foto} nome={e.titolo} />
+                <div className="min-w-0 flex-1">
                   <a href={e.link} className="font-cooper font-semibold text-ink text-[16px] leading-snug hover:text-primary">{e.titolo}</a>
                   <p className="font-sans text-[14px] text-corpo mt-1">{quando(e)}{(e.data || '') < oggi ? ` · ${t.passato}` : ''}</p>
                 </div>
-                <button type="button" onClick={() => togliPreferito(e.evento_id)} className="shrink-0 font-sans text-[14px] text-corpo hover:text-primary">{t.togli}</button>
+                <button type="button" onClick={() => togliPreferito(e.evento_id)} className="shrink-0 self-start font-sans text-[14px] text-corpo hover:text-primary">{t.togli}</button>
               </li>
             ))}
           </ul>
@@ -62,11 +64,15 @@ export default function MieiEventi({ lang, auth }: { lang: Lang; auth: (path: st
         <h2 className="font-cooper font-bold text-ink text-[20px]">{t.avvisi}</h2>
         <p className="font-sans text-[15px] text-corpo mt-1 mb-3">{t.avvisoSotto}</p>
         {!d.avvisi.length ? <div className={box}><p className="text-corpo">{t.nessunAvviso}</p></div> : (
-          <ul className="flex flex-wrap gap-2">
+          <ul className="grid sm:grid-cols-2 gap-3">
             {d.avvisi.map(a => (
-              <li key={a.id} className="inline-flex items-center gap-2 rounded-full border border-line bg-card pl-4 pr-2 py-1.5">
-                <span className="font-sans text-[15px] text-ink">{a.artista}{a.luogo ? <span className="text-corpo"> · {a.luogo}</span> : null}</span>
-                <button type="button" onClick={() => spegniAvviso(a.id)} aria-label={`${t.spegni}: ${a.artista}`} className="font-sans text-[13px] text-corpo hover:text-primary px-2">{t.spegni}</button>
+              <li key={a.id} className={`${box} flex items-center gap-4`}>
+                <FotoArtista src={a.foto} nome={a.artista} />
+                <div className="min-w-0 flex-1">
+                  <span className="block font-cooper font-semibold text-ink text-[17px] leading-snug first-letter:uppercase">{a.artista}</span>
+                  {a.luogo && <span className="block font-sans text-[14px] text-corpo mt-0.5">{a.luogo}</span>}
+                  <button type="button" onClick={() => spegniAvviso(a.id)} aria-label={`${t.spegni}: ${a.artista}`} className="mt-1.5 font-sans text-[13px] text-corpo underline underline-offset-2 hover:text-primary">{t.spegni}</button>
+                </div>
               </li>
             ))}
           </ul>

@@ -6,6 +6,7 @@
 // quelle di prima; ?tab=<id> apre ancora una scheda (link dalle email e dalla community).
 
 import MieiEventi, { ETICHETTA_MIEI_EVENTI } from '@/components/account/MieiEventi'
+import FotoArtista from '@/components/account/FotoArtista'
 import { useEffect, useState, useCallback, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, HOME_HREF } from '@/lib/i18n'
@@ -22,7 +23,7 @@ type Tab = 'panoramica' | 'profilo' | 'salvati' | 'eventi' | 'concorsi' | 'segna
 const TABS: Tab[] = ['panoramica', 'profilo', 'salvati', 'eventi', 'concorsi', 'segnalazioni', 'newsletter', 'annunci', 'messaggi', 'membership']
 
 type Salvato = { slug: string; titolo: string | null; url: string | null; foto: string | null; lang: string | null; salvato_at: string }
-type Partecipazione = { concorso: string; evento: string | null; esito: string; premio: string | null; data: string }
+type Partecipazione = { concorso: string; evento: string | null; esito: string; premio: string | null; data: string; foto?: string | null }
 type Prefs = { newsletter: boolean; avvisi_politici: boolean; comune: string; lingua: string; cap?: string; cantone?: string }
 type Profilo = { email: string; nome: string; dal: string; origine: string | null; contatori: { salvati: number; partecipazioni: number } }
 type EvMio = { evento_id: string; titolo: string; data: string | null; citta: string | null; venue: string | null; link: string }
@@ -657,12 +658,15 @@ function Concorsi({ t, auth }: { t: Tt; auth: Auth }) {
   return (
     <div className="space-y-3">
       {lista.map((p, i) => (
-        <div key={i} className={box}>
+        <div key={i} className={`${box} flex items-center gap-4`}>
+          <FotoArtista src={p.foto} nome={p.evento || p.concorso} />
+          <div className="min-w-0 flex-1">
           <div className="font-cooper font-semibold text-ink text-[16px]">{p.concorso}</div>
           {p.evento && <div className="text-[13px] text-meta mt-0.5">{p.evento}</div>}
           <div className="mt-2 flex items-center gap-2">
             <span className={`text-[12px] font-cooper font-semibold px-2.5 py-1 rounded-full ${p.esito === 'vinto' ? 'bg-green-100 text-green-700' : p.esito === 'non-vinto' ? 'bg-gray-100 text-meta' : 'bg-primary/10 text-primary'}`}>{esito(p.esito)}</span>
             {p.premio && <span className="text-[13px] text-corpo">{t.premio}: {p.premio}</span>}
+          </div>
           </div>
         </div>
       ))}
