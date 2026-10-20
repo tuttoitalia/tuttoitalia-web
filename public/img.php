@@ -30,9 +30,21 @@ $originale = function () use ($u) { header('Location: ' . $u, true, 302); header
 
 if (!is_file($file)) {
   if (!is_dir($dir)) @mkdir($dir, 0755, true);
-  $ctx = stream_context_create(['http' => ['timeout' => 15, 'user_agent' => 'tuttoitalia-img/1.0'], 'ssl' => ['verify_peer' => true]]);
-  $dati = @file_get_contents($u, false, $ctx, 0, 25 * 1024 * 1024);
-  if ($dati === false || strlen($dati) < 100) $originale();
+  // Originali da Supabase conservati qui una volta sola: prima ogni larghezza (e ogni nuova
+  // versione v=) riscaricava la foto intera dallo Storage. Il 20.10.2026 il passaggio a v=2
+  // ha rigenerato tutte le copie e mandato l'egress Supabase oltre la quota gratuita.
+  $orig = ($host === 'szobnpyegmxginfcmlcq.supabase.co') ? $dir . '/orig/' . sha1($u) : null;
+  $dati = ($orig && is_file($orig)) ? @file_get_contents($orig) : false;
+  if ($dati === false) {
+    $ctx = stream_context_create(['http' => ['timeout' => 15, 'user_agent' => 'tuttoitalia-img/1.0'], 'ssl' => ['verify_peer' => true]]);
+    $dati = @file_get_contents($u, false, $ctx, 0, 25 * 1024 * 1024);
+    if ($dati === false || strlen($dati) < 100) $originale();
+    if ($orig) {
+      if (!is_dir($dir . '/orig')) @mkdir($dir . '/orig', 0755, true);
+      $t = $orig . '.' . getmypid() . '.tmp';
+      if (@file_put_contents($t, $dati) !== false) @rename($t, $orig);
+    }
+  }
   $img = @imagecreatefromstring($dati);
   if (!$img) $originale();
   $ow = imagesx($img); $oh = imagesy($img);
