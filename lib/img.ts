@@ -12,7 +12,8 @@ const ridimensionabile = (src: string | null | undefined): src is string =>
 /** URL della foto alla larghezza `w` (px reali). */
 export function imgW(src: string | null | undefined, w: number): string {
   if (!src) return ''
-  return ridimensionabile(src) ? `${RESIZER}?u=${encodeURIComponent(src)}&w=${w}` : src
+  // v=2: qualita' WebP 85 (public/img.php); cambiando URL i browser non riusano le vecchie copie
+  return ridimensionabile(src) ? `${RESIZER}?u=${encodeURIComponent(src)}&w=${w}&v=2` : src
 }
 
 /** srcset con piu' larghezze: il browser sceglie quella giusta per schermo e densita'. */
@@ -31,6 +32,18 @@ export function imgProps(src: string | null | undefined, sizes: string, larghezz
   if (!set) return { src }
   const media = larghezze[Math.min(2, larghezze.length - 1)]
   return { src: imgW(src, media), srcSet: set, sizes }
+}
+
+/**
+ * `sizes` per una foto con object-cover in una cornice PIU' STRETTA della foto (card verticali):
+ * la foto viene disegnata alta quanto la cornice, quindi larga altezza x proporzione della foto,
+ * non larga quanto la cornice. `larghezze` = [media query, larghezza della cornice] (l'ultima
+ * senza media query); ogni larghezza si moltiplica per quanto la foto deborda ai lati.
+ * fotoRatio sconosciuto = 1,5 (la maggior parte delle foto e' orizzontale 3:2). zoom = hover.
+ */
+export function sizesCover(fotoRatio: number | null | undefined, cornice: number, larghezze: [string | null, number, 'px' | 'vw'][], zoom = 1.05): string {
+  const k = Math.max(1, (fotoRatio && fotoRatio > 0 ? fotoRatio : 1.5) / cornice) * zoom
+  return larghezze.map(([mq, n, u]) => `${mq ? mq + ' ' : ''}${Math.round(n * k)}${u}`).join(', ')
 }
 
 /** Foto dentro l'HTML del corpo articolo: aggiunge srcset/sizes e lazy alle <img>. */

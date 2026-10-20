@@ -12,6 +12,10 @@ $LARGHEZZE = [160, 240, 320, 480, 640, 800, 960, 1200, 1600, 2000];
 
 $u = isset($_GET['u']) ? trim((string) $_GET['u']) : '';
 $w = isset($_GET['w']) ? (int) $_GET['w'] : 0;
+// v=2 (20.10.2026): qualita' WebP 85 invece di 78 (le foto nelle card si vedevano impastate).
+// La versione sta nell'URL perche' le risposte sono "immutable": cambia URL, il browser riscarica.
+$v = isset($_GET['v']) ? (int) $_GET['v'] : 1;
+$qualita = $v >= 2 ? 85 : 78;
 $p = parse_url($u);
 $host = strtolower($p['host'] ?? '');
 if (!$u || !in_array($p['scheme'] ?? '', ['http', 'https'], true) || !in_array($host, $AMMESSI, true)) { http_response_code(400); exit('url non ammesso'); }
@@ -20,7 +24,7 @@ $lw = $LARGHEZZE[count($LARGHEZZE) - 1];
 foreach ($LARGHEZZE as $x) { if ($x >= $w) { $lw = $x; break; } }
 
 $dir = __DIR__ . '/img-cache';
-$nome = sha1($u) . '-' . $lw . '.webp';
+$nome = sha1($u) . '-' . $lw . ($v >= 2 ? '-q85' : '') . '.webp';
 $file = $dir . '/' . $nome;
 $originale = function () use ($u) { header('Location: ' . $u, true, 302); header('Cache-Control: public, max-age=3600'); exit; };
 
@@ -38,7 +42,7 @@ if (!is_file($file)) {
   imagealphablending($dst, false); imagesavealpha($dst, true);
   imagecopyresampled($dst, $img, 0, 0, 0, 0, $nw, $nh, $ow, $oh);
   $tmp = $file . '.' . getmypid() . '.tmp';
-  if (!@imagewebp($dst, $tmp, 78)) $originale();
+  if (!@imagewebp($dst, $tmp, $qualita)) $originale();
   @rename($tmp, $file);
   imagedestroy($img); imagedestroy($dst);
 }

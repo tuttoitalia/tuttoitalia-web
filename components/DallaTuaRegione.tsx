@@ -6,13 +6,13 @@ import Link from 'next/link'
 import { LEGGI, type Lang } from '@/lib/i18n'
 import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, DALL_ITALIA, LA_TUA_ZONA, CANTONE_ZONA, zonaDaCap, zonaDaProfilo, isZona } from '@/lib/regioni'
 import { leggiMembro } from '@/lib/membro'
-import { imgProps } from '@/lib/img'
+import { imgProps, sizesCover } from '@/lib/img'
 import { SS_KEY, LS_AUTO, LS_POS, FUSI_ITALIA } from '@/lib/zona-head'
 import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 
 // Card leggera (niente body): solo cio' che serve alla fascia.
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
-export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; geo?: Coord[] }
+export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; geo?: Coord[]; fr?: number | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -203,7 +203,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                 <Link key={a.id} href={`/news/${a.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                   {a.thumb && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img {...imgProps(a.thumb, '(min-width: 1024px) 320px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 800, 960, 1200])} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async"
+                    <img {...imgProps(a.thumb, sizesCover(a.fr, 0.8, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async"
                       className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" style={a.pos ? { objectPosition: a.pos } : undefined} />
                   )}
                   <div className="absolute left-2.5 right-2.5 bottom-2.5 rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3.5 py-3 text-white backdrop-blur-md">

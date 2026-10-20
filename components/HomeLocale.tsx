@@ -13,7 +13,7 @@ import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
 import { rubricheHome, blocchiHome, quantitaHome } from '@/lib/impostazioni'
-import { imgProps } from '@/lib/img'
+import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 
 // Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
@@ -104,11 +104,20 @@ function fotoMini(a: Articolo, ratio: number): { src: string; pos?: { objectPosi
 function LeadB({ a }: { a: Articolo }) {
   const src = a.image || a.thumb
   const cat = a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
+  // Cornice verticale (4:5 su mobile, ~580x800 su schermo largo): la foto orizzontale e'
+  // disegnata molto piu' larga della cornice, sizes deve dirlo o il browser sceglie una
+  // versione troppo piccola e la allarga (sfocata).
+  const f = src === a.image ? a.focus_image : a.focus_thumb
+  const fr = f && f.w && f.h ? f.w / f.h : null
+  const sizes = [
+    `(min-width: 1024px) ${Math.round(Math.max(600, 800 * (fr ?? 1.5)) * 1.05)}px`,
+    sizesCover(fr, 0.83, [['(min-width: 768px)', 64, 'vw'], [null, 100, 'vw']]),
+  ].join(', ')
   return (
     <Link href={`/news/${a.slug}`} className="block relative zoom-foto !rounded-[20px] group">
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img {...imgProps(src, '(min-width: 1024px) 760px, 100vw', [640, 960, 1200, 1600])} alt={a.title} fetchPriority="high"
+        <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
           className="w-full aspect-[4/5] sm:aspect-[5/6] lg:aspect-auto lg:h-[min(800px,calc(100vh-var(--hdr-h,72px)-24px))] lg:min-h-[600px] object-cover block bg-line" style={posFoto(a, src, 0.9)} />
       ) : <div className="w-full aspect-[4/5] bg-night" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 via-30% to-transparent pointer-events-none" />
@@ -183,7 +192,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const inPrimaPagina = new Set<string>([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
   const slimCard = (a: Articolo): CardRegione => {
     const { src, pos } = fotoCard45(a)
-    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, geo: coordArticolo(a.title, a.subtitle) }
+    const f = src === a.image ? a.focus_image : a.focus_thumb
+    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, geo: coordArticolo(a.title, a.subtitle), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
   }
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
