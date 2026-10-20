@@ -56,24 +56,53 @@ const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
 // (la copertina e' spesso piccola, ~900 px, e allargata a tutta card si sgranava), poi il
 // ritaglio si centra sui volti anche in orizzontale, non solo in verticale.
 const R45 = 0.8
+// Su telefono la card e' piu' bassa del 35% (20.10.2026): 16/13 invece di 4/5. Il
+// ritaglio cambia, quindi serve una SECONDA posizione calcolata su quella proporzione,
+// altrimenti la finestra piu' larga taglia la faccia che il 4:5 teneva dentro.
+const R_MOB = 16 / 13
 const pixelUtili = (f: Focus | null | undefined) => (f && f.w && f.h ? Math.min(f.w, f.h * R45) : 0)
-function fotoCard45(a: Articolo): { src: string | null; pos: string | null } {
-  const scelta = fotoCardScelta(a, R45)
-  if (scelta) return scelta
-  const usaGrande = !!a.image && (!a.thumb || pixelUtili(a.focus_image) >= pixelUtili(a.focus_thumb))
-  const src = usaGrande ? a.image! : (a.thumb || null)
-  if (!src) return { src: null, pos: null }
+
+// object-position del ritaglio per una proporzione, sulla foto gia' scelta.
+function posCard(a: Articolo, usaGrande: boolean, ratio: number): string | null {
   const f = usaGrande ? a.focus_image : a.focus_thumb
-  const y = usaGrande ? (a.foto_pos_y ?? posizioneVerticale(f, R45)) : posizioneVerticale(f, R45)
+  const y = usaGrande ? (a.foto_pos_y ?? posizioneVerticale(f, ratio)) : posizioneVerticale(f, ratio)
   let x: number | null = null
   if (f && f.w && f.h && f.fl != null && f.fr != null) {
-    const cw = (f.h * R45) / f.w // larghezza della finestra, in frazione della larghezza della foto
+    const cw = (f.h * ratio) / f.w // larghezza della finestra, in frazione della larghezza della foto
     if (cw < 0.999) {
       const x0 = Math.max(0, Math.min(1 - cw, (f.fl + f.fr) / 2 - cw / 2))
       x = Math.round(x0 / (1 - cw) * 100)
     }
   }
-  return { src, pos: x == null && y == null ? null : `${x ?? 50}% ${y ?? 50}%` }
+  return x == null && y == null ? null : `${x ?? 50}% ${y ?? 50}%`
+}
+
+// Abbassare la card del 35% taglierebbe il volto in 45 foto su 2.120 (misurato sul
+// catalogo volti il 20.10.2026): con una finestra piu' bassa certi primi piani non ci
+// stanno piu' in altezza. Per quelle poche la card resta alta quanto basta a tenere
+// dentro il volto piu' l'aria sopra la testa, mai piu' del 4:5 di prima. Le altre,
+// il 97%, prendono il 35% pieno.
+function ratioMobile(f: Focus | null | undefined): number {
+  if (!f || !f.w || !f.h || f.ft == null || f.fb == null) return R_MOB
+  const chNecessario = (f.fb - f.ft) / 0.88 // il volto piu' il 12% di aria, come posizioneVerticale
+  if (!(chNecessario > 0)) return R_MOB
+  return Math.max(R45, Math.min(R_MOB, f.w / (f.h * chNecessario)))
+}
+
+function fotoCard45(a: Articolo): { src: string | null; pos: string | null; posM: string | null; arM: string } {
+  // La foto si sceglie una volta sola, sul 4:5 che e' il ritaglio piu' esigente in
+  // altezza: la stessa immagine serve bene anche la cornice piu' bassa del telefono.
+  const scelta = fotoCardScelta(a, R45)
+  if (scelta) {
+    const f = scelta.src === a.image ? a.focus_image : a.focus_thumb
+    const rM = ratioMobile(f)
+    return { src: scelta.src, pos: scelta.pos, posM: fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4) }
+  }
+  const usaGrande = !!a.image && (!a.thumb || pixelUtili(a.focus_image) >= pixelUtili(a.focus_thumb))
+  const src = usaGrande ? a.image! : (a.thumb || null)
+  if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4) }
+  const rM = ratioMobile(usaGrande ? a.focus_image : a.focus_thumb)
+  return { src, pos: posCard(a, usaGrande, R45), posM: posCard(a, usaGrande, rM), arM: rM.toFixed(4) }
 }
 
 // Punto focale scelto a mano nel gestionale (foto_meta.card, sulla foto grande) -> object-position
@@ -191,9 +220,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // si prendono le successive notizie locali non ancora mostrate.
   const inPrimaPagina = new Set<string>([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
   const slimCard = (a: Articolo): CardRegione => {
-    const { src, pos } = fotoCard45(a)
+    const { src, pos, posM, arM } = fotoCard45(a)
     const f = src === a.image ? a.focus_image : a.focus_thumb
-    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, geo: coordArticolo(a.title, a.subtitle), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
+    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, posM, arM, geo: coordArticolo(a.title, a.subtitle), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
   }
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,

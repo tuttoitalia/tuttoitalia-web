@@ -1,7 +1,7 @@
 'use client'
 
 import { colonneGriglia } from '@/lib/griglia'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import Link from 'next/link'
 import { LEGGI, type Lang } from '@/lib/i18n'
 import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, DALL_ITALIA, LA_TUA_ZONA, CANTONE_ZONA, zonaDaCap, zonaDaProfilo, isZona } from '@/lib/regioni'
@@ -12,7 +12,8 @@ import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 
 // Card leggera (niente body): solo cio' che serve alla fascia.
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
-export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; geo?: Coord[]; fr?: number | null }
+// pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
+export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; arM?: string | null; geo?: Coord[]; fr?: number | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -198,19 +199,26 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
             )}
             {/* Card «vetro» (scelta di Cirano, 19.10.2026): foto 4:5 a tutta card, titolo in un pannello
                 scuro trasparente e sfocato che galleggia in basso. Tutta la card e' il link. */}
+            {/* Su telefono si fermano a due: la fascia occupava quattro schermate intere
+                prima di arrivare al resto della home. Le altre restano nell'HTML e
+                riappaiono da tablet in su, dove stanno in riga. */}
             <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[22px] gap-y-6`}>
               {cards.map((a, i) => (
-                <Link key={a.id} href={`/news/${a.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                <Link key={a.id} href={`/news/${a.slug}`} style={{ '--ar': a.arM || '1.2308' } as CSSProperties} className={`group relative ${i >= 2 ? 'hidden sm:block' : 'block'} [aspect-ratio:var(--ar)] sm:aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}>
                   {a.thumb && (
+                    // La posizione del ritaglio cambia con la proporzione: `--pm` e' quella
+                    // calcolata sul 16:13 del telefono, `--pd` quella del 4:5. Senza le due
+                    // varianti la cornice piu' bassa taglierebbe i volti.
                     // eslint-disable-next-line @next/next/no-img-element
                     <img {...imgProps(a.thumb, sizesCover(a.fr, 0.8, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async"
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" style={a.pos ? { objectPosition: a.pos } : undefined} />
+                      className="absolute inset-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)] transition-transform duration-500 ease-out group-hover:scale-105"
+                      style={{ '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
                   )}
                   <div className="absolute left-2.5 right-2.5 bottom-2.5 rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3.5 py-3 text-white backdrop-blur-md">
                     {a.category_name && (
                       <span className="block font-sans font-bold text-[11px] leading-none tracking-[.1em] uppercase text-[#ff9aa8]">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
                     )}
-                    <h3 className="font-cooper font-bold text-[16px] leading-[1.25] mt-1.5 line-clamp-4">{a.title}</h3>
+                    <h3 className="font-cooper font-bold text-[16px] leading-[1.25] mt-1.5 line-clamp-3 sm:line-clamp-4">{a.title}</h3>
                     <span className="sr-only">{LEGGI[lang]}</span>
                   </div>
                 </Link>
