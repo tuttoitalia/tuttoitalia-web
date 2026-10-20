@@ -75,7 +75,9 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
 // mostrato (--lb-ar), letta dal nome del file (…-1400x160.webp, nota gia' al primo render,
 // quindi nessuno spostamento) o, se il nome non la dice, dall'immagine appena caricata.
 // Finche' non si conosce resta 1000:220.
-const LEADER_BOX = 'w-full max-w-[1400px] aspect-[var(--lb-ar,1000/220)] sm:aspect-auto sm:h-[160px] flex items-center justify-center overflow-hidden'
+// Da tablet in su alta 160 px; un Billboard (970x250, proporzione sotto 4,2:1) ha bisogno di 250 px,
+// altrimenti usciva rimpicciolito: l'altezza la dice --lb-h (20.10.2026).
+const LEADER_BOX = 'w-full max-w-[1400px] aspect-[var(--lb-ar,1000/220)] sm:aspect-auto sm:h-[var(--lb-h,160px)] flex items-center justify-center overflow-hidden'
 
 // Proporzione "L/A" dal nome del file del creativo (es. banner-1400x160.webp), se c'e'.
 function proporzioneDaNome(src?: string | null): string | null {
@@ -291,7 +293,11 @@ export default function BannerSlot({
   if (variant === 'leaderboard') {
     const mostrato = banner?.tipo === 'codice' ? null : banner?.imageUrl || (!banner ? placeholder : null)
     const ar = proporzioneDaNome(mostrato) || (mostrato && misurata?.src === mostrato ? misurata.ar : null)
-    if (ar) leaderStyle = { ['--lb-ar' as string]: ar } as React.CSSProperties
+    if (ar) {
+      const [w, h] = ar.split('/').map(Number)
+      const alto = w && h && w / h < 4.2 ? '250px' : '160px' // 970x250 = 3,9; i 1000x220 (4,5) restano a 160
+      leaderStyle = { ['--lb-ar' as string]: ar, ['--lb-h' as string]: alto } as React.CSSProperties
+    }
   }
 
   const interno = (
