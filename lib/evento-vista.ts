@@ -65,7 +65,8 @@ export function fotoScheda(e: Evento): FotoScheda {
   let fotoPoster: FotoPoster | null = null
   if (poster) {
     const d = dimensioni(poster, focusDi(poster))
-    if (!d || d.w >= LARGHEZZA_MIN_POSTER) fotoPoster = { src: poster, w: d?.w ?? null, h: d?.h ?? null }
+    // «Mostra sempre il poster» spuntato nel gestionale: esce anche piccola (alla sua misura, mai ingrandita)
+    if (!d || d.w >= LARGHEZZA_MIN_POSTER || e.posterSempre) fotoPoster = { src: poster, w: d?.w ?? null, h: d?.h ?? null }
   }
 
   let fotoHeader: FotoHeader | null = null

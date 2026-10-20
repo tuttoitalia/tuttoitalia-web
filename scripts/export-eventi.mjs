@@ -207,7 +207,7 @@ const COLS = [
   'categoria', 'descrizione', 'poster_url', 'immagine_url', 'immagine_header_upload',
   'ticket_url_esterno1', 'ticket_url_esterno2', 'ticket_info_altro', 'prezzo_biglietto',
   'is_sold_out', 'is_ingresso_libero', 'is_media_partner', 'is_ultimi_biglietti',
-  'stato_evento', 'seo_title', 'seo_description', 'seo_keywords', 'created_at',
+  'stato_evento', 'seo_title', 'seo_description', 'seo_keywords', 'created_at', 'mostra_poster_sempre',
 ].join(',')
 // Casella «Carosello locandine» del gestionale (colonna aggiunta il 04.10.2026). Finche'
 // la colonna non c'e' PostgREST risponde 400: si riprova senza, come per "approvato".
@@ -378,6 +378,8 @@ function toEvento(r) {
     // Locandina vera (solo il Poster, non la foto header) e casella del carosello
     locandina,
     carosello: bool(r.in_carosello_locandine),
+    // casella «Mostra sempre il poster»: la locandina esce anche se piccola (21.10.2026)
+    posterSempre: bool(r.mostra_poster_sempre),
     nuovo: !!r.created_at && new Date(r.created_at).getTime() >= NUOVO_CUTOFF,
     stato: clean(r.stato_evento),
     seoTitle: clean(r.seo_title),

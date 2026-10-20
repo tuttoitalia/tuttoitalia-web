@@ -25,7 +25,8 @@ export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, class
   // arriva). Sconosciute: proporzione di una locandina standard, foto intera su sfondo neutro.
   const rapporto = w && h ? `${w} / ${h}` : '5 / 7'
   // Una locandina piccola non si ingrandisce oltre il 160%: meglio nitida e piu' stretta.
-  const maxW = w ? `${Math.max(Math.round(w * 1.6), 260)}px` : undefined
+  // locandine piccole (sotto 250 px, es. anteprime di biglietteria 222x222) alla loro misura vera: ingrandite si sgranano
+  const maxW = w ? (w < 250 ? `${w}px` : `${Math.max(Math.round(w * 1.6), 260)}px`) : undefined
 
   return (
     <section aria-labelledby="ev-poster-titolo" className={`rounded-2xl border border-line bg-card p-4 sm:p-5 ${className}`}>
