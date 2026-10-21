@@ -352,7 +352,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'
             allargarsi, cosi' una frase come quella dell'articolo sulla
             settimana bianca ci sta su una riga sola invece di spezzarsi. */}
-        <div className="max-w-[1180px] mx-auto text-center px-5 sm:px-10 pt-5 pb-8">
+        <div className="max-w-[1180px] mx-auto text-center px-3.5 sm:px-10 pt-5 pb-8">
           {a.category_name && a.category_slug && (
             <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
               {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
@@ -364,7 +364,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {IN_COLLABORAZIONE[a.lang] || IN_COLLABORAZIONE.it} {collaborazione}
             </div>
           )}
-          <h1 className="font-cooper font-bold text-ink text-[28px] leading-[33px] sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance]">
+          {/* Sul telefono i titoli lunghi un pelo piu' piccoli: 3, al massimo 4 righe (Cirano, 21.10.2026).
+              I titoli corti restano a 28px; da sm in su non cambia nulla. */}
+          <h1 className={`font-cooper font-bold text-ink ${a.title.length > 80 ? 'text-[22px] leading-[26px]' : a.title.length > 55 ? 'text-[24px] leading-[28px]' : 'text-[28px] leading-[33px]'} sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance]`}>
             {a.title}
           </h1>
           {/* le lettere dei lettori si dichiarano subito per quello che sono */}
