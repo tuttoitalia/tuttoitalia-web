@@ -2,3 +2,4 @@
 video-secret.php
 *.key
 video/
+upload-secret.php

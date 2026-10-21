@@ -25,7 +25,7 @@ RewriteRule ^$ https://www.tuttoitalia.ch/ [R=301,L]
 </IfModule>
 
 # File di sola-inclusione: mai raggiungibili via HTTP (contengono/leggono la chiave di firma).
-<FilesMatch "^(video-secret|video-config)\.php$">
+<FilesMatch "^(video-secret|video-config|upload-secret)\.php$">
   Require all denied
 </FilesMatch>
 
