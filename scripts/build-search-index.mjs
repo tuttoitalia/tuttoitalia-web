@@ -114,3 +114,42 @@ for (const l of ['it', 'de', 'fr', 'en']) {
   fs.writeFileSync(path.join(root, 'public', `continua-${l}.json`), JSON.stringify(lista))
 }
 console.log('continua-<lingua>.json: elenco leggero per Continua con la lettura')
+
+// Eventi nella ricerca del sito (Cirano, 21.10.2026: cercando "uccio" deve uscire anche la scheda
+// /eventi/<slug>, non solo gli articoli). File a parte, cosi' l'indice notizie resta com'e' per
+// Continua con la lettura e per il calendario eventi. Stesse regole delle pagine: in italiano
+// futuri + archivio, nelle altre lingue solo le schede tradotte (non le "brevi" d'archivio).
+{
+  const { improntaEvento } = await import('../lib/eventi-impronta.mjs')
+  const leggiJ = f => { try { return senzaTrattinoDeep(JSON.parse(fs.readFileSync(path.join(root, 'content', f), 'utf-8'))) } catch { return [] } }
+  const futuri = leggiJ('eventi.json')
+  const archivio = leggiJ('eventi-archivio.json')
+  let trad = {}
+  try { trad = JSON.parse(fs.readFileSync(path.join(root, 'content', 'eventi-traduzioni.json'), 'utf-8')) } catch { /* niente */ }
+  const PREF = { it: '', de: '/de', fr: '/fr', en: '/en' }
+  const visti = new Set()
+  const eventi = []
+  for (const e of [...futuri, ...archivio]) {
+    if (!e || !e.slug || !e.title || visti.has(e.slug)) continue
+    visti.add(e.slug)
+    for (const l of ['it', 'de', 'fr', 'en']) {
+      if (l !== 'it' && e.breve) continue
+      const t = trad[e.id]
+      const tl = l !== 'it' && t && t.h === improntaEvento(e) ? t[l] : null
+      const desc = (tl && tl.description) || e.description || ''
+      eventi.push({
+        s: e.slug,
+        u: `${PREF[l]}/eventi/${e.slug}`,
+        t: e.title,
+        d: e.date || '',
+        f: ((e.endISO || '').slice(0, 10) || e.date || ''), // ultimo giorno: serve a dire "in programma"
+        cy: e.city || '',
+        l,
+        i: e.image || e.locandina || '',
+        k: (testo([e.title, e.city, e.venue, e.category].join(' ')) + ' ' + testo(desc).slice(0, CORPO_MAX)).trim(),
+      })
+    }
+  }
+  fs.writeFileSync(path.join(root, 'public', 'search-eventi.json'), JSON.stringify(eventi))
+  console.log(`search-eventi.json: ${eventi.length} voci (eventi in programma e archivio, 4 lingue)`)
+}

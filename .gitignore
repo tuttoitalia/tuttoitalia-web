@@ -40,3 +40,4 @@ public/link-brevi.php
 # (scripts/dev-fixture-concorsi.mjs) scrive qui: ignorarli evita che dei concorsi finti finiscano online per sbaglio
 content/concorsi.json
 content/concorsi-termini.json
+public/search-eventi.json
