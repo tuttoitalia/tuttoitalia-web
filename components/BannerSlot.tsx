@@ -53,7 +53,8 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   // spazio leaderboard veniva portato a 380 px CSS, cioe' ingrandito, e si vedeva
   // impastato. Ora vale anche sul telefono la regola di tutti gli altri formati: mai
   // oltre i propri pixel, al massimo rimpicciolito per stare nella cornice.
-  leaderboard: 'block w-auto max-w-full h-auto max-h-full object-contain mx-auto',
+  // sul telefono riempie la cornice in larghezza (richiesta di Cirano, 21.10.2026); da sm come prima
+  leaderboard: 'block w-full sm:w-auto max-w-full h-auto max-h-full object-contain mx-auto',
   square: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   vertical: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   // Colonna laterale: il banner si adatta alla colonna ma non supera la sua misura
@@ -313,7 +314,9 @@ export default function BannerSlot({
   // La cornice segue la forma del creativo (Cirano, 21.10.2026): quadrata attorno a un banner
   // quadrato, rettangolare attorno a uno rettangolare, invece di occupare sempre tutta la larghezza.
   // Vale anche per i leaderboard (21.10.2026): la loro larghezza viene dalla proporzione (--lb-w).
-  const aderente = incorniciato ? ' w-fit max-w-full mx-auto' : ''
+  // Leaderboard sul telefono: cornice a tutta larghezza e banner largo quanto la cornice (meno il
+  // margine interno). Con w-fit la cornice si restringeva alla misura naturale del file (21.10.2026).
+  const aderente = !incorniciato ? '' : variant === 'leaderboard' ? ' w-full sm:w-fit max-w-full mx-auto' : ' w-fit max-w-full mx-auto'
   const boxClass = incorniciato
     ? `rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4${aderente}`
     : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''
