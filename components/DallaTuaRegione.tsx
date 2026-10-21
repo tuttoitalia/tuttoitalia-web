@@ -76,6 +76,20 @@ function perVicinanza(cards: CardRegione[], p: Posizione | null): CardRegione[] 
   return cards.map((c, i) => ({ c, i, d: dist(c) })).sort((a, b) => a.d - b.d || a.i - b.i).map(x => x.c)
 }
 
+// Rotazione (Cirano, 21.10.2026): a ogni visita le notizie cambiano. Si pesca a caso dalle piu'
+// recenti della zona: le ultime 7 sul telefono, le ultime 15 su schermo largo. L'HTML statico
+// mostra le piu' recenti; il mescolamento avviene nel browser dopo il caricamento.
+const POOL_TELEFONO = 7
+const POOL_SCHERMO = 15
+function ruota(cards: CardRegione[], quante: number, rot: { pool: number; seme: number } | null): CardRegione[] {
+  if (!rot) return cards.slice(0, quante)
+  const pool = cards.slice(0, Math.max(quante, rot.pool))
+  let x = rot.seme
+  const caso = () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296 }
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(caso() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
+  return pool.slice(0, quante)
+}
+
 // Zona decisa (menu, profilo o posizione scelta): da qui in poi il geo IP ancora in volo non la tocca piu'.
 function mostra(z: ZonaFascia) {
   document.documentElement.removeAttribute('data-zona-provvisoria')
@@ -95,6 +109,11 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
   const [testo, setTesto] = useState('')
   const [errore, setErrore] = useState('')
   const [cerca, setCerca] = useState(false)
+  const [rot, setRot] = useState<{ pool: number; seme: number } | null>(null)
+  useEffect(() => {
+    const telefono = window.matchMedia('(max-width: 639px)').matches
+    setRot({ pool: telefono ? POOL_TELEFONO : POOL_SCHERMO, seme: Math.floor(Math.random() * 4294967296) })
+  }, [])
 
   // Il profilo dell'utente loggato (CAP/cantone) vale piu' del geo IP, ma meno di
   // ?zona= e della scelta manuale di sessione: si controlla dopo il caricamento.
@@ -164,7 +183,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
   return (
     <>
       {[...ZONE, 'italia' as const].map(zona => {
-        const cards = perVicinanza(perZona[zona] || [], posizione).slice(0, quante)
+        const cards = ruota(perVicinanza(perZona[zona] || [], posizione), quante, rot)
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-6">

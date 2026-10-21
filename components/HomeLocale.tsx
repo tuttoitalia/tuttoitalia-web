@@ -234,7 +234,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
     // Il triplo delle notizie da mostrare: con una posizione scelta dal lettore il componente
     // mette prima le piu' vicine (si vedono comunque solo Q.regione).
-    return tutte.slice(0, Q.regione * 3).map(slimCard)
+    // almeno 15: la fascia ruota a ogni visita pescando fra le ultime 15 (schermo largo) o 7 (telefono)
+    return tutte.slice(0, Math.max(15, Q.regione * 3)).map(slimCard)
   }
   // Chi si collega dall'Italia non vede mai una zona svizzera: solo notizie sull'Italia, o niente.
   const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca'), italia: locali('italia') } as Record<ZonaFascia, CardRegione[]>
