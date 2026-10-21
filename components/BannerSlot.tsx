@@ -78,7 +78,8 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
 // Finche' non si conosce resta 1000:220.
 // Da tablet in su alta 160 px; un Billboard (970x250, proporzione sotto 4,2:1) ha bisogno di 250 px,
 // altrimenti usciva rimpicciolito: l'altezza la dice --lb-h (20.10.2026).
-const LEADER_BOX = 'w-full max-w-[1400px] aspect-[var(--lb-ar,1000/220)] sm:aspect-auto sm:h-[var(--lb-h,160px)] sm:w-[min(100%,var(--lb-w,100%))] flex items-center justify-center overflow-hidden'
+// Sul telefono l'altezza la da' il banner stesso (niente spazio vuoto sopra e sotto, Cirano 21.10.2026)
+const LEADER_BOX = 'w-full max-w-[1400px] sm:h-[var(--lb-h,160px)] sm:w-[min(100%,var(--lb-w,100%))] flex items-center justify-center overflow-hidden'
 
 // Proporzione "L/A" dal nome del file del creativo (es. banner-1400x160.webp), se c'e'.
 function proporzioneDaNome(src?: string | null): string | null {
@@ -318,7 +319,7 @@ export default function BannerSlot({
   // margine interno). Con w-fit la cornice si restringeva alla misura naturale del file (21.10.2026).
   const aderente = !incorniciato ? '' : variant === 'leaderboard' ? ' w-full sm:w-fit max-w-full mx-auto' : ' w-fit max-w-full mx-auto'
   const boxClass = incorniciato
-    ? `rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-3 sm:p-4${aderente}`
+    ? `rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-2 sm:p-4${aderente}`
     : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''
 
   // Proporzione della cornice in testata sul telefono: quella del creativo mostrato (vedi LEADER_BOX).
