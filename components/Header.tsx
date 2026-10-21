@@ -17,6 +17,7 @@ const BTN_SERVIZIO = 'flex items-center justify-center text-center rounded-full 
 const TIT_BLOCCO = 'font-sans text-[11px] font-bold uppercase tracking-[.12em] text-adlabel mb-1'
 // Titoli dei blocchi del menu mobile: rubriche separate dagli altri bottoni (10.10.2026).
 const TIT_RUBRICHE: Record<Lang, string> = { it: 'Rubriche', de: 'Rubriken', fr: 'Rubriques', en: 'Sections' }
+const CHIUDI_MENU: Record<Lang, string> = { it: 'Chiudi il menu', de: 'Menü schliessen', fr: 'Fermer le menu', en: 'Close menu' }
 const TIT_SERVIZI: Record<Lang, string> = { it: 'Per te', de: 'Für dich', fr: 'Pour toi', en: 'For you' }
 import AccountMenu from './AccountMenu'
 import { BASE_CONC } from '@/components/concorsi/lingua'
@@ -81,6 +82,16 @@ export default function Header() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
   }, [])
+
+  // Menu a tutto schermo: la pagina sotto non scorre, Esc lo chiude
+  useEffect(() => {
+    if (!open) return
+    const prima = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('keydown', esc)
+    return () => { document.body.style.overflow = prima; document.removeEventListener('keydown', esc) }
+  }, [open])
 
   // Chiudi la tendina delle lingue cliccando fuori o con Esc (oltre che
   // scegliendo una lingua o ricliccando il pulsante): senza questo, una volta
@@ -224,9 +235,24 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Menu mobile */}
+      {/* Menu mobile a tutto schermo (Cirano, 21.10.2026): copre anche il banner in alto,
+          con una X grande e ben visibile per chiuderlo. */}
       {open && (
-        <div className="lg:hidden border-t border-line bg-[rgb(var(--bg))]">
+        <div role="dialog" aria-modal="true" aria-label={t.menu} className="lg:hidden fixed inset-0 z-[200] overflow-y-auto overscroll-contain bg-[rgb(var(--bg))]">
+          <div className="sticky top-0 z-10 bg-[rgb(var(--bg))] border-b border-line">
+            <div className="container-tt flex items-center justify-between gap-3 py-3">
+              <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="block">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo.svg" alt="tuttoItalia.ch" className="h-9 w-auto block dark:hidden" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/logo-notte.png" alt="tuttoItalia.ch" className="h-9 w-auto hidden dark:block" />
+              </LinkCasa>
+              <button type="button" onClick={() => setOpen(false)} aria-label={CHIUDI_MENU[lang]} autoFocus
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink text-[rgb(var(--bg))] shadow-md active:scale-95 transition-transform">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M18 6 6 18M6 6l12 12" /></svg>
+              </button>
+            </div>
+          </div>
           {/* Tre blocchi ben distinti: rubriche (elenco a due colonne), servizi (bottoni pieni)
               e link istituzionali (piccoli, in fondo). Prima era un'unica griglia uguale per tutto. */}
           <nav className="container-tt pt-4 pb-5">
