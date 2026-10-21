@@ -9,7 +9,7 @@ import Link from 'next/link'
 import { pescaBanner } from '@/lib/pesca-banner'
 import { imgW } from '@/lib/img'
 import { linkSegnaposto, stessoArgomento } from '@/lib/banner-link'
-import { luogoBanner } from '@/lib/banner-luogo'
+import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
@@ -91,10 +91,13 @@ function proporzioneDaNome(src?: string | null): string | null {
 // vuoto e ogni spazio mostrava il house banner. Qui si traduce, senza toccare
 // l'inventario commerciale, che resta la fonte di verità di cosa si vende.
 //
-// Gli slot che NON compaiono in questa tabella (tag-top, tag-mid, ultime-mid,
-// eventi-hub, chiedi-bottom) non hanno una posizione a listino:
-// restano volutamente senza corrispondenza, così un banner venduto per una
-// posizione non finisce anche in pagine che il cliente non ha comprato.
+// Ogni slot ha una sua posizione a listino: un banner venduto per una posizione
+// non finisce anche in pagine che il cliente non ha comprato. Gli spazi aggiunti il
+// 21.10.2026 (testa e testo dell'articolo, Continua, calendario per città, pagina tag,
+// Ultime notizie, Chiedi) sono posizioni «soloAssegnati» nel gestionale: non entrano nella
+// rotazione automatica delle campagne, ci esce solo chi compra proprio quello spazio
+// (assegnato dalla Mappa banner o dall'editor della campagna). Senza campagna: segnaposto.
+// Gli inserti dentro il testo (articolo-inline-1, -2...) sono tutti la stessa posizione.
 const POSIZIONE_GESTIONALE: Record<string, string> = {
   'top-leaderboard': 'home_leaderboard',
   'home-sidebar': 'home_skyscraper',
@@ -113,6 +116,23 @@ const POSIZIONE_GESTIONALE: Record<string, string> = {
   'rubrica-elenco-2': 'rubrica_square_bottom',
   'rubrica-elenco-3': 'rubrica_square_bottom',
   'rubrica-elenco-4': 'rubrica_square_bottom',
+  // Articolo: leaderboard sotto la foto e fascia fra i blocchi di «Continua con la lettura»
+  'articolo-top': 'articolo_top',
+  'articolo-continua': 'articolo_continua',
+  // Calendario per città, categoria e paese
+  'eventi-hub': 'eventi_hub',
+  // Pagina tag (e speciali): colonna a destra e fascia a metà elenco
+  'tag-top': 'tag_top',
+  'tag-mid': 'tag_mid',
+  // Ultime notizie e Chiedi a TuttoItalia
+  'ultime-mid': 'ultime_mid',
+  'chiedi-bottom': 'chiedi_bottom',
+}
+
+// Posizione a listino dello slot (gli inserti nel testo hanno un numero che cambia per articolo).
+function posizioneDi(slot: string): string {
+  if (/^articolo-inline-\d+$/.test(slot)) return 'articolo_inline'
+  return POSIZIONE_GESTIONALE[slot] ?? slot
 }
 
 // Campagne gia' mostrate nella pagina corrente (si azzera cambiando pagina): serve agli spazi
@@ -153,6 +173,8 @@ export default function BannerSlot({
   const [vicino, setVicino] = useState(!lazy)
   const ref = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
+  // pagina per cui lo spazio ha chiesto il banner (gli spazi del layout restano montati fra una pagina e l'altra)
+  const paginaFetch = useRef(pathname)
   // se non viene passata la lingua, la deriva dal percorso (componente montato una sola volta)
   const lang = langProp || langFromPath(pathname || '/')
 
@@ -180,8 +202,12 @@ export default function BannerSlot({
   useEffect(() => {
     if (!vicino) return
     let alive = true
-    const posizione = POSIZIONE_GESTIONALE[slot] ?? slot
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}`)
+    const posizione = posizioneDi(slot)
+    // Cambiando pagina (spazi del layout come la testata, che restano montati) il banner
+    // della pagina precedente si toglie: quello giusto lo dice l'ad-server per la pagina nuova.
+    if (paginaFetch.current !== pathname) { paginaFetch.current = pathname; setBanner(null) }
+    // &pagina=: targeting per pagina e banner fissi decisi nel gestionale (Mappa banner)
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}${paginaBanner(pathname)}`)
       .then(r => (r.ok ? r.json() : null))
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {
@@ -198,7 +224,7 @@ export default function BannerSlot({
       })
       .catch(() => {})
     return () => { alive = false }
-  }, [slot, vicino])
+  }, [slot, vicino, pathname])
 
   // impression quando entra in viewport (GET ?action=impression&id=)
   useEffect(() => {

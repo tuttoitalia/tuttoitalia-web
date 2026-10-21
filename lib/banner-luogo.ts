@@ -5,3 +5,12 @@
 export function luogoBanner(): string {
   try { return document.documentElement.getAttribute('data-paese') === 'it' ? '&luogo=it' : '' } catch { return '' }
 }
+
+// Parametro '&pagina=<percorso>' per il targeting per pagina dell'ad-server (Mappa banner del
+// gestionale, 21.10.2026): il percorso della pagina senza prefisso di lingua (/de /fr /en) e
+// senza slash finale, es. /eventi/laura-pausini-ginevra-01-novembre-2026. La prima pagina e' '/'.
+export function paginaBanner(pathname: string | null | undefined): string {
+  let p = (pathname || '/').split(/[?#]/)[0]
+  p = p.replace(/^\/(de|fr|en)(?=\/|$)/, '').replace(/\/+$/, '') || '/'
+  return `&pagina=${encodeURIComponent(p)}`
+}

@@ -7,7 +7,7 @@ import { langFromPath } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import { stessoArgomento } from '@/lib/banner-link'
 import { imgW } from '@/lib/img'
-import { luogoBanner } from '@/lib/banner-luogo'
+import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import AdCode from '@/components/AdCode'
 
@@ -15,6 +15,7 @@ const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 const LABEL: Record<string, string> = { it: 'Pubblicità', de: 'Werbung', fr: 'Publicité', en: 'Advertising' }
 
 // Mappa slot sito -> posizione nella timeline del gestionale (come BannerSlot).
+// home-bg-2 e' a listino nel gestionale come «Prima pagina · Sfondo a tutta larghezza» (21.10.2026).
 // Così i background banner sono GESTITI e PIANIFICATI dalla timetable di
 // my.tuttoitalia.ch. Se una posizione non ha campagne attive → segnaposto.
 const POSIZIONE: Record<string, string> = {
@@ -53,7 +54,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
   useEffect(() => {
     let alive = true
     const pos = POSIZIONE[slot] ?? (slot.startsWith('articolo') ? 'articolo_background' : slot)
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}`)
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}${paginaBanner(pathname)}`)
       .then(r => (r.ok ? r.json() : null))
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {
