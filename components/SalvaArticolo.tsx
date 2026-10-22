@@ -105,3 +105,15 @@ export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta
     </div>
   )
 }
+
+// Sagoma invisibile (alta 0) larga come il pulsante «Salva articolo»: la usa il box evento
+// dell'articolo per far finire il suo bordo destro dove finisce il pulsante.
+export function SagomaSalva({ lang, etichetta }: { lang: string; etichetta?: string }) {
+  const t = T[(lang as Lang)] || T.it
+  return (
+    <div aria-hidden className="invisible flex h-0 overflow-hidden items-center gap-2 border px-4 font-cooper font-semibold text-[13px]">
+      <Bookmark filled={false} />
+      {etichetta || t.salva}
+    </div>
+  )
+}

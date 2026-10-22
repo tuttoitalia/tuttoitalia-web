@@ -44,7 +44,7 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
   const etichetta = box.bottone || (box.tipo === 'evento' ? t.prevendita : t.acquista)
 
   return (
-    <div className={`${ev?.mediaPartner ? 'w-fit' : 'w-[240px]'} max-w-full rounded-xl border border-line bg-card p-4 font-sans`}>
+    <div className={`${ev?.mediaPartner ? 'w-fit' : 'w-[240px]'} shrink-0 rounded-xl border border-line bg-card p-4 font-sans`}>
       <div className={ev?.mediaPartner ? 'w-0 min-w-full' : undefined}>
       <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{box.tipo === 'evento' ? t.evento : t.prodotto}</div>
       {titolo && <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>}
@@ -104,7 +104,7 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
   const titolo = titoloScelto || eventi[0].title.split(/\s[-–:|]\s/)[0]
   const mp = eventi.some(e => e.mediaPartner)
   return (
-    <div className={`${mp ? 'w-fit' : 'w-[240px]'} max-w-full rounded-xl border border-line bg-card p-4 font-sans`}>
+    <div className={`${mp ? 'w-fit' : 'w-[240px]'} shrink-0 rounded-xl border border-line bg-card p-4 font-sans`}>
       <div className={mp ? 'w-0 min-w-full' : undefined}>
       <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{t.date}</div>
       <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>

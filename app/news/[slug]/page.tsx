@@ -17,7 +17,7 @@ import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
 import { fotoNitida, fotoCard } from '@/lib/foto-card'
-import SalvaArticolo from '@/components/SalvaArticolo'
+import SalvaArticolo, { SagomaSalva } from '@/components/SalvaArticolo'
 import BoxCta, { BoxEventiMulti } from '@/components/BoxCta'
 import { eventiDellArticolo } from '@/lib/box-auto'
 import { eventiConArchivio } from '@/lib/eventi'
@@ -465,11 +465,16 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
             {(boxScelto || evAuto.length > 0) && (
               <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] w-fit max-w-full">
+                {/* sui monitor larghi il box finisce dove finisce «Salva articolo» e sporge a sinistra
+                    nel margine della pagina; sotto i 1500px il margine non basta e resta allineato a sinistra */}
+                <SagomaSalva lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
+                <div className="w-0 min-w-full flex min-[1500px]:justify-end">
                 {evScelti.length > 1 ? <BoxEventiMulti eventi={evScelti} lang={a.lang} titolo={boxScelto?.titolo} />
                   : evScelti.length === 1 ? <BoxCta box={{ ...boxScelto!, evento_id: evScelti[0].id, data: null, ora: null, luogo: null, url: null }} lang={a.lang} />
                   : boxScelto ? <BoxCta box={boxScelto} lang={a.lang} />
                   : evAuto.length === 1 ? <BoxCta box={{ tipo: 'evento', evento_id: evAuto[0].id }} lang={a.lang} />
                   : <BoxEventiMulti eventi={evAuto} lang={a.lang} />}
+                </div>
               </div>
             )}
           </aside>
