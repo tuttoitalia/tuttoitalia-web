@@ -14,26 +14,30 @@ import { type Coord, coordArticolo, distanzaKm } from '@/lib/luoghi-coord'
 // (1) quella cliccata dal lettore, (2) la posizione scritta in «Modifica posizione»
 // (home, components/DallaTuaRegione.tsx), (3) il geo IP, (4) la zona sull'<html>.
 // L'HTML statico mostra Zurigo; la scelta avviene nel browser.
-export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string }
+export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string; lat?: number; lon?: number }
 export type Elenco = { ristoranti: Locale[]; pizzerie: Locale[] }
-export type Citta = 'zurigo' | 'basilea' | 'berna' | 'ginevra' | 'losanna' | 'lugano'
+export type Citta = 'zurigo' | 'basilea' | 'berna' | 'ginevra' | 'losanna' | 'lugano' | 'argovia'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 const LS_CITTA = 'gastro-citta'
 
-export const CITTA: { k: Citta; c: Coord; nome: Record<Lang, string> }[] = [
-  { k: 'zurigo', c: [47.37, 8.54], nome: { it: 'Zurigo', de: 'Zürich', fr: 'Zurich', en: 'Zurich' } },
-  { k: 'basilea', c: [47.56, 7.59], nome: { it: 'Basilea', de: 'Basel', fr: 'Bâle', en: 'Basel' } },
-  { k: 'berna', c: [46.95, 7.45], nome: { it: 'Berna', de: 'Bern', fr: 'Berne', en: 'Bern' } },
-  { k: 'ginevra', c: [46.20, 6.14], nome: { it: 'Ginevra', de: 'Genf', fr: 'Genève', en: 'Geneva' } },
-  { k: 'losanna', c: [46.52, 6.63], nome: { it: 'Losanna', de: 'Lausanne', fr: 'Lausanne', en: 'Lausanne' } },
-  { k: 'lugano', c: [46.00, 8.95], nome: { it: 'Lugano', de: 'Lugano', fr: 'Lugano', en: 'Lugano' } },
+// a = «a Zurigo» / «in Argovia» (titoli), di = «di Zurigo» / «dell'Argovia» (link alla guida).
+type Frasi = Record<Lang, string>
+const fr = (it: string, de: string, frn: string, en: string): Frasi => ({ it, de, fr: frn, en })
+export const CITTA: { k: Citta; c: Coord; nome: Frasi; a: Frasi; di: Frasi }[] = [
+  { k: 'zurigo', c: [47.37, 8.54], nome: fr('Zurigo', 'Zürich', 'Zurich', 'Zurich'), a: fr('a Zurigo', 'in Zürich', 'à Zurich', 'in Zurich'), di: fr('di Zurigo', 'in Zürich', 'à Zurich', 'in Zurich') },
+  { k: 'argovia', c: [47.39, 8.04], nome: fr('Argovia', 'Aargau', 'Argovie', 'Aargau'), a: fr('in Argovia', 'im Aargau', 'en Argovie', 'in Aargau'), di: fr("dell'Argovia", 'im Aargau', 'en Argovie', 'in Aargau') },
+  { k: 'basilea', c: [47.56, 7.59], nome: fr('Basilea', 'Basel', 'Bâle', 'Basel'), a: fr('a Basilea', 'in Basel', 'à Bâle', 'in Basel'), di: fr('di Basilea', 'in Basel', 'à Bâle', 'in Basel') },
+  { k: 'berna', c: [46.95, 7.45], nome: fr('Berna', 'Bern', 'Berne', 'Bern'), a: fr('a Berna', 'in Bern', 'à Berne', 'in Bern'), di: fr('di Berna', 'in Bern', 'à Berne', 'in Bern') },
+  { k: 'ginevra', c: [46.20, 6.14], nome: fr('Ginevra', 'Genf', 'Genève', 'Geneva'), a: fr('a Ginevra', 'in Genf', 'à Genève', 'in Geneva'), di: fr('di Ginevra', 'in Genf', 'à Genève', 'in Geneva') },
+  { k: 'losanna', c: [46.52, 6.63], nome: fr('Losanna', 'Lausanne', 'Lausanne', 'Lausanne'), a: fr('a Losanna', 'in Lausanne', 'à Lausanne', 'in Lausanne'), di: fr('di Losanna', 'in Lausanne', 'à Lausanne', 'in Lausanne') },
+  { k: 'lugano', c: [46.00, 8.95], nome: fr('Lugano', 'Lugano', 'Lugano', 'Lugano'), a: fr('a Lugano', 'in Lugano', 'à Lugano', 'in Lugano'), di: fr('di Lugano', 'in Lugano', 'à Lugano', 'in Lugano') },
 ]
 
 // Cantone del geo IP -> citta, quando la localita dell'IP non e' in lib/luoghi-coord.ts.
 const CANTONE_CITTA: Record<string, Citta> = {
   ZH: 'zurigo', SH: 'zurigo', TG: 'zurigo', SG: 'zurigo', AR: 'zurigo', AI: 'zurigo', GL: 'zurigo', SZ: 'zurigo',
-  ZG: 'zurigo', LU: 'zurigo', UR: 'zurigo', OW: 'zurigo', NW: 'zurigo', AG: 'zurigo', GR: 'zurigo',
+  ZG: 'zurigo', LU: 'zurigo', UR: 'zurigo', OW: 'zurigo', NW: 'zurigo', AG: 'argovia', GR: 'zurigo',
   BS: 'basilea', BL: 'basilea', JU: 'basilea',
   BE: 'berna', SO: 'berna', FR: 'berna', NE: 'berna',
   GE: 'ginevra', VD: 'losanna', VS: 'losanna', TI: 'lugano',
@@ -41,10 +45,10 @@ const CANTONE_CITTA: Record<string, Citta> = {
 const ZONA_CITTA: Record<string, Citta> = { tedesca: 'zurigo', francese: 'ginevra', italiana: 'lugano', italia: 'lugano' }
 
 const T: Record<Lang, { titolo: (c: string) => string; ristoranti: string; pizzerie: string; vicina: string; fonte: string; sito: string; mappa: string; nota: string }> = {
-  it: { titolo: c => `Mangiare italiano a ${c}`, ristoranti: 'Ristoranti italiani', pizzerie: 'Pizzerie', vicina: 'La città più vicina a te', fonte: 'Fonte', sito: 'Sito', mappa: 'Mappa', nota: 'Selezione della redazione tra i locali segnalati dalle guide indicate accanto a ogni nome.' },
-  de: { titolo: c => `Italienisch essen in ${c}`, ristoranti: 'Italienische Restaurants', pizzerie: 'Pizzerien', vicina: 'Die Stadt in deiner Nähe', fonte: 'Quelle', sito: 'Website', mappa: 'Karte', nota: 'Auswahl der Redaktion aus den Lokalen, die von den jeweils genannten Führern empfohlen werden.' },
-  fr: { titolo: c => `Manger italien à ${c}`, ristoranti: 'Restaurants italiens', pizzerie: 'Pizzerias', vicina: 'La ville la plus proche de toi', fonte: 'Source', sito: 'Site', mappa: 'Carte', nota: 'Sélection de la rédaction parmi les adresses recommandées par les guides indiqués à côté de chaque nom.' },
-  en: { titolo: c => `Eating Italian in ${c}`, ristoranti: 'Italian restaurants', pizzerie: 'Pizzerias', vicina: 'The city nearest to you', fonte: 'Source', sito: 'Website', mappa: 'Map', nota: 'Selected by our editors from the places recommended by the guides shown next to each name.' },
+  it: { titolo: a => `Mangiare italiano ${a}`, ristoranti: 'Ristoranti italiani', pizzerie: 'Pizzerie', vicina: 'La città più vicina a te', fonte: 'Fonte', sito: 'Sito', mappa: 'Mappa', nota: 'Selezione della redazione tra i locali segnalati dalle guide indicate accanto a ogni nome.' },
+  de: { titolo: a => `Italienisch essen ${a}`, ristoranti: 'Italienische Restaurants', pizzerie: 'Pizzerien', vicina: 'Die Stadt in deiner Nähe', fonte: 'Quelle', sito: 'Website', mappa: 'Karte', nota: 'Auswahl der Redaktion aus den Lokalen, die von den jeweils genannten Führern empfohlen werden.' },
+  fr: { titolo: a => `Manger italien ${a}`, ristoranti: 'Restaurants italiens', pizzerie: 'Pizzerias', vicina: 'La ville la plus proche de toi', fonte: 'Source', sito: 'Site', mappa: 'Carte', nota: 'Sélection de la rédaction parmi les adresses recommandées par les guides indiqués à côté de chaque nom.' },
+  en: { titolo: a => `Eating Italian ${a}`, ristoranti: 'Italian restaurants', pizzerie: 'Pizzerias', vicina: 'The city nearest to you', fonte: 'Source', sito: 'Website', mappa: 'Map', nota: 'Selected by our editors from the places recommended by the guides shown next to each name.' },
 }
 
 // Perche' si vede questa citta: «Zona automatica: Wettingen» (geo IP) o la posizione scritta dal lettore.
@@ -58,8 +62,16 @@ export const PERCHE: Record<Lang, (l: { nome: string; scelta: boolean }) => stri
 export const ELENCHI = (dati as { citta: Partial<Record<Citta, Elenco>> }).citta
 export const DISPONIBILI = CITTA.filter(c => (ELENCHI[c.k]?.ristoranti?.length || 0) + (ELENCHI[c.k]?.pizzerie?.length || 0) > 0)
 
+// Ogni locale con coordinate e la sua area: servono al riquadro (i piu' vicini al lettore) e a
+// scegliere l'area della guida, quella del locale piu' vicino (da Wettingen: l'Argovia, non Zurigo).
+export type LocaleVicino = Locale & { area: Citta; tipo: 'ristoranti' | 'pizzerie'; km?: number }
+export const TUTTI: LocaleVicino[] = DISPONIBILI.flatMap(c => (['ristoranti', 'pizzerie'] as const).flatMap(tipo =>
+  (ELENCHI[c.k]?.[tipo] || []).map(l => ({ ...l, area: c.k, tipo }))))
+export const piuVicini = (p: Coord, tipo?: LocaleVicino['tipo']): LocaleVicino[] =>
+  TUTTI.filter(l => (!tipo || l.tipo === tipo) && Number.isFinite(l.lat) && Number.isFinite(l.lon))
+    .map(l => ({ ...l, km: distanzaKm(p, [l.lat!, l.lon!]) })).sort((a, b) => a.km! - b.km!)
 const vicina = (p: Coord): Citta =>
-  DISPONIBILI.map(c => ({ k: c.k, d: distanzaKm(p, c.c) })).sort((a, b) => a.d - b.d)[0]?.k || 'zurigo'
+  piuVicini(p)[0]?.area || DISPONIBILI.map(c => ({ k: c.k, d: distanzaKm(p, c.c) })).sort((a, b) => a.d - b.d)[0]?.k || 'zurigo'
 export const disponibile = (k: unknown): k is Citta => DISPONIBILI.some(c => c.k === k)
 
 function ListaLocali({ titolo, locali, lang }: { titolo: string; locali: Locale[]; lang: Lang }) {
@@ -98,14 +110,21 @@ function ListaLocali({ titolo, locali, lang }: { titolo: string; locali: Locale[
 
 // Citta del lettore: quella scelta da lui (o ?citta= nell'indirizzo, dal link del riquadro
 // nella rubrica), poi «Modifica posizione», poi geo IP, poi la zona. automatica = scelta dal sito.
+// pos = coordinate del lettore (posizione scritta o IP), per i locali piu' vicini nel riquadro.
 export function useCittaLettore() {
   const [citta, setCitta] = useState<Citta>(disponibile('zurigo') ? 'zurigo' : DISPONIBILI[0]?.k || 'zurigo')
   const [automatica, setAutomatica] = useState(false)
   // Localita da cui viene la scelta (IP o «Modifica posizione»), da mostrare al lettore
   const [luogo, setLuogo] = useState<{ nome: string; scelta: boolean } | null>(null)
+  const [pos, setPos] = useState<Coord | null>(null)
   useEffect(() => {
     let annulla = false
-    const scegli = (k: Citta, l?: { nome: string; scelta: boolean }) => { if (!annulla) { setCitta(k); setAutomatica(true); if (l?.nome) setLuogo(l) } }
+    const scegli = (k: Citta, l?: { nome: string; scelta: boolean }, p?: Coord) => {
+      if (annulla) return
+      setCitta(k); setAutomatica(true)
+      if (l?.nome) setLuogo(l)
+      if (p) setPos(p)
+    }
     ;(async () => {
       const q = new URLSearchParams(window.location.search).get('citta')
       if (disponibile(q)) { setCitta(q); return }
@@ -115,13 +134,16 @@ export function useCittaLettore() {
       } catch {}
       try {
         const p = JSON.parse(localStorage.getItem(LS_POS) || 'null')
-        if (p && p.z !== 'italia' && Number.isFinite(p.lat) && Number.isFinite(p.lon)) { scegli(vicina([p.lat, p.lon]), { nome: String(p.label || '').replace(/^d{4,5}s+/, ''), scelta: true }); return }
+        if (p && p.z !== 'italia' && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
+          const c: Coord = [p.lat, p.lon]
+          scegli(vicina(c), { nome: String(p.label || '').replace(/^\d{4,5}\s+/, ''), scelta: true }, c); return
+        }
       } catch {}
       const g = await fetch(`${ADMIN}/api/pubblico/geo`).then(r => (r.ok ? r.json() : null)).catch(() => null)
       if (g?.country === 'CH') {
         const l = { nome: String(g.city || ''), scelta: false }
-        const c = coordArticolo(l.nome)[0]
-        if (c) { scegli(vicina(c), l); return }
+        const c: Coord | undefined = Number.isFinite(g.lat) && Number.isFinite(g.lon) ? [g.lat, g.lon] : coordArticolo(l.nome)[0]
+        if (c) { scegli(vicina(c), l, c); return }
         const k = CANTONE_CITTA[String(g.region || '').toUpperCase()]
         if (disponibile(k)) { scegli(k, l); return }
       }
@@ -132,10 +154,10 @@ export function useCittaLettore() {
   }, [])
 
   function cambia(k: Citta) {
-    setCitta(k); setAutomatica(false); setLuogo(null)
+    setCitta(k); setAutomatica(false); setLuogo(null); setPos(null)
     try { localStorage.setItem(LS_CITTA, k) } catch {}
   }
-  return { citta, automatica, luogo, cambia }
+  return { citta, automatica, luogo, pos, cambia }
 }
 
 export default function RistorantiCitta({ lang }: { lang: Lang }) {
@@ -148,7 +170,7 @@ export default function RistorantiCitta({ lang }: { lang: Lang }) {
   return (
     <section className="container-tt py-8 border-b border-line" aria-labelledby="ristoranti-citta">
       <div className="bordered-title !border-t-0 !pt-0 !mb-4">
-        <h2 id="ristoranti-citta" className="bt-heading">{t.titolo(scelta.nome[lang])}</h2>
+        <h2 id="ristoranti-citta" className="bt-heading">{t.titolo(scelta.a[lang])}</h2>
       </div>
       <div className="flex flex-wrap items-center gap-2 mb-6">
         {DISPONIBILI.map(c => {

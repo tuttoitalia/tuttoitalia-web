@@ -21,10 +21,10 @@ const TITOLO: Record<string, string> = {
   en: 'Italian restaurants and pizzerias in Switzerland',
 }
 const DESCRIZIONE: Record<string, string> = {
-  it: 'I migliori ristoranti italiani e le migliori pizzerie di Zurigo, Basilea, Berna, Ginevra, Losanna e Lugano secondo Gambero Rosso, 50 Top Pizza, Michelin e Gault&Millau.',
-  de: 'Die besten italienischen Restaurants und Pizzerien in Zürich, Basel, Bern, Genf, Lausanne und Lugano laut Gambero Rosso, 50 Top Pizza, Michelin und Gault&Millau.',
-  fr: 'Les meilleurs restaurants italiens et pizzerias de Zurich, Bâle, Berne, Genève, Lausanne et Lugano selon Gambero Rosso, 50 Top Pizza, Michelin et Gault&Millau.',
-  en: 'The best Italian restaurants and pizzerias in Zurich, Basel, Bern, Geneva, Lausanne and Lugano according to Gambero Rosso, 50 Top Pizza, Michelin and Gault&Millau.',
+  it: 'I migliori ristoranti italiani e le migliori pizzerie di Zurigo, Argovia, Basilea, Berna, Ginevra, Losanna e Lugano secondo Gambero Rosso, 50 Top Pizza, Michelin e Gault&Millau.',
+  de: 'Die besten italienischen Restaurants und Pizzerien in Zürich, im Aargau, in Basel, Bern, Genf, Lausanne und Lugano laut Gambero Rosso, 50 Top Pizza, Michelin und Gault&Millau.',
+  fr: "Les meilleurs restaurants italiens et pizzerias de Zurich, d'Argovie, de Bâle, Berne, Genève, Lausanne et Lugano selon Gambero Rosso, 50 Top Pizza, Michelin et Gault&Millau.",
+  en: 'The best Italian restaurants and pizzerias in Zurich, Aargau, Basel, Bern, Geneva, Lausanne and Lugano according to Gambero Rosso, 50 Top Pizza, Michelin and Gault&Millau.',
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
