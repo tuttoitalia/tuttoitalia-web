@@ -4,131 +4,354 @@ import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'
+import { imgW } from '@/lib/img'
 import ChiediChat from '@/components/ChiediChat'
 
-type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; k?: string; u?: string; fut?: boolean }
-// Scheda evento (public/search-eventi.json, scripts/build-search-index.mjs): u = indirizzo nella lingua
-type VoceEvento = { s: string; u: string; t: string; d: string; f: string; cy: string; l: string; i: string; k: string }
+// Pagina Ricerca (simulazione approvata da Cirano il 22.10.2026). Ogni tipo di risultato ha colore e
+// forma propri: evento IN PROGRAMMA (arancio, card grande con la data, sempre in cima, il piu' vicino
+// per primo), ARTICOLO (rosso), GALLERIA FOTOGRAFICA (verde: dentro la riga del suo articolo, oppure da
+// sola con la copertina ad album), EVENTO PASSATO (grigio, riga compatta). Dopo gli eventi in programma
+// un unico elenco dal piu' recente al meno recente, diviso per anni, con i filtri per tipo.
+// Dati: /search-index.json (articoli), /search-eventi.json (eventi), /ricerca-gallerie-<lingua>.json.
 
-// Minuscolo e SENZA accenti, così "caffè" e "caffe" combaciano.
+type Art = { s: string; t: string; c: string; d: string; l: string; i: string; k?: string }
+type Ev = { s: string; u: string; t: string; d: string; f: string; cy: string; v?: string; tk?: string; so?: number; l: string; i: string; k: string }
+type Gal = { u: string; a: string | null; t: string; d: string; n: number; cy: string; f: string[]; k: string }
+type Voce =
+  | { k: 'a'; d: string; a: Art; g?: Gal }
+  | { k: 'g'; d: string; g: Gal }
+  | { k: 'p'; d: string; e: Ev }
+type Tipo = 'tutto' | 'fut' | 'a' | 'g' | 'p'
+
 const norm = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+const PASSO = 15
 
-const L: Record<Lang, { chiedi: string; cerca: string; ph: string; ris: (n: number) => string; nessuno: string; evento: string; inProgramma: string }> = {
-  it: { chiedi: 'Hai una domanda?', cerca: 'Cerca su www.tuttoitalia.ch', ph: 'Cerca articoli, eventi, rubriche…', ris: n => `${n} risultati`, nessuno: 'Nessun risultato', evento: 'Evento', inProgramma: 'In programma' },
-  de: { chiedi: 'Hast du eine Frage?', cerca: 'Auf www.tuttoitalia.ch suchen', ph: 'Artikel, Veranstaltungen, Rubriken suchen…', ris: n => `${n} Ergebnisse`, nessuno: 'Keine Ergebnisse', evento: 'Veranstaltung', inProgramma: 'Demnächst' },
-  fr: { chiedi: 'Vous avez une question ?', cerca: 'Rechercher sur www.tuttoitalia.ch', ph: 'Rechercher articles, événements, rubriques…', ris: n => `${n} résultats`, nessuno: 'Aucun résultat', evento: 'Événement', inProgramma: 'À venir' },
-  en: { chiedi: 'Have a question?', cerca: 'Search www.tuttoitalia.ch', ph: 'Search articles, events, sections…', ris: n => `${n} results`, nessuno: 'No results', evento: 'Event', inProgramma: 'Coming up' },
+const L: Record<Lang, {
+  titolo: string; sub: string; ph: string; cancella: string; tipi: string
+  tutto: string; inProgramma: string; articoli: string; gallerie: string; passati: string
+  articolo: string; galleria: string; passato: string; tutti: string; dalRecente: string
+  oggi: string; domani: string; tra: (n: number) => string; biglietti: string; dettagli: string; esaurito: string
+  apriGalleria: string; guardaFoto: string; foto: string; altri: string
+  nessuno: string; nessunoSub: string; nessunFuturo: string; nessunFuturoSub: string; scrivi: string; scriviSub: string
+  chiedi: string; chiediSub: string; legenda: string; locale: string
+}> = {
+  it: {
+    titolo: 'Ricerca', sub: 'Articoli, eventi e gallerie fotografiche di TuttoItalia, in un solo posto.', ph: 'Artista, evento, città, argomento', cancella: 'Cancella la ricerca', tipi: 'Tipo di risultato',
+    tutto: 'Tutto', inProgramma: 'In programma', articoli: 'Articoli', gallerie: 'Gallerie', passati: 'Eventi passati',
+    articolo: 'Articolo', galleria: 'Galleria fotografica', passato: 'Evento passato', tutti: 'Tutti i risultati', dalRecente: 'dal più recente',
+    oggi: 'Oggi', domani: 'Domani', tra: n => `Tra ${n} giorni`, biglietti: 'Biglietti', dettagli: 'Dettagli', esaurito: 'Esaurito',
+    apriGalleria: 'Apri la galleria', guardaFoto: 'Guarda le foto', foto: 'foto', altri: 'Mostra altri risultati',
+    nessuno: 'Nessun risultato', nessunoSub: 'Prova con un’altra parola, per esempio il nome dell’artista o la città.',
+    nessunFuturo: 'Nessun evento in programma', nessunFuturoSub: 'Appena esce una nuova data la trovi qui, in cima ai risultati.',
+    scrivi: 'Cosa stai cercando?', scriviSub: 'Scrivi almeno due lettere: un artista, una città, un locale o un argomento.',
+    chiedi: 'Hai una domanda?', chiediSub: 'Scrivila come la diresti a un amico: rispondiamo con gli articoli e gli eventi del sito.', legenda: 'I colori dei risultati', locale: 'it-CH',
+  },
+  de: {
+    titolo: 'Suche', sub: 'Artikel, Veranstaltungen und Fotogalerien von TuttoItalia an einem Ort.', ph: 'Künstler, Event, Stadt, Thema', cancella: 'Suche löschen', tipi: 'Art des Ergebnisses',
+    tutto: 'Alles', inProgramma: 'Demnächst', articoli: 'Artikel', gallerie: 'Galerien', passati: 'Vergangene Events',
+    articolo: 'Artikel', galleria: 'Fotogalerie', passato: 'Vergangenes Event', tutti: 'Alle Ergebnisse', dalRecente: 'neueste zuerst',
+    oggi: 'Heute', domani: 'Morgen', tra: n => `In ${n} Tagen`, biglietti: 'Tickets', dettagli: 'Details', esaurito: 'Ausverkauft',
+    apriGalleria: 'Galerie öffnen', guardaFoto: 'Fotos ansehen', foto: 'Fotos', altri: 'Weitere Ergebnisse',
+    nessuno: 'Keine Ergebnisse', nessunoSub: 'Versuch es mit einem anderen Wort, zum Beispiel dem Namen des Künstlers oder der Stadt.',
+    nessunFuturo: 'Keine kommenden Events', nessunFuturoSub: 'Sobald ein neues Datum bekannt ist, steht es hier ganz oben.',
+    scrivi: 'Was suchst du?', scriviSub: 'Schreib mindestens zwei Buchstaben: einen Künstler, eine Stadt, ein Lokal oder ein Thema.',
+    chiedi: 'Hast du eine Frage?', chiediSub: 'Schreib sie so, wie du sie einem Freund stellen würdest: Wir antworten mit den Artikeln und Events der Seite.', legenda: 'Die Farben der Ergebnisse', locale: 'de-CH',
+  },
+  fr: {
+    titolo: 'Recherche', sub: 'Articles, événements et galeries photos de TuttoItalia, au même endroit.', ph: 'Artiste, événement, ville, sujet', cancella: 'Effacer la recherche', tipi: 'Type de résultat',
+    tutto: 'Tout', inProgramma: 'À venir', articoli: 'Articles', gallerie: 'Galeries', passati: 'Événements passés',
+    articolo: 'Article', galleria: 'Galerie photos', passato: 'Événement passé', tutti: 'Tous les résultats', dalRecente: 'du plus récent',
+    oggi: 'Aujourd’hui', domani: 'Demain', tra: n => `Dans ${n} jours`, biglietti: 'Billets', dettagli: 'Détails', esaurito: 'Complet',
+    apriGalleria: 'Ouvrir la galerie', guardaFoto: 'Voir les photos', foto: 'photos', altri: 'Plus de résultats',
+    nessuno: 'Aucun résultat', nessunoSub: 'Essaie un autre mot, par exemple le nom de l’artiste ou la ville.',
+    nessunFuturo: 'Aucun événement à venir', nessunFuturoSub: 'Dès qu’une nouvelle date sort, tu la trouves ici, en haut des résultats.',
+    scrivi: 'Que cherches-tu ?', scriviSub: 'Écris au moins deux lettres : un artiste, une ville, un lieu ou un sujet.',
+    chiedi: 'Vous avez une question ?', chiediSub: 'Écrivez-la comme à un ami : nous répondons avec les articles et les événements du site.', legenda: 'Les couleurs des résultats', locale: 'fr-CH',
+  },
+  en: {
+    titolo: 'Search', sub: 'TuttoItalia articles, events and photo galleries in one place.', ph: 'Artist, event, city, topic', cancella: 'Clear search', tipi: 'Result type',
+    tutto: 'All', inProgramma: 'Coming up', articoli: 'Articles', gallerie: 'Galleries', passati: 'Past events',
+    articolo: 'Article', galleria: 'Photo gallery', passato: 'Past event', tutti: 'All results', dalRecente: 'newest first',
+    oggi: 'Today', domani: 'Tomorrow', tra: n => `In ${n} days`, biglietti: 'Tickets', dettagli: 'Details', esaurito: 'Sold out',
+    apriGalleria: 'Open the gallery', guardaFoto: 'See the photos', foto: 'photos', altri: 'Show more results',
+    nessuno: 'No results', nessunoSub: 'Try another word, for example the artist’s name or the city.',
+    nessunFuturo: 'No upcoming events', nessunFuturoSub: 'As soon as a new date is out, you will find it here, at the top.',
+    scrivi: 'What are you looking for?', scriviSub: 'Type at least two letters: an artist, a city, a venue or a topic.',
+    chiedi: 'Have a question?', chiediSub: 'Ask it the way you would ask a friend: we answer with the articles and events on the site.', legenda: 'Result colours', locale: 'en-GB',
+  },
 }
-const dataBreve = (d: string) => (d ? d.slice(0, 10).split('-').reverse().join('.') : '')
+
+const ARANCIO = '#d9480f'
+const cittaOk = (c?: string) => (c && !/\d/.test(c) ? c : '')
+const g12 = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`)
+
+const Ico = {
+  cam: (c = 'w-[15px] h-[15px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l1.5-2h5L16 6" /></svg>,
+  doc: (c = 'w-[14px] h-[14px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 4h11l3 3v13H5z" /><path d="M8 10h8M8 14h8M8 18h5" /></svg>,
+  cal: (c = 'w-[14px] h-[14px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.4"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>,
+  ora: (c = 'w-[14px] h-[14px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>,
+}
 
 export default function RicercaClient() {
   const pathname = usePathname()
   const lang = langFromPath(pathname || '/')
   const t = L[lang] || L.it
   const [q, setQ] = useState('')
+  const [tipo, setTipo] = useState<Tipo>('tutto')
+  const [quanti, setQuanti] = useState(PASSO)
   // ?q=parola nell'indirizzo (redirect delle vecchie pagine Webflow, link esterni)
   useEffect(() => {
     try { const v = new URLSearchParams(window.location.search).get('q'); if (v) setQ(v) } catch { /* niente */ }
   }, [])
-  const [index, setIndex] = useState<Voce[] | null>(null)
-  // Quando c'è una conversazione in corso la chat occupa tutta la pagina e la
-  // ricerca articoli si nasconde (la chat resta montata: cambiano solo le classi).
+  useEffect(() => {
+    try {
+      const u = new URL(window.location.href)
+      if (q.trim()) u.searchParams.set('q', q.trim()); else u.searchParams.delete('q')
+      window.history.replaceState(null, '', u.toString())
+    } catch { /* niente */ }
+    setTipo('tutto'); setQuanti(PASSO)
+  }, [q])
+  const [dati, setDati] = useState<{ art: Art[]; ev: Ev[]; gal: Gal[] } | null>(null)
+  // Quando c'è una conversazione in corso la chat occupa tutta la pagina e la ricerca si nasconde
+  // (la chat resta montata: cambiano solo le classi).
   const [chatActive, setChatActive] = useState(false)
 
   useEffect(() => {
-    // Articoli + schede evento: un evento che manca (file non ancora generato) non blocca gli articoli
-    const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
-    Promise.all([
-      fetch('/search-index.json').then(r => r.json()).catch(() => []),
-      fetch('/search-eventi.json').then(r => r.json()).catch(() => []),
-    ]).then(([art, ev]: [Voce[], VoceEvento[]]) => {
-      const eventi: Voce[] = (Array.isArray(ev) ? ev : []).map(e => {
-        const futuro = (e.f || e.d) >= oggi
-        return {
-          s: e.u, u: e.u, t: e.t, l: e.l, i: e.i, k: e.k, d: e.d, fut: futuro,
-          c: [futuro ? `${(L[e.l as Lang] || L.it).evento} · ${(L[e.l as Lang] || L.it).inProgramma}` : (L[e.l as Lang] || L.it).evento, dataBreve(e.d), e.cy].filter(Boolean).join(' · '),
-        }
-      })
-      setIndex([...(Array.isArray(art) ? art : []), ...eventi])
-    }).catch(() => setIndex([]))
-  }, [])
+    // un file che manca non blocca gli altri
+    const j = <T,>(u: string) => fetch(u).then(r => r.json()).then((d: T[]) => (Array.isArray(d) ? d : [])).catch(() => [] as T[])
+    Promise.all([j<Art>('/search-index.json'), j<Ev>('/search-eventi.json'), j<Gal>(`/ricerca-gallerie-${lang}.json`)])
+      .then(([art, ev, gal]) => setDati({ art: art.filter(a => a.l === lang), ev: ev.filter(e => e.l === lang), gal }))
+  }, [lang])
 
-  const risultati = useMemo(() => {
-    if (!index || q.trim().length < 2) return []
-    // Ogni parola della domanda deve comparire nel TESTO CERCABILE dell'articolo
-    // (titolo + sottotitolo + tag + categoria + estratto del corpo). Così "caffè"
-    // trova tutti gli articoli che parlano di caffè, non solo quelli col titolo.
+  const oggi = useMemo(() => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }), [])
+
+  const ris = useMemo(() => {
+    if (!dati || q.trim().length < 2) return null
+    // Ogni parola deve comparire, intera, nel testo cercabile (titolo + sottotitolo + tag + rubrica +
+    // inizio del corpo). Con 2+ parole conta la frase esatta: "del piero" trova Del Piero, non ogni
+    // testo con "del" e un Piero qualsiasi. Con 2 parole, se la frase esatta c'e', solo quelle.
     const parole = norm(q).split(/[^a-z0-9]+/).filter(w => w.length >= 2)
-    if (!parole.length) return []
-    // Parole INTERE, non pezzi di parola ("piero" non trova "pierobon").
+    if (!parole.length) return null
     const esc = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const intera = (w: string) => new RegExp(`(^|[^a-z0-9])${esc(w)}([^a-z0-9]|$)`)
-    const reParole = parole.map(intera)
-    // Frase esatta (con 2+ parole): "del piero" deve trovare Del Piero, non ogni articolo
-    // che contiene "del" e un "Piero" qualsiasi (es. Piero Barone de Il Volo).
+    const reParole = parole.map(w => new RegExp(`(^|[^a-z0-9])${esc(w)}([^a-z0-9]|$)`))
     const reFrase = parole.length > 1 ? new RegExp(`(^|[^a-z0-9])${parole.map(esc).join('[^a-z0-9]+')}([^a-z0-9]|$)`) : null
-    const conFrase: { v: Voce; score: number }[] = []
-    const out: { v: Voce; score: number }[] = []
-    for (const v of index) {
-      if (v.l !== lang) continue
-      const cercabile = v.k || norm(`${v.t} ${v.c}`)
-      const nt = norm(v.t)
-      // evento in programma: sempre in cima, sopra articoli ed eventi passati
-      const bonus = v.fut ? 1000 : 0
-      if (reFrase && reFrase.test(cercabile)) {
-        // frase nel TITOLO = piu' pertinente
-        conFrase.push({ v, score: (reFrase.test(nt) ? 100 : 50) + bonus })
-        continue
-      }
-      if (!reParole.every(r => r.test(cercabile))) continue
-      // punteggio: le parole che compaiono nel TITOLO contano di più (risultati più pertinenti in alto)
-      out.push({ v, score: reParole.filter(r => r.test(nt)).length + bonus })
+    const punteggio = (k: string): number => {
+      if (reFrase && reFrase.test(k)) return 2
+      return reParole.every(r => r.test(k)) ? 1 : 0
     }
-    const ordina = (l: { v: Voce; score: number }[]) => l.sort((a, b) => (b.score - a.score) || (b.v.d || '').localeCompare(a.v.d || ''))
-    // 2 parole (di solito un nome: "Del Piero", "Il Volo"): se il nome esatto c'e', SOLO quelli.
-    // 3+ parole ("eros ramazzotti zurigo"): prima la frase esatta, poi gli articoli con tutte le parole.
-    const scelti = conFrase.length && parole.length === 2 ? ordina(conFrase) : [...ordina(conFrase), ...ordina(out)]
-    return scelti.slice(0, 30).map(x => x.v)
-  }, [index, q, lang])
+    const filtra = <T,>(l: T[], k: (x: T) => string): T[] => {
+      const con = l.map(x => ({ x, s: punteggio(k(x)) })).filter(o => o.s > 0)
+      const frase = con.filter(o => o.s === 2)
+      return (frase.length && parole.length === 2 ? frase : con).map(o => o.x)
+    }
+    const art = filtra(dati.art, a => a.k || norm(`${a.t} ${a.c}`))
+    const ev = filtra(dati.ev, e => e.k)
+    const gal = filtra(dati.gal, g => g.k)
+
+    const fine = (e: Ev) => (e.f || e.d || '').slice(0, 10)
+    const fut = ev.filter(e => fine(e) >= oggi).sort((a, b) => a.d.localeCompare(b.d))
+    // la galleria di un articolo trovato sta nella sua riga, anche se la parola non e' nella galleria
+    const galPerArt = new Map(dati.gal.filter(g => g.a).map(g => [g.a!, g]))
+    const voci: Voce[] = []
+    const dentro = new Set<string>()
+    for (const a of art) {
+      const g = galPerArt.get(a.s)
+      if (g) dentro.add(g.u)
+      voci.push({ k: 'a', d: (a.d || '').slice(0, 10), a, g })
+    }
+    for (const g of gal) if (!dentro.has(g.u)) voci.push({ k: 'g', d: g.d, g })
+    for (const e of ev) if (fine(e) < oggi) voci.push({ k: 'p', d: (e.d || '').slice(0, 10), e })
+    voci.sort((x, y) => y.d.localeCompare(x.d))
+    return { fut, voci }
+  }, [dati, q, oggi])
+
+  const fmt = (n: number) => n.toLocaleString(t.locale)
+  const dataL = (d: string) => (d ? g12(d).toLocaleDateString(t.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '')
+  const tra = (d: string) => { const n = Math.round((g12(d).getTime() - g12(oggi).getTime()) / 864e5); return n <= 0 ? t.oggi : n === 1 ? t.domani : t.tra(n) }
+  const mese = (d: string) => g12(d).toLocaleDateString(t.locale, { month: 'short' }).replace('.', '')
+
+  const conta: Record<Tipo, number> | null = ris ? {
+    tutto: ris.fut.length + ris.voci.length, fut: ris.fut.length,
+    a: ris.voci.filter(v => v.k === 'a').length, g: ris.voci.filter(v => v.k === 'g' || (v.k === 'a' && v.g)).length, p: ris.voci.filter(v => v.k === 'p').length,
+  } : null
+  const elenco = ris ? ris.voci.filter(v => tipo === 'tutto' || (tipo === 'g' ? v.k === 'g' || (v.k === 'a' && !!v.g) : v.k === tipo)) : []
+  const TIPI: [Tipo, string, string | null][] = [['tutto', t.tutto, null], ['fut', t.inProgramma, ARANCIO], ['a', t.articoli, 'rgb(var(--primary))'], ['g', t.gallerie, '#0b7a3b'], ['p', t.passati, '#8a8f96']]
+
+  const striscia = (g: Gal, testo: string) => (
+    <span className="flex flex-wrap items-center gap-1.5 mt-2.5">
+      {g.f.map(u => /* eslint-disable-next-line @next/next/no-img-element */ <img key={u} src={imgW(u, 120)} alt="" loading="lazy" decoding="async" className="w-[46px] h-[46px] object-cover rounded-md" />)}
+      <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#e3f1e8] text-[#0b7a3b] dark:bg-[#163222] dark:text-[#4fc07d] font-sans font-bold text-[14px] px-2.5 py-1.5">{Ico.cam()}{testo} · {fmt(g.n)} {t.foto}</span>
+    </span>
+  )
+  const etichetta = 'inline-flex items-center gap-1.5 font-barlow font-bold text-[14px] tracking-[.08em] uppercase'
+  const titoloRiga = 'block font-barlow font-semibold text-ink text-[19px] sm:text-[21px] leading-[1.1] mt-0.5 mb-1 [text-wrap:balance] group-hover:text-primary'
+  const griglia = 'grid grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[120px_minmax(0,1fr)] gap-3 sm:gap-4'
+
+  const riga = (v: Voce, prec: Voce | undefined) => {
+    const a0 = v.d.slice(0, 4)
+    const divisore = !prec || prec.d.slice(0, 4) !== a0
+      ? <div className="flex items-center gap-3 mt-7 mb-1 font-barlow font-bold text-ink text-[22px]">{a0 || '…'}<span aria-hidden className="flex-1 h-px bg-line" /></div> : null
+    let corpo: React.ReactNode
+    if (v.k === 'a') {
+      const a = v.a
+      corpo = (
+        <div className={`${griglia} py-3.5 border-b border-line`}>
+          <Link href={`/news/${a.s}`} tabIndex={-1} aria-hidden className="block">
+            {a.i ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={imgW(a.i, 320)} alt="" loading="lazy" decoding="async" className="w-full aspect-[3/2] object-cover rounded-lg" />
+              : <span className="block w-full aspect-[3/2] rounded-lg bg-line" />}
+          </Link>
+          <div className="min-w-0">
+            <Link href={`/news/${a.s}`} className="group block">
+              <span className={`${etichetta} text-primary`}>{Ico.doc()}{t.articolo}{a.c ? ` · ${a.c}` : ''}</span>
+              <span className={titoloRiga}>{a.t}</span>
+              <span className="block font-sans text-[14px] text-meta">{dataL(a.d)}</span>
+            </Link>
+            {v.g && <Link href={v.g.u} className="block w-fit">{striscia(v.g, t.apriGalleria)}</Link>}
+          </div>
+        </div>
+      )
+    } else if (v.k === 'g') {
+      const g = v.g
+      corpo = (
+        <Link href={g.u} className={`group ${griglia} py-3.5 border-b border-line`}>
+          <span className="block pr-2.5 pt-1.5">
+            <span className="foto-pila block !m-0">
+              <span className="foto-cop block">{g.f[0] && /* eslint-disable-next-line @next/next/no-img-element */ <img src={imgW(g.f[0], 320)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />}</span>
+              <span className="foto-badge">{Ico.cam()}{fmt(g.n)}</span>
+            </span>
+          </span>
+          <span className="min-w-0 block">
+            <span className={`${etichetta} text-[#0b7a3b] dark:text-[#4fc07d]`}>{Ico.cam('w-[14px] h-[14px]')}{t.galleria}</span>
+            <span className={titoloRiga}>{g.t}</span>
+            <span className="block font-sans text-[14px] text-meta">{[g.cy, dataL(g.d)].filter(Boolean).join(' · ')}</span>
+            {striscia(g, t.guardaFoto)}
+          </span>
+        </Link>
+      )
+    } else {
+      const e = v.e
+      corpo = (
+        <Link href={e.u} className={`group ${griglia} items-center py-2.5 border-b border-line`}>
+          <span className="w-[58px] rounded-[9px] border border-line bg-[#eef0f2] dark:bg-[#24272d] text-center py-1.5 font-barlow uppercase">
+            <span className="block text-ink font-bold text-[24px] leading-none">{g12(e.d).getDate()}</span>
+            <span className="block text-meta font-bold text-[13px] tracking-[.05em]">{mese(e.d)}</span>
+          </span>
+          <span className="min-w-0 block">
+            <span className={`${etichetta} text-[#6b7079] dark:text-[#969ca6]`}>{Ico.ora()}{t.passato}</span>
+            <span className="block font-barlow font-semibold text-ink text-[19px] leading-[1.1] mt-0.5 group-hover:text-primary">{e.t}</span>
+            <span className="block font-sans text-[14px] text-meta mt-0.5">{[e.v, cittaOk(e.cy), dataL(e.d)].filter(Boolean).join(' · ')}</span>
+          </span>
+        </Link>
+      )
+    }
+    return <li key={`${v.k}:${v.k === 'a' ? v.a.s : v.k === 'g' ? v.g.u : v.e.u}`}>{divisore}{corpo}</li>
+  }
+
+  const futuro = (e: Ev) => (
+    <li key={e.u} className="relative rounded-2xl border-2 bg-card p-3 grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_150px] gap-4 shadow-[0_8px_24px_rgba(217,72,15,.10)]" style={{ borderColor: ARANCIO }}>
+      <span className="w-[72px] sm:w-[84px] rounded-xl text-white flex flex-col items-center justify-center py-2 font-barlow uppercase" style={{ background: ARANCIO }}>
+        <span className="text-[13px] font-semibold tracking-[.05em] opacity-90">{g12(e.d).toLocaleDateString(t.locale, { weekday: 'short' }).replace('.', '')}</span>
+        <span className="text-[34px] sm:text-[40px] font-bold leading-[.9]">{g12(e.d).getDate()}</span>
+        <span className="text-[16px] sm:text-[17px] font-bold tracking-[.06em]">{mese(e.d)} {e.d.slice(2, 4)}</span>
+      </span>
+      <span className="min-w-0 flex flex-col gap-1">
+        <span className="self-start inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-barlow font-bold text-[14px] tracking-[.07em] uppercase bg-[#fff0e6] dark:bg-[#3a2414]" style={{ color: ARANCIO }}>
+          {Ico.cal()}{t.inProgramma} · {tra(e.d)}
+        </span>
+        <Link href={e.u} className="font-barlow font-bold text-ink text-[23px] sm:text-[26px] leading-[1.05] hover:text-primary after:absolute after:inset-0 after:content-['']">{e.t}</Link>
+        <span className="font-sans text-[15px] text-corpo">{[e.v, cittaOk(e.cy), dataL(e.d)].filter(Boolean).join(' · ')}</span>
+        <span className="relative z-[1] flex flex-wrap gap-2 mt-1.5">
+          {e.so ? <span className="inline-flex items-center rounded-full border-2 border-line px-4 py-1.5 font-barlow font-bold text-[16px] text-meta">{t.esaurito}</span>
+            : e.tk ? <a href={e.tk} target="_blank" rel="noopener sponsored" className="inline-flex items-center rounded-full px-4 py-1.5 font-barlow font-bold text-[16px] text-white border-2" style={{ background: ARANCIO, borderColor: ARANCIO }}>{t.biglietti}</a> : null}
+          <Link href={e.u} className="inline-flex items-center rounded-full border-2 border-ink px-4 py-1.5 font-barlow font-bold text-[16px] text-ink hover:border-primary hover:text-primary">{t.dettagli}</Link>
+        </span>
+      </span>
+      {e.i ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={imgW(e.i, 320)} alt="" loading="lazy" decoding="async" className="hidden sm:block w-[150px] h-full min-h-[110px] object-cover rounded-[10px]" /> : <span className="hidden sm:block" />}
+    </li>
+  )
+
+  const sezione = (ico: React.ReactNode, sfondo: string, colore: string, titolo: string, extra: string) => (
+    <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-3.5 font-barlow font-bold text-ink text-[26px] leading-none">
+      <span className="w-9 h-9 rounded-[9px] grid place-items-center flex-none" style={{ background: sfondo, color: colore }}>{ico}</span>
+      {titolo} <span className="font-semibold text-meta text-[17px]">{extra}</span>
+    </h2>
+  )
+  const vuoto = (titolo: string, sub?: string) => (
+    <div className="rounded-2xl bg-[#f5f6f4] dark:bg-[#17191d] px-5 py-7 text-center">
+      <p className="font-barlow font-bold text-ink text-[24px]">{titolo}</p>
+      {sub && <p className="font-sans text-corpo text-[15px] mt-1">{sub}</p>}
+    </div>
+  )
+  const visibili = elenco.slice(0, quanti)
 
   return (
-    <div className="container-tt py-8 min-h-[60vh]">
-      {/* Due colonne (chat + ricerca); a tutta pagina quando si dialoga */}
-      <div className={chatActive ? 'block' : 'grid lg:grid-cols-2 gap-y-12'}>
-        {/* ── Sinistra: ricerca tra gli articoli (nascosta durante la conversazione) ── */}
-        <section className={chatActive ? 'hidden' : 'lg:pr-12'}>
-          <div className="bordered-title"><h1 className="bt-heading text-[24px]">{t.cerca}</h1></div>
-          <input
-            type="search" value={q} onChange={e => setQ(e.target.value)}
-            placeholder={t.ph}
-            className="w-full h-[54px] px-5 font-sans text-[17px] text-ink bg-card border border-line rounded-lg outline-none focus:border-primary"
-          />
-          {q.trim().length >= 2 && (
-            <p className="meta-text mt-3">{risultati.length ? t.ris(risultati.length) : t.nessuno}</p>
-          )}
-          <div className="mt-6 space-y-5">
-            {risultati.map(v => (
-              <Link key={v.s} href={v.u || `/news/${v.s}`} className="flex items-start gap-5 border-b border-line pb-5 group">
-                {v.i && (
-                  <span className="w-[120px] h-[90px] flex-none block zoom-foto">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={v.i} alt="" loading="lazy" className="w-full h-full object-cover" />
-                  </span>
-                )}
-                <span>
-                  {v.c && <span className="uppercase-cat block !no-underline opacity-60">{v.c}</span>}
-                  <span className="font-cooper font-semibold text-[17px] leading-[22px] text-ink group-hover:text-primary transition-colors">{v.t}</span>
-                </span>
-              </Link>
+    <div className="container-tt pt-4 pb-14 min-h-[60vh]">
+      <section className={chatActive ? 'hidden' : 'rounded-[20px] bg-[#f5f6f4] dark:bg-[#17191d] px-4 sm:px-10 pt-6 sm:pt-9 pb-5'}>
+        <h1 className="font-barlow font-bold text-ink text-[38px] sm:text-[52px] leading-[.95]">{t.titolo}</h1>
+        <p className="font-sans text-[16px] text-meta mt-1.5">{t.sub}</p>
+        <label className="relative block mt-4 max-w-[820px]">
+          <span className="sr-only">{t.titolo}</span>
+          <svg aria-hidden viewBox="0 0 24 24" className="absolute left-[18px] top-1/2 -translate-y-1/2 w-[22px] h-[22px] text-[#0b7a3b]" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.ph} enterKeyHint="search" autoComplete="off"
+            className="w-full rounded-full border-2 border-line bg-white pl-[52px] pr-[54px] py-4 font-sans text-[17px] sm:text-[18px] text-[#131313] placeholder:text-[#62666d] shadow-[0_6px_20px_rgba(0,0,0,.06)] focus:outline-none focus:border-[#0b7a3b] [&::-webkit-search-cancel-button]:hidden" />
+          {q && <button type="button" onClick={() => setQ('')} aria-label={t.cancella} className="absolute right-2.5 top-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-full bg-[#e6e6e6] text-[#131313] text-[22px] leading-none grid place-items-center">×</button>}
+        </label>
+        {conta && (
+          <div role="group" aria-label={t.tipi} className="flex gap-2 mt-4 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">
+            {TIPI.map(([k, l, c]) => (
+              <button key={k} type="button" onClick={() => { setTipo(k); setQuanti(PASSO) }} aria-pressed={tipo === k} disabled={!conta[k]}
+                className={`shrink-0 inline-flex items-center gap-2 rounded-full border-2 px-3.5 py-1.5 font-barlow font-semibold text-[17px] tracking-[.02em] disabled:opacity-45 ${tipo === k ? 'bg-ink border-ink text-page' : 'bg-card border-line text-ink hover:border-ink'}`}>
+                {c && <i aria-hidden className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: c }} />}
+                {l} <b className={`tabular-nums ${tipo === k ? 'text-page' : 'text-meta'}`}>{fmt(conta[k])}</b>
+              </button>
             ))}
           </div>
+        )}
+      </section>
+
+      <div className={chatActive ? 'block' : 'grid min-[1000px]:grid-cols-[minmax(0,1fr)_360px] gap-9 min-[1000px]:gap-12 mt-7'}>
+        <section className={chatActive ? 'hidden' : 'min-w-0'} aria-live="polite">
+          {!ris ? vuoto(dati ? t.scrivi : '…', dati ? t.scriviSub : undefined)
+            : conta!.tutto === 0 ? vuoto(t.nessuno, t.nessunoSub) : (
+              <>
+                {(tipo === 'tutto' || tipo === 'fut') && ris.fut.length > 0 && (
+                  <div className="mb-9">
+                    {sezione(Ico.cal('w-5 h-5'), '#fff0e6', ARANCIO, t.inProgramma, fmt(ris.fut.length))}
+                    <ul className="grid gap-3">{ris.fut.map(futuro)}</ul>
+                  </div>
+                )}
+                {tipo === 'fut' && !ris.fut.length && vuoto(t.nessunFuturo, t.nessunFuturoSub)}
+                {tipo !== 'fut' && elenco.length > 0 && (
+                  <div>
+                    {sezione(Ico.ora('w-5 h-5'), 'rgb(var(--line))', 'rgb(var(--ink))', tipo === 'tutto' ? t.tutti : (TIPI.find(x => x[0] === tipo)?.[1] || ''), `${t.dalRecente} · ${fmt(elenco.length)}`)}
+                    <ul className="-mt-5">{visibili.map((v, i) => riga(v, visibili[i - 1]))}</ul>
+                    {elenco.length > quanti && (
+                      <div className="text-center mt-6">
+                        <button type="button" onClick={() => setQuanti(x => x + PASSO)} className="rounded-full border-2 border-ink bg-card text-ink font-barlow font-bold text-[18px] px-7 py-2.5 hover:border-primary hover:text-primary">{t.altri}</button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
         </section>
 
-        {/* ── Destra: Hai una domanda? (chat), a tutta pagina quando si dialoga ── */}
-        <section className={chatActive ? '' : 'lg:pl-12 lg:border-l lg:border-line lg:shadow-[-18px_0_24px_-22px_rgba(0,0,0,0.35)]'}>
-          <div className="bordered-title"><h2 className="bt-heading text-[24px]">{t.chiedi}</h2></div>
-          <ChiediChat lang={lang} onActiveChange={setChatActive} />
-        </section>
+        {/* Hai una domanda? (chat): colonna laterale ferma sul computer, sotto i risultati sul telefono; a tutta pagina quando si dialoga */}
+        <aside className="min-w-0">
+          <div className={chatActive ? '' : 'rounded-[18px] bg-[#f5f6f4] dark:bg-[#17191d] p-5 min-[1000px]:sticky min-[1000px]:top-[calc(var(--hdr-h,64px)+16px)]'}>
+            <h2 className="font-barlow font-bold text-ink text-[28px] leading-none">{t.chiedi}</h2>
+            {!chatActive && <p className="font-sans text-[15px] text-meta mt-1.5 mb-3">{t.chiediSub}</p>}
+            <ChiediChat lang={lang} onActiveChange={setChatActive} />
+            {!chatActive && (
+              <div className="mt-5 pt-4 border-t border-line">
+                <p className="font-barlow font-bold uppercase tracking-[.06em] text-[14px] text-meta mb-2">{t.legenda}</p>
+                <ul className="grid gap-1.5 font-sans text-[14px] text-corpo">
+                  {TIPI.slice(1).map(([k, l, c]) => <li key={k} className="flex items-center gap-2"><i aria-hidden className="w-3 h-3 rounded inline-block" style={{ background: c! }} />{k === 'g' ? t.galleria : k === 'a' ? t.articolo : k === 'p' ? t.passato : l}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        </aside>
       </div>
     </div>
   )

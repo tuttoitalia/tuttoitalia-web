@@ -161,6 +161,10 @@ console.log('continua-<lingua>.json: elenco leggero per Continua con la lettura'
         d: e.date || '',
         f: ((e.endISO || '').slice(0, 10) || e.date || ''), // ultimo giorno: serve a dire "in programma"
         cy: e.city || '',
+        // locale e biglietti per la card "In programma" della pagina Ricerca
+        v: e.venue || '',
+        ...(e.ticketUrl ? { tk: e.ticketUrl } : {}),
+        ...(e.soldOut ? { so: 1 } : {}),
         l,
         i: e.image || e.locandina || '',
         k: (testo([e.title, e.city, e.venue, e.category].join(' ')) + ' ' + testo(desc).slice(0, CORPO_MAX)).trim(),
