@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import type { Lang } from '@/lib/i18n'
-import { CITTA, DISPONIBILI, ELENCHI, useCittaLettore, type Locale } from './RistorantiCitta'
+import { CITTA, DISPONIBILI, ELENCHI, PERCHE, useCittaLettore, type Locale } from './RistorantiCitta'
 
 // Riquadro nella colonna destra della rubrica Gastronomia, sotto gli appuntamenti: i 3 migliori
 // ristoranti italiani e le 3 migliori pizzerie della citta del lettore (stessa scelta della guida),
@@ -37,7 +37,7 @@ function Lista({ titolo, locali }: { titolo: string; locali: Locale[] }) {
 }
 
 export default function RistorantiVicini({ lang, slug }: { lang: Lang; slug: string }) {
-  const { citta } = useCittaLettore()
+  const { citta, luogo } = useCittaLettore()
   if (!DISPONIBILI.length) return null
   const t = T[lang]
   const nome = CITTA.find(c => c.k === citta)!.nome[lang]
@@ -45,6 +45,8 @@ export default function RistorantiVicini({ lang, slug }: { lang: Lang; slug: str
   return (
     <section aria-labelledby="ristoranti-vicini" className="mb-6 rounded-xl border border-line bg-card p-4">
       <h2 id="ristoranti-vicini" className="font-cooper font-bold text-[19px] leading-[22px] text-ink">{t.titolo(nome)}</h2>
+      {/* Perche' questa citta: la localita rilevata (IP) o scritta dal lettore */}
+      {luogo && <p className="font-sans text-[13px] leading-[19px] text-corpo mt-1">{PERCHE[lang](luogo)}</p>}
       <Lista titolo={t.ristoranti} locali={elenco.ristoranti || []} />
       <Lista titolo={t.pizzerie} locali={elenco.pizzerie || []} />
       <Link href={`/rubrica/${slug}/guida?citta=${citta}`}

@@ -47,6 +47,14 @@ const T: Record<Lang, { titolo: (c: string) => string; ristoranti: string; pizze
   en: { titolo: c => `Eating Italian in ${c}`, ristoranti: 'Italian restaurants', pizzerie: 'Pizzerias', vicina: 'The city nearest to you', fonte: 'Source', sito: 'Website', mappa: 'Map', nota: 'Selected by our editors from the places recommended by the guides shown next to each name.' },
 }
 
+// Perche' si vede questa citta: «Zona automatica: Wettingen» (geo IP) o la posizione scritta dal lettore.
+export const PERCHE: Record<Lang, (l: { nome: string; scelta: boolean }) => string> = {
+  it: l => `${l.scelta ? 'Posizione scelta da te' : 'Zona automatica'}: ${l.nome}`,
+  de: l => `${l.scelta ? 'Von dir gewählter Standort' : 'Automatische Region'}: ${l.nome}`,
+  fr: l => `${l.scelta ? 'Position choisie par toi' : 'Zone automatique'}: ${l.nome}`,
+  en: l => `${l.scelta ? 'Location chosen by you' : 'Automatic area'}: ${l.nome}`,
+}
+
 export const ELENCHI = (dati as { citta: Partial<Record<Citta, Elenco>> }).citta
 export const DISPONIBILI = CITTA.filter(c => (ELENCHI[c.k]?.ristoranti?.length || 0) + (ELENCHI[c.k]?.pizzerie?.length || 0) > 0)
 
@@ -93,9 +101,11 @@ function ListaLocali({ titolo, locali, lang }: { titolo: string; locali: Locale[
 export function useCittaLettore() {
   const [citta, setCitta] = useState<Citta>(disponibile('zurigo') ? 'zurigo' : DISPONIBILI[0]?.k || 'zurigo')
   const [automatica, setAutomatica] = useState(false)
+  // Localita da cui viene la scelta (IP o «Modifica posizione»), da mostrare al lettore
+  const [luogo, setLuogo] = useState<{ nome: string; scelta: boolean } | null>(null)
   useEffect(() => {
     let annulla = false
-    const scegli = (k: Citta) => { if (!annulla) { setCitta(k); setAutomatica(true) } }
+    const scegli = (k: Citta, l?: { nome: string; scelta: boolean }) => { if (!annulla) { setCitta(k); setAutomatica(true); if (l?.nome) setLuogo(l) } }
     ;(async () => {
       const q = new URLSearchParams(window.location.search).get('citta')
       if (disponibile(q)) { setCitta(q); return }
@@ -105,14 +115,15 @@ export function useCittaLettore() {
       } catch {}
       try {
         const p = JSON.parse(localStorage.getItem(LS_POS) || 'null')
-        if (p && p.z !== 'italia' && Number.isFinite(p.lat) && Number.isFinite(p.lon)) { scegli(vicina([p.lat, p.lon])); return }
+        if (p && p.z !== 'italia' && Number.isFinite(p.lat) && Number.isFinite(p.lon)) { scegli(vicina([p.lat, p.lon]), { nome: String(p.label || '').replace(/^d{4,5}s+/, ''), scelta: true }); return }
       } catch {}
       const g = await fetch(`${ADMIN}/api/pubblico/geo`).then(r => (r.ok ? r.json() : null)).catch(() => null)
       if (g?.country === 'CH') {
-        const c = coordArticolo(String(g.city || ''))[0]
-        if (c) { scegli(vicina(c)); return }
+        const l = { nome: String(g.city || ''), scelta: false }
+        const c = coordArticolo(l.nome)[0]
+        if (c) { scegli(vicina(c), l); return }
         const k = CANTONE_CITTA[String(g.region || '').toUpperCase()]
-        if (disponibile(k)) { scegli(k); return }
+        if (disponibile(k)) { scegli(k, l); return }
       }
       const z = ZONA_CITTA[document.documentElement.getAttribute('data-zona') || '']
       if (disponibile(z)) scegli(z)
@@ -121,14 +132,14 @@ export function useCittaLettore() {
   }, [])
 
   function cambia(k: Citta) {
-    setCitta(k); setAutomatica(false)
+    setCitta(k); setAutomatica(false); setLuogo(null)
     try { localStorage.setItem(LS_CITTA, k) } catch {}
   }
-  return { citta, automatica, cambia }
+  return { citta, automatica, luogo, cambia }
 }
 
 export default function RistorantiCitta({ lang }: { lang: Lang }) {
-  const { citta, automatica, cambia } = useCittaLettore()
+  const { citta, automatica, luogo, cambia } = useCittaLettore()
   if (!DISPONIBILI.length) return null
   const t = T[lang]
   const scelta = CITTA.find(c => c.k === citta)!
@@ -151,7 +162,7 @@ export default function RistorantiCitta({ lang }: { lang: Lang }) {
             </button>
           )
         })}
-        {automatica && <span className="meta-text ml-1">{t.vicina}</span>}
+        {automatica && <span className="meta-text ml-1">{luogo ? PERCHE[lang](luogo) : t.vicina}</span>}
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-[37px] gap-y-8">
         <ListaLocali titolo={t.ristoranti} locali={elenco.ristoranti || []} lang={lang} />
