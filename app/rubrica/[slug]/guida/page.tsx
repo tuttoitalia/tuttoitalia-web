@@ -65,7 +65,8 @@ export default async function GuidaRistoranti({ params }: { params: Promise<{ sl
             <li><Link href={`/rubrica/${slug}`} className="hover:text-primary hover:underline underline-offset-2">{nome}</Link></li>
           </ol>
         </nav>
-        <h1 className="font-cooper font-bold text-ink text-[28px] sm:text-[34px] leading-tight tracking-[-0.02em] mt-2">{TITOLO[lang]}</h1>
+        {/* Il titolo grande e' nella testata verde della guida (RistorantiCitta): qui solo per motori e lettori di schermo */}
+        <h1 className="sr-only">{TITOLO[lang]}</h1>
       </div>
       <RistorantiCitta lang={lang} />
     </div>

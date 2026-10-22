@@ -14,7 +14,7 @@ import { type Coord, coordArticolo, distanzaKm } from '@/lib/luoghi-coord'
 // (1) quella cliccata dal lettore, (2) la posizione scritta in «Modifica posizione»
 // (home, components/DallaTuaRegione.tsx), (3) il geo IP, (4) la zona sull'<html>.
 // L'HTML statico mostra Zurigo; la scelta avviene nel browser.
-export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string; lat?: number; lon?: number }
+export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string; lat?: number; lon?: number; foto?: string }
 export type Elenco = { ristoranti: Locale[]; pizzerie: Locale[] }
 export type Citta = 'zurigo' | 'basilea' | 'berna' | 'ginevra' | 'losanna' | 'lugano' | 'argovia'
 
@@ -44,11 +44,19 @@ const CANTONE_CITTA: Record<string, Citta> = {
 }
 const ZONA_CITTA: Record<string, Citta> = { tedesca: 'zurigo', francese: 'ginevra', italiana: 'lugano', italia: 'lugano' }
 
-const T: Record<Lang, { titolo: (c: string) => string; ristoranti: string; pizzerie: string; vicina: string; fonte: string; sito: string; mappa: string; nota: string }> = {
-  it: { titolo: a => `Mangiare italiano ${a}`, ristoranti: 'Ristoranti italiani', pizzerie: 'Pizzerie', vicina: 'La città più vicina a te', fonte: 'Fonte', sito: 'Sito', mappa: 'Mappa', nota: 'Selezione della redazione tra i locali segnalati dalle guide indicate accanto a ogni nome.' },
-  de: { titolo: a => `Italienisch essen ${a}`, ristoranti: 'Italienische Restaurants', pizzerie: 'Pizzerien', vicina: 'Die Stadt in deiner Nähe', fonte: 'Quelle', sito: 'Website', mappa: 'Karte', nota: 'Auswahl der Redaktion aus den Lokalen, die von den jeweils genannten Führern empfohlen werden.' },
-  fr: { titolo: a => `Manger italien ${a}`, ristoranti: 'Restaurants italiens', pizzerie: 'Pizzerias', vicina: 'La ville la plus proche de toi', fonte: 'Source', sito: 'Site', mappa: 'Carte', nota: 'Sélection de la rédaction parmi les adresses recommandées par les guides indiqués à côté de chaque nom.' },
-  en: { titolo: a => `Eating Italian ${a}`, ristoranti: 'Italian restaurants', pizzerie: 'Pizzerias', vicina: 'The city nearest to you', fonte: 'Source', sito: 'Website', mappa: 'Map', nota: 'Selected by our editors from the places recommended by the guides shown next to each name.' },
+type Testi = {
+  titolo: (c: string) => string; ristoranti: string; pizzerie: string; vicina: string; fonte: string; sito: string; mappa: string; nota: string
+  occhiello: string; intro: string; tutti: string; locali: (n: number, a: string) => string; senzaFoto: string; scegli: string; tipo: string
+}
+const T: Record<Lang, Testi> = {
+  it: { titolo: a => `Mangiare italiano ${a}`, ristoranti: 'Ristoranti italiani', pizzerie: 'Pizzerie', vicina: 'La città più vicina a te', fonte: 'Fonte', sito: 'Sito del locale', mappa: 'Mappa', nota: 'Selezione della redazione di tuttoItalia.ch tra i locali segnalati da Gambero Rosso Top Italian Restaurants, 50 Top Pizza, Guida Michelin e Gault&Millau. Dove manca una guida principale lo indichiamo come fonte secondaria.',
+    occhiello: 'La guida di tuttoItalia · ottobre 2026', intro: 'La selezione della redazione tra i locali premiati da Gambero Rosso, 50 Top Pizza, Michelin e Gault&Millau. Ogni nome ha la sua fonte accanto.', tutti: 'Tutti', locali: (n, a) => `${n} locali ${a}`, senzaFoto: 'Foto richiesta al locale', scegli: 'Scegli la città', tipo: 'Tipo di locale' },
+  de: { titolo: a => `Italienisch essen ${a}`, ristoranti: 'Italienische Restaurants', pizzerie: 'Pizzerien', vicina: 'Die Stadt in deiner Nähe', fonte: 'Quelle', sito: 'Website des Lokals', mappa: 'Karte', nota: 'Auswahl der Redaktion von tuttoItalia.ch aus den Lokalen, die Gambero Rosso Top Italian Restaurants, 50 Top Pizza, der Guide Michelin und Gault&Millau empfehlen. Fehlt ein grosser Führer, nennen wir die Quelle als sekundär.',
+    occhiello: 'Der Führer von tuttoItalia · Oktober 2026', intro: 'Die Auswahl der Redaktion aus den Lokalen, die von Gambero Rosso, 50 Top Pizza, Michelin und Gault&Millau ausgezeichnet wurden. Neben jedem Namen steht die Quelle.', tutti: 'Alle', locali: (n, a) => `${n} Lokale ${a}`, senzaFoto: 'Foto beim Lokal angefragt', scegli: 'Stadt wählen', tipo: 'Art des Lokals' },
+  fr: { titolo: a => `Manger italien ${a}`, ristoranti: 'Restaurants italiens', pizzerie: 'Pizzerias', vicina: 'La ville la plus proche de toi', fonte: 'Source', sito: "Site de l'établissement", mappa: 'Carte', nota: 'Sélection de la rédaction de tuttoItalia.ch parmi les adresses recommandées par Gambero Rosso Top Italian Restaurants, 50 Top Pizza, le Guide Michelin et Gault&Millau. Sans grand guide, la source est indiquée comme secondaire.',
+    occhiello: 'Le guide de tuttoItalia · octobre 2026', intro: 'La sélection de la rédaction parmi les adresses distinguées par Gambero Rosso, 50 Top Pizza, Michelin et Gault&Millau. Chaque nom porte sa source.', tutti: 'Tous', locali: (n, a) => `${n} adresses ${a}`, senzaFoto: "Photo demandée à l'établissement", scegli: 'Choisis la ville', tipo: "Type d'établissement" },
+  en: { titolo: a => `Eating Italian ${a}`, ristoranti: 'Italian restaurants', pizzerie: 'Pizzerias', vicina: 'The city nearest to you', fonte: 'Source', sito: 'Website', mappa: 'Map', nota: 'Selected by the tuttoItalia.ch editors from the places recommended by Gambero Rosso Top Italian Restaurants, 50 Top Pizza, the Michelin Guide and Gault&Millau. Where no major guide applies, the source is marked as secondary.',
+    occhiello: 'The tuttoItalia guide · October 2026', intro: 'Our editors’ selection of places recognised by Gambero Rosso, 50 Top Pizza, Michelin and Gault&Millau. Each name shows its source.', tutti: 'All', locali: (n, a) => `${n} places ${a}`, senzaFoto: 'Photo requested from the venue', scegli: 'Choose the city', tipo: 'Type of venue' },
 }
 
 // Perche' si vede questa citta: «Zona automatica: Wettingen» (geo IP) o la posizione scritta dal lettore.
@@ -74,37 +82,66 @@ const vicina = (p: Coord): Citta =>
   piuVicini(p)[0]?.area || DISPONIBILI.map(c => ({ k: c.k, d: distanzaKm(p, c.c) })).sort((a, b) => a.d - b.d)[0]?.k || 'zurigo'
 export const disponibile = (k: unknown): k is Citta => DISPONIBILI.some(c => c.k === k)
 
-function ListaLocali({ titolo, locali, lang }: { titolo: string; locali: Locale[]; lang: Lang }) {
-  if (!locali.length) return null
+// Scheda di un locale: foto in alto (o il riquadro «foto richiesta» finche' il locale non ce la
+// manda), numero in classifica, nome, indirizzo, fonte (verde = guida principale, grigio =
+// fonte secondaria), nota (solo in italiano) e i bottoni sito e mappa.
+function SchedaLocale({ l, i, lang }: { l: Locale; i: number; lang: Lang }) {
   const t = T[lang]
+  const indirizzo = `${l.indirizzo}, ${l.cap} ${l.localita}`
+  const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, ${indirizzo}`)}`
+  const secondaria = /^Fonte secondaria/i.test(l.fonte)
   return (
-    <div className="min-w-0">
-      <h3 className="font-cooper font-bold text-[13px] tracking-[.12em] uppercase text-primary mb-1">{titolo}</h3>
-      <ol className="divide-y divide-line border-y border-line">
-        {locali.map((l, i) => {
-          const indirizzo = `${l.indirizzo}, ${l.cap} ${l.localita}`
-          const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, ${indirizzo}`)}`
-          return (
-            <li key={`${l.nome}-${i}`} className="py-4 flex gap-3">
-              <span className="font-cooper font-bold text-[18px] leading-6 text-primary w-5 shrink-0 tabular-nums">{i + 1}</span>
-              <div className="min-w-0">
-                <p className="font-cooper font-semibold text-ink text-[17px] leading-6">{l.nome}</p>
-                <p className="font-sans text-[14px] leading-[21px] text-corpo mt-0.5">{indirizzo}</p>
-                {lang === 'it' && l.nota && <p className="font-sans text-[15px] leading-[23px] text-corpo mt-1.5">{l.nota}</p>}
-                <p className="font-sans text-[13px] leading-5 text-meta mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-                  {l.sito && <a href={l.sito} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-2">{t.sito}</a>}
-                  <a href={mappa} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-2">{t.mappa}</a>
-                  <span>
-                    {t.fonte}:{' '}
-                    {l.fonteUrl ? <a href={l.fonteUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-primary">{l.fonte}</a> : l.fonte}
-                  </span>
-                </p>
-              </div>
-            </li>
-          )
-        })}
-      </ol>
-    </div>
+    <article className="flex flex-col overflow-hidden rounded-[18px] border border-line bg-card">
+      <div className="relative aspect-[3/2] bg-line">
+        {l.foto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={l.foto} alt={l.nome} loading="lazy" className="block h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-corpo">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+            <span className="font-sans text-[14px] font-semibold">{t.senzaFoto}</span>
+          </div>
+        )}
+        <span className="absolute left-3.5 top-3.5 flex h-11 min-w-11 items-center justify-center rounded-xl bg-white px-2.5 font-cooper text-[22px] font-bold text-primary shadow-[0_2px_8px_rgba(0,0,0,0.18)]">
+          {String(i + 1).padStart(2, '0')}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-3.5 px-6 pb-6 pt-5">
+        <div>
+          <h3 className="font-cooper text-[24px] font-semibold leading-[1.2] text-ink">{l.nome}</h3>
+          <p className="mt-1 font-sans text-[14px] leading-5 text-corpo">{indirizzo}</p>
+        </div>
+        <p className={`self-start rounded-lg px-2.5 py-1.5 font-sans text-[12.5px] font-semibold leading-[1.4] ${secondaria ? 'bg-line text-corpo' : 'bg-[#E6F2EA] text-[#0B5A30]'}`}>
+          {l.fonteUrl
+            ? <a href={l.fonteUrl} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">{l.fonte}</a>
+            : l.fonte}
+        </p>
+        {lang === 'it' && l.nota && <p className="flex-1 font-sans text-[15.5px] leading-[1.6] text-ink">{l.nota}</p>}
+        <div className="mt-auto flex flex-wrap gap-2.5 border-t border-line pt-3.5">
+          {l.sito && (
+            <a href={l.sito} target="_blank" rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center rounded-[10px] bg-ink px-3.5 font-sans text-[14px] font-semibold text-white hover:opacity-90">{t.sito}</a>
+          )}
+          <a href={mappa} target="_blank" rel="noopener noreferrer"
+            className="inline-flex min-h-10 items-center rounded-[10px] border border-line px-3.5 font-sans text-[14px] font-semibold text-ink hover:border-ink">{t.mappa}</a>
+        </div>
+      </div>
+    </article>
+  )
+}
+
+function ListaLocali({ titolo, sotto, locali, lang }: { titolo: string; sotto: string; locali: Locale[]; lang: Lang }) {
+  if (!locali.length) return null
+  return (
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-4 border-b-[1.5px] border-black pb-3">
+        <h2 className="font-cooper text-[28px] font-semibold leading-tight text-ink sm:text-[32px]">{titolo}</h2>
+        <span className="font-sans text-[14px] text-corpo">{sotto}</span>
+      </div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {locali.map((l, i) => <SchedaLocale key={`${l.nome}-${i}`} l={l} i={i} lang={lang} />)}
+      </div>
+    </section>
   )
 }
 
@@ -162,35 +199,64 @@ export function useCittaLettore() {
 
 export default function RistorantiCitta({ lang }: { lang: Lang }) {
   const { citta, automatica, luogo, cambia } = useCittaLettore()
+  const [tipo, setTipo] = useState<'tutti' | 'ristoranti' | 'pizzerie'>('tutti')
   if (!DISPONIBILI.length) return null
   const t = T[lang]
   const scelta = CITTA.find(c => c.k === citta)!
   const elenco = ELENCHI[citta] || { ristoranti: [], pizzerie: [] }
+  const r = elenco.ristoranti || [], p = elenco.pizzerie || []
+  const schede: [typeof tipo, string][] = [['tutti', t.tutti], ['ristoranti', `${t.ristoranti} (${r.length})`], ['pizzerie', `${t.pizzerie} (${p.length})`]]
 
   return (
-    <section className="container-tt py-8 border-b border-line" aria-labelledby="ristoranti-citta">
-      <div className="bordered-title !border-t-0 !pt-0 !mb-4">
-        <h2 id="ristoranti-citta" className="bt-heading">{t.titolo(scelta.a[lang])}</h2>
+    <div className="container-tt flex flex-col gap-10 pb-12">
+      {/* Testata verde scura: titolo con la citta, numeri, scelta della citta */}
+      <header className="flex flex-col gap-7 rounded-3xl bg-[#0C3B26] px-6 py-10 text-white sm:px-10 sm:py-12">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="flex min-w-0 flex-[999_1_520px] flex-col gap-3.5">
+            <p className="font-sans text-[12px] font-bold uppercase tracking-[0.16em] text-[#E9C77B]">{t.occhiello}</p>
+            <h2 className="font-cooper text-[36px] font-semibold leading-[1.05] tracking-[-0.02em] sm:text-[56px]">{t.titolo(scelta.a[lang])}</h2>
+            <p className="max-w-[620px] font-sans text-[17px] leading-[1.55] text-[#D5E3DA]">{t.intro}</p>
+          </div>
+          <div className="flex gap-7">
+            <div className="flex flex-col"><span className="font-cooper text-[44px] font-semibold leading-none">{r.length}</span><span className="font-sans text-[13px] text-[#D5E3DA]">{t.ristoranti.toLowerCase()}</span></div>
+            <div className="flex flex-col"><span className="font-cooper text-[44px] font-semibold leading-none">{p.length}</span><span className="font-sans text-[13px] text-[#D5E3DA]">{t.pizzerie.toLowerCase()}</span></div>
+          </div>
+        </div>
+        <div role="group" aria-label={t.scegli} className="flex flex-wrap gap-2.5">
+          {DISPONIBILI.map(c => {
+            const on = c.k === citta
+            return (
+              <button key={c.k} type="button" aria-pressed={on} onClick={() => cambia(c.k)}
+                className={`min-h-11 rounded-full border-[1.5px] px-5 font-sans text-[15px] transition-colors ${
+                  on ? 'border-white bg-white font-bold text-[#0C3B26]' : 'border-[#4E7A63] font-semibold text-white hover:border-white'
+                }`}>
+                {c.nome[lang]}
+              </button>
+            )
+          })}
+        </div>
+        {automatica && (
+          <p className="flex items-center gap-2 font-sans text-[14px] text-[#D5E3DA]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E9C77B" strokeWidth="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            {luogo ? PERCHE[lang](luogo) : t.vicina}
+          </p>
+        )}
+      </header>
+
+      {/* Filtro: tutti, solo ristoranti, solo pizzerie */}
+      <div role="group" aria-label={t.tipo} className="flex flex-wrap gap-1.5 self-start rounded-[14px] bg-line p-1.5">
+        {schede.map(([k, label]) => (
+          <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}
+            className={`min-h-11 rounded-[10px] px-4 font-sans text-[15px] ${tipo === k ? 'bg-white font-bold text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]' : 'font-semibold text-corpo hover:text-ink'}`}>
+            {label}
+          </button>
+        ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2 mb-6">
-        {DISPONIBILI.map(c => {
-          const on = c.k === citta
-          return (
-            <button key={c.k} type="button" aria-pressed={on} onClick={() => cambia(c.k)}
-              className={`font-cooper font-semibold text-[14px] px-4 py-2 rounded-full border transition-colors ${
-                on ? 'bg-primary border-primary text-white' : 'border-line text-corpo hover:border-primary hover:text-primary'
-              }`}>
-              {c.nome[lang]}
-            </button>
-          )
-        })}
-        {automatica && <span className="meta-text ml-1">{luogo ? PERCHE[lang](luogo) : t.vicina}</span>}
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-[37px] gap-y-8">
-        <ListaLocali titolo={t.ristoranti} locali={elenco.ristoranti || []} lang={lang} />
-        <ListaLocali titolo={t.pizzerie} locali={elenco.pizzerie || []} lang={lang} />
-      </div>
-      <p className="meta-text mt-5">{t.nota}</p>
-    </section>
+
+      {tipo !== 'pizzerie' && <ListaLocali titolo={t.ristoranti} sotto={t.locali(r.length, scelta.a[lang])} locali={r} lang={lang} />}
+      {tipo !== 'ristoranti' && <ListaLocali titolo={t.pizzerie} sotto={t.locali(p.length, scelta.a[lang])} locali={p} lang={lang} />}
+
+      <p className="border-t border-line pt-5 font-sans text-[14px] leading-[1.6] text-corpo">{t.nota}</p>
+    </div>
   )
 }
