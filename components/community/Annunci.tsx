@@ -458,7 +458,7 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
 
             <div className="grid sm:grid-cols-3 gap-4">
               {conPaese && (
-                <label className="block"><span className={etichetta}>{t.paese}</span>
+                <label className="block"><span className={etichetta}>{tipo === 'casa_vacanza' ? t.paeseCasa : t.paese}</span>
                   <select value={paese} onChange={e => { setPaese(e.target.value); setRegione(''); setValuta(e.target.value === 'IT' ? 'EUR' : 'CHF') }} className={campo}>
                     <option value="IT">{t.italia}</option><option value="CH">{t.svizzera}</option>
                   </select></label>
@@ -471,6 +471,10 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
               <label className={`block ${conPaese ? '' : 'sm:col-span-2'}`}><span className={etichetta}>{t.localita}</span>
                 <input value={localita} onChange={e => setLocalita(e.target.value)} maxLength={80} className={campo} /></label>
             </div>
+            {/* chi vive in Svizzera tende a scegliere il proprio paese: la casa vacanza di solito e' in Italia */}
+            {tipo === 'casa_vacanza' && paese === 'CH' && (
+              <p className="rounded-xl border border-[#f0d78a] bg-[#fff7e0] px-3 py-2 font-sans text-[14px] leading-5 text-[#5a4300]">{t.avvisoCasaCH}</p>
+            )}
 
             <div>
               <span className={etichetta}>{t.foto} ({foto.length}/8)</span>

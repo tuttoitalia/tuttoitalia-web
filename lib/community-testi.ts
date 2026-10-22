@@ -7,7 +7,7 @@ type Opz = Record<string, string>
 export type TestiCommunity = {
   // comuni
   pubblica: string; cerca: string; cercaPh: string; tutte: string; categoria: string; regione: string; paese: string
-  svizzera: string; italia: string; prezzo: string; prezzoMin: string; prezzoMax: string; ordina: string
+  svizzera: string; italia: string; paeseCasa: string; avvisoCasaCH: string; prezzo: string; prezzoMin: string; prezzoMax: string; ordina: string
   recenti: string; prezzoSu: string; prezzoGiu: string; nessuno: string; caricamento: string; altri: string
   indietro: string; contatta: string; scriviMessaggio: string; invia: string; inviato: string; vaiMessaggi: string
   segnala: string; segnalaMotivo: string; segnalato: string; accediPer: string; registratiGratis: string; accedi: string
@@ -46,7 +46,7 @@ export type TestiCommunity = {
 
 const it: TestiCommunity = {
   pubblica: 'Pubblica un annuncio', cerca: 'Cerca', cercaPh: 'Cosa cerchi?', tutte: 'Tutte', categoria: 'Categoria', regione: 'Cantone o regione', paese: 'Paese',
-  svizzera: 'Svizzera', italia: 'Italia', prezzo: 'Prezzo', prezzoMin: 'Prezzo min', prezzoMax: 'Prezzo max', ordina: 'Ordina',
+  svizzera: 'Svizzera', italia: 'Italia', paeseCasa: 'Dove si trova la casa', avvisoCasaCH: 'Hai scelto Svizzera: qui va il paese dove si trova la casa, non quello dove vivi tu. Se la casa è in Italia scegli Italia.', prezzo: 'Prezzo', prezzoMin: 'Prezzo min', prezzoMax: 'Prezzo max', ordina: 'Ordina',
   recenti: 'Più recenti', prezzoSu: 'Prezzo crescente', prezzoGiu: 'Prezzo decrescente', nessuno: 'Nessun annuncio trovato. Prova a cambiare i filtri oppure pubblica il primo!', caricamento: 'Caricamento…', altri: 'Mostra altri',
   indietro: '← Tutti gli annunci', contatta: 'Contatta', scriviMessaggio: 'Scrivi un messaggio all\'inserzionista…', invia: 'Invia', inviato: 'Messaggio inviato. La risposta arriverà nei tuoi messaggi.', vaiMessaggi: 'Vai ai messaggi',
   segnala: 'Segnala', segnalaMotivo: 'Perché lo segnali? (truffa, contenuto offensivo, annuncio falso…)', segnalato: 'Grazie, la redazione controllerà.', accediPer: 'Accedi o registrati gratis per continuare.', registratiGratis: 'Registrati gratis', accedi: 'Accedi',
@@ -105,7 +105,7 @@ const it: TestiCommunity = {
 
 const de: TestiCommunity = {
   pubblica: 'Inserat aufgeben', cerca: 'Suchen', cercaPh: 'Was suchst du?', tutte: 'Alle', categoria: 'Kategorie', regione: 'Kanton oder Region', paese: 'Land',
-  svizzera: 'Schweiz', italia: 'Italien', prezzo: 'Preis', prezzoMin: 'Preis min', prezzoMax: 'Preis max', ordina: 'Sortieren',
+  svizzera: 'Schweiz', italia: 'Italien', paeseCasa: 'Wo steht das Haus', avvisoCasaCH: 'Du hast Schweiz gewählt: hier gehört das Land hin, in dem das Haus steht, nicht dein Wohnort. Steht das Haus in Italien, wähle Italien.', prezzo: 'Preis', prezzoMin: 'Preis min', prezzoMax: 'Preis max', ordina: 'Sortieren',
   recenti: 'Neueste', prezzoSu: 'Preis aufsteigend', prezzoGiu: 'Preis absteigend', nessuno: 'Keine Inserate gefunden. Ändere die Filter oder gib das erste auf!', caricamento: 'Wird geladen…', altri: 'Mehr anzeigen',
   indietro: '← Alle Inserate', contatta: 'Kontaktieren', scriviMessaggio: 'Schreib dem Inserenten eine Nachricht…', invia: 'Senden', inviato: 'Nachricht gesendet. Die Antwort erscheint in deinen Nachrichten.', vaiMessaggi: 'Zu den Nachrichten',
   segnala: 'Melden', segnalaMotivo: 'Warum meldest du es? (Betrug, beleidigender Inhalt, falsches Inserat…)', segnalato: 'Danke, die Redaktion prüft es.', accediPer: 'Melde dich an oder registriere dich kostenlos, um fortzufahren.', registratiGratis: 'Kostenlos registrieren', accedi: 'Anmelden',
@@ -164,7 +164,7 @@ const de: TestiCommunity = {
 
 const fr: TestiCommunity = {
   pubblica: 'Publier une annonce', cerca: 'Rechercher', cercaPh: 'Que cherchez-vous ?', tutte: 'Toutes', categoria: 'Catégorie', regione: 'Canton ou région', paese: 'Pays',
-  svizzera: 'Suisse', italia: 'Italie', prezzo: 'Prix', prezzoMin: 'Prix min', prezzoMax: 'Prix max', ordina: 'Trier',
+  svizzera: 'Suisse', italia: 'Italie', paeseCasa: 'Où se trouve la maison', avvisoCasaCH: 'Vous avez choisi Suisse : indiquez le pays où se trouve la maison, pas celui où vous habitez. Si la maison est en Italie, choisissez Italie.', prezzo: 'Prix', prezzoMin: 'Prix min', prezzoMax: 'Prix max', ordina: 'Trier',
   recenti: 'Plus récentes', prezzoSu: 'Prix croissant', prezzoGiu: 'Prix décroissant', nessuno: 'Aucune annonce trouvée. Modifiez les filtres ou publiez la première !', caricamento: 'Chargement…', altri: 'Afficher plus',
   indietro: '← Toutes les annonces', contatta: 'Contacter', scriviMessaggio: 'Écrivez un message à l\'annonceur…', invia: 'Envoyer', inviato: 'Message envoyé. La réponse arrivera dans vos messages.', vaiMessaggi: 'Aller aux messages',
   segnala: 'Signaler', segnalaMotivo: 'Pourquoi signalez-vous ? (arnaque, contenu offensant, fausse annonce…)', segnalato: 'Merci, la rédaction va vérifier.', accediPer: 'Connectez-vous ou inscrivez-vous gratuitement pour continuer.', registratiGratis: 'Inscription gratuite', accedi: 'Se connecter',
@@ -223,7 +223,7 @@ const fr: TestiCommunity = {
 
 const en: TestiCommunity = {
   pubblica: 'Post a listing', cerca: 'Search', cercaPh: 'What are you looking for?', tutte: 'All', categoria: 'Category', regione: 'Canton or region', paese: 'Country',
-  svizzera: 'Switzerland', italia: 'Italy', prezzo: 'Price', prezzoMin: 'Min price', prezzoMax: 'Max price', ordina: 'Sort',
+  svizzera: 'Switzerland', italia: 'Italy', paeseCasa: 'Where is the house', avvisoCasaCH: 'You chose Switzerland: enter the country where the house is, not where you live. If the house is in Italy, choose Italy.', prezzo: 'Price', prezzoMin: 'Min price', prezzoMax: 'Max price', ordina: 'Sort',
   recenti: 'Newest', prezzoSu: 'Price low to high', prezzoGiu: 'Price high to low', nessuno: 'No listings found. Try other filters or post the first one!', caricamento: 'Loading…', altri: 'Show more',
   indietro: '← All listings', contatta: 'Contact', scriviMessaggio: 'Write a message to the advertiser…', invia: 'Send', inviato: 'Message sent. The reply will arrive in your messages.', vaiMessaggi: 'Go to messages',
   segnala: 'Report', segnalaMotivo: 'Why are you reporting it? (scam, offensive content, fake listing…)', segnalato: 'Thanks, the editorial team will check.', accediPer: 'Sign in or register for free to continue.', registratiGratis: 'Register for free', accedi: 'Sign in',
