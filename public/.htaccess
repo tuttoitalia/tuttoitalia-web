@@ -289,9 +289,9 @@ RewriteRule ^en/article-search/?$ /en/ricerca [L,R=301]
 RewriteRule ^de/aktuelle-nachrichten/?$ /de/ultime-news [L,R=301]
 RewriteRule ^fr/dernieres-nouvelles/?$ /fr/ultime-news [L,R=301]
 RewriteRule ^en/latest-news/?$ /en/ultime-news [L,R=301]
-RewriteRule ^de/werbung/?$ /de/pubblicita [L,R=301]
-RewriteRule ^fr/la-publicite/?$ /fr/pubblicita [L,R=301]
-RewriteRule ^en/advertising/?$ /en/pubblicita [L,R=301]
+# Pubblicita': /de/werbung e /en/advertising sono di nuovo gli indirizzi veri (22.10.2026),
+# resta solo il vecchio indirizzo francese di Webflow.
+RewriteRule ^fr/la-publicite/?$ /fr/publicite [L,R=301]
 RewriteRule ^(de/wettbewerbe?|fr/concours|en/contests)/?$ /concorsi [L,R=301]
 RewriteRule ^privacy-policy/?$ /privacy [L,R=301]
 RewriteRule ^termini-di-utilizzo/?$ /impressum [L,R=301]
