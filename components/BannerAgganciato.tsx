@@ -3,11 +3,10 @@
 import { useEffect, useRef } from 'react'
 
 // Banner leaderboard in cima all'articolo. Da grande resta incollato SUBITO sotto
-// il menu fisso, a tutta larghezza (come il sito storico). Comincia a rimpicciolirsi
-// e a spostarsi in basso a DESTRA appena SPUNTA la linea rossa di lettura, ed è
-// completamente agganciato sopra la colonna "Articoli correlati" (largo quanto
-// quella colonna) prima che la linea rossa raggiunga il bottone "Home". Su mobile
-// (una colonna) si rimpicciolisce verso il centro.
+// il menu fisso, a tutta larghezza (come il sito storico). Quando la prima riga del
+// testo arriva al suo bordo basso si rimpicciolisce e scivola in fretta a DESTRA,
+// agganciato sopra la colonna "Articoli correlati" (largo quanto quella colonna):
+// non copre mai il testo. Su mobile resta a piena larghezza.
 //
 // La transform è su un elemento INTERNO (non sullo sticky) per non romperne
 // l'aggancio, e non altera il flusso: il testo sotto non si sposta.
@@ -60,25 +59,18 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       const y = window.scrollY
       const vh = window.innerHeight
       skyEl = (document.getElementById('correlati-col')?.lastElementChild as HTMLElement) || null
-      // REGOLA: il rimpicciolimento PARTE quando spunta la linea rossa di lettura
-      // (stessa soglia della ProgressBar: il corpo entra sotto l'header) e si
-      // COMPLETA prima che la linea rossa arrivi sotto il bottone "Home", cioè entro
-      // una piccola frazione della barra. Fino a lì il banner resta grande.
+      // REGOLA (Cirano, 22.10.2026: «non mi piace che il banner copra il testo»): il banner resta
+      // grande finche' il testo gli scorre sotto senza toccarlo. Appena la PRIMA riga del corpo
+      // arriva al bordo basso del banner incollato, si sposta in fretta a destra sopra i
+      // correlati: e' gia' agganciato prima che arrivi la quarta riga (circa 3 righe di scroll).
       const corpo = document.getElementById('art-corpo')
-      const fine = document.getElementById('art-fine')
-      if (corpo && fine) {
-        const startY = corpo.getBoundingClientRect().top + y   // qui SPUNTA la linea (pct=0)
-        const endY = fine.getBoundingClientRect().top + y
-        const redStart = startY - hdr
-        let redEnd = endY - vh * 0.85                          // pct=100 (come ProgressBar)
-        if (redEnd <= redStart) redEnd = endY - hdr
-        // frazione della barra a cui la linea rossa raggiunge il bottone "Home"
-        const home = document.querySelector('header nav a')
-        const hr = home ? home.getBoundingClientRect() : null
-        const homeRight = hr && hr.width > 0 ? hr.right : window.innerWidth * 0.14
-        const pHome = Math.min(0.9, Math.max(0.03, homeRight / window.innerWidth))
-        inizio = redStart                                      // parte quando spunta la linea
-        range = Math.max(60, (redEnd - redStart) * pHome * 0.9) // completo poco PRIMA di "Home"
+      const primo = corpo?.querySelector<HTMLElement>('.article-body > *') || corpo
+      if (primo) {
+        const altezza = banner.getBoundingClientRect().height              // banner a piena misura
+        const bordoBasso = hdr - ALZA + altezza                            // dove sta il suo bordo basso da incollato
+        inizio = Math.max(0, primo.getBoundingClientRect().top + y - bordoBasso)
+        const riga = parseFloat(getComputedStyle(primo).lineHeight) || 26
+        range = Math.max(50, Math.round(riga * 2.6))                       // completo prima della 4a riga
       } else {
         // fallback (nessun articolo in pagina): si aggancia e si rimpicciolisce
         // come prima, entro ~1/3 dello scroll totale.
@@ -86,6 +78,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
         range = Math.max(300, maxScroll / 3 - inizio)
       }
+      void vh
       const col = window.innerWidth >= 1024 ? document.getElementById('correlati-col') : null
       if (col && b.width > 0) {
         // Allinea il RIQUADRO del banner al CONTENUTO della colonna "Articoli
