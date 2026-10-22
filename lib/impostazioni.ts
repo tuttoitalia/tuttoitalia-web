@@ -152,7 +152,10 @@ export function personalizzaVoci<T extends { id: string; testo: string; href: st
 ): T[] {
   if (!Array.isArray(scelte) || !scelte.length) return base
   const out: T[] = []
-  for (const v of scelte) {
+  // voci di serie arrivate dopo l'ultimo salvataggio (es. una pagina nuova): in coda
+  const scelteIds = new Set(scelte.map(v => v.id))
+  const tutte = [...scelte, ...base.filter(b => b.id.startsWith('pagina:') && !scelteIds.has(b.id)).map(b => ({ id: b.id }))]
+  for (const v of tutte as VoceLink[]) {
     if (v.visibile === false) continue
     const b = base.find(x => x.id === v.id)
     if (b) out.push(v.label?.trim() ? { ...b, testo: v.label.trim() } : b)

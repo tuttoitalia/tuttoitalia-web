@@ -5,7 +5,7 @@ import LinkCasa from './LinkCasa'
 import { NAV, UI, HOME_HREF, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
-import { personalizzaVoci, vociPagineScelte } from '@/lib/impostazioni'
+import { personalizzaVoci, vociPagineScelte, pagineNuove } from '@/lib/impostazioni'
 
 const SOCIAL = [
   { name: 'LinkedIn', href: 'https://www.linkedin.com/company/tuttoitalia-gmbh', d: 'M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z' },
@@ -63,6 +63,8 @@ export default function Footer() {
             { id: 'impressum', href: `${home}impressum`, testo: t.imp },
             { id: 'privacy', href: `${home}privacy`, testo: t.priv },
             { id: 'condizioni', href: `${home}condizioni`, testo: t.cond },
+            // pagine create nella Regia: in coda, col titolo della lingua (id «pagina:<slug>»)
+            ...pagineNuove().map(p => ({ id: `pagina:${p.slug}`, href: `${home}pagina/${p.slug}`, testo: p.titolo[lang] || p.titolo.it || '' })),
           ], vociPagineScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label })).map(v => (
             /^https?:/.test(v.href)
               ? <a key={v.id} href={v.href} className={linkC}>{v.testo}</a>
