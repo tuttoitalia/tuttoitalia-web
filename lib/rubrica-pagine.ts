@@ -1,4 +1,4 @@
-import { articoliByCategoria, categoriaBySlug, tutteCategorie, type Articolo } from './content'
+import { articoliByCategoria, categoriaBySlug, tutteCategorie, disponiPosti, type Articolo } from './content'
 
 // Paginazione delle rubriche (statica, una pagina HTML per blocco, nessun JavaScript necessario).
 //
@@ -13,10 +13,18 @@ export const IN_ELENCO = 60    // righe dell'elenco, in ogni pagina
 /** Notizie mostrate dalla pagina 1: apertura + griglia + primo elenco. */
 export const PRIMA_PAGINA = IN_APERTURA + IN_GRIGLIA + IN_ELENCO
 
-/** Articoli della rubrica nella sua lingua (una rubrica non mostra mai le altre lingue), piu' recenti prima. */
+/**
+ * Articoli della rubrica nella sua lingua (una rubrica non mostra mai le altre lingue), piu' recenti
+ * prima; i primi 10 posti possono essere fissati nella Regia del sito o dall'editor (rubrica_posto).
+ */
+const _rub = new Map<string, Articolo[]>()
 export function articoliRubrica(slug: string): Articolo[] {
+  if (_rub.has(slug)) return _rub.get(slug)!
   const cat = categoriaBySlug(slug)
-  return cat ? articoliByCategoria(slug).filter(a => a.lang === cat.lang) : []
+  const l = cat ? articoliByCategoria(slug).filter(a => a.lang === cat.lang) : []
+  const out = disponiPosti(l, a => (a.rubrica_posto ? a.rubrica_posto - 1 : null), Math.min(10, l.length))
+  _rub.set(slug, out)
+  return out
 }
 
 /** Quante pagine ha la rubrica (1 se tutto entra nella prima). */

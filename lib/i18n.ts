@@ -183,7 +183,7 @@ const NAV_DI_PARTENZA: Record<Lang, { label: string; slug: string }[]> = {
 export const NAV: Record<Lang, { label: string; slug: string; href?: string }[]> = (() => {
   const out = {} as Record<Lang, { label: string; slug: string; href?: string }[]>
   for (const lang of ['it', 'de', 'fr', 'en'] as Lang[]) {
-    const dal_gestionale = menuDi(lang).map(v => ({ label: v.label, slug: v.slug }))
+    const dal_gestionale = menuDi(lang).map(v => ({ label: v.label, slug: v.slug, ...(v.href ? { href: v.href } : {}) }))
     const base = dal_gestionale.length ? dal_gestionale : NAV_DI_PARTENZA[lang]
     const speciali = specialiDi(lang)
       .filter(s => s.inMenu)

@@ -15,7 +15,7 @@ import { senzaTrattinoDeep } from './senza-trattino.mjs'
 
 export type Lang = 'it' | 'de' | 'fr' | 'en'
 
-export type VoceMenu = { slug: string; label: string; visibile?: boolean }
+export type VoceMenu = { slug: string; label: string; visibile?: boolean; /** link libero (pagina, speciale, indirizzo); senza = /rubrica/<slug> */ href?: string }
 export type Speciale = {
   slug: string
   lang: Lang
@@ -53,7 +53,15 @@ export type Appuntamento = {
   visibile?: boolean
 }
 
+/** Voce di un elenco di link della Regia (scorciatoie sotto il menu, link del footer): id di una voce
+ *  fissa del sito (label vuota = nome di serie) oppure voce nuova con il suo indirizzo. */
+export type VoceLink = { id: string; label?: string; href?: string; visibile?: boolean }
+/** Pagina creata nella Regia del sito: /pagina/<slug> nelle 4 lingue. */
+export type PaginaNuova = { slug: string; titolo: Partial<Record<Lang, string>>; testo: Partial<Record<Lang, string>>; visibile?: boolean }
+
 type Impostazioni = {
+  scorciatoie?: Partial<Record<Lang, VoceLink[]>>
+  pagineSito?: { voci?: Partial<Record<Lang, VoceLink[]>>; nuove?: PaginaNuova[] }
   menu?: Partial<Record<Lang, VoceMenu[]>>
   home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome>; quantita?: Partial<QuantitaHome> }
   speciali?: Speciale[]
@@ -132,3 +140,32 @@ export function bannerTopVisibile(pathname: string): boolean {
   }
   return true
 }
+
+// ── Regia del sito: scorciatoie, link del footer, pagine nuove (22.10.2026) ────────────────
+
+/**
+ * Applica all'elenco di serie le scelte della Regia: ordine, nomi, voci nascoste e voci nuove.
+ * Nessuna scelta salvata = elenco di serie com'e'.
+ */
+export function personalizzaVoci<T extends { id: string; testo: string; href: string }>(
+  base: T[], scelte: VoceLink[] | undefined, nuova: (v: VoceLink & { href: string; label: string }) => T,
+): T[] {
+  if (!Array.isArray(scelte) || !scelte.length) return base
+  const out: T[] = []
+  for (const v of scelte) {
+    if (v.visibile === false) continue
+    const b = base.find(x => x.id === v.id)
+    if (b) out.push(v.label?.trim() ? { ...b, testo: v.label.trim() } : b)
+    else if (v.href && v.label?.trim()) out.push(nuova({ ...v, href: v.href, label: v.label.trim() }))
+  }
+  return out
+}
+
+export const scorciatoieScelte = (lang: Lang) => I.scorciatoie?.[lang]
+export const vociPagineScelte = (lang: Lang) => I.pagineSito?.voci?.[lang]
+
+/** Pagine create nella Regia e visibili. */
+export function pagineNuove(): PaginaNuova[] {
+  return (I.pagineSito?.nuove ?? []).filter(p => p && p.slug && p.visibile !== false && (p.titolo?.it || p.titolo?.de || p.titolo?.fr || p.titolo?.en))
+}
+export const paginaNuova = (slug: string) => pagineNuove().find(p => p.slug === slug)

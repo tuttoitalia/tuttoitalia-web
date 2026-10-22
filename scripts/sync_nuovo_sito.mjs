@@ -108,6 +108,10 @@ function convert(r) {
     featured_mobile: !!r.prima_pagina_mobile,
     evidenza_pos: Number.isFinite(Number(r.evidenza_pos)) && Number(r.evidenza_pos) > 0 ? Number(r.evidenza_pos) : null,
     home_pos: Number.isFinite(Number(r.home_pos)) && Number(r.home_pos) > 0 ? Number(r.home_pos) : null,
+    // Regia del sito: scadenza della posizione in home e posto nella rubrica (chiavi solo se ci sono)
+    ...(r.posizione_fino ? { posizione_fino: r.posizione_fino } : {}),
+    ...(Number(r.rubrica_pos) >= 1 && Number(r.rubrica_pos) <= 10 ? { rubrica_posto: Number(r.rubrica_pos) } : {}),
+    ...(r.rubrica_fino ? { rubrica_fino: r.rubrica_fino } : {}),
     // Macrozona svizzera (edizione regionale): italiana | francese | tedesca | null (nazionale).
     regione: (typeof r.regione === 'string' && r.regione.trim()) ? r.regione.trim() : null,
     // Portata (edizione estero tuttoitalia.de): 'estero' | 'ch' | null (automatico).

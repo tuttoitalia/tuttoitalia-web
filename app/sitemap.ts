@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { pagineGallerieLingua } from '@/lib/foto'
 import { fotografi } from '@/lib/fotografi'
+import { pagineNuove } from '@/lib/impostazioni'
 import { tuttiArticoli, tutteCategorie, tutteTag, articoliByTag, tagIndicizzabile, autoriProfili } from '@/lib/content'
 import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
 import { offerteStatiche, lingueOfferta, urlOfferta } from '@/lib/lavoro-dati'
@@ -48,6 +49,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/foto`, changeFrequency: 'weekly' as const, priority: 0.6 })),
     // una pagina galleria per notizia e per lingua (lib/foto.ts)
     ...(['it', 'de', 'fr', 'en'] as const).flatMap(l => pagineGallerieLingua(l).map(g => ({ url: `${BASE}${l === 'it' ? '' : `/${l}`}/foto/${g.slug}`, changeFrequency: 'monthly' as const, priority: 0.5 }))),
+    // pagine create nella Regia del sito (lib/impostazioni.ts), nelle 4 lingue
+    ...pagineNuove().flatMap(p => ['', '/de', '/fr', '/en'].map(l => ({ url: `${BASE}${l}/pagina/${p.slug}`, changeFrequency: 'monthly' as const, priority: 0.4 }))),
     // pagine dei fotografi nelle 4 lingue (lib/fotografi.ts)
     ...fotografi().flatMap(f => ['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/fotografi/${f.slug}`, changeFrequency: 'weekly' as const, priority: 0.5 }))),
     // pagine dei collaboratori nelle 4 lingue

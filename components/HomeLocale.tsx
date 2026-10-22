@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {
-  articoliByLang, articoliHome, leggiDi, diAutore, articoliInEvidenza, articoliConVideo,
+  articoliByLang, articoliHome, disponiPosti, leggiDi, diAutore, articoliInEvidenza, articoliConVideo,
   categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import type { ZonaFascia } from '@/lib/regioni'
@@ -209,11 +209,19 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
   const usati = new Set<string>([featured?.slug, hero1?.slug, hero2?.slug].filter(Boolean) as string[])
   const resto = arts.filter(a => !usati.has(a.slug))
-  // Quante notizie per sezione: si decide nell'Anteprima Home del gestionale (lib/impostazioni.ts)
+  // Quante notizie per sezione: si decide nella Regia del sito (lib/impostazioni.ts)
   const Q = quantitaHome()
-  const ultime = resto.slice(0, Q.ultime)                        // colonna "Ultime News" accanto alla notizia principale
-  // mini-articoli colonna destra: solo notizie con una foto (righe tutte uguali, titolo + miniatura)
-  const sidebarMini = resto.slice(Q.ultime).filter(a => a.thumb || a.image).slice(0, Q.colonna)
+  // Posti della prima pagina: 1 = apertura (evidenza_pos 1); 2..1+Q.ultime = colonna «Ultime News»;
+  // i successivi = colonna destra con foto. home_pos = numero del posto, fissato nella Regia o
+  // dall'editor; gli altri posti si riempiono per data.
+  const ordinati = disponiPosti(resto, a => (a.home_pos && a.home_pos >= 2 ? a.home_pos - 2 : null), Q.ultime)
+  const ultime = ordinati.slice(0, Q.ultime)                     // colonna "Ultime News" accanto alla notizia principale
+  // mini-articoli colonna destra: posti fissati + solo notizie con una foto (righe tutte uguali, titolo + miniatura)
+  const fissoColonna = (a: Articolo) => !!a.home_pos && a.home_pos >= 2 + Q.ultime
+  const sidebarMini = disponiPosti(
+    ordinati.slice(Q.ultime).filter(a => fissoColonna(a) || a.thumb || a.image),
+    a => (fissoColonna(a) ? a.home_pos! - 2 - Q.ultime : null), Q.colonna,
+  ).slice(0, Q.colonna)
 
   // Fascia «Dalla tua regione»: notizie della macrozona del visitatore (risolta nel browser).
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):

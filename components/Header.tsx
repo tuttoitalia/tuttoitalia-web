@@ -22,6 +22,8 @@ const TIT_SERVIZI: Record<Lang, string> = { it: 'Per te', de: 'Für dich', fr: '
 import AccountMenu from './AccountMenu'
 import MenuMobile from './MenuMobile'
 import { BASE_CONC } from '@/components/concorsi/lingua'
+import { personalizzaVoci, scorciatoieScelte } from '@/lib/impostazioni'
+import type React from 'react'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
   { code: 'it', label: 'Italiano', href: '/', flag: '/flags/it.png' },
@@ -210,29 +212,19 @@ export default function Header() {
         {/* Servizi in questo ordine (Foto, Concorsi, Lettere, Lavoro): una riga sotto il menu, allineata sotto HOME
             (prima stavano in alto a destra accanto ad Accedi, 19.10.2026). Sul telefono sono nel menu. */}
         <div className={`hidden sm:flex items-center gap-x-2 gap-y-2 flex-wrap mt-1 ${compact ? 'pb-1' : 'pb-2'}`}>
-          {/* Foto: tutte le gallerie (www.tuttoitalia.ch/foto e /de /fr /en) */}
-          <LinkCasa href={`${HOME_HREF[lang]}foto`} esterno={isEventi}
-            className="voce-servizio servizio-foto">
-            <IcoFoto />{FOTO_VOCE[lang]}
-          </LinkCasa>
-          {/* Eventi: il calendario (www.tuttoitalia.ch/eventi e /de /fr /en), dopo Foto (20.10.2026) */}
-          <LinkCasa href={`${HOME_HREF[lang]}eventi`} esterno={isEventi}
-            className="voce-servizio servizio-eventi">
-            <IcoEventi />{EVENTI_VOCE[lang]}
-          </LinkCasa>
-          {/* Concorsi: dal 19.10.2026 in quattro lingue (/concorsi /wettbewerbe /concours /contests) */}
-          <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi}
-            className="voce-servizio servizio-concorsi">
-            <IcoConcorsi />{t.concorsi}
-          </LinkCasa>
-          <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi}
-            className="voce-servizio servizio-lettere">
-            <IcoLettere />{LETTERE[lang].voce}
-          </LinkCasa>
-          {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi}
-            className="voce-servizio servizio-lavoro">
-            <IcoLavoro />{LAVORO[lang]}
-          </LinkCasa>}
+          {/* Scorciatoie: Foto, Eventi, Concorsi (in 4 lingue dal 19.10), Lettere, Lavoro. Nomi, ordine e voci
+              nuove si scelgono nella Regia del sito (Menu e pagine); senza scelte restano queste. */}
+          {personalizzaVoci([
+            { id: 'foto', href: `${HOME_HREF[lang]}foto`, testo: FOTO_VOCE[lang], ico: <IcoFoto /> },
+            { id: 'eventi', href: `${HOME_HREF[lang]}eventi`, testo: EVENTI_VOCE[lang], ico: <IcoEventi /> },
+            { id: 'concorsi', href: `/${BASE_CONC[lang]}`, testo: t.concorsi, ico: <IcoConcorsi /> },
+            { id: 'lettere', href: `/rubrica/${LETTERE[lang].slug}`, testo: LETTERE[lang].voce, ico: <IcoLettere /> },
+            ...(LAVORO_PUBBLICO ? [{ id: 'lavoro', href: `${HOME_HREF[lang]}lavoro`, testo: LAVORO[lang], ico: <IcoLavoro /> }] : []),
+          ], scorciatoieScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label, ico: null as React.ReactNode })).map(s => (
+            <LinkCasa key={s.id} href={s.href} esterno={isEventi} className={`voce-servizio servizio-${s.id}`}>
+              {s.ico}{s.testo}
+            </LinkCasa>
+          ))}
         </div>
       </div>
 

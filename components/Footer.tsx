@@ -5,6 +5,7 @@ import LinkCasa from './LinkCasa'
 import { NAV, UI, HOME_HREF, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
+import { personalizzaVoci, vociPagineScelte } from '@/lib/impostazioni'
 
 const SOCIAL = [
   { name: 'LinkedIn', href: 'https://www.linkedin.com/company/tuttoitalia-gmbh', d: 'M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z' },
@@ -45,23 +46,28 @@ export default function Footer() {
           ))}
         </nav>
 
-        {/* link istituzionali (localizzati) */}
+        {/* link istituzionali (localizzati). Nomi, ordine, voci nascoste e pagine nuove si scelgono nella
+            Regia del sito (Menu e pagine); senza scelte restano questi. Media Partner: URL assoluto,
+            il packaging riscrive solo gli href relativi "/..." verso www. */}
         <div className="flex flex-wrap justify-center gap-x-4 mb-6">
-          <LinkCasa esterno={isEventi} href={`${home}chi-siamo`} className={linkC}>{t.chi}</LinkCasa>
-          {ACCESSO_MEMBRI && <LinkCasa esterno={isEventi} href={`${home}membri`} className={linkC}>{t.membri}</LinkCasa>}
-          <LinkCasa esterno={isEventi} href={`${home}pubblicita`} className={linkC}>{t.pub}</LinkCasa>
-          <LinkCasa esterno={isEventi} href={`${home}contatti`} className={linkC}>{t.con}</LinkCasa>
-          {/* staff agli eventi: pagina nelle 4 lingue dal 21.10.2026 */}
-          <LinkCasa esterno={isEventi} href={`${home}lavora-con-noi`} className={linkC}>{t.lav}</LinkCasa>
-          <LinkCasa esterno={isEventi} href={`${home}segnala-evento`} className={linkC}>{t.seg}</LinkCasa>
-          {/* URL assoluto: il packaging riscrive solo gli href relativi "/..." verso www */}
-          <a href="https://eventi.tuttoitalia.ch/mediapartner/" className={linkC}>Media Partner</a>
-          {/* archivio: ogni articolo e ogni argomento a due clic dalla home (anche per Google) */}
-          <LinkCasa esterno={isEventi} href={`${home}archivio`} className={linkC}>{t.arch}</LinkCasa>
-          <LinkCasa esterno={isEventi} href={`${home}linee-editoriali`} className={linkC}>{t.linee}</LinkCasa>
-          <LinkCasa esterno={isEventi} href={`${home}impressum`} className={linkC}>{t.imp}</LinkCasa>
-          <LinkCasa esterno={isEventi} href={`${home}privacy`} className={linkC}>{t.priv}</LinkCasa>
-          <LinkCasa esterno={isEventi} href={`${home}condizioni`} className={linkC}>{t.cond}</LinkCasa>
+          {personalizzaVoci([
+            { id: 'chi-siamo', href: `${home}chi-siamo`, testo: t.chi },
+            ...(ACCESSO_MEMBRI ? [{ id: 'membri', href: `${home}membri`, testo: t.membri }] : []),
+            { id: 'pubblicita', href: `${home}pubblicita`, testo: t.pub },
+            { id: 'contatti', href: `${home}contatti`, testo: t.con },
+            { id: 'lavora-con-noi', href: `${home}lavora-con-noi`, testo: t.lav },
+            { id: 'segnala-evento', href: `${home}segnala-evento`, testo: t.seg },
+            { id: 'media-partner', href: 'https://eventi.tuttoitalia.ch/mediapartner/', testo: 'Media Partner' },
+            { id: 'archivio', href: `${home}archivio`, testo: t.arch },
+            { id: 'linee-editoriali', href: `${home}linee-editoriali`, testo: t.linee },
+            { id: 'impressum', href: `${home}impressum`, testo: t.imp },
+            { id: 'privacy', href: `${home}privacy`, testo: t.priv },
+            { id: 'condizioni', href: `${home}condizioni`, testo: t.cond },
+          ], vociPagineScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label })).map(v => (
+            /^https?:/.test(v.href)
+              ? <a key={v.id} href={v.href} className={linkC}>{v.testo}</a>
+              : <LinkCasa key={v.id} esterno={isEventi} href={v.href} className={linkC}>{v.testo}</LinkCasa>
+          ))}
         </div>
 
         {/* social */}

@@ -40,6 +40,8 @@ export type Articolo = {
   /** Ordine manuale in prima pagina (digest home): numero piccolo = più in alto.
    *  null = automatico per data (dopo quelli fissati). Impostato dal pannello «Anteprima Home». */
   home_pos: number | null
+  /** Posto fissato nella rubrica (1..10, Regia del sito o editor; colonna rubrica_pos del gestionale); null = per data. */
+  rubrica_posto?: number | null
   cinema_cover: string | null
   /** Dimensione della foto in cima: 'piena' (a tutta pagina/full-bleed, default),
    *  'alta' | 'media' | 'bassa' (a tutta larghezza, altezze decrescenti) oppure
@@ -204,8 +206,15 @@ export function tuttiArticoli(): Articolo[] {
           const sorelle = rubricheSorelle(category_slug)
           if (sorelle && sorelle[lang]) category_slug = sorelle[lang]
         }
-        const pos = Number((a as { evidenza_pos?: unknown }).evidenza_pos)
-        const hp = Number((a as { home_pos?: unknown }).home_pos)
+        // Posizioni scelte nel gestionale (Regia del sito / editor), con scadenza: dopo
+        // posizione_fino (home) o rubrica_fino (rubrica) l'articolo torna nell'ordine per data.
+        // Vale dalla prima ricostruzione dopo la scadenza (al piu' tardi quella notturna).
+        const adesso = Date.now()
+        const valida = (fino: unknown) => typeof fino !== 'string' || !fino || !(Date.parse(fino) <= adesso)
+        const homeValida = valida((a as { posizione_fino?: unknown }).posizione_fino)
+        const pos = homeValida ? Number((a as { evidenza_pos?: unknown }).evidenza_pos) : NaN
+        const hp = homeValida ? Number((a as { home_pos?: unknown }).home_pos) : NaN
+        const rp = valida((a as { rubrica_fino?: unknown }).rubrica_fino) ? Number((a as { rubrica_posto?: unknown }).rubrica_posto) : NaN
         // Zona: esplicita dal gestionale, altrimenti dedotta dalla citta nel titolo/tag/sottotitolo
         // (cosi anche gli articoli gia pubblicati, non taggati, popolano l'edizione regionale).
         const rawReg = (a as { regione?: unknown }).regione
@@ -214,7 +223,7 @@ export function tuttiArticoli(): Articolo[] {
         const regione: Zona | null = zone[0] ?? null
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, date: a.date || "", category_slug }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null }
+        return { ...a, body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, date: a.date || "", category_slug }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -256,17 +265,31 @@ export function articoliItalia(lang: Lang, n = 6, giorni = 120): Articolo[] {
     .filter(a => !a.scaduto && !!a.date && new Date(a.date).getTime() >= limite && parlaDiItalia(a.title, a.subtitle, a.zone))
     .slice(0, n)
 }
-// Ordine della PRIMA PAGINA (digest home): prima gli articoli con `home_pos`
-// fissato a mano dal pannello «Anteprima Home» (numero piccolo = più in alto),
-// poi tutti gli altri per data (come già fa articoliByLang). Usata solo dalla home,
-// così rubriche/tag/autori restano ordinati per data.
+// Notizie della PRIMA PAGINA, per data. I posti fissati nella Regia del sito (home_pos =
+// numero del posto, 2..) li sistema components/HomeLocale.tsx con disponiPosti().
 export function articoliHome(lang: Lang): Articolo[] {
   // Mai in prima pagina un annuncio di un appuntamento gia' passato (vedi lib/scadenze.ts),
   // nemmeno se fissato a mano: resta online, raggiungibile da rubriche e ricerca.
-  const l = articoliByLang(lang).filter(a => !a.scaduto)
-  const fissati = l.filter(a => a.home_pos != null).sort((a, b) => (a.home_pos! - b.home_pos!))
-  const resto = l.filter(a => a.home_pos == null)
-  return [...fissati, ...resto]
+  return articoliByLang(lang).filter(a => !a.scaduto)
+}
+
+/**
+ * Mette ogni articolo fissato al suo posto esatto (posto(a) = indice 0-based, null = libero) e
+ * riempie i posti rimasti con gli altri, nell'ordine dato (per data). Due articoli sullo stesso
+ * posto: vince il piu' recente, l'altro torna tra i liberi.
+ */
+export function disponiPosti(lista: Articolo[], posto: (a: Articolo) => number | null, n = lista.length): Articolo[] {
+  const out: (Articolo | null)[] = new Array(Math.min(n, lista.length)).fill(null)
+  const fissati = new Set<string>()
+  for (const a of lista) {
+    const p = posto(a)
+    if (p == null || p < 0 || p >= out.length || out[p]) continue
+    out[p] = a; fissati.add(a.slug)
+  }
+  const liberi = lista.filter(a => !fissati.has(a.slug))
+  let k = 0
+  for (let i = 0; i < out.length; i++) if (!out[i]) out[i] = liberi[k++] || null
+  return [...(out.filter(Boolean) as Articolo[]), ...liberi.slice(k)]
 }
 export function articoloBySlug(slug: string): Articolo | undefined {
   return tuttiArticoli().find(a => a.slug === slug)

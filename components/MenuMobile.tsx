@@ -9,6 +9,7 @@ import { leggiMembro, type Membro } from '@/lib/membro'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { BASE_CONC } from '@/components/concorsi/lingua'
+import { personalizzaVoci, scorciatoieScelte } from '@/lib/impostazioni'
 
 // Menu del telefono a tutto schermo, disegno «premium» approvato da Cirano (22.10.2026):
 // barra con logo e X, ricerca, scorciatoie a tessere colorate, rubriche a righe, account,
@@ -60,13 +61,16 @@ export default function MenuMobile({ lang, pathname, isEventi, onClose }: { lang
 
   const casa = HOME_HREF[lang]
   const attiva = (href: string) => !!pathname && (pathname === href || pathname === href.replace(/\/$/, '') || pathname.startsWith(href.replace(/\/$/, '') + '/'))
-  const tessere = [
-    { href: `${casa}foto`, testo: m.foto, c: 'bg-[#fde8ec] text-[#b4122f] dark:bg-[#3a1820] dark:text-[#ff9aa8]', ico: <><rect x="3" y="6" width="18" height="14" rx="2.5" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l1.5-2.5h5L16 6" /></> },
-    { href: `${casa}eventi`, testo: m.eventi, c: 'bg-[#fdeedc] text-[#a4560b] dark:bg-[#36261a] dark:text-[#f2b26b]', ico: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17" /></> },
-    { href: `/${BASE_CONC[lang]}`, testo: t.concorsi, c: 'bg-[#e3f2e9] text-[#0a7343] dark:bg-[#16301f] dark:text-[#6fd6a4]', ico: <><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></> },
-    { href: `/rubrica/${LETTERE[lang].slug}`, testo: LETTERE[lang].voce, c: 'bg-[#e8eaf8] text-[#3b3f8f] dark:bg-[#23253f] dark:text-[#aab0ff]', ico: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6 8.5 7 8.5-7" /></> },
-    ...(LAVORO_PUBBLICO ? [{ href: `${casa}lavoro`, testo: m.lavoro, c: 'bg-[#efeae2] text-[#5b4a2e] dark:bg-[#2d2820] dark:text-[#e0c9a0]', ico: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></> }] : []),
+  // nomi, ordine e voci nuove dalla Regia del sito (Menu e pagine), come nell'header
+  const tessereBase = [
+    { id: 'foto', href: `${casa}foto`, testo: m.foto, c: 'bg-[#fde8ec] text-[#b4122f] dark:bg-[#3a1820] dark:text-[#ff9aa8]', ico: <><rect x="3" y="6" width="18" height="14" rx="2.5" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l1.5-2.5h5L16 6" /></> },
+    { id: 'eventi', href: `${casa}eventi`, testo: m.eventi, c: 'bg-[#fdeedc] text-[#a4560b] dark:bg-[#36261a] dark:text-[#f2b26b]', ico: <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17" /></> },
+    { id: 'concorsi', href: `/${BASE_CONC[lang]}`, testo: t.concorsi, c: 'bg-[#e3f2e9] text-[#0a7343] dark:bg-[#16301f] dark:text-[#6fd6a4]', ico: <><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" /></> },
+    { id: 'lettere', href: `/rubrica/${LETTERE[lang].slug}`, testo: LETTERE[lang].voce, c: 'bg-[#e8eaf8] text-[#3b3f8f] dark:bg-[#23253f] dark:text-[#aab0ff]', ico: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6 8.5 7 8.5-7" /></> },
+    ...(LAVORO_PUBBLICO ? [{ id: 'lavoro', href: `${casa}lavoro`, testo: m.lavoro, c: 'bg-[#efeae2] text-[#5b4a2e] dark:bg-[#2d2820] dark:text-[#e0c9a0]', ico: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></> }] : []),
   ]
+  const tessere = personalizzaVoci(tessereBase, scorciatoieScelte(lang),
+    v => ({ id: v.id, href: v.href, testo: v.label, c: 'bg-[#efeae2] text-[#3d3a33] dark:bg-[#2d2a26] dark:text-[#e6e0d6]', ico: <><path d="M9 6l6 6-6 6" /></> }))
   const ETI = 'font-sans text-[11.5px] font-bold uppercase tracking-[.14em] text-meta mb-2'
 
   return (
