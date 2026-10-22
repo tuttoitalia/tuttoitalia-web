@@ -7,7 +7,7 @@ import type { Lang } from '@/lib/i18n'
 import { TE, LOCALE, eventoPathL, dataConGiornoEv, dataRigaEv, meseAnnoEv, oraEv, nomeCitta, nomeCittaFiltro, nomePaese, nomeCategoria, luogoEv } from '@/lib/eventi-i18n'
 import { bandieraSrc } from '@/lib/bandiere'
 import { stileFotoCentrata } from '@/lib/foto-focus'
-import { imgProps } from '@/lib/img'
+import { imgProps, sizesCover } from '@/lib/img'
 import type { Evento } from '@/lib/eventi'
 import AvvisoArtista from '@/components/eventi/AvvisoArtista'
 
@@ -890,7 +890,7 @@ function CardMini({ e, cls = '' }: { e: Evento; cls?: string }) {
       <span className="block relative aspect-[4/5] rounded-[12px] overflow-hidden bg-night">
         {e.image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(e.image, '25vw', [240, 360, 480])} alt={e.title} loading="lazy"
+          <img {...imgProps(e.image, sizesCover(null, 0.8, [[null, 25, 'vw']]), [240, 360, 480, 640, 960])} alt={e.title} loading="lazy"
             style={stileFotoCentrata(e.focus, 0.8)} className="absolute inset-0 w-full h-full object-cover" />
         )}
       </span>

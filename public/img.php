@@ -15,7 +15,10 @@ $w = isset($_GET['w']) ? (int) $_GET['w'] : 0;
 // v=2 (20.10.2026): qualita' WebP 85 invece di 78 (le foto nelle card si vedevano impastate).
 // La versione sta nell'URL perche' le risposte sono "immutable": cambia URL, il browser riscarica.
 $v = isset($_GET['v']) ? (int) $_GET['v'] : 1;
-$qualita = $v >= 2 ? 85 : 78;
+// v=3 (22.10.2026): le foto restavano morbide (es. hero delle rubriche). GD riduce con un filtro
+// bilineare e il WebP dimezza il colore: i bordi rossi/bianchi delle grafiche si impastavano.
+// Ora Imagick: riduzione Lanczos, leggera maschera di contrasto, qualita' 90 e "sharp YUV".
+$qualita = $v >= 3 ? 90 : ($v >= 2 ? 85 : 78);
 $p = parse_url($u);
 $host = strtolower($p['host'] ?? '');
 if (!$u || !in_array($p['scheme'] ?? '', ['http', 'https'], true) || !in_array($host, $AMMESSI, true)) { http_response_code(400); exit('url non ammesso'); }
@@ -24,7 +27,7 @@ $lw = $LARGHEZZE[count($LARGHEZZE) - 1];
 foreach ($LARGHEZZE as $x) { if ($x >= $w) { $lw = $x; break; } }
 
 $dir = __DIR__ . '/img-cache';
-$nome = sha1($u) . '-' . $lw . ($v >= 2 ? '-q85' : '') . '.webp';
+$nome = sha1($u) . '-' . $lw . ($v >= 3 ? '-q90s' : ($v >= 2 ? '-q85' : '')) . '.webp';
 $file = $dir . '/' . $nome;
 $originale = function () use ($u) { header('Location: ' . $u, true, 302); header('Cache-Control: public, max-age=3600'); exit; };
 
@@ -45,6 +48,33 @@ if (!is_file($file)) {
       if (@file_put_contents($t, $dati) !== false) @rename($t, $orig);
     }
   }
+  if ($v >= 3 && class_exists('Imagick')) {
+    try {
+      $im = new Imagick();
+      $im->readImageBlob($dati);
+      if ($im->getNumberImages() > 1) $im = $im->coalesceImages()->getImage();
+      if (method_exists($im, 'autoOrient')) $im->autoOrient();
+      if ($im->getImageColorspace() === Imagick::COLORSPACE_CMYK) $im->transformImageColorspace(Imagick::COLORSPACE_SRGB);
+      $ow = $im->getImageWidth();
+      // mai ingrandire: se l'originale e' piu' stretto si converte solo in WebP
+      if ($ow > $lw) {
+        $im->resizeImage($lw, 0, Imagick::FILTER_LANCZOS, 1);
+        // ridotta: un filo di nitidezza per compensare la morbidezza della riduzione
+        $im->unsharpMaskImage(0, 0.6, 0.6, 0.02);
+      }
+      $im->stripImage();
+      $im->setImageFormat('webp');
+      $im->setImageCompressionQuality($qualita);
+      $im->setOption('webp:method', '6');
+      $im->setOption('webp:use-sharp-yuv', 'true');
+      $tmp = $file . '.' . getmypid() . '.tmp';
+      if (@file_put_contents($tmp, $im->getImagesBlob()) === false) $originale();
+      @rename($tmp, $file);
+      $im->clear();
+    } catch (Throwable $e) { /* si ripiega su GD qui sotto */ }
+  }
+}
+if (!is_file($file)) {
   $img = @imagecreatefromstring($dati);
   if (!$img) $originale();
   $ow = imagesx($img); $oh = imagesy($img);

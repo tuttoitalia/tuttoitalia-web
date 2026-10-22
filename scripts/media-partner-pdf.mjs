@@ -35,7 +35,7 @@ for (const e of futuri) {
   visti.add(k); scelti.push({ src, t: e.title })
   if (scelti.length >= 8) break
 }
-const resize = u => (/^https:\/\/www\.tuttoitalia\.ch\/img\.php/.test(u) ? u : `https://www.tuttoitalia.ch/img.php?u=${encodeURIComponent(u)}&w=380&v=2`)
+const resize = u => (/^https:\/\/www\.tuttoitalia\.ch\/img\.php/.test(u) ? u : `https://www.tuttoitalia.ch/img.php?u=${encodeURIComponent(u)}&w=380&v=3`)
 const poster = []
 for (const p of scelti) {
   try {

@@ -293,7 +293,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         {(() => { const m = fotoMini(a, 1); return m && (
                           <span className="block shrink-0 w-[92px] h-[92px] xl:w-[104px] xl:h-[104px] rounded-[12px] overflow-hidden bg-line">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img {...imgProps(m.src, '208px', [160, 320])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" style={m.pos} />
+                            <img {...imgProps(m.src, '208px', [160, 320, 480])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" style={m.pos} />
                           </span>
                         ) })()}
                         <span className="min-w-0">
@@ -325,7 +325,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     </span>
                     <span className="block shrink-0 w-[104px] h-[78px] rounded-[12px] overflow-hidden bg-line">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {(() => { const m = fotoMini(a, 4 / 3)!; return <img {...imgProps(m.src, '208px', [160, 320])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} /> })()}
+                      {(() => { const m = fotoMini(a, 4 / 3)!; return <img {...imgProps(m.src, '208px', [160, 320, 480])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} /> })()}
                     </span>
                   </Link>
                 ))}

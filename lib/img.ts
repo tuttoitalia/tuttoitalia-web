@@ -12,8 +12,9 @@ const ridimensionabile = (src: string | null | undefined): src is string =>
 /** URL della foto alla larghezza `w` (px reali). */
 export function imgW(src: string | null | undefined, w: number): string {
   if (!src) return ''
-  // v=2: qualita' WebP 85 (public/img.php); cambiando URL i browser non riusano le vecchie copie
-  return ridimensionabile(src) ? `${RESIZER}?u=${encodeURIComponent(src)}&w=${w}&v=2` : src
+  // v=3: riduzione Lanczos + nitidezza + WebP 90 "sharp YUV" (public/img.php, 22.10.2026);
+  // cambiando URL i browser non riusano le vecchie copie morbide
+  return ridimensionabile(src) ? `${RESIZER}?u=${encodeURIComponent(src)}&w=${w}&v=3` : src
 }
 
 /** srcset con piu' larghezze: il browser sceglie quella giusta per schermo e densita'. */
