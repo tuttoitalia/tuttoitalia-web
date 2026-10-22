@@ -107,7 +107,7 @@ export default function Contatti({ lang }: { lang: Lang }) {
             <dl className="mt-[18px] grid grid-cols-2 gap-2.5">
               <div className="rounded-xl border border-line bg-card px-3.5 py-3">
                 <dt className="font-sans text-[12.5px] leading-4 text-meta">{t.visitatori}</dt>
-                <dd className="mt-1 font-sans font-black text-[24px] tracking-[-.02em] text-ink tabular-nums">95&apos;000</dd>
+                <dd className="mt-1 font-sans font-black text-[24px] tracking-[-.02em] text-ink tabular-nums">114&apos;000</dd>
               </div>
               <div className="rounded-xl border border-line bg-card px-3.5 py-3">
                 <dt className="font-sans text-[12.5px] leading-4 text-meta">{t.italiani}</dt>
