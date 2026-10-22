@@ -156,7 +156,8 @@ export default function BannerSlot({
   slot: string
   variant?: BannerVariant
   lang?: string
-  label?: 'top' | 'bottom' | 'none'
+  /** 'lato': scritta piccola a destra del banner, in basso (banner TOP sopra la testata) */
+  label?: 'top' | 'bottom' | 'none' | 'lato'
   className?: string
   /** riquadro distinto attorno all'inserto (come "WERBUNG" di 20min): usa nei banner dentro l'articolo */
   boxed?: boolean
@@ -317,7 +318,7 @@ export default function BannerSlot({
   // Sul telefono la fascia ha anche un margine di 12 px, cosi' il grigio si vede sempre (Cirano).
   // "boxed" resta accettato dalle pagine ma non disegna piu' un riquadro.
   const boxClass = ''
-  const fascia = incorniciato ? ' ad-fondo p-3 sm:p-0' : ''
+  const fascia = incorniciato ? (label === 'lato' ? ' ad-fondo px-3 pb-3 sm:p-0' : ' ad-fondo p-3 sm:p-0') : ''
 
   // Proporzione della cornice in testata sul telefono: quella del creativo mostrato (vedi LEADER_BOX).
   let leaderStyle: React.CSSProperties | undefined
@@ -336,8 +337,16 @@ export default function BannerSlot({
   const interno = (
     <>
       {/* Scritta sempre SOPRA il banner, come su 20 Minuten ("bottom" compreso) */}
-      {label !== 'none' && <div className="mb-2.5">{adLabel}</div>}
-      <div className={`flex justify-center${fascia}`}>{variant === 'leaderboard' ? <div className={LEADER_BOX} style={leaderStyle}>{content}</div> : content}</div>
+      {label !== 'none' && label !== 'lato' && <div className="mb-2.5">{adLabel}</div>}
+      {label === 'lato' ? (
+        // Banner TOP (Cirano, 22.10.2026): niente filetto sopra, la scritta a destra del banner in basso
+        <div className={`flex flex-col sm:flex-row sm:items-end justify-center gap-1 sm:gap-2${fascia}`}>
+          {variant === 'leaderboard' ? <div className={`${LEADER_BOX} min-w-0`} style={leaderStyle}>{content}</div> : content}
+          <span className="ad-lato self-end sm:self-auto">{LABEL[lang] || LABEL.it}</span>
+        </div>
+      ) : (
+        <div className={`flex justify-center${fascia}`}>{variant === 'leaderboard' ? <div className={LEADER_BOX} style={leaderStyle}>{content}</div> : content}</div>
+      )}
     </>
   )
   // Con una destinazione, la cornice intera e' il link: si clicca ovunque nel riquadro.

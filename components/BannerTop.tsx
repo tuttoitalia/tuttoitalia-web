@@ -13,9 +13,10 @@ export default function BannerTop() {
   const pathname = usePathname()
   if (!bannerTopVisibile(pathname)) return null
   return (
-    <section className="bg-line/60 pt-3 pb-3">
+    // Attaccato al bordo alto della finestra: niente spazio sopra (Cirano, 22.10.2026)
+    <section className="bg-line/60 pt-0 pb-2 sm:pb-3">
       <div className="container-tt">
-        <BannerSlot slot="top-leaderboard" variant="leaderboard" label="bottom" />
+        <BannerSlot slot="top-leaderboard" variant="leaderboard" label="lato" />
       </div>
     </section>
   )
