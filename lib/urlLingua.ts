@@ -24,7 +24,7 @@ import { linguaDaPercorsoConc, BASE_CONC } from '@/components/concorsi/lingua'
 // Tutte le pagine che esistono anche in /de /fr /en: cambiando lingua si resta sulla stessa pagina.
 // Aggiunte il 21.10.2026 (prima Segnala un evento, Foto, Membri... rimandavano alla home).
 const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'pubblicita', 'ricerca', 'team', 'linee-editoriali', 'lavora-con-noi', 'ultime-news', 'archivio', 'tags',
-  'segnala-evento', 'foto', 'membri', 'condizioni', 'mercatino', 'incontri', 'immobiliare', 'case-vacanza', 'alimentazione', 'beauty', 'benessere', 'sport-coni']
+  'segnala-evento', 'foto', 'membri', 'condizioni', 'mercatino', 'incontri', 'immobiliare', 'case-vacanza', 'alimentazione', 'beauty', 'benessere', 'sport-coni', 'diventa-media-partner']
 
 const PREFISSI: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
 
