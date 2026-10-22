@@ -88,8 +88,9 @@ export function oraEv(ora: string | null | undefined, lang: Lang): string {
 }
 
 // ─── Nomi di citta', paesi, categorie ───────────────────────────────────────
-type Nome = { it: string; de: string; fr: string; en: string }
-const n = (it: string, de: string, fr: string, en: string): Nome => ({ it, de, fr, en })
+type Nome = { it: string; de: string; fr: string; en: string; alt?: string[] }
+// alt: altre grafie (lingua del posto) con cui la citta' arriva dalle fonti dei tour
+const n = (it: string, de: string, fr: string, en: string, ...alt: string[]): Nome => ({ it, de, fr, en, ...(alt.length ? { alt } : {}) })
 
 // Citta' che non si scrivono uguale in tutte le lingue. Si cerca per qualunque variante:
 // a database ci sono sia "Vienna" sia "Wien", sia "Monaco" sia "München".
@@ -115,7 +116,7 @@ const CITTA: Nome[] = [
   n('Venezia', 'Venedig', 'Venise', 'Venice'), n('Genova', 'Genua', 'Gênes', 'Genoa'),
   n('Città del Messico', 'Mexiko-Stadt', 'Mexico', 'Mexico City'), n('San Paolo', 'São Paulo', 'São Paulo', 'São Paulo'),
   n('Varsavia', 'Warschau', 'Varsovie', 'Warsaw'), n('Praga', 'Prag', 'Prague', 'Prague'),
-  n('Lisbona', 'Lissabon', 'Lisbonne', 'Lisbon'), n('Atene', 'Athen', 'Athènes', 'Athens'),
+  n('Lisbona', 'Lissabon', 'Lisbonne', 'Lisbon', 'Lisboa'), n('Atene', 'Athen', 'Athènes', 'Athens'),
   n('Copenaghen', 'Kopenhagen', 'Copenhague', 'Copenhagen'), n('Anversa', 'Antwerpen', 'Anvers', 'Antwerp'),
   // aggiunte con la pulizia delle citta' a database (21.10.2026)
   n('Barcellona', 'Barcelona', 'Barcelone', 'Barcelona'), n('Salisburgo', 'Salzburg', 'Salzbourg', 'Salzburg'),
@@ -123,6 +124,13 @@ const CITTA: Nome[] = [
   n('Murten', 'Murten', 'Morat', 'Murten'), n('Edimburgo', 'Edinburgh', 'Édimbourg', 'Edinburgh'), n('Cracovia', 'Krakau', 'Cracovie', 'Krakow'),
   n('Lione', 'Lyon', 'Lyon', 'Lyon'), n('Lipsia', 'Leipzig', 'Leipzig', 'Leipzig'), n('Tolone', 'Toulon', 'Toulon', 'Toulon'),
   n('Zagabria', 'Zagreb', 'Zagreb', 'Zagreb'), n('Belgrado', 'Belgrad', 'Belgrade', 'Belgrade'), n('Bucarest', 'Bukarest', 'Bucarest', 'Bucharest'),
+  // citta' dei calendari tour (22.10.2026): grafie del sito ufficiale dell'artista
+  n('Nizza', 'Nizza', 'Nice', 'Nice'), n('Göteborg', 'Göteborg', 'Göteborg', 'Gothenburg'),
+  n('Lione-Décines', 'Lyon-Décines', 'Lyon-Décines', 'Lyon-Décines', 'Decines', 'Décines-Charpieu'),
+  n('L\'Aia', 'Den Haag', 'La Haye', 'The Hague'), n('Siviglia', 'Sevilla', 'Séville', 'Seville'),
+  n('Marsiglia', 'Marseille', 'Marseille', 'Marseille'), n('Tolosa', 'Toulouse', 'Toulouse', 'Toulouse'), n('Strasburgo', 'Straßburg', 'Strasbourg', 'Strasbourg'),
+  n('Mosca', 'Moskau', 'Moscou', 'Moscow'), n('Lubiana', 'Ljubljana', 'Ljubljana', 'Ljubljana'),
+  n('Medellín', 'Medellín', 'Medellín', 'Medellín'),
 ]
 
 const PAESI: Record<string, Nome & { inDe: string; inFr: string; inEn: string }> = {
@@ -189,17 +197,22 @@ const CATEGORIE: Record<string, Nome> = {
 export function nomeCitta(c: string | null | undefined, lang: Lang): string {
   if (!c) return ''
   if (lang === 'it') return c
-  const k = c.trim().toLowerCase()
-  const r = CITTA.find(x => x.it.toLowerCase() === k || x.de.toLowerCase() === k || x.fr.toLowerCase() === k || x.en.toLowerCase() === k)
+  const r = trovaCitta(c)
   return r ? r[lang] : c
 }
 // Come nomeCitta, ma anche in italiano porta le grafie straniere al nome italiano
-// ("Lausanne" -> "Losanna"): serve ai filtri del calendario, una voce per citta'.
+// ("Lausanne" -> "Losanna", "Lisboa" -> "Lisbona"): serve ai filtri e alla tabella del
+// calendario tour, dove le citta' arrivano scritte come sul sito ufficiale dell'artista.
 export function nomeCittaFiltro(c: string | null | undefined, lang: Lang): string {
   if (!c) return ''
-  const k = c.trim().toLowerCase()
-  const r = CITTA.find(x => x.it.toLowerCase() === k || x.de.toLowerCase() === k || x.fr.toLowerCase() === k || x.en.toLowerCase() === k)
+  const r = trovaCitta(c)
   return r ? r[lang] : c.trim()
+}
+// Confronto senza maiuscole ne' accenti: le fonti scrivono "Goteborg", "Sao Paulo", "Decines"
+const chiaveCitta = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase()
+function trovaCitta(c: string): Nome | undefined {
+  const k = chiaveCitta(c)
+  return CITTA.find(x => [x.it, x.de, x.fr, x.en, ...(x.alt || [])].some(v => chiaveCitta(v) === k))
 }
 export function nomePaese(p: string | null | undefined, lang: Lang): string {
   if (!p) return ''

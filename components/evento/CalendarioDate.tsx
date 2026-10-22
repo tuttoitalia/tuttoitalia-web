@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import Link from 'next/link'
 import type { RigaTour } from '@/lib/artista-evento'
 import type { Lang } from '@/lib/i18n'
-import { TE, eventoPathL, dataTabellaEv, dataConGiornoEv, nomeCitta, nomePaese, oraEv } from '@/lib/eventi-i18n'
+import { TE, eventoPathL, dataTabellaEv, dataConGiornoEv, nomeCittaFiltro, nomePaese, oraEv } from '@/lib/eventi-i18n'
 import { bandieraSrc } from '@/lib/bandiere'
 
 // Tabella "Prossime date" dell'artista. Tutte le righe stanno nell'HTML statico, leggibili
@@ -81,7 +81,8 @@ export default function CalendarioDate({ nome, righe, aggiornato, sitoWeb, lang 
             <tbody>
               {righe.map((r, i) => {
                 const d = dataTabellaEv(r.data, lang)
-                const nomeC = nomeCitta(r.citta, lang)
+                // anche in italiano: le date dei tour arrivano come le scrive l'artista ("Lisboa", "Paris")
+                const nomeC = nomeCittaFiltro(r.citta, lang)
                 const st = STATO[r.stato]
                 const citta = r.eventoSlug && !r.corrente
                   ? <Link href={eventoPathL(r.eventoSlug, lang)} className="ev-link-riga">{nomeC}</Link>
