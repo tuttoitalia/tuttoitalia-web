@@ -10,6 +10,8 @@ import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { anniArchivio } from '@/lib/archivio'
 import { tuttiEventi, eventiArchivio, eventoUrl } from '@/lib/eventi'
 import { tuttiHub, eventiDelHub, hubUrl } from '@/lib/eventi-hub'
+import { elencoArtisti, schedaArtista } from '@/lib/artista-evento'
+import { artistiUrlL } from '@/lib/eventi-i18n'
 import { tuttiConcorsi, faseConcorso } from '@/lib/concorsi'
 import { LINGUE_CONC, percorsoConc } from '@/components/concorsi/lingua'
 
@@ -201,5 +203,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(l === 'it' ? {} : { priority: Math.round(((v.priority ?? 0.5) - 0.1) * 10) / 10 }),
     alternates: { languages: lingue(v.url) },
   })))
-  return [...statiche, ...rubriche, ...archivio, ...eventiLingue, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
+  // Pagine degli artisti (/artisti, /artisti/<slug>) nelle quattro lingue; fuori quelle senza
+  // date, articoli ne' eventi passati, che sono noindex (vedi components/artisti/PaginaArtista.tsx)
+  let artisti: MetadataRoute.Sitemap = []
+  try {
+    const voci = elencoArtisti()
+    const conContenuto = voci.filter(v => {
+      const a = schedaArtista(v.slug, { maxArticoli: 0, maxGallerie: 0 })
+      return !!a && (a.date.length > 0 || a.articoliTotale > 0 || a.passati.length > 0)
+    })
+    const pagine = [
+      ...(voci.length ? [{ resto: '', priority: 0.7 }] : []),
+      ...conContenuto.map(v => ({ resto: `/${v.slug}`, priority: 0.7 })),
+    ]
+    artisti = pagine.flatMap(p => {
+      const lingue = Object.fromEntries((['it', 'de', 'fr', 'en'] as const).map(l => [l, artistiUrlL(l, p.resto)]))
+      return (['it', 'de', 'fr', 'en'] as const).map(l => ({
+        url: lingue[l], changeFrequency: 'daily' as const,
+        priority: l === 'it' ? p.priority : Math.round((p.priority - 0.1) * 10) / 10,
+        alternates: { languages: lingue },
+      }))
+    })
+  } catch { artisti = [] }
+  return [...statiche, ...rubriche, ...archivio, ...eventiLingue, ...artisti, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
 }

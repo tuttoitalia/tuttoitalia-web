@@ -66,6 +66,8 @@ export type DatiArtista = {
   /** Gallerie fotografiche di eventi passati dell'artista (articoli con foto), piu' recenti prima. */
   gallerie: GalleriaArtista[]
   sitoWeb: string | null
+  /** Slug della pagina /artisti/<slug> se l'artista e' nel gestionale (artisti.json). */
+  paginaArtista: string | null
 }
 
 // ─── Lettura difensiva dei file in content/ ──────────────────────────────────
@@ -471,14 +473,15 @@ function eventiPerArtista(): Map<string, Evento[]> {
  * Unione delle date: eventi futuri del calendario del sito (qualsiasi paese) + righe del
  * gestionale (manuali o lette dalle fonti ufficiali). A parita' di data vince la scheda del
  * sito, arricchita con tour, biglietti e orario della riga se mancano.
+ * `e`: la scheda evento che si sta guardando (la sua riga e' "corrente"); null sulla pagina artista.
  */
-function dateTour(e: Evento, id: IdentitaArtista, oggi: string): RigaTour[] {
+function dateTour(e: Evento | null, chiave: string, oggi: string): RigaTour[] {
   const righe: RigaTour[] = []
-  const eventi = (eventiPerArtista().get(id.chiave) || []).filter(x => (x.date || '') >= oggi)
-  if ((e.date || '') >= oggi && !eventi.some(x => x.slug === e.slug)) eventi.push(e) // la pagina stessa c'e' sempre
-  for (const x of eventi) righe.push(rigaDaEvento(x, x.slug === e.slug))
+  const eventi = (eventiPerArtista().get(chiave) || []).filter(x => (x.date || '') >= oggi)
+  if (e && (e.date || '') >= oggi && !eventi.some(x => x.slug === e.slug)) eventi.push(e) // la pagina stessa c'e' sempre
+  for (const x of eventi) righe.push(rigaDaEvento(x, !!e && x.slug === e.slug))
 
-  for (const g of righeTour().get(id.chiave) || []) {
+  for (const g of righeTour().get(chiave) || []) {
     if (g.data < oggi) continue
     const gemella = righe.find(r => stessaData(r, g)) ?? gemellaPerPaese(righe, g)
     if (gemella) {
@@ -562,22 +565,11 @@ export function datiArtista(e: Evento, opzioni?: { maxArticoli?: number; maxGall
 
   const id = identitaArtista(e.title)
   const anag = anagraficaDi(id)
-  const date = dateTour(e, id, oggi)
+  const date = dateTour(e, id.chiave, oggi)
   const { tour, tappa } = tourEtappa(e, anag, date, oggi)
 
   const articoli = articoliDi(soggettiDaNome(id.nome, anag?.alias || []))
-  // Gallerie: articoli con almeno 3 foto, gia' usciti, che sono il resoconto di un evento di
-  // questo artista (vedi galleriaDiEvento). Sono "gallerie di eventi passati": le foto
-  // promozionali di un concerto ancora da venire non lo sono.
-  const gallerie: GalleriaArtista[] = []
-  const artistiCitati = artistiPerArticolo()
-  for (const x of articoli) {
-    if (gallerie.length >= maxGallerie) break
-    const foto = (x.a.gallery || []).filter(u => typeof u === 'string' && u)
-    if (foto.length < 3 || (x.data && x.data > oggi) || !galleriaDiEvento(x, foto.length)) continue
-    if ((artistiCitati.get(x.a.slug) || 0) >= 2) continue
-    gallerie.push({ slug: x.a.slug, title: x.a.title, date: x.a.date || null, cover: foto[0], count: foto.length, images: foto })
-  }
+  const gallerie = gallerieDi(articoli, oggi, maxGallerie)
 
   return {
     nome: id.nome,
@@ -591,5 +583,131 @@ export function datiArtista(e: Evento, opzioni?: { maxArticoli?: number; maxGall
     tagSlug: paginaTag(id, anag),
     gallerie,
     sitoWeb: anag?.sitoWeb ?? null,
+    paginaArtista: anag?.slug ?? null,
+  }
+}
+
+// Gallerie: articoli con almeno 3 foto, gia' usciti, che sono il resoconto di un evento di
+// questo artista (vedi galleriaDiEvento). Sono "gallerie di eventi passati": le foto
+// promozionali di un concerto ancora da venire non lo sono.
+function gallerieDi(articoli: ArticoloIx[], oggi: string, max: number): GalleriaArtista[] {
+  const gallerie: GalleriaArtista[] = []
+  const artistiCitati = artistiPerArticolo()
+  for (const x of articoli) {
+    if (gallerie.length >= max) break
+    const foto = (x.a.gallery || []).filter(u => typeof u === 'string' && u)
+    if (foto.length < 3 || (x.data && x.data > oggi) || !galleriaDiEvento(x, foto.length)) continue
+    if ((artistiCitati.get(x.a.slug) || 0) >= 2) continue
+    gallerie.push({ slug: x.a.slug, title: x.a.title, date: x.a.date || null, cover: foto[0], count: foto.length, images: foto })
+  }
+  return gallerie
+}
+
+// ─── Pagine /artisti ─────────────────────────────────────────────────────────
+// Una pagina per ogni artista del gestionale (artisti.json), sempre online: anche quando
+// l'artista non ha date in programma restano articoli, foto ed eventi gia' passati.
+
+export type SchedaArtista = {
+  slug: string
+  nome: string
+  sitoWeb: string | null
+  tour: { nome: string | null; descrizione: string | null } | null
+  /** Tutte le prossime date nel mondo (eventi del sito + gestionale), nessuna "corrente". */
+  date: RigaTour[]
+  /** Eventi del calendario di tuttoitalia: in programma e gia' svolti (piu' recenti prima). */
+  eventi: Evento[]
+  passati: Evento[]
+  articoli: Articolo[]
+  articoliTotale: number
+  tagSlug: string | null
+  gallerie: GalleriaArtista[]
+  /** Foto d'artista presa dal suo evento piu' vicino (o piu' recente), se c'e'. */
+  foto: string | null
+}
+
+export type VoceArtista = {
+  slug: string
+  nome: string
+  foto: string | null
+  date: number
+  prossima: RigaTour | null
+  /** Prima data in Svizzera, se ce n'e' una. */
+  svizzera: RigaTour | null
+}
+
+const _passatiPer = new Map<string, Evento[]>()
+let _passatiPronti = false
+function eventiPassatiDi(chiave: string, oggi: string): Evento[] {
+  if (!_passatiPronti) {
+    _passatiPronti = true
+    for (const e of eventiConArchivio()) {
+      if (!e.date || !e.title || e.date >= oggi) continue
+      const k = identitaArtista(e.title).chiave
+      if (!_passatiPer.has(k)) _passatiPer.set(k, [])
+      _passatiPer.get(k)!.push(e)
+    }
+    for (const l of _passatiPer.values()) l.sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  }
+  return _passatiPer.get(chiave) || []
+}
+
+function fotoArtista(eventi: Evento[], passati: Evento[]): string | null {
+  for (const e of [...eventi, ...passati]) {
+    const f = e.headerImage || e.image
+    if (f) return f
+  }
+  return null
+}
+
+/** Slug di tutte le pagine artista (una per anagrafica del gestionale). */
+export function slugArtisti(): string[] {
+  return [...new Set(anagrafiche().map(a => a.slug))]
+}
+
+/** Tutti gli artisti del gestionale, in ordine alfabetico, con il riassunto delle prossime date. */
+export function elencoArtisti(opzioni?: { oggi?: string }): VoceArtista[] {
+  const oggi = opzioni?.oggi || oggiZurigo()
+  const visti = new Set<string>()
+  const out: VoceArtista[] = []
+  for (const a of anagrafiche()) {
+    if (visti.has(a.slug)) continue
+    visti.add(a.slug)
+    const date = dateTour(null, a.slug, oggi).filter(r => r.stato !== 'annullata')
+    const eventi = (eventiPerArtista().get(a.slug) || []).filter(x => (x.date || '') >= oggi)
+    out.push({
+      slug: a.slug, nome: a.nome,
+      foto: fotoArtista(eventi, eventiPassatiDi(a.slug, oggi)),
+      date: date.length,
+      prossima: date[0] ?? null,
+      svizzera: date.find(r => r.paese === 'Svizzera') ?? null,
+    })
+  }
+  return out.sort((x, y) => x.nome.localeCompare(y.nome, 'it'))
+}
+
+/** Dati della pagina /artisti/<slug>; null se l'artista non e' nel gestionale. */
+export function schedaArtista(slug: string, opzioni?: { maxArticoli?: number; maxGallerie?: number; oggi?: string }): SchedaArtista | null {
+  const anag = anagrafiche().find(a => a.slug === slug)
+  if (!anag) return null
+  const oggi = opzioni?.oggi || oggiZurigo()
+  const eventi = (eventiPerArtista().get(anag.slug) || []).filter(x => (x.date || '') >= oggi)
+    .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+  const passati = eventiPassatiDi(anag.slug, oggi)
+  const articoli = articoliDi(soggettiDaNome(anag.nome, anag.alias))
+  const id: IdentitaArtista = { nome: anag.nome, slug: slugTag(anag.nome), derivato: anag.nome, anagrafica: anag.slug, chiave: anag.slug }
+  const tour = anag.tourCorrente || anag.tourDescrizione ? { nome: anag.tourCorrente, descrizione: anag.tourDescrizione } : null
+  return {
+    slug: anag.slug,
+    nome: anag.nome,
+    sitoWeb: anag.sitoWeb,
+    tour,
+    date: dateTour(null, anag.slug, oggi),
+    eventi,
+    passati,
+    articoli: articoli.slice(0, Math.max(0, opzioni?.maxArticoli ?? 12)).map(x => x.a),
+    articoliTotale: articoli.length,
+    tagSlug: paginaTag(id, anag),
+    gallerie: gallerieDi(articoli, oggi, Math.max(0, opzioni?.maxGallerie ?? 6)),
+    foto: fotoArtista(eventi, passati),
   }
 }

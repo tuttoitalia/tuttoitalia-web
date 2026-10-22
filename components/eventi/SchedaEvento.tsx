@@ -8,8 +8,9 @@ import { fmtData } from '@/lib/content'
 import type { Lang } from '@/lib/i18n'
 import { hubBySlug, hubPath, hubUrl, titoloHub, slugifyHub, type Hub } from '@/lib/eventi-hub'
 import {
-  TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL, dataEv, oraEv, nomeCitta, nomeCategoria,
+  TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL, dataEv, oraEv, nomeCitta, nomeCategoria, artistiPathL,
 } from '@/lib/eventi-i18n'
+import { TA } from '@/components/artisti/testi-artisti'
 import BannerSlot from '@/components/BannerSlot'
 import AltriEventi from '@/components/evento/AltriEventi'
 import { datiArtista, type DatiArtista, type StatoDataTour } from '@/lib/artista-evento'
@@ -469,6 +470,15 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
         {/* ===== Sezioni a tutta larghezza: si mostrano solo se hanno qualcosa ===== */}
         {d && haCalendario && (
           <CalendarioDate nome={d.nome} righe={righe} aggiornato={aggiornato} sitoWeb={d.sitoWeb} lang={lang} />
+        )}
+        {/* pagina dell'artista (/artisti/<slug>), sempre online: c'e' solo per gli artisti del gestionale */}
+        {d?.paginaArtista && (
+          <p className={haCalendario ? 'mt-4' : 'mt-14'}>
+            <Link href={artistiPathL(lang, `/${d.paginaArtista}`)}
+              className="inline-flex items-center gap-2 font-sans font-bold text-[16px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">
+              {TA[lang].paginaArtista(d.nome)} <IcFreccia size={15} />
+            </Link>
+          </p>
         )}
         {d && articoli.length > 0 && (
           <div id="articoli" className={SCROLL}>

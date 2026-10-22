@@ -22,6 +22,19 @@ export const eventiUrlL = (lang: Lang, resto = '') => `${BASE}${eventiPathL(lang
 export const eventoPathL = (slug: string, lang: Lang) => eventiPathL(lang, `/${slug}`)
 export const eventoUrlL = (slug: string, lang: Lang) => eventiUrlL(lang, `/${slug}`)
 
+/** /artisti, /de/artisti/laura-pausini...: pagine degli artisti del gestionale */
+export const artistiPathL = (lang: Lang, resto = '') => `${PREFISSO_LINGUA[lang]}/artisti${resto}`
+export const artistiUrlL = (lang: Lang, resto = '') => `${BASE}${artistiPathL(lang, resto)}`
+export function alternatesArtisti(lang: Lang, resto = '') {
+  return {
+    canonical: artistiUrlL(lang, resto),
+    languages: {
+      it: artistiUrlL('it', resto), de: artistiUrlL('de', resto), fr: artistiUrlL('fr', resto), en: artistiUrlL('en', resto),
+      'x-default': artistiUrlL('it', resto),
+    },
+  }
+}
+
 /** canonical + hreflang di una pagina eventi che esiste in tutte e quattro le lingue */
 export function alternatesEventi(lang: Lang, resto = '') {
   return {

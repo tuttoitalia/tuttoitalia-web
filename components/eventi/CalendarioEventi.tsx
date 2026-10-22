@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { tuttiEventi, eventoUrl, eventiArchivio, eventoInLingua, EVENTI_BASE } from '@/lib/eventi'
 import { tuttiHub, hubPath, titoloHub, eventiDelHub, type HubTipo } from '@/lib/eventi-hub'
 import type { Lang } from '@/lib/i18n'
-import { TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL, nomeCitta, dataEv } from '@/lib/eventi-i18n'
+import { TE, OG_LOCALE, alternatesEventi, eventiPathL, eventiUrlL, eventoUrlL, nomeCitta, dataEv, artistiPathL } from '@/lib/eventi-i18n'
+import { elencoArtisti, type VoceArtista } from '@/lib/artista-evento'
+import { TA } from '@/components/artisti/testi-artisti'
 import EventiCalendario from '@/components/EventiCalendario'
 import FaqSezione from '@/components/FaqSezione'
 import { CorpoArchivio } from '@/components/eventi/ArchivioEventi'
@@ -227,10 +229,31 @@ function IndiceHub({ lang }: { lang: Lang }) {
     .map(s => ({ ...s, hubs: tuttiHub(s.tipo).filter(h => eventiDelHub(h).length > 0) }))
     .filter(s => s.hubs.length > 0)
   const archivio = eventiArchivio()
-  if (!sezioni.length && !archivio.length) return null
+  let artisti: VoceArtista[] = []
+  try { artisti = elencoArtisti() } catch { artisti = [] }
+  if (!sezioni.length && !archivio.length && !artisti.length) return null
+  const ta = TA[lang]
 
   return (
     <div className="container-tt mt-14 mb-10">
+      {artisti.length > 0 && (
+        // pagine /artisti/<slug>: tutte le date dell'artista, anche senza eventi qui
+        <section className="mb-10">
+          <div className="bordered-title"><h2 className="bt-heading">{ta.artisti}</h2></div>
+          <div className="flex flex-wrap gap-2">
+            <Link href={artistiPathL(lang)}
+              className="font-sans text-[14px] font-semibold border border-ink rounded-full px-4 py-2 text-ink hover:border-[#0a7343] hover:text-[#0a7343] transition-colors">
+              {ta.tuttiGliArtisti}<span className="text-corpo/60 ml-1.5">{artisti.length}</span>
+            </Link>
+            {artisti.map(v => (
+              <Link key={v.slug} href={artistiPathL(lang, `/${v.slug}`)}
+                className="font-sans text-[14px] border border-line rounded-full px-4 py-2 text-ink hover:border-[#0a7343] hover:text-[#0a7343] transition-colors">
+                {v.nome}{v.date > 0 && <span className="text-corpo/60 ml-1.5">{v.date}</span>}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       {archivio.length > 0 && (
         // Collegamento vero, non solo voce di sitemap: e' da qui che un crawler
         // (e un lettore) arriva alle schede degli eventi gia' svolti.
