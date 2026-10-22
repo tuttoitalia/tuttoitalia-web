@@ -27,7 +27,10 @@ const oggiIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe
 // date in programma: quelle annullate restano in tabella ma non si contano
 const attive = (a: SchedaArtista) => a.date.filter(r => r.stato !== 'annullata').length
 
-export const paramsArtista = () => slugArtisti().map(slug => ({ slug }))
+export function paramsArtista() {
+  const l = slugArtisti().map(slug => ({ slug }))
+  return l.length ? l : [{ slug: 'nessuno' }] // export statico: almeno una pagina per rotta
+}
 
 function dati(slug: string): SchedaArtista | null {
   // un'anagrafica scritta male non deve fermare la build delle altre pagine
