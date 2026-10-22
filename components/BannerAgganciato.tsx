@@ -101,7 +101,16 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
           const nw = media instanceof HTMLVideoElement ? media.videoWidth : media.naturalWidth
           const nh = media instanceof HTMLVideoElement ? media.videoHeight : media.naturalHeight
           const visW = nw > 0 && nh > 0 ? Math.min(m.width, (m.height * nw) / nh) : m.width
-          const spazio = media.parentElement ? media.parentElement.getBoundingClientRect().width : m.width
+          // Spazio orizzontale a disposizione del creativo: la fascia grigia (.ad-fondo), larga
+          // quanto la cornice, meno i suoi margini interni. Prima si misurava il contenitore diretto
+          // dell'immagine, che in testata e' gia' stretto quanto il creativo: la cornice non si
+          // stringeva e il banner agganciato restava piccolo in mezzo al grigio (22.10.2026).
+          const riga = media.closest<HTMLElement>('.ad-fondo') || media.parentElement
+          let spazio = m.width
+          if (riga) {
+            const rcs = getComputedStyle(riga)
+            spazio = riga.getBoundingClientRect().width - (parseFloat(rcs.paddingLeft) || 0) - (parseFloat(rcs.paddingRight) || 0)
+          }
           corniceW1 = Math.min(f.width, visW + (f.width - spazio))
         }
         // Bordo sinistro allineato ai correlati; il riquadro è 100px più grande
