@@ -310,16 +310,14 @@ export default function BannerSlot({
   // segnaposto) ha quindi una cornice nera sottile e sopra la scritta "Pubblicità":
   // si vede subito che è pubblicità. Vale anche per il leaderboard in testata.
   const incorniciato = !!(banner?.imageUrl || (!banner && placeholder))
-  // La cornice segue la forma del creativo (Cirano, 21.10.2026): quadrata attorno a un banner
-  // quadrato, rettangolare attorno a uno rettangolare, invece di occupare sempre tutta la larghezza.
-  // Vale anche per i leaderboard (21.10.2026): la loro larghezza viene dalla proporzione (--lb-w).
-  // Leaderboard sul telefono: cornice a tutta larghezza e banner largo quanto la cornice (meno il
-  // margine interno). Con w-fit la cornice si restringeva alla misura naturale del file (21.10.2026).
-  const aderente = !incorniciato ? '' : variant === 'leaderboard' ? ' w-full sm:w-fit max-w-full mx-auto' : ' w-fit max-w-full mx-auto'
   // Stile 20 Minuten (22.10.2026): niente piu' riquadro grigio con bordo spesso. La scritta sta
-  // sopra fra due filetti e il creativo ha solo una cornice nera sottile (.ad-creativo, globals.css).
+  // sopra fra due filetti lunghi quanto lo spazio e il creativo ha solo una cornice nera sottile
+  // (.ad-creativo, globals.css). Lo spazio prende tutta la larghezza e il creativo sta al centro
+  // di una fascia grigio chiaro (.ad-fondo), visibile ai lati quando il banner e' piu' stretto.
+  // Sul telefono la fascia ha anche un margine di 12 px, cosi' il grigio si vede sempre (Cirano).
   // "boxed" resta accettato dalle pagine ma non disegna piu' un riquadro.
-  const boxClass = incorniciato ? aderente.trim() : ''
+  const boxClass = ''
+  const fascia = incorniciato ? ' ad-fondo p-3 sm:p-0' : ''
 
   // Proporzione della cornice in testata sul telefono: quella del creativo mostrato (vedi LEADER_BOX).
   let leaderStyle: React.CSSProperties | undefined
@@ -339,7 +337,7 @@ export default function BannerSlot({
     <>
       {/* Scritta sempre SOPRA il banner, come su 20 Minuten ("bottom" compreso) */}
       {label !== 'none' && <div className="mb-2.5">{adLabel}</div>}
-      <div className="flex justify-center">{variant === 'leaderboard' ? <div className={`${LEADER_BOX}${incorniciato ? ' ad-fondo' : ''}`} style={leaderStyle}>{content}</div> : content}</div>
+      <div className={`flex justify-center${fascia}`}>{variant === 'leaderboard' ? <div className={LEADER_BOX} style={leaderStyle}>{content}</div> : content}</div>
     </>
   )
   // Con una destinazione, la cornice intera e' il link: si clicca ovunque nel riquadro.
