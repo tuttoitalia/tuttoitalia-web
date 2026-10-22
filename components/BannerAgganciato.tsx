@@ -132,6 +132,10 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       const p = Math.min(1, Math.max(0, (window.scrollY - inizio) / range))
       const s = 1 - p * (1 - sFull)
       if (cornice && corniceW1 < corniceW0) cornice.style.width = p > 0 ? `${(corniceW0 + p * (corniceW1 - corniceW0)).toFixed(1)}px` : ''
+      // Appena parte il rimpicciolimento la cornice (scritta compresa) prende il fondo grigio dei
+      // banner: agganciato sopra i correlati, sotto la scritta "Pubblicita'" si vedeva la foto o il
+      // bianco della pagina (Cirano, 22.10.2026). Da grande resta come gli altri banner.
+      cornice?.classList.toggle('ad-agganciato', p > 0)
       banner.style.transform = `translate(${(p * dxFull).toFixed(1)}px, ${(p * dyFull).toFixed(1)}px) scale(${s.toFixed(4)})`
       // La scritta "Pubblicita'" non si rimpicciolisce: resta grande come negli altri banner.
       banner.style.setProperty('--ad-s', s.toFixed(4))

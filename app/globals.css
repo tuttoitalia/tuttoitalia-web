@@ -130,6 +130,8 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 /* Banner in cima all'articolo che si rimpicciolisce (BannerAgganciato): la scritta compensa la scala e resta di 11px a schermo */
 .banner-agganciato .ad-label { font-size: calc(11px / var(--ad-s, 1)); line-height: calc(13px / var(--ad-s, 1)); gap: calc(10px / var(--ad-s, 1)); }
 .banner-agganciato .ad-label::before, .banner-agganciato .ad-label::after { height: calc(1px / var(--ad-s, 1)); }
+/* Agganciato sopra i correlati: fondo grigio anche dietro la scritta, con un po' d'aria sopra */
+.banner-agganciato .ad-agganciato { background: rgb(var(--adfill)); padding-top: calc(8px / var(--ad-s, 1)); }
 
 /* bottone rosso pieno (newsletter, CTA) */
 .btn-red { border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }
