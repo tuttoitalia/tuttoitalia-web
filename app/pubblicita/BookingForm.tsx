@@ -15,7 +15,18 @@ const MAX = 4
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PREF_LAVORO: Record<LinguaPubb, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
 
-export default function BookingForm({ lang = 'it' }: { lang?: LinguaPubb }) {
+// Icone degli obiettivi, solo nella variante premium (modulo dentro la testata)
+const ICONE_OBIETTIVI: Record<Obiettivo, string> = {
+  evento: 'M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3zM14 4v12',
+  marca: 'M3 10l2-6h14l2 6M4 10v10h16V10M3 10h18M9 20v-6h6v6',
+  prodotto: 'M20 12l-8 8-9-9V3h8zM7.5 7.5h.01',
+  personale: 'M16 20v-2a4 4 0 0 0-8 0v2M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 20v-1.5a3 3 0 0 0-2.5-3M4 20v-1.5a3 3 0 0 1 2.5-3',
+}
+const Freccia = ({ d }: { d: string }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+
+export default function BookingForm({ lang = 'it', premium = false }: { lang?: LinguaPubb; premium?: boolean }) {
   const t = TESTI_PUBB[lang] ?? TESTI_PUBB.it
   const f = t.form
   // La redazione legge sempre in italiano: obiettivo, zone, rubriche e proposta
@@ -206,7 +217,7 @@ export default function BookingForm({ lang = 'it' }: { lang?: LinguaPubb }) {
   const primoNome = nome.trim().split(/\s+/)[0] || ''
 
   return (
-    <div className="pmodulo" ref={modulo}>
+    <div className={premium ? 'pmodulo pmodulo--premium' : 'pmodulo'} ref={modulo}>
       {sent ? (
         <div className="pfatto" role="status" tabIndex={-1} ref={fatto}>
           <span className="pspunta" aria-hidden="true">
@@ -244,7 +255,14 @@ export default function BookingForm({ lang = 'it' }: { lang?: LinguaPubb }) {
                 {f.obiettivi.map(o => (
                   <label className="popz" key={o.v}>
                     <input type="radio" name="obiettivo" value={o.v} checked={obiettivo === o.v} onChange={() => scegliObiettivo(o.v)} />
-                    <span><b>{o.t}</b><small>{o.s}</small></span>
+                    <span>
+                      {premium && (
+                        <i className="popz-icona" aria-hidden="true">
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONE_OBIETTIVI[o.v]} /></svg>
+                        </i>
+                      )}
+                      <b>{o.t}</b><small>{o.s}</small>
+                    </span>
                   </label>
                 ))}
               </div>
@@ -354,12 +372,31 @@ export default function BookingForm({ lang = 'it' }: { lang?: LinguaPubb }) {
               </p>
             )}
 
-            <div className="pnavi">
-              {passo > 1 && <button className="pbtn2" type="button" onClick={() => vai(passo - 1)}>{f.indietro}</button>}
-              {passo < MAX
-                ? <button className="pbtn" type="button" onClick={avanti}>{f.avanti}</button>
-                : <button className="pbtn" type="submit" disabled={sending}>{sending ? f.invio : f.invia}</button>}
-            </div>
+            {premium ? (
+              <>
+                <div className="pnavi pnavi--premium">
+                  {passo > 1 && (
+                    <button className="pbtn2 pindietro" type="button" onClick={() => vai(passo - 1)} aria-label={f.indietro}>
+                      <Freccia d="M15 6l-6 6 6 6" />
+                    </button>
+                  )}
+                  {passo < MAX
+                    ? <button className="pbtn" type="button" onClick={avanti}>{t.ctaHero.avantiVerso} {f.nomiPassi[passo]}<Freccia d="M5 12h14M13 6l6 6-6 6" /></button>
+                    : <button className="pbtn" type="submit" disabled={sending}>{sending ? f.invio : f.invia}{!sending && <Freccia d="M5 12h14M13 6l6 6-6 6" />}</button>}
+                </div>
+                <p className="pgaranzia">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                  {t.ctaHero.gratis}
+                </p>
+              </>
+            ) : (
+              <div className="pnavi">
+                {passo > 1 && <button className="pbtn2" type="button" onClick={() => vai(passo - 1)}>{f.indietro}</button>}
+                {passo < MAX
+                  ? <button className="pbtn" type="button" onClick={avanti}>{f.avanti}</button>
+                  : <button className="pbtn" type="submit" disabled={sending}>{sending ? f.invio : f.invia}</button>}
+              </div>
+            )}
           </form>
         </>
       )}

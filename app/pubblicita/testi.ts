@@ -25,6 +25,8 @@ export type TestiPubb = {
     occhiello: string; titolo: string; intro: string; perche: string[]
     scriviPrima: string; telefono: string
   }
+  // Scheda del modulo dentro la testata (variante premium, app/de/pubblicita-premium)
+  ctaHero: { titolo: string; sotto: string; durata: string; gratis: string; avantiVerso: string }
   form: {
     passo: (n: number, max: number) => string
     nomiPassi: string[]
@@ -114,6 +116,7 @@ const it: TestiPubb = {
     scriviPrima: 'Preferisci scrivere?',
     telefono: 'Telefono',
   },
+  ctaHero: { titolo: 'Richiedi una proposta gratuita', sotto: '4 domande veloci, risposta entro un giorno lavorativo', durata: '1 minuto', gratis: 'Gratis e senza impegno', avantiVerso: 'Avanti:' },
   form: {
     passo: (n, max) => `Passo ${n} di ${max}`,
     nomiPassi: ['Obiettivo', 'Pubblico', 'Periodo e budget', 'Proposta e contatto'],
@@ -273,6 +276,7 @@ const de: TestiPubb = {
     scriviPrima: 'Lieber schreiben?',
     telefono: 'Telefon',
   },
+  ctaHero: { titolo: 'Gratis-Vorschlag anfordern', sotto: '4 kurze Fragen, Antwort innert eines Arbeitstages', durata: '1 Minute', gratis: 'Kostenlos und unverbindlich', avantiVerso: 'Weiter:' },
   form: {
     passo: (n, max) => `Schritt ${n} von ${max}`,
     nomiPassi: ['Ziel', 'Zielgruppe', 'Zeitraum und Budget', 'Vorschlag und Kontakt'],
@@ -423,6 +427,7 @@ const fr: TestiPubb = {
     scriviPrima: 'Vous préférez écrire ?',
     telefono: 'Téléphone',
   },
+  ctaHero: { titolo: 'Demandez une proposition gratuite', sotto: '4 questions rapides, réponse sous un jour ouvrable', durata: '1 minute', gratis: 'Gratuit et sans engagement', avantiVerso: 'Suivant :' },
   form: {
     passo: (n, max) => `Étape ${n} sur ${max}`,
     nomiPassi: ['Objectif', 'Public', 'Période et budget', 'Proposition et contact'],
@@ -573,6 +578,7 @@ const en: TestiPubb = {
     scriviPrima: 'Prefer to write?',
     telefono: 'Phone',
   },
+  ctaHero: { titolo: 'Get a free proposal', sotto: '4 quick questions, reply within one working day', durata: '1 minute', gratis: 'Free and no obligation', avantiVerso: 'Next:' },
   form: {
     passo: (n, max) => `Step ${n} of ${max}`,
     nomiPassi: ['Goal', 'Audience', 'Period and budget', 'Proposal and contact'],

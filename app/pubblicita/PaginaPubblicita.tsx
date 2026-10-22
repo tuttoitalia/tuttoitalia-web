@@ -26,13 +26,50 @@ const ICONE_CANALI = [
   <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17" /></>,
 ]
 
-export default function PaginaPubblicita({ lang }: { lang: LinguaPubb }) {
+export default function PaginaPubblicita({ lang, premium = false }: { lang: LinguaPubb; premium?: boolean }) {
   const t = TESTI_PUBB[lang] ?? TESTI_PUBB.it
   const p = t.pubblico
   return (
     <div className="padv">
       <div className="padv__wrap">
         {/* TESTATA */}
+        {premium ? (
+          // Variante premium (in prova su /de/pubblicita-premium): il modulo sta nella testata,
+          // a destra dei testi, dentro una scheda con la fascia rossa dell'invito all'azione.
+          <header className="phero phero--form">
+            <div className="phero__testi">
+              <p className="pocchiello">{t.hero.occhiello}</p>
+              <h1>{t.hero.titolo} <em>{t.hero.titoloEvid}</em></h1>
+              <p className="phero__lead">
+                {t.hero.leadPrima}<b>{t.hero.leadForte}</b>{t.hero.leadDopo}
+              </p>
+              <ul className="pperche pperche--hero">
+                {t.richiesta.perche.map(x => <li key={x}>{x}</li>)}
+              </ul>
+              <div className="phero__contatti">
+                <span>{t.richiesta.scriviPrima} <a href={`mailto:${MAIL}`}><b>{MAIL}</b></a></span>
+                <span>{t.richiesta.telefono} <a href={TEL_HREF}><b>{TEL}</b></a></span>
+              </div>
+              <a href={linkDiventaMP(lang)} className="mt-4 inline-flex items-center gap-1.5 font-sans font-semibold text-[15px] !text-[#e6b422] hover:underline">★ {testoBreveMP(lang)} <span aria-hidden>›</span></a>
+            </div>
+            <div className="pcta">
+              <span id="prenota" aria-hidden="true" />
+              <section className="pcta__scheda" id="richiesta" aria-labelledby="t-richiesta">
+                <div className="pcta__testa">
+                  <div>
+                    <h2 id="t-richiesta">{t.ctaHero.titolo}</h2>
+                    <p>{t.ctaHero.sotto}</p>
+                  </div>
+                  <span className="pcta__durata">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
+                    {t.ctaHero.durata}
+                  </span>
+                </div>
+                <BookingForm lang={lang} premium />
+              </section>
+            </div>
+          </header>
+        ) : (
         <header className="phero">
           <p className="pocchiello">{t.hero.occhiello}</p>
           <h1>{t.hero.titolo} <em>{t.hero.titoloEvid}</em></h1>
@@ -45,6 +82,7 @@ export default function PaginaPubblicita({ lang }: { lang: LinguaPubb }) {
           </div>
           <a href={linkDiventaMP(lang)} className="mt-4 inline-flex items-center gap-1.5 font-sans font-semibold text-[15px] !text-[#8a6400] dark:!text-[#e6b422] hover:underline">★ {testoBreveMP(lang)} <span aria-hidden>›</span></a>
         </header>
+        )}
 
         {/* NUMERI */}
         <dl className="pnumeri">
@@ -108,8 +146,9 @@ export default function PaginaPubblicita({ lang }: { lang: LinguaPubb }) {
         {/* Area riservata ai promoter: chi organizza un evento trova qui i vantaggi del Media Partner */}
         <BoxDiventaMP lang={lang} className="mt-14" />
 
-        {/* RICHIESTA A PASSI (l'ancora #prenota resta per i vecchi link) */}
-        <span id="prenota" aria-hidden="true" />
+        {/* RICHIESTA A PASSI (l'ancora #prenota resta per i vecchi link). Nella variante premium il modulo è già nella testata. */}
+        {!premium && <span id="prenota" aria-hidden="true" />}
+        {!premium && (
         <section className="prichiesta" id="richiesta" aria-labelledby="t-richiesta">
           <div>
             <p className="pocchiello">{t.richiesta.occhiello}</p>
@@ -125,6 +164,7 @@ export default function PaginaPubblicita({ lang }: { lang: LinguaPubb }) {
           </div>
           <BookingForm lang={lang} />
         </section>
+        )}
       </div>
     </div>
   )
