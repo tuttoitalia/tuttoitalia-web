@@ -187,8 +187,10 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-6">
-            <div className="bordered-title flex items-center justify-between gap-3 flex-wrap">
-              <h2 className="bt-heading">{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
+            {/* Stessa testata delle rubriche (22.10.2026): filetto rosso sopra il titolo grande,
+                una sola riga nera sotto, niente riga sopra (app/rubrica/[slug]/page.tsx). */}
+            <div className="mt-0.5 mb-6 pb-3 border-b-[1.5px] border-black flex items-end justify-between gap-x-5 gap-y-2.5 flex-wrap">
+              <h2 className="relative pt-3 font-cooper font-bold text-ink text-[28px] sm:text-[34px] leading-none tracking-[-0.02em] before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary">{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
               <label className="flex items-center gap-1.5 text-[13px] text-corpo">
                 {zona !== 'italia' && (<>
                 <span className="hidden sm:inline">{LA_TUA_ZONA[lang]}:</span>
