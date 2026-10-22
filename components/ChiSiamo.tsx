@@ -5,6 +5,7 @@ import { autoreSlug, autoreBySlug } from '@/lib/content'
 import { fotografi, fotografoPath, bioFotografo } from '@/lib/fotografi'
 import { imgProps } from '@/lib/img'
 import { linkFotografo } from '@/components/fotografi/PaginaFotografo'
+import BoxDiventaMP from '@/components/media-partner/BoxDiventaMP'
 
 // Numeri e nomi non cambiano tra le lingue.
 const STATS_N = ["114'000", "2,1 mio", "57'200", "82'000", '14 min']
@@ -129,6 +130,9 @@ export default function ChiSiamo({ lang }: { lang: Lang }) {
         <h2>{t.cosaH}</h2>
         <p>{t.cosaP}</p>
       </div>
+
+      {/* Area riservata ai promoter (Cirano, 22.10.2026): ci si arriva anche da Chi siamo */}
+      <BoxDiventaMP lang={lang} className="mt-8" />
 
       <div className="mt-8">
         <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">{t.canaliH}</h2>

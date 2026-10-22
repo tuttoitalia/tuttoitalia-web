@@ -2,6 +2,7 @@
 import BookingForm from './BookingForm'
 import { TESTI_PUBB, type LinguaPubb } from './testi'
 import './pubblicita.css'
+import BoxDiventaMP, { linkDiventaMP, testoBreveMP } from '@/components/media-partner/BoxDiventaMP'
 
 const B = 'https://www.tuttoitalia.ch'
 
@@ -40,6 +41,7 @@ export default function PaginaPubblicita({ lang }: { lang: LinguaPubb }) {
             <a className="pbtn" href="#richiesta">{t.hero.cta}</a>
             <span className="phero__mail">{t.hero.oppure} <a href={`mailto:${MAIL}`}><b>{MAIL}</b></a></span>
           </div>
+          <a href={linkDiventaMP(lang)} className="mt-4 inline-flex items-center gap-1.5 font-sans font-semibold text-[15px] !text-[#8a6400] dark:!text-[#e6b422] hover:underline">★ {testoBreveMP(lang)} <span aria-hidden>›</span></a>
         </header>
 
         {/* NUMERI */}
@@ -100,6 +102,9 @@ export default function PaginaPubblicita({ lang }: { lang: LinguaPubb }) {
             </article>
           </div>
         </section>
+
+        {/* Area riservata ai promoter: chi organizza un evento trova qui i vantaggi del Media Partner */}
+        <BoxDiventaMP lang={lang} className="mt-14" />
 
         {/* RICHIESTA A PASSI (l'ancora #prenota resta per i vecchi link) */}
         <span id="prenota" aria-hidden="true" />
