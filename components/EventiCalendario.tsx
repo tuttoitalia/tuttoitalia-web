@@ -349,7 +349,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
         <section className="container-tt mt-6 sm:mt-10">
           <div className="flex items-baseline justify-between gap-4 mb-3 sm:mb-4">
             <h2 className="font-sans font-extrabold text-ink text-[24px] sm:text-[26px] tracking-[-.02em]">{B.evidenza}</h2>
-            <button onClick={() => setSoloMP(true)} className="font-sans font-semibold text-[13.5px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">{B.tuttiMP} ›</button>
+            <button onClick={() => setSoloMP(true)} className="font-sans font-semibold text-[13.5px] text-right leading-tight text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">{B.tuttiMP} ›</button>
           </div>
           <EvidenzaRotante key={evidenza.map(x => x.e.id).join(',')} pool={evidenza} />
         </section>
@@ -787,10 +787,10 @@ const ARCHIVIO: Record<Lang, string> = { it: 'Archivio', de: 'Archiv', fr: 'Arch
 
 // --- Testi della versione B, nelle quattro lingue ---------------------------
 const TB: Record<Lang, { etichetta: string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
-  it: { etichetta: 'Calendario · aggiornato ogni giorno', nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Tutti i Media Partner', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
-  de: { etichetta: 'Kalender · täglich aktualisiert', nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Media Partner', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
-  fr: { etichetta: 'Agenda · mis à jour chaque jour', nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Tous les Media Partner', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
-  en: { etichetta: 'Calendar · updated every day', nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'All Media Partners', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
+  it: { etichetta: 'Calendario · aggiornato ogni giorno', nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Scopri gli eventi in evidenza', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
+  de: { etichetta: 'Kalender · täglich aktualisiert', nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Highlights entdecken', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
+  fr: { etichetta: 'Agenda · mis à jour chaque jour', nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Découvrir les événements à la une', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
+  en: { etichetta: 'Calendar · updated every day', nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'Discover all featured events', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
 }
 
 // Titolo del mese: filo nero sopra, mese grande, quanti appuntamenti
