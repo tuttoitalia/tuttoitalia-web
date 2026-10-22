@@ -27,6 +27,8 @@ export type VoceFoto = {
   citta: string[]
   /** parole chiave piu' frequenti delle singole foto (per la ricerca) */
   parole: string
+  /** due foto dall'interno della galleria, per l'anteprima sopra la copertina */
+  extra: string[]
 }
 
 function coreImg(url: string): string {
@@ -145,6 +147,7 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
       categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
       tag, citta: cittaDi(`${a.title} ${a.subtitle || ''} ${tag.map(t => t.name).join(' ')}`, lang),
       parole: paroleGalleria(foto),
+      extra: foto.slice(1, 3),
     }
   })
   const vecchie: VoceFoto[] = tutteGallerie().map(g => ({
@@ -153,6 +156,7 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
     tag: (g.parole || []).slice(0, 6).map(p => ({ name: p, slug: '' })),
     citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, lang),
     parole: paroleGalleria(g.foto),
+    extra: g.foto.slice(1, 3),
   }))
   // una foto sola non e' una galleria (di solito e' la locandina): sul sito si mostrano solo da 2 in su
   const out = [...articoli, ...vecchie].filter(v => v.numero >= 2).sort((x, y) => String(y.data || '').localeCompare(String(x.data || '')))

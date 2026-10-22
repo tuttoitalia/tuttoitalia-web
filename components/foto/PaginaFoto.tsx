@@ -32,7 +32,7 @@ const T: Record<Lang, {
       { d: 'Come cerco le foto di un artista o di una città?', r: 'Scrivi il nome dell’artista, del locale o della città nella casella di ricerca, oppure scegli un anno con i bottoni. Toccando un tag vedi tutte le gallerie con quell’argomento.' },
       { d: 'Di quali anni sono le foto?', r: `Le gallerie coprono questi anni: ${anni}. Le nuove foto arrivano a ogni evento seguito dalla redazione.` },
     ],
-    elenco: { cerca: 'Cerca: artista, evento, città, anno…', cercaLabel: 'Cerca una galleria', tutti: 'Tutti gli anni', una: '1 galleria', molte: '{n} gallerie', nessuna: 'Nessuna galleria trovata', nessunaSub: 'Prova con un’altra parola, per esempio il nome dell’artista o la città.', altre: 'Mostra altre gallerie', foto: 'foto', filtroAnno: 'Filtra per anno', locale: 'it-CH', indietro: 'Torna indietro' },
+    elenco: { cerca: 'Cerca: artista, evento, città, anno…', cercaLabel: 'Cerca una galleria', tutti: 'Tutti gli anni', una: '1 galleria', molte: '{n} gallerie', nessuna: 'Nessuna galleria trovata', nessunaSub: 'Prova con un’altra parola, per esempio il nome dell’artista o la città.', altre: 'Mostra altre gallerie', foto: 'foto', filtroAnno: 'Filtra per anno', locale: 'it-CH', indietro: 'Torna indietro', gallerie: 'Gallerie fotografiche', articoli: 'Articoli', articolo: 'Articolo', conGalleria: 'con galleria · {n} foto', altriArticoli: 'Mostra altri articoli', fuoriAnno: 'Nel {anno} non ci sono gallerie con questa parola: ecco quelle di tutti gli anni.', togliAnno: 'Togli il filtro {anno}', cancella: 'Cancella la ricerca' },
   },
   de: {
     h1: 'Fotos', title: 'Fotos italienischer Events in der Schweiz: alle Galerien | TuttoItalia',
@@ -45,7 +45,7 @@ const T: Record<Lang, {
       { d: 'Wie suche ich Fotos eines Künstlers oder einer Stadt?', r: 'Gib den Namen des Künstlers, des Lokals oder der Stadt ins Suchfeld ein oder wähle ein Jahr mit den Knöpfen. Ein Klick auf ein Schlagwort zeigt alle Galerien zu diesem Thema.' },
       { d: 'Aus welchen Jahren sind die Fotos?', r: `Die Galerien umfassen diese Jahre: ${anni}. Neue Fotos kommen bei jedem Event dazu, das die Redaktion begleitet.` },
     ],
-    elenco: { cerca: 'Suche: Künstler, Event, Stadt, Jahr…', cercaLabel: 'Galerie suchen', tutti: 'Alle Jahre', una: '1 Galerie', molte: '{n} Galerien', nessuna: 'Keine Galerie gefunden', nessunaSub: 'Versuch es mit einem anderen Wort, zum Beispiel dem Namen des Künstlers oder der Stadt.', altre: 'Weitere Galerien', foto: 'Fotos', filtroAnno: 'Nach Jahr filtern', locale: 'de-CH', indietro: 'Zurück' },
+    elenco: { cerca: 'Suche: Künstler, Event, Stadt, Jahr…', cercaLabel: 'Galerie suchen', tutti: 'Alle Jahre', una: '1 Galerie', molte: '{n} Galerien', nessuna: 'Keine Galerie gefunden', nessunaSub: 'Versuch es mit einem anderen Wort, zum Beispiel dem Namen des Künstlers oder der Stadt.', altre: 'Weitere Galerien', foto: 'Fotos', filtroAnno: 'Nach Jahr filtern', locale: 'de-CH', indietro: 'Zurück', gallerie: 'Fotogalerien', articoli: 'Artikel', articolo: 'Artikel', conGalleria: 'mit Galerie · {n} Fotos', altriArticoli: 'Weitere Artikel', fuoriAnno: 'Im Jahr {anno} gibt es keine Galerie mit diesem Wort. Hier sind die Galerien aller Jahre.', togliAnno: 'Filter {anno} entfernen', cancella: 'Suche löschen' },
   },
   fr: {
     h1: 'Photos', title: 'Photos des événements italiens en Suisse : toutes les galeries | TuttoItalia',
@@ -58,7 +58,7 @@ const T: Record<Lang, {
       { d: 'Comment chercher les photos d’un artiste ou d’une ville ?', r: 'Écris le nom de l’artiste, du lieu ou de la ville dans le champ de recherche, ou choisis une année avec les boutons. Un clic sur un mot-clé montre toutes les galeries sur ce sujet.' },
       { d: 'De quelles années sont les photos ?', r: `Les galeries couvrent ces années : ${anni}. De nouvelles photos arrivent à chaque événement suivi par la rédaction.` },
     ],
-    elenco: { cerca: 'Recherche : artiste, événement, ville, année…', cercaLabel: 'Chercher une galerie', tutti: 'Toutes les années', una: '1 galerie', molte: '{n} galeries', nessuna: 'Aucune galerie trouvée', nessunaSub: 'Essaie un autre mot, par exemple le nom de l’artiste ou la ville.', altre: 'Plus de galeries', foto: 'photos', filtroAnno: 'Filtrer par année', locale: 'fr-CH', indietro: 'Retour' },
+    elenco: { cerca: 'Recherche : artiste, événement, ville, année…', cercaLabel: 'Chercher une galerie', tutti: 'Toutes les années', una: '1 galerie', molte: '{n} galeries', nessuna: 'Aucune galerie trouvée', nessunaSub: 'Essaie un autre mot, par exemple le nom de l’artiste ou la ville.', altre: 'Plus de galeries', foto: 'photos', filtroAnno: 'Filtrer par année', locale: 'fr-CH', indietro: 'Retour', gallerie: 'Galeries photos', articoli: 'Articles', articolo: 'Article', conGalleria: 'avec galerie · {n} photos', altriArticoli: 'Plus d’articles', fuoriAnno: 'Aucune galerie avec ce mot en {anno} : voici celles de toutes les années.', togliAnno: 'Retirer le filtre {anno}', cancella: 'Effacer la recherche' },
   },
   en: {
     h1: 'Photos', title: 'Photos of Italian events in Switzerland: all galleries | TuttoItalia',
@@ -71,7 +71,7 @@ const T: Record<Lang, {
       { d: 'How do I search for photos of an artist or a city?', r: 'Type the name of the artist, venue or city in the search box, or pick a year with the buttons. Tapping a tag shows every gallery on that topic.' },
       { d: 'Which years do the photos cover?', r: `The galleries cover these years: ${anni}. New photos are added for every event the newsroom covers.` },
     ],
-    elenco: { cerca: 'Search: artist, event, city, year…', cercaLabel: 'Search a gallery', tutti: 'All years', una: '1 gallery', molte: '{n} galleries', nessuna: 'No gallery found', nessunaSub: 'Try another word, for example the artist’s name or the city.', altre: 'Show more galleries', foto: 'photos', filtroAnno: 'Filter by year', locale: 'en-GB', indietro: 'Go back' },
+    elenco: { cerca: 'Search: artist, event, city, year…', cercaLabel: 'Search a gallery', tutti: 'All years', una: '1 gallery', molte: '{n} galleries', nessuna: 'No gallery found', nessunaSub: 'Try another word, for example the artist’s name or the city.', altre: 'Show more galleries', foto: 'photos', filtroAnno: 'Filter by year', locale: 'en-GB', indietro: 'Go back', gallerie: 'Photo galleries', articoli: 'Articles', articolo: 'Article', conGalleria: 'with gallery · {n} photos', altriArticoli: 'Show more articles', fuoriAnno: 'No gallery with this word in {anno}. Here are the galleries from all years.', togliAnno: 'Remove the {anno} filter', cancella: 'Clear search' },
   },
 }
 
@@ -130,17 +130,17 @@ export default function PaginaFoto({ lang }: { lang: Lang }) {
       <p className="font-sans text-[17px] leading-7 text-corpo mt-2 max-w-[680px]">{t.intro}</p>
 
       {/* i numeri: visibili (per chi legge e per i motori generativi) e uguali a quelli nei dati strutturati */}
-      <dl className="grid grid-cols-3 gap-3 sm:gap-5 mt-6 max-w-[760px]">
+      <dl className="flex flex-wrap gap-x-5 gap-y-1 mt-4 font-barlow font-semibold uppercase tracking-[.04em] text-[17px] text-meta tabular-nums">
         {[[num.gallerie, t.gallerie], [num.citta, t.citta], [num.foto, t.foto]].map(([x, l]) => (
-          <div key={String(l)} className="rounded-2xl border border-line bg-card px-3 py-4 sm:px-5 text-center sm:text-left">
+          <div key={String(l)} className="flex items-baseline gap-1.5">
             <dt className="sr-only">{l}</dt>
-            <dd className="font-cooper font-bold text-ink text-[26px] sm:text-[34px] leading-none">{n(Number(x), lang)}</dd>
-            <dd className="font-sans text-[13px] sm:text-[15px] text-corpo mt-1.5 leading-tight">{l}</dd>
+            <dd className="font-bold text-ink">{n(Number(x), lang)}</dd>
+            <dd>{l}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="mt-6"><ElencoFoto voci={voci} anni={num.anni} t={t.elenco} /></div>
+      <div className="mt-5"><ElencoFoto voci={voci} anni={num.anni} t={t.elenco} lang={lang} /></div>
       <FaqSezione faq={faq} className="mt-16" titolo={t.faqTitolo} />
     </div>
   )

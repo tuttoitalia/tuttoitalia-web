@@ -523,3 +523,18 @@ body:has(.conc-dialog[open]) { overflow: hidden; }
 }
 /* quando il focus passa all'esito, alla domanda dopo o al punteggio, la pagina scorre fin li' lasciando libera l'intestazione fissa */
 .conc-quiz [tabindex="-1"], .conc-quiz form { scroll-margin-top: calc(var(--hdr-h, 80px) + 16px); }
+
+/* Pagina Foto: provini delle gallerie (simulazione approvata da Cirano, 22.10.2026). Due fogli dietro la
+   copertina dicono "album", il badge verde il numero di foto; passando sopra, due foto dall'interno. */
+.foto-pila { position: relative; aspect-ratio: 1; max-width: 100%; margin: 6px 6px 0 0; }
+.foto-pila::before, .foto-pila::after { content: ""; position: absolute; inset: 0; border-radius: 10px; border: 1px solid rgb(var(--bg)); }
+.foto-pila::before { transform: translate(6px, -6px); background: rgb(var(--line)); }
+.foto-pila::after { transform: translate(3px, -3px); background: rgb(var(--line) / .6); }
+.foto-cop { position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 10px; overflow: hidden; background: rgb(var(--line)); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.foto-badge { position: absolute; z-index: 2; left: 7px; top: 7px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 6px; border-radius: 6px; background: #0b7a3b; color: #fff; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 14px; line-height: 1.2; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.foto-mini { position: absolute; z-index: 2; right: 6px; bottom: 6px; display: flex; gap: 3px; opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s; }
+.foto-mini img { width: 30px; height: 30px; object-fit: cover; border-radius: 4px; border: 2px solid #fff; }
+.foto-provino:hover .foto-mini, .foto-provino:focus-visible .foto-mini { opacity: 1; transform: none; }
+.foto-provino:focus-visible { outline: 3px solid #0b7a3b; outline-offset: 3px; border-radius: 10px; }
+@media (hover: none) { .foto-mini { display: none; } }
+@media (prefers-reduced-motion: reduce) { .foto-mini, .foto-cop img { transition: none !important; } }

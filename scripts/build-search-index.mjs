@@ -115,6 +115,23 @@ for (const l of ['it', 'de', 'fr', 'en']) {
 }
 console.log('continua-<lingua>.json: elenco leggero per Continua con la lettura')
 
+// Articoli nella ricerca della pagina Foto (Cirano, 22.10.2026: cercando "Nek" devono uscire le
+// gallerie e anche gli articoli, distinti). Uno per lingua, si scarica solo quando si cerca:
+// titolo, sottotitolo, tag e rubrica (niente corpo, per tenerlo leggero), foto e numero di foto.
+{
+  const perSlug = new Map(arts.map(a => [a.slug, a]))
+  for (const l of ['it', 'de', 'fr', 'en']) {
+    const lista = index.filter(v => v.l === l).sort((a, b) => (b.d || '').localeCompare(a.d || '')).map(v => {
+      const a = perSlug.get(v.s) || {}
+      const tagTxt = Array.isArray(a.tags) ? a.tags.map(t => (t && t.name) || t || '').join(' ') : ''
+      const g = (a.gallery || []).filter(u => typeof u === 'string' && u).length
+      return { s: v.s, t: v.t, c: v.c, d: (v.d || '').slice(0, 10), i: v.i || '', ...(g >= 2 ? { g } : {}), k: testo([a.title, a.subtitle, tagTxt, a.category_name].join(' ')) }
+    })
+    fs.writeFileSync(path.join(root, 'public', `foto-articoli-${l}.json`), JSON.stringify(lista))
+  }
+  console.log('foto-articoli-<lingua>.json: articoli per la ricerca della pagina Foto')
+}
+
 // Eventi nella ricerca del sito (Cirano, 21.10.2026: cercando "uccio" deve uscire anche la scheda
 // /eventi/<slug>, non solo gli articoli). File a parte, cosi' l'indice notizie resta com'e' per
 // Continua con la lettura e per il calendario eventi. Stesse regole delle pagine: in italiano
