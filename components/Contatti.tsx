@@ -98,7 +98,6 @@ export default function Contatti({ lang }: { lang: Lang }) {
               {t.mappa}
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" /></svg>
             </a>
-            {/* filetto tricolore */}
           </section>
 
           <section aria-labelledby="c-pubb" className="mt-4 rounded-[22px] border border-line bg-ink/[.035] p-[22px] sm:p-6">

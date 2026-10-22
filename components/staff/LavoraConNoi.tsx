@@ -77,9 +77,6 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
   return (
     <div className="container-tt py-8 sm:py-10 max-w-[1080px]">
       <section className="relative overflow-hidden rounded-2xl bg-night text-white px-6 py-10 sm:px-12 sm:py-14">
-        <div aria-hidden className="absolute inset-y-0 right-0 w-[6px] sm:w-[10px] flex flex-col">
-          <span className="flex-1 bg-brand-green" /><span className="flex-1 bg-white" /><span className="flex-1 bg-brand-red" />
-        </div>
         <div aria-hidden className="absolute -right-24 -top-24 w-[340px] h-[340px] rounded-full bg-primary/25 blur-3xl" />
         <div className="relative max-w-[680px]">
           <div className="font-cooper font-bold uppercase tracking-[.14em] text-[12px] text-[#ff8a8a]">{t.occhiello}</div>

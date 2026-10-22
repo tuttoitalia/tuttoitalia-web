@@ -6,6 +6,9 @@ import { posterMediaPartner } from '@/lib/media-partner-poster'
 export const metadata: Metadata = {
   title: 'Media Partner werden | TuttoItalia',
   robots: { index: false, follow: false },
+  // anteprima nei messaggi: il muro delle locandine Media Partner (scripts/og-media-partner.mjs)
+  openGraph: { images: [{ url: '/og/media-partner.jpg', width: 1200, height: 630 }] },
+  twitter: { card: 'summary_large_image', images: ['/og/media-partner.jpg'] },
 }
 
 export default function Page() {

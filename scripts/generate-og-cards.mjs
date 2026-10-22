@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import fs from 'fs'
 import { senzaTrattinoDeep, TRATTINO_LUNGO } from '../lib/senza-trattino.mjs'
 import path from 'path'
+import { ogMediaPartner } from './og-media-partner.mjs'
 
 const ROOT = process.cwd()
 const OUT = path.join(ROOT, 'public', 'og', 'eventi')
@@ -135,9 +136,6 @@ function buildSvg(e, hasPoster) {
   <rect width="${W}" height="${H}" fill="${BG}"/>
   <text x="${x}" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="22" letter-spacing="3" font-weight="700" fill="#6FC6AA">${esc(kickerText(e.country))}</text>
   ${big}${subSvg}${dateSvg}${luogoSvg}${pillSvg}${frame}
-  <rect x="0" y="622" width="400" height="8" fill="#009246"/>
-  <rect x="400" y="622" width="400" height="8" fill="#F2F2F2"/>
-  <rect x="800" y="622" width="400" height="8" fill="#CE2B37"/>
 </svg>`
 }
 
@@ -164,3 +162,6 @@ async function main() {
 }
 
 main().catch(e => { console.error('ERRORE:', e.message); process.exit(1) })
+
+// Anteprima della pagina Diventa Media Partner: collage delle locandine (22.10.2026)
+await ogMediaPartner().catch(e => console.log('og media partner non generata:', e?.message))
