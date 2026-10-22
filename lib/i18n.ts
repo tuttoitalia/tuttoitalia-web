@@ -94,7 +94,8 @@ export function fmtData(d: string | null, lang: Lang = 'it'): string {
   if (!d) return ''
   const dt = new Date(d)
   const loc = lang === 'de' ? 'de-CH' : lang === 'fr' ? 'fr-CH' : lang === 'en' ? 'en-GB' : 'it-IT'
-  return dt.toLocaleDateString(loc, { day: '2-digit', month: 'long', year: 'numeric' })
+  // Giorno senza zero davanti: "7 maggio 2026", mai "07 maggio 2026" (22.10.2026)
+  return dt.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 // "Leggi l'articolo" nelle 4 lingue
