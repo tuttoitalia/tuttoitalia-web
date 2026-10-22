@@ -13,7 +13,7 @@ import EventoCard from '@/components/EventoCard'
 import CalendarioDate from '@/components/evento/CalendarioDate'
 import ArticoliArtista from '@/components/evento/ArticoliArtista'
 import GallerieArtista from '@/components/evento/GallerieArtista'
-import AvvisoArtista from '@/components/eventi/AvvisoArtista'
+import AvvisoTour from './AvvisoTour'
 import { IcFreccia } from '@/components/evento/Icone'
 import { TA } from './testi-artisti'
 
@@ -139,9 +139,9 @@ export default function PaginaArtista({ slug, lang = 'it' }: { slug: string; lan
           </section>
         )}
 
-        <div className="mt-8">
-          <AvvisoArtista modo="bottone" artista={a.nome} lang={lang} />
-        </div>
+        {/* avviso per citta' o paese: le citta' svizzere del tour sono le prime proposte */}
+        <AvvisoTour artista={a.nome} lang={lang}
+          cittaTour={[...new Set(a.date.filter(r => r.paese === 'Svizzera').map(r => nomeCittaFiltro(r.citta, 'it')))]} />
 
         {a.date.length > 0
           ? <CalendarioDate nome={a.nome} righe={a.date} aggiornato={aggiornato} sitoWeb={a.sitoWeb} lang={lang} />

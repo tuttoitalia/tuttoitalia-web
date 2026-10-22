@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import FotoArtista from '@/components/account/FotoArtista'
+import { nomeCittaFiltro, nomePaese } from '@/lib/eventi-i18n'
 
 // Scheda "I miei eventi" dell'account: eventi preferiti, avvisi per artista e voti dati.
 // Comprende quanto i membri avevano salvato sul vecchio sito (Base44), trascritto il 19.10.2026.
@@ -70,7 +71,7 @@ export default function MieiEventi({ lang, auth }: { lang: Lang; auth: (path: st
                 <FotoArtista src={a.foto} nome={a.artista} />
                 <div className="min-w-0 flex-1">
                   <span className="block font-cooper font-semibold text-ink text-[17px] leading-snug first-letter:uppercase">{a.artista}</span>
-                  {a.luogo && <span className="block font-sans text-[14px] text-corpo mt-0.5">{a.luogo}</span>}
+                  {(a.luogo || a.paese) && <span className="block font-sans text-[14px] text-corpo mt-0.5">{nomeCittaFiltro(a.luogo || '', lang) || nomePaese(a.paese, lang)}</span>}
                   <button type="button" onClick={() => spegniAvviso(a.id)} aria-label={`${t.spegni}: ${a.artista}`} className="mt-1.5 font-sans text-[13px] text-corpo underline underline-offset-2 hover:text-primary">{t.spegni}</button>
                 </div>
               </li>

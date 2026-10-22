@@ -22,6 +22,13 @@ import PaginazioneRubrica from '@/components/rubrica/PaginazioneRubrica'
 import AppuntamentiRubrica from '@/components/rubrica/AppuntamentiRubrica'
 import { appuntamentiRubrica } from '@/lib/appuntamenti'
 import { SITO, CODA_TITOLO, lettereDi, descrizioneDi, nomeRubrica, HOME_LINGUA, LINGUA_LD } from '@/components/rubrica/testi'
+import RichiamoArtisti from '@/components/artisti/RichiamoArtisti'
+import type { Lang } from '@/lib/i18n'
+
+// Rubriche con il richiamo alle pagine /artisti, con la lingua del riquadro
+const RUBRICHE_ARTISTI: Record<string, Lang> = {
+  musica: 'it', eventi: 'it', musik: 'de', veranstaltungen: 'de', musique: 'fr', evenements: 'fr', music: 'en', events: 'en',
+}
 
 export function generateStaticParams() {
   return tutteCategorie().map(c => ({ slug: c.slug }))
@@ -305,6 +312,9 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
           </>
         )}
       </div>
+
+      {/* ===== Rubriche Musica ed Eventi (quattro lingue): richiamo alle pagine /artisti ===== */}
+      {Object.hasOwn(RUBRICHE_ARTISTI, slug) && <RichiamoArtisti lang={RUBRICHE_ARTISTI[slug]} />}
 
       {/* ===== Guida stagionale al turismo in Italia (solo rubrica Turismo IT), sotto le notizie in alto ===== */}
       {slug === 'turismo' && <div className="mt-10"><TurismoGuida /></div>}
