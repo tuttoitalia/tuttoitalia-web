@@ -1,0 +1,631 @@
+{
+  "aggiornato": "2026-10",
+  "citta": {
+    "zurigo": {
+      "ristoranti": [
+        {
+          "nome": "4Leoni",
+          "indirizzo": "Luisenstrasse 43",
+          "cap": "8005",
+          "localita": "Zürich",
+          "sito": "https://4leoni-firenze.ch/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026 (Due Forchette)",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/4leoni/",
+          "nota": "Trattoria toscana legata all'omonimo locale di Firenze: cucina della tradizione senza reinterpretazioni."
+        },
+        {
+          "nome": "Ristorante Ornellaia",
+          "indirizzo": "St. Annagasse 2",
+          "cap": "8001",
+          "localita": "Zürich",
+          "sito": "https://www.ristorante-ornellaia.ch/de",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026 (Due Forchette)",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/ornellaia-2/",
+          "nota": "Aperto nel 2018 dalla tenuta Ornellaia di Bolgheri con la famiglia Bindella; premio Villa Sandi per la carta vini 2022."
+        },
+        {
+          "nome": "Gandria",
+          "indirizzo": "Rudolfstrasse 6",
+          "cap": "8008",
+          "localita": "Zürich",
+          "sito": "https://www.restaurantgandria.ch/en/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026 (Due Forchette)",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/gandria/",
+          "nota": "Cucina dello chef patron Adriano Peroncini con prodotti regionali, dalla Fassona piemontese alla ricotta siciliana."
+        },
+        {
+          "nome": "Accademia del Gusto",
+          "indirizzo": "Rotwandstrasse 48",
+          "cap": "8004",
+          "localita": "Zürich",
+          "sito": "https://www.accademiadelgusto.ch/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026 (Due Forchette)",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/accademia-del-gusto/",
+          "nota": "Dal 2008 in Rotwandstrasse con Stefano e Mariana Piscopo: cucina italiana classica con una carta dei vini ampia."
+        },
+        {
+          "nome": "Da Angela",
+          "indirizzo": "Hohlstrasse 449",
+          "cap": "8048",
+          "localita": "Zürich",
+          "sito": "https://www.daangela.ch/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026 (Una Forchetta)",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/da-angela/",
+          "nota": "Ricette della tradizione italiana dai sapori mediterranei nel locale di Anja Pagani e Mike Thomi ad Altstetten."
+        }
+      ],
+      "pizzerie": [
+        {
+          "nome": "Luigia",
+          "indirizzo": "Talstrasse 61",
+          "cap": "8001",
+          "localita": "Zürich",
+          "sito": "https://luigia.ch/en/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026 (Tre Spicchi)",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/luigia-2/",
+          "nota": "Tre Spicchi nella guida 2026, il punteggio più alto per le pizzerie; Luigia è presente a Zurigo dal 2019."
+        },
+        {
+          "nome": "DA NOI",
+          "indirizzo": "Hönggerstrasse 43",
+          "cap": "8037",
+          "localita": "Zürich",
+          "sito": "https://www.danoi.ch/",
+          "fonte": "50 Top Pizza Europa 2026 (26° posto)",
+          "fonteUrl": "https://www.scattidigusto.it/50-top-pizza-europa-2026-migliore-pizzeria",
+          "nota": "Pizze e piatti napoletani a Wipkingen; 26° posto in Europa nella classifica 50 Top Pizza 2026."
+        },
+        {
+          "nome": "ALBA",
+          "indirizzo": "Bremgartnerstrasse 70",
+          "cap": "8003",
+          "localita": "Zürich",
+          "sito": "https://www.alba.pizza",
+          "fonte": "50 Top Pizza Europa 2026 (43° posto)",
+          "fonteUrl": "https://www.scattidigusto.it/50-top-pizza-europa-2026-migliore-pizzeria",
+          "nota": "Pizza con lievito madre a lunga fermentazione; 43° posto in Europa per 50 Top Pizza 2026. Altre due sedi in città."
+        },
+        {
+          "nome": "Con Gusto",
+          "indirizzo": "Hotzestrasse 65",
+          "cap": "8006",
+          "localita": "Zürich",
+          "sito": "https://con-gusto.ch/",
+          "fonte": "50 Top Pizza: The Best Independent Pizzerias in Switzerland 2026",
+          "fonteUrl": "https://www.50toppizza.it/pizza-week-switzerland-edition-2026-from-june-15th-to-21st-a-celebration-of-switzerlands-best-pizzerias/",
+          "nota": "Pizza napoletana e primi piatti in Schaffhauserplatz; altre sedi a Wiedikon (Schmiede) e Dübendorf."
+        },
+        {
+          "nome": "Margherì",
+          "indirizzo": "Limmatstrasse 273",
+          "cap": "8005",
+          "localita": "Zürich",
+          "sito": "https://www.margheri.ch",
+          "fonte": "50 Top Pizza: The Best Independent Pizzerias in Switzerland 2026",
+          "fonteUrl": "https://www.50toppizza.it/pizza-week-switzerland-edition-2026-from-june-15th-to-21st-a-celebration-of-switzerlands-best-pizzerias/",
+          "nota": "Pizzeria e friggitoria: pizza napoletana secondo il disciplinare AVPN accanto ai fritti della tradizione."
+        }
+      ]
+    },
+    "basilea": {
+      "ristoranti": [
+        {
+          "nome": "Ackermannshof Restaurant & Bar",
+          "indirizzo": "St. Johanns-Vorstadt 19/21",
+          "cap": "4056",
+          "localita": "Basel",
+          "sito": "https://www.ackermannshof.ch",
+          "fonte": "Gault&Millau Svizzera (16 punti, guida in corso)",
+          "fonteUrl": "https://www.gaultmillau.ch/restaurants/ackermannshof-restaurant-bar-331412",
+          "nota": "Cucina italiana essenziale con influenze vietnamite e francesi: ravioli del plin e vitello tonnato."
+        },
+        {
+          "nome": "Chez Donati",
+          "indirizzo": "Gerbergasse 84",
+          "cap": "4001",
+          "localita": "Basel",
+          "sito": "https://www.bindella.ch/restaurants/chez-donati",
+          "fonte": "Gault&Millau Svizzera (14 punti, guida in corso)",
+          "fonteUrl": "https://www.gaultmillau.ch/restaurants/chez-donati-18335",
+          "nota": "Classici italiani come ossobuco e spaghetti alle vongole; sede provvisoria al Barfüsserplatz durante il restauro."
+        },
+        {
+          "nome": "Latini",
+          "indirizzo": "Falknerstrasse 31",
+          "cap": "4001",
+          "localita": "Basel",
+          "sito": "https://www.bindella.ch/restaurants/latini",
+          "fonte": "Gault&Millau, rubrica Bella Italia (articolo del 25.02.2026, senza punteggio)",
+          "fonteUrl": "https://www.gaultmillau.ch/bella-italia/latini-in-basel-das-wohlfuhl-ristorante-911153",
+          "nota": "Fino a 18 kg di pasta fatta in casa al giorno; tra le specialità il risotto Latini con vitello e zafferano."
+        },
+        {
+          "nome": "Fiorentina",
+          "indirizzo": "Blumenrain 12",
+          "cap": "4051",
+          "localita": "Basel",
+          "sito": "https://www.fiorentinabasel.ch",
+          "fonte": "Gault&Millau, rubrica Bella Italia (articolo del 19.06.2025, senza punteggio)",
+          "fonteUrl": "https://www.gaultmillau.ch/bella-italia/fiorentina-basel-einmal-bistecca-bitte-831306",
+          "nota": "Bistecca alla fiorentina sulla pietra calda con pasta fatta in casa come agnolotti e tortellini, sulla riva del Reno."
+        },
+        {
+          "nome": "Che Vuoi",
+          "indirizzo": "Riehenring 65",
+          "cap": "4058",
+          "localita": "Basel",
+          "sito": "https://www.chevuoi.ch",
+          "fonte": "Gault&Millau POP Basilea (selezione Italianità, senza punteggio)",
+          "fonteUrl": "https://www.gaultmillau.ch/pop/basel/che-vuoi-13-faches-nudelgluck",
+          "nota": "Pasta fatta in casa in 13 piatti, tra cui mezze maniche alla carbonara, al pianterreno della Claraturm."
+        }
+      ],
+      "pizzerie": [
+        {
+          "nome": "Dio/Mio",
+          "indirizzo": "Theaterstrasse 10",
+          "cap": "4051",
+          "localita": "Basel",
+          "sito": "https://www.diomio.ch",
+          "fonte": "Gault&Millau POP Basilea; Falstaff, 10 migliori pizzerie di Basilea (3° posto)",
+          "fonteUrl": "https://www.gaultmillau.ch/pop/basel/diomio-alles-gute-kommt-vom-ofen",
+          "nota": "Pizza napoletana in 19 varianti cotta a 485 gradi; locale gemello della pastaria Che Vuoi."
+        },
+        {
+          "nome": "VITO",
+          "indirizzo": "Klybeckstrasse 90",
+          "cap": "4057",
+          "localita": "Basel",
+          "sito": "https://www.vito.ch",
+          "fonte": "Gault&Millau POP Basilea (selezione Italianità, senza punteggio)",
+          "fonteUrl": "https://www.gaultmillau.ch/pop/basel/vito-pizza-am-laufmeter",
+          "nota": "Pizza al metro tagliata al banco con crosta più croccante della napoletana; quattro sedi a Basilea."
+        },
+        {
+          "nome": "Lora",
+          "indirizzo": "Centralbahnstrasse 10",
+          "cap": "4051",
+          "localita": "Basel",
+          "sito": "https://www.lorabasel.ch",
+          "fonte": "Fonte secondaria: Falstaff, 10 migliori pizzerie di Basilea (2° posto)",
+          "fonteUrl": "https://www.falstaff.com/en/the-best/the-10-best-pizzerias-in-basel",
+          "nota": "Nella stazione FFS di Basilea: pizza napoletana con impasto a lunga lievitazione."
+        },
+        {
+          "nome": "Artigiano Café",
+          "indirizzo": "Steinentorstrasse 26",
+          "cap": "4051",
+          "localita": "Basel",
+          "sito": "https://www.artigiano-pizzeria.com",
+          "fonte": "Fonte secondaria: Falstaff, 10 migliori pizzerie di Basilea (4° posto)",
+          "fonteUrl": "https://www.falstaff.com/en/the-best/the-10-best-pizzerias-in-basel",
+          "nota": "Pizza napoletana cotta nel forno a pietra secondo una ricetta di famiglia; altre sedi a Berna e Windisch."
+        },
+        {
+          "nome": "Pizzeria La Perla",
+          "indirizzo": "Hammerstrasse 106",
+          "cap": "4057",
+          "localita": "Basel",
+          "sito": "https://search.ch/tel/basel/hammerstrasse-106/pizzeria-la-perla",
+          "fonte": "Fonte secondaria: Falstaff, ristoranti di cucina italiana a Basilea",
+          "fonteUrl": "https://www.falstaff.com/en/listings/italian-cuisine-restaurants-in-basel",
+          "nota": "Pizza napoletana a lunga lievitazione con crosta alveolata; carta dei vini incentrata sull'Italia."
+        }
+      ]
+    },
+    "berna": {
+      "ristoranti": [
+        {
+          "nome": "Ristorante Da Carlo",
+          "indirizzo": "Effingerstrasse 14",
+          "cap": "3011",
+          "localita": "Bern",
+          "sito": "https://da-carlo-bern.ch/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026 (una forchetta)",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/da-carlo/",
+          "nota": "Ristorante storico vicino al Kocherpark: pasta fatta a mano, risotti, carni e pesce alla griglia."
+        },
+        {
+          "nome": "Hellys",
+          "indirizzo": "Schwanengasse 8",
+          "cap": "3011",
+          "localita": "Bern",
+          "sito": "https://www.hellys.ch/",
+          "fonte": "Gault&Millau Svizzera, guida 2027 (14 punti)",
+          "fonteUrl": "https://www.gaultmillau.ch/restaurants/hellys-844878",
+          "nota": "Carta corta di classici italiani: spaghetti cacio e pepe, paccheri al pomodoro e burro, risotti di stagione."
+        },
+        {
+          "nome": "Ristorante Lorenzini",
+          "indirizzo": "Hotelgasse 10",
+          "cap": "3011",
+          "localita": "Bern",
+          "sito": "https://www.bindella.ch/restaurants/lorenzini",
+          "fonte": "Gault&Millau Svizzera, rubrica Bella Italia (ottobre 2025)",
+          "fonteUrl": "https://www.gaultmillau.ch/bella-italia/lorenzini-italianita-fur-tout-berne-855084",
+          "nota": "Cucina italiana con specialità toscane da oltre 50 anni: pasta fatta in casa come i cappelletti al parmigiano."
+        },
+        {
+          "nome": "Ristorante NIDO",
+          "indirizzo": "Spitalgasse 47-51",
+          "cap": "3001",
+          "localita": "Bern",
+          "sito": "https://nido-ristorante.ch/",
+          "fonte": "Gault&Millau Bella Italia, sigillo Ristoranti del cuore 2025 (riportato da American Express Magazine, fonte secondaria)",
+          "fonteUrl": "https://www.americanexpress.ch/en/magazine/culinary-delights/restaurants-bern-with-a-view",
+          "nota": "Sul tetto dei grandi magazzini Loeb: cucina italiana con pasta fatta in casa, pizza e vista sulla città vecchia."
+        },
+        {
+          "nome": "Ristorante Verdi",
+          "indirizzo": "Gerechtigkeitsgasse 7",
+          "cap": "3011",
+          "localita": "Bern",
+          "sito": "https://www.bindella.ch/restaurants/verdi",
+          "fonte": "Falstaff Restaurant & Beizen Guide (fonte secondaria)",
+          "fonteUrl": "https://www.falstaff.com/en/listings/italian-cuisine-restaurants-in-canton-bern",
+          "nota": "Nella città vecchia, cucina emiliana in omaggio a Giuseppe Verdi con bollito misto e cantina di vini."
+        }
+      ],
+      "pizzerie": [
+        {
+          "nome": "Pizzeria Da Nino",
+          "indirizzo": "Belpstrasse 65",
+          "cap": "3007",
+          "localita": "Bern",
+          "sito": "https://www.pizzeriadanino.ch/",
+          "fonte": "Gault&Millau Svizzera, rubrica Bella Italia (settembre 2026)",
+          "fonteUrl": "https://www.gaultmillau.ch/bella-italia/da-nino-berns-beste-pizza-963622",
+          "nota": "Pizzeria di famiglia da oltre 20 anni: bordo alto, base croccante, pizze vegane; aperta solo nei giorni feriali."
+        },
+        {
+          "nome": "Più Kornhaus",
+          "indirizzo": "Kornhausplatz 18",
+          "cap": "3011",
+          "localita": "Bern",
+          "sito": "https://www.piu-ristorante.ch/piu-kornhaus-bern/",
+          "fonte": "Gault&Millau Svizzera, rubrica Bella Italia (agosto 2025)",
+          "fonteUrl": "https://www.gaultmillau.ch/bella-italia/piu-kornhaus-bern-napoli-lasst-grussen-834768",
+          "nota": "Pizza napoletana dal forno a legna con impasto riposato 48 ore, farina Caputo e fior di latte."
+        },
+        {
+          "nome": "Ristorante Azzurro Terra e Mare",
+          "indirizzo": "Murtenstrasse 2",
+          "cap": "3008",
+          "localita": "Bern",
+          "sito": "https://www.ristorante-azzurro.ch/de/",
+          "fonte": "Gault&Millau, guida pizza (2018); Falstaff, Die besten Pizzas in Bern (fonte secondaria)",
+          "fonteUrl": "https://www.gaultmillau.ch/life-style/gaultmillaus-grosser-pizza-guide",
+          "nota": "Pizza dal forno a legna, carta Terra con carne e carta Mare con pesce; marchio Ospitalità Italiana."
+        },
+        {
+          "nome": "Da Bucolo",
+          "indirizzo": "Amthausgasse 10",
+          "cap": "3011",
+          "localita": "Bern",
+          "sito": "https://dabucolo.ch/",
+          "fonte": "Falstaff, Die besten Pizzas in Bern (fonte secondaria)",
+          "fonteUrl": "https://www.falstaff.com/ch/news/die-besten-pizzas-in-bern",
+          "nota": "Fondata dal campione mondiale di pizza Mimmo Bucolo, oggi gestita dalle figlie; ampia scelta senza glutine."
+        },
+        {
+          "nome": "Casa d'Italia",
+          "indirizzo": "Bühlstrasse 57",
+          "cap": "3012",
+          "localita": "Bern",
+          "sito": "https://www.casaitalia.ch/",
+          "fonte": "Falstaff, Die besten Pizzas in Bern (fonte secondaria)",
+          "fonteUrl": "https://www.falstaff.com/ch/news/die-besten-pizzas-in-bern",
+          "nota": "Ritrovo della comunità italiana di Berna dagli anni Trenta: pizza sottile cotta nel forno a vista."
+        }
+      ]
+    },
+    "ginevra": {
+      "ristoranti": [
+        {
+          "nome": "Il Lago",
+          "indirizzo": "Quai des Bergues 33",
+          "cap": "1201",
+          "localita": "Genève",
+          "sito": "https://www.fourseasons.com/geneva/dining/restaurants/il_lago/",
+          "fonte": "Guida Michelin Svizzera, una stella",
+          "fonteUrl": "https://guide.michelin.com/en/geneve-region/geneve/restaurant/il-lago",
+          "nota": "Cucina italiana dello chef Michele Fortunato all'Hôtel des Bergues: una stella Michelin, pasta al centro della carta."
+        },
+        {
+          "nome": "Tosca",
+          "indirizzo": "Rue de la Mairie 8",
+          "cap": "1207",
+          "localita": "Genève",
+          "sito": "https://www.tosca-geneva.ch/",
+          "fonte": "Guida Michelin Svizzera, una stella",
+          "fonteUrl": "https://guide.michelin.com/en/geneve-region/geneve/restaurant/tosca525872",
+          "nota": "Cucina toscana dello chef fiorentino Ivan Baretti alle Eaux-Vives: una stella Michelin, 16 punti GaultMillau."
+        },
+        {
+          "nome": "Osteria della Bottega",
+          "indirizzo": "Grand-Rue 3",
+          "cap": "1204",
+          "localita": "Genève",
+          "sito": "https://www.osteriadellabottega.com/",
+          "fonte": "Guida Michelin Svizzera, Bib Gourmand",
+          "fonteUrl": "https://guide.michelin.com/en/geneve-region/geneve/restaurant/osteria-della-bottega",
+          "nota": "Bib Gourmand nella città vecchia: cucina italiana moderna legata alle stagioni con cucina a vista."
+        },
+        {
+          "nome": "Giardino Romano",
+          "indirizzo": "Rue de Saint-Jean 30a",
+          "cap": "1203",
+          "localita": "Genève",
+          "sito": "https://www.giardino-romano.ch/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026, una forchetta",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/giardino-romano/",
+          "nota": "Classici italiani con pasta cotta al punto giusto, secondi di carne o pesce: una forchetta Gambero Rosso 2026."
+        },
+        {
+          "nome": "Ciro Trattoria",
+          "indirizzo": "Rue de Berne 61",
+          "cap": "1201",
+          "localita": "Genève",
+          "sito": "https://cirorestaurants.ch/",
+          "fonte": "Gault&Millau Svizzera, 13 punti (classifica GaultMillau.ch dei migliori italiani di Ginevra, 2025)",
+          "fonteUrl": "https://www.gaultmillau.ch/fr/top-10/les-meilleurs-restaurants-italiens-de-geneve-298928",
+          "nota": "Trattoria di stile napoletano ai Pâquis: aperitivo, pasta fatta in casa, piatti di carne o di pesce."
+        }
+      ],
+      "pizzerie": [
+        {
+          "nome": "Kytaly",
+          "indirizzo": "Boulevard Georges-Favon 12",
+          "cap": "1204",
+          "localita": "Genève",
+          "sito": "https://kytaly.ch/",
+          "fonte": "50 Top Pizza Europa 2025, 43° posto (Excellent Pizzerias 2026)",
+          "fonteUrl": "https://www.50toppizza.it/50-top-europe-2025/",
+          "nota": "Pizzeria nata con i consigli di Franco Pepe: pizze con ingredienti scelti, cocktail bar e piccolo dehor."
+        },
+        {
+          "nome": "Cinecittà",
+          "indirizzo": "Rue de Montchoisy 17",
+          "cap": "1207",
+          "localita": "Genève",
+          "sito": "https://search.ch/tel/?was=Cinecitta&wo=Gen%C3%A8ve",
+          "fonte": "50 Top Pizza Europa 2026, Excellent Pizzerias",
+          "fonteUrl": "https://www.50toppizza.it/referenza/cinecitta-2026/",
+          "nota": "Ristorante pizzeria con San Marzano, fior di latte campano o bufala; in carta anche pasta fresca."
+        },
+        {
+          "nome": "Visitaly",
+          "indirizzo": "Rue de la Corraterie 21",
+          "cap": "1204",
+          "localita": "Genève",
+          "sito": "https://visitaly.ch/",
+          "fonte": "50 Top Pizza Europa 2026, Excellent Pizzerias",
+          "fonteUrl": "https://www.50toppizza.it/referenza/visitaly-2026/",
+          "nota": "Menu a tema che cambia nel tempo per raccontare le regioni italiane: piatti e pizze, anche senza glutine."
+        },
+        {
+          "nome": "Pizzeria Ciro",
+          "indirizzo": "Chemin du 23-Août 7",
+          "cap": "1205",
+          "localita": "Genève",
+          "sito": "https://cirorestaurants.ch/pizzeria/",
+          "fonte": "50 Top Pizza Europa 2025, Excellent Pizzerias",
+          "fonteUrl": "https://www.50toppizza.it/referenza/pizzeria-ciro/",
+          "nota": "Pizza napoletana tradizionale a ruota di carro cotta nel forno partenopeo; in sala un murale di Maradona."
+        },
+        {
+          "nome": "Luigia Rive Gauche",
+          "indirizzo": "Rue Adrien-Lachenal 24a",
+          "cap": "1207",
+          "localita": "Genève",
+          "sito": "https://www.luigia.ch/",
+          "fonte": "50 Top Pizza, 50 Top World Artisan Pizza Chains 2025, 5° posto (classifica delle catene, non Europa)",
+          "fonteUrl": "https://www.50toppizza.it/referenza/luigia-5/",
+          "nota": "Catena nata a Ginevra nel 2010: pizza in stile napoletano contemporaneo, quinta tra le catene 50 Top Pizza 2025."
+        }
+      ]
+    },
+    "losanna": {
+      "ristoranti": [
+        {
+          "nome": "La Poesia",
+          "indirizzo": "Avenue du Chablais 53",
+          "cap": "1007",
+          "localita": "Lausanne",
+          "sito": "https://www.la-poesia.ch/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026, due forchette",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/la-poesia/",
+          "nota": "Cucina italiana contemporanea con molti prodotti dall'Italia: due forchette Gambero Rosso 2026."
+        },
+        {
+          "nome": "Amici",
+          "indirizzo": "Rue Cité-Derrière 11",
+          "cap": "1005",
+          "localita": "Lausanne",
+          "sito": "https://www.ristoranteamici.ch/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026, una forchetta",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/amici-2/",
+          "nota": "Osteria moderna nella città vecchia con pasta curata o ricette classiche rilette; una forchetta Gambero Rosso 2026."
+        },
+        {
+          "nome": "La Grappe d'Or",
+          "indirizzo": "Rue Cheneau-de-Bourg 3",
+          "cap": "1003",
+          "localita": "Lausanne",
+          "sito": "https://la-grappe.ch/",
+          "fonte": "Guida Michelin Svizzera, selezione (cucina italiana)",
+          "fonteUrl": "https://guide.michelin.com/en/vaud/lausanne/restaurant/la-grappe-d-or556991",
+          "nota": "Selezione Michelin: cucina ispirata all'Italia del nord con agnolotti alla piemontese tra i piatti citati."
+        },
+        {
+          "nome": "Ristorante St-Paul",
+          "indirizzo": "Avenue d'Echallens 72",
+          "cap": "1004",
+          "localita": "Lausanne",
+          "sito": "https://www.ristorante-st-paul.ch/",
+          "fonte": "Gault&Millau Svizzera 2027, 14 punti (dato riportato dal sito del ristorante)",
+          "fonteUrl": "https://www.ristorante-st-paul.ch/",
+          "nota": "Cucina italiana di famiglia con terrazza ombreggiata da 30 posti: 14 punti GaultMillau nell'edizione 2027."
+        },
+        {
+          "nome": "L'Accademia",
+          "indirizzo": "Place du Port 11",
+          "cap": "1006",
+          "localita": "Lausanne",
+          "sito": "https://www.angleterre-residence.ch/en/dining/",
+          "fonte": "Gault&Millau Svizzera, 14 punti (articolo GaultMillau.ch del 2024)",
+          "fonteUrl": "https://www.gaultmillau.ch/fr/top-10/lausanne-dix-restos-ouverts-le-dimanche-599215",
+          "nota": "Ristorante dell'Hotel Angleterre a Ouchy con terrazza sul lago: cucina italiana tradizionale con tocco creativo."
+        }
+      ],
+      "pizzerie": [
+        {
+          "nome": "Maccarò",
+          "indirizzo": "Rue du Port-Franc 11",
+          "cap": "1003",
+          "localita": "Lausanne",
+          "sito": "https://maccaro.ch/",
+          "fonte": "50 Top Pizza Europa 2026, Excellent Pizzerias",
+          "fonteUrl": "https://www.50toppizza.it/referenza/maccaro-2026/",
+          "nota": "Al Flon: impasti a lunga maturazione di scuola napoletana, linea al padellino più alta e un rooftop."
+        },
+        {
+          "nome": "Mami Pizza",
+          "indirizzo": "Avenue de Sévelin 13F",
+          "cap": "1004",
+          "localita": "Lausanne",
+          "sito": "https://www.mamipizza.ch/",
+          "fonte": "Gambero Rosso Top Italian Restaurants 2026 (pizzerie), due spicchi",
+          "fonteUrl": "https://www.gamberorossointernational.com/restaurants/restaurant/mami-pizza/",
+          "nota": "Impasto leggero ben cotto: Margherita o Napoletana accanto a pizze speciali, due spicchi Gambero Rosso 2026."
+        },
+        {
+          "nome": "Luigia Lausanne",
+          "indirizzo": "Rue Saint-Pierre 3",
+          "cap": "1003",
+          "localita": "Lausanne",
+          "sito": "https://www.luigia.ch/",
+          "fonte": "50 Top Pizza, 50 Top World Artisan Pizza Chains 2025, 5° posto (classifica delle catene, non Europa)",
+          "fonteUrl": "https://www.50toppizza.it/referenza/luigia-5/",
+          "nota": "Nell'ex cinema Atlantic: impasto a lievitazione naturale di 72 ore con prodotti di produttori italiani."
+        },
+        {
+          "nome": "Domani Pizza",
+          "indirizzo": "Rue du Petit-Chêne 9",
+          "cap": "1003",
+          "localita": "Lausanne",
+          "sito": "https://www.domanipizza.ch/",
+          "fonte": "Fonte secondaria: GaultMillau.ch, Dix super pizzerias en Romandie (2022); Blick (2023)",
+          "fonteUrl": "https://www.gaultmillau.ch/fr/top-10/dix-super-pizzerias-en-romandie-552006",
+          "nota": "Pizze biologiche con ingredienti presi entro 30 km; impasto a lievitazione lenta, titolare nato a Napoli."
+        },
+        {
+          "nome": "Fratel e Napule",
+          "indirizzo": "Rue de la Tour 8",
+          "cap": "1004",
+          "localita": "Lausanne",
+          "sito": "https://search.ch/tel/?was=Fratel+e+Napule&wo=Lausanne",
+          "fonte": "Fonte secondaria: Blick, Les 5 pizzerias qu'on préfère à Lausanne (2023); Lausanne à Table (2020)",
+          "fonteUrl": "https://www.blick.ch/fr/lifestyle/food/avec-mario-et-luigia-les-5-pizzerias-qu-on-prefere-a-lausanne-id18585220.html",
+          "nota": "Piccola pizzeria vicino alla Riponne con una trentina di pizze in due misure (30 o 40 cm)."
+        }
+      ]
+    },
+    "lugano": {
+      "ristoranti": [
+        {
+          "nome": "The View",
+          "indirizzo": "Via Guidino 29",
+          "cap": "6900",
+          "localita": "Lugano-Paradiso",
+          "sito": "https://www.theviewlugano.com/",
+          "fonte": "Guida Michelin Svizzera (una stella); Gault&Millau 2027 (17 punti)",
+          "fonteUrl": "https://guide.michelin.com/ch/it/ticino/lugano/ristorante/the-view473933",
+          "nota": "Cucina italiana contemporanea dello chef Diego Della Schiava con tre menu degustazione: Anima, Mente, Cuore."
+        },
+        {
+          "nome": "META",
+          "indirizzo": "Piazza della Riforma 9",
+          "cap": "6900",
+          "localita": "Lugano",
+          "sito": "https://metarestaurant.ch/",
+          "fonte": "Guida Michelin Svizzera (una stella); Gault&Millau 2027 (16 punti)",
+          "fonteUrl": "https://guide.michelin.com/ch/it/ticino/lugano/ristoranti",
+          "nota": "Al secondo piano sulla Piazza della Riforma: cucina italiana dello chef Arturo Fragnito con menu degustazione."
+        },
+        {
+          "nome": "I Due Sud",
+          "indirizzo": "Riva Antonio Caccia 7",
+          "cap": "6900",
+          "localita": "Lugano",
+          "sito": "https://www.iduesud.ch/",
+          "fonte": "Guida Michelin Svizzera (una stella)",
+          "fonteUrl": "https://guide.michelin.com/ch/it/ticino/lugano/ristorante/i-due-sud",
+          "nota": "Nel Grand Hotel Splendide Royal: radici del Sud Italia con influssi ticinesi dello chef Marco Veneruso."
+        },
+        {
+          "nome": "Badalucci",
+          "indirizzo": "Via Cassarate 3",
+          "cap": "6900",
+          "localita": "Lugano",
+          "sito": "https://badalucci.com/",
+          "fonte": "Gault&Millau Svizzera, guida 2027 (16 punti)",
+          "fonteUrl": "https://www.gaultmillau.ch/restaurants/badalucci-331402",
+          "nota": "Pesce e frutti di mare dello chef Marco Badalucci ispirati al mercato ittico di Milano."
+        },
+        {
+          "nome": "Ciani",
+          "indirizzo": "Piazza Indipendenza 4",
+          "cap": "6900",
+          "localita": "Lugano",
+          "sito": "https://www.cianilugano.ch/",
+          "fonte": "Gault&Millau Svizzera, guida 2027 (15 punti)",
+          "fonteUrl": "https://www.gaultmillau.ch/restaurants/ciani-244462",
+          "nota": "Ristorante cittadino degli chef Dario Ranza e Loris Meot: ravioli, risotti, testina di vitello."
+        }
+      ],
+      "pizzerie": [
+        {
+          "nome": "Acqua e Farina",
+          "indirizzo": "Via Canova 9",
+          "cap": "6900",
+          "localita": "Lugano",
+          "sito": "https://acqua-farina.ch/",
+          "fonte": "50 Top Pizza Europa 2026 (58° posto)",
+          "fonteUrl": "https://www.50toppizza.it/referenza/acqua-e-farina-2026/",
+          "nota": "Pizza napoletana con impasti a lievitazione di 48-72 ore, pizze gourmet e fritti napoletani."
+        },
+        {
+          "nome": "Autentiko",
+          "indirizzo": "Riva Giocondo Albertolli 5",
+          "cap": "6900",
+          "localita": "Lugano",
+          "sito": "https://www.autentiko.it/",
+          "fonte": "50 Top Pizza Europa 2026 (Excellent Pizzerias)",
+          "fonteUrl": "https://www.50toppizza.it/referenza/autentiko-2026/",
+          "nota": "Aperta nel 2025 sul lungolago: pizza napoletana con prodotti DOP come pomodoro San Marzano e bufala campana."
+        },
+        {
+          "nome": "Verace",
+          "indirizzo": "Via Generale Guisan 16",
+          "cap": "6900",
+          "localita": "Paradiso",
+          "sito": "https://www.local.ch/it/d/paradiso/6900/ristorante/ristorante-pizzeria-verace-z3QlzPjIS-oPk_Gjz4bjv",
+          "fonte": "50 Top Pizza Europa 2026 (Excellent Pizzerias)",
+          "fonteUrl": "https://www.50toppizza.it/referenza/verace-2026/",
+          "nota": "Pizzeria napoletana a Paradiso scelta da 50 Top Pizza tra le migliori pizzerie indipendenti svizzere 2026."
+        },
+        {
+          "nome": "Elvezia 31",
+          "indirizzo": "Corso Elvezia 31",
+          "cap": "6900",
+          "localita": "Lugano",
+          "sito": "https://www.elvezia31.ch/",
+          "fonte": "50 Top Pizza Europa 2025 (Excellent Pizzerias)",
+          "fonteUrl": "https://www.50toppizza.it/referenza/elvezia-31/",
+          "nota": "Ristorante di cucina italiana con pizzeria serale dal martedì al sabato; anche posti all'aperto."
+        }
+      ]
+    }
+  }
+}

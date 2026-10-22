@@ -9,6 +9,7 @@ import BannerSlot from '@/components/BannerSlot'
 import { imgProps } from '@/lib/img'
 import { schemaRaccolta, ldJson } from '@/lib/schema'
 import TurismoGuida from '@/components/TurismoGuida'
+import RistorantiCitta from '@/components/rubrica/RistorantiCitta'
 import CaroselloLocandine from '@/components/CaroselloLocandine'
 import { locandineCarosello, tuttiEventi } from '@/lib/eventi'
 import AgendaEventi from '@/components/rubrica/AgendaEventi'
@@ -304,6 +305,9 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
 
       {/* ===== Guida stagionale al turismo in Italia (solo rubrica Turismo IT), sotto le notizie in alto ===== */}
       {slug === 'turismo' && <div className="mt-10"><TurismoGuida /></div>}
+
+      {/* ===== Ristoranti italiani e pizzerie top della citta del lettore (rubrica Gastronomia, 4 lingue) ===== */}
+      {['gastronomia', 'gastronomie-german', 'gastronomie-french', 'gastronomy'].includes(slug) && <div className="mt-10"><RistorantiCitta lang={lang} /></div>}
 
       {griglia.length > 0 && (
         <div className="container-tt">
