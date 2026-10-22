@@ -60,6 +60,7 @@
   --meta: 98 102 109;     /* meta autore/data */
   --line: 230 230 230;    /* bordi / divisori */
   --adlabel: 83 83 83;    /* etichetta pubblicità */
+  --adfill: 244 244 243;  /* fondo attorno ai banner piu' stretti dello spazio */
   --night: 27 27 27;      /* sezioni scure (hero, newsletter): restano scure in entrambi i temi */
   --bg: 255 255 255;      /* sfondo pagina */
   --card: 255 255 255;    /* superfici (box, riquadri banner) */
@@ -73,7 +74,7 @@
   /* In modalità scura i titoli/testo NON sono bianco puro (contrasto troppo
      duro) ma un grigio chiaro morbido. */
   --primary: 255 90 90; --ink: 214 218 224; --corpo: 190 195 203; --meta: 150 156 166;
-  --line: 44 47 54; --adlabel: 139 145 153; --bg: 18 19 22; --card: 27 29 34; --hairline: 176 181 190;
+  --line: 44 47 54; --adlabel: 139 145 153; --adfill: 28 30 35; --bg: 18 19 22; --card: 27 29 34; --hairline: 176 181 190;
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -117,11 +118,18 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 
 /* etichetta Pubblicità */
 /* etichetta Pubblicità: centrata, con filetti ai lati (stile "WERBUNG" 20min) */
-.ad-label { color: rgb(var(--adlabel)); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.ad-label::before, .ad-label::after { content: ""; height: 1px; flex: 1; max-width: 90px; background: rgb(var(--line)); }
+/* Banner in stile 20 Minuten (22.10.2026): scritta piccola SOPRA il creativo, fra due filetti
+   sottili lunghi quanto lo spazio; il creativo ha solo una cornice nera di 1 px (.ad-creativo).
+   Niente piu' riquadro grigio, bordo spesso e angoli arrotondati. Colore della scritta: resta
+   --adlabel (grigio scuro leggibile), piu' leggera di peso. */
+.ad-label { color: rgb(var(--adlabel)); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.ad-label::before, .ad-label::after { content: ""; height: 1px; flex: 1; background: rgb(var(--line)); }
+.ad-creativo { outline: 1px solid #111; outline-offset: -1px; }
+/* fondo grigio chiarissimo solo dove il creativo e' piu' stretto dello spazio (testata) */
+.ad-fondo { background: rgb(var(--adfill)); }
 /* Banner in cima all'articolo che si rimpicciolisce (BannerAgganciato): la scritta compensa la scala e resta di 11px a schermo */
 .banner-agganciato .ad-label { font-size: calc(11px / var(--ad-s, 1)); line-height: calc(13px / var(--ad-s, 1)); gap: calc(10px / var(--ad-s, 1)); }
-.banner-agganciato .ad-label::before, .banner-agganciato .ad-label::after { height: calc(1px / var(--ad-s, 1)); max-width: calc(90px / var(--ad-s, 1)); }
+.banner-agganciato .ad-label::before, .banner-agganciato .ad-label::after { height: calc(1px / var(--ad-s, 1)); }
 
 /* bottone rosso pieno (newsletter, CTA) */
 .btn-red { border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }

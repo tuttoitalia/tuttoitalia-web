@@ -54,13 +54,13 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   // impastato. Ora vale anche sul telefono la regola di tutti gli altri formati: mai
   // oltre i propri pixel, al massimo rimpicciolito per stare nella cornice.
   // sul telefono riempie la cornice in larghezza (richiesta di Cirano, 21.10.2026); da sm come prima
-  leaderboard: 'block w-full sm:w-auto max-w-full h-auto max-h-full object-contain mx-auto',
-  square: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
-  vertical: 'block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
+  leaderboard: 'ad-creativo block w-full sm:w-auto max-w-full h-auto max-h-full object-contain mx-auto',
+  square: 'ad-creativo block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
+  vertical: 'ad-creativo block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
   // Colonna laterale: il banner si adatta alla colonna ma non supera la sua misura
   // originale (ingrandito si sfocava); i formati "story" molto alti non superano il
   // 70% dell'altezza dello schermo.
-  sidebar: 'block w-auto max-w-full h-auto max-h-[70vh] object-contain mx-auto',
+  sidebar: 'ad-creativo block w-auto max-w-full h-auto max-h-[70vh] object-contain mx-auto',
 }
 
 // Spazio FISSO del banner in testata. Prima l'altezza dipendeva dal creativo: il segnaposto
@@ -149,7 +149,6 @@ export default function BannerSlot({
   lang: langProp,
   label = 'bottom',
   className = '',
-  boxed = false,
   lazy = false,
   unico = false,
   mezzaAltezza = false,
@@ -308,9 +307,8 @@ export default function BannerSlot({
 
   // Cornice "pubblicità": i creativi a sfondo bianco (es. Formazione Dipendenti)
   // si confondevano con i contenuti del sito. Ogni banner immagine (campagna o
-  // segnaposto) sta quindi dentro un riquadro grigio chiaro con bordo grigio scuro
-  // e la scritta "Pubblicità" dentro la cornice: si vede subito che è pubblicità.
-  // Vale per tutti i banner immagine, anche orizzontali e il leaderboard in testata.
+  // segnaposto) ha quindi una cornice nera sottile e sopra la scritta "Pubblicità":
+  // si vede subito che è pubblicità. Vale anche per il leaderboard in testata.
   const incorniciato = !!(banner?.imageUrl || (!banner && placeholder))
   // La cornice segue la forma del creativo (Cirano, 21.10.2026): quadrata attorno a un banner
   // quadrato, rettangolare attorno a uno rettangolare, invece di occupare sempre tutta la larghezza.
@@ -318,9 +316,10 @@ export default function BannerSlot({
   // Leaderboard sul telefono: cornice a tutta larghezza e banner largo quanto la cornice (meno il
   // margine interno). Con w-fit la cornice si restringeva alla misura naturale del file (21.10.2026).
   const aderente = !incorniciato ? '' : variant === 'leaderboard' ? ' w-full sm:w-fit max-w-full mx-auto' : ' w-fit max-w-full mx-auto'
-  const boxClass = incorniciato
-    ? `rounded-md border-2 border-[#4a4a4a] bg-[#ececec] p-2 sm:p-4${aderente}`
-    : boxed ? 'rounded-lg bg-line/50 border border-line py-4 px-4' : ''
+  // Stile 20 Minuten (22.10.2026): niente piu' riquadro grigio con bordo spesso. La scritta sta
+  // sopra fra due filetti e il creativo ha solo una cornice nera sottile (.ad-creativo, globals.css).
+  // "boxed" resta accettato dalle pagine ma non disegna piu' un riquadro.
+  const boxClass = incorniciato ? aderente.trim() : ''
 
   // Proporzione della cornice in testata sul telefono: quella del creativo mostrato (vedi LEADER_BOX).
   let leaderStyle: React.CSSProperties | undefined
@@ -338,9 +337,9 @@ export default function BannerSlot({
 
   const interno = (
     <>
-      {label === 'top' && <div className="mb-2">{adLabel}</div>}
-      <div className="flex justify-center">{variant === 'leaderboard' ? <div className={LEADER_BOX} style={leaderStyle}>{content}</div> : content}</div>
-      {label === 'bottom' && <div className="mt-2">{adLabel}</div>}
+      {/* Scritta sempre SOPRA il banner, come su 20 Minuten ("bottom" compreso) */}
+      {label !== 'none' && <div className="mb-2.5">{adLabel}</div>}
+      <div className="flex justify-center">{variant === 'leaderboard' ? <div className={`${LEADER_BOX}${incorniciato ? ' ad-fondo' : ''}`} style={leaderStyle}>{content}</div> : content}</div>
     </>
   )
   // Con una destinazione, la cornice intera e' il link: si clicca ovunque nel riquadro.
