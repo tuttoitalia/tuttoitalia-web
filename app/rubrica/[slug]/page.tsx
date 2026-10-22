@@ -244,17 +244,24 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
       <div className="container-tt">
-        {/* titolo rubrica + link eventi */}
-        <div className="bordered-title !border-t-0 mt-6 flex-wrap">
-          <h1 className="bt-heading text-[26px]">{nome}</h1>
+        {/* Testata su una riga (22.10.2026): nome della rubrica con filetto rosso, accanto
+            "Ultime notizie", a destra il link agli eventi; una sola riga nera sotto.
+            Prima erano due titoli (rubrica, poi "Ultime notizie") con ~75px di spazio in piu'. */}
+        <div className="mt-3.5 pb-3 border-b-[1.5px] border-black flex flex-col sm:flex-row sm:items-end sm:justify-between gap-x-5 gap-y-2.5">
+          <div className="flex items-baseline gap-3.5 flex-wrap min-w-0">
+            <h1 className="relative pt-3 font-cooper font-bold text-ink text-[28px] sm:text-[34px] leading-none tracking-[-0.02em] before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary">{nome}</h1>
+            <span aria-hidden="true" className="w-px h-[18px] bg-line self-center translate-y-[5px]" />
+            <h2 className="font-cooper font-bold text-[12.5px] tracking-[.14em] uppercase text-corpo">{ULTIME[lang]}</h2>
+          </div>
           <a href="https://www.tuttoitalia.ch/eventi"
-            className="font-cooper font-semibold text-[14px] text-ink underline underline-offset-2 hover:text-primary">
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 pb-0.5 border-b-[1.5px] border-primary font-cooper font-bold text-[13.5px] text-ink hover:text-primary transition-colors">
             {PROSSIMI[lang]}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
         </div>
         {/* Lettere dei lettori: in cima, cos'e' la rubrica e come scriverci */}
         {lettereDi(slug) && (
-          <div className="mb-6 rounded-md border border-line bg-card px-5 py-4 font-sans text-[16px] leading-[24px] text-ink">
+          <div className="mt-5 rounded-md border border-line bg-card px-5 py-4 font-sans text-[16px] leading-[24px] text-ink">
             <p>{LETTERE[lang].intro}</p>
             <p className="mt-2">
               {LETTERE[lang].scrivi}{' '}
@@ -262,16 +269,13 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
             </p>
           </div>
         )}
-        <div className="border-t-[1.5px] border-black pt-4">
-          <h2 className="font-cooper font-bold text-[19px] leading-[22px] text-ink">{ULTIME[lang]}</h2>
-        </div>
 
         {arts.length === 0 ? (
           <p className="text-adlabel font-sans py-10">Nessun articolo in questa rubrica.</p>
         ) : (
           <>
             {/* In alto: notizia di apertura a sinistra, banner della rubrica (piu' piccolo) a destra */}
-            <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-x-[37px] gap-y-8 mt-8">
+            <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-x-[37px] gap-y-8 mt-6">
               {apertura && (
                 <div className="min-w-0">
                   <Apertura a={apertura} />
