@@ -27,6 +27,8 @@ const DAL_FUSO: Record<Lang, string> = {
 }
 const MODIFICA: Record<Lang, string> = { it: 'Modifica posizione', de: 'Standort ändern', fr: 'Modifier la position', en: 'Change location' }
 const CAP_LUOGO: Record<Lang, string> = { it: 'CAP o località', de: 'PLZ oder Ort', fr: 'NPA ou localité', en: 'Postcode or place' }
+const SCEGLI_ZONA: Record<Lang, string> = { it: 'Scegli la zona', de: 'Region wählen', fr: 'Choisis la région', en: 'Choose the region' }
+const OPPURE_LOCALITA: Record<Lang, string> = { it: 'Oppure la tua località', de: 'Oder dein Ort', fr: 'Ou ta localité', en: 'Or your town' }
 const AUTOMATICA: Record<Lang, string> = { it: 'Posizione automatica', de: 'Automatischer Standort', fr: 'Position automatique', en: 'Automatic location' }
 const NON_TROVATO: Record<Lang, string> = { it: 'Località non trovata in Svizzera o in Italia', de: 'Ort in der Schweiz oder in Italien nicht gefunden', fr: 'Localité introuvable en Suisse ou en Italie', en: 'Place not found in Switzerland or Italy' }
 const SCELTA_DA_TE: Record<Lang, string> = { it: 'Posizione scelta da te', de: 'Von dir gewählter Standort', fr: 'Position choisie par toi', en: 'Location chosen by you' }
@@ -152,6 +154,16 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
     return () => { annulla = true }
   }, [lang])
 
+  // Pannello del selettore: si chiude con un clic fuori o con Esc.
+  useEffect(() => {
+    if (!apri) return
+    const fuori = (e: PointerEvent) => { if (!(e.target as Element | null)?.closest?.('[data-selettore-zona]')) setApri(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setApri(false) }
+    document.addEventListener('pointerdown', fuori)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', fuori); document.removeEventListener('keydown', esc) }
+  }, [apri])
+
   function scegli(z: Zona) {
     mostra(z)
     try { sessionStorage.setItem(SS_KEY, z) } catch {}
@@ -191,33 +203,62 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                 una sola riga nera sotto, niente riga sopra (app/rubrica/[slug]/page.tsx). */}
             <div className="mt-0.5 mb-6 pb-3 border-b-[1.5px] border-black flex items-end justify-between gap-x-5 gap-y-2.5 flex-wrap">
               <h2 className="relative pt-3 font-cooper font-bold text-ink text-[28px] sm:text-[34px] leading-none tracking-[-0.02em] before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary">{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
-              <label className="flex items-center gap-1.5 text-[13px] text-corpo">
-                {zona !== 'italia' && (<>
-                <span className="hidden sm:inline">{LA_TUA_ZONA[lang]}:</span>
-                <select value={zona} onChange={e => scegli(e.target.value as Zona)} aria-label={LA_TUA_ZONA[lang]}
-                  className="border border-line rounded-lg px-2 py-1 bg-transparent text-ink text-[13px] font-medium">
-                  {ZONE.map(z => <option key={z} value={z}>{ZONA_LABEL[z][lang]}</option>)}
-                </select>
-                </>)}
-                {(posizione || luogo) && (
-                  <span className="inline-flex items-center gap-1 text-[12px] text-corpo/75" title={posizione ? SCELTA_DA_TE[lang] : luogo === ITALIA[lang] ? DAL_FUSO[lang] : DAL_TUO_IP[lang]}>
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>
-                    {posizione ? posizione.label : luogo}
+              {/* Selettore a pillola (22.10.2026): zona e localita' in un solo bottone; al clic un
+                  pannello con le tre zone, il CAP e la posizione automatica. */}
+              <div className="relative" data-selettore-zona>
+                <button type="button" onClick={() => { setApri(v => !v); setErrore('') }} aria-expanded={apri} aria-haspopup="dialog"
+                  title={posizione ? SCELTA_DA_TE[lang] : luogo === ITALIA[lang] ? DAL_FUSO[lang] : luogo ? DAL_TUO_IP[lang] : MODIFICA[lang]}
+                  className={`group inline-flex items-center gap-2.5 rounded-full border bg-card py-1.5 pl-1.5 pr-3.5 text-left text-ink transition hover:border-ink hover:shadow-[0_2px_10px_rgba(0,0,0,.08)] ${apri ? 'border-ink shadow-[0_2px_10px_rgba(0,0,0,.08)]' : 'border-line'}`}>
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg>
                   </span>
+                  <span className="grid leading-[1.15]">
+                    <span className="font-cooper font-bold text-[10.5px] tracking-[.14em] uppercase text-corpo">{LA_TUA_ZONA[lang]}</span>
+                    <span className="font-cooper font-bold text-[14.5px]">
+                      {zona === 'italia' ? ITALIA[lang] : ZONA_LABEL[zona][lang]}
+                      {(posizione || luogo) && <span className="font-medium text-corpo"> · {posizione ? posizione.label : luogo}</span>}
+                    </span>
+                  </span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden className={`text-corpo transition-transform ${apri ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+                {apri && (
+                  <div role="dialog" aria-label={MODIFICA[lang]}
+                    className="absolute left-0 sm:left-auto sm:right-0 top-[calc(100%+10px)] z-30 w-[min(360px,calc(100vw-32px))] rounded-2xl border border-line bg-card p-4 shadow-[0_14px_40px_rgba(20,16,10,.16)]">
+                    {zona !== 'italia' && (<>
+                      <p className="mb-2.5 font-cooper font-bold text-[11px] tracking-[.14em] uppercase text-corpo">{SCEGLI_ZONA[lang]}</p>
+                      <div className="grid gap-1.5">
+                        {ZONE.map(z => {
+                          const attiva = z === zona
+                          return (
+                            <button key={z} type="button" aria-pressed={attiva} onClick={() => { scegli(z); setApri(false) }}
+                              className={`flex w-full items-center justify-between gap-2.5 rounded-[11px] border px-3 py-2.5 text-left font-cooper font-semibold text-[14.5px] text-ink transition-colors hover:bg-line/50 ${attiva ? 'border-ink bg-line/50' : 'border-line'}`}>
+                              {ZONA_LABEL[z][lang]}
+                              <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-[1.5px] ${attiva ? 'border-primary bg-primary text-white' : 'border-line'}`} aria-hidden>
+                                {attiva && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5"><path d="m5 12 5 5 9-10" /></svg>}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                      <div className="my-3.5 h-px bg-line" />
+                    </>)}
+                    <p className="mb-2.5 font-cooper font-bold text-[11px] tracking-[.14em] uppercase text-corpo">{zona !== 'italia' ? OPPURE_LOCALITA[lang] : CAP_LUOGO[lang]}</p>
+                    <form onSubmit={conferma} className="flex gap-1.5">
+                      <input value={testo} onChange={e => setTesto(e.target.value)} placeholder={CAP_LUOGO[lang]} aria-label={CAP_LUOGO[lang]} autoFocus
+                        className="min-w-0 flex-1 rounded-[10px] border border-line bg-transparent px-3 py-2 text-[16px] text-ink" />
+                      <button type="submit" disabled={cerca || !testo.trim()}
+                        className="rounded-[10px] bg-ink px-4 py-2 font-cooper font-bold text-[14px] text-[rgb(var(--bg))] disabled:opacity-50">OK</button>
+                    </form>
+                    {errore && <p className="mt-2 text-[12.5px] text-primary">{errore}</p>}
+                    <button type="button" onClick={automatica}
+                      className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] text-corpo hover:text-primary">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+                      {AUTOMATICA[lang]}
+                    </button>
+                  </div>
                 )}
-                <button type="button" onClick={() => { setApri(v => !v); setErrore('') }} aria-expanded={apri}
-                  className="text-[12px] text-corpo underline underline-offset-2 hover:text-primary">{MODIFICA[lang]}</button>
-              </label>
+              </div>
             </div>
-            {apri && (
-              <form onSubmit={conferma} className="-mt-2 mb-6 flex flex-wrap items-center justify-end gap-2 text-[13px]">
-                <input value={testo} onChange={e => setTesto(e.target.value)} placeholder={CAP_LUOGO[lang]} aria-label={CAP_LUOGO[lang]} autoFocus
-                  className="border border-line rounded-lg px-2.5 py-1.5 bg-transparent text-ink w-[200px]" />
-                <button type="submit" disabled={cerca || !testo.trim()} className="rounded-lg bg-primary text-white px-3 py-1.5 font-medium disabled:opacity-50">OK</button>
-                {posizione && <button type="button" onClick={automatica} className="text-corpo underline underline-offset-2 hover:text-primary">{AUTOMATICA[lang]}</button>}
-                {errore && <span className="w-full text-right text-[12px] text-red-600">{errore}</span>}
-              </form>
-            )}
             {/* Card «vetro» (scelta di Cirano, 19.10.2026): foto 4:5 a tutta card, titolo in un pannello
                 scuro trasparente e sfocato che galleggia in basso. Tutta la card e' il link. */}
             {/* Su telefono si fermano a due: la fascia occupava quattro schermate intere
