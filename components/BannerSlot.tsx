@@ -210,6 +210,10 @@ export default function BannerSlot({
   mezzaAltezza?: boolean
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
+  // L'ad-server ha risposto? Finche' non risponde lo spazio resta vuoto (invisibile): prima si
+  // vedeva per un attimo il segnaposto (es. Afterhours) e poi la campagna vera (Cirano, 23.10.2026).
+  // Se l'ad-server non risponde entro 2,5 secondi esce il segnaposto.
+  const [deciso, setDeciso] = useState(false)
   // proporzione misurata sull'immagine caricata (solo leaderboard, quando il nome del file non la dice)
   const [misurata, setMisurata] = useState<{ src: string; ar: string } | null>(null)
   const [vicino, setVicino] = useState(!lazy)
@@ -247,13 +251,16 @@ export default function BannerSlot({
     const posizione = posizioneDi(slot)
     // Cambiando pagina (spazi del layout come la testata, che restano montati) il banner
     // della pagina precedente si toglie: quello giusto lo dice l'ad-server per la pagina nuova.
-    if (paginaFetch.current !== pathname) { paginaFetch.current = pathname; setBanner(null) }
+    if (paginaFetch.current !== pathname) { paginaFetch.current = pathname; setBanner(null); setDeciso(false) }
+    const scadenza = setTimeout(() => { if (alive) setDeciso(true) }, 2500)
     // &pagina=: targeting per pagina e banner fissi decisi nel gestionale (Mappa banner)
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}${paginaBanner(pathname)}`)
       .then(r => (r.ok ? r.json() : null))
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {
-        if (!alive || !Array.isArray(arr) || arr.length === 0) return
+        if (!alive) return
+        setDeciso(true)
+        if (!Array.isArray(arr) || arr.length === 0) return
         // Rotazione a ogni caricamento, secondo la quota (peso) di ogni campagna;
         // se non esce nessuna campagna resta il banner di riempimento.
         if (mostrate.pagina !== pathname) { mostrate.pagina = pathname || ''; mostrate.ids.clear() }
@@ -264,8 +271,8 @@ export default function BannerSlot({
         const b = pescaBanner(liberi)
         if (b) { mostrate.ids.add(b.id); setBanner(b) }
       })
-      .catch(() => {})
-    return () => { alive = false }
+      .catch(() => { if (alive) setDeciso(true) })
+    return () => { alive = false; clearTimeout(scadenza) }
   }, [slot, vicino, pathname])
 
   // impression quando entra in viewport (GET ?action=impression&id=)
@@ -405,7 +412,8 @@ export default function BannerSlot({
 
   return (
     <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}>
-      {box}
+      {/* in attesa dell'ad-server: lo spazio c'e' ma non si vede niente (niente lampo del segnaposto) */}
+      {!banner && !deciso ? <div style={{ visibility: 'hidden' }} aria-hidden="true">{box}</div> : box}
     </div>
   )
 }
