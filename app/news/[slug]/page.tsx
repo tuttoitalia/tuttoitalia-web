@@ -100,10 +100,11 @@ function corpoConBanner(htmlOriginale: string, lang: string) {
     if (messi < MAX_BANNER_CORPO && par >= soglia.paragrafi && car >= soglia.caratteri && restano >= 2 && !vicinoFoto) {
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
       out.push(
-        // Inserto centrato, ridotto del 20% (15.10.2026): sul telefono l'80% della colonna
-        // (prima tutta), da tablet in su il 40% (prima la meta'). Su desktop (lg) il 48%:
-        // +20% chiesto il 19.10.2026, solo desktop.
-        <div key={'b' + i} className="my-16 mx-auto w-[80%] sm:w-2/5 lg:w-[48%]">
+        // Inserto centrato: il CREATIVO e' l'80% della colonna sul telefono, il 40% da tablet e il 48%
+        // su desktop (misure del 15 e 19.10.2026). Lo spazio invece prende tutta la colonna, cosi'
+        // scritta "Pubblicita'" e fascia grigia corrono da un bordo all'altro come su 20 Minuten
+        // e il grigio si vede ai lati del banner (22.10.2026).
+        <div key={'b' + i} className="my-16 w-full [&_.ad-creativo]:max-w-[80%] sm:[&_.ad-creativo]:max-w-[40%] lg:[&_.ad-creativo]:max-w-[48%]">
           <BannerSlot slot={`articolo-inline-${messi + 1}`} variant="square" lang={lang} label="top" boxed />
         </div>,
       )
