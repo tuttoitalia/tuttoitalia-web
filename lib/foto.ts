@@ -10,6 +10,7 @@ import { tutteGallerie } from '@/lib/gallerie'
 import { cittaSvizzere } from '@/lib/tag-norm'
 import { eventiConArchivio, type Evento } from '@/lib/eventi'
 import { paroleFoto } from '@/lib/foto-meta'
+import { fotografoBySlug } from '@/lib/fotografi'
 
 export type VoceFoto = {
   chiave: string
@@ -189,6 +190,8 @@ export type PaginaGalleria = {
   /** copertina dell'articolo, per il riquadro riassuntivo */
   copertina: string | null
   fotografo: string | null
+  /** slug dei fotografi (content/fotografi.json) assegnati nel gestionale; vuoto per le gallerie del vecchio sito */
+  fotografi: string[]
   /** stessa galleria nelle altre lingue: lingua -> percorso */
   lingue: Partial<Record<L4, string>>
 }
@@ -228,6 +231,9 @@ function pagine(): Map<string, PaginaGalleria> {
     const perLingua = new Map<string, Articolo>()
     for (const x of g) if (!perLingua.has(x.lang)) perLingua.set(x.lang, x)
     const lingue = Object.fromEntries([...perLingua.values()].map(x => [x.lang, percorsoGalleria(x)])) as Partial<Record<L4, string>>
+    // fotografi: quelli del registro (un fotografo tolto dal registro non compare piu')
+    const fotografi = [...new Set(g.flatMap(x => x.fotografi || []))].filter(s => fotografoBySlug(s))
+    const nomiFotografi = fotografi.map(s => fotografoBySlug(s)!.nome).join(', ') || null
     for (const a of perLingua.values()) {
       const lang = a.lang as L4
       const tag = (a.tags || []).filter(t => t?.name && t?.slug).slice(0, 10)
@@ -236,7 +242,7 @@ function pagine(): Map<string, PaginaGalleria> {
         data: (a.date || '').slice(0, 10) || null, tag,
         citta: cittaDi(`${a.title} ${a.subtitle || ''} ${tag.map(t => t.name).join(' ')}`, lang),
         categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
-        articolo: `/news/${a.slug}`, eventoId: eventoFotografato(ref), copertina: ref.image || ref.thumb || foto[0], fotografo: null, lingue,
+        articolo: `/news/${a.slug}`, eventoId: eventoFotografato(ref), copertina: ref.image || ref.thumb || foto[0], fotografo: nomiFotografi, fotografi, lingue,
       })
     }
   }
@@ -246,7 +252,7 @@ function pagine(): Map<string, PaginaGalleria> {
     out.set(`it:${g.slug}`, {
       lang: 'it', slug: g.slug, titolo: g.titolo, sottotitolo: g.descrizione, foto: g.foto, data: g.data,
       citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, 'it'), tag: (g.parole || []).slice(0, 8).map(p => ({ name: p, slug: '' })),
-      categoria: null, articolo: null, eventoId: g.eventoId, copertina: g.copertina, fotografo: g.fotografo, lingue: { it: `/foto/${g.slug}` },
+      categoria: null, articolo: null, eventoId: g.eventoId, copertina: g.copertina, fotografo: g.fotografo, fotografi: [], lingue: { it: `/foto/${g.slug}` },
     })
   }
   _pagine = out
@@ -255,3 +261,6 @@ function pagine(): Map<string, PaginaGalleria> {
 
 export const pagineGallerieLingua = (lang: L4) => [...pagine().values()].filter(p => p.lang === lang)
 export const paginaGalleria = (lang: L4, slug: string) => pagine().get(`${lang}:${slug}`)
+/** Gallerie di un fotografo nella lingua della pagina, dalla piu' recente. */
+export const gallerieDelFotografo = (slug: string, lang: L4) =>
+  pagineGallerieLingua(lang).filter(p => p.fotografi.includes(slug)).sort((x, y) => (y.data || '').localeCompare(x.data || ''))

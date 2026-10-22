@@ -102,6 +102,8 @@ function convert(r) {
     // il flag booleano `fotogallery` è solo un toggle e spesso non è impostato, quindi
     // NON deve far sparire le foto (prima gate-ava e 24 gallerie su 28 non uscivano).
     gallery: Array.isArray(r.foto_gallery) ? r.foto_gallery.filter(u => typeof u === 'string' && u) : [],
+    // fotografi della galleria (gestionale, lib/fotografi.ts): chiave solo se ci sono
+    ...(Array.isArray(r.foto_meta?.fotografi) && r.foto_meta.fotografi.length ? { fotografi: r.foto_meta.fotografi.filter(x => typeof x === 'string' && x) } : {}),
     featured: !!r.prima_pagina,
     featured_mobile: !!r.prima_pagina_mobile,
     evidenza_pos: Number.isFinite(Number(r.evidenza_pos)) && Number(r.evidenza_pos) > 0 ? Number(r.evidenza_pos) : null,
@@ -215,6 +217,13 @@ await syncTabellaTag('web_tag_info', 'slug,titolo,intro&order=slug', 'tag-info.j
 // Senza file (tabella assente) il sito non mostra nessun contatto: e' il default voluto.
 await syncTabellaTag('autori_pubblici', 'slug,genere,mostra_email,mostra_linkedin,mostra_twitter&order=slug', 'collaboratori-visibilita.json',
   d => Object.fromEntries(d.filter(a => a.slug).map(a => [a.slug, { genere: a.genere || null, email: a.mostra_email === true, linkedin: a.mostra_linkedin === true, twitter: a.mostra_twitter === true }])))
+// Fotografi (gestionale, Articoli > Fotografi -> impostazioni.fotografi): sezione «I nostri fotografi»
+// in Chi siamo, pagine /fotografi/<slug> e «Foto di ...» sotto le gallerie. Solo i visibili, senza
+// le firme (servono solo al riconoscimento nel gestionale).
+await syncTabellaTag('impostazioni', 'valore&chiave=eq.fotografi', 'fotografi.json',
+  d => (Array.isArray(d?.[0]?.valore?.lista) ? d[0].valore.lista : [])
+    .filter(f => f && f.slug && f.nome && f.attivo !== false)
+    .map(f => ({ slug: f.slug, nome: f.nome, foto: f.foto || null, bio: f.bio || {}, sito: f.sito || null, instagram: f.instagram || null, facebook: f.facebook || null, altro: f.altro || null })))
 // PAGINAZIONE: PostgREST ritorna max 1000 righe per richiesta. Con tutti gli articoli
 // gestiti dal gestionale (>2000) un fetch singolo troncava a 1000 e gli altri non si
 // aggiornavano piu'. Qui si scorre a pagine finche' non arrivano tutti.

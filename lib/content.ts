@@ -30,6 +30,8 @@ export type Articolo = {
   image: string | null
   video: string | null      // URL embeddabile (youtube.com/embed/<id>) normalizzato al load
   gallery: string[]
+  /** fotografi della galleria (slug di content/fotografi.json), scelti o riconosciuti nel gestionale */
+  fotografi?: string[]
   featured: boolean
   featured_mobile: boolean
   /** Posizione fissata a mano fra le "News in evidenza": 1 = grande in cima,

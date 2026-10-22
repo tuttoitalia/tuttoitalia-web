@@ -2,10 +2,16 @@ import Link from 'next/link'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
 import { autoreSlug, autoreBySlug } from '@/lib/content'
+import { fotografi, fotografoPath, bioFotografo } from '@/lib/fotografi'
+import { imgProps } from '@/lib/img'
+import { linkFotografo } from '@/components/fotografi/PaginaFotografo'
 
 // Numeri e nomi non cambiano tra le lingue.
 const STATS_N = ["114'000", "2,1 mio", "57'200", "82'000", '14 min']
 const TEAM = ['Cirano Tondi', 'Silvia Locati', 'Eleonora Ciullo', 'Giuseppe Elmo', 'Victor', 'Michela Dal Toso', 'Norberto Cioffi', 'Gloria Bressan', 'Fabio Montini', 'Tatiana Gaudimonte', 'Antonio De Luca', 'Federica Lupinu', 'Rosa De Vita', 'Giulia Greco']
+
+const FOTOGRAFI_H: Record<Lang, string> = { it: 'I nostri fotografi', de: 'Unsere Fotografen', fr: 'Nos photographes', en: 'Our photographers' }
+const FOTOGRAFI_TUTTE: Record<Lang, string> = { it: 'Tutte le sue foto', de: 'Alle Fotos', fr: 'Toutes ses photos', en: 'All photos' }
 
 type Testi = {
   titolo: string; intro1: string; intro2: string; vision: string
@@ -158,6 +164,32 @@ export default function ChiSiamo({ lang }: { lang: Lang }) {
           })}
         </div>
       </div>
+
+      {/* I nostri fotografi (gestionale: Articoli > Fotografi): foto, bio breve, link e pagina con tutte le foto */}
+      {fotografi().length > 0 && (
+        <div className="mt-10">
+          <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">{FOTOGRAFI_H[lang]}</h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {fotografi().map(f => {
+              const bio = bioFotografo(f, lang)
+              return (
+                <div key={f.slug} className="rounded-xl border border-line bg-card p-5 flex gap-4">
+                  {f.foto && /* eslint-disable-next-line @next/next/no-img-element */
+                    <img {...imgProps(f.foto, '72px', [144])} alt={f.nome} loading="lazy" className="w-[72px] h-[72px] rounded-full object-cover flex-none bg-line/50" />}
+                  <div className="min-w-0">
+                    <Link href={fotografoPath(f.slug, lang)} className="font-cooper font-semibold text-ink text-[17px] hover:text-primary">{f.nome}</Link>
+                    {bio && <p className="font-sans text-[14px] leading-5 text-corpo mt-1 line-clamp-4">{bio}</p>}
+                    <p className="font-sans text-[13px] mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                      <Link href={fotografoPath(f.slug, lang)} className="text-primary font-semibold hover:underline">{FOTOGRAFI_TUTTE[lang]} ›</Link>
+                      {linkFotografo(f, lang).map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener" className="text-meta hover:text-primary">{l.label} ↗</a>)}
+                    </p>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="mt-10 rounded-xl border border-line bg-card p-6">
         <div className="font-cooper font-bold text-ink text-[16px] mb-1">Tuttoitalia GmbH</div>

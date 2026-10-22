@@ -6,7 +6,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Lang } from '@/lib/i18n'
-import { pagineGallerieLingua, paginaGalleria } from '@/lib/foto'
+import { pagineGallerieLingua, paginaGalleria, gallerieDelFotografo } from '@/lib/foto'
 import { tagConPagina } from '@/lib/content'
 import { eventiConArchivio } from '@/lib/eventi'
 import { eventoPathL } from '@/lib/eventi-i18n'
@@ -14,6 +14,7 @@ import { imgW, imgProps } from '@/lib/img'
 import { nomeCitta } from '@/lib/eventi-i18n'
 import GrigliaFoto from '@/components/gallerie/GrigliaFoto'
 import { altFoto, paroleFoto } from '@/lib/foto-meta'
+import { fotografoBySlug, fotografoPath } from '@/lib/fotografi'
 
 const B = 'https://www.tuttoitalia.ch'
 const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
@@ -26,6 +27,14 @@ const T: Record<Lang, { tutte: string; foto: string; fotoDi: string; articolo: s
   de: { tutte: 'Alle Fotos', foto: 'Fotos', fotoDi: 'Fotos von', articolo: 'Artikel lesen', evento: 'Zur Eventseite', ilServizio: 'Der Bericht', lEvento: 'Das fotografierte Event', galleria: 'Fotogalerie', percorso: 'Pfad', home: 'Home', titolo: t => `${t}: die Fotos | TuttoItalia`, desc: (t, n, d, q) => `${n} Fotos: ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. Fotogalerie von TuttoItalia.` },
   fr: { tutte: 'Toutes les photos', foto: 'photos', fotoDi: 'photos de', articolo: 'Lire l’article', evento: 'Voir la fiche de l’événement', ilServizio: 'Le reportage', lEvento: 'L’événement photographié', galleria: 'Galerie photos', percorso: 'Chemin', home: 'Accueil', titolo: t => `${t} : les photos | TuttoItalia`, desc: (t, n, d, q) => `${n} photos : ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. Galerie photos de TuttoItalia.` },
   en: { tutte: 'All photos', foto: 'photos', fotoDi: 'photos by', articolo: 'Read the article', evento: 'Go to the event page', ilServizio: 'The story', lEvento: 'The event in the photos', galleria: 'Photo gallery', percorso: 'Breadcrumb', home: 'Home', titolo: t => `${t}: the photos | TuttoItalia`, desc: (t, n, d, q) => `${n} photos: ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. TuttoItalia photo gallery.` },
+}
+
+// firma e riquadro del fotografo in fondo alla galleria
+const F: Record<Lang, { fotoDi: string; e: string; fotografo: string; guarda: (n: string) => string; quante: (g: number, f: number) => string }> = {
+  it: { fotoDi: 'Foto di', e: 'e', fotografo: 'Il fotografo', guarda: n => `Guarda tutte le foto del fotografo ${n}`, quante: (g, f) => `${f} foto in ${g} ${g === 1 ? 'galleria' : 'gallerie'}` },
+  de: { fotoDi: 'Fotos von', e: 'und', fotografo: 'Der Fotograf', guarda: n => `Alle Fotos von ${n} ansehen`, quante: (g, f) => `${f} Fotos in ${g} ${g === 1 ? 'Galerie' : 'Galerien'}` },
+  fr: { fotoDi: 'Photos de', e: 'et', fotografo: 'Le photographe', guarda: n => `Voir toutes les photos de ${n}`, quante: (g, f) => `${f} photos dans ${g} ${g === 1 ? 'galerie' : 'galeries'}` },
+  en: { fotoDi: 'Photos by', e: 'and', fotografo: 'The photographer', guarda: n => `See all photos by ${n}`, quante: (g, f) => `${f} photos in ${g} ${g === 1 ? 'gallery' : 'galleries'}` },
 }
 
 const dataL = (d: string | null, lang: Lang) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric' }) : '')
@@ -71,7 +80,7 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
       ...(g.data ? { datePublished: g.data } : {}),
       ...(paroleGalleria.length ? { keywords: paroleGalleria.join(', ') } : {}),
       ...(luoghi.length ? { contentLocation: luoghi } : {}),
-      ...(g.fotografo ? { author: { '@type': 'Person', name: g.fotografo } } : {}),
+      ...(g.fotografi.length ? { author: g.fotografi.map(s => ({ '@type': 'Person', name: fotografoBySlug(s)!.nome, url: `${B}${fotografoPath(s, lang)}` })) } : g.fotografo ? { author: { '@type': 'Person', name: g.fotografo } } : {}),
       publisher: { '@type': 'NewsMediaOrganization', name: 'TuttoItalia', url: B },
       ...(g.articolo ? { isPartOf: { '@type': 'NewsArticle', url: `${B}${g.articolo}` } } : {}),
       numberOfItems: g.foto.length,
@@ -134,6 +143,45 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
         </ul>
       )}
       <div className="mt-6"><GrigliaFoto foto={g.foto} titolo={g.titolo} alts={alts} /></div>
+      {/* chi ha scattato le foto: firma sotto la griglia + riquadro con le altre foto del fotografo */}
+      {g.fotografi.length > 0 && (
+        <div className="mt-6">
+          <p className="font-sans text-[16px] text-corpo">
+            {F[lang].fotoDi}{' '}
+            {g.fotografi.map((s, i) => {
+              const f = fotografoBySlug(s)!
+              return <span key={s}>{i > 0 ? (i === g.fotografi.length - 1 ? ` ${F[lang].e} ` : ', ') : ''}<Link href={fotografoPath(s, lang)} className="font-semibold text-ink hover:text-primary underline decoration-line underline-offset-4">{f.nome}</Link></span>
+            })}
+          </p>
+          <div className="grid gap-4 mt-4 md:grid-cols-2">
+            {g.fotografi.map(s => {
+              const f = fotografoBySlug(s)!
+              const altre = gallerieDelFotografo(s, lang).filter(x => x.slug !== g.slug)
+              const miniature = [...altre.flatMap(x => x.foto.slice(0, 2)), ...g.foto].slice(0, 6)
+              const totale = altre.reduce((n, x) => n + x.foto.length, g.foto.length)
+              return (
+                <Link key={s} href={fotografoPath(s, lang)} className="group block rounded-2xl border border-line bg-card p-4 hover:border-ink transition-colors">
+                  <div className="flex items-center gap-3">
+                    {f.foto && /* eslint-disable-next-line @next/next/no-img-element */
+                      <img {...imgProps(f.foto, '48px', [96])} alt="" loading="lazy" className="w-12 h-12 rounded-full object-cover flex-none bg-line/50" />}
+                    <div className="min-w-0">
+                      <p className="font-sans text-[12px] font-semibold uppercase tracking-[.08em] text-primary">{F[lang].fotografo}</p>
+                      <p className="font-cooper font-semibold text-ink text-[17px] leading-snug">{F[lang].guarda(f.nome)}</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-6 gap-1.5 mt-3">
+                    {miniature.map((u, i) => /* eslint-disable-next-line @next/next/no-img-element */
+                      <img key={`${u}-${i}`} {...imgProps(u, '80px', [160])} alt="" loading="lazy" className="aspect-square w-full rounded-md object-cover bg-line/50" />)}
+                  </div>
+                  <p className="font-sans text-[15px] font-semibold text-[#0a7343] dark:text-[rgb(var(--ev-verde))] mt-3 group-hover:underline">
+                    {F[lang].quante(altre.length + 1, totale)} ›
+                  </p>
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
