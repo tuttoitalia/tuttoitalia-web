@@ -115,6 +115,14 @@ for (const l of ['it', 'de', 'fr', 'en']) {
 }
 console.log('continua-<lingua>.json: elenco leggero per Continua con la lettura')
 
+// Pagina 404 (22.10.2026): elenco leggerissimo di TUTTI gli articoli, tutte le lingue, per «Forse
+// cercavi» (le parole dell'indirizzo sbagliato confrontate con slug e titoli) e le ultime notizie.
+// Si scarica solo su una pagina inesistente.
+fs.writeFileSync(path.join(root, 'public', 'indice-404.json'), JSON.stringify(
+  index.map(v => ({ s: v.s, t: v.t, c: v.c, d: (v.d || '').slice(0, 10), l: v.l, i: v.i || '' }))
+    .sort((a, b) => (b.d || '').localeCompare(a.d || ''))))
+console.log('indice-404.json: elenco per la pagina 404')
+
 // Articoli nella ricerca della pagina Foto (Cirano, 22.10.2026: cercando "Nek" devono uscire le
 // gallerie e anche gli articoli, distinti). Uno per lingua, si scarica solo quando si cerca:
 // titolo, sottotitolo, tag e rubrica (niente corpo, per tenerlo leggero), foto e numero di foto.
