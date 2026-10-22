@@ -20,6 +20,7 @@ const TIT_RUBRICHE: Record<Lang, string> = { it: 'Rubriche', de: 'Rubriken', fr:
 const CHIUDI_MENU: Record<Lang, string> = { it: 'Chiudi il menu', de: 'Menü schliessen', fr: 'Fermer le menu', en: 'Close menu' }
 const TIT_SERVIZI: Record<Lang, string> = { it: 'Per te', de: 'Für dich', fr: 'Pour toi', en: 'For you' }
 import AccountMenu from './AccountMenu'
+import MenuMobile from './MenuMobile'
 import { BASE_CONC } from '@/components/concorsi/lingua'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
@@ -235,58 +236,8 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Menu mobile a tutto schermo (Cirano, 21.10.2026): copre anche il banner in alto,
-          con una X grande e ben visibile per chiuderlo. */}
-      {open && (
-        <div role="dialog" aria-modal="true" aria-label={t.menu} className="lg:hidden fixed inset-0 z-[200] overflow-y-auto overscroll-contain bg-[rgb(var(--bg))]">
-          <div className="sticky top-0 z-10 bg-[rgb(var(--bg))] border-b border-line">
-            <div className="container-tt flex items-center justify-between gap-3 py-3">
-              <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo.svg" alt="tuttoItalia.ch" className="h-9 w-auto block dark:hidden" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo-notte.png" alt="tuttoItalia.ch" className="h-9 w-auto hidden dark:block" />
-              </LinkCasa>
-              <button type="button" onClick={() => setOpen(false)} aria-label={CHIUDI_MENU[lang]} autoFocus
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink text-[rgb(var(--bg))] shadow-md active:scale-95 transition-transform">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M18 6 6 18M6 6l12 12" /></svg>
-              </button>
-            </div>
-          </div>
-          {/* Tre blocchi ben distinti: rubriche (elenco a due colonne), servizi (bottoni pieni)
-              e link istituzionali (piccoli, in fondo). Prima era un'unica griglia uguale per tutto. */}
-          <nav className="container-tt pt-4 pb-5">
-            <div className={TIT_BLOCCO}>{TIT_RUBRICHE[lang]}</div>
-            <div className="grid grid-cols-2 gap-x-4">
-              <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} onClick={() => setOpen(false)} className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">{t.home}</LinkCasa>
-              {nav.map(r => (
-                <LinkCasa esterno={isEventi} key={r.slug} href={r.href ?? `/rubrica/${r.slug}`} onClick={() => setOpen(false)}
-                  className="py-2.5 font-cooper font-medium text-[15px] text-ink border-b border-line">
-                  {r.label}
-                </LinkCasa>
-              ))}
-            </div>
-
-            <div className="mt-6 pt-5 border-t-2 border-ink">
-              <div className={`${TIT_BLOCCO} mb-3`}>{TIT_SERVIZI[lang]}</div>
-              <div className="grid grid-cols-2 gap-2.5">
-                {!isEventi && <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}chiedi/`} onClick={() => setOpen(false)} className={`${BTN_SERVIZIO} col-span-2`}>{t.chiedi}</LinkCasa>}
-                {LAVORO_PUBBLICO && <LinkCasa href={`${HOME_HREF[lang]}lavoro`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LAVORO[lang]}</LinkCasa>}
-                <LinkCasa href={`/rubrica/${LETTERE[lang].slug}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{LETTERE[lang].voce}</LinkCasa>
-                <LinkCasa href={`${HOME_HREF[lang]}foto`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{FOTO_VOCE[lang]}</LinkCasa>
-                <LinkCasa href={`${HOME_HREF[lang]}eventi`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{EVENTI_VOCE[lang]}</LinkCasa>
-                <LinkCasa href={`/${BASE_CONC[lang]}`} esterno={isEventi} onClick={() => setOpen(false)} className={BTN_SERVIZIO}>{t.concorsi}</LinkCasa>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-sans text-[13px] text-adlabel">
-              <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}chi-siamo`} onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.chiSiamo}</LinkCasa>
-              <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}pubblicita`} onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.pubblicita}</LinkCasa>
-              <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}contatti`} onClick={() => setOpen(false)} className="underline underline-offset-2 hover:text-ink">{t.contatti}</LinkCasa>
-            </div>
-          </nav>
-        </div>
-      )}
+      {/* Menu del telefono a tutto schermo, disegno premium (components/MenuMobile.tsx, 22.10.2026) */}
+      {open && <MenuMobile lang={lang} pathname={pathname || '/'} isEventi={isEventi} onClose={() => setOpen(false)} />}
     </header>
   )
 }
