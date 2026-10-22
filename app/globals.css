@@ -312,18 +312,6 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Box evento/prodotto nella colonna sinistra dell'articolo: largo il 50% in piu',
-   cresce verso SINISTRA (nel margine della pagina) e sta 20px piu' lontano dal testo.
-   Sugli schermi dove il margine non basta si allarga solo fin dove c'e' spazio
-   (lascia sempre almeno ~20px dal bordo). */
-@media (min-width: 1024px) {
-  .box-cta-largo {
-    --sp: min(50% + 20px, max((100vw - 1320px) / 2, 0px));
-    width: calc(100% - 20px + var(--sp));
-    margin-left: calc(-1 * var(--sp));
-  }
-}
-
 /* ===== Scheda evento (components/evento/*, app/eventi/[slug]) =====
    Verde e blu dei cerchi, dei link e dei bottoni: in tema scuro si schiariscono, il verde
    storico #0a7343 su fondo scuro avrebbe un contrasto troppo basso per il testo. */

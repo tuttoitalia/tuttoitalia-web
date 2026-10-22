@@ -44,7 +44,8 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
   const etichetta = box.bottone || (box.tipo === 'evento' ? t.prevendita : t.acquista)
 
   return (
-    <div className="rounded-xl border border-line bg-card p-4 font-sans">
+    <div className={`${ev?.mediaPartner ? 'w-fit' : 'w-[240px]'} max-w-full rounded-xl border border-line bg-card p-4 font-sans`}>
+      <div className={ev?.mediaPartner ? 'w-0 min-w-full' : undefined}>
       <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{box.tipo === 'evento' ? t.evento : t.prodotto}</div>
       {titolo && <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>}
 
@@ -69,22 +70,27 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
       {prezzo && <div className="mt-2 text-[13px] font-semibold text-ink">{prezzo}</div>}
 
       {soldOut ? (
-        <span className="mt-4 flex w-full items-center justify-center rounded-full border border-line px-3 py-2 font-cooper font-semibold text-[13px] text-adlabel">
-          {t.soldOut}
-        </span>
+        <div className="mt-4 flex justify-center">
+          <span className="inline-flex items-center justify-center rounded-full border border-line px-4 py-1.5 font-cooper font-semibold text-[12px] text-adlabel">
+            {t.soldOut}
+          </span>
+        </div>
       ) : url && (
-        <a href={url} target="_blank" rel="noopener sponsored"
-          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2 text-center font-cooper font-semibold text-[13px] leading-4 text-white hover:opacity-90 transition-opacity">
-          {box.tipo === 'evento' ? <IcoBiglietto /> : <IcoCarrello />}
-          {etichetta}
-        </a>
+        <div className="mt-4 flex justify-center">
+          <a href={url} target="_blank" rel="noopener sponsored"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-center font-cooper font-semibold text-[12px] leading-4 text-white hover:opacity-90 transition-opacity">
+            {box.tipo === 'evento' ? <IcoBiglietto /> : <IcoCarrello />}
+            {etichetta}
+          </a>
+        </div>
       )}
 
       {ev && !ev.passato && (
-        <a href={eventoUrl(ev.slug)} className="mt-2.5 block text-center text-[12px] text-meta hover:text-primary transition-colors">
+        <a href={eventoUrl(ev.slug)} className="mt-2.5 block text-center text-[12px] text-meta hover:text-primary hover:underline underline-offset-2 transition-colors">
           {t.dettagli} →
         </a>
       )}
+      </div>
       {ev?.mediaPartner && <TarghettaMP />}
     </div>
   )
@@ -96,8 +102,10 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
   const t = T[lang] || T.it
   // titolo scelto nel gestionale (box con piu' date collegate), altrimenti il nome dell'evento
   const titolo = titoloScelto || eventi[0].title.split(/\s[-–:|]\s/)[0]
+  const mp = eventi.some(e => e.mediaPartner)
   return (
-    <div className="rounded-xl border border-line bg-card p-4 font-sans">
+    <div className={`${mp ? 'w-fit' : 'w-[240px]'} max-w-full rounded-xl border border-line bg-card p-4 font-sans`}>
+      <div className={mp ? 'w-0 min-w-full' : undefined}>
       <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{t.date}</div>
       <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>
       <ul className="mt-3 divide-y divide-line">
@@ -118,18 +126,20 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
                 <IcoBiglietto />{t.biglietti}
               </a>
             ) : (
-              <a href={eventoUrl(e.slug)} className="mt-1.5 ml-[23px] inline-block text-[12px] text-meta hover:text-primary transition-colors">{t.dettagli} →</a>
+              <a href={eventoUrl(e.slug)} className="mt-1.5 ml-[23px] inline-block text-[12px] text-meta hover:text-primary hover:underline underline-offset-2 transition-colors">{t.dettagli} →</a>
             )}
           </li>
         ))}
       </ul>
-      {eventi.some(e => e.mediaPartner) && <TarghettaMP />}
+      </div>
+      {mp && <TarghettaMP />}
     </div>
   )
 }
 
 // Targhetta gialla in fondo al riquadro quando tuttoItalia e' Official Media Partner dell'evento
-// (la stessa della locandina sulla scheda evento).
+// (la stessa della locandina sulla scheda evento). Quando c'e' e' lei a dare la larghezza al box:
+// il resto del contenuto sta in un div w-0 min-w-full e va a capo dentro quella misura.
 function TarghettaMP() {
   return (
     <div className="mt-4 pt-4 border-t border-line flex justify-center">
