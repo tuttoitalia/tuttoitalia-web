@@ -12,6 +12,46 @@ import { linkSegnaposto, stessoArgomento } from '@/lib/banner-link'
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
+// Video dei banner: devono partire da soli, senza che il lettore tocchi il tasto play
+// (Cirano, 23.10.2026). Su iPhone React non scrive l'attributo `muted` nell'HTML e Safari
+// allora rifiuta l'autoplay e mostra il grande tasto play. Qui il video è reso muto prima
+// di caricare, si avvia quando entra nello schermo e, se il telefono blocca l'avvio
+// (es. risparmio energetico), riparte al primo tocco o scorrimento in qualunque punto della pagina.
+// Il tasto play di Safari è nascosto (globals.css, .video-banner).
+function VideoBanner({ src, className, onMisura }: { src: string; className: string; onMisura?: (w: number, h: number) => void }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    v.muted = true
+    v.defaultMuted = true
+    v.setAttribute('muted', '')
+    v.setAttribute('playsinline', '')
+    v.setAttribute('webkit-playsinline', '')
+    const prova = () => { if (v.paused) v.play().catch(() => {}) }
+    const eventi = ['touchstart', 'pointerdown', 'scroll', 'keydown'] as const
+    const alPrimoGesto = () => { prova(); if (!v.paused) eventi.forEach(e => window.removeEventListener(e, alPrimoGesto)) }
+    eventi.forEach(e => window.addEventListener(e, alPrimoGesto, { passive: true }))
+    let io: IntersectionObserver | null = null
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(voci => { for (const x of voci) if (x.isIntersecting) prova() }, { threshold: 0.1 })
+      io.observe(v)
+    }
+    v.addEventListener('canplay', prova)
+    prova()
+    return () => {
+      io?.disconnect()
+      v.removeEventListener('canplay', prova)
+      eventi.forEach(e => window.removeEventListener(e, alPrimoGesto))
+    }
+  }, [src])
+  return (
+    <video ref={ref} src={src} autoPlay muted loop playsInline preload="auto" disablePictureInPicture
+      className={`video-banner ${className}`}
+      onLoadedMetadata={onMisura ? e => { const v = e.currentTarget; if (v.videoWidth) onMisura(v.videoWidth, v.videoHeight) } : undefined} />
+  )
+}
+
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -265,8 +305,8 @@ export default function BannerSlot({
     const isVideo = /\.(mp4|webm)(\?|$)/i.test(banner.imageUrl)
     const src = banner.imageUrl
     const media = isVideo
-      ? <video src={src} autoPlay muted loop playsInline className={mediaClass}
-          onLoadedMetadata={variant === 'leaderboard' ? e => { const v = e.currentTarget; if (v.videoWidth) setMisurata({ src, ar: `${v.videoWidth}/${v.videoHeight}` }) } : undefined} />
+      ? <VideoBanner src={src} className={mediaClass}
+          onMisura={variant === 'leaderboard' ? (w, h) => setMisurata({ src, ar: `${w}/${h}` }) : undefined} />
       // eslint-disable-next-line @next/next/no-img-element
       // File originale, senza passare dal ridimensionatore: la conversione in WebP con perdita
       // impasta testo e bordi netti dei banner (le foto invece ci guadagnano)

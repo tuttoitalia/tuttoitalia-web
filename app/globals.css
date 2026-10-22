@@ -538,3 +538,8 @@ body:has(.conc-dialog[open]) { overflow: hidden; }
 .foto-provino:focus-visible { outline: 3px solid #0b7a3b; outline-offset: 3px; border-radius: 10px; }
 @media (hover: none) { .foto-mini { display: none; } }
 @media (prefers-reduced-motion: reduce) { .foto-mini, .foto-cop img { transition: none !important; } }
+
+/* Video dei banner: niente tasto play di Safari sopra il video (parte da solo, components/BannerSlot.tsx) */
+.video-banner::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+.video-banner::-webkit-media-controls { display: none !important; }
+.video-banner::-webkit-media-controls-panel { display: none !important; }
