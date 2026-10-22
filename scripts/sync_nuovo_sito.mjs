@@ -155,6 +155,9 @@ function boxCta(b) {
   const s = v => (typeof v === 'string' && v.trim()) ? v.trim() : null
   const out = { tipo: b.tipo }
   for (const k of ['evento_id', 'titolo', 'data', 'ora', 'luogo', 'prezzo', 'testo', 'url', 'bottone', 'fino_al']) if (s(b[k])) out[k] = s(b[k])
+  // piu' date collegate (es. stesso tour in due citta'): chiave solo se sono almeno due
+  const ids = Array.isArray(b.eventi_ids) ? [...new Set(b.eventi_ids.map(s).filter(Boolean))] : []
+  if (b.tipo === 'evento' && ids.length > 1) out.eventi_ids = ids
   return out.url || out.evento_id ? out : null
 }
 

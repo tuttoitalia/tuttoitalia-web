@@ -92,9 +92,10 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
 
 // Piu' date dello stesso tour citate nell'articolo (box automatico, lib/box-auto.ts):
 // una riga per data con il suo link ai biglietti.
-export function BoxEventiMulti({ eventi, lang }: { eventi: Evento[]; lang: Lang }) {
+export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi: Evento[]; lang: Lang; titolo?: string | null }) {
   const t = T[lang] || T.it
-  const titolo = eventi[0].title.split(/\s[-–:|]\s/)[0]
+  // titolo scelto nel gestionale (box con piu' date collegate), altrimenti il nome dell'evento
+  const titolo = titoloScelto || eventi[0].title.split(/\s[-–:|]\s/)[0]
   return (
     <div className="rounded-xl border border-line bg-card p-4 font-sans">
       <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{t.date}</div>

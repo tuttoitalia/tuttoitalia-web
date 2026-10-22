@@ -89,6 +89,7 @@ export type Articolo = {
 export type BoxCtaDati = {
   tipo: 'evento' | 'prodotto' | 'nessuno'
   evento_id?: string | null
+  eventi_ids?: string[] | null  // piu' date collegate nel gestionale (il primo e' anche evento_id)
   titolo?: string | null
   data?: string | null      // YYYY-MM-DD
   ora?: string | null       // HH:MM

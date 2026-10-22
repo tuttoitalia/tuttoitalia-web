@@ -20,6 +20,7 @@ import { fotoNitida, fotoCard } from '@/lib/foto-card'
 import SalvaArticolo from '@/components/SalvaArticolo'
 import BoxCta, { BoxEventiMulti } from '@/components/BoxCta'
 import { eventiDellArticolo } from '@/lib/box-auto'
+import { eventiConArchivio } from '@/lib/eventi'
 import LangMark from '@/components/LangMark'
 import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID, schemaVideo, ldJson } from '@/lib/schema'
@@ -249,6 +250,14 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     ? (sorellaIt ? boxTradottoBase(bc, a.lang) : bc)
     : null
   const evAuto = fonteBox.box_cta ? [] : eventiDellArticolo(fonteBox)
+  // piu' date collegate nel gestionale (eventi_ids): quelle non ancora passate, in ordine di data
+  const evScelti = boxScelto?.tipo === 'evento' && (boxScelto.eventi_ids?.length ?? 0) > 1
+    ? (() => {
+        const ids = new Set(boxScelto.eventi_ids)
+        return eventiConArchivio().filter(e => ids.has(e.id) && !e.passato && !!e.date && e.date >= oggiBox)
+          .sort((x, y) => (x.date || '').localeCompare(y.date || ''))
+      })()
+    : []
   // altri articoli e servizi fotografici sullo stesso artista (carosello sotto l'articolo)
   const artista = lettera ? null : storieArtista(a)
   const t = UI[a.lang]
@@ -456,7 +465,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
             {(boxScelto || evAuto.length > 0) && (
               <div className="box-cta-largo mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] max-w-[320px] lg:max-w-none">
-                {boxScelto ? <BoxCta box={boxScelto} lang={a.lang} />
+                {evScelti.length > 1 ? <BoxEventiMulti eventi={evScelti} lang={a.lang} titolo={boxScelto?.titolo} />
+                  : evScelti.length === 1 ? <BoxCta box={{ ...boxScelto!, evento_id: evScelti[0].id, data: null, ora: null, luogo: null, url: null }} lang={a.lang} />
+                  : boxScelto ? <BoxCta box={boxScelto} lang={a.lang} />
                   : evAuto.length === 1 ? <BoxCta box={{ tipo: 'evento', evento_id: evAuto[0].id }} lang={a.lang} />
                   : <BoxEventiMulti eventi={evAuto} lang={a.lang} />}
               </div>
