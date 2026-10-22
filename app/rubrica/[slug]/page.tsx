@@ -9,7 +9,8 @@ import BannerSlot from '@/components/BannerSlot'
 import { imgProps } from '@/lib/img'
 import { schemaRaccolta, ldJson } from '@/lib/schema'
 import TurismoGuida from '@/components/TurismoGuida'
-import RistorantiCitta from '@/components/rubrica/RistorantiCitta'
+import RistorantiVicini from '@/components/rubrica/RistorantiVicini'
+import { GASTRONOMIA } from '@/components/rubrica/testi'
 import CaroselloLocandine from '@/components/CaroselloLocandine'
 import { locandineCarosello, tuttiEventi } from '@/lib/eventi'
 import AgendaEventi from '@/components/rubrica/AgendaEventi'
@@ -291,6 +292,8 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
               <aside className="lg:pt-0">
                 {/* Agenda della rubrica sopra il banner: solo se ci sono appuntamenti in arrivo (gestionale: Menu & Home sito > Appuntamenti) */}
                 <AppuntamentiRubrica appuntamenti={appuntamentiRubrica(slug, lang)} lang={lang} />
+                {/* Rubrica Gastronomia: 3 ristoranti e 3 pizzerie della citta del lettore, con il link alla guida */}
+                {GASTRONOMIA.includes(slug) && <RistorantiVicini lang={lang} slug={slug} />}
                 {/* Rubrica Eventi: calendario + prossimi 5 eventi Media Partner, sopra il banner */}
                 {/^(eventi|events?|veranstaltungen|evenements|événements)$/i.test(slug) && (
                   <AgendaEventi lang={lang} eventi={tuttiEventi().filter(e => e.country === 'Svizzera' || !e.country).map(e => ({ id: e.id, slug: e.slug, title: e.title, date: e.date, city: e.city, venue: e.venue, image: e.image, mediaPartner: e.mediaPartner }))} />
@@ -305,10 +308,6 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
 
       {/* ===== Guida stagionale al turismo in Italia (solo rubrica Turismo IT), sotto le notizie in alto ===== */}
       {slug === 'turismo' && <div className="mt-10"><TurismoGuida /></div>}
-
-      {/* ===== Ristoranti italiani e pizzerie top della citta del lettore (rubrica Gastronomia, 4 lingue) ===== */}
-      {['gastronomia', 'gastronomie-german', 'gastronomie-french', 'gastronomy'].includes(slug) && <div className="mt-10"><RistorantiCitta lang={lang} /></div>}
-
       {griglia.length > 0 && (
         <div className="container-tt">
           {/* grid-cols-1 anche sul telefono: senza, la colonna unica e' "auto" e il

@@ -128,3 +128,6 @@ export function periodoDi(articoli: Articolo[], lang: Lang): string {
   const mese = (t: number) => new Date(t).toLocaleDateString(LOCALE[lang], { month: 'long', year: 'numeric', timeZone: 'Europe/Zurich' })
   return TESTI_PAGINA[lang].intervallo(mese(Math.min(...tempi)), mese(Math.max(...tempi)))
 }
+
+/** Rubrica Gastronomia nelle 4 lingue: riquadro dei ristoranti a destra e guida /rubrica/<slug>/guida. */
+export const GASTRONOMIA = ['gastronomia', 'gastronomie-german', 'gastronomie-french', 'gastronomy']
