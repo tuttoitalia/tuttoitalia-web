@@ -36,22 +36,32 @@ export default function TestataEvento({ e, foto, lang, annullata, rimandata, url
   const rel = 'noopener noreferrer nofollow'
   const oro = e.mediaPartner
   const pill = 'font-sans font-extrabold text-[11.5px] tracking-[.1em] uppercase px-2.5 py-1.5 rounded-full'
+  // Nessuna foto e nessuna locandina: niente riquadro con la data in grande (22.10.2026,
+  // ripeteva quella sotto il titolo). In alto solo i badge, poi categoria e titolo.
+  const senzaFoto = !foto.header && !foto.poster
+  const badge = (oro || (!e.passato && !annullata && !!e.date)) && (
+    <>
+      {oro && <span className={`${pill} inline-flex items-center gap-1.5 bg-gradient-to-br from-[#f7d774] to-[#d9a520] text-[#3d2a00]`}><Stella /> Official Media Partner</span>}
+      {!e.passato && !annullata && e.date && <ContoAllaRovescia data={e.date} lang={lang} />}
+    </>
+  )
 
   return (
     // niente overflow-hidden sul riquadro: tagliava le tendine di «Aggiungi al calendario» e
     // «Condividi» (20.10.2026). Gli angoli arrotondati in alto li fa il contenitore della foto.
     <section aria-labelledby="ev-titolo" className={`relative rounded-[22px] bg-night text-white ${oro ? 'ring-2 ring-[#e6b422]' : ''}`}>
-      <div className="relative overflow-hidden rounded-t-[22px]">
-        <FotoTesta titolo={e.title} data={e.date} citta={e.city} foto={foto} lang={lang} />
-        {/* sfumatura verso il pannello scuro: la foto e il testo diventano un blocco solo */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night to-transparent" aria-hidden />
-        <div className="absolute left-4 top-4 right-4 flex flex-wrap items-center gap-2">
-          {oro && <span className={`${pill} inline-flex items-center gap-1.5 bg-gradient-to-br from-[#f7d774] to-[#d9a520] text-[#3d2a00]`}><Stella /> Official Media Partner</span>}
-          {!e.passato && !annullata && e.date && <ContoAllaRovescia data={e.date} lang={lang} />}
+      {senzaFoto ? (
+        badge ? <div className="flex flex-wrap items-center gap-2 px-4 pt-4">{badge}</div> : null
+      ) : (
+        <div className="relative overflow-hidden rounded-t-[22px]">
+          <FotoTesta titolo={e.title} data={e.date} citta={e.city} foto={foto} lang={lang} />
+          {/* sfumatura verso il pannello scuro: la foto e il testo diventano un blocco solo */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-night to-transparent" aria-hidden />
+          {badge && <div className="absolute left-4 top-4 right-4 flex flex-wrap items-center gap-2">{badge}</div>}
         </div>
-      </div>
+      )}
 
-      <div className="relative px-5 pb-6 pt-1 sm:px-8 sm:pb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:items-end">
+      <div className={`relative px-5 pb-6 sm:px-8 sm:pb-8 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:items-end ${senzaFoto ? (badge ? 'pt-7 sm:pt-8' : 'pt-6 sm:pt-8') : 'pt-1'}`}>
         <div className="min-w-0">
           {e.category && (
             <p className="font-sans font-bold text-[12px] tracking-[.14em] uppercase text-[#f2c14e]">{nomeCategoria(e.category, lang)}</p>
