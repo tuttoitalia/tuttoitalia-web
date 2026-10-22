@@ -125,9 +125,9 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
                 className="mt-2 ml-[23px] inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 font-cooper font-semibold text-[12px] text-white hover:opacity-90 transition-opacity">
                 <IcoBiglietto />{t.biglietti}
               </a>
-            ) : (
-              <a href={eventoUrl(e.slug)} className="mt-1.5 ml-[23px] inline-block text-[12px] text-meta hover:text-primary hover:underline underline-offset-2 transition-colors">{t.dettagli} →</a>
-            )}
+            ) : null}
+            {/* la scheda della data c'e' sempre, anche sotto il bottone dei biglietti */}
+            <a href={eventoUrl(e.slug)} className="mt-1.5 ml-[23px] block w-fit text-[12px] text-meta hover:text-primary hover:underline underline-offset-2 transition-colors">{t.dettagli} →</a>
           </li>
         ))}
       </ul>
