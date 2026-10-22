@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import LinkCasa from './LinkCasa'
-import { NAV, UI, HOME_HREF, type Lang } from '@/lib/i18n'
+import { NAV, UI, HOME_HREF, PUBBLICITA_HREF, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
 import { personalizzaVoci, vociPagineScelte, pagineNuove } from '@/lib/impostazioni'
@@ -53,7 +53,7 @@ export default function Footer() {
           {personalizzaVoci([
             { id: 'chi-siamo', href: `${home}chi-siamo`, testo: t.chi },
             ...(ACCESSO_MEMBRI ? [{ id: 'membri', href: `${home}membri`, testo: t.membri }] : []),
-            { id: 'pubblicita', href: `${home}pubblicita`, testo: t.pub },
+            { id: 'pubblicita', href: PUBBLICITA_HREF[lang], testo: t.pub },
             { id: 'contatti', href: `${home}contatti`, testo: t.con },
             { id: 'lavora-con-noi', href: `${home}lavora-con-noi`, testo: t.lav },
             { id: 'segnala-evento', href: `${home}segnala-evento`, testo: t.seg },

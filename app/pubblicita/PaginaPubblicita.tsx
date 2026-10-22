@@ -1,4 +1,6 @@
-// Corpo della pagina Pubblicità, comune alle 4 lingue (rotte: app/pubblicita, app/de|fr|en/pubblicita).
+// Corpo della pagina Pubblicità, comune alle 4 lingue (rotte: app/pubblicita, app/de/werbung,
+// app/fr/publicite, app/en/advertising).
+import { PUBBLICITA_HREF } from '@/lib/i18n'
 import BookingForm from './BookingForm'
 import { TESTI_PUBB, type LinguaPubb } from './testi'
 import './pubblicita.css'
@@ -8,8 +10,8 @@ const B = 'https://www.tuttoitalia.ch'
 
 /** Canonical e hreflang della pagina nella lingua data (stesso schema di app/de/contatti). */
 export function alternatesPubb(lang: LinguaPubb) {
-  const HREF = { 'it-CH': `${B}/pubblicita`, 'de-CH': `${B}/de/pubblicita`, 'fr-CH': `${B}/fr/pubblicita`, 'en': `${B}/en/pubblicita`, 'x-default': `${B}/pubblicita` }
-  return { canonical: lang === 'it' ? `${B}/pubblicita` : `${B}/${lang}/pubblicita`, languages: HREF }
+  const HREF = { 'it-CH': B + PUBBLICITA_HREF.it, 'de-CH': B + PUBBLICITA_HREF.de, 'fr-CH': B + PUBBLICITA_HREF.fr, 'en': B + PUBBLICITA_HREF.en, 'x-default': B + PUBBLICITA_HREF.it }
+  return { canonical: B + PUBBLICITA_HREF[lang], languages: HREF }
 }
 
 const MAIL = 'pubblicita@tuttoitalia.ch'

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Lang } from '@/lib/i18n'
-import { HOME_HREF } from '@/lib/i18n'
+import { HOME_HREF, PUBBLICITA_HREF } from '@/lib/i18n'
 import { autoreSlug, autoreBySlug } from '@/lib/content'
 import { fotografi, fotografoPath, bioFotografo } from '@/lib/fotografi'
 import { imgProps } from '@/lib/img'
@@ -199,7 +199,7 @@ export default function ChiSiamo({ lang }: { lang: Lang }) {
         <div className="font-cooper font-bold text-ink text-[16px] mb-1">Tuttoitalia GmbH</div>
         <p className="font-sans text-[15px] leading-6 text-corpo">Hermetschloostrasse 77, 8048 Zürich · Svizzera</p>
         <p className="font-sans text-[15px] leading-6 text-corpo">{t.telefono}: <a href="tel:+41445063052" className="text-primary hover:underline">+41 (0)44 506 30 52</a></p>
-        <p className="font-sans text-[15px] leading-6 mt-1"><a href={`${home}contatti`} className="text-primary font-cooper font-semibold hover:underline">{t.scrivici}</a> · <a href={`${home}pubblicita`} className="text-primary font-cooper font-semibold hover:underline">{t.pubblicita}</a></p>
+        <p className="font-sans text-[15px] leading-6 mt-1"><a href={`${home}contatti`} className="text-primary font-cooper font-semibold hover:underline">{t.scrivici}</a> · <a href={PUBBLICITA_HREF[lang]} className="text-primary font-cooper font-semibold hover:underline">{t.pubblicita}</a></p>
       </div>
     </div>
   )

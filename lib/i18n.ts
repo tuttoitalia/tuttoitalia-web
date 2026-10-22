@@ -133,6 +133,9 @@ export const diAutore = (a: { category_slug?: string | null; lang: Lang }): stri
 
 // Home di ciascuna lingua
 export const HOME_HREF: Record<Lang, string> = { it: '/', de: '/de/', fr: '/fr/', en: '/en/' }
+// Pagina Pubblicità con l'indirizzo nella lingua del lettore (dal 22.10.2026). I vecchi
+// /de|fr|en/pubblicita fanno 301 verso questi (public/.htaccess).
+export const PUBBLICITA_HREF: Record<Lang, string> = { it: '/pubblicita', de: '/de/werbung', fr: '/fr/publicite', en: '/en/advertising' }
 
 // Slug della rubrica "cinema" per lingua (in tedesco è 'kino')
 export const CINEMA_SLUG: Record<Lang, string> = {

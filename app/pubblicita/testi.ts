@@ -1,5 +1,5 @@
 // Testi della pagina Pubblicità, raccolti per lingua.
-// La pagina esiste nelle 4 lingue: /pubblicita, /de/pubblicita, /fr/pubblicita, /en/pubblicita
+// La pagina esiste nelle 4 lingue: /pubblicita, /de/werbung, /fr/publicite, /en/advertising
 // (corpo in ./PaginaPubblicita.tsx). Valori che NON si traducono:
 // - budget[].v resta in italiano in tutte le lingue: va alla redazione e la proposta
 //   consigliata lo riconosce ("fino a 500", "1'500 a 5'000", "oltre"); al lettore si mostra t.

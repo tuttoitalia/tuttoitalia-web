@@ -44,7 +44,7 @@ Note per l'uso:
 - [Calendario eventi italiani in Svizzera](${B}/eventi): concerti, teatro, opera, feste, con date, luoghi e biglietti
 - [Foto degli eventi italiani in Svizzera](${B}/foto): tutte le gallerie fotografiche di concerti e serate, cercabili per artista, citta' e anno ([de](${B}/de/foto) · [fr](${B}/fr/foto) · [en](${B}/en/foto))
 - [Ricerca](${B}/ricerca?q=): ricerca nel testo di tutti gli articoli
-- [Chi siamo](${B}/chi-siamo) · [Contatti](${B}/contatti) · [Pubblicità](${B}/pubblicita) ([de](${B}/de/pubblicita) · [fr](${B}/fr/pubblicita) · [en](${B}/en/pubblicita))
+- [Chi siamo](${B}/chi-siamo) · [Contatti](${B}/contatti) · [Pubblicità](${B}/pubblicita) ([de](${B}/de/werbung) · [fr](${B}/fr/publicite) · [en](${B}/en/advertising))
 - [Lavora con noi agli eventi](${B}/lavora-con-noi): staff per stand, foto e interviste ai concerti italiani in Svizzera ([de](${B}/de/lavora-con-noi) · [fr](${B}/fr/lavora-con-noi) · [en](${B}/en/lavora-con-noi))
 
 ## Rubriche (italiano)

@@ -68,6 +68,11 @@ RewriteRule ^calendarioeventi/?$ /eventi? [NC,L,R=301]
 # 2c-ter) /gallerie e' diventata /foto il 19.10.2026 (stessa pagina, con tutte le gallerie)
 RewriteRule ^gallerie/?$ /foto [L,R=301]
 RewriteRule ^gallerie/(.+)$ /foto/$1 [L,R=301]
+# 2c-quater) La pagina Pubblicità ha l'indirizzo nella lingua del lettore dal 22.10.2026:
+#     i vecchi /de|fr|en/pubblicita (gia' girati per email) portano ai nuovi.
+RewriteRule ^de/pubblicita(\.html)?/?$ /de/werbung [L,R=301]
+RewriteRule ^fr/pubblicita(\.html)?/?$ /fr/publicite [L,R=301]
+RewriteRule ^en/pubblicita(\.html)?/?$ /en/advertising [L,R=301]
 # 2c-bis) Schede evento: dal 14.10.2026 la data nello slug e' scritta come la usiamo
 #     (09-gennaio-2027) e non piu' ISO (2027-01-09). Un 301 per mese porta i vecchi
 #     indirizzi sui nuovi, compresa l'eventuale coda -2 dei doppioni.

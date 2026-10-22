@@ -1,4 +1,4 @@
-import { RUBRICHE_PARALLELE, HOME_HREF, type Lang } from './i18n'
+import { RUBRICHE_PARALLELE, HOME_HREF, PUBBLICITA_HREF, type Lang } from './i18n'
 import { tuttiSpeciali } from './impostazioni'
 import { linguaDaPercorsoConc, BASE_CONC } from '@/components/concorsi/lingua'
 
@@ -23,7 +23,7 @@ import { linguaDaPercorsoConc, BASE_CONC } from '@/components/concorsi/lingua'
 // l'indice /tags (le singole pagine /tags/<slug> restano comuni, vedi sotto).
 // Tutte le pagine che esistono anche in /de /fr /en: cambiando lingua si resta sulla stessa pagina.
 // Aggiunte il 21.10.2026 (prima Segnala un evento, Foto, Membri... rimandavano alla home).
-const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'pubblicita', 'ricerca', 'team', 'linee-editoriali', 'lavora-con-noi', 'ultime-news', 'archivio', 'tags',
+const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'ricerca', 'team', 'linee-editoriali', 'lavora-con-noi', 'ultime-news', 'archivio', 'tags',
   'segnala-evento', 'foto', 'membri', 'condizioni', 'mercatino', 'incontri', 'immobiliare', 'case-vacanza', 'alimentazione', 'beauty', 'benessere', 'sport-coni', 'diventa-media-partner']
 
 const PREFISSI: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
@@ -43,6 +43,9 @@ function traduzioniDalDocumento(): Record<string, string> {
 export function urlInLingua(pathname: string, target: Lang): string {
   const p = (pathname || '/').replace(/\/+$/, '') || '/'
   const casa = HOME_HREF[target]
+
+  // Pubblicità: indirizzo diverso in ogni lingua (/pubblicita, /de/werbung, /fr/publicite, /en/advertising).
+  if (/^(?:\/(?:de|fr|en))?\/(?:pubblicita|werbung|publicite|advertising)$/.test(p)) return PUBBLICITA_HREF[target]
 
   // Articolo: la traduzione e' appesa al documento dalla pagina stessa.
   if (p.startsWith('/news/')) {
