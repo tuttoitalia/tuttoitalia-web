@@ -13,7 +13,7 @@ import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 // Card leggera (niente body): solo cio' che serve alla fascia.
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
 // pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
-export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; arM?: string | null; geo?: Coord[]; fr?: number | null }
+export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; arM?: string | null; alza?: number | null; geo?: Coord[]; fr?: number | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -267,7 +267,22 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
             <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[22px] gap-y-6`}>
               {cards.map((a, i) => (
                 <Link key={a.id} href={`/news/${a.slug}`} style={{ '--ar': a.arM || '1.2308' } as CSSProperties} className={`group relative ${i >= 2 ? 'hidden sm:block' : 'block'} [aspect-ratio:var(--ar)] sm:aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}>
-                  {a.thumb && (
+                  {a.thumb && a.alza ? (
+                    // Foto alzata dal gestionale (foto_meta.card.alza): sotto la foto, il suo bordo inferiore
+                    // specchiato e sfocato riempie lo spazio, coperto dal pannello del titolo (Cirano, 23.10.2026)
+                    <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
+                      <div className="absolute inset-0" style={{ transform: `translateY(-${a.alza}%)` }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img {...imgProps(a.thumb, sizesCover(a.fr, 0.8, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
+                          className="absolute inset-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)]"
+                          style={{ '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img {...imgProps(a.thumb, '400px', [320, 480])} alt="" aria-hidden="true" loading="lazy" decoding="async"
+                          className="absolute left-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)]"
+                          style={{ top: '100%', transform: 'scaleY(-1)', filter: 'blur(6px)', '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
+                      </div>
+                    </div>
+                  ) : a.thumb && (
                     // La posizione del ritaglio cambia con la proporzione: `--pm` e' quella
                     // calcolata sul 16:13 del telefono, `--pd` quella del 4:5. Senza le due
                     // varianti la cornice piu' bassa taglierebbe i volti.

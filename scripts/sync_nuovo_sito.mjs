@@ -139,6 +139,8 @@ function convert(r) {
     // Punto focale delle card della prima pagina (foto_meta.card { fx, fy } 0-100, scelto con un
     // clic nel gestionale sulla foto grande). Chiave solo se c'e'.
     ...(cardFocus(r.foto_meta?.card) ? { card_focus: cardFocus(r.foto_meta?.card) } : {}),
+    // quanto alzare la foto nella card verticale (foto_meta.card.alza, 0-40 %): components/DallaTuaRegione.tsx
+    ...(Number(r.foto_meta?.card?.alza) > 0 ? { card_alza: Math.min(40, Math.round(Number(r.foto_meta.card.alza))) } : {}),
   }
 }
 

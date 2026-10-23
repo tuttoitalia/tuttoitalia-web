@@ -65,6 +65,8 @@ export type Articolo = {
   /** Punto focale scelto nel gestionale per le card della prima pagina (0-100, sulla foto
    *  grande): «Foto nelle card della prima pagina». Assente = automatico (volti). */
   card_focus?: { x: number; y: number } | null
+  /** Foto alzata nella card verticale (0-40 % dell'altezza), sotto il bordo specchiato e sfocato */
+  card_alza?: number | null
   /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
   focus_image?: Focus | null
   focus_thumb?: Focus | null

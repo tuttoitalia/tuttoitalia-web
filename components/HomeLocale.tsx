@@ -232,7 +232,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const slimCard = (a: Articolo): CardRegione => {
     const { src, pos, posM, arM } = fotoCard45(a)
     const f = src === a.image ? a.focus_image : a.focus_thumb
-    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, posM, arM, geo: coordArticolo(a.title, a.subtitle), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
+    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, posM, arM, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
   }
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
