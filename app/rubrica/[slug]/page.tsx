@@ -132,12 +132,6 @@ function NotizieSenzaFoto({ articoli, lang }: { articoli: Articolo[]; lang: stri
   )
 }
 
-const PROSSIMI: Record<string, string> = {
-  it: 'Prossimi eventi italiani in Svizzera',
-  de: 'Kommende italienische Veranstaltungen in der Schweiz',
-  fr: 'Prochains événements italiens en Suisse',
-  en: 'Upcoming Italian events in Switzerland',
-}
 
 // Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica.
 function Apertura({ a }: { a: Articolo }) {
@@ -255,11 +249,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
             <span aria-hidden="true" className="w-px h-[18px] bg-line self-center translate-y-[5px]" />
             <h2 className="font-cooper font-bold text-[12.5px] tracking-[.14em] uppercase text-corpo">{ULTIME[lang]}</h2>
           </div>
-          <a href="https://www.tuttoitalia.ch/eventi"
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 pb-0.5 border-b-[1.5px] border-primary font-cooper font-bold text-[13.5px] text-ink hover:text-primary transition-colors">
-            {PROSSIMI[lang]}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </a>
+          {/* link «Prossimi eventi italiani in Svizzera» tolto (Cirano, 23.10.2026) */}
         </div>
         {/* Lettere dei lettori: in cima, cos'e' la rubrica e come scriverci */}
         {lettereDi(slug) && (
