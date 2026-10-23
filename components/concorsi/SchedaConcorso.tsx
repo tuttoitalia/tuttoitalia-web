@@ -195,7 +195,7 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
         <div className="grid items-center gap-6 p-4 sm:p-8 lg:grid-cols-[360px_minmax(0,1fr)]">
           <div className="relative mx-auto w-full max-w-[360px]">
             <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} alt={c.titolo} priorita larghezza={c.immagine_larghezza} riempi
-              className="aspect-[4/5] rounded-[18px] shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)] outline outline-[3px] -outline-offset-[3px] outline-[#d9a520]" />
+              className="aspect-[4/5] rounded-[18px] shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)] outline outline-[1.5px] -outline-offset-[1.5px] outline-[#d9a520]/80" />
             <div className="absolute left-3 top-3">
               {/* pagina statica: con il modulo (concorso pubblicato) badge e pulsante si allineano allo stato vero del gestionale */}
               {conModulo ? <BadgeFaseLive slug={c.slug} fase={fase} lang={lang} /> : <BadgeFase fase={fase} lang={lang} />}
@@ -228,7 +228,7 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
             {conModulo ? (
               <div className="flex flex-wrap items-center gap-x-4">
                 <AncoraPartecipa slug={c.slug} fase={fase} lang={lang} />
-                {(fase === 'aperto' || fase === 'non_ancora') && <span className="mt-6 font-sans text-[13.5px] text-meta">{PT.soloAccount}</span>}
+                {/* tolta la frase «Serve solo l'account di tuttoItalia.ch» (Cirano, 23.10.2026) */}
               </div>
             ) : (
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[#fff8e6] px-4 py-3 dark:bg-white/5">
