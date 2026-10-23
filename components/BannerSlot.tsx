@@ -18,18 +18,29 @@ import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 // di caricare, si avvia quando entra nello schermo e, se il telefono blocca l'avvio
 // (es. risparmio energetico), riparte al primo tocco o scorrimento in qualunque punto della pagina.
 // Il tasto play di Safari è nascosto (globals.css, .video-banner).
+// Se anche cosi' Safari rifiuta l'avvio (iPhone in risparmio energetico blocca ogni video automatico),
+// il file si mostra in un <img>: Safari fa girare gli MP4 dentro <img> come una GIF, senza tasto play.
+const SAFARI = () => typeof navigator !== 'undefined' && /Safari/.test(navigator.userAgent) && !/Chrome|CriOS|FxiOS|Android/.test(navigator.userAgent)
 function VideoBanner({ src, className, onMisura }: { src: string; className: string; onMisura?: (w: number, h: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const [comeImmagine, setComeImmagine] = useState(false)
   useEffect(() => {
     const v = ref.current
-    if (!v) return
+    if (!v || comeImmagine) return
     v.muted = true
     v.defaultMuted = true
     v.setAttribute('muted', '')
     v.setAttribute('playsinline', '')
     v.setAttribute('webkit-playsinline', '')
-    const prova = () => { if (v.paused) v.play().catch(() => {}) }
-    const eventi = ['touchstart', 'pointerdown', 'scroll', 'keydown'] as const
+    let rifiuti = 0
+    const prova = () => {
+      if (!v.paused) return
+      v.play().catch(err => {
+        // NotAllowedError ripetuto su Safari = autoplay vietato dal telefono: si passa all'immagine animata
+        if (err?.name === 'NotAllowedError' && SAFARI() && ++rifiuti >= 2) setComeImmagine(true)
+      })
+    }
+    const eventi = ['touchstart', 'touchend', 'click', 'pointerdown', 'scroll', 'keydown'] as const
     const alPrimoGesto = () => { prova(); if (!v.paused) eventi.forEach(e => window.removeEventListener(e, alPrimoGesto)) }
     eventi.forEach(e => window.addEventListener(e, alPrimoGesto, { passive: true }))
     let io: IntersectionObserver | null = null
@@ -44,7 +55,9 @@ function VideoBanner({ src, className, onMisura }: { src: string; className: str
       v.removeEventListener('canplay', prova)
       eventi.forEach(e => window.removeEventListener(e, alPrimoGesto))
     }
-  }, [src])
+  }, [src, comeImmagine])
+  // eslint-disable-next-line @next/next/no-img-element
+  if (comeImmagine) return <img src={src} alt="" className={`video-banner ${className}`} onLoad={onMisura ? e => { const i = e.currentTarget; if (i.naturalWidth) onMisura(i.naturalWidth, i.naturalHeight) } : undefined} />
   return (
     <video ref={ref} src={src} autoPlay muted loop playsInline preload="auto" disablePictureInPicture
       className={`video-banner ${className}`}
