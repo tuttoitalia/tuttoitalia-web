@@ -40,7 +40,8 @@ export function CardAttuale({ c, fase, evento, lang = 'it' }: { c: ConcorsoPubbl
     // In orizzontale: locandina a sinistra, estrazione, premio e pulsante visibili insieme (sul telefono in colonna)
     <article className="grid overflow-hidden rounded-2xl border border-line bg-card sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
       <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
-        <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} className="aspect-[16/10] sm:aspect-auto sm:h-full sm:min-h-[260px]" />
+        {/* foto a tutto riquadro, senza bande sfocate ai lati (Cirano, 23.10.2026) */}
+        <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} larghezza={c.immagine_larghezza} riempi className="aspect-[16/10] sm:aspect-auto sm:h-full sm:min-h-[260px]" />
       </Link>
       <div className="flex min-w-0 flex-col p-5">
         <div className="flex flex-wrap items-center gap-2">
