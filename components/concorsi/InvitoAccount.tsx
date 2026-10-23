@@ -29,8 +29,8 @@ export function AzioniTestata({ lang, haInCorso }: { lang: LangConc; haInCorso: 
   if (m) {
     return (
       <div className="mt-6">
-        <p className="font-cooper text-[20px] font-bold leading-6 text-white">{t.ciao(m.nome?.split(' ')[0] || '')}</p>
-        <p className="mt-1 font-sans text-[15px] leading-6 text-white/80">{t.prontoTesto}</p>
+        <p className="font-cooper text-[20px] font-bold leading-6 text-[#131313] dark:text-white">{t.ciao(m.nome?.split(' ')[0] || '')}</p>
+        <p className="mt-1 font-sans text-[15px] leading-6 text-[#3a3a3a] dark:text-white/80">{t.prontoTesto}</p>
         {haInCorso && <a href="#in-corso" className="mt-4 inline-block rounded-full bg-primary px-6 py-3 font-cooper text-[16px] font-bold text-white hover:opacity-90">{t.vaiAiConcorsi}</a>}
       </div>
     )
@@ -42,11 +42,11 @@ export function AzioniTestata({ lang, haInCorso }: { lang: LangConc; haInCorso: 
         {t.creaAccount}
       </button>
       {haInCorso && (
-        <a href="#in-corso" className="rounded-full border border-white/60 px-6 py-3 font-cooper text-[16px] font-bold text-white hover:bg-white/10">{t.vaiAiConcorsi}</a>
+        <a href="#in-corso" className="rounded-full border border-[#131313] px-6 py-3 font-cooper text-[16px] font-bold text-[#131313] hover:bg-black/5 dark:border-white/60 dark:text-white dark:hover:bg-white/10">{t.vaiAiConcorsi}</a>
       )}
-      <p className="w-full font-sans text-[14px] text-white/75">
+      <p className="w-full font-sans text-[14px] text-[#3a3a3a] dark:text-white/75">
         {t.haiAccount}{' '}
-        <button type="button" onClick={() => apriAccesso('login')} className="font-semibold text-white underline underline-offset-2">{t.accedi}</button>
+        <button type="button" onClick={() => apriAccesso('login')} className="font-semibold text-[#131313] underline underline-offset-2 dark:text-white">{t.accedi}</button>
       </p>
     </div>
   )

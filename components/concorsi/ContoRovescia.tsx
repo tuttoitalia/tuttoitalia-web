@@ -23,9 +23,9 @@ export default function ContoRovescia({ quando, lang }: { quando: string | null;
   return (
     <div className="flex gap-2" aria-label={`${v[0]} ${ET[lang][0]}, ${v[1]} ${ET[lang][1]}, ${v[2]} ${ET[lang][2]}`}>
       {v.map((n, i) => (
-        <div key={i} aria-hidden className="min-w-[66px] rounded-xl border border-white/15 bg-white/[.08] px-3 py-2 text-center">
-          <b className="block font-cooper text-[30px] font-bold leading-none text-white tabular-nums">{n}</b>
-          <span className="font-sans text-[11px] uppercase tracking-[.08em] text-[#cfc8b6]">{ET[lang][i]}</span>
+        <div key={i} aria-hidden className="min-w-[66px] rounded-xl border border-[#ecd28a] bg-[#fff8e6] px-3 py-2 dark:border-white/15 dark:bg-white/[.08] text-center">
+          <b className="block font-cooper text-[30px] font-bold leading-none text-[#131313] tabular-nums dark:text-white">{n}</b>
+          <span className="font-sans text-[11px] uppercase tracking-[.08em] text-[#8a6400] dark:text-[#cfc8b6]">{ET[lang][i]}</span>
         </div>
       ))}
     </div>
