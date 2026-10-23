@@ -186,13 +186,19 @@ const POSIZIONE_GESTIONALE: Record<string, string> = {
 
 // Posizione a listino dello slot (gli inserti nel testo hanno un numero che cambia per articolo).
 function posizioneDi(slot: string): string {
-  if (/^articolo-inline-\d+$/.test(slot)) return 'articolo_inline'
+  // Primo inserto nel testo: articolo_inline. Secondo e terzo (articoli lunghi): articolo_inline_2,
+  // uno spazio a se' nella Mappa banner del gestionale (23.10.2026)
+  if (slot === 'articolo-inline-1') return 'articolo_inline'
+  if (/^articolo-inline-\d+$/.test(slot)) return 'articolo_inline_2'
   return POSIZIONE_GESTIONALE[slot] ?? slot
 }
 
 // Campagne gia' mostrate nella pagina corrente (si azzera cambiando pagina): serve agli spazi
 // "unico", che non devono riproporre lo stesso banner piu' volte nella stessa pagina.
 const mostrate: { pagina: string; ids: Set<string> } = { pagina: '', ids: new Set() }
+// Banner uscito nel primo inserto del testo: il secondo lo ripete (ripeti dall'ad-server, opzione
+// «Lo stesso banner del primo inserto») oppure lo evita (2 banner diversi nello stesso articolo).
+const primoInline: { pagina: string; banner: Banner | null } = { pagina: '', banner: null }
 
 // Spazio pubblicitario: chiede alla piattaforma un banner per lo slot indicato.
 // Se non c'è una campagna attiva mostra un "house banner" così lo spazio resta visibile.
@@ -279,10 +285,27 @@ export default function BannerSlot({
         if (mostrate.pagina !== pathname) { mostrate.pagina = pathname || ''; mostrate.ids.clear() }
         // Mai una campagna sullo stesso evento della pagina (regola in lib/banner-link.ts).
         const adatti = arr.filter(x => !stessoArgomento(pathname, x.imageUrl, x.clickUrl, x.cliente))
-        const liberi = unico ? adatti.filter(x => !mostrate.ids.has(x.id)) : adatti
+        let liberi = unico ? adatti.filter(x => !mostrate.ids.has(x.id)) : adatti
         if (liberi.length === 0) return
+        const primo = primoInline.pagina === pathname ? primoInline.banner : null
+        if (posizione === 'articolo_inline_2' && primo) {
+          // stesso banner del primo inserto, se l'ad-server dice di ripeterlo
+          if (liberi.every(x => (x as { ripeti?: boolean }).ripeti)) {
+            const uguale = liberi.find(x => x.imageUrl === primo.imageUrl) || primo
+            mostrate.ids.add(uguale.id); setBanner(uguale); return
+          }
+          // altrimenti un banner diverso dal primo, se ce n'e' un altro
+          const diversi = liberi.filter(x => x.imageUrl !== primo.imageUrl)
+          if (diversi.length) {
+            const tot = diversi.reduce((t, x) => t + (typeof x.peso === 'number' ? x.peso : 1), 0)
+            liberi = tot > 0 ? diversi.map(x => ({ ...x, peso: (typeof x.peso === 'number' ? x.peso : 1) / tot })) : diversi
+          }
+        }
         const b = pescaBanner(liberi)
-        if (b) { mostrate.ids.add(b.id); setBanner(b) }
+        if (b) {
+          mostrate.ids.add(b.id); setBanner(b)
+          if (slot === 'articolo-inline-1') { primoInline.pagina = pathname || ''; primoInline.banner = b }
+        }
       })
       .catch(() => { if (alive) setDeciso(true) })
     return () => { alive = false; clearTimeout(scadenza) }
