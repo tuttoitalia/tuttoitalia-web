@@ -18,12 +18,14 @@ import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 // di caricare, si avvia quando entra nello schermo e, se il telefono blocca l'avvio
 // (es. risparmio energetico), riparte al primo tocco o scorrimento in qualunque punto della pagina.
 // Il tasto play di Safari è nascosto (globals.css, .video-banner).
-// Se anche cosi' Safari rifiuta l'avvio (iPhone in risparmio energetico blocca ogni video automatico),
-// il file si mostra in un <img>: Safari fa girare gli MP4 dentro <img> come una GIF, senza tasto play.
-const SAFARI = () => typeof navigator !== 'undefined' && /Safari/.test(navigator.userAgent) && !/Chrome|CriOS|FxiOS|Android/.test(navigator.userAgent)
+// Su Safari (iPhone, iPad, Mac) il video si mostra SUBITO in un <img> (Cirano, 23.10.2026: «non parte
+// all'apertura»): Safari fa girare gli MP4 dentro <img> come una GIF, da solo, muto, in loop, anche in
+// risparmio energetico, che invece blocca ogni <video> automatico e mostra il tasto play. Gli altri browser
+// usano il <video>, che parte da solo; se mai lo rifiutassero si passa comunque all'immagine.
+const SAFARI = () => typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Safari/.test(navigator.userAgent) && !/Chrome|CriOS|FxiOS|EdgiOS|Android/.test(navigator.userAgent)))
 function VideoBanner({ src, className, onMisura }: { src: string; className: string; onMisura?: (w: number, h: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null)
-  const [comeImmagine, setComeImmagine] = useState(false)
+  const [comeImmagine, setComeImmagine] = useState(() => SAFARI())
   useEffect(() => {
     const v = ref.current
     if (!v || comeImmagine) return
@@ -37,7 +39,7 @@ function VideoBanner({ src, className, onMisura }: { src: string; className: str
       if (!v.paused) return
       v.play().catch(err => {
         // NotAllowedError ripetuto su Safari = autoplay vietato dal telefono: si passa all'immagine animata
-        if (err?.name === 'NotAllowedError' && SAFARI() && ++rifiuti >= 2) setComeImmagine(true)
+        if (err?.name === 'NotAllowedError' && ++rifiuti >= 2) setComeImmagine(true)
       })
     }
     const eventi = ['touchstart', 'touchend', 'click', 'pointerdown', 'scroll', 'keydown'] as const
