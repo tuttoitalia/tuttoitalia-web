@@ -379,6 +379,8 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 .ev-tabella .ev-link-riga:hover { color: rgb(var(--ev-verde)); text-decoration-color: currentColor; }
 .ev-tabella .ev-link-biglietti { color: rgb(var(--ev-verde)); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .ev-tabella .ev-link-biglietti:hover { text-decoration-thickness: 2px; }
+.ev-tabella .ev-link-dettagli { color: rgb(var(--ink)); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.ev-tabella .ev-link-dettagli:hover { text-decoration-thickness: 2px; }
 .ev-tabella .c-bigl > * + * { margin-left: 10px; }
 .ev-tabella .ev-corrente { background: rgb(var(--ev-verde) / .08); box-shadow: inset 4px 0 0 rgb(var(--ev-verde)); }
 .ev-tabella .ev-qui { background: rgb(var(--ev-verde) / .10); color: rgb(var(--ev-verde-testo)); }
@@ -405,10 +407,11 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
   .ev-tabella .c-citta { grid-area: citta; }
   .ev-tabella .c-paese { grid-area: paese; color: rgb(var(--corpo)); }
   .ev-tabella .c-sala { grid-area: sala; color: rgb(var(--meta)); font-size: 14px; }
-  .ev-tabella .c-bigl { grid-area: bigl; align-self: center; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .ev-tabella .c-bigl { grid-area: bigl; align-self: center; text-align: right; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
   .ev-tabella .c-bigl > * + * { margin-left: 0; }
   .ev-tabella .c-sala:empty, .ev-tabella .c-paese:empty, .ev-tabella .c-bigl:empty { display: none; }
   .ev-tabella .ev-link-biglietti { padding: 8px 14px; border-radius: 9999px; box-shadow: inset 0 0 0 1.5px rgb(var(--ev-verde)); text-decoration: none; }
+  .ev-tabella .ev-link-dettagli { padding: 8px 14px; border-radius: 9999px; box-shadow: inset 0 0 0 1.5px rgb(var(--ink)); text-decoration: none; }
   .ev-tabella .ev-corrente { box-shadow: inset 4px 0 0 rgb(var(--ev-verde)); }
 }
 

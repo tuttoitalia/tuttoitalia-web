@@ -102,6 +102,10 @@ export default function CalendarioDate({ nome, righe, aggiornato, sitoWeb, lang 
                     <td className="c-paese">{r.paese && <><Bandiera paese={r.paese} /><span>{nomePaese(r.paese, lang)}</span></>}</td>
                     <td className="c-bigl">
                       {st && <span className={`${pillola} ${st.classe}`}>{st.testo === 'soldOut' ? 'Sold out' : t[st.testo]}</span>}
+                      {/* Dettagli: la scheda di quella data sul sito (non serve per la data della pagina) */}
+                      {r.eventoSlug && !r.corrente && (
+                        <Link href={eventoPathL(r.eventoSlug, lang)} className="ev-link-dettagli">{t.dettagli}</Link>
+                      )}
                       {r.ticketUrl && r.stato !== 'annullata' && r.stato !== 'sold_out' && (
                         <a href={r.ticketUrl} target="_blank" rel="noopener noreferrer nofollow"
                           aria-label={t.bigliettiPer(nomeC, quando)} className="ev-link-biglietti">
