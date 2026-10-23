@@ -387,7 +387,10 @@ export default function BannerSlot({
     const ar = proporzioneDaNome(mostrato) || (mostrato && misurata?.src === mostrato ? misurata.ar : null)
     if (ar) {
       const [w, h] = ar.split('/').map(Number)
-      const alto = w && h && w / h < 4.2 ? '250px' : '160px' // 970x250 = 3,9; i 1000x220 (4,5) restano a 160
+      // 970x250 = 3,9; i 1000x220 (4,5) restano a 160. Mai piu' alta del banner stesso: un Leaderboard
+      // 728x90 sta in una fascia alta 90, non 160 con il grigio sopra e sotto (Cirano, 23.10.2026)
+      const tetto = w && h && w / h < 4.2 ? 250 : 160
+      const alto = `${h && h < tetto ? h : tetto}px`
       // larghezza del creativo a quell'altezza: la cornice si stringe attorno al banner (21.10.2026)
       const largo = w && h ? `${Math.round(parseInt(alto) * w / h)}px` : '100%'
       leaderStyle = { ['--lb-ar' as string]: ar, ['--lb-h' as string]: alto, ['--lb-w' as string]: largo } as React.CSSProperties
