@@ -26,11 +26,12 @@ export function fotoNitida(a: ConFoto, _ratio = 1.5): { src: string | null; focu
 
 /** Foto e object-position per una card di proporzione `ratio`: punto scelto nel gestionale, se no i volti. */
 export function fotoCard(a: ConFoto, ratio: number): { src: string | null; pos: string | null; fr: number | null } {
-  // il punto scelto nel gestionale vale sulla foto grande: si usa solo quando la card mostra quella
-  const k = a.thumb ? null : a.card_focus
+  // il punto scelto nel gestionale vale sulla foto della card: la copertina (dal 23.10.2026
+  // il riquadro del gestionale mostra la copertina), la grande solo se la copertina manca
+  const k = a.card_focus
   if (k && (a.image || a.thumb)) {
-    const src = (a.image || a.thumb)!
-    const f = src === a.image ? a.focus_image : a.focus_thumb
+    const src = (a.thumb || a.image)!
+    const f = src === a.thumb ? a.focus_thumb : a.focus_image
     if (!f || !f.w || !f.h) return { src, pos: `${k.x}% ${k.y}%`, fr: null }
     const fr = f.w / f.h
     const asse = (v: number, vis: number) => (vis >= 0.999 ? 50 : Math.round(Math.max(0, Math.min(1, (v / 100 - vis / 2) / (1 - vis))) * 100))

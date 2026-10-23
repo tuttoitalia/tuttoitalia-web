@@ -110,11 +110,11 @@ function fotoCard45(a: Articolo): { src: string | null; pos: string | null; posM
 // per una cornice di proporzione `ratio`. Stesso conto di posDaFocale in tuttoitalia-platform
 // (ArticoloEditor.tsx), cosi' il sito mostra il taglio dell'anteprima.
 function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string } | null {
-  // punto scelto sulla foto grande: vale solo quando la card mostra la grande (niente copertina)
-  const k = a.thumb ? null : a.card_focus
-  const src = a.image || a.thumb
+  // punto scelto nel gestionale sulla foto della card: la copertina, la grande solo se manca
+  const k = a.card_focus
+  const src = a.thumb || a.image
   if (!k || !src) return null
-  const f = src === a.image ? a.focus_image : a.focus_thumb
+  const f = src === a.thumb ? a.focus_thumb : a.focus_image
   if (!f || !f.w || !f.h) return { src, pos: `${k.x}% ${k.y}%` }
   const fr = f.w / f.h
   const asse = (v: number, vis: number) => vis >= 0.999 ? 50 : Math.round(Math.max(0, Math.min(1, (v / 100 - vis / 2) / (1 - vis))) * 100)
