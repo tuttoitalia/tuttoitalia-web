@@ -27,6 +27,7 @@ import PosterUfficiale from '@/components/evento/PosterUfficiale'
 import CalendarioDate from '@/components/evento/CalendarioDate'
 import ArticoliArtista from '@/components/evento/ArticoliArtista'
 import GallerieArtista from '@/components/evento/GallerieArtista'
+import DatePassate from '@/components/evento/DatePassate'
 import { IcFreccia } from '@/components/evento/Icone'
 import FaqSezione from '@/components/FaqSezione'
 import DomandeEvento from '@/components/DomandeEvento'
@@ -479,6 +480,9 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
               {TA[lang].paginaArtista(d.nome)} <IcFreccia size={15} />
             </Link>
           </p>
+        )}
+        {d && d.passati.length > 0 && (
+          <DatePassate nome={d.nome} eventi={d.passati.filter(x => lang === 'it' || !x.breve).slice(0, 12).map(x => eventoInLingua(x, lang))} lang={lang} />
         )}
         {d && articoli.length > 0 && (
           <div id="articoli" className={SCROLL}>

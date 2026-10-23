@@ -68,6 +68,8 @@ export type DatiArtista = {
   sitoWeb: string | null
   /** Slug della pagina /artisti/<slug> se l'artista e' nel gestionale (artisti.json). */
   paginaArtista: string | null
+  /** Date gia' svolte dello stesso artista nel calendario di tuttoitalia, piu' recenti prima (esclusa la pagina). */
+  passati: Evento[]
 }
 
 // ─── Lettura difensiva dei file in content/ ──────────────────────────────────
@@ -584,6 +586,7 @@ export function datiArtista(e: Evento, opzioni?: { maxArticoli?: number; maxGall
     gallerie,
     sitoWeb: anag?.sitoWeb ?? null,
     paginaArtista: anag?.slug ?? null,
+    passati: eventiPassatiDi(id.chiave, oggi).filter(x => x.id !== e.id && x.slug !== e.slug),
   }
 }
 
