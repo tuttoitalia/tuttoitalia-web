@@ -545,3 +545,14 @@ body:has(.conc-dialog[open]) { overflow: hidden; }
 .video-banner::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 .video-banner::-webkit-media-controls { display: none !important; }
 .video-banner::-webkit-media-controls-panel { display: none !important; }
+
+/* Biglietto d'oro della conferma concorso (ConfermaPremium.tsx): linea tratteggiata, fori e coriandoli */
+.conc-matrice { border-top: 2px dashed #d9b968; }
+@media (min-width: 768px) { .conc-matrice { border-top: 0; border-left: 2px dashed #d9b968; } }
+.conc-matrice::before, .conc-matrice::after { content: ""; position: absolute; width: 26px; height: 26px; border-radius: 50%; background: rgb(var(--bg)); top: -14px; }
+.conc-matrice::before { left: -14px; }
+.conc-matrice::after { right: -14px; }
+@media (min-width: 768px) { .conc-matrice::after { right: auto; left: -14px; top: auto; bottom: -14px; } }
+.conc-coriandolo { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: conc-cade 1.8s ease-out forwards; }
+@keyframes conc-cade { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(280px) rotate(540deg); } }
+@media (prefers-reduced-motion: reduce) { .conc-coriandolo { display: none; } }

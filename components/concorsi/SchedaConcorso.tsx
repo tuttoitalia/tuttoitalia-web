@@ -24,6 +24,7 @@ import GalleriaConcorso from './GalleriaConcorso'
 import FormPartecipazione from './FormPartecipazione'
 import ContoRovescia from './ContoRovescia'
 import BarraPartecipa from './BarraPartecipa'
+import { SeNonPartecipato } from './giaPartecipato'
 import { imgW } from '@/lib/img'
 
 // Segnaposto quando non c'e' ancora nessun concorso: l'export statico vuole almeno un percorso.
@@ -289,6 +290,7 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
           <h2 id="conc-partecipa" className="mb-4 font-cooper text-[32px] font-bold uppercase leading-[.95] text-ink sm:text-[44px]">{t.comePartecipare}</h2>
           {fase !== 'scaduto' && (
             <SoloSeInCorso slug={c.slug}>
+              <SeNonPartecipato slug={c.slug}>
               <ol className="mb-6 grid gap-3 md:grid-cols-3">
                 {PT.passi.map(([ti, te], i) => (
                   <li key={ti} className="rounded-2xl border border-[#ecdcae] bg-card p-4 dark:border-line">
@@ -298,6 +300,7 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
                   </li>
                 ))}
               </ol>
+              </SeNonPartecipato>
             </SoloSeInCorso>
           )}
           <div className="max-w-[820px]">
@@ -317,6 +320,7 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
               slug={c.slug} usaQuiz={c.usa_quiz} quizAPassi={c.quiz_a_passi} domande={c.domande} sondaggio={c.sondaggio}
               etaMinima={c.eta_minima} paesiAmmessi={c.paesi_ammessi} termini={termini}
               estrazione={c.data_estrazione} lang={lang}
+              info={{ titolo: c.titolo, premio, luogo: luogo || '', immagine: c.immagine_url || evento?.immagine || null, elenco, url: `${SITO}${percorsoConc(lang, c.slug)}` }}
             />
           </div>
         </section>

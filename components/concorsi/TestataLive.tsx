@@ -8,6 +8,9 @@ import { BadgeFase } from './BadgeFase'
 import { faseEffettiva, useStatoLive } from './StatoLive'
 import type { LangConc } from './formato'
 import { TP } from './lingua'
+import { useGiaPartecipato } from './giaPartecipato'
+
+export const GIA: Record<LangConc, string> = { it: 'Hai già partecipato', de: 'Du hast bereits teilgenommen', fr: 'Tu as déjà participé', en: 'You have already entered' }
 
 export function BadgeFaseLive({ slug, fase, lang = 'it' }: { slug: string; fase: FaseConcorso; lang?: LangConc }) {
   return <BadgeFase fase={faseEffettiva(fase, useStatoLive(slug))} lang={lang} />
@@ -16,7 +19,10 @@ export function BadgeFaseLive({ slug, fase, lang = 'it' }: { slug: string; fase:
 /** Il pulsante che porta al modulo: c'e' solo finche' le iscrizioni sono aperte o in apertura. */
 export function AncoraPartecipa({ slug, fase, lang = 'it' }: { slug: string; fase: FaseConcorso; lang?: LangConc }) {
   const f = faseEffettiva(fase, useStatoLive(slug))
+  const gia = useGiaPartecipato(slug)
   if (f !== 'aperto' && f !== 'non_ancora') return null
+  // gia' partecipato: etichetta grigia al posto del pulsante (porta comunque al riquadro di conferma)
+  if (gia) return <a href="#partecipa" className="conc-btn mt-6 !cursor-default !border-[#c9c6bf] !bg-[#e6e3dd] !text-[#5c5c5c] hover:!bg-[#e6e3dd] dark:!border-white/15 dark:!bg-white/10 dark:!text-[#b9b9b9]">✓ {GIA[lang]}</a>
   return <a href="#partecipa" className="conc-btn mt-6">{f === 'aperto' ? TP[lang].partecipaConcorso : TP[lang].comePartecipare}</a>
 }
 

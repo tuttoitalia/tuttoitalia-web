@@ -29,6 +29,8 @@ import { ADMIN, postJson } from './api'
 import QuizAPassi, { type ErroreServer } from './QuizAPassi'
 import { dimenticaQuizSuperato, leggiQuizSuperato, type QuizSuperato } from './quizMemoria'
 import Scadenza from './Scadenza'
+import { segnaPartecipato } from './giaPartecipato'
+import ConfermaPremium, { type InfoConcorso } from './ConfermaPremium'
 
 const STATI_VALIDI = ['aperto', 'non_ancora', 'chiuso', 'estratto', 'inesistente']
 const NAZIONI_SUGGERITE = ['Svizzera', 'Liechtenstein', 'Italia', 'Germania', 'Francia', 'Austria']
@@ -48,6 +50,8 @@ type Props = {
   /** Estrazione scritta nella pagina: serve se l'API non manda la data. */
   estrazione: string | null
   lang?: LangConc
+  /** dati del concorso per il biglietto di conferma (titolo, premio, luogo, locandina, link) */
+  info?: InfoConcorso
 }
 
 type Fase =
@@ -144,7 +148,7 @@ export default function FormPartecipazione(p: Props) {
       })
       const d = await r.json().catch(() => null) as RispostaStato | null
       if (!d || typeof d !== 'object' || !STATI_VALIDI.includes(d.stato)) throw new Error('risposta non valida')
-      if (ctrl.current === c && !fatto.current) setFase({ t: 'stato', s: d, conToken: !!m })
+      if (ctrl.current === c && !fatto.current) { setFase({ t: 'stato', s: d, conToken: !!m }); segnaPartecipato(slug, !!(d.email && d.giaPartecipato)) }
     } catch {
       // una richiesta sostituita da una piu' recente non e' un errore
       if (ctrl.current === c && !fatto.current) setFase({ t: 'rete' })
@@ -172,7 +176,7 @@ export default function FormPartecipazione(p: Props) {
       case 'non_autenticato': aggiorna(s => ({ ...s, email: undefined })); break
       case 'concorso_inesistente': aggiorna(s => ({ ...s, stato: 'inesistente' })); break
       case 'concorso_non_aperto': case 'concorso_chiuso': carica(); break
-      case 'gia_partecipato': aggiorna(s => ({ ...s, giaPartecipato: true })); break
+      case 'gia_partecipato': aggiorna(s => ({ ...s, giaPartecipato: true })); segnaPartecipato(slug); break
       case 'attendi_intervallo':
         if (e.riprova_dopo) aggiorna(s => ({ ...s, prossimaIscrizione: e.riprova_dopo })); else carica()
         break
@@ -215,7 +219,7 @@ export default function FormPartecipazione(p: Props) {
   } else if (fase.t === 'rete') {
     corpo = messaggio(T.erroreRete, <button type="button" onClick={carica} className="conc-btn conc-btn-contorno mt-4">{T.riprova}</button>)
   } else if (fase.t === 'fatto') {
-    corpo = <Conferma T={T} lang={lang} email={fase.email} estrazione={fase.estrazione} />
+    corpo = p.info ? <BigliettoConferma info={p.info} lang={lang} T={T} email={fase.email} estrazione={fase.estrazione} /> : <Conferma T={T} lang={lang} email={fase.email} estrazione={fase.estrazione} />
   } else {
     const s = fase.s
     const email = str(s.email)
@@ -231,7 +235,8 @@ export default function FormPartecipazione(p: Props) {
       corpo = <Invito T={T} scaduta={fase.conToken} onClic={() => { dopoLogin.current = true }} />
     } else if (s.giaPartecipato) {
       const d = fmtDataOra(s.estrazione || p.estrazione, lang)
-      corpo = messaggio(`${T.giaPartecipato}${d ? ' ' + T.giaPartecipatoEstrazione(d) : ''}`)
+      corpo = p.info ? <BigliettoConferma info={p.info} lang={lang} T={T} email={null} estrazione={s.estrazione || p.estrazione} gia />
+        : messaggio(`${T.giaPartecipato}${d ? ' ' + T.giaPartecipatoEstrazione(d) : ''}`)
     } else if (!p.termini) {
       // senza il testo dei termini non si fa accettare nulla: il consenso sarebbe a vuoto
       corpo = messaggio(T.terminiNonDisponibili)
@@ -260,7 +265,7 @@ export default function FormPartecipazione(p: Props) {
           <Modulo
             p={p} T={T} stato={s} focusIniziale={dopoLogin.current || dopoQuiz.current}
             quizSuperato={gettone}
-            onFatto={() => { fatto.current = true; dimenticaQuizSuperato(slug); setFase({ t: 'fatto', email, estrazione: s.estrazione || p.estrazione }) }}
+            onFatto={() => { fatto.current = true; dimenticaQuizSuperato(slug); segnaPartecipato(slug); setFase({ t: 'fatto', email, estrazione: s.estrazione || p.estrazione }) }}
             onServer={daServer}
             onRicarica={carica}
           />
@@ -319,6 +324,16 @@ function Attesa({ T, titolo, testo, quando, onScaduto }: { T: TestiForm; titolo:
 }
 
 // ── conferma ──────────────────────────────────────────────────────────────────
+
+/** Biglietto d'oro: data dell'estrazione divisa in giorno e ora per la matrice. */
+function BigliettoConferma({ info, lang, T, email, estrazione, gia = false }: { info: InfoConcorso; lang: LangConc; T: TestiForm; email: string | null; estrazione: string | null; gia?: boolean }) {
+  const loc = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }[lang]
+  const dt = estrazione ? new Date(estrazione) : null
+  const ok = dt && !Number.isNaN(dt.getTime())
+  const giorno = ok ? dt!.toLocaleDateString(loc, { timeZone: 'Europe/Zurich', day: 'numeric', month: 'long' }) : ''
+  const ora = ok ? `${dt!.toLocaleDateString(loc, { timeZone: 'Europe/Zurich', weekday: 'long' })} · ${dt!.toLocaleTimeString(loc, { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' })}` : ''
+  return <ConfermaPremium lang={lang} info={info} estrazione={fmtDataOra(estrazione, lang)} giorno={giorno} ora={ora} testoEmail={email ? T.okEmail(email) : null} gia={gia} />
+}
 
 function Conferma({ T, lang, email, estrazione }: { T: TestiForm; lang: LangConc; email: string; estrazione: string | null }) {
   const titolo = useRef<HTMLHeadingElement>(null)
