@@ -79,7 +79,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const ULTIME: Record<string, string> = {
   it: 'Ultime notizie', de: 'Neuesten Nachrichten', fr: 'Dernières nouvelles', en: 'Latest news',
 }
-const nomeCat = (a: Articolo) => a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
 
 // Sotto l'apertura, nella colonna di sinistra: notizie con miniatura che riempiono lo spazio accanto
 // alla colonna di destra (agenda, banner), che e' piu' alta della sola notizia d'apertura.
@@ -98,7 +97,6 @@ function NotizieSottoApertura({ articoli }: { articoli: Articolo[] }) {
                   style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || CENTRO })} />
               )}
               <span className="min-w-0">
-                {nomeCat(a) && <span className="uppercase-cat block">{nomeCat(a)}</span>}
                 <span className="mt-1 block font-cooper font-semibold text-ink text-[17px] leading-[22px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
               </span>
             </Link>
@@ -151,9 +149,7 @@ function Apertura({ a }: { a: Articolo }) {
     <>
       <div className="flex items-center gap-1.5 flex-wrap">
         {articoloMediaPartner(a) && <BadgeMediaPartner className="mr-1" />}
-        {a.category_name && (
-          <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
-        )}
+        {/* niente nome della rubrica sulle notizie: è già nel titolo della pagina (Cirano, 23.10.2026) */}
         {a.author && <span className="meta-text">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
       </div>
       <Link href={`/news/${a.slug}`} className="block group">
@@ -201,11 +197,8 @@ function CardCompatta({ a }: { a: Articolo }) {
           <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || CENTRO })} />
         )}
       </Link>
-      <div className="mt-2.5 flex items-center gap-2 flex-wrap">
-        {mp && <BadgeMediaPartner />}
-        {nomeCat(a) && <span className="uppercase-cat">{nomeCat(a)}</span>}
-      </div>
-      <Link href={`/news/${a.slug}`} className="block group mt-1">
+      {mp && <div className="mt-2.5 flex items-center gap-2 flex-wrap"><BadgeMediaPartner /></div>}
+      <Link href={`/news/${a.slug}`} className={`block group ${mp ? 'mt-1' : 'mt-2.5'}`}>
         <h3 className="font-cooper font-semibold text-ink text-[18px] leading-[23px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</h3>
       </Link>
       <Link href={`/news/${a.slug}`} className="leggi mt-2 self-start">{leggiDi(a)}</Link>
