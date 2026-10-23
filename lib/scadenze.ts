@@ -76,11 +76,24 @@ export function dateNelTesto(testo: string, pubISO: string): number[] {
 // Film: la data e' l'USCITA in sala, poi il film resta in programmazione per settimane.
 const GRAZIA_CINEMA_GIORNI = 28
 
-export function articoloScaduto(a: { title: string; subtitle?: string | null; date: string; category_slug?: string | null }, oggi = new Date()): boolean {
-  const date = dateNelTesto(`${a.title}\n${a.subtitle || ''}`, a.date)
-  if (!date.length) return false
+export function articoloScaduto(a: { title: string; subtitle?: string | null; body?: string | null; date: string; category_slug?: string | null; rilevante_fino?: string | null }, oggi = new Date()): boolean {
+  // 1. «Rilevante fino al» scelto nel gestionale (Cirano, 23.10.2026): vince su tutto, nei due sensi
+  if (a.rilevante_fino && /^\d{4}-\d{2}-\d{2}$/.test(a.rilevante_fino)) {
+    const [y, m, d] = a.rilevante_fino.split('-').map(Number)
+    return Date.UTC(y, m - 1, d) < giorno(oggi)
+  }
   const pub = giorno(new Date(a.date))
+  // 2. Date nel titolo e nel sottotitolo (regola di sempre)
+  const date = dateNelTesto(`${a.title}\n${a.subtitle || ''}`, a.date)
+  // 3. Scadenze dichiarate nel corpo: solo le date vicine a «entro», «scadenza», «termine»,
+  //    «fino al», «iscrizioni», «candidature»... (nelle 4 lingue). Le altre date del corpo
+  //    sono spesso storiche o di contorno e non contano.
+  for (const m of (a.body || '').replace(/<[^>]+>/g, ' ').matchAll(RE_SCADENZA)) date.push(...dateNelTesto(m[1], a.date))
+  if (!date.length) return false
   const ultima = Math.max(...date)
   const grazia = /cinema|kino/i.test(a.category_slug || '') ? GRAZIA_CINEMA_GIORNI * 86400000 : 0
   return ultima + grazia < giorno(oggi) && ultima >= pub
 }
+
+// «entro il 26 settembre 2026», «scadenza: 30.10.2026», «bis zum 26. September», «avant le 26 septembre»
+const RE_SCADENZA = /(?:entro|scadenza|scade|termine|fino al|non oltre|iscrizion\w*|candidatur\w*|domand\w* (?:vanno|vann\w*|entro)|bis (?:zum|spätestens|am)|frist|anmeldeschluss|einsendeschluss|avant le|jusqu'au|date limite|délai|deadline|by|until|closing date)\s*[:,]?\s*([^.;\n]{0,40})/giu

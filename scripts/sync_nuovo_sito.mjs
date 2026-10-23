@@ -112,6 +112,9 @@ function convert(r) {
     ...(r.posizione_fino ? { posizione_fino: r.posizione_fino } : {}),
     ...(Number(r.rubrica_pos) >= 1 && Number(r.rubrica_pos) <= 10 ? { rubrica_posto: Number(r.rubrica_pos) } : {}),
     ...(r.rubrica_fino ? { rubrica_fino: r.rubrica_fino } : {}),
+    // «Rilevante fino al» (foto_meta.rilevante_fino, YYYY-MM-DD): dopo quel giorno la notizia esce
+    // dalla prima pagina e dalle fasce in evidenza, ma resta online (lib/scadenze.ts)
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(r.foto_meta?.rilevante_fino || '') ? { rilevante_fino: r.foto_meta.rilevante_fino } : {}),
     // Macrozona svizzera (edizione regionale): italiana | francese | tedesca | null (nazionale).
     regione: (typeof r.regione === 'string' && r.regione.trim()) ? r.regione.trim() : null,
     // Portata (edizione estero tuttoitalia.de): 'estero' | 'ch' | null (automatico).

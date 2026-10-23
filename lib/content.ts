@@ -76,6 +76,8 @@ export type Articolo = {
   zone: Zona[]
   /** Annunciava un appuntamento ormai passato (evento, scadenza): fuori dalla prima pagina. */
   scaduto: boolean
+  /** «Rilevante fino al» scelto nel gestionale (YYYY-MM-DD): vince sulla lettura automatica. */
+  rilevante_fino?: string
   /** Portata (edizione estero tuttoitalia.de): 'estero' | 'ch' | null (automatico). */
   portata: string | null
   /** Box a sinistra sotto «Salva articolo»: evento con prevendita o prodotto con «Acquista» (gestionale). */
@@ -223,7 +225,7 @@ export function tuttiArticoli(): Articolo[] {
         const regione: Zona | null = zone[0] ?? null
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, date: a.date || "", category_slug }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
+        return { ...a, body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
