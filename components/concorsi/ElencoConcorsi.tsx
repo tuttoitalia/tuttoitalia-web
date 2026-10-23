@@ -39,11 +39,11 @@ export function metadataElencoConcorsi(lang: LangConc): Metadata {
 
 // Versione «premium» (scelta da Cirano il 23.10.2026): di giorno carta chiara e oro, nera con la luna accesa: testata scura, concorso in corso con la
 // locandina in cornice d'oro su fondo sfocato e conto alla rovescia, subito sotto il mosaico «Chi ha gia' vinto».
-const PREM: Record<LangConc, { kicker: string; h1a: string; h1b: string; h1bPremio: string; chiVinto: string; chiVintoSub: string; archivio: string; partecipa: string }> = {
-  it: { kicker: 'Concorsi tuttoItalia', h1a: 'Vinci il tuo', h1b: 'prossimo concerto', h1bPremio: 'prossimo premio', chiVinto: 'Chi ha già vinto', chiVintoSub: 'Biglietti regalati ai nostri lettori per i grandi concerti e spettacoli italiani in Svizzera.', archivio: 'Tutto l\'archivio', partecipa: 'Partecipa gratis' },
-  de: { kicker: 'Wettbewerbe tuttoItalia', h1a: 'Gewinne dein', h1b: 'nächstes Konzert', h1bPremio: 'nächsten Preis', chiVinto: 'Wer schon gewonnen hat', chiVintoSub: 'Tickets, die wir unseren Lesern für grosse italienische Konzerte und Shows in der Schweiz geschenkt haben.', archivio: 'Ganzes Archiv', partecipa: 'Gratis mitmachen' },
-  fr: { kicker: 'Concours tuttoItalia', h1a: 'Gagne ton', h1b: 'prochain concert', h1bPremio: 'prochain prix', chiVinto: 'Ils ont déjà gagné', chiVintoSub: 'Des billets offerts à nos lecteurs pour les grands concerts et spectacles italiens en Suisse.', archivio: 'Toutes les archives', partecipa: 'Participer gratuitement' },
-  en: { kicker: 'tuttoItalia contests', h1a: 'Win your', h1b: 'next concert', h1bPremio: 'next prize', chiVinto: 'Who has already won', chiVintoSub: 'Tickets we gave to our readers for major Italian concerts and shows in Switzerland.', archivio: 'Full archive', partecipa: 'Enter for free' },
+const PREM: Record<LangConc, { arrivoK: string; arrivo: string; arrivoSub: string; presto: string; ricordami: string; scheda: string; aprono: string; kicker: string; h1a: string; h1b: string; h1bPremio: string; chiVinto: string; chiVintoSub: string; archivio: string; partecipa: string }> = {
+  it: { arrivoK: 'Prossimamente', arrivo: 'In arrivo', arrivoSub: 'Concorsi già in calendario. Le iscrizioni non sono ancora aperte: segnati la data.', presto: 'Presto', ricordami: 'Ricordamelo nel calendario', scheda: 'Scheda dell’evento', aprono: 'Le iscrizioni aprono tra', kicker: 'Concorsi tuttoItalia', h1a: 'Vinci il tuo', h1b: 'prossimo concerto', h1bPremio: 'prossimo premio', chiVinto: 'Chi ha già vinto', chiVintoSub: 'Biglietti regalati ai nostri lettori per i grandi concerti e spettacoli italiani in Svizzera.', archivio: 'Tutto l\'archivio', partecipa: 'Partecipa gratis' },
+  de: { arrivoK: 'Demnächst', arrivo: 'Bald verfügbar', arrivoSub: 'Wettbewerbe, die schon geplant sind. Die Teilnahme ist noch nicht offen: Merk dir das Datum.', presto: 'Bald', ricordami: 'Im Kalender eintragen', scheda: 'Zum Event', aprono: 'Die Teilnahme öffnet in', kicker: 'Wettbewerbe tuttoItalia', h1a: 'Gewinne dein', h1b: 'nächstes Konzert', h1bPremio: 'nächsten Preis', chiVinto: 'Wer schon gewonnen hat', chiVintoSub: 'Tickets, die wir unseren Lesern für grosse italienische Konzerte und Shows in der Schweiz geschenkt haben.', archivio: 'Ganzes Archiv', partecipa: 'Gratis mitmachen' },
+  fr: { arrivoK: 'Prochainement', arrivo: 'Bientôt', arrivoSub: 'Des concours déjà au programme. Les inscriptions ne sont pas encore ouvertes : note la date.', presto: 'Bientôt', ricordami: 'Ajouter au calendrier', scheda: 'Voir l’événement', aprono: 'Les inscriptions ouvrent dans', kicker: 'Concours tuttoItalia', h1a: 'Gagne ton', h1b: 'prochain concert', h1bPremio: 'prochain prix', chiVinto: 'Ils ont déjà gagné', chiVintoSub: 'Des billets offerts à nos lecteurs pour les grands concerts et spectacles italiens en Suisse.', archivio: 'Toutes les archives', partecipa: 'Participer gratuitement' },
+  en: { arrivoK: 'Coming soon', arrivo: 'Coming up', arrivoSub: 'Contests already on the calendar. Entries are not open yet: save the date.', presto: 'Soon', ricordami: 'Add to my calendar', scheda: 'Event page', aprono: 'Entries open in', kicker: 'tuttoItalia contests', h1a: 'Win your', h1b: 'next concert', h1bPremio: 'next prize', chiVinto: 'Who has already won', chiVintoSub: 'Tickets we gave to our readers for major Italian concerts and shows in Switzerland.', archivio: 'Full archive', partecipa: 'Enter for free' },
 }
 
 function CardInEvidenza({ c, fase, evento, lang }: { c: ConcorsoPubblico; fase: FaseConcorso; evento: EventoCollegato | null; lang: LangConc }) {
@@ -90,6 +90,62 @@ function CardInEvidenza({ c, fase, evento, lang }: { c: ConcorsoPubblico; fase: 
   )
 }
 
+// Concorso pubblicato con le iscrizioni che aprono piu' avanti (23.10.2026): card scura, foto dell'evento
+// che sfuma nel nero, locandina col bordo oro, data di apertura, conto alla rovescia all'apertura e
+// promemoria nel calendario (Google Calendar, nessun dato del lettore inviato a noi).
+function CardInArrivo({ c, evento, lang }: { c: ConcorsoPubblico; evento: EventoCollegato | null; lang: LangConc }) {
+  const P = PREM[lang]
+  const t = TP[lang]
+  const href = percorsoConc(lang, c.slug)
+  const premio = etichettaPremio(c)
+  const { luogo, quando } = doveQuando(c, evento, lang)
+  const apre = fmtDataOra(c.data_inizio, lang, true)
+  const foto = c.immagine_url || evento?.immagine || null
+  const gcal = (() => {
+    const d = c.data_inizio ? new Date(c.data_inizio) : null
+    if (!d || Number.isNaN(d.getTime())) return null
+    const z = (x: Date) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+    const fine = new Date(d.getTime() + 30 * 60_000)
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${c.titolo}: ${t.iscrizioniDal(apre)}`)}&dates=${z(d)}/${z(fine)}&details=${encodeURIComponent(`${SITO}${href}`)}`
+  })()
+  return (
+    <article className="relative isolate overflow-hidden rounded-[24px] bg-[#17150f] text-[#e7e2d6] shadow-[0_30px_70px_-40px_rgba(0,0,0,.6)]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {foto && <img src={imgW(foto, 960)} alt="" aria-hidden className="absolute right-0 top-0 -z-20 h-full w-full object-cover opacity-70 brightness-[.85] grayscale-[.25] md:w-[62%]" />}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(23,21,15,.98)_30%,rgba(23,21,15,.78)_60%,rgba(23,21,15,.55))]" />
+      <div className="grid items-center gap-6 p-4 sm:p-8 md:grid-cols-[260px_minmax(0,1fr)]">
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="relative mx-auto block w-full max-w-[280px]">
+          <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} larghezza={c.immagine_larghezza} riempi
+            className="aspect-[4/5] rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,.55)] outline outline-[3px] -outline-offset-[3px] outline-[#d9a520]" />
+          <span className="absolute left-3 top-3 rounded-full border border-[#f2c84b]/60 bg-[#17150f]/85 px-3 py-1.5 font-cooper text-[15px] font-bold uppercase tracking-[.04em] text-[#f2c84b]">{P.presto}</span>
+        </Link>
+        <div className="flex min-w-0 flex-col gap-3">
+          {apre && <span className="self-start rounded-md border border-[#f2c84b]/45 bg-[#f2c84b]/[.14] px-2.5 py-1 font-cooper text-[14px] font-bold uppercase tracking-[.06em] text-[#f2c84b]">{t.iscrizioniDal(apre)}</span>}
+          <h3 className="font-cooper text-[34px] font-bold uppercase leading-[.95] text-white sm:text-[50px]">
+            <Link href={href} className="hover:text-[#f2c84b]">{c.titolo}</Link>
+          </h3>
+          {premio && <span className="self-start rounded-full bg-gradient-to-br from-[#f2c84b] to-[#c98f0e] px-3.5 py-2 font-cooper text-[18px] font-bold leading-none text-[#241800]">★ {premio}</span>}
+          <ul className="space-y-1.5 [&_li]:text-[#e7e2d6] [&_svg]:text-[#f2c84b]">
+            {evento && evento.titolo.toLowerCase() !== c.titolo.toLowerCase() && <RigaInfo icona="evento"><span className="font-semibold text-white">{evento.titolo}</span></RigaInfo>}
+            {luogo && <RigaInfo icona="pin">{luogo}</RigaInfo>}
+            {quando && <RigaInfo icona="data">{quando}</RigaInfo>}
+          </ul>
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            <div aria-label={P.aprono}><ContoRovescia quando={c.data_inizio} lang={lang} scuro /></div>
+            {gcal && (
+              <a href={gcal} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] items-center gap-2 rounded-full border-[1.5px] border-[#f2c84b] px-5 font-sans text-[15.5px] font-bold text-[#f2c84b] hover:bg-[#f2c84b] hover:text-[#241800]">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5" /></svg>
+                {P.ricordami}
+              </a>
+            )}
+            {evento?.url && <Link href={evento.url} className="font-sans text-[15px] font-semibold text-[#f2c84b] hover:underline">{P.scheda} ›</Link>}
+          </div>
+        </div>
+      </div>
+    </article>
+  )
+}
+
 type Tessera = { id: string; href: string; titolo: string; img: string | null; premio: string; vincitori: number; data: string }
 /** Mosaico dei concorsi conclusi: tessere di misure diverse, etichetta d'oro con i vincitori. */
 function MosaicoVinti({ tessere, lang }: { tessere: Tessera[]; lang: LangConc }) {
@@ -117,7 +173,11 @@ function MosaicoVinti({ tessere, lang }: { tessere: Tessera[]; lang: LangConc })
 export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
   const t = TP[lang]
   const adesso = new Date()
-  const attivi = concorsiAttivi(adesso)
+  // In corso = iscrizioni aperte (o chiuse in attesa di estrazione); in arrivo = pubblicati che aprono piu' avanti
+  const tuttiAttivi = concorsiAttivi(adesso)
+  const attivi = tuttiAttivi.filter(c => faseConcorso(c, adesso) !== 'non_ancora')
+  const inArrivo = tuttiAttivi.filter(c => faseConcorso(c, adesso) === 'non_ancora')
+    .sort((a, b) => (Date.parse(a.data_inizio || '') || 0) - (Date.parse(b.data_inizio || '') || 0))
   const terminati = concorsiTerminati(adesso)
   const svolti = riepilogoSvolti(adesso)
   const tr = (c: Parameters<typeof concorsoInLingua>[0]) => concorsoInLingua(c, lang)
@@ -200,6 +260,17 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
               </div>
             )}
           </section>
+
+          {inArrivo.length > 0 && (
+            <section aria-labelledby="conc-arrivo" className="mt-12">
+              <p className="font-cooper text-[15px] font-bold uppercase tracking-[.04em] text-[#8a6400] dark:text-[#f2c84b]">★ {P.arrivoK}</p>
+              <h2 id="conc-arrivo" className="mt-1.5 font-cooper text-[38px] font-bold uppercase leading-[.92] text-[#131313] dark:text-white sm:text-[56px]">{P.arrivo}</h2>
+              <p className="mb-5 mt-2 max-w-[620px] font-sans text-[16px] leading-6 text-[#4a4538] dark:text-[#cfc8b6]">{P.arrivoSub}</p>
+              <div className="grid gap-6">
+                {inArrivo.map(c => <CardInArrivo key={c.id} c={tr(c)} evento={eventoDelConcorso(c, lang)} lang={lang} />)}
+              </div>
+            </section>
+          )}
 
           {tessere.length > 0 && (
             <section aria-labelledby="conc-vinto" className="mt-12">
