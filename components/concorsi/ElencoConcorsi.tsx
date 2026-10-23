@@ -8,6 +8,7 @@ import ImmagineConcorso from './ImmagineConcorso'
 import { BadgeFaseLive, PulsanteCardLive } from './TestataLive'
 import ChiudeTra from './ChiudeTra'
 import ContoRovescia from './ContoRovescia'
+import PuoiPartecipareTra from './PuoiPartecipareTra'
 import InArrivoCompatto, { type VoceArrivo } from './InArrivoCompatto'
 import { imgW } from '@/lib/img'
 import { AzioniTestata, RiquadroInvito } from './InvitoAccount'
@@ -131,8 +132,8 @@ function CardInArrivo({ c, evento, lang }: { c: ConcorsoPubblico; evento: Evento
             {luogo && <RigaInfo icona="pin">{luogo}</RigaInfo>}
             {quando && <RigaInfo icona="data">{quando}</RigaInfo>}
           </ul>
-          <div className="flex flex-wrap items-center gap-4 pt-1">
-            <div aria-label={P.aprono}><ContoRovescia quando={c.data_inizio} lang={lang} scuro /></div>
+          <div className="flex flex-wrap items-end gap-4 pt-1">
+            <PuoiPartecipareTra quando={c.data_inizio} href={href} lang={lang} />
             {gcal && (
               <a href={gcal} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] items-center gap-2 rounded-full border-[1.5px] border-[#f2c84b] px-5 font-sans text-[15.5px] font-bold text-[#f2c84b] hover:bg-[#f2c84b] hover:text-[#241800]">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M8 3v4M16 3v4M3.5 10h17M12 13v5M9.5 15.5h5" /></svg>
