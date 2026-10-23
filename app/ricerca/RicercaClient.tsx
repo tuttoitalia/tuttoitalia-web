@@ -252,7 +252,8 @@ export default function RicercaClient() {
       <span className="w-[72px] sm:w-[84px] rounded-xl text-white flex flex-col items-center justify-center py-2 font-barlow uppercase" style={{ background: ARANCIO }}>
         <span className="text-[13px] font-semibold tracking-[.05em] opacity-90">{g12(e.d).toLocaleDateString(t.locale, { weekday: 'short' }).replace('.', '')}</span>
         <span className="text-[34px] sm:text-[40px] font-bold leading-[.9]">{g12(e.d).getDate()}</span>
-        <span className="text-[16px] sm:text-[17px] font-bold tracking-[.06em]">{mese(e.d)} {e.d.slice(2, 4)}</span>
+        <span className="text-[16px] sm:text-[17px] font-bold tracking-[.06em]">{mese(e.d)}</span>
+        <span className="text-[13px] font-semibold tracking-[.06em] opacity-90">{e.d.slice(0, 4)}</span>
       </span>
       <span className="min-w-0 flex flex-col gap-1">
         <span className="self-start inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-barlow font-bold text-[14px] tracking-[.07em] uppercase bg-[#fff0e6] dark:bg-[#3a2414]" style={{ color: ARANCIO }}>

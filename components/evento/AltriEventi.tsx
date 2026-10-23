@@ -29,7 +29,7 @@ function Riga({ e, lang }: { e: Evento; lang: Lang }) {
   const fmt = (o: Intl.DateTimeFormatOptions) => (d ? d.toLocaleDateString(LOCALE[lang], { timeZone: 'UTC', ...o }) : '')
   const mese = fmt({ month: 'short' }).replace('.', '')
   const sett = fmt({ weekday: 'short' }).replace('.', '')
-  const anno = e.date && e.date.slice(0, 4) !== new Date().toISOString().slice(0, 4) ? ` ${e.date.slice(2, 4)}` : ''
+  const anno = e.date && e.date.slice(0, 4) !== new Date().toISOString().slice(0, 4) ? e.date.slice(0, 4) : ''
   const bandiera = bandieraSrc(e.country)
   const vendita = !!e.ticketUrl && !e.soldOut
   const btn = 'inline-flex items-center justify-center h-[42px] px-5 rounded-full font-sans font-bold text-[14px] whitespace-nowrap transition-colors'
@@ -54,7 +54,7 @@ function Riga({ e, lang }: { e: Evento; lang: Lang }) {
       gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fffaf0] to-card to-40% hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
       <div className="text-center border-r border-line pr-2 sm:pr-3">
         <b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[36px] leading-none tracking-[-.04em]">{d ? d.getUTCDate() : ''}</b>
-        <span className="block font-sans font-bold text-[11px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary mt-1">{mese}{anno}</span>
+        <span className="block font-sans font-bold text-[11px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary mt-1">{mese}{anno && <span className="block tracking-[.08em]">{anno}</span>}</span>
         <small className="block font-sans text-[12px] text-meta mt-0.5">{sett}{e.time ? ` · ${e.time.slice(0, 5)}` : ''}</small>
       </div>
       <Link href={href} tabIndex={-1} aria-hidden className="group relative block rounded-[12px] overflow-hidden bg-line aspect-[4/5]">

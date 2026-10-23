@@ -715,7 +715,7 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
       gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fcecb8] via-[#fff5d6] to-[#fffbef] hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#3a3220] dark:via-[#2a2519] dark:to-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
       <div className="text-center border-r border-line pr-2 sm:pr-3">
         <b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[38px] leading-none tracking-[-.04em]">{d ? d.getUTCDate() : ''}</b>
-        <span className="block font-sans font-bold text-[10.5px] sm:text-[11px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary mt-1">{mese}{conAnno && e.date ? ` ${e.date.slice(2, 4)}` : ''}</span>
+        <span className="block font-sans font-bold text-[10.5px] sm:text-[11px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary mt-1">{mese}{conAnno && e.date ? <span className="block tracking-[.08em]">{e.date.slice(0, 4)}</span> : null}</span>
         <small className="block font-sans text-[11.5px] text-meta mt-0.5">{sett}{e.time ? ` · ${e.time.slice(0, 5)}` : ''}</small>
       </div>
       <Link href={href} className="group relative block rounded-[12px] overflow-hidden bg-line aspect-[4/5]">
