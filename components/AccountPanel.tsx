@@ -10,6 +10,7 @@ import FotoArtista from '@/components/account/FotoArtista'
 import { useEffect, useState, useCallback, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, HOME_HREF } from '@/lib/i18n'
+import { salvaResidenza } from '@/lib/residenza'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { TC } from '@/lib/community-testi'
 import { MieiAnnunci, Messaggi, Membership } from '@/components/community/AccountCommunity'
@@ -685,6 +686,7 @@ function Newsletter({ t, n, lang, auth }: { t: Tt; n: Tt; lang: Lang; auth: Auth
     try {
       const r = await auth('preferenze', { method: 'PATCH', body: JSON.stringify({ ...p, lingua: lang }) })
       if (!r.ok) { const d = await r.json().catch(() => ({})); setMsg({ err: d?.error || t.errGen }); return }
+      salvaResidenza(p.cap)  // banner e notizie locali usano subito il nuovo CAP (lib/residenza.ts)
       setMsg({ ok: t.prefOk })
     } catch { setMsg({ err: t.errGen }) } finally { setBusy(false) }
   }

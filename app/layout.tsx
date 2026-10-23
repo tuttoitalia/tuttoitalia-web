@@ -10,6 +10,7 @@ import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
 import { schemaSito, ldJson } from '@/lib/schema'
 import LangSync from '@/components/LangSync'
 import ScrollInCima from '@/components/ScrollInCima'
+import ZoneNotizie from '@/components/ZoneNotizie'
 
 // Roboto self-hosted (woff2 nel repo): niente richiesta a Google al build,
 // evita il bug di Turbopack su next/font/google in output:export.
@@ -100,6 +101,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NewsletterSezione />
         <Footer />
         <CookieConsent />
+        {/* Notizie locali: card nascoste a chi non è nella zona scelta nel gestionale */}
+        <ZoneNotizie />
       </body>
     </html>
   )

@@ -423,4 +423,13 @@ for (const r of righe) {
 }
 fs.writeFileSync(path.join(CONTENT, 'foto-meta.json'), JSON.stringify(senzaTrattinoDeep(fotoMeta)) + '\n')
 console.log(`Descrizioni foto: ${Object.keys(fotoMeta).length}`)
+// Notizie locali («Solo per una zona», foto_meta.zona del gestionale): { <slug>: [numeri UST dei comuni] }.
+// components/ZoneNotizie.tsx nasconde le loro card a chi non è nella zona; la pagina resta aperta a tutti.
+const zoneNotizie = {}
+for (const r of righe) {
+  const c = r.foto_meta?.zona?.comuni
+  if (r.slug && Array.isArray(c) && c.length) zoneNotizie[r.slug] = c.map(Number).filter(Number.isFinite)
+}
+fs.writeFileSync(path.join(ROOT, 'public', 'zone-notizie.json'), JSON.stringify(zoneNotizie) + '\n')
+console.log(`Notizie con zona: ${Object.keys(zoneNotizie).length}`)
 console.log('Scritto content/articoli.json' + (catNuove ? ' + content/categorie.json' : '') + '. Ora: build + deploy.')

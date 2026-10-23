@@ -8,6 +8,7 @@ import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import { stessoArgomento } from '@/lib/banner-link'
 import { imgW } from '@/lib/img'
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
+import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import AdCode from '@/components/AdCode'
 
@@ -54,7 +55,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
   useEffect(() => {
     let alive = true
     const pos = POSIZIONE[slot] ?? (slot.startsWith('articolo') ? 'articolo_background' : slot)
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}${paginaBanner(pathname)}`)
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}`)
       .then(r => (r.ok ? r.json() : null))
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {

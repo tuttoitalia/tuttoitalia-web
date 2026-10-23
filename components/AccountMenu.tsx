@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
+import { aggiornaResidenza } from '@/lib/residenza'
 import { HOME_HREF } from '@/lib/i18n'
 import { TC } from '@/lib/community-testi'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
@@ -42,7 +43,7 @@ export default function AccountMenu({ lang }: { lang: string }) {
 
   // stato membro dal localStorage, sincronizzato tra header e commenti
   useEffect(() => {
-    const agg = () => setMembro(leggiMembro())
+    const agg = () => { setMembro(leggiMembro()); aggiornaResidenza() }  // CAP di residenza per banner e notizie locali
     agg()
     window.addEventListener('membro', agg)
     window.addEventListener('storage', agg)

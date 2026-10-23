@@ -10,6 +10,7 @@ import { pescaBanner } from '@/lib/pesca-banner'
 import { imgW } from '@/lib/img'
 import { linkSegnaposto, stessoArgomento } from '@/lib/banner-link'
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
+import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 
 // Video dei banner: devono partire da soli, senza che il lettore tocchi il tasto play
@@ -275,7 +276,7 @@ export default function BannerSlot({
     if (paginaFetch.current !== pathname) { paginaFetch.current = pathname; setBanner(null); setDeciso(false) }
     const scadenza = setTimeout(() => { if (alive) setDeciso(true) }, 2500)
     // &pagina=: targeting per pagina e banner fissi decisi nel gestionale (Mappa banner)
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}${paginaBanner(pathname)}`)
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}`)
       .then(r => (r.ok ? r.json() : null))
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {
