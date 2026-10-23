@@ -123,6 +123,13 @@ function Dato({ etichetta, icona, children }: { etichetta: string; icona: keyof 
 
 // Versione premium della pagina concorso (scelta da Cirano il 23.10.2026): carta e oro, conto alla rovescia,
 // tre passi per partecipare e barra fissa sul telefono.
+const NON_ANCORA: Record<LangConc, (d: string) => string> = {
+  it: d => `Le iscrizioni non sono ancora aperte. Potrai partecipare a partire da ${d}.`,
+  de: d => `Die Teilnahme ist noch nicht offen. Du kannst ab ${d} mitmachen.`,
+  fr: d => `Les inscriptions ne sont pas encore ouvertes. Tu pourras participer à partir du ${d}.`,
+  en: d => `Entries are not open yet. You can take part from ${d}.`,
+}
+
 const PREMIO_T: Record<LangConc, { kicker: string; allaChiusura: string; soloAccount: string; passi: [string, string][]; vincitori: (n: number) => string }> = {
   it: { kicker: 'Concorso tuttoItalia', allaChiusura: 'alla chiusura delle iscrizioni', soloAccount: 'Serve solo l\'account di tuttoItalia.ch', vincitori: n => `${n} ${n === 1 ? 'vincitore' : 'vincitori'}`,
     passi: [['Accedi', 'Entra con il tuo account di tuttoItalia.ch, o crealo in un minuto.'], ['Rispondi', 'Compila il modulo e rispondi alle domande del concorso.'], ['Incrocia le dita', 'Dopo l\'estrazione i vincitori ricevono un\'email.']] },
@@ -225,7 +232,12 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
                 <span className="font-sans text-[13.5px] text-meta">{PT.allaChiusura}</span>
               </div>
             )}
-            {conModulo ? (
+            {conModulo && fase === 'non_ancora' ? (
+              // Iscrizioni non ancora aperte: al posto di «Come partecipare» la data di apertura (Cirano, 23.10.2026)
+              <p className="mt-6 max-w-[560px] rounded-[14px] border border-[#ecd28a] bg-[#fff8e6] px-4 py-3 font-sans text-[16px] leading-6 text-[#2b2b2b] dark:border-white/15 dark:bg-white/5 dark:text-[#e7e2d6]">
+                {NON_ANCORA[lang](fmtDataOra(c.data_inizio, lang, true))}
+              </p>
+            ) : conModulo ? (
               <div className="flex flex-wrap items-center gap-x-4">
                 <AncoraPartecipa slug={c.slug} fase={fase} lang={lang} />
                 {/* tolta la frase «Serve solo l'account di tuttoItalia.ch» (Cirano, 23.10.2026) */}
