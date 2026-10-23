@@ -21,6 +21,8 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { leggiMembro } from '@/lib/membro'
 import type { DomandaQuiz, DomandaSondaggio, RichiestaPartecipa, RispostaPartecipa, RispostaStato } from './tipi'
+import TelefonoPaese, { telefonoSvizzeroValido } from './TelefonoPaese'
+import IndirizzoSuggerito from './IndirizzoSuggerito'
 import { TESTI_FORM, type TestiForm } from './testi'
 import { eFuturo, fmtDataOra, fmtQuando, type LangConc } from './formato'
 import { ADMIN, postJson } from './api'
@@ -77,6 +79,11 @@ function etaAnni(n: { y: number; m: number; d: number }, oggi: { y: number; m: n
   return oggi.y - n.y - (oggi.m < n.m || (oggi.m === n.m && oggi.d < n.d) ? 1 : 0)
 }
 /** Telefono come lo vede il gestionale: i punti (comuni in Svizzera, "079.123.45.67") diventano spazi, spazi multipli ridotti. */
+// stessa frase a meno di maiuscole, spazi e punteggiatura finale
+const uguali = (a: string, b: string): boolean => {
+  const n = (x: string) => x.toLowerCase().replace(/\s+/g, ' ').replace(/[\s.?!:;]+$/, '').trim()
+  return n(a) === n(b)
+}
 const telefonoPulito = (s: string): string => s.replace(/\./g, ' ').replace(/\s+/g, ' ').trim()
 const oggiLocale = () => { const o = new Date(); return { y: o.getFullYear(), m: o.getMonth() + 1, d: o.getDate() } }
 const oggiTesto = () => { const o = oggiLocale(); return `${o.y}-${String(o.m).padStart(2, '0')}-${String(o.d).padStart(2, '0')}` }
@@ -459,6 +466,7 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
     // tutti obbligatori, come su Base44. Telefono: da 7 a 20 caratteri (cifre, spazi e + - ( ) /, almeno 6 cifre)
     const tel = telefonoPulito(v.telefono)
     if (!tel) e.telefono = T.eObbl
+    else if (!telefonoSvizzeroValido(tel)) e.telefono = T.eTelefonoCH
     else if (tel.length < 7 || tel.length > 20 || !/^[0-9 +()/-]+$/.test(tel) || tel.replace(/\D/g, '').length < 6) e.telefono = T.eTelefono
     const ind = breve(v.indirizzo, MAX.indirizzo); if (ind) e.indirizzo = ind
     // numero civico come "12", "12a", "12 bis", "3/B", "3-5": stesso criterio del gestionale
@@ -676,13 +684,13 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
               </select>
               {err.sesso && <p id={idc('sesso-e')} className="conc-err">{err.sesso}</p>}
             </div>
-            <div className="sm:col-span-2">
-              <Campo id={idc('telefono')} name="telefono" label={T.telefono} valore={v.telefono} onChange={imposta('telefono')} T={T}
-                errore={err.telefono} type="tel" inputMode="tel" autoComplete="tel" maxLength={24} />
-            </div>
+            {/* Nazione sopra l'indirizzo e, a destra, il telefono col prefisso del paese (23.10.2026) */}
+            {naz}
+            <TelefonoPaese id={idc('telefono')} nazione={v.nazione} valore={v.telefono} onChange={imposta('telefono')} errore={err.telefono} T={T} />
             <div className="grid gap-x-4 gap-y-4 sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,11rem)]">
-              <Campo id={idc('indirizzo')} name="indirizzo" label={T.indirizzo} valore={v.indirizzo} onChange={imposta('indirizzo')} T={T}
-                errore={err.indirizzo} autoComplete="address-line1" maxLength={MAX.indirizzo} />
+              <IndirizzoSuggerito id={idc('indirizzo')} valore={v.indirizzo} nazione={v.nazione} onChange={imposta('indirizzo')} T={T}
+                errore={err.indirizzo} maxLength={MAX.indirizzo}
+                onScegli={sug => setV(x => ({ ...x, indirizzo: sug.via.slice(0, MAX.indirizzo), numero_civico: (sug.civico || x.numero_civico).slice(0, MAX.civico), cap: (sug.cap || x.cap).slice(0, MAX.cap), luogo: (sug.luogo || x.luogo).slice(0, MAX.luogo) }))} />
               <Campo id={idc('numero_civico')} name="numero_civico" label={T.numeroCivico} valore={v.numero_civico} onChange={imposta('numero_civico')} T={T}
                 errore={err.numero_civico} autoComplete="off" maxLength={MAX.civico} />
             </div>
@@ -690,7 +698,6 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
               errore={err.cap} autoComplete="postal-code" maxLength={MAX.cap} />
             <Campo id={idc('luogo')} name="luogo" label={T.luogo} valore={v.luogo} onChange={imposta('luogo')} T={T}
               errore={err.luogo} autoComplete="address-level2" maxLength={MAX.luogo} />
-            {naz}
           </div>
         </fieldset>
 
@@ -787,7 +794,8 @@ function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, o
                 return (
                   <div key={d.id}>
                     {/* la descrizione del sondaggio sta sulla sua prima domanda (copia pubblica di concorsi.sondaggio): va sopra le domande */}
-                    {d.introduzione && <p className="mb-3 font-sans text-[15px] leading-6 text-corpo" data-sondaggio-intro="">{d.introduzione}</p>}
+                    {/* ...ma non se ripete la domanda stessa: si vedeva la stessa frase 2 volte (Cirano, 23.10.2026) */}
+                    {d.introduzione && uguali(d.introduzione, d.testo) === false && <p className="mb-3 font-sans text-[15px] leading-6 text-corpo" data-sondaggio-intro="">{d.introduzione}</p>}
                     {blocco}
                   </div>
                 )

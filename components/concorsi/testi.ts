@@ -100,6 +100,14 @@ export type TestiForm = {
   sessoM: string
   sessoAltro: string
   numeroCivico: string
+  /** telefono con prefisso automatico (TelefonoPaese.tsx) */
+  prefisso: string
+  telEstero: string
+  telAiutoCH: string
+  eTelefonoCH: string
+  /** suggerimenti dell'indirizzo mentre si scrive */
+  indSuggerimenti: string
+  indCerco: string
   eSesso: string
   // sondaggio con domande obbligatorie
   sondaggioTitoloMisto: string
@@ -231,6 +239,12 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     sessoM: 'Uomo',
     sessoAltro: 'Altro',
     numeroCivico: 'Numero civico',
+    prefisso: 'Prefisso',
+    telEstero: 'Ho un numero di un altro paese',
+    telAiutoCH: 'Il numero di cellulare o fisso senza lo 0 iniziale: per esempio 79 123 45 67.',
+    eTelefonoCH: 'Inserisci un numero svizzero di 9 cifre dopo lo 0, per esempio (0)79 123 45 67.',
+    indSuggerimenti: 'Indirizzi suggeriti',
+    indCerco: 'Cerco l\'indirizzo…',
     eSesso: "Scegli un'opzione.",
     sondaggioTitoloMisto: 'Sondaggio',
     sondaggioIntroMisto: 'Le domande con * sono obbligatorie. Le altre sono facoltative.',
@@ -356,6 +370,12 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     sessoM: 'Mann',
     sessoAltro: 'Andere',
     numeroCivico: 'Hausnummer',
+    prefisso: 'Vorwahl',
+    telEstero: 'Ich habe eine Nummer aus einem anderen Land',
+    telAiutoCH: 'Handy- oder Festnetznummer ohne die erste 0: zum Beispiel 79 123 45 67.',
+    eTelefonoCH: 'Gib eine Schweizer Nummer mit 9 Ziffern nach der 0 ein, zum Beispiel (0)79 123 45 67.',
+    indSuggerimenti: 'Vorgeschlagene Adressen',
+    indCerco: 'Adresse wird gesucht…',
     eSesso: 'Wähle eine Option.',
     sondaggioTitoloMisto: 'Umfrage',
     sondaggioIntroMisto: 'Fragen mit * sind Pflichtfragen. Die anderen sind freiwillig.',
@@ -481,6 +501,12 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     sessoM: 'Homme',
     sessoAltro: 'Autre',
     numeroCivico: 'Numéro',
+    prefisso: 'Indicatif',
+    telEstero: 'J\'ai un numéro d\'un autre pays',
+    telAiutoCH: 'Numéro mobile ou fixe sans le 0 initial : par exemple 79 123 45 67.',
+    eTelefonoCH: 'Saisissez un numéro suisse de 9 chiffres après le 0, par exemple (0)79 123 45 67.',
+    indSuggerimenti: 'Adresses suggérées',
+    indCerco: 'Recherche de l\'adresse…',
     eSesso: 'Choisissez une option.',
     sondaggioTitoloMisto: 'Sondage',
     sondaggioIntroMisto: 'Les questions avec * sont obligatoires. Les autres sont facultatives.',
@@ -606,6 +632,12 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     sessoM: 'Man',
     sessoAltro: 'Other',
     numeroCivico: 'House number',
+    prefisso: 'Country code',
+    telEstero: 'I have a number from another country',
+    telAiutoCH: 'Mobile or landline number without the leading 0: for example 79 123 45 67.',
+    eTelefonoCH: 'Enter a Swiss number with 9 digits after the 0, for example (0)79 123 45 67.',
+    indSuggerimenti: 'Suggested addresses',
+    indCerco: 'Looking up the address…',
     eSesso: 'Choose an option.',
     sondaggioTitoloMisto: 'Survey',
     sondaggioIntroMisto: 'Questions marked * are required. The others are optional.',
