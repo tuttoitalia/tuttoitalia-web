@@ -15,7 +15,7 @@ export type TestiScheda = {
   // luogo
   ilLuogo: string; indicazioni: string; mappaDi: (x: string) => string; apriMappaGrande: string
   // azioni
-  calendario: string; googleCal: string; fileIcs: string; condividi: string; whatsapp: string; copiaLink: string; linkCopiato: string
+  calendario: string; googleCal: string; fileIcs: string; condividi: string; whatsapp: string; copiaLink: string; linkCopiato: string; email: string; altreApp: string
   // conto alla rovescia
   oggi: string; domani: string; traGiorni: (n: number) => string
   // barra mobile
@@ -31,7 +31,7 @@ const IT: TestiScheda = {
   bigliettiTitolo: 'Biglietti',
   consiglio: 'Acquista solo dai canali ufficiali indicati qui: i biglietti comprati da privati o su siti di rivendita non autorizzati possono non essere validi.',
   ilLuogo: 'Il luogo', indicazioni: 'Indicazioni stradali', mappaDi: x => `Mappa: ${x}`, apriMappaGrande: 'Apri in Google Maps',
-  calendario: 'Aggiungi al calendario', googleCal: 'Google Calendar', fileIcs: 'Apple, Outlook (.ics)', condividi: 'Condividi', whatsapp: 'WhatsApp', copiaLink: 'Copia il link', linkCopiato: 'Link copiato',
+  calendario: 'Aggiungi al calendario', googleCal: 'Google Calendar', fileIcs: 'Apple, Outlook (.ics)', condividi: 'Condividi', whatsapp: 'WhatsApp', copiaLink: 'Copia il link', linkCopiato: 'Link copiato', email: 'Email', altreApp: 'Altre app…',
   oggi: 'Oggi', domani: 'Domani', traGiorni: n => `Tra ${n} giorni`,
   biglietti: 'Biglietti',
 }
@@ -44,7 +44,7 @@ const DE: TestiScheda = {
   bigliettiTitolo: 'Tickets',
   consiglio: 'Kaufe nur über die hier genannten offiziellen Kanäle: Tickets von Privatpersonen oder von nicht autorisierten Wiederverkaufsseiten sind möglicherweise ungültig.',
   ilLuogo: 'Der Ort', indicazioni: 'Route planen', mappaDi: x => `Karte: ${x}`, apriMappaGrande: 'In Google Maps öffnen',
-  calendario: 'Zum Kalender hinzufügen', googleCal: 'Google Kalender', fileIcs: 'Apple, Outlook (.ics)', condividi: 'Teilen', whatsapp: 'WhatsApp', copiaLink: 'Link kopieren', linkCopiato: 'Link kopiert',
+  calendario: 'Zum Kalender hinzufügen', googleCal: 'Google Kalender', fileIcs: 'Apple, Outlook (.ics)', condividi: 'Teilen', whatsapp: 'WhatsApp', copiaLink: 'Link kopieren', linkCopiato: 'Link kopiert', email: 'E-Mail', altreApp: 'Weitere Apps…',
   oggi: 'Heute', domani: 'Morgen', traGiorni: n => `In ${n} Tagen`,
   biglietti: 'Tickets',
 }
@@ -57,7 +57,7 @@ const FR: TestiScheda = {
   bigliettiTitolo: 'Billets',
   consiglio: 'Achetez uniquement via les canaux officiels indiqués ici : les billets achetés à des particuliers ou sur des sites de revente non autorisés peuvent ne pas être valables.',
   ilLuogo: 'Le lieu', indicazioni: 'Itinéraire', mappaDi: x => `Carte : ${x}`, apriMappaGrande: 'Ouvrir dans Google Maps',
-  calendario: 'Ajouter au calendrier', googleCal: 'Google Agenda', fileIcs: 'Apple, Outlook (.ics)', condividi: 'Partager', whatsapp: 'WhatsApp', copiaLink: 'Copier le lien', linkCopiato: 'Lien copié',
+  calendario: 'Ajouter au calendrier', googleCal: 'Google Agenda', fileIcs: 'Apple, Outlook (.ics)', condividi: 'Partager', whatsapp: 'WhatsApp', copiaLink: 'Copier le lien', linkCopiato: 'Lien copié', email: 'E-mail', altreApp: 'Autres apps…',
   oggi: 'Aujourd’hui', domani: 'Demain', traGiorni: n => `Dans ${n} jours`,
   biglietti: 'Billets',
 }
@@ -70,7 +70,7 @@ const EN: TestiScheda = {
   bigliettiTitolo: 'Tickets',
   consiglio: 'Buy only through the official channels listed here: tickets bought from private sellers or from unauthorised resale sites may not be valid.',
   ilLuogo: 'The venue', indicazioni: 'Directions', mappaDi: x => `Map: ${x}`, apriMappaGrande: 'Open in Google Maps',
-  calendario: 'Add to calendar', googleCal: 'Google Calendar', fileIcs: 'Apple, Outlook (.ics)', condividi: 'Share', whatsapp: 'WhatsApp', copiaLink: 'Copy link', linkCopiato: 'Link copied',
+  calendario: 'Add to calendar', googleCal: 'Google Calendar', fileIcs: 'Apple, Outlook (.ics)', condividi: 'Share', whatsapp: 'WhatsApp', copiaLink: 'Copy link', linkCopiato: 'Link copied', email: 'Email', altreApp: 'Other apps…',
   oggi: 'Today', domani: 'Tomorrow', traGiorni: n => `In ${n} days`,
   biglietti: 'Tickets',
 }

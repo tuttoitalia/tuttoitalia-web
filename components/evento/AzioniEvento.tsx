@@ -5,7 +5,9 @@ import type { Lang } from '@/lib/i18n'
 import { TS } from './testi-scheda'
 
 // Azioni della testata: aggiungi al calendario (Google oppure file .ics per Apple e Outlook)
-// e condividi (menu nativo del telefono, altrimenti WhatsApp e copia del link).
+// e condividi: una tendina come quella del calendario (WhatsApp, Facebook, email, copia del link),
+// con in fondo il menu di sistema del telefono («Altre app…») dove esiste (Cirano, 23.10.2026:
+// prima sul telefono si apriva subito il popup di sistema).
 // Orari "flottanti" (senza fuso): chi apre il file in Svizzera vede l'ora giusta dell'evento.
 
 type Props = {
@@ -83,12 +85,15 @@ export default function AzioniEvento({ lang, titolo, url, luogo, data, ora, dett
     setAperto(null)
   }
 
-  async function condividi() {
-    // Telefono: il menu di condivisione del sistema (WhatsApp, Messaggi, Instagram...)
-    if (typeof navigator !== 'undefined' && navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-      try { await navigator.share({ title: titolo, text: dettagli, url }); return } catch { /* annullato: niente */ return }
-    }
+  function condividi() {
     setAperto(a => (a === 'share' ? null : 'share'))
+  }
+  // Menu di sistema del telefono (Messaggi, Instagram, Telegram...), come ultima voce della tendina
+  const [nativo, setNativo] = useState(false)
+  useEffect(() => { setNativo(typeof navigator !== 'undefined' && typeof navigator.share === 'function') }, [])
+  async function altreApp() {
+    setAperto(null)
+    try { await navigator.share({ title: titolo, text: dettagli, url }) } catch { /* annullato: niente */ }
   }
 
   async function copia() {
@@ -118,14 +123,19 @@ export default function AzioniEvento({ lang, titolo, url, luogo, data, ora, dett
         </div>
       )}
       <div className="relative">
-        <button type="button" className={btn} aria-expanded={aperto === 'share'} onClick={condividi}>
+        <button type="button" className={btn} aria-expanded={aperto === 'share'} aria-haspopup="menu" onClick={condividi}>
           <Ic d={<><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></>} />
           {t.condividi}
         </button>
         {aperto === 'share' && (
-          <div role="menu" className={menu}>
+          // allineata a destra del pulsante: sul telefono «Condividi» sta a destra e la tendina non esce dallo schermo
+          <div role="menu" className={menu.replace('left-0', 'right-0')}>
             <a role="menuitem" href={`https://wa.me/?text=${encodeURIComponent(`${titolo}: ${url}`)}`} target="_blank" rel="noopener noreferrer" className={voce} onClick={() => setAperto(null)}>{t.whatsapp}</a>
+            <a role="menuitem" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className={voce} onClick={() => setAperto(null)}>Facebook</a>
+            <a role="menuitem" href={`mailto:?subject=${encodeURIComponent(titolo)}&body=${encodeURIComponent(`${dettagli}
+${url}`)}`} className={voce} onClick={() => setAperto(null)}>{t.email}</a>
             <button role="menuitem" type="button" className={voce} onClick={copia} aria-live="polite">{copiato ? t.linkCopiato : t.copiaLink}</button>
+            {nativo && <button role="menuitem" type="button" className={voce} onClick={altreApp}>{t.altreApp}</button>}
           </div>
         )}
       </div>
