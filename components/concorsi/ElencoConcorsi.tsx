@@ -120,7 +120,7 @@ function CardInArrivo({ c, evento, lang }: { c: ConcorsoPubblico; evento: Evento
       <div className="grid items-center gap-6 p-4 sm:p-8 md:grid-cols-[260px_minmax(0,1fr)]">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="relative mx-auto block w-full max-w-[280px]">
           <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} larghezza={c.immagine_larghezza} riempi
-            className="aspect-[4/5] rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,.55)] outline outline-[3px] -outline-offset-[3px] outline-[#d9a520]" />
+            className="aspect-[4/5] rounded-2xl shadow-[0_30px_60px_rgba(0,0,0,.55)] outline outline-[1.5px] -outline-offset-[1.5px] outline-[#d9a520]/80" />
           <span className="absolute left-3 top-3 rounded-full border border-[#f2c84b]/60 bg-[#17150f]/85 px-3 py-1.5 font-cooper text-[15px] font-bold uppercase tracking-[.04em] text-[#f2c84b]">{P.presto}</span>
         </Link>
         <div className="flex min-w-0 flex-col gap-3">
