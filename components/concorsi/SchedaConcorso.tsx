@@ -22,6 +22,9 @@ import SoloSeInCorso, { SoloSeRiaperto } from './StatoLive'
 import Vincitori from './Vincitori'
 import GalleriaConcorso from './GalleriaConcorso'
 import FormPartecipazione from './FormPartecipazione'
+import ContoRovescia from './ContoRovescia'
+import BarraPartecipa from './BarraPartecipa'
+import { imgW } from '@/lib/img'
 
 // Segnaposto quando non c'e' ancora nessun concorso: l'export statico vuole almeno un percorso.
 const VUOTO = 'nessun-concorso'
@@ -107,12 +110,27 @@ const ICONE: Record<string, React.ReactNode> = {
 }
 function Dato({ etichetta, icona, children }: { etichetta: string; icona: keyof typeof ICONE; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-[22px_minmax(0,1fr)] gap-x-2.5 bg-card px-3.5 py-3">
-      <svg aria-hidden viewBox="0 0 24 24" className="row-span-2 mt-0.5 h-5 w-5 text-[#0a7343] dark:text-[#4fc07d]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICONE[icona]}</svg>
-      <dt className="font-sans text-[11.5px] font-bold uppercase tracking-[.09em] text-meta">{etichetta}</dt>
-      <dd className="font-sans text-[15.5px] leading-[1.3] text-ink">{children}</dd>
+    <div className="flex items-start gap-2.5">
+      <svg aria-hidden viewBox="0 0 24 24" className="mt-0.5 h-[18px] w-[18px] flex-none text-[#a8780a] dark:text-[#f2c84b]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{ICONE[icona]}</svg>
+      <div className="min-w-0">
+        <dt className="font-sans text-[11px] font-bold uppercase tracking-[.09em] text-meta">{etichetta}</dt>
+        <dd className="font-sans text-[15px] leading-[1.35] text-ink">{children}</dd>
+      </div>
     </div>
   )
+}
+
+// Versione premium della pagina concorso (scelta da Cirano il 23.10.2026): carta e oro, conto alla rovescia,
+// tre passi per partecipare e barra fissa sul telefono.
+const PREMIO_T: Record<LangConc, { kicker: string; allaChiusura: string; soloAccount: string; passi: [string, string][]; vincitori: (n: number) => string }> = {
+  it: { kicker: 'Concorso tuttoItalia', allaChiusura: 'alla chiusura delle iscrizioni', soloAccount: 'Serve solo l\'account di tuttoItalia.ch', vincitori: n => `${n} ${n === 1 ? 'vincitore' : 'vincitori'}`,
+    passi: [['Accedi', 'Entra con il tuo account di tuttoItalia.ch, o crealo in un minuto.'], ['Rispondi', 'Compila il modulo e rispondi alle domande del concorso.'], ['Incrocia le dita', 'Dopo l\'estrazione i vincitori ricevono un\'email.']] },
+  de: { kicker: 'Wettbewerb tuttoItalia', allaChiusura: 'bis Teilnahmeschluss', soloAccount: 'Du brauchst nur ein Konto bei tuttoItalia.ch', vincitori: n => `${n} Gewinner`,
+    passi: [['Anmelden', 'Melde dich mit deinem tuttoItalia.ch-Konto an oder erstelle es in einer Minute.'], ['Antworten', 'Füll das Formular aus und beantworte die Fragen des Wettbewerbs.'], ['Daumen drücken', 'Nach der Ziehung erhalten die Gewinner eine E-Mail.']] },
+  fr: { kicker: 'Concours tuttoItalia', allaChiusura: 'avant la clôture des inscriptions', soloAccount: 'Il suffit d\'un compte tuttoItalia.ch', vincitori: n => `${n} ${n === 1 ? 'gagnant' : 'gagnants'}`,
+    passi: [['Connecte-toi', 'Entre avec ton compte tuttoItalia.ch, ou crée-le en une minute.'], ['Réponds', 'Remplis le formulaire et réponds aux questions du concours.'], ['Croise les doigts', 'Après le tirage, les gagnants reçoivent un e-mail.']] },
+  en: { kicker: 'tuttoItalia contest', allaChiusura: 'until entries close', soloAccount: 'All you need is a tuttoItalia.ch account', vincitori: n => `${n} ${n === 1 ? 'winner' : 'winners'}`,
+    passi: [['Sign in', 'Use your tuttoItalia.ch account, or create one in a minute.'], ['Answer', 'Fill in the form and answer the contest questions.'], ['Fingers crossed', 'After the draw the winners receive an email.']] },
 }
 
 const EXTRA: Record<LangConc, { premiVinc: string; estratti: (n: number) => string; chiusoGuarda: string; aperti: string; altriAperti: string }> = {
@@ -146,6 +164,9 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
   const conModulo = (c.stato === 'pubblicato' || c.stato === 'chiuso') && !c.datato
   const vinti = vincitoriMostrabili(c.vincitori_pubblici)
   const conVincitori = fase === 'estratto' || c.stato === 'chiuso'
+  const PT = PREMIO_T[lang]
+  const sfondo = c.immagine_url || evento?.immagine || null
+  const totVincitori = c.premi.reduce((s, p) => s + (p.vincitori || 1), 0)
 
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -158,7 +179,7 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
   }
 
   return (
-    <div className="container-tt conc-pagina pb-16">
+    <div className={`container-tt conc-pagina pb-16 ${conModulo ? "max-lg:pb-28" : ""}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(breadcrumb)} />
 
       <nav aria-label={t.percorso} className="meta-text flex flex-wrap items-center gap-1.5 pb-5 pt-5">
@@ -167,38 +188,57 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
         <span className="min-w-0 truncate" aria-current="page">{c.titolo}</span>
       </nav>
 
-      {/* ===== Scheda: locandina e dati essenziali ===== */}
-      <section className="grid overflow-hidden rounded-[22px] border border-line bg-card shadow-[0_20px_50px_-30px_rgba(0,0,0,.25)] lg:grid-cols-[400px_minmax(0,1fr)]">
-        <div className="relative">
-          <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} alt={c.titolo} priorita larghezza={c.immagine_larghezza}
-            className="aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[480px]" />
-          <div className="absolute left-3.5 top-3.5">
-            {/* pagina statica: con il modulo (concorso pubblicato) badge e pulsante si allineano allo stato vero del gestionale */}
-            {conModulo ? <BadgeFaseLive slug={c.slug} fase={fase} lang={lang} /> : <BadgeFase fase={fase} lang={lang} />}
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-8">
-          {premio && <p className="font-cooper text-[15px] font-bold uppercase tracking-[.08em] text-primary">{premio}</p>}
-          <h1 className="-mt-2 font-cooper text-[36px] font-bold leading-[.95] text-ink sm:text-[52px]">{c.titolo}</h1>
-          <dl className="grid gap-px overflow-hidden rounded-[14px] border border-line bg-line sm:grid-cols-2 xl:grid-cols-3">
-            {evento && evento.titolo.toLowerCase() !== it.titolo.toLowerCase() && evento.titolo.toLowerCase() !== c.titolo.toLowerCase() && (
-              <Dato etichetta={t.evento} icona="evento"><a href={evento.url} className="underline decoration-line underline-offset-4 hover:text-primary">{evento.titolo}</a></Dato>
-            )}
-            {luogo && <Dato etichetta={t.luogo} icona="pin">{luogo}</Dato>}
-            {quando && <Dato etichetta={t.dataEvento} icona="data">{quando}</Dato>}
-            {apre && fase === 'non_ancora' && <Dato etichetta={t.aperturaIscr} icona="ora">{apre}</Dato>}
-            {chiude && fase !== 'estratto' && <Dato etichetta={t.chiusuraIscr} icona="ora">{chiude}</Dato>}
-            {estrazione && <Dato etichetta={t.estrazione} icona="ora">{estrazione}</Dato>}
-          </dl>
-          {conModulo ? <AncoraPartecipa slug={c.slug} fase={fase} lang={lang} /> : (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[#f4f2ed] dark:bg-white/5 px-4 py-3">
-              <p className="font-sans text-[14.5px] text-corpo">
-                {vinti.length > 0 && <b className="text-ink">{EXTRA[lang].estratti(vinti.length)} </b>}
-                {EXTRA[lang].chiusoGuarda}
-              </p>
-              <Link href={elenco} className="conc-btn conc-btn-piccolo">{EXTRA[lang].aperti} ›</Link>
+      {/* ===== Scheda: locandina in cornice d'oro e dati essenziali ===== */}
+      <section className="relative isolate overflow-hidden rounded-[26px] border border-[#ecdcae] bg-card shadow-[0_30px_70px_-40px_rgba(120,86,0,.5)] dark:border-white/10 dark:shadow-none">
+        {sfondo && <div aria-hidden className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-25 blur-[44px] saturate-[.9] dark:opacity-40 dark:brightness-[.5]" style={{ backgroundImage: `url("${imgW(sfondo, 480)}")` }} />}
+        <div className="grid items-center gap-6 p-4 sm:p-8 lg:grid-cols-[360px_minmax(0,1fr)]">
+          <div className="relative mx-auto w-full max-w-[360px]">
+            <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} alt={c.titolo} priorita larghezza={c.immagine_larghezza} riempi
+              className="aspect-[4/5] rounded-[18px] shadow-[0_30px_60px_-20px_rgba(0,0,0,.45)] outline outline-[3px] -outline-offset-[3px] outline-[#d9a520]" />
+            <div className="absolute left-3 top-3">
+              {/* pagina statica: con il modulo (concorso pubblicato) badge e pulsante si allineano allo stato vero del gestionale */}
+              {conModulo ? <BadgeFaseLive slug={c.slug} fase={fase} lang={lang} /> : <BadgeFase fase={fase} lang={lang} />}
             </div>
-          )}
+          </div>
+          <div className="min-w-0">
+            <p className="font-cooper text-[14px] font-bold uppercase tracking-[.14em] text-[#8a6400] dark:text-[#f2c84b]">★ {PT.kicker}</p>
+            <h1 className="mt-2.5 font-cooper text-[38px] font-bold uppercase leading-[.92] text-ink sm:text-[60px]">{c.titolo}</h1>
+            {(premio || totVincitori > 0) && (
+              <p className="mt-4 inline-flex rounded-full bg-gradient-to-br from-[#f2c84b] to-[#c98f0e] px-4 py-2 font-cooper text-[19px] font-bold leading-none text-[#241800]">
+                ★ {[premio, totVincitori > 0 ? PT.vincitori(totVincitori) : ''].filter(Boolean).join(' · ')}
+              </p>
+            )}
+            <dl className="mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {evento && evento.titolo.toLowerCase() !== it.titolo.toLowerCase() && evento.titolo.toLowerCase() !== c.titolo.toLowerCase() && (
+                <Dato etichetta={t.evento} icona="evento"><a href={evento.url} className="underline decoration-line underline-offset-4 hover:text-primary">{evento.titolo}</a></Dato>
+              )}
+              {luogo && <Dato etichetta={t.luogo} icona="pin">{luogo}</Dato>}
+              {quando && <Dato etichetta={t.dataEvento} icona="data">{quando}</Dato>}
+              {apre && fase === 'non_ancora' && <Dato etichetta={t.aperturaIscr} icona="ora">{apre}</Dato>}
+              {chiude && fase !== 'estratto' && <Dato etichetta={t.chiusuraIscr} icona="ora">{chiude}</Dato>}
+              {estrazione && <Dato etichetta={t.estrazione} icona="ora">{estrazione}</Dato>}
+            </dl>
+            {conModulo && fase === 'aperto' && (
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <ContoRovescia quando={c.data_fine || c.data_estrazione} lang={lang} />
+                <span className="font-sans text-[13.5px] text-meta">{PT.allaChiusura}</span>
+              </div>
+            )}
+            {conModulo ? (
+              <div className="flex flex-wrap items-center gap-x-4">
+                <AncoraPartecipa slug={c.slug} fase={fase} lang={lang} />
+                {(fase === 'aperto' || fase === 'non_ancora') && <span className="mt-6 font-sans text-[13.5px] text-meta">{PT.soloAccount}</span>}
+              </div>
+            ) : (
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[14px] bg-[#fff8e6] px-4 py-3 dark:bg-white/5">
+                <p className="font-sans text-[14.5px] text-corpo">
+                  {vinti.length > 0 && <b className="text-ink">{EXTRA[lang].estratti(vinti.length)} </b>}
+                  {EXTRA[lang].chiusoGuarda}
+                </p>
+                <Link href={elenco} className="conc-btn conc-btn-piccolo">{EXTRA[lang].aperti} ›</Link>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -206,12 +246,12 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
       {(c.descrizione || c.premi.length > 0 || conVincitori) && (
         <div className={`mt-4 grid gap-4 ${c.descrizione && (c.premi.length > 0 || conVincitori) ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]' : ''}`}>
           {c.descrizione && (
-            <section aria-label={t.descrizioneConc} className="min-w-0 rounded-[18px] border border-line bg-card px-5 py-5 sm:px-6">
+            <section aria-label={t.descrizioneConc} className="min-w-0 rounded-[18px] border border-[#ecdcae] bg-card px-5 py-5 dark:border-line sm:px-6">
               <div className="article-body [&>*:first-child]:mt-0 [&>*:last-child]:mb-0" dangerouslySetInnerHTML={{ __html: declassaH1(htmlPulito(c.descrizione)) }} />
             </section>
           )}
           {(c.premi.length > 0 || conVincitori) && (
-            <section aria-labelledby="conc-premi" className="min-w-0 rounded-[18px] border border-line bg-card px-5 py-5 sm:px-6">
+            <section aria-labelledby="conc-premi" className="min-w-0 rounded-[18px] border border-[#ecdcae] bg-card px-5 py-5 dark:border-line sm:px-6">
               <h2 id="conc-premi" className="mb-3 flex items-baseline gap-2.5 font-cooper text-[24px] font-bold leading-none text-ink">
                 {conVincitori ? EXTRA[lang].premiVinc : (fase === 'aperto' || fase === 'non_ancora' ? t.cosaVincere : t.premi)}
               </h2>
@@ -246,12 +286,25 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
       {conModulo && (
         <SoloSeRiaperto slug={c.slug} attivo={c.stato === 'chiuso'}>
         <section id="partecipa" aria-labelledby="conc-partecipa" className="mt-12 scroll-mt-[calc(var(--hdr-h,80px)+16px)]">
-          <div className="bordered-title"><h2 id="conc-partecipa" className="bt-heading">{t.comePartecipare}</h2></div>
+          <h2 id="conc-partecipa" className="mb-4 font-cooper text-[32px] font-bold uppercase leading-[.95] text-ink sm:text-[44px]">{t.comePartecipare}</h2>
+          {fase !== 'scaduto' && (
+            <SoloSeInCorso slug={c.slug}>
+              <ol className="mb-6 grid gap-3 md:grid-cols-3">
+                {PT.passi.map(([ti, te], i) => (
+                  <li key={ti} className="rounded-2xl border border-[#ecdcae] bg-card p-4 dark:border-line">
+                    <b className="font-cooper text-[30px] leading-none text-[#a8780a] dark:text-[#f2c84b]">{i + 1}</b>
+                    <p className="mt-1 font-cooper text-[20px] font-bold leading-6 text-ink">{ti}</p>
+                    <p className="mt-0.5 font-sans text-[14px] leading-5 text-corpo">{te}</p>
+                  </li>
+                ))}
+              </ol>
+            </SoloSeInCorso>
+          )}
           <div className="max-w-[820px]">
             {/* concorso pubblicato ma con la chiusura gia' passata: niente istruzioni, il modulo dice com'e' messo (lo stato vero lo da' il gestionale) */}
             {fase !== 'scaduto' && (
               <SoloSeInCorso slug={c.slug}>
-                <p className="mb-5 font-sans text-[16px] leading-6 text-corpo">
+                <p className="mb-5 font-sans text-[14px] leading-6 text-meta">
                   {t.regolePartecipa}
                   {c.quiz_a_passi ? t.quizPassi : c.usa_quiz ? t.quizModulo : ''}
                   {t.unaVolta(Math.round(INTERVALLO_ISCRIZIONI_MINUTI / 60))}
@@ -280,6 +333,8 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
           </details>
         </section>
       )}
+
+      {conModulo && <BarraPartecipa slug={c.slug} fase={fase} chiude={c.data_fine || c.data_estrazione} premio={premio} lang={lang} />}
 
       {/* ===== Altri concorsi ===== */}
       {altri.length > 0 && (
