@@ -8,6 +8,7 @@ import ImmagineConcorso from './ImmagineConcorso'
 import { BadgeFaseLive, PulsanteCardLive } from './TestataLive'
 import ChiudeTra from './ChiudeTra'
 import ContoRovescia from './ContoRovescia'
+import InArrivoCompatto, { type VoceArrivo } from './InArrivoCompatto'
 import { imgW } from '@/lib/img'
 import { AzioniTestata, RiquadroInvito } from './InvitoAccount'
 import type { ConcorsoPubblico } from './tipi'
@@ -146,6 +147,25 @@ function CardInArrivo({ c, evento, lang }: { c: ConcorsoPubblico; evento: Evento
   )
 }
 
+const LOC: Record<LangConc, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
+/** Dati di una card piccola di «In arrivo» (InArrivoCompatto) */
+function voceArrivo(c0: ConcorsoPubblico, lang: LangConc): VoceArrivo {
+  const c = concorsoInLingua(c0, lang)
+  const evento = eventoDelConcorso(c0, lang)
+  const { luogo, quando } = doveQuando(c, evento, lang)
+  const dataEv = c.data_evento || evento?.data || ''
+  const d = dataEv ? new Date(`${dataEv.slice(0, 10)}T12:00:00Z`) : null
+  const ap = c.data_inizio ? new Date(c.data_inizio) : null
+  const foto = c.immagine_url || evento?.immagine || null
+  return {
+    id: c.id, href: percorsoConc(lang, c.slug), titolo: c.titolo, img: foto ? imgW(foto, 480) : null, premio: etichettaPremio(c) || '',
+    quando, dove: luogo, apreIso: c.data_inizio || null,
+    apre: ap && !Number.isNaN(ap.getTime()) ? ap.toLocaleDateString(LOC[lang], { day: 'numeric', month: 'short', timeZone: 'Europe/Zurich' }) : '',
+    mese: d && !Number.isNaN(d.getTime()) ? dataEv.slice(0, 7) : '',
+    meseNome: d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString(LOC[lang], { month: 'long', timeZone: 'Europe/Zurich' }) : '',
+  }
+}
+
 type Tessera = { id: string; href: string; titolo: string; img: string | null; premio: string; vincitori: number; data: string }
 /** Mosaico dei concorsi conclusi: tessere di misure diverse, etichetta d'oro con i vincitori. */
 function MosaicoVinti({ tessere, lang }: { tessere: Tessera[]; lang: LangConc }) {
@@ -266,9 +286,14 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
               <p className="font-cooper text-[15px] font-bold uppercase tracking-[.04em] text-[#8a6400] dark:text-[#f2c84b]">★ {P.arrivoK}</p>
               <h2 id="conc-arrivo" className="mt-1.5 font-cooper text-[38px] font-bold uppercase leading-[.92] text-[#131313] dark:text-white sm:text-[56px]">{P.arrivo}</h2>
               <p className="mb-5 mt-2 max-w-[620px] font-sans text-[16px] leading-6 text-[#4a4538] dark:text-[#cfc8b6]">{P.arrivoSub}</p>
-              <div className="grid gap-6">
-                {inArrivo.map(c => <CardInArrivo key={c.id} c={tr(c)} evento={eventoDelConcorso(c, lang)} lang={lang} />)}
-              </div>
+              {inArrivo.length > 4 ? (
+                // piu' di 4: versione compatta (striscia del prossimo + griglia piccola, filtri per mese)
+                <InArrivoCompatto lang={lang} voci={inArrivo.map(c0 => voceArrivo(c0, lang))} />
+              ) : (
+                <div className="grid gap-6">
+                  {inArrivo.map(c => <CardInArrivo key={c.id} c={tr(c)} evento={eventoDelConcorso(c, lang)} lang={lang} />)}
+                </div>
+              )}
             </section>
           )}
 
