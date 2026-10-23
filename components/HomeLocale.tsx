@@ -98,7 +98,8 @@ function fotoCard45(a: Articolo): { src: string | null; pos: string | null; posM
     const rM = ratioMobile(f)
     return { src: scelta.src, pos: scelta.pos, posM: fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4) }
   }
-  const usaGrande = !!a.image && (!a.thumb || pixelUtili(a.focus_image) >= pixelUtili(a.focus_thumb))
+  // Nelle card la copertina, la grande solo se manca (Cirano, 23.10.2026; lib/foto-card.ts)
+  const usaGrande = !a.thumb && !!a.image
   const src = usaGrande ? a.image! : (a.thumb || null)
   if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4) }
   const rM = ratioMobile(usaGrande ? a.focus_image : a.focus_thumb)
@@ -109,7 +110,8 @@ function fotoCard45(a: Articolo): { src: string | null; pos: string | null; posM
 // per una cornice di proporzione `ratio`. Stesso conto di posDaFocale in tuttoitalia-platform
 // (ArticoloEditor.tsx), cosi' il sito mostra il taglio dell'anteprima.
 function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string } | null {
-  const k = a.card_focus
+  // punto scelto sulla foto grande: vale solo quando la card mostra la grande (niente copertina)
+  const k = a.thumb ? null : a.card_focus
   const src = a.image || a.thumb
   if (!k || !src) return null
   const f = src === a.image ? a.focus_image : a.focus_thumb
@@ -128,10 +130,10 @@ function fotoMini(a: Articolo, ratio: number): { src: string; pos?: { objectPosi
 }
 
 // Notizia principale in stile B: foto grande arrotondata, sfumatura scura in basso,
-// rubrica in pastiglia bianca, titolo bianco Inter molto marcato. La foto usata è
-// quella grande dell'articolo (la copertina piccola sarebbe sgranata a questa misura).
+// rubrica in pastiglia bianca, titolo bianco Inter molto marcato. La foto usata è la copertina
+// (23.10.2026), la grande solo se la copertina manca.
 function LeadB({ a }: { a: Articolo }) {
-  const src = a.image || a.thumb
+  const src = a.thumb || a.image
   const cat = a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
   // Cornice verticale (4:5 su mobile, ~580x800 su schermo largo): la foto orizzontale e'
   // disegnata molto piu' larga della cornice, sizes deve dirlo o il browser sceglie una
@@ -366,7 +368,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     {video.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="block relative group zoom-foto">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img {...imgProps(a.image || a.thumb!, '(min-width: 1024px) 50vw, 100vw', [480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.image || a.thumb, 1.67)} />
+                        <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 50vw, 100vw', [480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.thumb || a.image, 1.67)} />
                         <div className="scrim" />
                         {/* titolo e «Leggi l'articolo» sempre a sinistra, col tasto play (richiesta di Cirano) */}
                         <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">

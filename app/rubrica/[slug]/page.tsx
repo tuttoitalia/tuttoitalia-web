@@ -88,7 +88,7 @@ function NotizieSottoApertura({ articoli }: { articoli: Articolo[] }) {
   return (
     <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 border-t border-line">
       {articoli.map(a => {
-        const img = a.image || a.thumb
+        const img = a.thumb || a.image
         return (
           <li key={a.id} className="border-b border-line py-4">
             <Link href={`/news/${a.slug}`} className="flex gap-4 group">
@@ -143,7 +143,7 @@ const PROSSIMI: Record<string, string> = {
 
 // Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica.
 function Apertura({ a }: { a: Articolo }) {
-  const img = a.image || a.thumb
+  const img = a.thumb || a.image
   // Foto arrivata piccola (le lettere dei lettori): mai ingrandita oltre la sua larghezza
   // reale. Sta accanto al testo invece di occupare tutta la colonna.
   const piccola = img ? larghezzaFotoPiccola(img === a.image ? a.focus_image : a.focus_thumb) : null
@@ -191,7 +191,7 @@ function Apertura({ a }: { a: Articolo }) {
 // Card della griglia (2-3 colonne): foto bassa, categoria, titolo, «Leggi l'articolo». Niente sottotitolo ne' data.
 function CardCompatta({ a }: { a: Articolo }) {
   // foto grande originale (Cirano, 20.10.2026: niente copertine piccole sgranate); il gestionale sceglie il taglio sulla stessa foto
-  const img = a.image || a.thumb
+  const img = a.thumb || a.image
   const mp = articoloMediaPartner(a)  // notizia su un evento Official Media Partner: cornice gialla ed etichetta
   return (
     <div className={mp ? `flex flex-col p-3 ${CORNICE_MEDIA_PARTNER}` : 'flex flex-col'}>

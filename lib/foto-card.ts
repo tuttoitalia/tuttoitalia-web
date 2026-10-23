@@ -11,10 +11,14 @@ const pixelUtili = (f: Focus | null | undefined, ratio: number) => (f && f.w && 
 
 type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'> & Partial<Pick<Articolo, 'card_focus' | 'foto_pos_y'>>
 
-/** La foto piu' nitida per una cornice di proporzione `ratio` (larghezza/altezza). */
-export function fotoNitida(a: ConFoto, ratio = 1.5): { src: string | null; focus: Focus | null; grande: boolean } {
+// 23.10.2026 (Cirano): «e' sbagliato usare la foto hero per la copertina nelle notizie, usa la foto
+// copertina». La copertina e' la foto scelta per rappresentare la notizia (la hero puo' essere
+// un'altra immagine): nelle card vince SEMPRE la copertina, la grande solo se la copertina manca.
+// La nitidezza resta affidata alla copertina servita alla sua risoluzione originale (srcset).
+/** La foto della card: la copertina; la grande solo se la copertina manca. */
+export function fotoNitida(a: ConFoto, _ratio = 1.5): { src: string | null; focus: Focus | null; grande: boolean } {
   if (!a.image && !a.thumb) return { src: null, focus: null, grande: false }
-  const grande = !!a.image && (!a.thumb || pixelUtili(a.focus_image, ratio) >= pixelUtili(a.focus_thumb, ratio))
+  const grande = !a.thumb
   return grande
     ? { src: a.image!, focus: a.focus_image ?? null, grande: true }
     : { src: a.thumb!, focus: a.focus_thumb ?? null, grande: false }
@@ -22,7 +26,8 @@ export function fotoNitida(a: ConFoto, ratio = 1.5): { src: string | null; focus
 
 /** Foto e object-position per una card di proporzione `ratio`: punto scelto nel gestionale, se no i volti. */
 export function fotoCard(a: ConFoto, ratio: number): { src: string | null; pos: string | null; fr: number | null } {
-  const k = a.card_focus
+  // il punto scelto nel gestionale vale sulla foto grande: si usa solo quando la card mostra quella
+  const k = a.thumb ? null : a.card_focus
   if (k && (a.image || a.thumb)) {
     const src = (a.image || a.thumb)!
     const f = src === a.image ? a.focus_image : a.focus_thumb

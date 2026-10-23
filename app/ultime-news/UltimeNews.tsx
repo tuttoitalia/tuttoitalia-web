@@ -32,7 +32,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
             <Link href={`/news/${a.slug}`} className="block zoom-foto">
               {(a.image || a.thumb) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img {...imgProps(a.image || a.thumb!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.image ? a.focus_image : a.focus_thumb)} />
+                <img {...imgProps(a.thumb || a.image!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image)} />
               )}
             </Link>
             <div>
@@ -65,7 +65,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
             <Link href={`/news/${a.slug}`} className="block zoom-foto">
               {(a.image || a.thumb) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img {...imgProps(a.image || a.thumb!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.image ? a.focus_image : a.focus_thumb)} />
+                <img {...imgProps(a.thumb || a.image!, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(a.thumb ? a.focus_thumb : a.focus_image)} />
               )}
             </Link>
             <div>
