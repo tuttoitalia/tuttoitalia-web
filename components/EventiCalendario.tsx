@@ -210,6 +210,8 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
   const nelPaese = paesiSel.length ? eventi.filter(e => paesiSel.includes(e.country || '')) : eventi
   const nCitta = new Set(nelPaese.map(e => e.city).filter(Boolean)).size
   const nMP = nelPaese.filter(e => e.mediaPartner).length
+  // eventi aggiunti negli ultimi giorni (e.nuovo, scripts/export-eventi.mjs): numero in testata (Cirano, 23.10.2026)
+  const nNuoviPaese = nelPaese.filter(e => e.nuovo).length
   // Scorciatoie per citta': le piu' ricche del paese scelto
   const cittaRapide = useMemo(() => {
     const m = new Map<string, number>()
@@ -257,6 +259,13 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
                 <span className="font-sans text-[13px] sm:text-[12.5px] text-meta">{l}</span>
               </div>
             ))}
+            {nNuoviPaese > 0 && (
+              <button type="button" onClick={() => setSoloNuovi(true)} aria-pressed={soloNuovi}
+                className="flex items-baseline gap-1.5 sm:block text-left group">
+                <b className="block font-sans font-extrabold text-[#0a7343] dark:text-[#4fd18f] text-[21px] sm:text-[34px] leading-none tracking-[-.03em]">+{nNuoviPaese}</b>
+                <span className="font-sans text-[13px] sm:text-[12.5px] text-[#0a7343] dark:text-[#4fd18f] font-semibold group-hover:underline">{B.nNuovi}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -669,12 +678,13 @@ function Stella() {
 }
 
 function BadgePoster({ e }: { e: Evento }) {
-  const t = TE[useContext(LinguaCtx)]
+  const lingua = useContext(LinguaCtx)
+  const t = TE[lingua]
   return (
     <>
       {e.nuovo && (
-        <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-500 text-white shadow-[0_0_15px_0_rgba(251,191,36,.6)]">
-          NEW
+        <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-[.06em] bg-[#0a7343] text-white shadow-[0_4px_14px_rgba(10,115,67,.45)]">
+          {TB[lingua].targhetta}
         </span>
       )}
       {e.soldOut
@@ -736,7 +746,7 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
           <div className="flex flex-wrap gap-1.5 mt-2">
             {e.soldOut && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-night text-white">Sold out</span>}
             {!e.soldOut && e.lastTickets && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-[#fdecef] text-[#c8102e]">{t.ultimiBiglietti}</span>}
-            {e.nuovo && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-[#e6f4ec] text-[#0a7343]">{t.novita}</span>}
+            {e.nuovo && <span className="font-sans font-bold text-[10.5px] tracking-[.08em] uppercase px-2 py-1 rounded-md bg-[#0a7343] text-white">{TB[lang].targhetta}</span>}
           </div>
         )}
         <div className="flex sm:hidden items-center gap-2 mt-2.5"><Cuore e={e} /><BottoneDettagli e={e} href={href} /><BottoneBiglietti e={e} href={href} /></div>
@@ -786,11 +796,11 @@ function CardFoto({ e }: { e: Evento }) {
 const ARCHIVIO: Record<Lang, string> = { it: 'Archivio', de: 'Archiv', fr: 'Archives', en: 'Archive' }
 
 // --- Testi della versione B, nelle quattro lingue ---------------------------
-const TB: Record<Lang, { etichetta: string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
-  it: { etichetta: 'Calendario · aggiornato ogni giorno', nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Scopri gli eventi in evidenza', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
-  de: { etichetta: 'Kalender · täglich aktualisiert', nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Highlights entdecken', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
-  fr: { etichetta: 'Agenda · mis à jour chaque jour', nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Découvrir les événements à la une', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
-  en: { etichetta: 'Calendar · updated every day', nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'Discover all featured events', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
+const TB: Record<Lang, { nNuovi: string; targhetta: string; etichetta: string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
+  it: { nNuovi: 'nuovi', targhetta: 'Nuovo evento', etichetta: 'Calendario · aggiornato ogni giorno', nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Scopri gli eventi in evidenza', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
+  de: { nNuovi: 'neu', targhetta: 'Neuer Event', etichetta: 'Kalender · täglich aktualisiert', nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Highlights entdecken', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
+  fr: { nNuovi: 'nouveaux', targhetta: 'Nouvel événement', etichetta: 'Agenda · mis à jour chaque jour', nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Découvrir les événements à la une', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
+  en: { nNuovi: 'new', targhetta: 'New event', etichetta: 'Calendar · updated every day', nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'Discover all featured events', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
 }
 
 // Titolo del mese: filo nero sopra, mese grande, quanti appuntamenti
