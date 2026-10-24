@@ -292,7 +292,43 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 {/* colonna Ultime News: card bianca con righe compatte (foto quadrata a sinistra, 92/104px dal 20.10.2026) */}
                 <div className="lg:self-start bg-card rounded-[18px] border border-line p-[18px] pb-2">
                   <Link href={`${lang === 'it' ? '' : `/${lang}`}/ultime-news`} className="hover:text-primary"><h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink mb-1">{t.ultime}</h2></Link>
-                  <div>
+                  {/* Telefono (Cirano, 25.10.2026, simulazione C): la prima notizia grande, le altre in
+                      griglia due per due con foto quadrate. Da tablet in su resta l'elenco qui sotto. */}
+                  <div className="md:hidden pt-2 pb-3">
+                    {ultime.slice(0, 1).map(a => {
+                      const m = fotoMini(a, 4 / 3)
+                      return (
+                        <Link key={a.id} href={`/news/${a.slug}`} className="block group">
+                          {m && (
+                            <span className="block aspect-[4/3] rounded-[16px] overflow-hidden bg-line">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img {...imgProps(m.src, '92vw', [480, 640, 960])} alt={a.title} loading="eager" className="w-full h-full object-cover" style={m.pos} />
+                            </span>
+                          )}
+                          {a.category_name && <span className="block mt-3 font-sans font-bold text-[12px] tracking-[.12em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                          <span className="block mt-1 font-sans font-extrabold text-[21px] leading-[1.25] text-ink group-hover:text-primary transition-colors">{a.title}</span>
+                        </Link>
+                      )
+                    })}
+                    <div className="mt-5 grid grid-cols-2 gap-x-3.5 gap-y-5">
+                      {ultime.slice(1).map(a => {
+                        const m = fotoMini(a, 1)
+                        return (
+                          <Link key={a.id} href={`/news/${a.slug}`} className="flex min-w-0 flex-col group">
+                            {m && (
+                              <span className="block aspect-square rounded-[14px] overflow-hidden bg-line">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img {...imgProps(m.src, '46vw', [320, 480])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} />
+                              </span>
+                            )}
+                            {a.category_name && <span className="block mt-2.5 font-sans font-bold text-[11px] tracking-[.12em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                            <span className="block mt-1 font-sans font-bold text-[15.5px] leading-[1.28] text-ink line-clamp-4 group-hover:text-primary transition-colors">{a.title}</span>
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  </div>
+                  <div className="hidden md:block">
                     {ultime.map((a, i) => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="flex gap-3 p-2.5 -mx-2.5 rounded-[12px] hover:bg-[#f4f1ea] dark:hover:bg-white/5 transition-colors group">
                         {(() => { const m = fotoMini(a, 1); return m && (
