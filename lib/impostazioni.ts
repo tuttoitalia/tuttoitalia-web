@@ -113,6 +113,14 @@ export function specialiDi(lang: Lang): Speciale[] {
   return tuttiSpeciali().filter(s => s.lang === lang)
 }
 
+/** Box delle pagine accesi o spenti dal gestionale (Regia del sito > Box pagine): classi da aggiungere al
+ *  riquadro. Spento sul telefono = 'max-lg:hidden', spento sul computer = 'lg:hidden'. Senza scelte: visibile. */
+export function classiBox(id: string): string {
+  const b = (I as { boxPagine?: Record<string, { mobile?: boolean; desktop?: boolean }> }).boxPagine?.[id]
+  if (!b) return ''
+  return [b.mobile === false ? 'max-lg:hidden' : '', b.desktop === false ? 'lg:hidden' : ''].filter(Boolean).join(' ')
+}
+
 /** Tutti gli appuntamenti salvati nel gestionale (anche passati o nascosti: filtra lib/appuntamenti.ts). */
 export function tuttiAppuntamenti(): Appuntamento[] {
   return Array.isArray(I.appuntamenti) ? I.appuntamenti : []

@@ -77,6 +77,8 @@ async function main() {
     pagineSito: valore('pagine_sito') ?? attuale.pagineSito ?? {},
     // banner segnaposto (gestionale: Campagne > Banner segnaposto); null = elenco di lib/banner-placeholder.ts
     bannerSegnaposto: valore('banner_segnaposto') ?? attuale.bannerSegnaposto ?? null,
+    // Regia del sito > Box pagine: riquadri nascosti su telefono o computer (lib/impostazioni.ts classiBox)
+    boxPagine: valore('box_pagine') ?? attuale.boxPagine ?? {},
   }
 
   const voci = Object.values(nuovo.menu).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0)

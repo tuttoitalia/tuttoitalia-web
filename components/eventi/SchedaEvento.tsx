@@ -23,6 +23,7 @@ import LuogoEvento from '@/components/evento/LuogoEvento'
 import BarraBiglietti from '@/components/evento/BarraBiglietti'
 import { TS } from '@/components/evento/testi-scheda'
 import BoxTappa from '@/components/evento/BoxTappa'
+import { classiBox } from '@/lib/impostazioni'
 import PosterUfficiale from '@/components/evento/PosterUfficiale'
 import CalendarioDate from '@/components/evento/CalendarioDate'
 import ArticoliArtista from '@/components/evento/ArticoliArtista'
@@ -461,7 +462,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
               <PosterUfficiale src={foto.poster.src} w={foto.poster.w} h={foto.poster.h}
                 titolo={e.title} mediaPartner={e.mediaPartner} lang={lang} className="order-3 lg:order-none w-full max-w-[460px] mx-auto lg:max-w-none" />
             )}
-            {d && <BoxTappa dati={d} haCalendario={haCalendario} lang={lang} className="order-4 lg:order-none" />}
+            {d && <BoxTappa dati={d} haCalendario={haCalendario} lang={lang} className={`order-4 lg:order-none ${classiBox('evento_tappa')}`} />}
             <div className="order-5 lg:order-none ev-banner-fisso w-full max-w-[460px] mx-auto lg:max-w-none">
               <BannerSlot slot="evento-sidebar" variant="sidebar" lang={lang} label="top" />
             </div>
