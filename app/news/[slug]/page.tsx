@@ -545,10 +545,20 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     correlato come miniatura di QUESTO articolo (successo con Brignano, foto Tozzi). */}
                 {rel.slice(0, 1).map(r => (
                   <Link key={r.id} href={`/news/${r.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-night mb-3">
-                    {(r.image || r.thumb) && (
-                      <span role="img" aria-label={r.title} className="absolute inset-0 block bg-cover bg-center transition-transform duration-500 ease-out group-hover:scale-105"
-                        style={{ backgroundImage: `image-set(url("${imgW(fotoNitida(r, 4 / 3).src!, 640)}") 1x, url("${imgW(fotoNitida(r, 4 / 3).src!, 1200)}") 2x)`, backgroundPosition: fotoCard(r, 4 / 3).pos || 'center' }} />
-                    )}
+                    {(r.image || r.thumb) && (() => {
+                      const sfondo = { backgroundImage: `image-set(url("${imgW(fotoNitida(r, 4 / 3).src!, 640)}") 1x, url("${imgW(fotoNitida(r, 4 / 3).src!, 1200)}") 2x)`, backgroundPosition: fotoCard(r, 4 / 3).pos || 'center' }
+                      // foto alzata dal gestionale (foto_meta.card.alza_rel): sotto, il suo bordo specchiato e sfocato
+                      return r.card_alza_rel ? (
+                        <span className="absolute inset-0 block transition-transform duration-500 ease-out group-hover:scale-105">
+                          <span className="absolute inset-0 block" style={{ transform: `translateY(-${r.card_alza_rel}%)` }}>
+                            <span role="img" aria-label={r.title} className="absolute inset-0 block bg-cover bg-center" style={sfondo} />
+                            <span aria-hidden className="absolute left-0 w-full h-full block bg-cover bg-center" style={{ ...sfondo, top: '100%', transform: 'scaleY(-1)', filter: 'blur(6px)' }} />
+                          </span>
+                        </span>
+                      ) : (
+                        <span role="img" aria-label={r.title} className="absolute inset-0 block bg-cover bg-center transition-transform duration-500 ease-out group-hover:scale-105" style={sfondo} />
+                      )
+                    })()}
                     <span className="absolute left-2 right-2 bottom-2 block rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3 py-2.5 text-white backdrop-blur-md">
                       <span className="block font-sans font-bold text-[10.5px] leading-none tracking-[.1em] uppercase text-[#ff9aa8]">
                         {[r.category_name?.replace(/\s*\([^)]*\)\s*$/, ''), fmtData(r.date, r.lang)].filter(Boolean).join(' · ')}
