@@ -14,7 +14,7 @@ type Lang = 'it' | 'de' | 'fr' | 'en'
 
 const T: Record<Lang, {
   placeholder: string; continua: string; iscriviti: string; ok: string; err: string; nota: string
-  completa: string; completaSotto: string; prefTitolo: string; prefSotto: string; paeseLabel: string; paesePh: string; capLabel: string; capPh: string
+  completa: string; completaSotto: string; prefTitolo: string; prefSotto: string; paeseLabel: string; paesePh: string; capLabel: string; capPh: string; capEsempio: (c: string) => string
 }> = {
   it: {
     placeholder: 'Inserisci la tua e-mail', continua: 'Continua', iscriviti: 'Iscriviti',
@@ -22,7 +22,7 @@ const T: Record<Lang, {
     nota: 'Una sintesi al mese. Niente pubblicità a raffica, ti cancelli con un clic.',
     completa: 'Completa l’iscrizione', completaSotto: 'Ultimo passo: scegli cosa ti interessa e premi «Iscriviti».',
     prefTitolo: 'Cosa ti interessa di più?', prefSotto: 'Scegli uno o più argomenti: ti manderemo soprattutto quelli.',
-    paeseLabel: 'Il tuo Paese', paesePh: 'Scrivi il tuo Paese…', capLabel: 'CAP / Codice postale', capPh: 'Es.',
+    paeseLabel: 'Il tuo Paese', paesePh: 'Scrivi il tuo Paese…', capLabel: 'CAP / Codice postale', capPh: 'Es.', capEsempio: c => `${c} è il CAP d’esempio: se è davvero il tuo, premi di nuovo «Iscriviti».`,
   },
   de: {
     placeholder: 'E-Mail-Adresse eingeben', continua: 'Weiter', iscriviti: 'Abonnieren',
@@ -30,7 +30,7 @@ const T: Record<Lang, {
     nota: 'Eine Zusammenfassung pro Monat. Kein Dauerwerbefeuer, Abmeldung mit einem Klick.',
     completa: 'Anmeldung abschliessen', completaSotto: 'Letzter Schritt: wähle deine Themen und klicke auf «Abonnieren».',
     prefTitolo: 'Was interessiert dich am meisten?', prefSotto: 'Wähle ein oder mehrere Themen: die schicken wir dir bevorzugt.',
-    paeseLabel: 'Dein Land', paesePh: 'Land eingeben…', capLabel: 'PLZ / Postleitzahl', capPh: 'z. B.',
+    paeseLabel: 'Dein Land', paesePh: 'Land eingeben…', capLabel: 'PLZ / Postleitzahl', capPh: 'z. B.', capEsempio: c => `${c} ist nur ein Beispiel: wenn es wirklich deine PLZ ist, klicke nochmals auf «Abonnieren».`,
   },
   fr: {
     placeholder: 'Saisis ton e-mail', continua: 'Continuer', iscriviti: "S'inscrire",
@@ -38,7 +38,7 @@ const T: Record<Lang, {
     nota: 'Un résumé par mois. Pas de publicité en rafale, désinscription en un clic.',
     completa: 'Termine ton inscription', completaSotto: 'Dernière étape : choisis tes sujets et clique sur « S’inscrire ».',
     prefTitolo: "Qu'est-ce qui t'intéresse le plus ?", prefSotto: 'Choisis un ou plusieurs sujets : nous te les enverrons en priorité.',
-    paeseLabel: 'Ton pays', paesePh: 'Saisis ton pays…', capLabel: 'Code postal', capPh: 'Ex.',
+    paeseLabel: 'Ton pays', paesePh: 'Saisis ton pays…', capLabel: 'Code postal', capPh: 'Ex.', capEsempio: c => `${c} est un exemple : si c’est vraiment ton code postal, clique à nouveau sur « S’inscrire ».`,
   },
   en: {
     placeholder: 'Enter your e-mail', continua: 'Continue', iscriviti: 'Subscribe',
@@ -46,7 +46,7 @@ const T: Record<Lang, {
     nota: 'One digest a month. No advertising barrage, unsubscribe with one click.',
     completa: 'Complete your subscription', completaSotto: 'Last step: pick your topics and press “Subscribe”.',
     prefTitolo: 'What interests you most?', prefSotto: 'Pick one or more topics: those are what we’ll send you first.',
-    paeseLabel: 'Your country', paesePh: 'Type your country…', capLabel: 'Postal code', capPh: 'e.g.',
+    paeseLabel: 'Your country', paesePh: 'Type your country…', capLabel: 'Postal code', capPh: 'e.g.', capEsempio: c => `${c} is only an example: if it really is your postal code, press “Subscribe” again.`,
   },
 }
 
@@ -110,6 +110,10 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
   const [paeseInput, setPaeseInput] = useState('Svizzera')
   const [paeseOpen, setPaeseOpen] = useState(false)
   const [cap, setCap] = useState('')
+  // campo trappola invisibile: le persone non lo vedono, i programmi lo compilano (il gestionale scarta in silenzio)
+  const [hp, setHp] = useState('')
+  // chi lascia il CAP d'esempio (es. 8048) di solito non ha letto il modulo: lo facciamo confermare una volta
+  const [capAvviso, setCapAvviso] = useState(false)
   // invito firmato a diventare membro (solo se l'email non ha ancora un account)
   const [invito, setInvito] = useState('')
   const [noGrazie, setNoGrazie] = useState(false)
@@ -178,6 +182,8 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
     if (invio) return
     // Paese e CAP obbligatori (required sul campo non basta: accetta solo spazi)
     if (!paeseInput.trim() || !cap.trim()) return
+    const esempio = paeseScelto?.cap.replace(/\s/g, '')
+    if (esempio && cap.replace(/\s/g, '') === esempio && !capAvviso) { setCapAvviso(true); return }
     setInvio(true)
     const etichettePref = prefs
       .map(k => PREFERENZE.find(p => p.k === k)?.l.it)
@@ -189,7 +195,7 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tipo: 'newsletter', lang: L, replyTo: email, pagina: 'Newsletter (footer sito)',
-          captcha, ms: Date.now() - aperto.current,
+          captcha, ms: Date.now() - aperto.current, hp,
           campi: [
             { label: 'Email', value: email },
             { label: 'Preferenze', value: etichettePref || '(nessuna)' },
@@ -326,7 +332,11 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
         </div>
         <div>
           <label className="block text-white/70 font-sans text-[13px] mb-1">{t.capLabel} *</label>
-          <input type="text" required value={cap} onChange={e => setCap(e.target.value)} placeholder={capPlaceholder} className={`${campoBase} rounded-xl`} />
+          <input type="text" required value={cap} onChange={e => { setCap(e.target.value); setCapAvviso(false) }} placeholder={capPlaceholder} className={`${campoBase} rounded-xl`} />
+          {capAvviso && paeseScelto && <p className="mt-1.5 text-[13px] text-amber-200 font-sans">{t.capEsempio(paeseScelto.cap)}</p>}
+          {/* trappola per i programmi: fuori schermo, non raggiungibile col tasto Tab */}
+          <input type="text" name="sito_web" value={hp} onChange={e => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true"
+            style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
         </div>
       </div>
 
