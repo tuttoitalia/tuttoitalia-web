@@ -127,6 +127,12 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .ad-creativo { outline: 1px solid #111; outline-offset: -1px; }
 /* fondo grigio chiarissimo solo dove il creativo e' piu' stretto dello spazio (testata) */
 .ad-fondo { background: rgb(var(--adfill)); }
+/* Telefono (Cirano, 24.10.2026): la fascia grigia va da un bordo all'altro dello schermo, senza il
+   bianco dei margini della pagina ai lati. Il creativo resta al centro con i suoi 12 px di respiro. */
+@media (max-width: 639px) {
+  .ad-fondo { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+  body { overflow-x: clip; }
+}
 /* scritta a destra del banner TOP, in basso, senza filetti */
 .ad-lato { color: rgb(var(--adlabel)); font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; line-height: 13px; white-space: nowrap; flex: none; }
 /* Banner in cima all'articolo che si rimpicciolisce (BannerAgganciato): la scritta compensa la scala e resta di 11px a schermo */
