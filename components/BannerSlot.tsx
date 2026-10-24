@@ -23,10 +23,15 @@ import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 // all'apertura»): Safari fa girare gli MP4 dentro <img> come una GIF, da solo, muto, in loop, anche in
 // risparmio energetico, che invece blocca ogni <video> automatico e mostra il tasto play. Gli altri browser
 // usano il <video>, che parte da solo; se mai lo rifiutassero si passa comunque all'immagine.
-const SAFARI = () => typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Safari/.test(navigator.userAgent) && !/Chrome|CriOS|FxiOS|EdgiOS|Android/.test(navigator.userAgent)))
+// Solo l'app Safari: Chrome, Firefox, Edge su iPhone e i browser dentro Instagram, Facebook o Google
+// non mostrano gli MP4 dentro <img> e lasciavano il riquadro vuoto (Cirano, 24.10.2026, Chrome su iPhone).
+const ALTRO_BROWSER_IOS = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|LinkedInApp|Twitter/
+const SAFARI = () => typeof navigator !== 'undefined' && !ALTRO_BROWSER_IOS.test(navigator.userAgent) && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Safari/.test(navigator.userAgent) && !/Chrome|Android/.test(navigator.userAgent)))
 function VideoBanner({ src, className, onMisura }: { src: string; className: string; onMisura?: (w: number, h: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [comeImmagine, setComeImmagine] = useState(() => SAFARI())
+  // l'immagine non si e' caricata (browser che non la supporta): si torna al video, una volta sola
+  const [soloVideo, setSoloVideo] = useState(false)
   useEffect(() => {
     const v = ref.current
     if (!v || comeImmagine) return
@@ -40,7 +45,7 @@ function VideoBanner({ src, className, onMisura }: { src: string; className: str
       if (!v.paused) return
       v.play().catch(err => {
         // NotAllowedError ripetuto su Safari = autoplay vietato dal telefono: si passa all'immagine animata
-        if (err?.name === 'NotAllowedError' && ++rifiuti >= 2) setComeImmagine(true)
+        if (err?.name === 'NotAllowedError' && ++rifiuti >= 2 && !soloVideo) setComeImmagine(true)
       })
     }
     const eventi = ['touchstart', 'touchend', 'click', 'pointerdown', 'scroll', 'keydown'] as const
@@ -58,9 +63,11 @@ function VideoBanner({ src, className, onMisura }: { src: string; className: str
       v.removeEventListener('canplay', prova)
       eventi.forEach(e => window.removeEventListener(e, alPrimoGesto))
     }
-  }, [src, comeImmagine])
+  }, [src, comeImmagine, soloVideo])
+  const torna = () => { setSoloVideo(true); setComeImmagine(false) }
   // eslint-disable-next-line @next/next/no-img-element
-  if (comeImmagine) return <img src={src} alt="" className={`video-banner ${className}`} onLoad={onMisura ? e => { const i = e.currentTarget; if (i.naturalWidth) onMisura(i.naturalWidth, i.naturalHeight) } : undefined} />
+  if (comeImmagine) return <img src={src} alt="" className={`video-banner ${className}`} onError={torna}
+    onLoad={e => { const i = e.currentTarget; if (!i.naturalWidth) { torna(); return } if (onMisura) onMisura(i.naturalWidth, i.naturalHeight) }} />
   return (
     <video ref={ref} src={src} autoPlay muted loop playsInline preload="auto" disablePictureInPicture
       className={`video-banner ${className}`}
