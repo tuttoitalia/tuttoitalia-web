@@ -559,3 +559,13 @@ body:has(.conc-dialog[open]) { overflow: hidden; }
 .conc-coriandolo { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: conc-cade 1.8s ease-out forwards; }
 @keyframes conc-cade { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 0; transform: translateY(280px) rotate(540deg); } }
 @media (prefers-reduced-motion: reduce) { .conc-coriandolo { display: none; } }
+
+/* Telefoni e tablet (Cirano, 24.10.2026: home bianca sotto la prima foto su iPhone): i filtri di sfocatura
+   (backdrop-filter «vetro» sulle card, foto sfocate di riflesso) creano un livello grafico ciascuno e su iPhone
+   con poca memoria WebKit smette di disegnare: restano riquadri bianchi e testi mancanti. Su schermi touch si
+   spengono; le etichette sopra le foto diventano piu' scure per restare leggibili senza vetro. */
+@media (pointer: coarse), (max-width: 1023px) {
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  [class*="bg-[rgba(15,15,15,.58)]"] { background-color: rgba(15, 15, 15, .74) !important; }
+  img[style*="blur("] { filter: none !important; }
+}
