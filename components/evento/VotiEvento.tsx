@@ -17,29 +17,33 @@ const TV = {
     voti: (n: number) => (n === 1 ? '1 voto' : `${n} voti`), tuoVoto: 'Il tuo voto', commento: 'Due righe sull’evento (facoltativo)', salva: 'Vota', aggiorna: 'Aggiorna il voto', togli: 'Togli il mio voto',
     grazie: 'Grazie, il tuo voto è registrato.', soloMembri: 'Per votare devi essere membro di Tuttoitalia: è gratis.', registrati: 'Registrati gratis', accedi: 'Accedi', esci: 'Esci',
     scegli: 'Scegli da 1 a 5 stelle.', errore: 'Voto non salvato, riprova.', stelle: (n: number) => (n === 1 ? '1 stella' : `${n} stelle`), su5: 'su 5', commenti: 'Cosa dicono i lettori', tu: 'tu',
+    vecchi: (n: string) => `compresi ${n} dal vecchio sito`, barreNuove: 'Le stelle una per una: solo i voti sul nuovo sito.', soloVecchi: 'Dal vecchio sito ci sono solo il totale e la media.',
   },
   de: {
     titolo: 'Die Bewertung der Leser', lab: 'Bewertung der Leser', vota: 'Dieses Event bewerten', nessunoBreve: 'Noch keine Bewertung', serve: 'Dafür brauchst du das kostenlose Konto.', sotto: 'Warst du dabei oder gehst du hin? Gib deine Bewertung von 1 bis 5 Sternen.', nessuno: 'Noch keine Bewertung: die erste kann deine sein.',
     voti: (n: number) => (n === 1 ? '1 Bewertung' : `${n} Bewertungen`), tuoVoto: 'Deine Bewertung', commento: 'Ein paar Worte zum Event (freiwillig)', salva: 'Bewerten', aggiorna: 'Bewertung ändern', togli: 'Meine Bewertung entfernen',
     grazie: 'Danke, deine Bewertung ist gespeichert.', soloMembri: 'Zum Bewerten musst du Mitglied von Tuttoitalia sein: es ist kostenlos.', registrati: 'Kostenlos registrieren', accedi: 'Anmelden', esci: 'Abmelden',
     scegli: 'Wähle 1 bis 5 Sterne.', errore: 'Bewertung nicht gespeichert, bitte nochmals versuchen.', stelle: (n: number) => (n === 1 ? '1 Stern' : `${n} Sterne`), su5: 'von 5', commenti: 'Was die Leser sagen', tu: 'du',
+    vecchi: (n: string) => `davon ${n} von der alten Website`, barreNuove: 'Sterne einzeln: nur die Bewertungen auf der neuen Website.', soloVecchi: 'Von der alten Website gibt es nur Anzahl und Durchschnitt.',
   },
   fr: {
     titolo: 'La note des lecteurs', lab: 'Note des lecteurs', vota: 'Noter cet événement', nessunoBreve: 'Pas encore de note', serve: 'Il faut le compte gratuit.', sotto: 'Tu y étais ou tu y vas ? Donne ta note de 1 à 5 étoiles.', nessuno: 'Pas encore de note : la première peut être la tienne.',
     voti: (n: number) => (n === 1 ? '1 note' : `${n} notes`), tuoVoto: 'Ta note', commento: 'Quelques mots sur l’événement (facultatif)', salva: 'Noter', aggiorna: 'Modifier ma note', togli: 'Retirer ma note',
     grazie: 'Merci, ta note est enregistrée.', soloMembri: 'Pour noter, tu dois être membre de Tuttoitalia : c’est gratuit.', registrati: 'S’inscrire gratuitement', accedi: 'Se connecter', esci: 'Se déconnecter',
     scegli: 'Choisis de 1 à 5 étoiles.', errore: 'Note non enregistrée, réessaie.', stelle: (n: number) => (n === 1 ? '1 étoile' : `${n} étoiles`), su5: 'sur 5', commenti: 'Ce que disent les lecteurs', tu: 'toi',
+    vecchi: (n: string) => `dont ${n} de l’ancien site`, barreNuove: 'Étoiles en détail : seulement les notes sur le nouveau site.', soloVecchi: 'De l’ancien site, seuls le total et la moyenne sont connus.',
   },
   en: {
     titolo: 'Readers’ rating', lab: 'Readers’ rating', vota: 'Rate this event', nessunoBreve: 'No ratings yet', serve: 'You need the free account.', sotto: 'Were you there or are you going? Rate it from 1 to 5 stars.', nessuno: 'No ratings yet: the first one could be yours.',
     voti: (n: number) => (n === 1 ? '1 rating' : `${n} ratings`), tuoVoto: 'Your rating', commento: 'A few words about the event (optional)', salva: 'Rate', aggiorna: 'Update my rating', togli: 'Remove my rating',
     grazie: 'Thank you, your rating is saved.', soloMembri: 'You need to be a Tuttoitalia member to rate: it’s free.', registrati: 'Sign up for free', accedi: 'Sign in', esci: 'Sign out',
     scegli: 'Choose 1 to 5 stars.', errore: 'Rating not saved, please try again.', stelle: (n: number) => (n === 1 ? '1 star' : `${n} stars`), su5: 'out of 5', commenti: 'What readers say', tu: 'you',
+    vecchi: (n: string) => `including ${n} from the old site`, barreNuove: 'Stars one by one: only ratings on the new site.', soloVecchi: 'From the old site only the total and the average are known.',
   },
 }
 
 type VotoLista = { id: string; nome: string | null; voto: number; commento: string | null; data: string; mio: boolean }
-type Dati = { attivo: boolean; media: number | null; totale: number; distribuzione: Record<string, number>; voti: VotoLista[]; mio: { voto: number; commento: string | null } | null }
+type Dati = { attivo: boolean; media: number | null; totale: number; nuovi?: number; storici?: { totale: number; media: number } | null; distribuzione: Record<string, number>; voti: VotoLista[]; mio: { voto: number; commento: string | null } | null }
 
 const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
 
@@ -148,8 +152,11 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
           <div className="pb-1">
             <Stelle valore={dati.media || 0} />
             <p className="font-sans text-[12.5px] text-meta mt-0.5">{dati.totale > 0 ? t.voti(dati.totale) : t.nessunoBreve}</p>
+            {dati.storici && <p className="font-sans text-[11.5px] text-meta">{t.vecchi(dati.storici.totale.toLocaleString(LOCALE[lang]))}</p>}
           </div>
         </div>
+        {/* dei voti del vecchio sito non ci sono le stelle una per una: le barre contano solo i voti nuovi */}
+        {dati.storici && !dati.nuovi ? <p className="font-sans text-[12px] text-meta mt-4">{t.soloVecchi}</p> : (
         <div className="grid gap-1.5 mt-4" aria-hidden>
           {[5, 4, 3, 2, 1].map(n => {
             const q = dati.distribuzione?.[n] || 0
@@ -162,6 +169,8 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
             )
           })}
         </div>
+        )}
+        {dati.storici && !!dati.nuovi && <p className="font-sans text-[11.5px] text-meta mt-1.5">{t.barreNuove}</p>}
         <div className="mt-5">
           {!membro ? (
             <>
@@ -211,6 +220,7 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
                 <Stelle valore={dati.media} />
               </div>
               <p className="font-sans text-[14px] text-corpo mt-1">{t.voti(dati.totale)}</p>
+              {dati.storici && <p className="font-sans text-[12.5px] text-meta">{t.vecchi(dati.storici.totale.toLocaleString(LOCALE[lang]))}</p>}
             </div>
           )}
         </div>
