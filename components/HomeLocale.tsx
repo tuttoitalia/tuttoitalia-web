@@ -4,7 +4,8 @@ import {
   categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
 } from '@/lib/content'
 import type { ZonaFascia } from '@/lib/regioni'
-import { coordArticolo } from '@/lib/luoghi-coord'
+import { coordArticolo, luogoArticolo } from '@/lib/luoghi-coord'
+import { dataEv, nomeCittaFiltro } from '@/lib/eventi-i18n'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
@@ -232,7 +233,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const slimCard = (a: Articolo): CardRegione => {
     const { src, pos, posM, arM } = fotoCard45(a)
     const f = src === a.image ? a.focus_image : a.focus_thumb
-    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, posM, arM, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
+    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, posM, arM, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
+      // per il carosello su telefono: data e luogo citato (sulla foto)
+      data: a.date ? dataEv(a.date, lang) : null, luogo: (() => { const l = luogoArticolo(a.title, a.subtitle); return l ? nomeCittaFiltro(l, lang) : null })(), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
   }
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,

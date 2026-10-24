@@ -24,7 +24,7 @@ const GRUPPI: [string[], Coord][] = [
   [['bulle'], [46.62, 7.06]], [['martigny'], [46.10, 7.07]], [['monthey'], [46.25, 6.95]],
   [['sierre'], [46.29, 7.53]], [['bienne', 'biel', 'biel/bienne'], [47.14, 7.25]], [['romandia'], [46.60, 6.80]],
   // Svizzera tedesca
-  [['zurigo', 'zurich', 'zürich'], [47.37, 8.54]], [['berna', 'bern', 'berne'], [46.95, 7.45]],
+  [['zurigo', 'zurich', 'zürich'], [47.37, 8.54]], [['würenlos', 'wurenlos'], [47.44, 8.36]], [['wettingen'], [47.47, 8.33]], [['berna', 'bern', 'berne'], [46.95, 7.45]],
   [['basilea', 'basel', 'bale', 'bâle'], [47.56, 7.59]], [['lucerna', 'luzern', 'lucerne'], [47.05, 8.31]],
   [['san gallo', 'st. gallen', 'st.gallen', 'sankt gallen'], [47.42, 9.38]], [['winterthur'], [47.50, 8.72]],
   [['coira', 'chur'], [46.85, 9.53]], [['sciaffusa', 'schaffhausen'], [47.70, 8.63]], [['thun'], [46.76, 7.63]],
@@ -74,6 +74,23 @@ export function coordArticolo(titolo?: string | null, sottotitolo?: string | nul
     if (out.length) return Array.from(new Map(out.map(c => [c.join(','), c])).values())
   }
   return []
+}
+
+// Primo luogo citato (nome italiano, con l'iniziale maiuscola): etichetta sulla foto delle card a
+// carosello di «Dalla tua regione» (24.10.2026). Prima il titolo, poi il sottotitolo.
+const NOMI: [RegExp, string][] = GRUPPI.flatMap(([nomi]) =>
+  nomi.map(n => [new RegExp(`(^|[^\\p{L}])${esc(n)}([^\\p{L}]|$)`, 'iu'), nomi[0]] as [RegExp, string]))
+export function luogoArticolo(titolo?: string | null, sottotitolo?: string | null): string | null {
+  for (const testo of [titolo, sottotitolo]) {
+    if (!testo) continue
+    let meglio: { i: number; nome: string } | null = null
+    for (const [re, nome] of NOMI) {
+      const m = re.exec(testo)
+      if (m && (!meglio || m.index < meglio.i)) meglio = { i: m.index, nome }
+    }
+    if (meglio) return meglio.nome.replace(/(^|[\s'-])\p{L}/gu, x => x.toUpperCase())
+  }
+  return null
 }
 
 // Distanza in km (formula dell'emisenoverso).

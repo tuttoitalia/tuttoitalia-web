@@ -13,7 +13,7 @@ import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 // Card leggera (niente body): solo cio' che serve alla fascia.
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
 // pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
-export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; arM?: string | null; alza?: number | null; geo?: Coord[]; fr?: number | null }
+export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; arM?: string | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -269,7 +269,28 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
             {/* Su telefono si fermano a due: la fascia occupava quattro schermate intere
                 prima di arrivare al resto della home. Le altre restano nell'HTML e
                 riappaiono da tablet in su, dove stanno in riga. */}
-            <div className={`grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[22px] gap-y-6`}>
+            {/* Telefono (Cirano, 25.10.2026, simulazione B): carosello da scorrere col dito, come le
+                gallerie foto: foto 4:3 con la localita' sopra, rubrica in rosso, titolo e data sotto. */}
+            <div className="sm:hidden -mx-4 flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-pl-4 px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {cards.map((a, i) => (
+                <Link key={a.id} href={`/news/${a.slug}`} className="group flex w-[78vw] max-w-[300px] flex-none snap-start flex-col">
+                  <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-night">
+                    {a.thumb && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img {...imgProps(a.thumb, '78vw', [320, 480, 640])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.pos || '50% 50%' }} />
+                    )}
+                    {a.luogo && <span className="absolute bottom-3 left-3 rounded-full bg-[rgba(17,17,17,.78)] px-2.5 py-1 font-sans text-[12.5px] font-medium text-white">{a.luogo}</span>}
+                  </span>
+                  {a.category_name && (
+                    <span className="mt-3 font-sans text-[12px] font-bold uppercase tracking-[.12em] text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
+                  )}
+                  <h3 className="mt-1 font-cooper text-[20px] font-bold leading-[1.22] text-ink line-clamp-3 group-hover:text-primary">{a.title}</h3>
+                  {a.data && <span className="mt-2 font-sans text-[15px] text-corpo">{a.data}</span>}
+                </Link>
+              ))}
+            </div>
+            <div className={`hidden sm:grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[22px] gap-y-6`}>
               {cards.map((a, i) => (
                 <Link key={a.id} href={`/news/${a.slug}`} style={{ '--ar': a.arM || '1.2308' } as CSSProperties} className={`group relative ${i >= 2 ? 'hidden sm:block' : 'block'} [aspect-ratio:var(--ar)] sm:aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}>
                   {a.thumb && a.alza ? (
