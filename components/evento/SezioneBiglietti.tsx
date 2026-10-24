@@ -3,6 +3,7 @@ import type { Lang } from '@/lib/i18n'
 import { TE, nomeCitta } from '@/lib/eventi-i18n'
 import { IcBiglietto, IcEsterno } from './Icone'
 import { TS } from './testi-scheda'
+import { RigaDataEvento } from './InBreve'
 
 // Sezione «Biglietti» del corpo della scheda: stato della vendita, prezzo, biglietterie
 // (ufficiale e seconda rivendita), note del gestionale, consiglio sui canali ufficiali.
@@ -31,6 +32,8 @@ export default function SezioneBiglietti({ e, lang, annullata, dataLunga, childr
           <p className="font-sans text-[16px] leading-[26px] text-corpo">{annullata && !e.passato ? t.dataAnnullata : t.svolto(dataLunga, nomeCitta(e.city, lang))}</p>
         ) : (
           <>
+            {/* telefono: data, apertura porte e inizio prima di «In vendita» (il riquadro In breve li' non c'e') */}
+            <RigaDataEvento e={e} lang={lang} className="md:hidden mb-5" />
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex gap-3">
                 <span className="ev-cerchio" aria-hidden><IcBiglietto /></span>

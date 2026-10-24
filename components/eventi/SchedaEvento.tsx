@@ -426,7 +426,8 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
 
         {/* ===== In breve: data, porte, inizio, sala, citta, prezzo, biglietti, categoria ===== */}
         <InBreve e={e} lang={lang} annullata={annullataTutta} rimandata={rimandataTutta}
-          cittaHref={hc ? hubPath(hc, lang) : null} categoriaHref={hcat ? hubPath(hcat, lang) : null} />
+          cittaHref={hc ? hubPath(hc, lang) : null} categoriaHref={hcat ? hubPath(hcat, lang) : null}
+          dataNeiBiglietti={haBiglietti && !e.passato && !annullataTutta} />
 
         <NavSezioni voci={voci} etichetta={s.sezioni} />
 
