@@ -35,7 +35,8 @@ export default function SezioneBiglietti({ e, lang, annullata, dataLunga, childr
             {/* telefono: data, apertura porte e inizio prima di «In vendita» (il riquadro In breve li' non c'e') */}
             <RigaDataEvento e={e} lang={lang} className="md:hidden mb-5" />
             <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex gap-3">
+              {/* icona centrata in altezza sulla scritta «In vendita» (e sulle righe sotto, se ci sono) */}
+              <div className="flex items-center gap-3">
                 <span className="ev-cerchio" aria-hidden><IcBiglietto /></span>
                 <div>
                   <p className="font-sans font-extrabold text-[18px] leading-6 text-ink">
