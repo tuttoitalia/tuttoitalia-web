@@ -144,7 +144,7 @@ export default function PaginaArtista({ slug, lang = 'it' }: { slug: string; lan
           cittaTour={[...new Set(a.date.filter(r => r.paese === 'Svizzera').map(r => nomeCittaFiltro(r.citta, 'it')))]} />
 
         {a.date.length > 0
-          ? <CalendarioDate nome={a.nome} righe={a.date} aggiornato={aggiornato} sitoWeb={a.sitoWeb} lang={lang} />
+          ? <CalendarioDate nome={a.nome} righe={a.date} aggiornato={aggiornato} sitoWeb={a.sitoWeb} lang={lang} artistaSlug={a.slug} />
           : (
             <section id="date" className="mt-14">
               <div className="bordered-title"><h2 className="bt-heading">{t.prossimeDate(a.nome)}</h2></div>

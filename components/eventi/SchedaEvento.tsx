@@ -483,7 +483,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
 
         {/* ===== Sezioni a tutta larghezza: si mostrano solo se hanno qualcosa ===== */}
         {d && haCalendario && (
-          <CalendarioDate nome={d.nome} righe={righe} aggiornato={aggiornato} sitoWeb={d.sitoWeb} lang={lang} />
+          <CalendarioDate nome={d.nome} righe={righe} aggiornato={aggiornato} sitoWeb={d.sitoWeb} lang={lang} artistaSlug={d.slug} />
         )}
         {/* pagina dell'artista (/artisti/<slug>), sempre online: c'e' solo per gli artisti del gestionale */}
         {d?.paginaArtista && (

@@ -4,6 +4,8 @@ import type { RigaTour } from '@/lib/artista-evento'
 import type { Lang } from '@/lib/i18n'
 import { TE, eventoPathL, dataTabellaEv, dataConGiornoEv, nomeCittaFiltro, nomePaese, oraEv } from '@/lib/eventi-i18n'
 import { bandieraSrc } from '@/lib/bandiere'
+import { tappa, slugTappa } from '@/lib/tappe'
+import { artistiPathL } from '@/lib/eventi-i18n'
 
 // Tabella "Prossime date" dell'artista. Tutte le righe stanno nell'HTML statico, leggibili
 // senza JavaScript. I filtri a chip (Tutte, Svizzera, Italia, Resto del mondo) sono radio
@@ -28,8 +30,10 @@ function Bandiera({ paese }: { paese: string }) {
   return <img src={src} alt="" width={18} height={13} className="w-[18px] h-[13px] flex-none rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(0,0,0,.12)]" />
 }
 
-export default function CalendarioDate({ nome, righe, aggiornato, sitoWeb, lang = 'it' }: {
+export default function CalendarioDate({ nome, righe, aggiornato, sitoWeb, lang = 'it', artistaSlug }: {
   lang?: Lang
+  /** artista del gestionale: le date senza scheda evento portano alla loro pagina (lib/tappe.ts) */
+  artistaSlug?: string | null
   nome: string
   righe: RigaTour[]
   /** Data di generazione della pagina, gia' scritta ("9 ottobre 2026"). */
@@ -84,9 +88,10 @@ export default function CalendarioDate({ nome, righe, aggiornato, sitoWeb, lang 
                 // anche in italiano: le date dei tour arrivano come le scrive l'artista ("Lisboa", "Paris")
                 const nomeC = nomeCittaFiltro(r.citta, lang)
                 const st = STATO[r.stato]
-                const citta = r.eventoSlug && !r.corrente
-                  ? <Link href={eventoPathL(r.eventoSlug, lang)} className="ev-link-riga">{nomeC}</Link>
-                  : nomeC
+                // scheda evento del calendario, altrimenti la pagina della data del tour (24.10.2026)
+                const pagina = r.corrente ? null : r.eventoSlug ? eventoPathL(r.eventoSlug, lang)
+                  : artistaSlug && tappa(artistaSlug, slugTappa(r)) ? artistiPathL(lang, `/${artistaSlug}/${slugTappa(r)}`) : null
+                const citta = pagina ? <Link href={pagina} className="ev-link-riga">{nomeC}</Link> : nomeC
                 const quando = `${dataConGiornoEv(r.data, lang)}${oraEv(r.ora, lang)}`
                 return (
                   <tr key={`${r.data}-${r.citta}-${i}`} data-z={zonaDi(r)}
@@ -103,9 +108,7 @@ export default function CalendarioDate({ nome, righe, aggiornato, sitoWeb, lang 
                     <td className="c-bigl">
                       {st && <span className={`${pillola} ${st.classe}`}>{st.testo === 'soldOut' ? 'Sold out' : t[st.testo]}</span>}
                       {/* Dettagli: la scheda di quella data sul sito (non serve per la data della pagina) */}
-                      {r.eventoSlug && !r.corrente && (
-                        <Link href={eventoPathL(r.eventoSlug, lang)} className="ev-link-dettagli">{t.dettagli}</Link>
-                      )}
+                      {pagina && <Link href={pagina} className="ev-link-dettagli">{t.dettagli}</Link>}
                       {r.ticketUrl && r.stato !== 'annullata' && r.stato !== 'sold_out' && (
                         <a href={r.ticketUrl} target="_blank" rel="noopener noreferrer nofollow"
                           aria-label={t.bigliettiPer(nomeC, quando)} className="ev-link-biglietti">

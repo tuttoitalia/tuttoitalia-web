@@ -12,6 +12,7 @@ import { tuttiEventi, eventiArchivio, eventoUrl } from '@/lib/eventi'
 import { tuttiHub, eventiDelHub, hubUrl } from '@/lib/eventi-hub'
 import { elencoArtisti, schedaArtista } from '@/lib/artista-evento'
 import { artistiUrlL } from '@/lib/eventi-i18n'
+import { tutteLeTappe } from '@/lib/tappe'
 import { tuttiConcorsi, faseConcorso } from '@/lib/concorsi'
 import { LINGUE_CONC, percorsoConc } from '@/components/concorsi/lingua'
 
@@ -215,6 +216,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const pagine = [
       ...(voci.length ? [{ resto: '', priority: 0.7 }] : []),
       ...conContenuto.map(v => ({ resto: `/${v.slug}`, priority: 0.7 })),
+      // pagine delle singole date del tour senza scheda evento (lib/tappe.ts)
+      ...tutteLeTappe().map(x => ({ resto: `/${x.slug}/${x.tappa}`, priority: 0.6 })),
     ]
     artisti = pagine.flatMap(p => {
       const lingue = Object.fromEntries((['it', 'de', 'fr', 'en'] as const).map(l => [l, artistiUrlL(l, p.resto)]))
