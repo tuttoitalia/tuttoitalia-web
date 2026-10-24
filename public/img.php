@@ -21,7 +21,9 @@ $v = isset($_GET['v']) ? (int) $_GET['v'] : 1;
 $qualita = $v >= 3 ? 90 : ($v >= 2 ? 85 : 78);
 $p = parse_url($u);
 $host = strtolower($p['host'] ?? '');
-if (!$u || !in_array($p['scheme'] ?? '', ['http', 'https'], true) || !in_array($host, $AMMESSI, true)) { http_response_code(400); exit('url non ammesso'); }
+// Senza una foto valida (es. /img.php nudo, trovato da Google): 404 con noindex, non 400.
+// Search Console segnalava il 400 come «Bloccata a causa di un altro errore 4xx» (24.10.2026).
+if (!$u || !in_array($p['scheme'] ?? '', ['http', 'https'], true) || !in_array($host, $AMMESSI, true)) { header('X-Robots-Tag: noindex'); http_response_code(404); exit('url non ammesso'); }
 // larghezza: la piu' vicina tra quelle ammesse (niente varianti infinite in cache)
 $lw = $LARGHEZZE[count($LARGHEZZE) - 1];
 foreach ($LARGHEZZE as $x) { if ($x >= $w) { $lw = $x; break; } }
