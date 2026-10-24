@@ -60,11 +60,11 @@ function CardInEvidenza({ c, fase, evento, lang }: { c: ConcorsoPubblico; fase: 
     <article className="relative isolate overflow-hidden rounded-[24px] border border-[#ecdcae] bg-white shadow-[0_24px_60px_-34px_rgba(120,86,0,.45)] dark:border-transparent dark:bg-[#1b1915] dark:shadow-none">
       {sfondo && <div aria-hidden className="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-[.28] blur-[40px] brightness-[1.15] dark:opacity-100 dark:blur-[28px] dark:brightness-[.42]" style={{ backgroundImage: `url("${imgW(sfondo, 480)}")` }} />}
       <div className="grid items-center gap-6 p-4 sm:p-8 md:grid-cols-[300px_minmax(0,1fr)] lg:grid-cols-[330px_minmax(0,1fr)]">
-        {/* Cornice d'oro (23.10.2026): bordo sfumato attorno alla locandina, come una cornice da quadro */}
+        {/* Cornice d'oro finissima (Cirano, 24.10.2026: prima era di 7 px): filo sfumato di 1,5 px attorno alla locandina */}
         <Link href={href} tabIndex={-1} aria-hidden="true"
-          className="mx-auto block w-full max-w-[330px] rounded-[22px] bg-gradient-to-br from-[#f7dc7a] via-[#c98f0e] to-[#f2c84b] p-[7px] shadow-[0_30px_60px_rgba(0,0,0,.5),inset_0_1px_0_rgba(255,255,255,.55)]">
+          className="mx-auto block w-full max-w-[330px] rounded-[16.5px] bg-gradient-to-br from-[#f7dc7a] via-[#c98f0e] to-[#f2c84b] p-[1.5px] shadow-[0_30px_60px_rgba(0,0,0,.5)]">
           <ImmagineConcorso src={c.immagine_url} alternativa={evento?.immagine} larghezza={c.immagine_larghezza} priorita riempi
-            className="aspect-[4/5] rounded-[15px] ring-1 ring-[#7a5400]/60" />
+            className="aspect-[4/5] rounded-[15px]" />
         </Link>
         <div className="flex min-w-0 flex-col gap-3 text-[#2b2b2b] dark:text-[#e7e2d6]">
           <div className="flex flex-wrap items-center gap-2">
