@@ -182,6 +182,11 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
       // Paese per i banner (lib/banner-luogo.ts): vale dal prossimo caricamento dei banner
       if (p.z === 'italia') document.documentElement.setAttribute('data-paese', 'it')
       else document.documentElement.removeAttribute('data-paese')
+      // Pagina ricaricata dall'inizio (Cirano, 24.10.2026): banner, notizie e zona ripartono dalla
+      // nuova posizione e si vede la testata, non il punto della pagina in cui si era.
+      try { history.scrollRestoration = 'manual' } catch {}
+      window.scrollTo(0, 0)
+      window.location.reload()
     } catch { setErrore(NON_TROVATO[lang]) } finally { setCerca(false) }
   }
 
@@ -233,7 +238,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                             <button key={z} type="button" aria-pressed={attiva} onClick={() => { scegli(z); setApri(false) }}
                               className={`flex w-full items-center justify-between gap-2.5 rounded-[11px] border px-3 py-2.5 text-left font-cooper font-semibold text-[14.5px] text-ink transition-colors hover:bg-line/50 ${attiva ? 'border-ink bg-line/50' : 'border-line'}`}>
                               {ZONA_LABEL[z][lang]}
-                              <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-[1.5px] ${attiva ? 'border-primary bg-primary text-white' : 'border-line'}`} aria-hidden>
+                              <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-[1.5px] ${attiva ? 'border-[#0a7343] bg-[#0a7343] text-white' : 'border-line'}`} aria-hidden>
                                 {attiva && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5"><path d="m5 12 5 5 9-10" /></svg>}
                               </span>
                             </button>
