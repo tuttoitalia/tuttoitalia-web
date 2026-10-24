@@ -300,6 +300,12 @@ RewriteRule ^mediapartner/?$ https://eventi.tuttoitalia.ch/mediapartner [L,R=301
 RewriteRule ^colonia-libera-italiana-dietikon/?$ /ricerca?q=colonia\%20libera\%20dietikon [L,R=301,NE]
 RewriteRule ^carmelo-taglialegami/?$ /ricerca?q=taglialegami [L,R=301,NE]
 RewriteRule ^altro/?$ / [L,R=301]
+# Search Console, 404 del 24.10.2026: indirizzi senza pagina propria
+RewriteRule ^altro/guida/?$ / [L,R=301]
+RewriteRule ^concorsi-old/?$ /concorsi [L,R=301]
+RewriteRule ^rubrica/wellness/?$ /rubrica/wellness-e-salute [L,R=301]
+# /news e /news/ (la cartella degli articoli, senza articolo): rispondeva 403
+RewriteRule ^news/?$ / [L,R=301]
 # ricerca Webflow: /search?query=X -> /ricerca?q=X (Search Console le aveva fra le 404)
 RewriteCond %{QUERY_STRING} (^|&)query=([^&]*)
 RewriteRule ^search/?$ /ricerca?q=%2 [L,R=301,NE]
