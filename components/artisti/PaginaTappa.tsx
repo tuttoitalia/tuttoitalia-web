@@ -31,6 +31,11 @@ type T = {
   qQuando: (n: string, c: string) => string; qDove: string; qBiglietti: string; qSvizzera: (n: string) => string
   aBiglietti: (link: boolean, sito: boolean, n: string) => string
   dettagli: string
+  svolto: string
+  rispostaPassata: (n: string, c: string, p: string, quando: string, sala: string, tour: string | null) => string
+  qQuandoPassata: (n: string, c: string) => string
+  aBigliettiPassata: string
+  prossime: (n: string) => string
   metaTitolo: (n: string, c: string, d: string) => string
   metaDescr: (n: string, c: string, d: string, sala: string, tour: string | null) => string
 }
@@ -49,6 +54,11 @@ const TT: Record<Lang, T> = {
     qQuando: (n, c) => `Quando canta ${n} a ${c}?`, qDove: 'Dove si svolge il concerto?', qBiglietti: 'Dove si comprano i biglietti?', qSvizzera: n => `${n} canta anche in Svizzera?`,
     aBiglietti: (link, sito, n) => link ? 'Sul canale di vendita ufficiale indicato in questa pagina.' : sito ? `Sul sito ufficiale di ${n}, che pubblica i canali di vendita di ogni data.` : 'Il canale di vendita non è ancora noto: lo aggiungiamo appena è pubblicato.',
     dettagli: 'Dettagli',
+    svolto: 'Concerto già svolto',
+    rispostaPassata: (n, c, p, q, s, tour) => `${n} ha cantato a ${c} (${p}) ${q}${s ? `: sala ${s}` : ''}.${tour ? ` Era una data del «${tour}».` : ''}`,
+    qQuandoPassata: (n, c) => `Quando ha cantato ${n} a ${c}?`,
+    aBigliettiPassata: 'Il concerto si è già svolto: le prossime date sono nella pagina dell’artista.',
+    prossime: n => `Prossime date di ${n}`,
     metaTitolo: (n, c, d) => `${n} a ${c} il ${d}: sala, orario e biglietti`,
     metaDescr: (n, c, d, s, tour) => `${n} in concerto a ${c} il ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Orario, sala, biglietti ufficiali e tutte le date in Svizzera.`,
   },
@@ -65,6 +75,11 @@ const TT: Record<Lang, T> = {
     qQuando: (n, c) => `Wann tritt ${n} in ${c} auf?`, qDove: 'Wo findet das Konzert statt?', qBiglietti: 'Wo gibt es Tickets?', qSvizzera: n => `Tritt ${n} auch in der Schweiz auf?`,
     aBiglietti: (link, sito, n) => link ? 'Über den offiziellen Verkaufskanal auf dieser Seite.' : sito ? `Auf der offiziellen Website von ${n}, die die Verkaufskanäle jedes Datums angibt.` : 'Der Verkaufskanal ist noch nicht bekannt: Wir ergänzen ihn, sobald er veröffentlicht ist.',
     dettagli: 'Details',
+    svolto: 'Konzert bereits vorbei',
+    rispostaPassata: (n, c, p, q, s, tour) => `${n} trat in ${c} (${p}) auf: ${q}${s ? `, Halle ${s}` : ''}.${tour ? ` Ein Datum der «${tour}».` : ''}`,
+    qQuandoPassata: (n, c) => `Wann trat ${n} in ${c} auf?`,
+    aBigliettiPassata: 'Das Konzert hat bereits stattgefunden: Die nächsten Daten stehen auf der Seite des Künstlers.',
+    prossime: n => `Nächste Daten von ${n}`,
     metaTitolo: (n, c, d) => `${n} in ${c} am ${d}: Halle, Zeit und Tickets`,
     metaDescr: (n, c, d, s, tour) => `${n} live in ${c} am ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Zeit, Halle, offizielle Tickets: alle Daten in der Schweiz.`,
   },
@@ -81,6 +96,11 @@ const TT: Record<Lang, T> = {
     qQuando: (n, c) => `Quand a lieu le concert de ${n} à ${c} ?`, qDove: 'Où se déroule le concert ?', qBiglietti: 'Où acheter les billets ?', qSvizzera: n => `Y a-t-il des dates de ${n} en Suisse ?`,
     aBiglietti: (link, sito, n) => link ? 'Sur le canal de vente officiel indiqué sur cette page.' : sito ? `Sur le site officiel de ${n}, qui publie les canaux de vente de chaque date.` : 'Le canal de vente n’est pas encore connu : nous l’ajoutons dès sa publication.',
     dettagli: 'Détails',
+    svolto: 'Concert déjà passé',
+    rispostaPassata: (n, c, p, q, s, tour) => `${n} a joué à ${c} (${p}) : ${q}${s ? `, salle ${s}` : ''}.${tour ? ` Une date du «${tour}».` : ''}`,
+    qQuandoPassata: (n, c) => `Quand a eu lieu le concert de ${n} à ${c} ?`,
+    aBigliettiPassata: 'Le concert a déjà eu lieu : les prochaines dates sont sur la page de l’artiste.',
+    prossime: n => `Prochaines dates de ${n}`,
     metaTitolo: (n, c, d) => `${n} à ${c} le ${d} : salle, horaire et billets`,
     metaDescr: (n, c, d, s, tour) => `${n} en concert à ${c} le ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Horaire, salle, billets officiels : toutes les dates en Suisse.`,
   },
@@ -97,6 +117,11 @@ const TT: Record<Lang, T> = {
     qQuando: (n, c) => `When does ${n} play ${c}?`, qDove: 'Where is the concert?', qBiglietti: 'Where can I buy tickets?', qSvizzera: n => `Does ${n} also play in Switzerland?`,
     aBiglietti: (link, sito, n) => link ? 'Through the official sales channel shown on this page.' : sito ? `On the official ${n} website, which lists the sales channels for each date.` : 'The sales channel is not known yet: we add it as soon as it is published.',
     dettagli: 'Details',
+    svolto: 'Concert already held',
+    rispostaPassata: (n, c, p, q, s, tour) => `${n} played ${c} (${p}) on ${q}${s ? ` at ${s}` : ''}.${tour ? ` A date of the «${tour}».` : ''}`,
+    qQuandoPassata: (n, c) => `When did ${n} play ${c}?`,
+    aBigliettiPassata: 'The concert has already taken place: the next dates are on the artist page.',
+    prossime: n => `Next ${n} dates`,
     metaTitolo: (n, c, d) => `${n} in ${c} on ${d}: venue, time and tickets`,
     metaDescr: (n, c, d, s, tour) => `${n} live in ${c} on ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Time, venue, official tickets: all dates in Switzerland.`,
   },
@@ -149,29 +174,31 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
   const tour = r.tour || a.tour?.nome || null
   const url = artistiUrlL(lang, `/${a.slug}/${t.slug}`)
   const svizzera = a.date.filter(x => x.paese === 'Svizzera' && x.stato !== 'annullata')
-  const altre = a.date.filter(x => x !== r && x.paese !== 'Svizzera').slice(0, 8)
-  const linkBiglietti = r.ticketUrl && r.stato !== 'annullata' && r.stato !== 'sold_out' ? r.ticketUrl : null
-  const statoTesto = r.stato === 'sold_out' ? s.soldOut : r.stato === 'annullata' ? s.annullata : r.stato === 'rinviata' ? s.rinviata : s.confermata
+  // data gia' svolta: al posto delle altre date, le prossime dell'artista
+  const altre = (t.passata ? a.date : a.date.filter(x => x !== r && x.paese !== 'Svizzera')).slice(0, 8)
+  const linkBiglietti = !t.passata && r.ticketUrl && r.stato !== 'annullata' && r.stato !== 'sold_out' ? r.ticketUrl : null
+  const statoTesto = t.passata ? s.svolto : r.stato === 'sold_out' ? s.soldOut : r.stato === 'annullata' ? s.annullata : r.stato === 'rinviata' ? s.rinviata : s.confermata
 
   const faq = [
-    { q: s.qQuando(n, c), a: `${quando}.` },
+    { q: t.passata ? s.qQuandoPassata(n, c) : s.qQuando(n, c), a: `${quando}.` },
     { q: s.qDove, a: [r.venue, c, p].filter(Boolean).join(', ') + '.' },
-    { q: s.qBiglietti, a: s.aBiglietti(!!linkBiglietti, !!a.sitoWeb, n) },
+    { q: s.qBiglietti, a: t.passata ? s.aBigliettiPassata : s.aBiglietti(!!linkBiglietti, !!a.sitoWeb, n) },
     { q: s.qSvizzera(n), a: svizzera.length ? svizzera.map(x => `${dataEv(x.data, lang)}, ${nomeCittaFiltro(x.citta, lang)}${x.venue ? ` (${x.venue})` : ''}`).join('; ') + '.' : s.nessunaSvizzera },
   ]
 
+  const frase = t.passata ? s.rispostaPassata(n, c, p, quando, r.venue || '', tour) : s.risposta(n, c, p, quando, r.venue || '', tour, t.numero, t.totale)
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'MusicEvent',
       name: `${n}: ${c}`, url, inLanguage: lang,
       startDate: r.ora ? `${r.data}T${r.ora}` : r.data,
       eventStatus: STATO_SCHEMA[r.stato], eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      description: s.risposta(n, c, p, quando, r.venue || '', tour, t.numero, t.totale),
+      description: frase,
       ...(a.foto ? { image: [a.foto] } : {}),
       location: { '@type': 'Place', name: r.venue || c, address: { '@type': 'PostalAddress', addressLocality: c, addressCountry: p } },
       performer: { '@type': 'MusicGroup', name: n, ...(a.sitoWeb ? { sameAs: [a.sitoWeb] } : {}) },
       ...(tour ? { superEvent: { '@type': 'EventSeries', name: tour } } : {}),
-      ...(linkBiglietti || a.sitoWeb ? { offers: { '@type': 'Offer', url: linkBiglietti || a.sitoWeb, availability: r.stato === 'sold_out' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } } : {}),
+      ...(!t.passata && (linkBiglietti || a.sitoWeb) ? { offers: { '@type': 'Offer', url: linkBiglietti || a.sitoWeb, availability: r.stato === 'sold_out' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } } : {}),
       publisher: { '@id': ORG_ID },
     },
     {
@@ -206,7 +233,7 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
           </header>
 
           {/* risposta diretta: la frase che Google e le AI possono citare cosi' com'e' */}
-          <p className="font-sans text-[17px] leading-[28px] text-ink">{s.risposta(n, c, p, quando, r.venue || '', tour, t.numero, t.totale)}</p>
+          <p className="font-sans text-[17px] leading-[28px] text-ink">{frase}</p>
 
           <section aria-labelledby="tappa-faq" className="rounded-2xl border border-line bg-card overflow-hidden">
             <h2 id="tappa-faq" className="px-5 pt-5 font-sans font-extrabold text-[20px] text-ink">{s.faq}</h2>
@@ -222,7 +249,7 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
 
           {altre.length > 0 && (
             <section aria-labelledby="tappa-altre">
-              <div className="bordered-title"><h2 id="tappa-altre" className="bt-heading">{s.altre(n)}</h2></div>
+              <div className="bordered-title"><h2 id="tappa-altre" className="bt-heading">{t.passata ? s.prossime(n) : s.altre(n)}</h2></div>
               <ul className="divide-y divide-line border-y border-line">
                 {altre.map(x => (
                   <li key={`${x.data}-${x.citta}`}>
@@ -254,13 +281,16 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
             {linkBiglietti ? (
               <a href={linkBiglietti} target="_blank" rel="noopener noreferrer nofollow"
                 className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full bg-[#0a7343] text-white font-sans font-extrabold text-[16px] hover:bg-[#085c36]">{s.biglietti} <IcEsterno size={16} /></a>
+            ) : t.passata ? (
+              <Link href={`${artistiPathL(lang, `/${a.slug}`)}#date`}
+                className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-extrabold text-[15px] hover:bg-black">{s.prossime(n)}</Link>
             ) : a.sitoWeb && r.stato !== 'annullata' ? (
               <a href={a.sitoWeb} target="_blank" rel="noopener noreferrer nofollow"
                 className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full border border-ink text-ink font-sans font-extrabold text-[15px] hover:bg-ink hover:text-[rgb(var(--bg))]">{s.bigliettiUfficiali(n)} <IcEsterno size={16} /></a>
             ) : (
               <p className="font-sans text-[14px] text-corpo">{s.nessunLink}</p>
             )}
-            <p className="font-sans text-[13px] leading-5 text-meta border-t border-line pt-3">{s.diffida}</p>
+            {!t.passata && <p className="font-sans text-[13px] leading-5 text-meta border-t border-line pt-3">{s.diffida}</p>}
           </div>
 
           <div className="rounded-2xl border border-line bg-card p-5">

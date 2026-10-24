@@ -127,12 +127,13 @@ type RigaGrezza = {
   tour: string | null; ticketUrl: string | null; stato: StatoDataTour; fonte: 'manuale' | 'auto'
 }
 const STATI: StatoDataTour[] = ['confermata', 'sold_out', 'annullata', 'rinviata']
-let _righe: Map<string, RigaGrezza[]> | null = null
-/** Righe di artisti-date.json raggruppate per slug dell'artista. */
-function righeTour(): Map<string, RigaGrezza[]> {
-  if (_righe) return _righe
-  _righe = new Map()
-  const grezzo = leggiJson('artisti-date.json')
+const _righePer = new Map<string, Map<string, RigaGrezza[]>>()
+/** Righe di artisti-date.json (o dell'archivio artisti-date-passate.json) raggruppate per slug dell'artista. */
+function righeTour(file = 'artisti-date.json'): Map<string, RigaGrezza[]> {
+  if (_righePer.has(file)) return _righePer.get(file)!
+  const _righe = new Map<string, RigaGrezza[]>()
+  _righePer.set(file, _righe)
+  const grezzo = leggiJson(file)
   for (const r of Array.isArray(grezzo) ? grezzo : []) {
     const o = (r || {}) as Record<string, unknown>
     const artista = testo(o.artista), data = testo(o.data)?.slice(0, 10), citta = testo(o.citta)
@@ -418,6 +419,20 @@ function rigaDaEvento(e: Evento, corrente: boolean): RigaTour {
     corrente,
     fonte: 'tuttoitalia',
   }
+}
+
+/**
+ * Date del tour gia' svolte (archivio, content/artisti-date-passate.json), dalla piu' recente:
+ * le loro pagine restano online (lib/tappe.ts). Fuori quelle che hanno una scheda nel calendario
+ * del sito (stesso giorno e stessa citta'), che restano sulla loro scheda evento d'archivio.
+ */
+export function datePassateTour(slug: string): RigaTour[] {
+  const oggi = oggiZurigo()
+  const schede = eventiPassatiDi(slug, oggi).map(e => rigaDaEvento(e, false))
+  return (righeTour('artisti-date-passate.json').get(slug) || [])
+    .filter(g => g.data < oggi && g.stato !== 'annullata' && !schede.some(r => stessaData(r, g)))
+    .map(rigaDaGrezza)
+    .sort((a, b) => b.data.localeCompare(a.data))
 }
 
 function rigaDaGrezza(g: RigaGrezza): RigaTour {

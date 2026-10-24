@@ -4,7 +4,8 @@ import type { Metadata } from 'next'
 import type { Lang } from '@/lib/i18n'
 import { fmtData } from '@/lib/content'
 import { eventoInLingua, EVENTI_BASE } from '@/lib/eventi'
-import { schedaArtista, slugArtisti, type SchedaArtista } from '@/lib/artista-evento'
+import { schedaArtista, slugArtisti, datePassateTour, type SchedaArtista } from '@/lib/artista-evento'
+import { slugTappa } from '@/lib/tappe'
 import {
   TE, OG_LOCALE, alternatesArtisti, artistiPathL, artistiUrlL, eventiPathL, eventiUrlL, dataEv, nomeCittaFiltro,
 } from '@/lib/eventi-i18n'
@@ -23,6 +24,7 @@ import { TA } from './testi-artisti'
 
 const dataL = (d: string | null, lang: Lang) => (lang === 'it' ? fmtData(d, 'it') : dataEv(d, lang))
 const oggiIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+const DATE_SVOLTE: Record<Lang, string> = { it: 'Date già svolte', de: 'Bereits gespielte Daten', fr: 'Dates déjà passées', en: 'Past dates' }
 
 // date in programma: quelle annullate restano in tabella ma non si contano
 const attive = (a: SchedaArtista) => a.date.filter(r => r.stato !== 'annullata').length
@@ -65,6 +67,8 @@ export default function PaginaArtista({ slug, lang = 'it' }: { slug: string; lan
   const ta = TA[lang]
   const oggi = oggiIso()
   const aggiornato = dataL(oggi, lang)
+  let passateTour: ReturnType<typeof datePassateTour> = []
+  try { passateTour = datePassateTour(a.slug).slice(0, 30) } catch { passateTour = [] }
   // le schede d'archivio "brevi" esistono solo in italiano
   const passati = a.passati.filter(e => lang === 'it' || !e.breve).slice(0, 8).map(e => eventoInLingua(e, lang))
   const eventi = a.eventi.map(e => eventoInLingua(e, lang))
@@ -151,6 +155,23 @@ export default function PaginaArtista({ slug, lang = 'it' }: { slug: string; lan
               <p className="font-sans text-[17px] leading-[28px] text-corpo max-w-[760px]">{ta.senzaDate(a.nome)}</p>
             </section>
           )}
+
+        {/* Date del tour gia' svolte: le loro pagine restano online come archivio (lib/tappe.ts) */}
+        {passateTour.length > 0 && (
+          <section className="mt-14" aria-labelledby="art-passate">
+            <div className="bordered-title"><h2 id="art-passate" className="bt-heading">{DATE_SVOLTE[lang]}</h2></div>
+            <ul className="divide-y divide-line border-y border-line max-w-[900px]">
+              {passateTour.map(r => (
+                <li key={`${r.data}-${r.citta}`}>
+                  <Link href={artistiPathL(lang, `/${a.slug}/${slugTappa(r)}`)} className="flex flex-wrap items-center justify-between gap-2 py-3 font-sans text-[15px] hover:text-primary">
+                    <span><b className="text-ink">{nomeCittaFiltro(r.citta, lang)}</b>{r.venue ? <span className="text-corpo"> · {r.venue}</span> : null}</span>
+                    <span className="text-meta">{dataEv(r.data, lang)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {eventi.length > 0 && (
           <section className="mt-14">

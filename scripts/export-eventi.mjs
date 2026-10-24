@@ -75,6 +75,8 @@ if (!SB || !KEY) {
 //   - rete, timeout, 5xx, 408, 429: si tengono i file che ci sono (se non ci sono, array vuoti).
 const OUT_ARTISTI = path.join(ROOT, 'content', 'artisti.json')
 const OUT_ARTISTI_DATE = path.join(ROOT, 'content', 'artisti-date.json')
+// Date del tour gia' passate: le loro pagine restano online come archivio (lib/tappe.ts, 24.10.2026)
+const OUT_ARTISTI_DATE_PASSATE = path.join(ROOT, 'content', 'artisti-date-passate.json')
 
 // Legge una tabella pubblica a pagine da 1000 (PostgREST ne ritorna al massimo 1000 per richiesta).
 // Esito: { stato: 'ok', righe } | { stato: 'assente', http, motivo } | { stato: 'errore', motivo }
@@ -131,7 +133,7 @@ async function esportaArtisti() {
 
     const dat = await leggiTabellaPubblica(
       'artisti_date?select=artista_id,data,ora,citta,venue,paese,tour,ticket_url,stato,fonte'
-      + `&data=gte.${oggi}&order=data.asc,id.asc`)
+      + '&order=data.asc,id.asc')  // anche le passate: vanno nell'archivio (OUT_ARTISTI_DATE_PASSATE)
     if (dat.stato === 'errore') {
       console.warn(`[export-eventi] Date tour: lettura non riuscita (${dat.motivo}). Tengo i file esistenti.`)
       tieniOVuoti(); return
@@ -153,13 +155,14 @@ async function esportaArtisti() {
     }
     const STATI = ['confermata', 'sold_out', 'annullata', 'rinviata']
     const date = []
+    const passate = []
     if (dat.stato === 'ok') {
       for (const r of dat.righe) {
         const artista = slugDi.get(r.artista_id)
         const data = testo(r.data)?.slice(0, 10)
         const citta = testo(r.citta)
         if (!artista || !data || !citta) continue // artista non pubblico o riga incompleta
-        date.push({
+        ;(data >= oggi ? date : passate).push({
           artista, data,
           ora: testo(r.ora)?.slice(0, 5) || null,
           citta,
@@ -176,7 +179,9 @@ async function esportaArtisti() {
     }
     scrivi(OUT_ARTISTI, artisti)
     scrivi(OUT_ARTISTI_DATE, date)
-    console.log(`[export-eventi] Artisti ${artisti.length} → content/artisti.json; date tour ${date.length} → content/artisti-date.json`)
+    // archivio: solo date svolte (le annullate non hanno pagina)
+    if (dat.stato === 'ok') scrivi(OUT_ARTISTI_DATE_PASSATE, passate.filter(x => x.stato !== 'annullata'))
+    console.log(`[export-eventi] Artisti ${artisti.length} → content/artisti.json; date tour ${date.length} → content/artisti-date.json; passate ${passate.length} → content/artisti-date-passate.json`)
   } catch (e) {
     console.warn(`[export-eventi] Artisti: errore inatteso (${e?.message}). Tengo i file esistenti.`)
     try { tieniOVuoti() } catch { /* anche scrivere puo' fallire (disco): il sito legge in modo difensivo */ }

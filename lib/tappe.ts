@@ -3,7 +3,7 @@
 // (es. /artisti/laura-pausini/bruxelles-25-ottobre-2026), nelle quattro lingue con lo stesso indirizzo.
 // Le date gia' nel calendario (Ginevra, Zurigo...) restano sulla loro scheda /eventi/<slug>.
 // Pagina: components/artisti/PaginaTappa.tsx. Righe del tour: lib/artista-evento.ts (dateTour).
-import { schedaArtista, slugArtisti, type RigaTour, type SchedaArtista } from './artista-evento'
+import { schedaArtista, slugArtisti, datePassateTour, type RigaTour, type SchedaArtista } from './artista-evento'
 import { nomeCittaFiltro } from './eventi-i18n'
 
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
@@ -16,7 +16,8 @@ export function slugTappa(r: Pick<RigaTour, 'data' | 'citta'>): string {
   return `${slugTesto(nomeCittaFiltro(r.citta, 'it')) || 'data'}-${String(g).padStart(2, '0')}-${MESI[m - 1]}-${a}`
 }
 
-export type Tappa = { artista: SchedaArtista; riga: RigaTour; slug: string; numero: number; totale: number }
+/** passata: il concerto c'e' gia' stato, la pagina resta online come archivio (Cirano, 24.10.2026) */
+export type Tappa = { artista: SchedaArtista; riga: RigaTour; slug: string; numero: number; totale: number; passata: boolean }
 
 const _cache = new Map<string, SchedaArtista | null>()
 function scheda(slug: string) {
@@ -36,7 +37,7 @@ export function tutteLeTappe(): { slug: string; tappa: string }[] {
     const a = scheda(s)
     if (!a) continue
     const visti = new Set<string>()
-    for (const r of righeConPagina(a)) {
+    for (const r of [...righeConPagina(a), ...datePassateTour(a.slug)]) {
       const t = slugTappa(r)
       if (visti.has(t)) continue
       visti.add(t)
@@ -51,6 +52,7 @@ export function tappa(slugArtista: string, slugT: string): Tappa | null {
   const a = scheda(slugArtista)
   if (!a) return null
   const i = a.date.findIndex(r => !r.eventoSlug && slugTappa(r) === slugT)
-  if (i < 0) return null
-  return { artista: a, riga: a.date[i], slug: slugT, numero: i + 1, totale: a.date.length }
+  if (i >= 0) return { artista: a, riga: a.date[i], slug: slugT, numero: i + 1, totale: a.date.length, passata: false }
+  const p = datePassateTour(a.slug).find(r => slugTappa(r) === slugT)
+  return p ? { artista: a, riga: p, slug: slugT, numero: 0, totale: a.date.length, passata: true } : null
 }
