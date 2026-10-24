@@ -46,6 +46,7 @@ export type Evento = {
   lastTickets: boolean
   mediaPartner: boolean
   locandina?: string | null      // Poster caricato nel gestionale (solo quello, non la foto header)
+  locandina2?: string | null     // Poster 2 del gestionale: colonna destra, sotto il banner
   carosello?: boolean            // casella «Carosello locandine» del gestionale
   posterSempre?: boolean         // casella «Mostra sempre il poster»: locandina anche se piccola
   nuovo: boolean

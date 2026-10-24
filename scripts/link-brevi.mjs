@@ -16,7 +16,7 @@ const leggi = f => {
 const php = s => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 
 try {
-  const mappa = { n: new Map(), e: new Map() }
+  const mappa = { n: new Map(), e: new Map(), a: new Map() }
   let doppi = 0
   const metti = (tipo, id, dove) => {
     if (!id || !dove) return
@@ -29,20 +29,21 @@ try {
   for (const a of leggi('articoli.json')) if (a.body && a.title && a.slug) metti('n', a.id, `/news/${a.slug}`)
   for (const e of [...leggi('eventi.json'), ...leggi('eventi-archivio.json')]) if (e.slug) metti('e', e.id, `/eventi/${e.slug}`)
 
-  // nomi personalizzati scelti nel gestionale (content/link-brevi-personalizzati.json, scritto
-  // da sync-impostazioni.mjs): /e/laura-pausini porta alla stessa pagina del codice automatico.
-  // Il gestionale garantisce che ogni nome sia unico e che non abbia la forma di un codice.
-  let personali = 0
+  // nomi personalizzati e automatici scelti nel gestionale (content/link-brevi-personalizzati.json, scritto
+  // da sync-impostazioni.mjs): /e/mr-rain porta alla pagina piu' nuova con quel nome (evento o articolo).
+  // Mappa a parte ('a'), valida sia con /e/ sia con /n/: link-breve.php la guarda per prima e rimanda con
+  // un 302, perche' il nome puo' passare a una pagina piu' nuova (un 301 resterebbe nella cache dei browser).
+  const nomi = new Map()
   for (const p of leggi('link-brevi-personalizzati.json')) {
     const dove = p && mappa[p.tipo]?.get(codiceBreve(p.id))
     if (!dove || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.alias)) continue
-    if (mappa[p.tipo].has(p.alias)) { console.warn(`[link-brevi] nome ${p.tipo}/${p.alias} gia' usato, salto`); continue }
-    mappa[p.tipo].set(p.alias, dove)
-    personali++
+    nomi.set(p.alias, dove)
   }
+  const personali = nomi.size
+  mappa.a = nomi
 
   const righe = t => [...mappa[t]].map(([c, d]) => `  ${php(c)} => ${php(d)},`).join('\n')
-  const out = `<?php\n// Generato da scripts/link-brevi.mjs: non modificare a mano.\nreturn [\n'n' => [\n${righe('n')}\n],\n'e' => [\n${righe('e')}\n],\n];\n`
+  const out = `<?php\n// Generato da scripts/link-brevi.mjs: non modificare a mano.\nreturn [\n'n' => [\n${righe('n')}\n],\n'e' => [\n${righe('e')}\n],\n'a' => [\n${righe('a')}\n],\n];\n`
   fs.writeFileSync(path.join(ROOT, 'public', 'link-brevi.php'), out)
   console.log(`[link-brevi] ${mappa.n.size} articoli, ${mappa.e.size} eventi, ${personali} nomi personalizzati${doppi ? `, ${doppi} codici doppi saltati` : ''}`)
 } catch (err) {

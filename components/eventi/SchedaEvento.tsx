@@ -468,9 +468,15 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
                 titolo={e.title} mediaPartner={e.mediaPartner} lang={lang} className="order-3 lg:order-none w-full max-w-[460px] mx-auto lg:max-w-none" />
             )}
             {d && <BoxTappa dati={d} haCalendario={haCalendario} lang={lang} className={`order-4 lg:order-none ${classiBox('evento_tappa')}`} />}
-            <div className="order-5 lg:order-none ev-banner-fisso w-full max-w-[460px] mx-auto lg:max-w-none">
+            {/* con la seconda copertina il banner non resta fisso: le scorrerebbe sopra */}
+            <div className={`order-5 lg:order-none ${e.locandina2 ? '' : 'ev-banner-fisso '}w-full max-w-[460px] mx-auto lg:max-w-none`}>
               <BannerSlot slot="evento-sidebar" variant="sidebar" lang={lang} label="top" />
             </div>
+            {/* seconda copertina (Poster 2 del gestionale), sotto il banner */}
+            {e.locandina2 && (
+              <PosterUfficiale src={e.locandina2} w={null} h={null} titolo={e.title} mediaPartner={false} lang={lang} senzaTitolo
+                className="order-6 lg:order-none w-full max-w-[460px] mx-auto lg:max-w-none" />
+            )}
           </aside>
         </div>
 

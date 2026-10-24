@@ -204,7 +204,7 @@ const today = new Date().toISOString().slice(0, 10)
 const COLS = [
   'id', 'base44_id', 'title', 'date', 'data_inizio_iso', 'data_fine_iso', 'orario', 'orario_apertura_porte',
   'location', 'venue', 'indirizzo_venue', 'paese', 'geo_lat', 'geo_lng',
-  'categoria', 'descrizione', 'poster_url', 'immagine_url', 'immagine_header_upload',
+  'categoria', 'descrizione', 'poster_url', 'poster_url_2', 'immagine_url', 'immagine_header_upload',
   'ticket_url_esterno1', 'ticket_url_esterno2', 'ticket_info_altro', 'prezzo_biglietto',
   'is_sold_out', 'is_ingresso_libero', 'is_media_partner', 'is_ultimi_biglietti',
   'stato_evento', 'seo_title', 'seo_description', 'seo_keywords', 'created_at', 'mostra_poster_sempre',
@@ -377,6 +377,8 @@ function toEvento(r) {
     mediaPartner: bool(r.is_media_partner),
     // Locandina vera (solo il Poster, non la foto header) e casella del carosello
     locandina,
+    // seconda copertina del gestionale (Poster 2): nella colonna destra sotto il banner (24.10.2026)
+    locandina2: (() => { const p2 = normalizzaImmagine(clean(r.poster_url_2)); return p2 && p2 !== locandina ? p2 : null })(),
     carosello: bool(r.in_carosello_locandine),
     // casella «Mostra sempre il poster»: la locandina esce anche se piccola (21.10.2026)
     posterSempre: bool(r.mostra_poster_sempre),

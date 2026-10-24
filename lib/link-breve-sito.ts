@@ -16,7 +16,10 @@ function leggiPersonali(): Map<string, string> {
     const f = path.join(process.cwd(), 'content', 'link-brevi-personalizzati.json')
     if (fs.existsSync(f)) {
       for (const p of JSON.parse(fs.readFileSync(f, 'utf-8')) as Personale[]) {
-        if (p?.alias && p.id && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.alias)) personali.set(`${p.tipo}:${p.id}`, p.alias)
+        if (!p?.alias || !p.id || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.alias)) continue
+        // una pagina puo' avere piu' nomi (quello corto e quelli di prima): si mostra il piu' corto
+        const k = `${p.tipo}:${p.id}`, gia = personali.get(k)
+        if (!gia || p.alias.length < gia.length || (p.alias.length === gia.length && p.alias < gia)) personali.set(k, p.alias)
       }
     }
   } catch { /* senza file restano i codici automatici */ }

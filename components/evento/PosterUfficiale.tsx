@@ -10,7 +10,9 @@ import { TE } from '@/lib/eventi-i18n'
 // Riquadro "Locandina ufficiale" della colonna destra. Client solo per aprire la
 // locandina a tutto schermo. Con mediaPartner sotto la locandina c'e' il logo di
 // tuttoItalia e il bollino giallo, come sul calendario di riferimento.
-export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, className = '', lang = 'it' }: {
+export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, className = '', lang = 'it', senzaTitolo = false }: {
+  /** seconda copertina (Poster 2): solo la foto alla sua proporzione, senza il titolo «Locandina ufficiale» */
+  senzaTitolo?: boolean
   lang?: Lang
   src: string
   w: number | null
@@ -29,14 +31,17 @@ export default function PosterUfficiale({ src, w, h, titolo, mediaPartner, class
   const maxW = w ? (w < 250 ? `${w}px` : `${Math.max(Math.round(w * 1.6), 260)}px`) : undefined
 
   return (
-    <section aria-labelledby="ev-poster-titolo" className={`rounded-2xl border border-line bg-card p-4 sm:p-5 ${className}`}>
-      <h2 id="ev-poster-titolo" className="text-center font-cooper font-semibold text-[15px] leading-5 text-[rgb(var(--ev-verde))]">
-        {t.locandinaUfficiale}
-      </h2>
+    <section {...(senzaTitolo ? { 'aria-label': t.locandinaDi(titolo) } : { 'aria-labelledby': 'ev-poster-titolo' })}
+      className={`rounded-2xl border border-line bg-card p-4 sm:p-5 ${className}`}>
+      {!senzaTitolo && (
+        <h2 id="ev-poster-titolo" className="text-center font-cooper font-semibold text-[15px] leading-5 text-[rgb(var(--ev-verde))]">
+          {t.locandinaUfficiale}
+        </h2>
+      )}
       <button type="button" onClick={() => setAperta(true)} aria-haspopup="dialog"
         aria-label={t.ingrandisci(titolo)}
-        className="group relative mt-4 mx-auto block w-full overflow-hidden rounded-xl border border-line bg-line cursor-zoom-in"
-        style={{ aspectRatio: rapporto, maxWidth: maxW }}>
+        className={`group relative ${senzaTitolo ? '' : 'mt-4 '}mx-auto block w-full overflow-hidden rounded-xl border border-line bg-line cursor-zoom-in`}
+        style={senzaTitolo && !(w && h) ? { maxWidth: maxW } : { aspectRatio: rapporto, maxWidth: maxW }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img {...imgProps(src, '(min-width: 1024px) 400px, (min-width: 640px) 420px, 90vw', [320, 480, 640, 960])}
           alt={t.locandinaDi(titolo)} loading="lazy" decoding="async" className="w-full h-full object-contain" />
