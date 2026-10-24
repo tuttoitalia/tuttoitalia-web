@@ -133,6 +133,14 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         dyFull = 0
         corniceW1 = corniceW0
       }
+      // Telefono (Cirano, 24.10.2026: «deve essere attaccato, senza alcuno spazio»): da incollato
+      // il bordo alto del creativo combacia col bordo basso della testata; la scritta e il margine
+      // della cornice sopra il creativo passano sotto la testata. Su computer resta com'era.
+      const creativo = window.innerWidth < 1024 ? banner.querySelector<HTMLElement>('img, video') : null
+      if (creativo && creativo.getBoundingClientRect().height > 0) {
+        const sopra = creativo.getBoundingClientRect().top - outer.getBoundingClientRect().top
+        outer.style.top = `${Math.round(hdr - sopra)}px`
+      } else outer.style.top = ''
       applica()
     }
 
