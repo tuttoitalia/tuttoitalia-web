@@ -33,7 +33,7 @@ export default function SezioneBiglietti({ e, lang, annullata, dataLunga, childr
         ) : (
           <>
             {/* «In vendita» in cima; sul telefono sotto vengono data, apertura porte e inizio
-                (il riquadro In breve li' non c'e'). Ordine scelto da Cirano il 24.10.2026. */}
+                Ordine scelto da Cirano il 24.10.2026; la data si vede anche su computer. */}
             <div className="flex flex-wrap items-start justify-between gap-4">
               {/* icona centrata in altezza sulla scritta «In vendita» (e sulle righe sotto, se ci sono) */}
               <div className="flex items-center gap-3">
@@ -47,7 +47,7 @@ export default function SezioneBiglietti({ e, lang, annullata, dataLunga, childr
                 </div>
               </div>
             </div>
-            <RigaDataEvento e={e} lang={lang} className="md:hidden mt-5" />
+            <RigaDataEvento e={e} lang={lang} className="mt-5" />
             {(acquisto || secondo) && (
               <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
                 {acquisto && (
