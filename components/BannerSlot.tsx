@@ -411,7 +411,7 @@ export default function BannerSlot({
   // Sul telefono la fascia ha anche un margine di 12 px, cosi' il grigio si vede sempre (Cirano).
   // "boxed" resta accettato dalle pagine ma non disegna piu' un riquadro.
   const boxClass = ''
-  const fascia = incorniciato ? (label === 'lato' ? ' ad-fondo px-3 pb-3 sm:p-0' : ' ad-fondo p-3 sm:p-0') : ''
+  const fascia = incorniciato ? (label === 'lato' ? ' ad-fondo px-3 pb-1 sm:p-0' : ' ad-fondo p-3 sm:p-0') : ''
 
   // Proporzione della cornice in testata sul telefono: quella del creativo mostrato (vedi LEADER_BOX).
   let leaderStyle: React.CSSProperties | undefined
@@ -436,7 +436,7 @@ export default function BannerSlot({
       {label !== 'none' && label !== 'lato' && <div className="mb-2.5">{adLabel}</div>}
       {label === 'lato' ? (
         // Banner TOP (Cirano, 22.10.2026): niente filetto sopra, la scritta a destra del banner in basso
-        <div className={`flex flex-col sm:flex-row sm:items-end justify-center gap-1 sm:gap-2${fascia}`}>
+        <div className={`flex flex-col sm:flex-row sm:items-end justify-center gap-0.5 sm:gap-2${fascia}`}>
           {variant === 'leaderboard' ? <div className={`${LEADER_BOX} min-w-0`} style={leaderStyle}>{content}</div> : content}
           <span className="ad-lato self-end sm:self-auto">{LABEL[lang] || LABEL.it}</span>
         </div>

@@ -14,7 +14,7 @@ export default function BannerTop() {
   if (!bannerTopVisibile(pathname)) return null
   return (
     // Attaccato al bordo alto della finestra: niente spazio sopra (Cirano, 22.10.2026)
-    <section className="bg-line/60 pt-0 pb-2 sm:pb-3">
+    <section className="bg-line/60 pt-0 pb-0 sm:pb-3">
       <div className="container-tt">
         <BannerSlot slot="top-leaderboard" variant="leaderboard" label="lato" />
       </div>
