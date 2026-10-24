@@ -212,7 +212,7 @@ const COLS = [
   'categoria', 'descrizione', 'poster_url', 'poster_url_2', 'immagine_url', 'immagine_header_upload',
   'ticket_url_esterno1', 'ticket_url_esterno2', 'ticket_info_altro', 'prezzo_biglietto',
   'is_sold_out', 'is_ingresso_libero', 'is_media_partner', 'is_ultimi_biglietti',
-  'stato_evento', 'seo_title', 'seo_description', 'seo_keywords', 'created_at', 'mostra_poster_sempre',
+  'stato_evento', 'seo_title', 'seo_description', 'seo_keywords', 'created_at', 'mostra_poster_sempre', 'data_inizio_vendita_biglietti',
 ].join(',')
 // Casella «Carosello locandine» del gestionale (colonna aggiunta il 04.10.2026). Finche'
 // la colonna non c'e' PostgREST risponde 400: si riprova senza, come per "approvato".
@@ -358,6 +358,9 @@ function toEvento(r) {
     title: clean(r.title) || 'Evento',
     date: clean(r.date),
     dateISO: clean(r.data_inizio_iso),
+    // da quando i biglietti sono in vendita (validFrom di "offers" nei dati strutturati, 24.10.2026):
+    // l'inizio vendita del gestionale, altrimenti il giorno in cui l'evento e' entrato nel calendario
+    venditaDa: (() => { const v = clean(r.data_inizio_vendita_biglietti) || clean(r.created_at); const t = v ? Date.parse(v) : NaN; return Number.isFinite(t) ? new Date(t).toISOString() : null })(),
     endISO: clean(r.data_fine_iso),
     time: clean(r.orario)?.slice(0, 5) || null, // HH:MM
     doors: orarioPorte(r.orario_apertura_porte),

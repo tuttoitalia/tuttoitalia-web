@@ -265,7 +265,9 @@ function jsonLd(e: Evento, statoData: StatoDataTour | null, lang: Lang): string 
       priceCurrency: valutaPaese(e.country),
       ...(prezzo !== null ? { price: prezzo } : {}),
       availability: e.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
-      ...(e.dateISO ? { validFrom: e.dateISO } : {}),
+      // validFrom: da quando i biglietti sono in vendita. Senza, Search Console segnala
+      // «Campo mancante validFrom (in offers)» (24.10.2026, date tedesche di Geolier senza ora d'inizio).
+      ...((e.venditaDa || e.dateISO || e.date) ? { validFrom: e.venditaDa || e.dateISO || e.date } : {}),
     }
   }
   data.organizer = { '@type': 'Organization', name: 'Tuttoitalia', url: 'https://www.tuttoitalia.ch' }

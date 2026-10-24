@@ -23,6 +23,7 @@ export type Evento = {
   title: string
   date: string | null            // YYYY-MM-DD
   dateISO: string | null         // ISO datetime inizio
+  venditaDa?: string | null      // validFrom dei dati strutturati: inizio vendita o ingresso nel calendario
   endISO: string | null
   time: string | null            // HH:MM
   doors?: string | null          // HH:MM, apertura porte (colonna orario_apertura_porte, copiata da Base44)
