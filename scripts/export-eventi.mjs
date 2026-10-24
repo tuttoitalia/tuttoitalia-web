@@ -525,10 +525,17 @@ try {
   // sull'insieme completo, altrimenti un evento passato e uno futuro potrebbero
   // ricevere lo stesso slug (o suffissi -2 diversi a ogni build, cambiando URL
   // gia' indicizzate).
+  // Posizione della foto in testa alla scheda scelta a mano nel gestionale (Cirano, 24.10.2026):
+  // { <evento_id>: { x, y } }. Se il gestionale non risponde, la foto resta posizionata in automatico.
+  let posFoto = {}
+  try {
+    const r = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'}/api/pubblico/eventi-foto`, { signal: AbortSignal.timeout(15000) })
+    if (r.ok) posFoto = await r.json()
+  } catch { /* posizione automatica */ }
   const grezzi = [...rawFuturi, ...rawPassati]
     .filter(r => r.title && r.date)          // servono almeno titolo e data
     .map(r => toEvento(r))
-    .map(e => ({ ...e, breve: lunghezzaTesto(e.description) < SOGLIA_ARCHIVIO }))
+    .map(e => ({ ...e, breve: lunghezzaTesto(e.description) < SOGLIA_ARCHIVIO, ...(posFoto[e.id] ? { headerPos: posFoto[e.id] } : {}) }))
 
   // 1) via i pacchetti biglietti: non sono eventi
   const pacchetti = grezzi.filter(e => PACCHETTO.test(e.title))

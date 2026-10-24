@@ -32,7 +32,7 @@ export default function FotoTesta({ titolo, data, citta, foto, lang = 'it' }: {
         <img {...imgProps(h.src, '(min-width: 1320px) 1290px, 100vw', [480, 640, 960, 1200, 1600])}
           alt={titolo} fetchPriority="high"
           // Senza dati sui volti la parte alta della foto: li' stanno le teste.
-          style={stileFotoCentrata(h.focus, 2) ?? { objectPosition: '50% 22%' }}
+          style={h.pos ? { objectPosition: `${h.pos.x}% ${h.pos.y}%` } : (stileFotoCentrata(h.focus, 2) ?? { objectPosition: '50% 22%' })}
           className="absolute inset-0 w-full h-full object-cover" />
       </div>
     )

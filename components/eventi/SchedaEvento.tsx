@@ -306,7 +306,12 @@ function mapsHref(e: Evento): string | null {
 // (il bianco su #d4a017 aveva un contrasto troppo basso, soprattutto sulla cornice gialla).
 // Il titolo della scheda e' l'unico h1: un h1 dentro il testo scritto nel gestionale
 // (capita in 58 eventi su 187) diventa h2, che nel corpo ha anche lo stile giusto.
-const declassaH1 = (html: string) => html.replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2')
+// Testo dal gestionale: l'h1 diventa h2 (il titolo della pagina e' l'unico h1) e via i paragrafi vuoti
+// (<p><br></p> dell'editor di Base44), che lasciavano buchi grandi nel testo (Cirano, 24.10.2026).
+const declassaH1 = (html: string) => html
+  .replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2')
+  .replace(/<p[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, '')
+  .replace(/(?:<br\s*\/?>\s*){2,}/gi, '<br>')
 
 const TITOLO_GALLERIA: Record<Lang, string> = { it: 'Galleria fotografica', de: 'Fotogalerie', fr: 'Galerie photos', en: 'Photo gallery' }
 const FOTO: Record<Lang, string> = { it: 'foto', de: 'Fotos', fr: 'photos', en: 'photos' }

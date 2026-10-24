@@ -10,6 +10,8 @@ import type { Focus } from './foto-focus'
 export type FotoHeader = {
   src: string
   focus: Focus | null
+  /** posizione scelta a mano nel gestionale (x, y in %): vince sul punto focale automatico */
+  pos?: { x: number; y: number } | null
   /** piena = ritaglio 2:1 a tutta larghezza; contenuta = foto piccola, mostrata intera su sfondo sfocato. */
   modo: 'piena' | 'contenuta'
 }
@@ -73,7 +75,7 @@ export function fotoScheda(e: Evento): FotoScheda {
   if (header) {
     const focus = focusDi(header)
     const d = dimensioni(header, focus)
-    fotoHeader = { src: header, focus, modo: d && d.w < LARGHEZZA_MIN_BANNER ? 'contenuta' : 'piena' }
+    fotoHeader = { src: header, focus, pos: e.headerPos ?? null, modo: d && d.w < LARGHEZZA_MIN_BANNER ? 'contenuta' : 'piena' }
   }
   return { header: fotoHeader, poster: fotoPoster }
 }
