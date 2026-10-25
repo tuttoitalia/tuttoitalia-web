@@ -7,6 +7,7 @@
 
 import MieiEventi, { ETICHETTA_MIEI_EVENTI } from '@/components/account/MieiEventi'
 import FotoArtista from '@/components/account/FotoArtista'
+import FotoProfilo from '@/components/account/FotoProfilo'
 import { useEffect, useState, useCallback, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, HOME_HREF } from '@/lib/i18n'
@@ -556,6 +557,7 @@ function Profilo({ t, n, auth }: { t: Tt; n: Tt; auth: Auth }) {
 
   return (
     <div className="space-y-6 max-w-[760px]">
+      <FotoProfilo nome={p?.nome || leggiMembro()?.nome || ""} />
       <section className={`${scheda} overflow-hidden`}>
         <TitoloScheda titolo={n.datiPersonali} sotto={n.datiSub} />
         {aperto !== 'dati' ? (

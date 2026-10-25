@@ -7,6 +7,16 @@ import { HOME_HREF } from '@/lib/i18n'
 import { TC } from '@/lib/community-testi'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
 import AccessoModale, { TESTI_ACCESSO, type MotivoAccesso } from './AccessoModale'
+import Avatar from './Avatar'
+import { avviaPresenza, dimenticaProfilo, profiloSalvato, salvaProfilo, type ProfiloMembro } from '@/lib/presenza'
+
+// Foto profilo e stato online nel menu (Cirano, 25.10.2026, lib/presenza.ts)
+const TP: Record<Lang, { online: string; nascosto: string; foto: string; mostra: string }> = {
+  it: { online: 'Online', nascosto: 'Stato online nascosto', foto: 'Cambia foto profilo', mostra: 'Mostra agli altri membri quando sono online' },
+  de: { online: 'Online', nascosto: 'Online-Status verborgen', foto: 'Profilbild ändern', mostra: 'Anderen Mitgliedern zeigen, wenn ich online bin' },
+  fr: { online: 'En ligne', nascosto: 'Statut en ligne masqué', foto: 'Changer la photo de profil', mostra: 'Montrer aux autres membres quand je suis en ligne' },
+  en: { online: 'Online', nascosto: 'Online status hidden', foto: 'Change profile photo', mostra: 'Show other members when I am online' },
+}
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -40,6 +50,17 @@ export default function AccountMenu({ lang }: { lang: string }) {
   const [iniziale, setIniziale] = useState<'login' | 'registra'>('login')
   const [motivo, setMotivo] = useState<MotivoAccesso | null>(null) // es. «Salva questo articolo» in testa al popup
   const wrapRef = useRef<HTMLDivElement>(null)
+  const [profilo, setProfilo] = useState<ProfiloMembro | null>(null)
+
+  // con l'accesso fatto: «sono online» ogni 2 minuti e il profilo (foto, interruttore) dal gestionale
+  useEffect(() => {
+    if (!membro?.token) return
+    setProfilo(profiloSalvato())
+    const su = (e: Event) => setProfilo((e as CustomEvent).detail as ProfiloMembro | null)
+    window.addEventListener('profilo-membro', su)
+    const ferma = avviaPresenza(membro.token)
+    return () => { ferma(); window.removeEventListener('profilo-membro', su) }
+  }, [membro?.token])
 
   // stato membro dal localStorage, sincronizzato tra header e commenti
   useEffect(() => {
@@ -97,13 +118,20 @@ export default function AccountMenu({ lang }: { lang: string }) {
     <div className="relative" ref={wrapRef}>
       {membro ? (
         <>
-          <button type="button" onClick={() => setMenu(v => !v)} className={pill} aria-expanded={menu}>
-            <UserIcon /><span className="hidden sm:inline max-w-[120px] truncate">{membro.nome.split(' ')[0] || membro.nome}</span>
+          <button type="button" onClick={() => setMenu(v => !v)} aria-expanded={menu} aria-label={`${t.area}: ${membro.nome}`}
+            className="inline-flex items-center gap-2 rounded-full border border-line py-1 pl-1 pr-1 sm:pr-3 font-cooper font-semibold text-[13px] text-ink hover:border-primary hover:text-primary transition-colors">
+            <Avatar nome={membro.nome} foto={profilo?.foto} stato={profilo?.mostraOnline === false ? null : 'online'} size={30} />
+            <span className="hidden sm:inline max-w-[120px] truncate">{membro.nome.split(' ')[0] || membro.nome}</span>
           </button>
           {menu && (
-            <div className="absolute right-0 top-full mt-2 z-[60] bg-card border border-line shadow-lg rounded-xl py-1 min-w-[190px]">
-              <div className="px-4 py-2 border-b border-line">
-                <div className="font-cooper font-semibold text-[14px] text-ink truncate">{membro.nome}</div>
+            <div className="absolute right-0 top-full mt-2 z-[60] bg-card border border-line shadow-lg rounded-xl py-1 w-[290px] max-w-[calc(100vw-24px)]">
+              <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
+                <Avatar nome={membro.nome} foto={profilo?.foto} stato={profilo?.mostraOnline === false ? null : 'online'} size={48} />
+                <div className="min-w-0">
+                  <div className="font-cooper font-semibold text-[15px] text-ink truncate">{membro.nome}</div>
+                  {profilo && <div className={`font-sans text-[12.5px] font-semibold ${profilo.mostraOnline ? 'text-[#15803d]' : 'text-meta'}`}>{profilo.mostraOnline ? TP[L].online : TP[L].nascosto}</div>}
+                  <a href={`${HOME_HREF[L]}account?tab=profilo`} onClick={() => setMenu(false)} className="font-sans text-[12.5px] text-[#0a7343] underline underline-offset-2">{TP[L].foto}</a>
+                </div>
               </div>
               <a href={`${HOME_HREF[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]}account`} onClick={() => setMenu(false)}
                 className="block px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{t.area}</a>
@@ -111,7 +139,13 @@ export default function AccountMenu({ lang }: { lang: string }) {
                 <a key={k} href={`${HOME_HREF[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]}account?tab=${k}`} onClick={() => setMenu(false)}
                   className="block px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{TC[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang].acc[k]}</a>
               ))}
-              <button type="button" onClick={() => { salvaMembro(null); setMenu(false) }}
+              {profilo && (
+                <label className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-line font-sans text-[13.5px] text-ink cursor-pointer">
+                  {TP[L].mostra}
+                  <input type="checkbox" checked={profilo.mostraOnline} onChange={e => salvaProfilo(membro.token, { mostraOnline: e.target.checked })} className="w-5 h-5 accent-[#0a7343] flex-none" />
+                </label>
+              )}
+              <button type="button" onClick={() => { salvaMembro(null); dimenticaProfilo(); setMenu(false) }}
                 className="w-full text-left px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary border-t border-line">{t.esci}</button>
             </div>
           )}

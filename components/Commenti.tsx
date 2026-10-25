@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
 import { leggiMembro, salvaMembro } from '@/lib/membro'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
+import Avatar from './Avatar'
+import { testoStato, type Stato } from '@/lib/presenza'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -17,6 +19,10 @@ export type Commento = {
   giu: number
   parent_id: string | null
   redazione?: boolean
+  // foto profilo e stato online dell'autore (lib/presenza.ts)
+  foto?: string | null
+  stato?: Stato
+  visto_at?: string | null
 }
 
 type Membro = { token: string; nome: string } | null
@@ -84,9 +90,6 @@ export const T: Record<string, Record<string, string>> = {
   },
 }
 
-function iniziali(nome: string): string {
-  return nome.split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
-}
 
 // card: la versione «La parola ai lettori» accanto alla colonna del parere (proposta B, 20.10.2026):
 // lo spunto della redazione passa alla colonna (evento 'spunto-articolo').
@@ -111,7 +114,8 @@ export default function Commenti({ slug, lang: langProp, card }: { slug: string;
   }, [])
 
   const carica = useCallback(() => {
-    fetch(`${ADMIN}/api/pubblico/commenti?articolo=${encodeURIComponent(slug)}`)
+    // con l'accesso fatto il gestionale aggiunge lo stato online degli autori
+    fetch(`${ADMIN}/api/pubblico/commenti?articolo=${encodeURIComponent(slug)}`, membro?.token ? { headers: { Authorization: `Bearer ${membro.token}` } } : undefined)
       .then(r => (r.ok ? r.json() : Promise.reject()))
       .then(senzaTrattinoDeep) // niente trattino lungo sul sito
       .then((d: { spunto?: string | null; commenti?: Commento[] }) => {
@@ -121,7 +125,7 @@ export default function Commenti({ slug, lang: langProp, card }: { slug: string;
         setStato('on')
       })
       .catch(() => setStato('off'))
-  }, [slug])
+  }, [slug, membro?.token])
 
   useEffect(() => { carica() }, [carica])
 
@@ -219,6 +223,8 @@ export function CommentoRiga({ c, figli, t, slug, membro, onCambia, extra }:
   const [su, setSu] = useState(c.su)
   const [giu, setGiu] = useState(c.giu)
   const [votato, setVotato] = useState<'su' | 'giu' | null>(null)
+  const lang = langFromPath(usePathname() || '/')
+  const statoTxt = c.redazione ? '' : testoStato(c.stato ? { stato: c.stato, visto_at: c.visto_at || null } : null, lang)
 
   function reagisci(voto: 'su' | 'giu') {
     if (votato) return
@@ -229,13 +235,15 @@ export function CommentoRiga({ c, figli, t, slug, membro, onCambia, extra }:
   return (
     <div className={c.parent_id ? 'pl-5 sm:pl-6 border-l-2 border-line' : ''}>
       <div className="flex items-start gap-3">
-        <span className={`w-9 h-9 rounded-full flex items-center justify-center font-cooper font-bold text-[13px] flex-none
-          ${c.redazione ? 'bg-primary text-white' : 'bg-line text-night'}`}>
-          {c.redazione ? 'T' : iniziali(c.nome)}
-        </span>
+        {c.redazione ? (
+          <span className="w-9 h-9 rounded-full flex items-center justify-center font-cooper font-bold text-[13px] flex-none bg-primary text-white">T</span>
+        ) : (
+          <Avatar nome={c.nome} foto={c.foto} stato={c.stato || null} size={36} titolo={statoTxt || undefined} />
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-cooper font-semibold text-[15px] text-ink">{c.redazione ? t.redazione : c.nome}</span>
+            {statoTxt && <span className={`font-sans text-[12px] font-semibold ${c.stato === 'online' ? 'text-[#15803d]' : 'text-[#b45309]'}`}>{statoTxt}</span>}
             {c.data && <span className="meta-text">{c.data}</span>}
           </div>
           <p className="font-sans text-[15px] leading-7 text-corpo mt-1 break-words">{c.testo}</p>

@@ -28,8 +28,8 @@ export function apriAccesso(modo: 'login' | 'registra' = 'registra', motivo?: Mo
 }
 
 /** Rimpicciolisce la foto nel browser (max lato px, JPEG) e la manda al server. */
-export async function caricaFoto(file: File, cartella: 'annunci' | 'profili' | 'club' | 'segnalazioni'): Promise<string> {
-  const lato = cartella === 'profili' ? 1000 : 1600
+export async function caricaFoto(file: File, cartella: 'annunci' | 'profili' | 'club' | 'segnalazioni' | 'membri'): Promise<string> {
+  const lato = cartella === 'membri' ? 600 : cartella === 'profili' ? 1000 : 1600
   const img = await new Promise<HTMLImageElement>((ok, ko) => {
     const u = URL.createObjectURL(file)
     const i = new Image()

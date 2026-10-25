@@ -6,6 +6,9 @@ import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
 import { api, formatPrezzo, dataBreve } from '@/lib/community'
 import { TC } from '@/lib/community-testi'
+import Avatar from '@/components/Avatar'
+import { leggiMembro } from '@/lib/membro'
+import { presenzaDi, testoStato, type Presenza } from '@/lib/presenza'
 import { FormAnnuncio, Segnala, campo, btnPieno, btnVuoto, type Annuncio } from './Annunci'
 
 const box = 'rounded-2xl border border-line bg-card p-5 sm:p-6'
@@ -84,9 +87,17 @@ export function Messaggi({ lang }: { lang: Lang }) {
   const m = t.msg
   const [conv, setConv] = useState<Conv[] | null>(null)
   const [aperta, setAperta] = useState<string | null>(null)
+  const [pres, setPres] = useState<Record<string, Presenza>>({})
 
   const carica = useCallback(() => { api('messaggi').then(r => setConv(r.dati.conversazioni || [])).catch(() => setConv([])) }, [])
   useEffect(() => { carica() }, [carica])
+  // foto e stato online di chi ti scrive (lib/presenza.ts), aggiornati ogni minuto
+  const ids = (conv || []).map(c => c.con).join(',')
+  useEffect(() => {
+    if (!ids) return
+    const leggi = () => presenzaDi(ids.split(','), leggiMembro()?.token).then(setPres).catch(() => {})
+    leggi(); const tm = setInterval(leggi, 60_000); return () => clearInterval(tm)
+  }, [ids])
 
   if (!conv) return <div className="text-meta">…</div>
   if (aperta) return <Conversazione con={aperta} lang={lang} onIndietro={() => { setAperta(null); carica() }} />
@@ -95,10 +106,13 @@ export function Messaggi({ lang }: { lang: Lang }) {
     <div className="rounded-2xl border border-line bg-card divide-y divide-line overflow-hidden">
       {conv.map(c => (
         <button key={c.con} type="button" onClick={() => setAperta(c.con)} className="w-full text-left px-5 py-4 hover:bg-primary/5 transition-colors flex items-start gap-3">
-          <span className="w-10 h-10 rounded-full bg-primary/10 text-primary font-cooper font-bold flex items-center justify-center flex-none">{(c.nome || '?').slice(0, 1).toUpperCase()}</span>
+          <Avatar nome={c.nome || '?'} foto={pres[c.con]?.foto} stato={pres[c.con]?.stato || null} size={40} />
           <span className="min-w-0 flex-1">
             <span className="flex items-center justify-between gap-3">
-              <span className={`font-cooper text-[15px] text-ink ${c.nonLetti ? 'font-bold' : 'font-semibold'}`}>{c.nome || '…'}</span>
+              <span className="min-w-0 truncate">
+                <span className={`font-cooper text-[15px] text-ink ${c.nonLetti ? 'font-bold' : 'font-semibold'}`}>{c.nome || '…'}</span>
+                {testoStato(pres[c.con], lang) && <span className={`ml-2 font-sans text-[12px] font-semibold ${pres[c.con]?.stato === 'online' ? 'text-[#15803d]' : 'text-[#b45309]'}`}>{testoStato(pres[c.con], lang)}</span>}
+              </span>
               <span className="meta-text !text-[12px] flex-none">{dataBreve(c.data, lang)}</span>
             </span>
             {c.annuncio && <span className="block font-sans text-[12px] text-meta truncate">{m.annuncio}: {c.annuncio}</span>}
