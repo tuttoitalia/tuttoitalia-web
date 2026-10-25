@@ -704,6 +704,35 @@ function Poster({ e, className, ratio, lato = 104 }: { e: Evento; className: str
   )
 }
 
+// Prossimi eventi in prima pagina (Cirano, 25.10.2026): le stesse righe del calendario, le prime
+// `quanti` non ancora passate (la pagina e' statica: il filtro sulla data gira nel browser), poi il
+// link a tutto il calendario. components/HomeLocale.tsx
+const PROSSIMI_TESTI: Record<Lang, { titolo: string; tutti: string }> = {
+  it: { titolo: 'Prossimi eventi', tutti: 'Scopri tutti i prossimi eventi' },
+  de: { titolo: 'Nächste Events', tutti: 'Alle nächsten Events entdecken' },
+  fr: { titolo: 'Prochains événements', tutti: 'Découvrir tous les prochains événements' },
+  en: { titolo: 'Upcoming events', tutti: 'Discover all upcoming events' },
+}
+export function ProssimiEventi({ eventi, lang, href, quanti = 2 }: { eventi: Evento[]; lang: Lang; href: string; quanti?: number }) {
+  const [oggi, setOggi] = useState('')
+  useEffect(() => { setOggi(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })) }, [])
+  const lista = eventi.filter(e => !oggi || (e.date || '') >= oggi).slice(0, quanti)
+  if (!lista.length) return null
+  const t = PROSSIMI_TESTI[lang]
+  return (
+    <LinguaCtx.Provider value={lang}>
+      <section aria-label={t.titolo} className="space-y-3">
+        <h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink">{t.titolo}</h2>
+        {lista.map(e => <CardRiga key={e.id} e={e} />)}
+        <Link href={href} className="inline-flex items-center gap-1.5 pt-1 font-sans font-bold text-[15px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline underline-offset-4">
+          {t.tutti}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </Link>
+      </section>
+    </LinguaCtx.Provider>
+  )
+}
+
 // --- Vista ELENCO (stile B, 20.10.2026) -------------------------------------
 // Giorno in grande a sinistra (mese in rosso, giorno della settimana e ora sotto),
 // locandina verticale, rubrica in rosso, titolo marcato, luogo con bandiera,

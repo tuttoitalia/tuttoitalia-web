@@ -5,7 +5,9 @@ import {
 } from '@/lib/content'
 import type { ZonaFascia } from '@/lib/regioni'
 import { coordArticolo, luogoArticolo } from '@/lib/luoghi-coord'
-import { dataEv, nomeCittaFiltro } from '@/lib/eventi-i18n'
+import { dataEv, nomeCittaFiltro, eventiPathL } from '@/lib/eventi-i18n'
+import { tuttiEventi, eventoInLingua } from '@/lib/eventi'
+import { ProssimiEventi } from '@/components/EventiCalendario'
 import DallaTuaRegione, { type CardRegione } from '@/components/DallaTuaRegione'
 import ArticleCard from '@/components/ArticleCard'
 import HomeLavoro from '@/components/lavoro/HomeLavoro'
@@ -230,6 +232,14 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
   // si prendono le successive notizie locali non ancora mostrate.
   const inPrimaPagina = new Set<string>([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
+  // Prossimi eventi in Svizzera per il riquadro sopra «Ultime News» (telefono): qualcuno in piu',
+  // il browser toglie quelli gia' passati dopo la build. Senza descrizione: non serve alla riga.
+  const oggiBuild = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+  let prossimiEventi: ReturnType<typeof tuttiEventi> = []
+  try {
+    prossimiEventi = tuttiEventi().filter(e => e.country === 'Svizzera' && (e.date || '') >= oggiBuild).slice(0, 8)
+      .map(e => ({ ...eventoInLingua(e, lang), description: null }))
+  } catch { prossimiEventi = [] }
   const slimCard = (a: Articolo): CardRegione => {
     const { src, pos, posM, arM } = fotoCard45(a)
     const f = src === a.image ? a.focus_image : a.focus_thumb
@@ -286,6 +296,14 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                 {featured && (
                   <div className="lg:self-start lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
                     <LeadB a={featured} />
+                  </div>
+                )}
+
+                {/* Telefono (Cirano, 25.10.2026): i prossimi due eventi in Svizzera, come nel calendario,
+                    prima di «Ultime News», poi il link a tutti gli eventi */}
+                {prossimiEventi.length > 0 && (
+                  <div className="md:hidden">
+                    <ProssimiEventi eventi={prossimiEventi} lang={lang} href={eventiPathL(lang)} />
                   </div>
                 )}
 
