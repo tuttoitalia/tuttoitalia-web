@@ -237,7 +237,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const oggiBuild = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
   let prossimiEventi: ReturnType<typeof tuttiEventi> = []
   try {
-    prossimiEventi = tuttiEventi().filter(e => e.country === 'Svizzera' && (e.date || '') >= oggiBuild).slice(0, 8)
+    // solo concerti e spettacoli comici (Cirano, 25.10.2026)
+    prossimiEventi = tuttiEventi().filter(e => e.country === 'Svizzera' && (e.category === 'Concerto' || e.category === 'Spettacolo comico') && (e.date || '') >= oggiBuild).slice(0, 8)
       .map(e => ({ ...eventoInLingua(e, lang), description: null }))
   } catch { prossimiEventi = [] }
   const slimCard = (a: Articolo): CardRegione => {
