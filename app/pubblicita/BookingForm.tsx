@@ -20,6 +20,8 @@ const ICONE_OBIETTIVI: Record<Obiettivo, string> = {
   evento: 'M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3zM14 4v12',
   marca: 'M3 10l2-6h14l2 6M4 10v10h16V10M3 10h18M9 20v-6h6v6',
   prodotto: 'M20 12l-8 8-9-9V3h8zM7.5 7.5h.01',
+  apertura: 'M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6',
+  giubileo: 'M3.5 5h17v15.5h-17zM8 3v4M16 3v4M3.5 10h17M9 15h6',
   personale: 'M16 20v-2a4 4 0 0 0-8 0v2M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 20v-1.5a3 3 0 0 0-2.5-3M4 20v-1.5a3 3 0 0 1 2.5-3',
 }
 const Freccia = ({ d }: { d: string }) => (
@@ -93,7 +95,8 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
       if (grande) voci.push(ff.voci.prodottoNewsletter)
     } else if (obiettivo === 'personale') {
       voci.push(...(LAVORO_PUBBLICO ? ff.voci.personale : ff.voci.personaleSenzaBacheca))
-    } else if (obiettivo === 'marca') {
+    } else if (obiettivo === 'marca' || obiettivo === 'apertura' || obiettivo === 'giubileo') {
+      // apertura e giubileo: stessa proposta di «far conoscere l'azienda» (articolo, banner, social)
       voci.push(...ff.voci.marca)
       if (!piccolo) voci.push(ff.voci.marcaSocial)
     }

@@ -7,7 +7,7 @@
 
 export type LinguaPubb = 'it' | 'de' | 'fr' | 'en'
 
-export type Obiettivo = 'evento' | 'marca' | 'prodotto' | 'personale'
+export type Obiettivo = 'evento' | 'marca' | 'prodotto' | 'apertura' | 'giubileo' | 'personale'
 
 export type TestiPubb = {
   locale: string
@@ -124,7 +124,9 @@ const it: TestiPubb = {
     obiettivi: [
       { v: 'evento', t: 'Vendere biglietti per un evento', s: 'concerto, spettacolo, festa' },
       { v: 'marca', t: 'Far conoscere la mia azienda', s: 'marchio, negozio, ristorante, servizio' },
-      { v: 'prodotto', t: "Lanciare un prodotto o un'offerta", s: 'novità, promozione, apertura' },
+      { v: 'prodotto', t: "Lanciare un prodotto o un'offerta", s: 'novità, promozione' },
+      { v: 'apertura', t: "Aprire un negozio o un'attività", s: 'inaugurazione, nuova sede, nuovo locale' },
+      { v: 'giubileo', t: 'Giubileo aziendale', s: 'anniversario: 10, 25, 50 anni di attività' },
       { v: 'personale', t: 'Trovare personale', s: 'offerte di lavoro per italofoni' },
     ],
     aiutoPersonalePrima: "Per un'offerta di lavoro c'è la ",
@@ -284,7 +286,9 @@ const de: TestiPubb = {
     obiettivi: [
       { v: 'evento', t: 'Tickets für einen Event verkaufen', s: 'Konzert, Show, Fest' },
       { v: 'marca', t: 'Mein Unternehmen bekannt machen', s: 'Marke, Geschäft, Restaurant, Dienstleistung' },
-      { v: 'prodotto', t: 'Ein Produkt oder Angebot lancieren', s: 'Neuheit, Aktion, Eröffnung' },
+      { v: 'prodotto', t: 'Ein Produkt oder Angebot lancieren', s: 'Neuheit, Aktion' },
+      { v: 'apertura', t: 'Ein Geschäft oder Lokal eröffnen', s: 'Eröffnung, neuer Standort, neues Lokal' },
+      { v: 'giubileo', t: 'Firmenjubiläum', s: 'Jubiläum: 10, 25, 50 Jahre' },
       { v: 'personale', t: 'Personal finden', s: 'Stellenangebote für Italienischsprachige' },
     ],
     aiutoPersonalePrima: 'Für ein Stellenangebot gibt es die ',
@@ -435,7 +439,9 @@ const fr: TestiPubb = {
     obiettivi: [
       { v: 'evento', t: 'Vendre des billets pour un événement', s: 'concert, spectacle, fête' },
       { v: 'marca', t: 'Faire connaître mon entreprise', s: 'marque, magasin, restaurant, service' },
-      { v: 'prodotto', t: 'Lancer un produit ou une offre', s: 'nouveauté, promotion, ouverture' },
+      { v: 'prodotto', t: 'Lancer un produit ou une offre', s: 'nouveauté, promotion' },
+      { v: 'apertura', t: 'Ouvrir un commerce ou une activité', s: 'inauguration, nouveau site, nouveau local' },
+      { v: 'giubileo', t: 'Anniversaire d’entreprise', s: 'jubilé : 10, 25, 50 ans d’activité' },
       { v: 'personale', t: 'Trouver du personnel', s: 'offres d’emploi pour italophones' },
     ],
     aiutoPersonalePrima: 'Pour une offre d’emploi, il y a la rubrique ',
@@ -586,7 +592,9 @@ const en: TestiPubb = {
     obiettivi: [
       { v: 'evento', t: 'Sell tickets for an event', s: 'concert, show, party' },
       { v: 'marca', t: 'Make my business known', s: 'brand, shop, restaurant, service' },
-      { v: 'prodotto', t: 'Launch a product or an offer', s: 'new product, promotion, opening' },
+      { v: 'prodotto', t: 'Launch a product or an offer', s: 'new product, promotion' },
+      { v: 'apertura', t: 'Open a shop or business', s: 'grand opening, new location, new venue' },
+      { v: 'giubileo', t: 'Company anniversary', s: 'jubilee: 10, 25, 50 years in business' },
       { v: 'personale', t: 'Find staff', s: 'job offers for Italian speakers' },
     ],
     aiutoPersonalePrima: 'For a job offer there is the ',
