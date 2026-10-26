@@ -362,7 +362,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'
             allargarsi, cosi' una frase come quella dell'articolo sulla
             settimana bianca ci sta su una riga sola invece di spezzarsi. */}
-        <div className="max-w-[1180px] mx-auto text-center px-3.5 sm:px-10 pt-5 pb-8">
+        <div className="max-w-[1180px] mx-auto text-center px-3.5 sm:px-10 pt-5 pb-3 sm:pb-8">
           {a.category_name && a.category_slug && (
             <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
               {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
