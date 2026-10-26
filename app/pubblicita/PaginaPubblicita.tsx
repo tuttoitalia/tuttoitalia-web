@@ -2,6 +2,7 @@
 // app/fr/publicite, app/en/advertising).
 import { PUBBLICITA_HREF } from '@/lib/i18n'
 import BookingForm from './BookingForm'
+import PropostaPopup from './PropostaPopup'
 import { TESTI_PUBB, type LinguaPubb } from './testi'
 import './pubblicita.css'
 import BoxDiventaMP, { linkDiventaMP, testoBreveMP } from '@/components/media-partner/BoxDiventaMP'
@@ -160,7 +161,7 @@ export default function PaginaPubblicita({ lang, premium = false }: { lang: Ling
             <p className="pocchiello">{t.richiesta.occhiello}</p>
             <h2 id="t-richiesta">{t.richiesta.titolo}</h2>
             <p className="pintro">{t.richiesta.intro}</p>
-            <a className="pbtn" href="#richiesta">{t.hero.cta}</a>
+            <PropostaPopup lang={lang} testo={t.hero.cta} />
           </div>
           <div>
             <ul className="pperche">

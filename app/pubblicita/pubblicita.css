@@ -357,3 +357,22 @@
   .padv .pquiz .pdomanda { font-size: 27px; }
   .padv .prichiesta--contatti .pbtn { width: 100%; }
 }
+
+/* ---------- Finestra con il questionario (bottone della sezione in basso) ---------- */
+.padv .ppopup {
+  width: min(560px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px);
+  margin: auto; padding: 0; border: 0; background: transparent; overflow: visible;
+}
+.padv .ppopup::backdrop { background: rgba(20, 18, 17, .72); backdrop-filter: blur(3px); }
+.padv .ppopup__corpo { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; border-radius: 22px; }
+.padv .ppopup .pmodulo { box-shadow: 0 34px 70px -20px rgba(0, 0, 0, .7); padding-top: 30px; }
+.padv .ppopup .ppassi-testa { padding-right: 44px; }
+.padv .ppopup__x {
+  position: absolute; top: 14px; right: 14px; z-index: 2; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; border: 1px solid #e1dcd2; background: #fff; color: #131313; cursor: pointer;
+}
+.padv .ppopup__x:hover { background: #f4f2ee; }
+@media (max-width: 560px) {
+  .padv .ppopup .pmodulo { padding: 24px 16px 20px; }
+  .padv .ppopup__x { top: 10px; right: 10px; }
+}

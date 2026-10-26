@@ -26,7 +26,7 @@ const Freccia = ({ d }: { d: string }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 )
 
-export default function BookingForm({ lang = 'it', premium = false }: { lang?: LinguaPubb; premium?: boolean }) {
+export default function BookingForm({ lang = 'it', premium = false, idp = '' }: { lang?: LinguaPubb; premium?: boolean; idp?: string }) {
   const t = TESTI_PUBB[lang] ?? TESTI_PUBB.it
   const f = t.form
   // La redazione legge sempre in italiano: obiettivo, zone, rubriche e proposta
@@ -278,8 +278,8 @@ export default function BookingForm({ lang = 'it', premium = false }: { lang?: L
             {/* 2. pubblico */}
             <fieldset className="ppasso" data-passo="2" hidden={passo !== 2}>
               <legend className="pdomanda">{f.d2}</legend>
-              <p className="psotto" id="pz-dove">{f.dove}</p>
-              <div className="pscelte" role="group" aria-labelledby="pz-dove">
+              <p className="psotto" id={`${idp}pz-dove`}>{f.dove}</p>
+              <div className="pscelte" role="group" aria-labelledby={`${idp}pz-dove`}>
                 {f.zone.map(z => (
                   <label className="pscelta" key={z}>
                     <input type="checkbox" name="zona" value={z} checked={zone.includes(z)} onChange={e => cambiaZona(z, e.target.checked)} />
@@ -287,8 +287,8 @@ export default function BookingForm({ lang = 'it', premium = false }: { lang?: L
                   </label>
                 ))}
               </div>
-              <p className="psotto" id="pz-int">{f.interessi}</p>
-              <div className="pscelte" role="group" aria-labelledby="pz-int">
+              <p className="psotto" id={`${idp}pz-int`}>{f.interessi}</p>
+              <div className="pscelte" role="group" aria-labelledby={`${idp}pz-int`}>
                 {f.rubricheScelta.map(r => (
                   <label className="pscelta" key={r}>
                     <input type="checkbox" name="rubrica" value={r} checked={rubriche.includes(r)} onChange={e => cambiaRubrica(r, e.target.checked)} />
@@ -303,16 +303,16 @@ export default function BookingForm({ lang = 'it', premium = false }: { lang?: L
               <legend className="pdomanda">{f.d3}</legend>
               <div className="pcampi">
                 <div className="pcampo">
-                  <label htmlFor="pb-dal">{f.dal}</label>
-                  <input id="pb-dal" type="date" value={dal} onChange={e => setDal(e.target.value)} />
+                  <label htmlFor={`${idp}pb-dal`}>{f.dal}</label>
+                  <input id={`${idp}pb-dal`} type="date" value={dal} onChange={e => setDal(e.target.value)} />
                 </div>
                 <div className="pcampo">
-                  <label htmlFor="pb-al">{f.al}</label>
-                  <input id="pb-al" type="date" value={al} min={dal || undefined} onChange={e => setAl(e.target.value)} />
+                  <label htmlFor={`${idp}pb-al`}>{f.al}</label>
+                  <input id={`${idp}pb-al`} type="date" value={al} min={dal || undefined} onChange={e => setAl(e.target.value)} />
                 </div>
               </div>
-              <p className="psotto" id="pz-budget">{f.budgetT}</p>
-              <div className="popzioni popzioni--quattro" role="radiogroup" aria-labelledby="pz-budget">
+              <p className="psotto" id={`${idp}pz-budget`}>{f.budgetT}</p>
+              <div className="popzioni popzioni--quattro" role="radiogroup" aria-labelledby={`${idp}pz-budget`}>
                 {f.budget.map(b => (
                   <label className="popz popz--piccola" key={b.v}>
                     <input type="radio" name="budget" value={b.v} checked={budget === b.v} onChange={() => { setBudget(b.v); setNonSo(false); setErrore('') }} />
@@ -343,24 +343,24 @@ export default function BookingForm({ lang = 'it', premium = false }: { lang?: L
               <p className="psotto">{f.aChi}</p>
               <div className="pcampi">
                 <div className="pcampo">
-                  <label htmlFor="pb-nome">{f.nome}</label>
-                  <input id="pb-nome" autoComplete="name" placeholder={f.nomePh} value={nome} onChange={e => setNome(e.target.value)} required />
+                  <label htmlFor={`${idp}pb-nome`}>{f.nome}</label>
+                  <input id={`${idp}pb-nome`} autoComplete="name" placeholder={f.nomePh} value={nome} onChange={e => setNome(e.target.value)} required />
                 </div>
                 <div className="pcampo">
-                  <label htmlFor="pb-azienda">{f.azienda}</label>
-                  <input id="pb-azienda" autoComplete="organization" placeholder={f.aziendaPh} value={azienda} onChange={e => setAzienda(e.target.value)} />
+                  <label htmlFor={`${idp}pb-azienda`}>{f.azienda}</label>
+                  <input id={`${idp}pb-azienda`} autoComplete="organization" placeholder={f.aziendaPh} value={azienda} onChange={e => setAzienda(e.target.value)} />
                 </div>
                 <div className="pcampo">
-                  <label htmlFor="pb-email">{f.email}</label>
-                  <input id="pb-email" type="email" inputMode="email" autoComplete="email" placeholder={f.emailPh} value={email} onChange={e => setEmail(e.target.value)} required />
+                  <label htmlFor={`${idp}pb-email`}>{f.email}</label>
+                  <input id={`${idp}pb-email`} type="email" inputMode="email" autoComplete="email" placeholder={f.emailPh} value={email} onChange={e => setEmail(e.target.value)} required />
                 </div>
                 <div className="pcampo">
-                  <label htmlFor="pb-tel">{f.tel}</label>
-                  <input id="pb-tel" type="tel" autoComplete="tel" placeholder={f.telPh} value={tel} onChange={e => setTel(e.target.value)} />
+                  <label htmlFor={`${idp}pb-tel`}>{f.tel}</label>
+                  <input id={`${idp}pb-tel`} type="tel" autoComplete="tel" placeholder={f.telPh} value={tel} onChange={e => setTel(e.target.value)} />
                 </div>
                 <div className="pcampo pcampo--largo">
-                  <label htmlFor="pb-msg">{f.msg}</label>
-                  <textarea id="pb-msg" placeholder={f.msgPh} value={msg} onChange={e => setMsg(e.target.value)} />
+                  <label htmlFor={`${idp}pb-msg`}>{f.msg}</label>
+                  <textarea id={`${idp}pb-msg`} placeholder={f.msgPh} value={msg} onChange={e => setMsg(e.target.value)} />
                 </div>
               </div>
             </fieldset>
