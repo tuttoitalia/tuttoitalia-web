@@ -36,6 +36,9 @@ export type TestiPubb = {
     aiutoPersonaleSenzaLink: string
     d2: string; dove: string; zone: string[]; zonaTutta: string; zonaItalia: string
     interessi: string; rubricheScelta: string[]
+    // passo 2 con cartina e raggio (variante C, Cirano 26.10.2026)
+    mappa: { perRaggio: string; perZone: string; capComune: string; esempio: string; scrivi: string; nonTrovato: string; centro: string; km: string
+      raggio: (luogo: string, km: number) => string; nessuna: string; aria: string; tocca: string; raggioKm: string }
     d3: string; dal: string; al: string; budgetT: string
     budget: { v: string; t: string }[]; chf: string; nonSo: string
     d4: string; aChi: string
@@ -139,6 +142,8 @@ const it: TestiPubb = {
     zonaTutta: 'Tutta la Svizzera',
     zonaItalia: 'Italia',
     interessi: 'Interessi',
+    mappa: { perRaggio: 'Per raggio', perZone: 'Per zone', capComune: 'CAP o comune', esempio: 'es. 8001 Zurigo', scrivi: 'Scrivi un CAP o un comune', nonTrovato: 'Nessun comune trovato', centro: 'Centro del raggio', km: 'km',
+      raggio: (l, k) => `${l} · entro ${k} km`, nessuna: 'Nessuna zona scelta', aria: 'Cartina della Svizzera con il pubblico scelto', tocca: 'Tocca una regione sulla cartina per aggiungerla o toglierla.', raggioKm: 'Raggio in chilometri' },
     rubricheScelta: ['Eventi', 'Musica', 'Gastronomia', 'Motori', 'Turismo', 'Imprese', 'Wellness & Salute', 'Sport'],
     d3: 'Quando e con quale budget?',
     dal: 'Dal',
@@ -301,6 +306,8 @@ const de: TestiPubb = {
     zonaTutta: 'Ganze Schweiz',
     zonaItalia: 'Italien',
     interessi: 'Interessen',
+    mappa: { perRaggio: 'Nach Umkreis', perZone: 'Nach Regionen', capComune: 'PLZ oder Gemeinde', esempio: 'z. B. 8001 Zürich', scrivi: 'Geben Sie eine PLZ oder Gemeinde ein', nonTrovato: 'Keine Gemeinde gefunden', centro: 'Mittelpunkt', km: 'km',
+      raggio: (l, k) => `${l} · bis ${k} km`, nessuna: 'Keine Region gewählt', aria: 'Schweizer Karte mit dem gewählten Publikum', tocca: 'Tippen Sie auf eine Region der Karte, um sie hinzuzufügen oder zu entfernen.', raggioKm: 'Umkreis in Kilometern' },
     rubricheScelta: ['Veranstaltungen', 'Musik', 'Gastronomie', 'Motoren', 'Tourismus', 'Unternehmen', 'Wellness', 'Sport'],
     d3: 'Wann und mit welchem Budget?',
     dal: 'Ab',
@@ -454,6 +461,8 @@ const fr: TestiPubb = {
     zonaTutta: 'Toute la Suisse',
     zonaItalia: 'Italie',
     interessi: 'Centres d’intérêt',
+    mappa: { perRaggio: 'Par rayon', perZone: 'Par régions', capComune: 'NPA ou commune', esempio: 'p. ex. 1003 Lausanne', scrivi: 'Indiquez un NPA ou une commune', nonTrovato: 'Aucune commune trouvée', centro: 'Centre du rayon', km: 'km',
+      raggio: (l, k) => `${l} · jusqu’à ${k} km`, nessuna: 'Aucune région choisie', aria: 'Carte de la Suisse avec le public choisi', tocca: 'Touchez une région de la carte pour l’ajouter ou la retirer.', raggioKm: 'Rayon en kilomètres' },
     rubricheScelta: ['Événements', 'Musique', 'Gastronomie', 'Moteurs', 'Tourisme', 'Entreprises', 'Wellness', 'Sport'],
     d3: 'Quand et avec quel budget ?',
     dal: 'Du',
@@ -607,6 +616,8 @@ const en: TestiPubb = {
     zonaTutta: 'All of Switzerland',
     zonaItalia: 'Italy',
     interessi: 'Interests',
+    mappa: { perRaggio: 'By radius', perZone: 'By region', capComune: 'Postcode or town', esempio: 'e.g. 8001 Zurich', scrivi: 'Enter a postcode or town', nonTrovato: 'No town found', centro: 'Radius centre', km: 'km',
+      raggio: (l, k) => `${l} · within ${k} km`, nessuna: 'No region chosen', aria: 'Map of Switzerland with the chosen audience', tocca: 'Tap a region on the map to add or remove it.', raggioKm: 'Radius in kilometres' },
     rubricheScelta: ['Events', 'Music', 'Gastronomy', 'Motors', 'Tourism', 'Business', 'Wellness', 'Sports'],
     d3: 'When and with what budget?',
     dal: 'From',

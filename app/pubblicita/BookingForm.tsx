@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { TESTI_PUBB, type LinguaPubb, type Obiettivo } from './testi'
+import PubblicoMappa, { type Centro } from './PubblicoMappa'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 const MAIL = 'pubblicita@tuttoitalia.ch'
@@ -39,6 +40,10 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
   const [obiettivo, setObiettivo] = useState<Obiettivo | ''>('')
   const [zone, setZone] = useState<string[]>([f.zonaTutta])
   const [rubriche, setRubriche] = useState<string[]>([])
+  // raggio attorno a un comune (passo 2 con cartina, 26.10.2026)
+  const [modo, setModo] = useState<'raggio' | 'zone'>('raggio')
+  const [centro, setCentro] = useState<Centro | null>(null)
+  const [km, setKm] = useState(25)
   const [dal, setDal] = useState('')
   const [al, setAl] = useState('')
   const [budget, setBudget] = useState('')
@@ -73,7 +78,8 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
     if (!box) return
     const attivo = document.activeElement
     if (attivo && box.contains(attivo)) {
-      const primo = box.querySelector<HTMLInputElement>(`.ppasso[data-passo="${passo}"] input`)
+      // al passo 2 il fuoco va su «Per raggio», non sul campo CAP: niente tastiera che si apre da sola
+      const primo = box.querySelector<HTMLElement>(passo === 2 ? `.ppasso[data-passo="2"] .pseg button` : `.ppasso[data-passo="${passo}"] input`)
       primo?.focus()
     }
   }, [passo])
@@ -103,7 +109,8 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
     return voci
   }
   const voci = vociDi(f)
-  const doveTxt = zone.length ? zone.join(', ') : f.zonaTutta
+  const perRaggio = modo === 'raggio' && !!centro
+  const doveTxt = perRaggio ? f.mappa.raggio(`${centro!.cap} ${centro!.nome}`, km) : zone.length ? zone.join(', ') : f.zonaTutta
   const cosaTxt = rubriche.length ? rubriche.join(', ') : f.prop.tutteRubriche
   const fmtIn = (v: string, locale: string) =>
     v ? new Date(v + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
@@ -173,7 +180,7 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
     const fmtIt = (v: string) => fmtIn(v, TESTI_PUBB.it.locale)
     const vociIt = vociDi(fIt)
     const obiettivoTxt = fIt.obiettivi.find(o => o.v === obiettivo)?.t || ''
-    const doveIt = zone.length ? inIt(zone, f.zone, fIt.zone).join(', ') : fIt.zonaTutta
+    const doveIt = perRaggio ? fIt.mappa.raggio(`${centro!.cap} ${centro!.nome}`, km) : zone.length ? inIt(zone, f.zone, fIt.zone).join(', ') : fIt.zonaTutta
     const cosaIt = rubriche.length ? inIt(rubriche, f.rubricheScelta, fIt.rubricheScelta).join(', ') : fIt.prop.tutteRubriche
     const dati = [
       `Lingua: ${lang}`,
@@ -281,24 +288,8 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
             {/* 2. pubblico */}
             <fieldset className="ppasso" data-passo="2" hidden={passo !== 2}>
               <legend className="pdomanda">{f.d2}</legend>
-              <p className="psotto" id={`${idp}pz-dove`}>{f.dove}</p>
-              <div className="pscelte" role="group" aria-labelledby={`${idp}pz-dove`}>
-                {f.zone.map(z => (
-                  <label className="pscelta" key={z}>
-                    <input type="checkbox" name="zona" value={z} checked={zone.includes(z)} onChange={e => cambiaZona(z, e.target.checked)} />
-                    <span>{z}</span>
-                  </label>
-                ))}
-              </div>
-              <p className="psotto" id={`${idp}pz-int`}>{f.interessi}</p>
-              <div className="pscelte" role="group" aria-labelledby={`${idp}pz-int`}>
-                {f.rubricheScelta.map(r => (
-                  <label className="pscelta" key={r}>
-                    <input type="checkbox" name="rubrica" value={r} checked={rubriche.includes(r)} onChange={e => cambiaRubrica(r, e.target.checked)} />
-                    <span>{r}</span>
-                  </label>
-                ))}
-              </div>
+              <PubblicoMappa idp={idp} visibile={passo === 2} f={f} zone={zone} setZone={setZone} cambiaZona={cambiaZona} rubriche={rubriche} cambiaRubrica={cambiaRubrica}
+                modo={modo} setModo={setModo} centro={centro} setCentro={setCentro} km={km} setKm={setKm} />
             </fieldset>
 
             {/* 3. periodo e budget */}

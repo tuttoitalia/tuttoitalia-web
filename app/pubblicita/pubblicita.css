@@ -376,3 +376,66 @@
   .padv .ppopup .pmodulo { padding: 24px 16px 20px; }
   .padv .ppopup__x { top: 10px; right: 10px; }
 }
+/* ---------- Passo 2 con cartina e raggio (variante C, 26.10.2026: PubblicoMappa.tsx) ---------- */
+.padv .pmappa { container-type: inline-size; }
+.padv .pmappa__filtri { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 28px; }
+@container (min-width: 620px) {
+  .padv .pmappa__filtri { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; }
+  .padv .pmappa__filtri .psotto { margin-top: 0; }
+  .padv .pscelte--riga { flex-wrap: wrap !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+}
+.padv .pseg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 16px; background: var(--p-superficie); border: 1px solid rgb(var(--line)); }
+.padv .pseg button { height: 44px; border: 0; border-radius: 12px; background: transparent; font: 700 15px var(--p-testo); color: rgb(var(--meta)); cursor: pointer; transition: background .15s, color .15s; }
+.padv .pseg button.on { background: rgb(var(--card)); color: rgb(var(--ink)); box-shadow: 0 2px 10px -2px rgb(0 0 0 / .18); }
+.padv .praggio { margin-top: 14px; }
+.padv .praggio__riga { display: flex; gap: 10px; align-items: stretch; }
+.padv .praggio__campo { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px 14px; border-radius: var(--p-r); border: 1.5px solid rgb(var(--line)); background: var(--p-campo); }
+.padv .praggio__campo:focus-within { border-color: var(--p-verde); }
+.padv .praggio__campo label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--meta)); }
+.padv .praggio__campo input { border: 0; background: transparent; padding: 2px 0 0; font: 500 16px var(--p-testo); color: rgb(var(--ink)); outline: none; min-width: 0; }
+.padv .praggio__lista { position: absolute; left: -1.5px; right: -1.5px; top: calc(100% + 6px); z-index: 30; margin: 0; padding: 6px; list-style: none; border-radius: var(--p-r); border: 1px solid rgb(var(--line)); background: rgb(var(--card)); box-shadow: var(--p-ombra); }
+.padv .praggio__lista button { width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; font: 15px var(--p-testo); color: rgb(var(--ink)); cursor: pointer; }
+.padv .praggio__lista button.on, .padv .praggio__lista button:hover { background: var(--p-superficie); }
+.padv .praggio__lista b { display: inline-block; min-width: 3.2em; color: var(--p-verde); }
+.padv .praggio__km { flex: none; width: 92px; border-radius: var(--p-r); background: var(--p-verde); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.padv .praggio__km b { font: 700 30px/1 var(--p-titoli); }
+.padv .praggio__km span { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.padv .praggio__stato { margin: 6px 0 0; font-size: 13px; color: rgb(var(--meta)); }
+.padv .praggio__stato.ok { color: var(--p-verde); font-weight: 600; }
+.padv .praggio__barra { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 6px; margin: 18px 0 0; border-radius: 99px; outline: none;
+  background: linear-gradient(90deg, var(--p-verde) var(--p), rgb(var(--line)) var(--p)); }
+.padv .praggio__barra::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--p-verde); border: 4px solid #fff; box-shadow: 0 3px 10px rgb(10 115 67 / .45); cursor: grab; }
+.padv .praggio__barra::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--p-verde); border: 4px solid #fff; box-shadow: 0 3px 10px rgb(10 115 67 / .45); cursor: grab; }
+.padv .praggio__barra:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--p-verde); outline-offset: 2px; }
+.padv .praggio__scala { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: rgb(var(--meta)); }
+.padv .pscelte--zone { margin-top: 14px; }
+/* interessi su telefono: una riga che scorre */
+@container (max-width: 619px) {
+  .padv .pscelte--riga { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 0 18px 2px; }
+  .padv .pscelte--riga::-webkit-scrollbar { display: none; }
+  .padv .pscelte--riga .pscelta { flex: none; }
+}
+.padv .pmappa__carta { position: relative; margin: 22px -30px 0; background: #e9f0ee; }
+:root[data-theme="dark"] .padv .pmappa__carta { background: #14201d; }
+.padv .pmappa__carta svg { display: block; width: 100%; height: auto; max-height: 560px; }
+.padv .pm-vicini { fill: #f4f1ea; stroke: #d9d2c6; stroke-width: 1.2; }
+.padv .pm-zona { fill: #ddd5c8; stroke: #fff; stroke-width: 1.4; cursor: pointer; transition: fill .2s; }
+.padv .pm-zona:hover { fill: #cfc5b5; }
+.padv .pm-zona.on { fill: var(--p-verde); }
+.padv .pm-zona.on:hover { fill: #0c8a50; }
+.padv .pm-laghi { fill: #bcd8e6; pointer-events: none; }
+.padv .pm-nome { font: 700 22px var(--p-titoli); letter-spacing: .03em; text-transform: uppercase; fill: #6b645d; pointer-events: none; }
+.padv .pm-nome.on { fill: #fff; }
+.padv .pm-raggio { fill: rgb(10 115 67 / .18); stroke: var(--p-verde); stroke-width: 3.5; pointer-events: none; transition: r .15s; }
+.padv .pm-punto { fill: rgb(var(--primary)); stroke: #fff; stroke-width: 4; pointer-events: none; }
+:root[data-theme="dark"] .padv .pm-vicini { fill: #1c1a18; stroke: #2c2926; }
+:root[data-theme="dark"] .padv .pm-zona { fill: #3a3531; stroke: #14201d; }
+:root[data-theme="dark"] .padv .pm-zona.on { fill: #16a34a; }
+:root[data-theme="dark"] .padv .pm-laghi { fill: #1d3a4a; }
+:root[data-theme="dark"] .padv .pm-nome { fill: #b8b1a8; }
+:root[data-theme="dark"] .padv .pm-nome.on { fill: #052e16; }
+.padv .pmappa__riepilogo { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 24px);
+  padding: 8px 13px; border-radius: 99px; background: rgb(255 255 255 / .95); box-shadow: 0 4px 14px rgb(0 0 0 / .12); font-size: 13.5px; font-weight: 600; color: #15110F; }
+.padv .pmappa__riepilogo i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--p-verde); }
+.padv .pmappa__nota { margin: 10px 0 0; font-size: 13px; color: rgb(var(--meta)); }
+@media (max-width: 560px) { .padv .pmappa__carta { margin: 20px -18px 0; } }
