@@ -1,12 +1,12 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { eventiPathL } from '@/lib/eventi-i18n'
-import { tutteTag, tagBySlug, articoliByTag, linguaTag, tagIndicizzabile, tagInfo, tagCollegati, fmtData, leggiDi, diAutore, type Articolo, type Lang } from '@/lib/content'
-import { stileFotoNonIngrandita, CENTRO } from '@/lib/foto-focus'
+import { tutteTag, tagBySlug, articoliByTag, linguaTag, tagIndicizzabile, tagInfo, tagCollegati, fmtData, type Articolo, type Lang } from '@/lib/content'
 import BannerSlot from '@/components/BannerSlot'
-import { imgProps } from '@/lib/img'
 import { schemaRaccolta, ldJson } from '@/lib/schema'
+import { varianteTag } from '@/lib/test-tag'
+import { TestataB, ListaB, TestataC, ListaC } from '@/components/tag/ArticoliTag'
+import MisuraTestTag from '@/components/tag/MisuraTestTag'
 
 export function generateStaticParams() {
   return tutteTag().map(t => ({ slug: t.slug }))
@@ -102,41 +102,7 @@ function tagliaDescr(t: string): string {
   if (frase && frase.length >= 80) return frase
   return t.slice(0, 157).replace(/\s+\S*$/, '') + '…'
 }
-const COLLEGATI: Record<Lang, string> = {
-  it: 'Argomenti collegati', de: 'Verwandte Themen', fr: 'Sujets liés', en: 'Related topics',
-}
 
-const ARTICOLI_SU: Record<Lang, string> = {
-  it: 'Articoli su', de: 'Artikel über', fr: 'Articles sur', en: 'Articles about',
-}
-
-// Riga orizzontale "wide-post", come nelle pagine rubrica
-function WideRow({ a, eager = false }: { a: Articolo; eager?: boolean }) {
-  // foto grande originale (Cirano, 20.10.2026: niente copertine piccole sgranate); il gestionale sceglie il taglio sulla stessa foto
-  const img = a.thumb || a.image
-  return (
-    <div className="grid md:grid-cols-2 gap-x-[29px] gap-y-4 items-center border-b border-line pb-8 md:pb-[45px] mt-8 md:mt-10">
-      <Link href={`/news/${a.slug}`} className="block zoom-foto">
-        {img && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 768px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} className="w-full max-h-[350px] object-cover" style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.tag_pos || CENTRO })} />
-        )}
-      </Link>
-      <div>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {a.category_name && <span className="uppercase-cat">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-          {a.author && <span className="meta-text">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-          <span className="meta-text">{fmtData(a.date, a.lang)}</span>
-        </div>
-        <Link href={`/news/${a.slug}`} className="block group">
-          <h3 className="font-cooper font-semibold text-ink text-[20px] leading-6 sm:text-[24px] sm:leading-7 mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
-          {a.subtitle && <p className="font-sans text-[15px] leading-[22px] text-corpo line-clamp-3 mb-2">{a.subtitle}</p>}
-        </Link>
-        <Link href={`/news/${a.slug}`} className="leggi">{leggiDi(a)}</Link>
-      </div>
-    </div>
-  )
-}
 
 export default async function TagPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -144,6 +110,7 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
   if (!tag) notFound()
   const tagArts = articoliByTag(slug)
   const lang = linguaPagina(slug, tagArts)
+  const variante = varianteTag(slug)
   // Una pagina tag non mischia le lingue: mostra solo gli articoli della lingua scelta.
   const arts = tagArts.filter(a => a.lang === lang)
   const primi = arts.slice(0, 4)
@@ -152,6 +119,8 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
   const url = `https://www.tuttoitalia.ch/tags/${slug}`
   const intro = introPagina(slug, tag.name, lang, arts)
   const titoloProprio = tagInfo(slug)?.titolo?.trim()
+  // stesso titolo nelle due varianti, cosi' la prova misura solo l'impaginazione
+  const titoloH1 = titoloProprio || tag.name
   // Link ad argomenti vicini solo sulle pagine che vanno a Google: sulle pagine sottili
   // (noindex) non servono e allungherebbero solo l'elenco dei link.
   const collegati = tagIndicizzabile(tag) ? tagCollegati(slug, arts) : []
@@ -169,13 +138,11 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
           (prima il banner occupava una fascia intera sopra gli articoli, 19.10.2026). Sul telefono
           il banner scende sotto i primi articoli, a meta' larghezza. */}
       <div className="container-tt lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 lg:items-start">
-      <div className="min-w-0">
-        <div className="bordered-title !border-t-0 mt-6 flex-wrap">
-          <h1 className="bt-heading text-[26px]">{titoloProprio || `${ARTICOLI_SU[lang]} ${tag.name}`}</h1>
-        </div>
-        {arts.length > 0 && (
-          <p className="font-sans text-[16px] leading-[25px] text-corpo mt-4 max-w-[760px]">{intro}</p>
-        )}
+      <div className="min-w-0" data-test-tag={variante}>
+        {/* Prova a metà (lib/test-tag.ts, 26.10.2026): B testata d'argomento con card, C cronologia */}
+        {variante === 'B'
+          ? <TestataB titolo={titoloH1} intro={arts.length ? intro : ''} k={arts.length} lang={lang} collegati={collegati} />
+          : <TestataC titolo={titoloH1} intro={arts.length ? intro : ''} k={arts.length} ultima={arts[0]?.date || null} lang={lang} collegati={collegati} />}
         {/* Tag sui concerti: la pagina di riferimento per "concerti italiani in Svizzera" e' il
             calendario (date e biglietti), non l'elenco degli articoli. Un solo indirizzo forte. */}
         {/concert|konzert/i.test(slug) && (
@@ -183,24 +150,13 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
             {({ it: 'Calendario dei concerti italiani in Svizzera: date e biglietti', de: 'Kalender der italienischen Konzerte in der Schweiz: Daten und Tickets', fr: 'Calendrier des concerts italiens en Suisse : dates et billets', en: 'Calendar of Italian concerts in Switzerland: dates and tickets' })[lang]} →
           </a>
         )}
-        {collegati.length > 0 && (
-          <div className="mt-5">
-            <div className="meta-text mb-2">{COLLEGATI[lang]}</div>
-            <div className="flex flex-wrap gap-2">
-              {collegati.map(t => (
-                <Link key={t.slug} href={`/tags/${t.slug}`}
-                  className="inline-block font-sans text-[13px] leading-5 px-3 py-1 rounded-full border border-line text-corpo hover:border-primary hover:text-primary transition-colors">
-                  {t.name}
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
 
         {arts.length === 0 ? (
           <p className="text-adlabel font-sans py-10">Nessun articolo con questo argomento.</p>
+        ) : variante === 'B' ? (
+          <ListaB arts={primi} conApertura />
         ) : (
-          primi.map((a, i) => <WideRow key={a.id} a={a} eager={i === 0} />)
+          <ListaC arts={primi} lang={lang} prima />
         )}
       </div>
       <aside className="mt-8 lg:mt-6 mx-auto max-w-[340px] lg:max-w-none lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)]">
@@ -217,10 +173,11 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
       )}
 
       {resto.length > 0 && (
-        <div className="container-tt mb-14">
-          {resto.map(a => <WideRow key={a.id} a={a} />)}
+        <div className="container-tt mb-14" data-test-tag={variante}>
+          {variante === 'B' ? <ListaB arts={resto} conApertura={false} /> : <ListaC arts={resto} lang={lang} />}
         </div>
       )}
+      <MisuraTestTag slug={slug} variante={variante} lang={lang} />
     </div>
   )
 }
