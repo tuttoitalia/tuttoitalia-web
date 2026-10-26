@@ -114,8 +114,8 @@ export default function Header() {
     <header ref={headerRef} className={`sticky top-0 z-50 bg-[rgb(var(--bg))] transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
       <div className="container-tt">
         {/* Riga logo + controlli (come il sito storico). Si compatta allo scroll. */}
-        <div className={`flex items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
-          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex items-center select-none" aria-label="tuttoItalia.ch: home">
+        <div className={`flex items-center sm:items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
+          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex items-center select-none -translate-y-[3px] sm:translate-y-0" aria-label="tuttoItalia.ch: home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {/* Sul sottosito eventi il logo e' piccolo come sul calendario di
                 riferimento: li' la testata e' una barra sottile e si vedono
@@ -134,7 +134,7 @@ export default function Header() {
               }`} />
           </LinkCasa>
 
-          <div className="flex items-center gap-2 sm:gap-3 pb-1">
+          <div className="flex items-center gap-2 sm:gap-3 sm:pb-1">
             {/* Accedi / Registrati membri del sito (stato condiviso coi commenti) */}
             <AccountMenu lang={lang} />
 
