@@ -7,7 +7,7 @@ import { SITO, CODA_TITOLO, HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/comp
 
 // Guida ai ristoranti italiani e alle pizzerie delle citta svizzere: /rubrica/<slug>/guida, solo per
 // la rubrica Gastronomia nelle 4 lingue. Ci porta il riquadro a destra della rubrica
-// (components/rubrica/RistorantiVicini.tsx) con ?citta=<citta del lettore>.
+// (components/rubrica/RistorantiVicini.tsx). I locali sono ordinati per distanza dal lettore.
 export const dynamicParams = false
 
 export function generateStaticParams() {
