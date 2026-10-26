@@ -70,17 +70,24 @@ export default function PaginaPubblicita({ lang, premium = false }: { lang: Ling
             </div>
           </header>
         ) : (
-        <header className="phero">
-          <p className="pocchiello">{t.hero.occhiello}</p>
-          <h1>{t.hero.titolo} <em>{t.hero.titoloEvid}</em></h1>
-          <p className="phero__lead">
-            {t.hero.leadPrima}<b>{t.hero.leadForte}</b>{t.hero.leadDopo}
-          </p>
-          <div className="phero__azioni">
-            <a className="pbtn" href="#richiesta">{t.hero.cta}</a>
-            <span className="phero__mail">{t.hero.oppure} <a href={`mailto:${MAIL}`}><b>{MAIL}</b></a></span>
+        // Questionario dentro la testata, a destra del titolo (simulazione B, ottobre 2026):
+        // scheda chiara incassata nel nero. Le ancore #richiesta e #prenota portano qui.
+        <header className="phero phero--quiz">
+          <div className="phero__testi">
+            <p className="pocchiello">{t.hero.occhiello}</p>
+            <h1>{t.hero.titolo} <em>{t.hero.titoloEvid}</em></h1>
+            <p className="phero__lead">
+              {t.hero.leadPrima}<b>{t.hero.leadForte}</b>{t.hero.leadDopo}
+            </p>
+            <div className="phero__azioni">
+              <span className="phero__mail">{t.hero.oppure} <a href={`mailto:${MAIL}`}><b>{MAIL}</b></a></span>
+            </div>
+            <a href={linkDiventaMP(lang)} className="mt-4 inline-flex items-center gap-1.5 font-sans font-semibold text-[15px] !text-[#e6b422] hover:underline">★ {testoBreveMP(lang)} <span aria-hidden>›</span></a>
           </div>
-          <a href={linkDiventaMP(lang)} className="mt-4 inline-flex items-center gap-1.5 font-sans font-semibold text-[15px] !text-[#8a6400] dark:!text-[#e6b422] hover:underline">★ {testoBreveMP(lang)} <span aria-hidden>›</span></a>
+          <section className="pquiz" id="richiesta" aria-label={t.richiesta.titolo}>
+            <span id="prenota" aria-hidden="true" />
+            <BookingForm lang={lang} />
+          </section>
         </header>
         )}
 
@@ -146,14 +153,16 @@ export default function PaginaPubblicita({ lang, premium = false }: { lang: Ling
         {/* Area riservata ai promoter: chi organizza un evento trova qui i vantaggi del Media Partner */}
         <BoxDiventaMP lang={lang} className="mt-14" />
 
-        {/* RICHIESTA A PASSI (l'ancora #prenota resta per i vecchi link). Nella variante premium il modulo è già nella testata. */}
-        {!premium && <span id="prenota" aria-hidden="true" />}
+        {/* Il percorso a passi sta nella testata in entrambe le varianti: qui restano i motivi e i contatti. */}
         {!premium && (
-        <section className="prichiesta" id="richiesta" aria-labelledby="t-richiesta">
+        <section className="prichiesta prichiesta--contatti" aria-labelledby="t-richiesta">
           <div>
             <p className="pocchiello">{t.richiesta.occhiello}</p>
             <h2 id="t-richiesta">{t.richiesta.titolo}</h2>
             <p className="pintro">{t.richiesta.intro}</p>
+            <a className="pbtn" href="#richiesta">{t.hero.cta}</a>
+          </div>
+          <div>
             <ul className="pperche">
               {t.richiesta.perche.map(x => <li key={x}>{x}</li>)}
             </ul>
@@ -162,7 +171,6 @@ export default function PaginaPubblicita({ lang, premium = false }: { lang: Ling
               <span>{t.richiesta.telefono} <a href={TEL_HREF}><b>{TEL}</b></a></span>
             </div>
           </div>
-          <BookingForm lang={lang} />
         </section>
         )}
       </div>

@@ -318,3 +318,42 @@
   .padv .pmodulo--premium .popz > span { min-height: 0; }
   .padv .pnavi--premium .pbtn { flex: 1 1 auto; font-size: 16px; }
 }
+
+/* ---------- Questionario nella testata (versione B: scheda chiara incassata nel nero) ---------- */
+.padv .phero--quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 40px 56px; align-items: center; }
+.padv .phero--quiz .phero__testi { position: relative; min-width: 0; }
+.padv .phero--quiz h1 { font-size: clamp(46px, 6.2vw, 92px); max-width: 11ch; }
+.padv .phero--quiz .phero__lead { max-width: 50ch; }
+/* la scheda resta chiara anche col tema scuro, come la variante premium */
+.padv .pquiz { position: relative; min-width: 0; scroll-margin-top: 90px; }
+.padv .pquiz .pmodulo {
+  --primary: 195 13 13; --ink: 19 19 19; --corpo: 43 43 43; --meta: 90 85 76; --line: 225 220 210; --bg: 255 255 255; --card: 255 255 255;
+  --p-superficie: #fff4f4; --p-campo: #faf9f6;
+  color-scheme: light; color: rgb(var(--ink)); background: #fff; border: 0; border-radius: 22px; padding: 26px;
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, .06), 0 34px 70px -30px rgba(0, 0, 0, .85);
+}
+.padv .pquiz .ppassi-testa span:first-child { color: rgb(var(--primary)); }
+.padv .pquiz .pdomanda { font-size: 30px; }
+.padv .pquiz .popz > span { background: var(--p-campo); padding: 14px 16px; }
+.padv .pquiz .popz input:checked + span { background: var(--p-superficie); }
+.padv .pquiz .popz b { font-size: 15.5px; }
+.padv .pquiz .popz small { font-size: 13px; }
+
+/* sotto: motivi e contatti, il bottone riporta al questionario */
+.padv .prichiesta--contatti { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+.padv .prichiesta--contatti .pbtn { margin-top: 24px; }
+
+@media (max-width: 1020px) {
+  .padv .phero--quiz { grid-template-columns: minmax(0, 1fr); }
+  .padv .phero--quiz .pquiz { max-width: 600px; }
+}
+@media (max-width: 900px) {
+  .padv .prichiesta--contatti { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .padv .phero--quiz { padding-left: 14px; padding-right: 14px; gap: 30px; }
+  .padv .phero--quiz .phero__testi { padding: 0 6px; }
+  .padv .pquiz .pmodulo { padding: 20px 16px; }
+  .padv .pquiz .pdomanda { font-size: 27px; }
+  .padv .prichiesta--contatti .pbtn { width: 100%; }
+}
