@@ -14,7 +14,7 @@ import { type Coord, coordArticolo, distanzaKm } from '@/lib/luoghi-coord'
 // (1) quella cliccata dal lettore, (2) la posizione scritta in «Modifica posizione»
 // (home, components/DallaTuaRegione.tsx), (3) il geo IP, (4) la zona sull'<html>.
 // L'HTML statico mostra Zurigo; la scelta avviene nel browser.
-export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string; lat?: number; lon?: number; foto?: string }
+export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string; lat?: number; lon?: number; foto?: string; fotoCredito?: string }
 export type Elenco = { ristoranti: Locale[]; pizzerie: Locale[] }
 export type Citta = 'zurigo' | 'basilea' | 'berna' | 'ginevra' | 'losanna' | 'lugano' | 'argovia'
 
@@ -101,6 +101,10 @@ function SchedaLocale({ l, i, lang }: { l: Locale; i: number; lang: Lang }) {
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
             <span className="font-sans text-[14px] font-semibold">{t.senzaFoto}</span>
           </div>
+        )}
+        {/* Credito chiesto dal locale quando ci ha mandato la foto (es. «Foto: DA NOI») */}
+        {l.foto && l.fotoCredito && (
+          <span className="absolute bottom-2 right-2 rounded bg-black/55 px-1.5 py-0.5 font-sans text-[11px] leading-4 text-white">{l.fotoCredito}</span>
         )}
         <span className="absolute left-3.5 top-3.5 flex h-11 min-w-11 items-center justify-center rounded-xl bg-white px-2.5 font-cooper text-[22px] font-bold text-primary shadow-[0_2px_8px_rgba(0,0,0,0.18)]">
           {String(i + 1).padStart(2, '0')}

@@ -93,7 +93,9 @@
           "fonteUrl": "https://www.scattidigusto.it/50-top-pizza-europa-2026-migliore-pizzeria",
           "nota": "Pizze e piatti napoletani a Wipkingen; 26° posto in Europa nella classifica 50 Top Pizza 2026.",
           "lat": 47.39158,
-          "lon": 8.52513
+          "lon": 8.52513,
+          "foto": "/img/ristoranti/zurigo-p2.webp",
+          "fotoCredito": "Foto: DA NOI"
         },
         {
           "nome": "ALBA",
@@ -750,7 +752,9 @@
           "fonteUrl": "https://www.gaultmillau.ch/fr/top-10/dix-super-pizzerias-en-romandie-552006",
           "nota": "Pizze biologiche con ingredienti presi entro 30 km; impasto a lievitazione lenta, titolare nato a Napoli.",
           "lat": 46.51883,
-          "lon": 6.6316
+          "lon": 6.6316,
+          "foto": "/img/ristoranti/losanna-p4.webp",
+          "fotoCredito": "Photo : Domani Pizza (Mario Mattiello)"
         },
         {
           "nome": "Fratel e Napule",
