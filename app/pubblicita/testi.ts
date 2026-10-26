@@ -122,7 +122,7 @@ const it: TestiPubb = {
     nomiPassi: ['Obiettivo', 'Pubblico', 'Periodo e budget', 'Proposta e contatto'],
     d1: 'Cosa vuoi ottenere?',
     obiettivi: [
-      { v: 'evento', t: 'Riempire un evento', s: 'concerto, spettacolo, festa: vendere biglietti' },
+      { v: 'evento', t: 'Vendere biglietti per un evento', s: 'concerto, spettacolo, festa' },
       { v: 'marca', t: 'Far conoscere la mia azienda', s: 'marchio, negozio, ristorante, servizio' },
       { v: 'prodotto', t: "Lanciare un prodotto o un'offerta", s: 'novità, promozione, apertura' },
       { v: 'personale', t: 'Trovare personale', s: 'offerte di lavoro per italofoni' },
@@ -282,7 +282,7 @@ const de: TestiPubb = {
     nomiPassi: ['Ziel', 'Zielgruppe', 'Zeitraum und Budget', 'Vorschlag und Kontakt'],
     d1: 'Was möchtest du erreichen?',
     obiettivi: [
-      { v: 'evento', t: 'Einen Event füllen', s: 'Konzert, Show, Fest: Tickets verkaufen' },
+      { v: 'evento', t: 'Tickets für einen Event verkaufen', s: 'Konzert, Show, Fest' },
       { v: 'marca', t: 'Mein Unternehmen bekannt machen', s: 'Marke, Geschäft, Restaurant, Dienstleistung' },
       { v: 'prodotto', t: 'Ein Produkt oder Angebot lancieren', s: 'Neuheit, Aktion, Eröffnung' },
       { v: 'personale', t: 'Personal finden', s: 'Stellenangebote für Italienischsprachige' },
@@ -433,7 +433,7 @@ const fr: TestiPubb = {
     nomiPassi: ['Objectif', 'Public', 'Période et budget', 'Proposition et contact'],
     d1: 'Que voulez-vous obtenir ?',
     obiettivi: [
-      { v: 'evento', t: 'Remplir un événement', s: 'concert, spectacle, fête : vendre des billets' },
+      { v: 'evento', t: 'Vendre des billets pour un événement', s: 'concert, spectacle, fête' },
       { v: 'marca', t: 'Faire connaître mon entreprise', s: 'marque, magasin, restaurant, service' },
       { v: 'prodotto', t: 'Lancer un produit ou une offre', s: 'nouveauté, promotion, ouverture' },
       { v: 'personale', t: 'Trouver du personnel', s: 'offres d’emploi pour italophones' },
@@ -584,7 +584,7 @@ const en: TestiPubb = {
     nomiPassi: ['Goal', 'Audience', 'Period and budget', 'Proposal and contact'],
     d1: 'What do you want to achieve?',
     obiettivi: [
-      { v: 'evento', t: 'Fill an event', s: 'concert, show, party: sell tickets' },
+      { v: 'evento', t: 'Sell tickets for an event', s: 'concert, show, party' },
       { v: 'marca', t: 'Make my business known', s: 'brand, shop, restaurant, service' },
       { v: 'prodotto', t: 'Launch a product or an offer', s: 'new product, promotion, opening' },
       { v: 'personale', t: 'Find staff', s: 'job offers for Italian speakers' },
