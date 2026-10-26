@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { imgProps, sizesCover } from '@/lib/img'
 import BannerSlot from '@/components/BannerSlot'
+import { fmtData, type Lang } from '@/lib/i18n'
 
 // "Continua con la lettura" a caricamento progressivo: 12 notizie, un banner,
 // altre 12, poi un bottone "Continua" che carica altre notizie a pagine di 24,
@@ -71,23 +72,24 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
       {blocchi.map((blocco, bi) => (
         <Fragment key={bi}>
           <div className="container-tt">
-            {/* Card a vetro offuscato come «Dalla tua regione» (scelta di Cirano, 20.10.2026): foto
-                piena in verticale, pannello scuro trasparente e sfocato in basso con rubrica e titolo.
+            {/* Griglia a due colonne su telefono, quattro su computer (variante C, scelta di Cirano
+                il 26.10.2026): foto piccola 4:3, rubrica rossa, titolo su tre righe e data.
                 Tutta la card e' il link. */}
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-[22px] gap-y-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 sm:gap-x-[22px] gap-y-6 sm:gap-y-8">
               {blocco.map(v => (
-                <Link key={v.s} href={`/news/${v.s}`} className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                  {v.i && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img {...imgProps(v.i, sizesCover(v.fr, 0.8, [['(min-width: 1024px)', 300, 'px'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [480, 640, 800, 960, 1200, 1600])} alt="" loading="lazy" decoding="async"
-                      style={v.p ? { objectPosition: v.p } : undefined}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
-                  )}
-                  <div className="absolute left-2.5 right-2.5 bottom-2.5 rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3.5 py-3 text-white backdrop-blur-md">
-                    {v.c && <span className="block font-sans font-bold text-[11px] leading-none tracking-[.1em] uppercase text-[#ff9aa8]">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-                    <h4 className="font-cooper font-bold text-[16px] leading-[1.25] mt-1.5 line-clamp-4">{v.t}</h4>
-                    <span className="sr-only">{leggi}</span>
-                  </div>
+                <Link key={v.s} href={`/news/${v.s}`} className="group flex flex-col min-w-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                  <span className="block relative aspect-[4/3] overflow-hidden rounded-xl bg-line">
+                    {v.i && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img {...imgProps(v.i, sizesCover(v.fr, 4 / 3, [['(min-width: 1024px)', 300, 'px'], [null, 50, 'vw']]), [320, 480, 640, 800, 960])} alt="" loading="lazy" decoding="async"
+                        style={v.p ? { objectPosition: v.p } : undefined}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
+                    )}
+                  </span>
+                  {v.c && <span className="block mt-2.5 font-sans font-bold text-[10.5px] sm:text-[11px] leading-none tracking-[.1em] uppercase text-primary truncate">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                  <h4 className="font-cooper font-bold text-[16px] sm:text-[17px] leading-[1.22] text-ink mt-1.5 line-clamp-3 group-hover:text-primary transition-colors">{v.t}</h4>
+                  {v.d && <span className="meta-text !text-[11.5px] sm:!text-[12px] mt-1.5">{fmtData(v.d, lang as Lang)}</span>}
+                  <span className="sr-only">{leggi}</span>
                 </Link>
               ))}
             </div>
