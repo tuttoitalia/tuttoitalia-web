@@ -101,6 +101,9 @@ function mostra(z: ZonaFascia) {
 export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: Lang; perZona: Record<ZonaFascia, CardRegione[]>; quante?: number }) {
   // Posizione rilevata dall'IP, solo da mostrare (come "Dal tuo indirizzo IP" di Google).
   const [luogo, setLuogo] = useState('')
+  // Zona scelta a mano (Cirano, 27.10.2026): la pillola mostra solo la regione, senza CAP o citta'
+  const [neutro, setNeutro] = useState(false)
+  useEffect(() => { try { if (isZona(sessionStorage.getItem(SS_KEY)) && !leggiPosizione()) setNeutro(true) } catch {} }, [])
   // Posizione scritta dal lettore e stato del modulo «Modifica posizione».
   const [posizione, setPosizione] = useState<Posizione | null>(null)
   const [apri, setApri] = useState(false)
@@ -159,13 +162,15 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
 
   function scegli(z: Zona) {
     mostra(z)
-    try { sessionStorage.setItem(SS_KEY, z) } catch {}
+    // la localita' scritta prima non vale piu': resta solo la regione
+    try { sessionStorage.setItem(SS_KEY, z); localStorage.removeItem(LS_POS) } catch {}
+    setPosizione(null); setNeutro(true)
   }
 
   // Posizione scelta nel pannello (CAP, comune suggerito, scelta rapida o «Vicino a me»)
   function applica(p: Posizione) {
     try { localStorage.setItem(LS_POS, JSON.stringify(p)); sessionStorage.removeItem(SS_KEY) } catch {}
-    setPosizione(p); setApri(false)
+    setPosizione(p); setNeutro(false); setApri(false)
     mostra(p.z)
     // Paese per i banner (lib/banner-luogo.ts): vale dal prossimo caricamento dei banner
     if (p.z === 'italia') document.documentElement.setAttribute('data-paese', 'it')
@@ -208,7 +213,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                     <span className="font-cooper font-bold text-[10.5px] tracking-[.14em] uppercase text-corpo">{LA_TUA_ZONA[lang]}</span>
                     <span className="font-cooper font-bold text-[14.5px]">
                       {zona === 'italia' ? ITALIA[lang] : ZONA_LABEL[zona][lang]}
-                      {(posizione || luogo) && <span className="font-medium text-corpo"> · {posizione ? posizione.label : luogo}</span>}
+                      {!neutro && (posizione || luogo) && <span className="font-medium text-corpo"> · {posizione ? posizione.label : luogo}</span>}
                     </span>
                   </span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden className={`text-corpo transition-transform ${apri ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
