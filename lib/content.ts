@@ -82,6 +82,8 @@ export type Articolo = {
   regione: Zona | null
   /** Tutte le edizioni regionali dell'articolo (es. "a Lugano e Zurigo" = italiana + tedesca). */
   zone: Zona[]
+  /** Zona scelta nel gestionale (campo «Zona (edizione regionale)»), anche ereditata dalla versione italiana. */
+  zona_esplicita?: boolean
   /** Annunciava un appuntamento ormai passato (evento, scadenza): fuori dalla prima pagina. */
   scaduto: boolean
   /** «Rilevante fino al» scelto nel gestionale (YYYY-MM-DD): vince sulla lettura automatica. */
@@ -196,7 +198,11 @@ function fotoLayout(): Record<string, string> {
 export function tuttiArticoli(): Articolo[] {
   if (!_art) {
     const fl = fotoLayout()
-    _art = read<Articolo[]>('articoli.json')
+    const grezzi = read<Articolo[]>('articoli.json')
+    // Zona scelta sulla versione italiana: vale anche per le traduzioni (Cirano, 27.10.2026)
+    const zonaIt = new Map<string, Zona>()
+    for (const a of grezzi) { const z = (a as { regione?: unknown }).regione; if (isZona(z)) zonaIt.set(a.slug, z) }
+    _art = grezzi
       .filter(a => a.body && a.title)
       .map(a => {
         const own = (a.lang as string) || ''
@@ -227,13 +233,15 @@ export function tuttiArticoli(): Articolo[] {
         const rp = valida((a as { rubrica_fino?: unknown }).rubrica_fino) ? Number((a as { rubrica_posto?: unknown }).rubrica_posto) : NaN
         // Zona: esplicita dal gestionale, altrimenti dedotta dalla citta nel titolo/tag/sottotitolo
         // (cosi anche gli articoli gia pubblicati, non taggati, popolano l'edizione regionale).
-        const rawReg = (a as { regione?: unknown }).regione
+        const propria = (a as { regione?: unknown }).regione
+        const itSlug = isZona(propria) ? null : traduzioniDi(a.slug)?.it
+        const rawReg = isZona(propria) ? propria : itSlug ? zonaIt.get(itSlug) : undefined
         const zone: Zona[] = isZona(rawReg) ? [rawReg]
           : zoneDaArticolo(a.title, a.subtitle)
         const regione: Zona | null = zone[0] ?? null
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
+        return { ...a, zona_esplicita: isZona(rawReg), body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere

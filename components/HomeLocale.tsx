@@ -298,7 +298,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
   // altrimenti la fascia sparirebbe del tutto per chi abita in quella zona.
   const locali = (z: ZonaFascia) => {
-    const scegli = (giorni: number) => (z === 'italia' ? articoliItalia(lang, 60, giorni) : articoliPerZona(lang, z, 60, giorni)).filter(a => !inPrimaPagina.has(a.slug))
+    const scegli = (giorni: number) => (z === 'italia' ? articoliItalia(lang, 60, giorni) : articoliPerZona(lang, z, 60, giorni))
+      // una notizia con la zona scelta nel gestionale c'e' sempre, anche se e' gia' in prima pagina (27.10.2026)
+      .filter(a => !inPrimaPagina.has(a.slug) || a.zona_esplicita)
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
     const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
