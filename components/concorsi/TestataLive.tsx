@@ -2,7 +2,7 @@
 
 // Badge di stato e pulsante "Partecipa" in cima alla pagina di un concorso e nelle card dell'elenco, allineati allo stato vero
 // dato dal gestionale (vedi StatoLive.tsx). Partono dal valore del build, quindi la pagina e' completa anche senza JavaScript.
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { FaseConcorso } from '@/lib/concorsi'
 import { BadgeFase } from './BadgeFase'
 import { faseEffettiva, useStatoLive } from './StatoLive'

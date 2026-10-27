@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { useEffect, useMemo, useState } from 'react'
 import { NAV, HOME_HREF, langFromPath, type Lang } from '@/lib/i18n'
 import { imgW } from '@/lib/img'

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { CHAT, type Lang } from '@/lib/i18n'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 

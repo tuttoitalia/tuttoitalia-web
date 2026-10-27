@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import {
   articoliByLang, articoliHome, disponiPosti, leggiDi, diAutore, articoliInEvidenza, articoliConVideo,
   categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,

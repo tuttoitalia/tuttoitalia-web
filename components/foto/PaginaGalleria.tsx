@@ -3,7 +3,7 @@
 // piu' le gallerie del vecchio sito (solo italiano). Griglia di tutte le foto con lightbox, tag,
 // link all'articolo o alla scheda evento. Dati strutturati ImageGallery con tutte le foto, luogo e data.
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Lang } from '@/lib/i18n'
 import { pagineGallerieLingua, paginaGalleria, gallerieDelFotografo } from '@/lib/foto'

@@ -2,7 +2,7 @@
 
 import { colonneGriglia } from '@/lib/griglia'
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { LEGGI, type Lang } from '@/lib/i18n'
 import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, DALL_ITALIA, LA_TUA_ZONA, CANTONE_ZONA, zonaDaCap, zonaDaProfilo, isZona } from '@/lib/regioni'
 import { leggiMembro } from '@/lib/membro'

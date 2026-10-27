@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { DatiArtista, RigaTour } from '@/lib/artista-evento'
 import type { Lang } from '@/lib/i18n'
 import { TE, eventoPathL, dataSenzaAnnoEv, nomeCitta } from '@/lib/eventi-i18n'

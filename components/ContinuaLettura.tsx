@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { imgProps, sizesCover } from '@/lib/img'
 import BannerSlot from '@/components/BannerSlot'

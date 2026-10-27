@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 
 // <Link> dentro il sito, <a> verso www quando siamo sul sottosito eventi:
 // un'ancora normale fa uscire davvero dal sottodominio, il <Link> no.

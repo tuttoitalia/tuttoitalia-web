@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { Lang } from '@/lib/i18n'
 import { BarraPosizione, DISPONIBILI, distanza, piuVicini, zurigo, type LocaleVicino } from './RistorantiCitta'
 import { usePosizioneLettore } from './posizione-lettore'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { Fragment } from 'react'
 import type { Articolo, Lang } from '@/lib/content'
 import { leggiDi } from '@/lib/i18n'

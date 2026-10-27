@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { Metadata } from 'next'
 import { articoliByLang, fmtData, leggiDi, diAutore, type Lang } from '@/lib/content'
 import { alternatesLingue } from '@/lib/seo'

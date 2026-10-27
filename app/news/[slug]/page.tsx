@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { type BoxCtaDati, tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'

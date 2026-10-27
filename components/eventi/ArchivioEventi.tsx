@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { Metadata } from 'next'
 import { eventiArchivio, eventoInLingua, EVENTI_BASE } from '@/lib/eventi'
 import type { Lang } from '@/lib/i18n'

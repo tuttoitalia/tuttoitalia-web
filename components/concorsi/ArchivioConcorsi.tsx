@@ -5,7 +5,7 @@
 // I nomi dei vincitori si aprono con un clic. Tutte le righe e tutti i nomi sono comunque nell'HTML della
 // pagina (nascosti con hidden): li legge anche chi indicizza.
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import ImmagineConcorso from './ImmagineConcorso'
 import type { LangConc } from './formato'
 

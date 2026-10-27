@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { fmtData, type Lang } from '@/lib/i18n'
 import { eventoUrl, eventoInLingua, type Evento } from '@/lib/eventi'
 import {

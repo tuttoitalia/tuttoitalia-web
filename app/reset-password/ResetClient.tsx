@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { HOME_HREF, type Lang } from '@/lib/i18n'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { Articolo } from '@/lib/content'
 import { leggiDi, diAutore } from '@/lib/content'
 import { imgProps } from '@/lib/img'

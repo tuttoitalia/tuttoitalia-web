@@ -18,7 +18,7 @@
 // all'accesso · gia' partecipato · senza termini attivi non si partecipa · pausa di 2 ore · quiz a passi (bloccato,
 // da fare, superato) · modulo con tutti i dati obbligatori.
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { leggiMembro } from '@/lib/membro'
 import type { DomandaQuiz, DomandaSondaggio, RichiestaPartecipa, RispostaPartecipa, RispostaStato } from './tipi'
 import TelefonoPaese, { telefonoSvizzeroValido } from './TelefonoPaese'

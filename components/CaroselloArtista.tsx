@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { useRef } from 'react'
 import { imgProps } from '@/lib/img'
 import type { StoriaArtista } from '@/lib/storie-artista'

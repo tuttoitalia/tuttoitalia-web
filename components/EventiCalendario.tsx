@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import dynamic from 'next/dynamic'
 import { createContext, useContext } from 'react'
 import type { Lang } from '@/lib/i18n'

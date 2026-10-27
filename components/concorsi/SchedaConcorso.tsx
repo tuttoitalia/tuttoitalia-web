@@ -1,7 +1,7 @@
 // Pagina di un concorso, in tutte le lingue: /concorsi/<slug>, /wettbewerbe/<slug>, /concours/<slug>, /contests/<slug>.
 // Le rotte in app/ sono solo ingressi. I testi del gestionale arrivano tradotti da concorsoInLingua (lib/concorsi-lingua.ts):
 // faseConcorso, stato e iscrizioni lavorano sempre sul concorso originale (italiano).
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import {

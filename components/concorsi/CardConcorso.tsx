@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { ConcorsoPubblico } from './tipi'
 import type { FaseConcorso, EventoCollegato } from '@/lib/concorsi'
 import { vincitoriMostrabili, etichettaPremio, etichettaOrdine, fmtDataOra, fmtDataEvento, type LangConc } from './formato'

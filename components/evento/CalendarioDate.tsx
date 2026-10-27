@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { RigaTour } from '@/lib/artista-evento'
 import type { Lang } from '@/lib/i18n'
 import { TE, eventoPathL, dataTabellaEv, dataConGiornoEv, nomeCittaFiltro, nomePaese, oraEv } from '@/lib/eventi-i18n'

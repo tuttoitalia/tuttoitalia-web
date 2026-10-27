@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { Evento } from '@/lib/eventi'
 import { stileFotoCentrata } from '@/lib/foto-focus'
 import { imgProps } from '@/lib/img'

@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { Evento } from '@/lib/eventi'
 import type { Lang } from '@/lib/i18n'
 import { eventoPathL } from '@/lib/eventi-i18n'

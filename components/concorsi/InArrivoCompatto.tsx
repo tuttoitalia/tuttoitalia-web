@@ -4,7 +4,7 @@
 // card grandi una striscia scura per il prossimo ad aprire e una griglia di card piccole, con i filtri per
 // mese dell'evento e «Mostra tutti» dopo 8. Sotto i 5 concorsi restano le card grandi (ElencoConcorsi).
 
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { useEffect, useState } from 'react'
 import type { LangConc } from './formato'
 

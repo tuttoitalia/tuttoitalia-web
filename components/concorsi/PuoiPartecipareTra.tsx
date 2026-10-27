@@ -4,7 +4,7 @@
 // secondi che scorrono. A zero il timer lascia il posto al pulsante «Partecipa ora» (la pagina e' statica:
 // il concorso passa fra quelli in corso alla ricostruzione successiva, ma il lettore puo' gia' entrare).
 
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { useEffect, useState } from 'react'
 import type { LangConc } from './formato'
 

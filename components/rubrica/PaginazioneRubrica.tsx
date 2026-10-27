@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Link from '@/components/Link'
 import type { Lang } from '@/lib/content'
 import { hrefPagina } from '@/lib/rubrica-pagine'
 

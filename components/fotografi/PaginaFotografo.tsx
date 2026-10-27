@@ -3,7 +3,7 @@
 // recente. I fotografi e le gallerie si gestiscono nel gestionale (Articoli > Fotografi e la pagina
 // di ogni galleria); i dati arrivano da content/fotografi.json e content/articoli.json.
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Lang } from '@/lib/i18n'
 import { fotografi, fotografoBySlug, fotografoPath, bioFotografo } from '@/lib/fotografi'
