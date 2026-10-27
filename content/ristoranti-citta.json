@@ -95,7 +95,12 @@
           "lat": 47.39158,
           "lon": 8.52513,
           "foto": "/img/ristoranti/zurigo-p2.webp",
-          "fotoCredito": "Foto: DA NOI"
+          "fotoCredito": "Foto: DA NOI",
+          "fotoAltre": [
+            "/img/ristoranti/zurigo-p2-b.webp",
+            "/img/ristoranti/zurigo-p2-c.webp",
+            "/img/ristoranti/zurigo-p2-d.webp"
+          ]
         },
         {
           "nome": "ALBA",
