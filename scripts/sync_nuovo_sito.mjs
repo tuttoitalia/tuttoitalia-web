@@ -131,9 +131,10 @@ function convert(r) {
     // Titolo e descrizione SEO del gestionale: chiave solo se c'e', cosi' gli articoli
     // senza questi campi restano byte-identici nel file (niente diff/rebuild inutili).
     ...(r.seo_title ? { seo_title: r.seo_title } : {}),
-    // Titolo breve per i posti stretti della prima pagina (foto_meta.titolo_breve, scritto dal
-    // gestionale al salvataggio). Si mostra solo se acceso nella Regia (lib/impostazioni.ts titoloStretto).
-    ...(typeof r.foto_meta?.titolo_breve === 'string' && r.foto_meta.titolo_breve.trim() ? { titolo_breve: r.foto_meta.titolo_breve.trim().slice(0, 60) } : {}),
+    // Titolo breve per i posti stretti della prima pagina (foto_meta.titoli_brevi[lingua].t, scritto dal
+    // gestionale al salvataggio, platform lib/titoli-brevi.ts). Vale solo se scritto dal titolo attuale.
+    // Si mostra solo se acceso nella Regia (lib/impostazioni.ts titoloStretto).
+    ...(() => { const v = r.foto_meta?.titoli_brevi?.[r.lang]; return v && typeof v.t === 'string' && v.t.trim() && String(v.da || '').trim() === String(r.titolo || '').trim() ? { titolo_breve: v.t.trim().slice(0, 60) } : {} })(),
     ...(r.seo_description ? { seo_description: r.seo_description } : {}),
     // Parte della copertina da tenere nella pagina rubrica e nelle pagine tag (foto_meta.rubrica / .tag),
     // scelta nel gestionale. Chiave solo se c'e'.
