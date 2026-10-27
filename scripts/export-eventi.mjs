@@ -283,6 +283,9 @@ const inSvizzera = (lat, lng) =>
 //    ed evita l'overlap dei bbox tra paesi lontani);
 // 3) `paese` = Svizzera ma coordinate estere (i 14 casi europei sbagliati) → bbox;
 // 4) niente coordinate → `paese` o Svizzera.
+// valuta del prezzo per paese (il resto d'Europa: EUR)
+const VALUTA_PAESE = { Svizzera: 'CHF', Svezia: 'SEK', Norvegia: 'NOK', Danimarca: 'DKK', 'Regno Unito': 'GBP', Polonia: 'PLN', 'Repubblica Ceca': 'CZK', Ungheria: 'HUF', 'Stati Uniti': 'USD', Canada: 'CAD', Messico: 'MXN', Brasile: 'BRL', Argentina: 'ARS', Cile: 'CLP', Colombia: 'COP', 'Perù': 'PEN', Australia: 'AUD', Giappone: 'JPY' }
+
 function determinaPaese(lat, lng, paeseRaw) {
   if (inSvizzera(lat, lng)) return 'Svizzera'
   const p = clean(paeseRaw)
@@ -380,7 +383,9 @@ function toEvento(r) {
     ticketUrl: clean(r.ticket_url_esterno1),
     ticketUrl2: clean(r.ticket_url_esterno2),
     ticketInfo: clean(r.ticket_info_altro),
-    price: clean(r.prezzo_biglietto), // testo libero ("CHF 25", "da 45.-"): parsato nel JSON-LD
+    // prezzo minimo del biglietto (colonna numerica, letto dalle prevendite il 27.10.2026): «74.90 CHF».
+    // Il sito lo mostra come «Biglietti da 74.90 CHF»; il JSON-LD ne ricava il numero.
+    price: (() => { const n = Number(r.prezzo_biglietto); return r.prezzo_biglietto != null && r.prezzo_biglietto !== '' && Number.isFinite(n) && n > 0 ? `${n.toFixed(2)} ${VALUTA_PAESE[country] || (country === 'Svizzera' || !country ? 'CHF' : 'EUR')}` : clean(r.prezzo_biglietto) })(),
     soldOut: bool(r.is_sold_out),
     freeEntry: bool(r.is_ingresso_libero),
     lastTickets: bool(r.is_ultimi_biglietti),

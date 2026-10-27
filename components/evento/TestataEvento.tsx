@@ -110,7 +110,7 @@ export default function TestataEvento({ e, foto, lang, annullata, rimandata, url
             <p className="flex w-full items-center justify-center min-h-[54px] px-5 py-2 rounded-full bg-white/10 text-center font-sans font-bold text-[15px] leading-5 text-white/85">{t.soldOutTesto}</p>
           )}
           {e.price && !e.passato && !annullata && (
-            <p className="mt-3 text-center font-sans text-[15px] text-white/85">{s.prezzo}: <strong className="text-white">{e.price}</strong></p>
+            <p className="mt-3 text-center font-sans text-[15px] text-white/85">{s.prezzo} <strong className="text-white">{e.price}</strong></p>
           )}
           {(e.passato || annullata) && (
             <p className="font-sans text-[15px] leading-6 text-white/85 border-l-2 border-white/30 pl-4">

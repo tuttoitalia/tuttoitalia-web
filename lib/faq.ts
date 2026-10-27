@@ -51,7 +51,7 @@ export function faqEvento(e: Evento, o: { annullata: boolean; rimandata: boolean
       r: e.soldOut ? 'I biglietti risultano esauriti presso la biglietteria ufficiale.'
         : 'Presso la biglietteria ufficiale: il link diretto è nel riquadro Biglietti di questa pagina.',
     })
-    if (e.price && /\d/.test(e.price)) out.push({ d: 'Quanto costano i biglietti?', r: `Prezzo indicato: ${e.price.trim().replace(/\.$/, '')}.` })
+    if (e.price && /\d/.test(e.price)) out.push({ d: 'Quanto costano i biglietti?', r: `Biglietti da ${e.price.trim().replace(/\.$/, '')} nella biglietteria ufficiale.` })
   }
   return out.length >= MINIMO ? out : []
 }
@@ -76,7 +76,7 @@ function faqEventoLingua(e: Evento, o: { annullata: boolean; rimandata: boolean 
       serve: 'Braucht man ein Ticket?', rServe: 'Nein, der Eintritt ist frei.',
       dove2: 'Wo gibt es Tickets?', rDove2: e.soldOut ? 'Bei der offiziellen Ticketstelle sind die Tickets ausverkauft.'
         : 'Bei der offiziellen Ticketstelle: Der direkte Link steht im Kasten Tickets auf dieser Seite.',
-      costo: 'Wie viel kosten die Tickets?', rCosto: `Angegebener Preis: ${prezzo}.`,
+      costo: 'Wie viel kosten die Tickets?', rCosto: `Tickets ab ${prezzo} in der offiziellen Vorverkaufsstelle.`,
     },
     fr: {
       quando: `Quand ${p ? 'a eu lieu' : 'a lieu'} ${e.title} ?`,
@@ -88,7 +88,7 @@ function faqEventoLingua(e: Evento, o: { annullata: boolean; rimandata: boolean 
       serve: 'Faut-il un billet ?', rServe: 'Non, l’entrée est libre.',
       dove2: 'Où acheter les billets ?', rDove2: e.soldOut ? 'Les billets sont épuisés auprès de la billetterie officielle.'
         : 'Auprès de la billetterie officielle : le lien direct se trouve dans l’encadré Billets de cette page.',
-      costo: 'Combien coûtent les billets ?', rCosto: `Prix indiqué : ${prezzo}.`,
+      costo: 'Combien coûtent les billets ?', rCosto: `Billets dès ${prezzo} à la billetterie officielle.`,
     },
     en: {
       quando: `When ${p ? 'was' : 'is'} ${e.title}?`,
@@ -100,7 +100,7 @@ function faqEventoLingua(e: Evento, o: { annullata: boolean; rimandata: boolean 
       serve: 'Do I need a ticket?', rServe: 'No, admission is free.',
       dove2: 'Where can I buy tickets?', rDove2: e.soldOut ? 'Tickets are sold out at the official box office.'
         : 'At the official box office: the direct link is in the Tickets box on this page.',
-      costo: 'How much are the tickets?', rCosto: `Listed price: ${prezzo}.`,
+      costo: 'How much are the tickets?', rCosto: `Tickets from ${prezzo} at the official box office.`,
     },
   }[lang]
 

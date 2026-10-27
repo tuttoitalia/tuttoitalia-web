@@ -38,7 +38,7 @@ export default function BoxBiglietti({ e, dataLunga, annullato = false, lang = '
       {!e.soldOut && e.lastTickets && (
         <p className="mt-3 font-sans text-[14px] font-semibold text-[#8a5a00] dark:text-[#f0b73c]">{t.ultimiDisponibili}</p>
       )}
-      {e.price && <p className="mt-3 font-sans text-[15px] text-corpo">{t.prezzo}: <strong className="text-ink">{e.price}</strong></p>}
+      {e.price && <p className="mt-3 font-sans text-[15px] text-corpo">{t.prezzo} <strong className="text-ink">{e.price}</strong></p>}
       {e.freeEntry && !acquisto && !e.price && <p className="mt-3 font-sans text-[15px] font-semibold text-ink">{t.ingressoLibero}</p>}
       {(acquisto || secondo) && (
         <div className="mt-4 flex flex-col gap-2.5">

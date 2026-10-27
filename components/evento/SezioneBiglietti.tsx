@@ -42,7 +42,7 @@ export default function SezioneBiglietti({ e, lang, annullata, dataLunga, childr
                   <p className="font-sans font-extrabold text-[18px] leading-6 text-ink">
                     {e.soldOut ? s.soldOut : e.lastTickets ? s.ultimi : e.freeEntry && !e.ticketUrl ? s.libero : e.ticketUrl ? s.inVendita : s.bigliettiTitolo}
                   </p>
-                  {e.price && <p className="font-sans text-[15px] leading-[22px] text-corpo">{s.prezzo}: <strong className="text-ink">{e.price}</strong></p>}
+                  {e.price && <p className="font-sans text-[15px] leading-[22px] text-corpo">{s.prezzo} <strong className="text-ink">{e.price}</strong></p>}
                   {e.soldOut && <p className="font-sans text-[15px] leading-[22px] text-corpo">{t.soldOutTesto}</p>}
                 </div>
               </div>
