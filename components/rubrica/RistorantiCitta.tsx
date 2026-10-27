@@ -301,12 +301,11 @@ function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
   const t = T[lang], tp = P[lang], b = B[lang]
   // Sulla guida generale si parte dal campo CAP o localita (Cirano, 27.10.2026): la posizione
   // trovata (dispositivo, profilo, zona della home) resta il ripiego mostrato sotto. Il cursore va
-  // nel campo solo con il mouse, per non aprire la tastiera del telefono. Chi ha gia' scelto un
-  // luogo ritrova il menu con la sua scelta.
+  // nel campo solo con il mouse, per non aprire la tastiera del telefono. Anche con una zona o un
+  // luogo gia' scelti la pagina si apre con il campo: i locali restano ordinati attorno a quel luogo.
   const [scrivi, setScrivi] = useState(!citta)
   const [daMenu, setDaMenu] = useState(false)
   const campo = useRef<HTMLInputElement>(null)
-  useEffect(() => { if (p.manuale) setScrivi(false) }, [p.manuale])
   useEffect(() => {
     if (!scrivi || daMenu) return
     try { if (window.matchMedia('(pointer: fine)').matches) campo.current?.focus({ preventScroll: true }) } catch { /* niente */ }
