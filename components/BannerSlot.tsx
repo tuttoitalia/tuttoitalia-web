@@ -221,6 +221,7 @@ export default function BannerSlot({
   lazy = false,
   unico = false,
   mezzaAltezza = false,
+  ridotto = false,
 }: {
   slot: string
   variant?: BannerVariant
@@ -237,6 +238,9 @@ export default function BannerSlot({
   /** da tablet in su il creativo non supera il 40% dell'altezza dello schermo invece dell'80%:
    *  i manifesti verticali negli spazi larghi della home erano alti quasi quanto lo schermo */
   mezzaAltezza?: boolean
+  /** da tablet in su il creativo e' piu' piccolo del 30% (larghezza al 70%, altezza 56% dello schermo
+   *  invece dell'80%): i quadrati grandi della home occupavano tutta la schermata (Cirano, 27.10.2026) */
+  ridotto?: boolean
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
   // L'ad-server ha risposto? Finche' non risponde lo spazio resta vuoto (invisibile): prima si
@@ -348,7 +352,9 @@ export default function BannerSlot({
   // Destinazione del clic per i banner immagine: la porta TUTTA la cornice
   // (bordo, fondo grigio e scritta "Pubblicità"), non solo l'immagine.
   let clic: { href: string; esterno: boolean } | null = null
-  const mediaClass = mezzaAltezza ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[40vh]') : MEDIA_CLASS[variant]
+  const mediaClass = mezzaAltezza ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[40vh]')
+    : ridotto ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[56vh] md:max-w-[70%]')
+    : MEDIA_CLASS[variant]
   if (banner && banner.tipo === 'codice' && banner.codice) {
     // Rete esterna (Google Ads/AdSense, TradeDoubler, Google Ad Manager, affiliati):
     // lo snippet della rete viene reso ed eseguito. Impression/click li conta la

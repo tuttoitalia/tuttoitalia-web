@@ -476,7 +476,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* ===== Banner dopo la sezione video ===== */}
       <section className="my-10">
         <div className="container-tt">
-          <BannerSlot slot="home-mid-2" variant="square" lang={lang} label="top" />
+          <BannerSlot slot="home-mid-2" variant="square" lang={lang} label="top" ridotto />
         </div>
       </section>
 
@@ -520,7 +520,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* ===== Banner prima della newsletter ===== */}
       <section className="my-10">
         <div className="container-tt">
-          <BannerSlot slot="home-bottom" variant="square" lang={lang} label="top" />
+          <BannerSlot slot="home-bottom" variant="square" lang={lang} label="top" ridotto />
         </div>
       </section>
 
