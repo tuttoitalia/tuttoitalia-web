@@ -322,6 +322,15 @@ RewriteCond %{REQUEST_FILENAME} ^(.+)-[0-9a-f]{5}$
 RewriteCond %1.html -f
 RewriteRule ^(tags|news)/(.+)-[0-9a-f]{5}$ /$1/$2 [L,R=301]
 
+# 3c-ter) Scheda evento tradotta che non esiste piu' (evento passato: in archivio resta solo la scheda
+#     italiana): 301 alla scheda italiana, se c'e'. Prima restavano sul server copie vecchie con dati
+#     strutturati superati (Search Console, Campo mancante endDate, 27.10.2026).
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteCond %{REQUEST_FILENAME} ^(.+)/(de|fr|en)/eventi/([A-Za-z0-9-]+)$
+RewriteCond %1/eventi/%3.html -f
+RewriteRule ^(de|fr|en)/eventi/([A-Za-z0-9-]+)$ /eventi/$2 [L,R=301]
+
 # 3d) Articoli e tag che non esistono piu' con quell'indirizzo (slug del vecchio Webflow):
 #     pagina-persa.php rimanda con 301 alla pagina giusta se la trova (dieresi scritte
 #     diverse, tag con le stesse parole: the-kolors-komplex-zurich), se no risponde
