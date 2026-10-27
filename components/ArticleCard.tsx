@@ -4,10 +4,12 @@ import { leggiDi, diAutore } from '@/lib/content'
 import { imgProps } from '@/lib/img'
 import { stileFoto, stileFotoNonIngrandita } from '@/lib/foto-focus'
 import { fotoNitida } from '@/lib/foto-card'
+import { titoloStretto } from '@/lib/impostazioni'
 
 // Card in stile "grid-post" del sito storico: immagine, categoria maiuscola,
 // autore/data, titolo Cooper Hewitt 17px, "Leggi l'articolo".
-export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?: boolean }) {
+// breve: titolo breve (Regia del sito), solo nelle fasce strette della prima pagina
+export default function ArticleCard({ a, cover = false, breve = false }: { a: Articolo; cover?: boolean; breve?: boolean }) {
   // la foto piu' nitida fra originale e copertina (lib/foto-card.ts)
   const img = fotoNitida(a, 1.35).src
   return (
@@ -35,7 +37,7 @@ export default function ArticleCard({ a, cover = false }: { a: Articolo; cover?:
           {a.author && <span className="meta-text">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
         </div>
         <Link href={`/news/${a.slug}`} className="block group">
-          <h3 className="card-title mt-2 mb-2 group-hover:text-primary transition-colors">{a.title}</h3>
+          <h3 className="card-title mt-2 mb-2 group-hover:text-primary transition-colors">{breve ? titoloStretto(a) : a.title}</h3>
         </Link>
         <Link href={`/news/${a.slug}`} className="leggi">{leggiDi(a)}</Link>
       </div>

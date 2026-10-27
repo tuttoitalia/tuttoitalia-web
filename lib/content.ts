@@ -20,6 +20,8 @@ export type Articolo = {
   slug: string
   lang: Lang
   title: string
+  /** titolo breve per i posti stretti della prima pagina (gestionale, foto_meta.titolo_breve) */
+  titolo_breve?: string
   subtitle: string | null
   body: string | null
   date: string | null

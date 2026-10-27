@@ -63,7 +63,7 @@ type Impostazioni = {
   scorciatoie?: Partial<Record<Lang, VoceLink[]>>
   pagineSito?: { voci?: Partial<Record<Lang, VoceLink[]>>; nuove?: PaginaNuova[] }
   menu?: Partial<Record<Lang, VoceMenu[]>>
-  home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome>; quantita?: Partial<QuantitaHome> }
+  home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome>; quantita?: Partial<QuantitaHome>; titoliBrevi?: boolean }
   speciali?: Speciale[]
   pagine?: Record<string, { bannerTop?: boolean }>
   appuntamenti?: Appuntamento[]
@@ -98,6 +98,17 @@ export function quantitaHome(): QuantitaHome {
     if (Number.isFinite(v)) out[k] = Math.max(0, Math.min(QUANTITA_MAX[k], Math.round(v)))
   }
   return out
+}
+
+/** Titoli brevi nei posti stretti della prima pagina: acceso o spento nella Regia del sito
+ *  (scheda Prima pagina). Se manca l'impostazione restano accesi. */
+export function titoliBrevi(): boolean {
+  return I.home?.titoliBrevi !== false
+}
+
+/** Titolo da mostrare in un posto stretto: il breve se acceso e scritto, altrimenti quello intero. */
+export function titoloStretto(a: { title: string; titolo_breve?: string }): string {
+  return titoliBrevi() && a.titolo_breve ? a.titolo_breve : a.title
 }
 
 export function blocchiHome(): BlocchiHome {

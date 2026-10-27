@@ -15,7 +15,7 @@ import { stileFoto, latoTesto, posizioneVerticale, type Focus } from '@/lib/foto
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
-import { rubricheHome, blocchiHome, quantitaHome } from '@/lib/impostazioni'
+import { rubricheHome, blocchiHome, quantitaHome, titoloStretto } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 
@@ -247,7 +247,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const slimCard = (a: Articolo): CardRegione => {
     const { src, pos, posM, arM } = fotoCard45(a)
     const f = src === a.image ? a.focus_image : a.focus_thumb
-    return { id: a.id, slug: a.slug, title: a.title, thumb: src, category_name: a.category_name, pos, posM, arM, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
+    return { id: a.id, slug: a.slug, title: titoloStretto(a), thumb: src, category_name: a.category_name, pos, posM, arM, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
       // per il carosello su telefono: data e luogo citato (sulla foto)
       data: a.date ? dataEv(a.date, lang) : null, luogo: (() => { const l = luogoArticolo(a.title, a.subtitle); return l ? nomeCittaFiltro(l, lang) : null })(), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
   }
@@ -344,7 +344,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                               </span>
                             )}
                             {a.category_name && <span className="block mt-2.5 font-sans font-bold text-[11px] tracking-[.12em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-                            <span className="block mt-1 font-sans font-bold text-[15.5px] leading-[1.28] text-ink line-clamp-4 group-hover:text-primary transition-colors">{a.title}</span>
+                            <span className="block mt-1 font-sans font-bold text-[15.5px] leading-[1.28] text-ink line-clamp-4 group-hover:text-primary transition-colors">{titoloStretto(a)}</span>
                           </Link>
                         )
                       })}
@@ -361,7 +361,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         ) })()}
                         <span className="min-w-0">
                           {a.category_name && <span className="block font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-                          <span className="block font-sans font-bold text-[15px] leading-[1.3] text-ink mt-1 group-hover:text-primary transition-colors">{a.title}</span>
+                          <span className="block font-sans font-bold text-[15px] leading-[1.3] text-ink mt-1 group-hover:text-primary transition-colors">{titoloStretto(a)}</span>
                         </span>
                       </Link>
                     ))}
@@ -384,7 +384,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                   <Link key={a.id} href={`/news/${a.slug}`} className="flex items-start gap-3 py-3.5 first:pt-0 group">
                     <span className="min-w-0 flex-1">
                       {a.category_name && <span className="block font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-                      <h3 className="font-sans font-bold text-[15px] leading-[1.3] text-ink mt-1 group-hover:text-primary transition-colors">{a.title}</h3>
+                      <h3 className="font-sans font-bold text-[15px] leading-[1.3] text-ink mt-1 group-hover:text-primary transition-colors">{titoloStretto(a)}</h3>
                     </span>
                     <span className="block shrink-0 w-[104px] h-[78px] rounded-[12px] overflow-hidden bg-line">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -460,7 +460,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         )}
                         <div>
                           <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-[#ff5a5a]">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
-                          <h3 className="font-cooper font-semibold text-white text-[17px] leading-[22px] mt-1 mb-2 group-hover:underline">{a.title}</h3>
+                          <h3 className="font-cooper font-semibold text-white text-[17px] leading-[22px] mt-1 mb-2 group-hover:underline">{titoloStretto(a)}</h3>
                           <span className="inline-block font-cooper font-semibold text-[14px] text-white underline underline-offset-4 decoration-1">{t.scopri}</span>
                         </div>
                       </Link>
@@ -488,7 +488,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
         <section className="container-tt mb-14">
           <div className="bordered-title"><h2 className="bt-heading">{sezioni[0].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
-            {sezioni[0].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
+            {sezioni[0].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover breve />)}
           </div>
         </section>
       )}
@@ -500,7 +500,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
         <section className="container-tt mb-14">
           <div className="bordered-title"><h2 className="bt-heading">{sezioni[1].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
-            {sezioni[1].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
+            {sezioni[1].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover breve />)}
           </div>
         </section>
       )}
@@ -512,7 +512,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
         <section className="container-tt mb-14">
           <div className="bordered-title"><h2 className="bt-heading">{sezioni[2].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
-            {sezioni[2].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover />)}
+            {sezioni[2].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover breve />)}
           </div>
         </section>
       )}
