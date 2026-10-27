@@ -15,6 +15,9 @@ import { artistiUrlL } from '@/lib/eventi-i18n'
 import { tutteLeTappe } from '@/lib/tappe'
 import { tuttiConcorsi, faseConcorso } from '@/lib/concorsi'
 import { LINGUE_CONC, percorsoConc } from '@/components/concorsi/lingua'
+import { GASTRONOMIA } from '@/components/rubrica/testi'
+import { DISPONIBILI } from '@/lib/guida-citta'
+import { fotoSitemap } from '@/lib/guida-seo'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
@@ -43,6 +46,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...anniArchivio(l).map(({ anno }) => ({ url: `${BASE}/${l}/archivio/${anno}`, changeFrequency: 'monthly' as const, priority: 0.4 })),
     ]),
     ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/lavora-con-noi`, changeFrequency: 'weekly' as const, priority: 0.5 })),
+    // guida ristoranti e pizzerie: pagina generale e una per citta, nelle 4 lingue, con le foto dei locali
+    ...GASTRONOMIA.flatMap(slug => [
+      { url: `${BASE}/rubrica/${slug}/guida`, changeFrequency: 'weekly' as const, priority: 0.7, images: fotoSitemap() },
+      ...DISPONIBILI.map(c => ({ url: `${BASE}/rubrica/${slug}/guida/${c.k}`, changeFrequency: 'weekly' as const, priority: 0.7, images: fotoSitemap(c.k) })),
+    ]),
     { url: `${BASE}/chiedi`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE}/de/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },

@@ -1,9 +1,11 @@
 'use client'
 
 import { type FormEvent, useRef, useState } from 'react'
-import dati from '@/content/ristoranti-citta.json'
+import { CITTA, DISPONIBILI, ELENCHI, TITOLO_CITTA, type Citta, type Locale } from '@/lib/guida-citta'
 import type { Lang } from '@/lib/i18n'
 import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
+export { CITTA, DISPONIBILI, ELENCHI, TITOLO_CITTA }
+export type { Citta, Elenco, Locale } from '@/lib/guida-citta'
 import { type FontePos, type PosLettore, usePosizioneLettore } from './posizione-lettore'
 
 // Guida della rubrica Gastronomia (/rubrica/<slug>/guida, 4 lingue): i ristoranti italiani e le
@@ -13,23 +15,7 @@ import { type FontePos, type PosLettore, usePosizioneLettore } from './posizione
 // riconoscibili (Gambero Rosso, 50 Top Pizza, Michelin, Gault&Millau), con la fonte accanto a ogni
 // nome e le coordinate. La posizione del lettore: posizione-lettore.ts (dispositivo, profilo, zona
 // della home, connessione, Zurigo), sempre mostrata con «Cambia». L'HTML statico parte da Zurigo.
-export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string; lat?: number; lon?: number; foto?: string; fotoCredito?: string; fotoAltre?: string[] }
-export type Elenco = { ristoranti: Locale[]; pizzerie: Locale[] }
-export type Citta = 'zurigo' | 'basilea' | 'berna' | 'ginevra' | 'losanna' | 'lugano' | 'argovia'
 
-
-// a = «a Zurigo» / «in Argovia» (titoli), di = «di Zurigo» / «dell'Argovia» (link alla guida).
-type Frasi = Record<Lang, string>
-const fr = (it: string, de: string, frn: string, en: string): Frasi => ({ it, de, fr: frn, en })
-export const CITTA: { k: Citta; c: Coord; nome: Frasi; a: Frasi; di: Frasi }[] = [
-  { k: 'zurigo', c: [47.37, 8.54], nome: fr('Zurigo', 'Zürich', 'Zurich', 'Zurich'), a: fr('a Zurigo', 'in Zürich', 'à Zurich', 'in Zurich'), di: fr('di Zurigo', 'in Zürich', 'à Zurich', 'in Zurich') },
-  { k: 'argovia', c: [47.39, 8.04], nome: fr('Argovia', 'Aargau', 'Argovie', 'Aargau'), a: fr('in Argovia', 'im Aargau', 'en Argovie', 'in Aargau'), di: fr("dell'Argovia", 'im Aargau', 'en Argovie', 'in Aargau') },
-  { k: 'basilea', c: [47.56, 7.59], nome: fr('Basilea', 'Basel', 'Bâle', 'Basel'), a: fr('a Basilea', 'in Basel', 'à Bâle', 'in Basel'), di: fr('di Basilea', 'in Basel', 'à Bâle', 'in Basel') },
-  { k: 'berna', c: [46.95, 7.45], nome: fr('Berna', 'Bern', 'Berne', 'Bern'), a: fr('a Berna', 'in Bern', 'à Berne', 'in Bern'), di: fr('di Berna', 'in Bern', 'à Berne', 'in Bern') },
-  { k: 'ginevra', c: [46.20, 6.14], nome: fr('Ginevra', 'Genf', 'Genève', 'Geneva'), a: fr('a Ginevra', 'in Genf', 'à Genève', 'in Geneva'), di: fr('di Ginevra', 'in Genf', 'à Genève', 'in Geneva') },
-  { k: 'losanna', c: [46.52, 6.63], nome: fr('Losanna', 'Lausanne', 'Lausanne', 'Lausanne'), a: fr('a Losanna', 'in Lausanne', 'à Lausanne', 'in Lausanne'), di: fr('di Losanna', 'in Lausanne', 'à Lausanne', 'in Lausanne') },
-  { k: 'lugano', c: [46.00, 8.95], nome: fr('Lugano', 'Lugano', 'Lugano', 'Lugano'), a: fr('a Lugano', 'in Lugano', 'à Lugano', 'in Lugano'), di: fr('di Lugano', 'in Lugano', 'à Lugano', 'in Lugano') },
-]
 
 type Testi = {
   titolo: string; ristoranti: string; pizzerie: string; vicina: string; fonte: string; sito: string; mappa: string; nota: string
@@ -51,8 +37,6 @@ const T: Record<Lang, Testi> = {
     vicini: n => `The ${n} nearest to you`, vicine: n => `The ${n} nearest to you`, altri: 'Show more places', lontano: (d, l) => `The nearest place in the guide is ${d} from ${l}. Here are the nearest ones anyway.` },
 }
 
-export const ELENCHI = (dati as { citta: Partial<Record<Citta, Elenco>> }).citta
-export const DISPONIBILI = CITTA.filter(c => (ELENCHI[c.k]?.ristoranti?.length || 0) + (ELENCHI[c.k]?.pizzerie?.length || 0) > 0)
 
 // Ogni locale con coordinate e la sua area: guida e riquadro li ordinano per distanza dal lettore.
 export type LocaleVicino = Locale & { area: Citta; tipo: 'ristoranti' | 'pizzerie'; km?: number }
@@ -110,6 +94,18 @@ function Carosello({ foto, nome, lang }: { foto: string[]; nome: string; lang: L
   )
 }
 
+// Testo alternativo delle foto, anche per Google Immagini: «DA NOI, pizzeria italiana a Zürich, Hönggerstrasse 43»
+const TIPO_ALT: Record<Lang, Record<LocaleVicino['tipo'], string>> = {
+  it: { ristoranti: 'ristorante italiano', pizzerie: 'pizzeria italiana' },
+  de: { ristoranti: 'italienisches Restaurant', pizzerie: 'italienische Pizzeria' },
+  fr: { ristoranti: 'restaurant italien', pizzerie: 'pizzeria italienne' },
+  en: { ristoranti: 'Italian restaurant', pizzerie: 'Italian pizzeria' },
+}
+const IN: Record<Lang, string> = { it: 'a', de: 'in', fr: 'à', en: 'in' }
+export const altFoto = (l: LocaleVicino, lang: Lang) => `${l.nome}, ${TIPO_ALT[lang][l.tipo]} ${IN[lang]} ${l.localita}, ${l.indirizzo}`
+// Nota del locale nella lingua della pagina: l'italiano e' in nota, le traduzioni in note.de/fr/en
+export const notaLocale = (l: Locale, lang: Lang) => (lang === 'it' ? l.nota : l.note?.[lang]) || ''
+
 // Scheda di un locale: foto in alto (o il riquadro «foto richiesta» finche' il locale non ce la
 // manda), numero in classifica, nome, indirizzo, fonte (verde = guida principale, grigio =
 // fonte secondaria), nota (solo in italiano) e i bottoni sito e mappa.
@@ -121,9 +117,11 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
   return (
     <article className="flex flex-col overflow-hidden rounded-[18px] border border-line bg-card">
       <div className="relative aspect-[3/2] bg-line">
-        {l.foto ? (
+        {l.foto && l.fotoAltre?.length ? (
+          <Carosello foto={[l.foto, ...l.fotoAltre]} nome={altFoto(l, lang)} lang={lang} />
+        ) : l.foto ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={l.foto} alt={l.nome} loading="lazy" className="block h-full w-full object-cover" />
+          <img src={l.foto} alt={altFoto(l, lang)} loading={i < 3 ? 'eager' : 'lazy'} className="block h-full w-full object-cover" />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-corpo">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
@@ -151,7 +149,7 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
             ? <a href={l.fonteUrl} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">{l.fonte}</a>
             : l.fonte}
         </p>
-        {lang === 'it' && l.nota && <p className="flex-1 font-sans text-[15.5px] leading-[1.6] text-ink">{l.nota}</p>}
+        {notaLocale(l, lang) && <p className="flex-1 font-sans text-[15.5px] leading-[1.6] text-ink">{notaLocale(l, lang)}</p>}
         <div className="mt-auto flex flex-wrap gap-2.5 border-t border-line pt-3.5">
           {l.sito && (
             <a href={l.sito} target="_blank" rel="noopener noreferrer"
@@ -282,9 +280,122 @@ function ListaLocali({ titolo, sotto, locali, lang }: { titolo: string; sotto: s
 }
 
 const PASSO = 6
+const GUIDE_CITTA: Record<Lang, string> = { it: 'La guida città per città', de: 'Der Führer Stadt für Stadt', fr: 'Le guide ville par ville', en: 'The guide city by city' }
 
-export default function RistorantiCitta({ lang }: { lang: Lang }) {
-  const p = usePosizioneLettore(lang, zurigo(lang), true, partenza)
+// Barra unica della guida (versione D, Cirano 27.10.2026): titolo, menu delle citta, «Vicino a me» e
+// filtro sulla stessa riga verde. Il CAP o la localita si scrivono scegliendo l'ultima voce del menu
+// («Altro CAP o località…»): al posto del menu compare un campo nella barra, Invio cerca, Esc torna al
+// menu. Sulle pagine di una citta (citta = 'basilea'...) cambiare citta porta alla pagina di quella
+// citta; un CAP, la posizione del dispositivo o quella automatica portano alla guida generale.
+const B: Record<Lang, { altro: string; vicinoMe: string; auto: string; quando: string; annulla: string }> = {
+  it: { altro: 'Altro CAP o località…', vicinoMe: 'Vicino a me', auto: 'Posizione automatica', quando: 'Guida di ottobre 2026', annulla: 'Torna al menu delle città' },
+  de: { altro: 'Andere PLZ oder Ort…', vicinoMe: 'In meiner Nähe', auto: 'Automatischer Standort', quando: 'Führer vom Oktober 2026', annulla: 'Zurück zur Städteliste' },
+  fr: { altro: 'Autre NPA ou localité…', vicinoMe: 'Près de moi', auto: 'Position automatique', quando: "Guide d'octobre 2026", annulla: 'Revenir à la liste des villes' },
+  en: { altro: 'Other postcode or place…', vicinoMe: 'Near me', auto: 'Automatic location', quando: 'Guide of October 2026', annulla: 'Back to the list of cities' },
+}
+
+function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
+  lang: Lang; p: Posizione; titolo: string; citta?: Citta; slug?: string
+  tipo: 'tutti' | 'ristoranti' | 'pizzerie'; setTipo: (t: 'tutti' | 'ristoranti' | 'pizzerie') => void
+}) {
+  const t = T[lang], tp = P[lang], b = B[lang]
+  const [scrivi, setScrivi] = useState(false)
+  const [testo, setTesto] = useState('')
+  const [errore, setErrore] = useState('')
+  const [cerca, setCerca] = useState(false)
+  const generale = slug ? `/rubrica/${slug}/guida` : null
+  // Sulle pagine di una citta ogni scelta che non e' una citta porta alla guida generale
+  const alla = (href: string | null) => { if (citta && href) window.location.href = href }
+  const qui = DISPONIBILI.find(c => c.nome[lang] === p.pos.nome && (p.pos.fonte === 'scelta' || p.pos.fonte === 'predefinita'))
+  const valore = qui ? qui.k : 'qui'
+  const schede: [typeof tipo, string][] = [['tutti', t.tutti], ['ristoranti', t.ristoranti], ['pizzerie', t.pizzerie]]
+
+  function scelta(v: string) {
+    setErrore('')
+    if (v === 'altro') { setScrivi(true); return }
+    if (v === 'auto') { p.automatica(); alla(generale); return }
+    const c = DISPONIBILI.find(x => x.k === v)
+    if (!c) return
+    if (citta && slug) { window.location.href = `/rubrica/${slug}/guida/${c.k}`; return }
+    p.scegli({ lat: c.c[0], lon: c.c[1], nome: c.nome[lang] })
+  }
+  async function conferma(e: FormEvent) {
+    e.preventDefault()
+    if (!testo.trim() || cerca) return
+    setCerca(true); setErrore('')
+    const ok = await p.scegliTesto(testo).catch(() => false)
+    setCerca(false)
+    if (ok) { setScrivi(false); setTesto(''); alla(generale) } else setErrore(tp.nonTrovato)
+  }
+  async function dispositivo() {
+    setCerca(true); setErrore('')
+    const ok = await p.usaDispositivo().catch(() => false)
+    setCerca(false)
+    if (ok) alla(generale); else setErrore(tp.noGps)
+  }
+  const pin = (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="shrink-0 text-[#E9C77B]">
+      <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" />
+    </svg>
+  )
+  return (
+    <header className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-xl bg-[#0C3B26] py-2.5 pl-4 pr-2.5 text-white sm:pl-5">
+        <h1 className="min-w-0 flex-[1_1_auto] font-cooper text-[24px] font-semibold leading-tight sm:text-[26px]">
+          {titolo}
+          <span className="ml-2 align-middle font-sans text-[13px] font-normal text-[#D5E3DA]">{b.quando}</span>
+        </h1>
+        {scrivi ? (
+          <form onSubmit={conferma} className="flex min-w-0 flex-[1_1_260px] items-center gap-1.5 rounded-full border border-white/30 bg-white/10 py-1 pl-3 pr-1 sm:flex-none">
+            {pin}
+            <input autoFocus value={testo} onChange={e => setTesto(e.target.value)} placeholder={tp.campo} aria-label={tp.campo} autoComplete="postal-code"
+              onKeyDown={e => { if (e.key === 'Escape') { setScrivi(false); setTesto(''); setErrore('') } }}
+              className="min-h-9 min-w-0 flex-1 bg-transparent font-sans text-[16px] text-white placeholder:text-[#D5E3DA] focus:outline-none sm:w-[170px]" />
+            <button type="submit" disabled={cerca} className="min-h-9 rounded-full bg-white px-3.5 font-sans text-[14px] font-bold text-[#0C3B26] disabled:opacity-60">{tp.cerca}</button>
+            <button type="button" aria-label={b.annulla} onClick={() => { setScrivi(false); setTesto(''); setErrore('') }}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/15">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </form>
+        ) : (
+          <label className="flex min-h-10 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 pl-3 pr-1.5">
+            {pin}
+            <span className="sr-only">{t.scegli}</span>
+            <select value={valore} onChange={e => scelta(e.target.value)}
+              className="min-h-9 max-w-[60vw] cursor-pointer bg-transparent font-sans text-[15px] font-bold text-white focus:outline-none sm:max-w-[240px]">
+              {valore === 'qui' && <option value="qui" className="text-ink">{p.pronta ? nomePos(p.pos, lang) : tp.cerco}</option>}
+              {DISPONIBILI.map(c => <option key={c.k} value={c.k} className="text-ink">{c.nome[lang]}</option>)}
+              <option value="altro" className="text-ink">{b.altro}</option>
+              {p.manuale && <option value="auto" className="text-ink">{b.auto}</option>}
+            </select>
+          </label>
+        )}
+        <button type="button" onClick={dispositivo} disabled={cerca}
+          className="inline-flex min-h-10 items-center gap-1.5 font-sans text-[14px] font-bold text-[#E9C77B] hover:underline disabled:opacity-60">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7.5" /></svg>
+          {b.vicinoMe}
+        </button>
+        <div role="group" aria-label={t.tipo} className="flex gap-1 rounded-[10px] bg-white/10 p-1">
+          {schede.map(([k, label]) => (
+            <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}
+              className={`min-h-9 rounded-[8px] px-3 font-sans text-[14px] ${tipo === k ? 'bg-white font-bold text-[#0C3B26]' : 'font-semibold text-[#D5E3DA] hover:text-white'}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {errore && <p role="alert" className="font-sans text-[14px] font-semibold text-primary">{errore}</p>}
+      <p className="font-sans text-[13.5px] leading-[1.5] text-corpo">
+        {p.pronta && <>{tp.vicino}: <b className="text-ink">{nomePos(p.pos, lang)}</b> · {DA[lang][p.pos.fonte]} · </>}{t.intro}
+      </p>
+    </header>
+  )
+}
+
+export default function RistorantiCitta({ lang, citta, slug, titolo }: { lang: Lang; citta?: Citta; slug?: string; titolo?: string }) {
+  const fissa = CITTA.find(c => c.k === citta)
+  const iniziale: PosLettore = fissa ? { c: fissa.c, nome: fissa.nome[lang], fonte: 'predefinita' } : zurigo(lang)
+  const p = usePosizioneLettore(lang, iniziale, !fissa, partenza, !!fissa)
   const [tipo, setTipo] = useState<'tutti' | 'ristoranti' | 'pizzerie'>('tutti')
   const [quanti, setQuanti] = useState(PASSO)
   if (!DISPONIBILI.length) return null
@@ -292,39 +403,36 @@ export default function RistorantiCitta({ lang }: { lang: Lang }) {
   const r = piuVicini(p.pos.c, 'ristoranti'), pz = piuVicini(p.pos.c, 'pizzerie')
   const tot = tipo === 'ristoranti' ? r.length : tipo === 'pizzerie' ? pz.length : Math.max(r.length, pz.length)
   const vicino = Math.min(r[0]?.km ?? Infinity, pz[0]?.km ?? Infinity)
-  const schede: [typeof tipo, string][] = [['tutti', t.tutti], ['ristoranti', t.ristoranti], ['pizzerie', t.pizzerie]]
 
   return (
-    <div className="container-tt flex flex-col gap-10 pb-12">
-      {/* Testata verde scura: titolo, posizione usata e «Cambia» */}
-      <header className="flex flex-col gap-6 rounded-3xl bg-[#0C3B26] px-6 py-10 text-white sm:px-10 sm:py-12">
-        <div className="flex max-w-[760px] flex-col gap-3.5">
-          <p className="font-sans text-[12px] font-bold uppercase tracking-[0.16em] text-[#E9C77B]">{t.occhiello}</p>
-          <h2 className="font-cooper text-[36px] font-semibold leading-[1.05] tracking-[-0.02em] sm:text-[56px]">{t.titolo}</h2>
-          <p className="max-w-[620px] font-sans text-[17px] leading-[1.55] text-[#D5E3DA]">{t.intro}</p>
-        </div>
-        <BarraPosizione lang={lang} p={p} scuro />
-      </header>
+    <div className="container-tt flex flex-col gap-8 pb-12">
+      <BarraGuida lang={lang} p={p} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
 
       {p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
         <p className="rounded-xl bg-[#FFF4D6] px-4 py-3 font-sans text-[15px] leading-[1.5] text-[#17140F]">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
       )}
-
-      {/* Filtro: tutti, solo ristoranti, solo pizzerie */}
-      <div role="group" aria-label={t.tipo} className="flex flex-wrap gap-1.5 self-start rounded-[14px] bg-line p-1.5">
-        {schede.map(([k, label]) => (
-          <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}
-            className={`min-h-11 rounded-[10px] px-4 font-sans text-[15px] ${tipo === k ? 'bg-white font-bold text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]' : 'font-semibold text-corpo hover:text-ink'}`}>
-            {label}
-          </button>
-        ))}
-      </div>
 
       {tipo !== 'pizzerie' && <ListaLocali titolo={t.ristoranti} sotto={t.vicini(Math.min(quanti, r.length))} locali={r.slice(0, quanti)} lang={lang} />}
       {tipo !== 'ristoranti' && <ListaLocali titolo={t.pizzerie} sotto={t.vicine(Math.min(quanti, pz.length))} locali={pz.slice(0, quanti)} lang={lang} />}
       {quanti < tot && (
         <button type="button" onClick={() => setQuanti(q => q + PASSO)}
           className="min-h-11 self-start rounded-[10px] border-[1.5px] border-line px-5 font-sans text-[15px] font-semibold text-ink hover:border-ink">{t.altri}</button>
+      )}
+
+      {slug && (
+        <nav aria-label={GUIDE_CITTA[lang]} className="flex flex-col gap-3 border-t border-line pt-5">
+          <h2 className="font-cooper text-[20px] font-semibold text-ink">{GUIDE_CITTA[lang]}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {DISPONIBILI.map(c => (
+              <li key={c.k}>
+                <a href={`/rubrica/${slug}/guida/${c.k}`} aria-current={c.k === citta ? 'page' : undefined}
+                  className={`inline-flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 font-sans text-[14px] font-semibold ${c.k === citta ? 'border-[#0C3B26] bg-[#0C3B26] text-white' : 'border-line text-ink hover:border-ink'}`}>
+                  {TITOLO_CITTA[lang](c.a[lang])}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
 
       <p className="border-t border-line pt-5 font-sans text-[14px] leading-[1.6] text-corpo">{t.nota}</p>

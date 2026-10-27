@@ -99,9 +99,10 @@ async function dalProfilo(lang: Lang): Promise<Salvata | null> {
 }
 
 // predefinita = stato iniziale (anche nell'HTML statico); ultima = ultimo ripiego, letto nel browser.
-export function usePosizioneLettore(lang: Lang, predefinita: PosLettore, chiediDispositivo: boolean, ultima?: (lang: Lang) => PosLettore) {
+// fissa: pagine di una citta (/rubrica/<slug>/guida/<citta>): resta su predefinita, niente ricerca automatica.
+export function usePosizioneLettore(lang: Lang, predefinita: PosLettore, chiediDispositivo: boolean, ultima?: (lang: Lang) => PosLettore, fissa = false) {
   const [pos, setPos] = useState<PosLettore>(predefinita)
-  const [pronta, setPronta] = useState(false)
+  const [pronta, setPronta] = useState(fissa)
   const [manuale, setManuale] = useState(false)
   const [giro, setGiro] = useState(0)
 
@@ -109,6 +110,7 @@ export function usePosizioneLettore(lang: Lang, predefinita: PosLettore, chiediD
     let annulla = false
     let daDispositivo = false
     const metti = (p: PosLettore) => { if (!annulla) { setPos(p); setPronta(true) } }
+    if (fissa) { metti(predefinita); return () => { annulla = true } }
     const s = leggi<Salvata>(localStorage, LS_SCELTA)
     if (valida(s)) { setManuale(true); metti({ c: [s.lat, s.lon], nome: s.nome, fonte: 'scelta' }); return () => { annulla = true } }
     setManuale(false)
@@ -137,7 +139,7 @@ export function usePosizioneLettore(lang: Lang, predefinita: PosLettore, chiediD
     })()
     return () => { annulla = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, chiediDispositivo, giro])
+  }, [lang, chiediDispositivo, giro, fissa])
 
   // Scelta del lettore: CAP, localita o citta della guida
   const scegli = useCallback((l: Salvata) => {

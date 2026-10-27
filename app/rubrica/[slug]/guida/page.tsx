@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { categoriaBySlug, rubricheSorelle } from '@/lib/content'
 import RistorantiCitta from '@/components/rubrica/RistorantiCitta'
 import { SITO, CODA_TITOLO, HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/components/rubrica/testi'
+import { fotoCitta, jsonLdGuida, ld, paroleChiave } from '@/lib/guida-seo'
 
 // Guida ai ristoranti italiani e alle pizzerie delle citta svizzere: /rubrica/<slug>/guida, solo per
 // la rubrica Gastronomia nelle 4 lingue. Ci porta il riquadro a destra della rubrica
@@ -45,7 +46,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         'x-default': `${SITO}/rubrica/${sorelle.it}/guida`,
       } } : {}),
     },
-    openGraph: { title: CODA_TITOLO[lang](TITOLO[lang]), description: DESCRIZIONE[lang], url, type: 'website', siteName: 'tuttoItalia.ch' },
+    keywords: paroleChiave(lang),
+    openGraph: { title: CODA_TITOLO[lang](TITOLO[lang]), description: DESCRIZIONE[lang], url, type: 'website', siteName: 'tuttoItalia.ch', ...(fotoCitta() ? { images: [{ url: fotoCitta()!, width: 720, height: 480 }] } : {}) },
+    twitter: { card: 'summary_large_image', title: CODA_TITOLO[lang](TITOLO[lang]), description: DESCRIZIONE[lang] },
   }
 }
 
@@ -65,10 +68,10 @@ export default async function GuidaRistoranti({ params }: { params: Promise<{ sl
             <li><Link href={`/rubrica/${slug}`} className="hover:text-primary hover:underline underline-offset-2">{nome}</Link></li>
           </ol>
         </nav>
-        {/* Il titolo grande e' nella testata verde della guida (RistorantiCitta): qui solo per motori e lettori di schermo */}
-        <h1 className="sr-only">{TITOLO[lang]}</h1>
+        {/* Il titolo (h1) e' nella barra verde della guida (RistorantiCitta) */}
       </div>
-      <RistorantiCitta lang={lang} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLdGuida(lang, slug, nome, DESCRIZIONE[lang])) }} />
+      <RistorantiCitta lang={lang} slug={slug} />
     </div>
   )
 }

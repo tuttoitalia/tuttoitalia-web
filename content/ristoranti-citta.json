@@ -14,7 +14,12 @@
           "nota": "Trattoria toscana legata all'omonimo locale di Firenze: cucina della tradizione senza reinterpretazioni.",
           "lat": 47.38433,
           "lon": 8.53019,
-          "foto": "/img/ristoranti/zurigo-r1.webp"
+          "foto": "/img/ristoranti/zurigo-r1.webp",
+          "note": {
+            "de": "Toskanische Trattoria, verbunden mit dem gleichnamigen Lokal in Florenz: traditionelle Küche ohne Neuinterpretationen.",
+            "fr": "Trattoria toscane liée à l'adresse du même nom à Florence : cuisine de tradition, sans réinterprétation.",
+            "en": "Tuscan trattoria linked to the restaurant of the same name in Florence: traditional cooking with no reinventions."
+          }
         },
         {
           "nome": "Ristorante Ornellaia",
@@ -27,7 +32,12 @@
           "nota": "Aperto nel 2018 dalla tenuta Ornellaia di Bolgheri con la famiglia Bindella; premio Villa Sandi per la carta vini 2022.",
           "lat": 47.37246,
           "lon": 8.53769,
-          "foto": "/img/ristoranti/zurigo-r2.webp"
+          "foto": "/img/ristoranti/zurigo-r2.webp",
+          "note": {
+            "de": "2018 vom Weingut Ornellaia aus Bolgheri mit der Familie Bindella eröffnet; Villa-Sandi-Preis für die Weinkarte 2022.",
+            "fr": "Ouvert en 2018 par le domaine Ornellaia de Bolgheri avec la famille Bindella ; prix Villa Sandi pour la carte des vins 2022.",
+            "en": "Opened in 2018 by the Ornellaia estate of Bolgheri with the Bindella family; Villa Sandi award for its wine list in 2022."
+          }
         },
         {
           "nome": "Gandria",
@@ -40,7 +50,12 @@
           "nota": "Cucina dello chef patron Adriano Peroncini con prodotti regionali, dalla Fassona piemontese alla ricotta siciliana.",
           "lat": 47.35697,
           "lon": 8.55752,
-          "foto": "/img/ristoranti/zurigo-r3.webp"
+          "foto": "/img/ristoranti/zurigo-r3.webp",
+          "note": {
+            "de": "Küche von Chef und Patron Adriano Peroncini mit regionalen Produkten, vom piemontesischen Fassona-Rind bis zum sizilianischen Ricotta.",
+            "fr": "Cuisine du chef-patron Adriano Peroncini avec des produits régionaux, du bœuf Fassona du Piémont à la ricotta sicilienne.",
+            "en": "Cooking by chef-owner Adriano Peroncini with regional produce, from Piedmontese Fassona beef to Sicilian ricotta."
+          }
         },
         {
           "nome": "Accademia del Gusto",
@@ -53,7 +68,12 @@
           "nota": "Dal 2008 in Rotwandstrasse con Stefano e Mariana Piscopo: cucina italiana classica con una carta dei vini ampia.",
           "lat": 47.37533,
           "lon": 8.52877,
-          "foto": "/img/ristoranti/zurigo-r4.webp"
+          "foto": "/img/ristoranti/zurigo-r4.webp",
+          "note": {
+            "de": "Seit 2008 an der Rotwandstrasse mit Stefano und Mariana Piscopo: klassische italienische Küche mit grosser Weinkarte.",
+            "fr": "Depuis 2008 à la Rotwandstrasse avec Stefano et Mariana Piscopo : cuisine italienne classique et vaste carte des vins.",
+            "en": "On Rotwandstrasse since 2008 with Stefano and Mariana Piscopo: classic Italian cooking with a wide wine list."
+          }
         },
         {
           "nome": "Da Angela",
@@ -66,7 +86,12 @@
           "nota": "Ricette della tradizione italiana dai sapori mediterranei nel locale di Anja Pagani e Mike Thomi ad Altstetten.",
           "lat": 47.38692,
           "lon": 8.50145,
-          "foto": "/img/ristoranti/zurigo-r5.webp"
+          "foto": "/img/ristoranti/zurigo-r5.webp",
+          "note": {
+            "de": "Rezepte der italienischen Tradition mit mediterranen Aromen im Lokal von Anja Pagani und Mike Thomi in Altstetten.",
+            "fr": "Recettes de la tradition italienne aux saveurs méditerranéennes chez Anja Pagani et Mike Thomi à Altstetten.",
+            "en": "Traditional Italian recipes with Mediterranean flavours at Anja Pagani and Mike Thomi's place in Altstetten."
+          }
         }
       ],
       "pizzerie": [
@@ -81,7 +106,12 @@
           "nota": "Tre Spicchi nella guida 2026, il punteggio più alto per le pizzerie; Luigia è presente a Zurigo dal 2019.",
           "lat": 47.37033,
           "lon": 8.53549,
-          "foto": "/img/ristoranti/zurigo-p1.webp"
+          "foto": "/img/ristoranti/zurigo-p1.webp",
+          "note": {
+            "de": "Drei Spicchi im Führer 2026, die höchste Bewertung für Pizzerien; Luigia ist seit 2019 in Zürich.",
+            "fr": "Trois Spicchi dans le guide 2026, la meilleure note pour les pizzerias ; Luigia est présent à Zurich depuis 2019.",
+            "en": "Three Spicchi in the 2026 guide, the top rating for pizzerias; Luigia has been in Zurich since 2019."
+          }
         },
         {
           "nome": "DA NOI",
@@ -100,7 +130,12 @@
             "/img/ristoranti/zurigo-p2-b.webp",
             "/img/ristoranti/zurigo-p2-c.webp",
             "/img/ristoranti/zurigo-p2-d.webp"
-          ]
+          ],
+          "note": {
+            "de": "Neapolitanische Pizzen und Gerichte in Wipkingen; Platz 26 in Europa in der Rangliste 50 Top Pizza 2026.",
+            "fr": "Pizzas et plats napolitains à Wipkingen ; 26e place en Europe au classement 50 Top Pizza 2026.",
+            "en": "Neapolitan pizzas and dishes in Wipkingen; 26th in Europe in the 50 Top Pizza 2026 ranking."
+          }
         },
         {
           "nome": "ALBA",
@@ -113,7 +148,12 @@
           "nota": "Pizza con lievito madre a lunga fermentazione; 43° posto in Europa per 50 Top Pizza 2026. Altre due sedi in città.",
           "lat": 47.37043,
           "lon": 8.5172,
-          "foto": "/img/ristoranti/zurigo-p3.webp"
+          "foto": "/img/ristoranti/zurigo-p3.webp",
+          "note": {
+            "de": "Pizza mit Sauerteig und langer Gärung; Platz 43 in Europa bei 50 Top Pizza 2026. Zwei weitere Standorte in der Stadt.",
+            "fr": "Pizza au levain à longue fermentation ; 43e place en Europe pour 50 Top Pizza 2026. Deux autres adresses en ville.",
+            "en": "Sourdough pizza with long fermentation; 43rd in Europe for 50 Top Pizza 2026. Two more branches in the city."
+          }
         },
         {
           "nome": "Con Gusto",
@@ -126,7 +166,12 @@
           "nota": "Pizza napoletana e primi piatti in Schaffhauserplatz; altre sedi a Wiedikon (Schmiede) e Dübendorf.",
           "lat": 47.39201,
           "lon": 8.53915,
-          "foto": "/img/ristoranti/zurigo-p4.webp"
+          "foto": "/img/ristoranti/zurigo-p4.webp",
+          "note": {
+            "de": "Neapolitanische Pizza und Primi am Schaffhauserplatz; weitere Standorte in Wiedikon (Schmiede) und Dübendorf.",
+            "fr": "Pizza napolitaine et primi à la Schaffhauserplatz ; autres adresses à Wiedikon (Schmiede) et Dübendorf.",
+            "en": "Neapolitan pizza and pasta courses on Schaffhauserplatz; more branches in Wiedikon (Schmiede) and Dübendorf."
+          }
         },
         {
           "nome": "Margherì",
@@ -138,7 +183,12 @@
           "fonteUrl": "https://www.50toppizza.it/pizza-week-switzerland-edition-2026-from-june-15th-to-21st-a-celebration-of-switzerlands-best-pizzerias/",
           "nota": "Pizzeria e friggitoria: pizza napoletana secondo il disciplinare AVPN accanto ai fritti della tradizione.",
           "lat": 47.38861,
-          "lon": 8.52534
+          "lon": 8.52534,
+          "note": {
+            "de": "Pizzeria und Friggitoria: neapolitanische Pizza nach AVPN-Regeln neben traditionellem Frittiertem.",
+            "fr": "Pizzeria et friggitoria : pizza napolitaine selon le cahier des charges AVPN et fritures de tradition.",
+            "en": "Pizzeria and friggitoria: Neapolitan pizza made to AVPN rules alongside traditional fried snacks."
+          }
         }
       ]
     },
@@ -155,7 +205,12 @@
           "nota": "Cucina italiana casalinga in una stube rivestita di legno: pizza, pasta e brasato.",
           "lat": 47.38643,
           "lon": 8.1784,
-          "foto": "/img/ristoranti/argovia-r1.webp"
+          "foto": "/img/ristoranti/argovia-r1.webp",
+          "note": {
+            "de": "Hausgemachte italienische Küche in einer holzgetäferten Stube: Pizza, Pasta und Brasato.",
+            "fr": "Cuisine italienne maison dans une stube lambrissée : pizza, pâtes et brasato.",
+            "en": "Home-style Italian cooking in a wood-panelled Stube: pizza, pasta and braised beef."
+          }
         },
         {
           "nome": "Il Melograno",
@@ -167,7 +222,12 @@
           "fonteUrl": "https://www.falstaff.com/en/restaurants/il-melograno-hausen-aargau",
           "nota": "Ristorante pizzeria a conduzione familiare a pochi minuti da Brugg; menu anche senza glutine.",
           "lat": 47.4625,
-          "lon": 8.21129
+          "lon": 8.21129,
+          "note": {
+            "de": "Familiengeführtes Restaurant mit Pizzeria wenige Minuten von Brugg; Menü auch glutenfrei.",
+            "fr": "Restaurant-pizzeria familial à quelques minutes de Brugg ; menu aussi sans gluten.",
+            "en": "Family-run restaurant and pizzeria a few minutes from Brugg; gluten-free menu too."
+          }
         }
       ],
       "pizzerie": [
@@ -182,7 +242,12 @@
           "nota": "Pizza contemporanea con San Marzano DOP nel centro storico; tre pizze dello chef che cambiano spesso.",
           "lat": 47.39278,
           "lon": 8.04457,
-          "foto": "/img/ristoranti/argovia-p1.webp"
+          "foto": "/img/ristoranti/argovia-p1.webp",
+          "note": {
+            "de": "Zeitgemässe Pizza mit San-Marzano-Tomaten DOP in der Altstadt; drei Pizzen des Chefs, die oft wechseln.",
+            "fr": "Pizza contemporaine à la tomate San Marzano AOP dans la vieille ville ; trois pizzas du chef qui changent souvent.",
+            "en": "Contemporary pizza with San Marzano DOP tomatoes in the old town; three chef's pizzas that change often."
+          }
         },
         {
           "nome": "Core mio",
@@ -195,7 +260,12 @@
           "nota": "Ristorante pizzeria di tradizione napoletana vicino alla stazione, con giardino affacciato su un parco.",
           "lat": 47.38926,
           "lon": 8.04672,
-          "foto": "/img/ristoranti/argovia-p2.webp"
+          "foto": "/img/ristoranti/argovia-p2.webp",
+          "note": {
+            "de": "Restaurant und Pizzeria neapolitanischer Tradition beim Bahnhof, mit Garten an einem Park.",
+            "fr": "Restaurant-pizzeria de tradition napolitaine près de la gare, avec un jardin donnant sur un parc.",
+            "en": "Restaurant and pizzeria in the Neapolitan tradition near the station, with a garden facing a park."
+          }
         },
         {
           "nome": "ArteMia",
@@ -207,7 +277,12 @@
           "fonteUrl": "https://www.falstaff.com/en/listings/best-street-food-restaurants-in-baden",
           "nota": "Bottega e foodtrailer del salentino Tony Amoroso: pizza leggera di ispirazione napoletana.",
           "lat": 47.47888,
-          "lon": 8.30372
+          "lon": 8.30372,
+          "note": {
+            "de": "Laden und Foodtrailer von Tony Amoroso aus dem Salento: leichte Pizza nach neapolitanischem Vorbild.",
+            "fr": "Boutique et foodtrailer du Salentin Tony Amoroso : pizza légère d'inspiration napolitaine.",
+            "en": "Shop and food trailer run by Tony Amoroso from Salento: light, Neapolitan-style pizza."
+          }
         },
         {
           "nome": "Artigiano Café",
@@ -219,7 +294,12 @@
           "fonteUrl": "https://www.falstaff.com/en/streetfood/artigiano-cafe-1",
           "nota": "Pizza napoletana, antipasti e calzoni; aperto solo la sera, chiuso il lunedì.",
           "lat": 47.47873,
-          "lon": 8.22098
+          "lon": 8.22098,
+          "note": {
+            "de": "Neapolitanische Pizza, Antipasti und Calzoni; nur abends geöffnet, montags geschlossen.",
+            "fr": "Pizza napolitaine, antipasti et calzoni ; ouvert le soir seulement, fermé le lundi.",
+            "en": "Neapolitan pizza, antipasti and calzoni; open evenings only, closed on Mondays."
+          }
         },
         {
           "nome": "Canottoria Bistro",
@@ -232,7 +312,12 @@
           "nota": "Pizza canotto a lunga lievitazione nel centro storico; si possono ordinare anche mezze pizze.",
           "lat": 47.55505,
           "lon": 7.7924,
-          "foto": "/img/ristoranti/argovia-p5.webp"
+          "foto": "/img/ristoranti/argovia-p5.webp",
+          "note": {
+            "de": "Pizza Canotto mit langer Teigführung in der Altstadt; auch halbe Pizzen sind bestellbar.",
+            "fr": "Pizza canotto à longue levée dans la vieille ville ; on peut aussi commander des demi-pizzas.",
+            "en": "Long-proved canotto pizza in the old town; half pizzas can be ordered too."
+          }
         }
       ]
     },
@@ -249,7 +334,12 @@
           "nota": "Cucina italiana essenziale con influenze vietnamite e francesi: ravioli del plin e vitello tonnato.",
           "lat": 47.56317,
           "lon": 7.58464,
-          "foto": "/img/ristoranti/basilea-r1.webp"
+          "foto": "/img/ristoranti/basilea-r1.webp",
+          "note": {
+            "de": "Reduzierte italienische Küche mit vietnamesischen und französischen Einflüssen: Ravioli del plin und Vitello tonnato.",
+            "fr": "Cuisine italienne épurée aux influences vietnamiennes et françaises : ravioli del plin et vitello tonnato.",
+            "en": "Pared-back Italian cooking with Vietnamese and French influences: ravioli del plin and vitello tonnato."
+          }
         },
         {
           "nome": "Chez Donati",
@@ -262,7 +352,12 @@
           "nota": "Classici italiani come ossobuco e spaghetti alle vongole; sede provvisoria al Barfüsserplatz durante il restauro.",
           "lat": 47.55493,
           "lon": 7.58873,
-          "foto": "/img/ristoranti/basilea-r2.webp"
+          "foto": "/img/ristoranti/basilea-r2.webp",
+          "note": {
+            "de": "Italienische Klassiker wie Ossobuco und Spaghetti alle vongole; während der Renovation provisorisch am Barfüsserplatz.",
+            "fr": "Classiques italiens comme l'osso buco et les spaghetti alle vongole ; adresse provisoire à la Barfüsserplatz pendant la rénovation.",
+            "en": "Italian classics such as ossobuco and spaghetti alle vongole; temporarily on Barfüsserplatz during the renovation."
+          }
         },
         {
           "nome": "Latini",
@@ -275,7 +370,12 @@
           "nota": "Fino a 18 kg di pasta fatta in casa al giorno; tra le specialità il risotto Latini con vitello e zafferano.",
           "lat": 47.55557,
           "lon": 7.58928,
-          "foto": "/img/ristoranti/basilea-r3.webp"
+          "foto": "/img/ristoranti/basilea-r3.webp",
+          "note": {
+            "de": "Bis zu 18 kg hausgemachte Pasta pro Tag; zu den Spezialitäten gehört das Risotto Latini mit Kalb und Safran.",
+            "fr": "Jusqu'à 18 kg de pâtes maison par jour ; parmi les spécialités, le risotto Latini au veau et au safran.",
+            "en": "Up to 18 kg of fresh pasta made each day; specialities include risotto Latini with veal and saffron."
+          }
         },
         {
           "nome": "Fiorentina",
@@ -288,7 +388,12 @@
           "nota": "Bistecca alla fiorentina sulla pietra calda con pasta fatta in casa come agnolotti e tortellini, sulla riva del Reno.",
           "lat": 47.56077,
           "lon": 7.58731,
-          "foto": "/img/ristoranti/basilea-r4.webp"
+          "foto": "/img/ristoranti/basilea-r4.webp",
+          "note": {
+            "de": "Bistecca alla fiorentina auf dem heissen Stein und hausgemachte Pasta wie Agnolotti und Tortellini, am Rheinufer.",
+            "fr": "Bistecca alla fiorentina sur pierre chaude et pâtes maison comme les agnolotti et tortellini, au bord du Rhin.",
+            "en": "Bistecca alla fiorentina on a hot stone and fresh pasta such as agnolotti and tortellini, on the bank of the Rhine."
+          }
         },
         {
           "nome": "Che Vuoi",
@@ -301,7 +406,12 @@
           "nota": "Pasta fatta in casa in 13 piatti, tra cui mezze maniche alla carbonara, al pianterreno della Claraturm.",
           "lat": 47.56367,
           "lon": 7.59878,
-          "foto": "/img/ristoranti/basilea-r5.webp"
+          "foto": "/img/ristoranti/basilea-r5.webp",
+          "note": {
+            "de": "Hausgemachte Pasta in 13 Gerichten, darunter Mezze maniche alla carbonara, im Erdgeschoss des Claraturms.",
+            "fr": "Pâtes maison en 13 plats, dont les mezze maniche alla carbonara, au rez-de-chaussée de la Claraturm.",
+            "en": "Fresh pasta in 13 dishes, including mezze maniche alla carbonara, on the ground floor of the Claraturm."
+          }
         }
       ],
       "pizzerie": [
@@ -316,7 +426,12 @@
           "nota": "Pizza napoletana in 19 varianti cotta a 485 gradi; locale gemello della pastaria Che Vuoi.",
           "lat": 47.55346,
           "lon": 7.5897,
-          "foto": "/img/ristoranti/basilea-p1.webp"
+          "foto": "/img/ristoranti/basilea-p1.webp",
+          "note": {
+            "de": "Neapolitanische Pizza in 19 Varianten, gebacken bei 485 Grad; Schwesterlokal der Pastaria Che Vuoi.",
+            "fr": "Pizza napolitaine en 19 variantes cuite à 485 degrés ; adresse sœur de la pastaria Che Vuoi.",
+            "en": "Neapolitan pizza in 19 versions baked at 485 degrees; sister venue of the Che Vuoi pastaria."
+          }
         },
         {
           "nome": "VITO",
@@ -329,7 +444,12 @@
           "nota": "Pizza al metro tagliata al banco con crosta più croccante della napoletana; quattro sedi a Basilea.",
           "lat": 47.56722,
           "lon": 7.59083,
-          "foto": "/img/ristoranti/basilea-p2.webp"
+          "foto": "/img/ristoranti/basilea-p2.webp",
+          "note": {
+            "de": "Pizza al metro, an der Theke geschnitten, mit knusprigerem Boden als die neapolitanische; vier Standorte in Basel.",
+            "fr": "Pizza al metro coupée au comptoir, à la croûte plus croustillante que la napolitaine ; quatre adresses à Bâle.",
+            "en": "Pizza by the metre cut at the counter, with a crisper crust than Neapolitan; four branches in Basel."
+          }
         },
         {
           "nome": "Lora",
@@ -342,7 +462,12 @@
           "nota": "Nella stazione FFS di Basilea: pizza napoletana con impasto a lunga lievitazione.",
           "lat": 47.5481,
           "lon": 7.58819,
-          "foto": "/img/ristoranti/basilea-p3.webp"
+          "foto": "/img/ristoranti/basilea-p3.webp",
+          "note": {
+            "de": "Im SBB-Bahnhof Basel: neapolitanische Pizza mit lang geführtem Teig.",
+            "fr": "Dans la gare CFF de Bâle : pizza napolitaine à pâte longuement levée.",
+            "en": "Inside Basel SBB station: Neapolitan pizza with long-proved dough."
+          }
         },
         {
           "nome": "Artigiano Café",
@@ -354,7 +479,12 @@
           "fonteUrl": "https://www.falstaff.com/en/the-best/the-10-best-pizzerias-in-basel",
           "nota": "Pizza napoletana cotta nel forno a pietra secondo una ricetta di famiglia; altre sedi a Berna e Windisch.",
           "lat": 47.55174,
-          "lon": 7.58855
+          "lon": 7.58855,
+          "note": {
+            "de": "Neapolitanische Pizza aus dem Steinofen nach Familienrezept; weitere Standorte in Bern und Windisch.",
+            "fr": "Pizza napolitaine cuite au four à pierre selon une recette de famille ; autres adresses à Berne et Windisch.",
+            "en": "Neapolitan pizza from the stone oven to a family recipe; more branches in Bern and Windisch."
+          }
         },
         {
           "nome": "Pizzeria La Perla",
@@ -366,7 +496,12 @@
           "fonteUrl": "https://www.falstaff.com/en/listings/italian-cuisine-restaurants-in-basel",
           "nota": "Pizza napoletana a lunga lievitazione con crosta alveolata; carta dei vini incentrata sull'Italia.",
           "lat": 47.56534,
-          "lon": 7.59567
+          "lon": 7.59567,
+          "note": {
+            "de": "Neapolitanische Pizza mit langer Teigführung und luftigem Rand; Weinkarte mit Schwerpunkt Italien.",
+            "fr": "Pizza napolitaine à longue levée et croûte alvéolée ; carte des vins centrée sur l'Italie.",
+            "en": "Long-proved Neapolitan pizza with an airy crust; wine list focused on Italy."
+          }
         }
       ]
     },
@@ -383,7 +518,12 @@
           "nota": "Ristorante storico vicino al Kocherpark: pasta fatta a mano, risotti, carni e pesce alla griglia.",
           "lat": 46.94597,
           "lon": 7.43532,
-          "foto": "/img/ristoranti/berna-r1.webp"
+          "foto": "/img/ristoranti/berna-r1.webp",
+          "note": {
+            "de": "Traditionsrestaurant beim Kocherpark: handgemachte Pasta, Risotti, Fleisch und Fisch vom Grill.",
+            "fr": "Restaurant historique près du Kocherpark : pâtes faites main, risottos, viandes et poissons grillés.",
+            "en": "Long-standing restaurant near Kocherpark: handmade pasta, risottos, grilled meat and fish."
+          }
         },
         {
           "nome": "Hellys",
@@ -395,7 +535,12 @@
           "fonteUrl": "https://www.gaultmillau.ch/restaurants/hellys-844878",
           "nota": "Carta corta di classici italiani: spaghetti cacio e pepe, paccheri al pomodoro e burro, risotti di stagione.",
           "lat": 46.94675,
-          "lon": 7.43885
+          "lon": 7.43885,
+          "note": {
+            "de": "Kurze Karte italienischer Klassiker: Spaghetti cacio e pepe, Paccheri mit Tomate und Butter, saisonale Risotti.",
+            "fr": "Carte courte de classiques italiens : spaghetti cacio e pepe, paccheri tomate et beurre, risottos de saison.",
+            "en": "Short menu of Italian classics: spaghetti cacio e pepe, paccheri with tomato and butter, seasonal risottos."
+          }
         },
         {
           "nome": "Ristorante Lorenzini",
@@ -408,7 +553,12 @@
           "nota": "Cucina italiana con specialità toscane da oltre 50 anni: pasta fatta in casa come i cappelletti al parmigiano.",
           "lat": 46.94755,
           "lon": 7.44804,
-          "foto": "/img/ristoranti/berna-r3.webp"
+          "foto": "/img/ristoranti/berna-r3.webp",
+          "note": {
+            "de": "Italienische Küche mit toskanischen Spezialitäten seit über 50 Jahren: hausgemachte Pasta wie Cappelletti al parmigiano.",
+            "fr": "Cuisine italienne aux spécialités toscanes depuis plus de 50 ans : pâtes maison comme les cappelletti au parmesan.",
+            "en": "Italian cooking with Tuscan specialities for over 50 years: fresh pasta such as cappelletti al parmigiano."
+          }
         },
         {
           "nome": "Ristorante NIDO",
@@ -421,7 +571,12 @@
           "nota": "Sul tetto dei grandi magazzini Loeb: cucina italiana con pasta fatta in casa, pizza e vista sulla città vecchia.",
           "lat": 46.94778,
           "lon": 7.44146,
-          "foto": "/img/ristoranti/berna-r4.webp"
+          "foto": "/img/ristoranti/berna-r4.webp",
+          "note": {
+            "de": "Auf dem Dach des Warenhauses Loeb: italienische Küche mit hausgemachter Pasta, Pizza und Blick auf die Altstadt.",
+            "fr": "Sur le toit des grands magasins Loeb : cuisine italienne, pâtes maison, pizza et vue sur la vieille ville.",
+            "en": "On the roof of the Loeb department store: Italian cooking with fresh pasta, pizza and views of the old town."
+          }
         },
         {
           "nome": "Ristorante Verdi",
@@ -434,7 +589,12 @@
           "nota": "Nella città vecchia, cucina emiliana in omaggio a Giuseppe Verdi con bollito misto e cantina di vini.",
           "lat": 46.9485,
           "lon": 7.45534,
-          "foto": "/img/ristoranti/berna-r5.webp"
+          "foto": "/img/ristoranti/berna-r5.webp",
+          "note": {
+            "de": "In der Altstadt, emilianische Küche als Hommage an Giuseppe Verdi, mit Bollito misto und Weinkeller.",
+            "fr": "Dans la vieille ville, cuisine émilienne en hommage à Giuseppe Verdi, avec bollito misto et cave à vins.",
+            "en": "In the old town, Emilian cooking in homage to Giuseppe Verdi, with bollito misto and a wine cellar."
+          }
         }
       ],
       "pizzerie": [
@@ -449,7 +609,12 @@
           "nota": "Pizzeria di famiglia da oltre 20 anni: bordo alto, base croccante, pizze vegane; aperta solo nei giorni feriali.",
           "lat": 46.94202,
           "lon": 7.43134,
-          "foto": "/img/ristoranti/berna-p1.webp"
+          "foto": "/img/ristoranti/berna-p1.webp",
+          "note": {
+            "de": "Familienpizzeria seit über 20 Jahren: hoher Rand, knuspriger Boden, vegane Pizzen; nur werktags geöffnet.",
+            "fr": "Pizzeria familiale depuis plus de 20 ans : bord épais, fond croustillant, pizzas véganes ; ouverte en semaine seulement.",
+            "en": "Family pizzeria for over 20 years: high rim, crisp base, vegan pizzas; open on weekdays only."
+          }
         },
         {
           "nome": "Più Kornhaus",
@@ -462,7 +627,12 @@
           "nota": "Pizza napoletana dal forno a legna con impasto riposato 48 ore, farina Caputo e fior di latte.",
           "lat": 46.94899,
           "lon": 7.44734,
-          "foto": "/img/ristoranti/berna-p2.webp"
+          "foto": "/img/ristoranti/berna-p2.webp",
+          "note": {
+            "de": "Neapolitanische Pizza aus dem Holzofen mit 48 Stunden geführtem Teig, Caputo-Mehl und Fior di latte.",
+            "fr": "Pizza napolitaine au feu de bois, pâte reposée 48 heures, farine Caputo et fior di latte.",
+            "en": "Wood-fired Neapolitan pizza with dough rested 48 hours, Caputo flour and fior di latte."
+          }
         },
         {
           "nome": "Ristorante Azzurro Terra e Mare",
@@ -475,7 +645,12 @@
           "nota": "Pizza dal forno a legna, carta Terra con carne e carta Mare con pesce; marchio Ospitalità Italiana.",
           "lat": 46.94834,
           "lon": 7.42827,
-          "foto": "/img/ristoranti/berna-p3.webp"
+          "foto": "/img/ristoranti/berna-p3.webp",
+          "note": {
+            "de": "Pizza aus dem Holzofen, Karte Terra mit Fleisch und Karte Mare mit Fisch; Label Ospitalità Italiana.",
+            "fr": "Pizza au feu de bois, carte Terra avec viande et carte Mare avec poisson ; label Ospitalità Italiana.",
+            "en": "Wood-fired pizza, a Terra menu with meat and a Mare menu with fish; Ospitalità Italiana label."
+          }
         },
         {
           "nome": "Da Bucolo",
@@ -488,7 +663,12 @@
           "nota": "Fondata dal campione mondiale di pizza Mimmo Bucolo, oggi gestita dalle figlie; ampia scelta senza glutine.",
           "lat": 46.94737,
           "lon": 7.4465,
-          "foto": "/img/ristoranti/berna-p4.webp"
+          "foto": "/img/ristoranti/berna-p4.webp",
+          "note": {
+            "de": "Gegründet vom Pizza-Weltmeister Mimmo Bucolo, heute von seinen Töchtern geführt; grosse glutenfreie Auswahl.",
+            "fr": "Fondée par le champion du monde de pizza Mimmo Bucolo, aujourd'hui tenue par ses filles ; large choix sans gluten.",
+            "en": "Founded by world pizza champion Mimmo Bucolo, now run by his daughters; wide gluten-free choice."
+          }
         },
         {
           "nome": "Casa d'Italia",
@@ -501,7 +681,12 @@
           "nota": "Ritrovo della comunità italiana di Berna dagli anni Trenta: pizza sottile cotta nel forno a vista.",
           "lat": 46.95272,
           "lon": 7.43226,
-          "foto": "/img/ristoranti/berna-p5.webp"
+          "foto": "/img/ristoranti/berna-p5.webp",
+          "note": {
+            "de": "Treffpunkt der italienischen Gemeinschaft in Bern seit den Dreissigerjahren: dünne Pizza aus dem offenen Ofen.",
+            "fr": "Lieu de rendez-vous de la communauté italienne de Berne depuis les années 1930 : pizza fine cuite au four visible.",
+            "en": "Meeting place of Bern's Italian community since the 1930s: thin pizza from the open oven."
+          }
         }
       ]
     },
@@ -518,7 +703,12 @@
           "nota": "Cucina italiana dello chef Michele Fortunato all'Hôtel des Bergues: una stella Michelin, pasta al centro della carta.",
           "lat": 46.20703,
           "lon": 6.14699,
-          "foto": "/img/ristoranti/ginevra-r1.webp"
+          "foto": "/img/ristoranti/ginevra-r1.webp",
+          "note": {
+            "de": "Italienische Küche von Chef Michele Fortunato im Hôtel des Bergues: ein Michelin-Stern, Pasta im Mittelpunkt der Karte.",
+            "fr": "Cuisine italienne du chef Michele Fortunato à l'Hôtel des Bergues : une étoile Michelin, les pâtes au cœur de la carte.",
+            "en": "Italian cooking by chef Michele Fortunato at the Hôtel des Bergues: one Michelin star, with pasta at the heart of the menu."
+          }
         },
         {
           "nome": "Tosca",
@@ -530,7 +720,12 @@
           "fonteUrl": "https://guide.michelin.com/en/geneve-region/geneve/restaurant/tosca525872",
           "nota": "Cucina toscana dello chef fiorentino Ivan Baretti alle Eaux-Vives: una stella Michelin, 16 punti GaultMillau.",
           "lat": 46.20268,
-          "lon": 6.15815
+          "lon": 6.15815,
+          "note": {
+            "de": "Toskanische Küche des Florentiner Chefs Ivan Baretti in den Eaux-Vives: ein Michelin-Stern, 16 Punkte GaultMillau.",
+            "fr": "Cuisine toscane du chef florentin Ivan Baretti aux Eaux-Vives : une étoile Michelin, 16 points GaultMillau.",
+            "en": "Tuscan cooking by Florentine chef Ivan Baretti in Eaux-Vives: one Michelin star, 16 GaultMillau points."
+          }
         },
         {
           "nome": "Osteria della Bottega",
@@ -543,7 +738,12 @@
           "nota": "Bib Gourmand nella città vecchia: cucina italiana moderna legata alle stagioni con cucina a vista.",
           "lat": 46.20245,
           "lon": 6.1448,
-          "foto": "/img/ristoranti/ginevra-r3.webp"
+          "foto": "/img/ristoranti/ginevra-r3.webp",
+          "note": {
+            "de": "Bib Gourmand in der Altstadt: moderne italienische Küche nach den Jahreszeiten mit offener Küche.",
+            "fr": "Bib Gourmand dans la vieille ville : cuisine italienne moderne au fil des saisons, cuisine ouverte.",
+            "en": "Bib Gourmand in the old town: modern seasonal Italian cooking with an open kitchen."
+          }
         },
         {
           "nome": "Giardino Romano",
@@ -556,7 +756,12 @@
           "nota": "Classici italiani con pasta cotta al punto giusto, secondi di carne o pesce: una forchetta Gambero Rosso 2026.",
           "lat": 46.20453,
           "lon": 6.12866,
-          "foto": "/img/ristoranti/ginevra-r4.webp"
+          "foto": "/img/ristoranti/ginevra-r4.webp",
+          "note": {
+            "de": "Italienische Klassiker mit perfekt gekochter Pasta, Fleisch- oder Fischgerichten: eine Gabel Gambero Rosso 2026.",
+            "fr": "Classiques italiens, pâtes cuites à point, plats de viande ou de poisson : une fourchette Gambero Rosso 2026.",
+            "en": "Italian classics with perfectly cooked pasta, meat or fish mains: one fork in Gambero Rosso 2026."
+          }
         },
         {
           "nome": "Ciro Trattoria",
@@ -569,7 +774,12 @@
           "nota": "Trattoria di stile napoletano ai Pâquis: aperitivo, pasta fatta in casa, piatti di carne o di pesce.",
           "lat": 46.21329,
           "lon": 6.14799,
-          "foto": "/img/ristoranti/ginevra-r5.webp"
+          "foto": "/img/ristoranti/ginevra-r5.webp",
+          "note": {
+            "de": "Trattoria im neapolitanischen Stil in den Pâquis: Aperitivo, hausgemachte Pasta, Fleisch- oder Fischgerichte.",
+            "fr": "Trattoria de style napolitain aux Pâquis : aperitivo, pâtes maison, plats de viande ou de poisson.",
+            "en": "Neapolitan-style trattoria in Pâquis: aperitivo, fresh pasta, meat or fish dishes."
+          }
         }
       ],
       "pizzerie": [
@@ -584,7 +794,12 @@
           "nota": "Pizzeria nata con i consigli di Franco Pepe: pizze con ingredienti scelti, cocktail bar e piccolo dehor.",
           "lat": 46.20312,
           "lon": 6.13982,
-          "foto": "/img/ristoranti/ginevra-p1.webp"
+          "foto": "/img/ristoranti/ginevra-p1.webp",
+          "note": {
+            "de": "Pizzeria, entstanden mit dem Rat von Franco Pepe: Pizzen mit ausgewählten Zutaten, Cocktailbar und kleine Terrasse.",
+            "fr": "Pizzeria née avec les conseils de Franco Pepe : pizzas aux ingrédients choisis, bar à cocktails et petite terrasse.",
+            "en": "Pizzeria set up with advice from Franco Pepe: pizzas with chosen ingredients, a cocktail bar and a small terrace."
+          }
         },
         {
           "nome": "Cinecittà",
@@ -597,7 +812,12 @@
           "nota": "Ristorante pizzeria con San Marzano, fior di latte campano o bufala; in carta anche pasta fresca.",
           "lat": 46.20332,
           "lon": 6.1601,
-          "foto": "/img/ristoranti/ginevra-p2.webp"
+          "foto": "/img/ristoranti/ginevra-p2.webp",
+          "note": {
+            "de": "Restaurant und Pizzeria mit San Marzano, kampanischem Fior di latte oder Büffelmozzarella; auch frische Pasta.",
+            "fr": "Restaurant-pizzeria avec San Marzano, fior di latte de Campanie ou bufflonne ; pâtes fraîches aussi à la carte.",
+            "en": "Restaurant and pizzeria with San Marzano, Campanian fior di latte or buffalo mozzarella; fresh pasta on the menu too."
+          }
         },
         {
           "nome": "Visitaly",
@@ -610,7 +830,12 @@
           "nota": "Menu a tema che cambia nel tempo per raccontare le regioni italiane: piatti e pizze, anche senza glutine.",
           "lat": 46.20187,
           "lon": 6.14388,
-          "foto": "/img/ristoranti/ginevra-p3.webp"
+          "foto": "/img/ristoranti/ginevra-p3.webp",
+          "note": {
+            "de": "Themenkarte, die wechselt und die Regionen Italiens erzählt: Gerichte und Pizzen, auch glutenfrei.",
+            "fr": "Carte à thème qui change pour raconter les régions italiennes : plats et pizzas, aussi sans gluten.",
+            "en": "A themed menu that changes to tell the story of Italy's regions: dishes and pizzas, gluten-free too."
+          }
         },
         {
           "nome": "Pizzeria Ciro",
@@ -623,7 +848,12 @@
           "nota": "Pizza napoletana tradizionale a ruota di carro cotta nel forno partenopeo; in sala un murale di Maradona.",
           "lat": 46.2026,
           "lon": 6.13444,
-          "foto": "/img/ristoranti/ginevra-p4.webp"
+          "foto": "/img/ristoranti/ginevra-p4.webp",
+          "note": {
+            "de": "Traditionelle neapolitanische Pizza «a ruota di carro» aus dem neapolitanischen Ofen; im Saal ein Maradona-Wandbild.",
+            "fr": "Pizza napolitaine traditionnelle « a ruota di carro » cuite au four napolitain ; une fresque de Maradona en salle.",
+            "en": "Traditional cartwheel-size Neapolitan pizza from a Neapolitan oven; a Maradona mural in the dining room."
+          }
         },
         {
           "nome": "Luigia Rive Gauche",
@@ -636,7 +866,12 @@
           "nota": "Catena nata a Ginevra nel 2010: pizza in stile napoletano contemporaneo, quinta tra le catene 50 Top Pizza 2025.",
           "lat": 46.1992,
           "lon": 6.15592,
-          "foto": "/img/ristoranti/ginevra-p5.webp"
+          "foto": "/img/ristoranti/ginevra-p5.webp",
+          "note": {
+            "de": "2010 in Genf gegründete Kette: Pizza im zeitgemässen neapolitanischen Stil, Platz 5 der Ketten bei 50 Top Pizza 2025.",
+            "fr": "Chaîne née à Genève en 2010 : pizza de style napolitain contemporain, 5e des chaînes 50 Top Pizza 2025.",
+            "en": "Chain founded in Geneva in 2010: contemporary Neapolitan-style pizza, fifth among chains in 50 Top Pizza 2025."
+          }
         }
       ]
     },
@@ -653,7 +888,12 @@
           "nota": "Cucina italiana contemporanea con molti prodotti dall'Italia: due forchette Gambero Rosso 2026.",
           "lat": 46.52326,
           "lon": 6.60092,
-          "foto": "/img/ristoranti/losanna-r1.webp"
+          "foto": "/img/ristoranti/losanna-r1.webp",
+          "note": {
+            "de": "Zeitgemässe italienische Küche mit vielen Produkten aus Italien: zwei Gabeln Gambero Rosso 2026.",
+            "fr": "Cuisine italienne contemporaine avec de nombreux produits d'Italie : deux fourchettes Gambero Rosso 2026.",
+            "en": "Contemporary Italian cooking with many products from Italy: two forks in Gambero Rosso 2026."
+          }
         },
         {
           "nome": "Amici",
@@ -666,7 +906,12 @@
           "nota": "Osteria moderna nella città vecchia con pasta curata o ricette classiche rilette; una forchetta Gambero Rosso 2026.",
           "lat": 46.52364,
           "lon": 6.63611,
-          "foto": "/img/ristoranti/losanna-r2.webp"
+          "foto": "/img/ristoranti/losanna-r2.webp",
+          "note": {
+            "de": "Moderne Osteria in der Altstadt mit sorgfältiger Pasta oder neu gelesenen Klassikern; eine Gabel Gambero Rosso 2026.",
+            "fr": "Osteria moderne dans la vieille ville, pâtes soignées ou classiques revisités ; une fourchette Gambero Rosso 2026.",
+            "en": "Modern osteria in the old town with careful pasta or reworked classics; one fork in Gambero Rosso 2026."
+          }
         },
         {
           "nome": "La Grappe d'Or",
@@ -679,7 +924,12 @@
           "nota": "Selezione Michelin: cucina ispirata all'Italia del nord con agnolotti alla piemontese tra i piatti citati.",
           "lat": 46.52077,
           "lon": 6.63651,
-          "foto": "/img/ristoranti/losanna-r3.webp"
+          "foto": "/img/ristoranti/losanna-r3.webp",
+          "note": {
+            "de": "Michelin-Auswahl: Küche nach Vorbild Norditaliens, unter den genannten Gerichten Agnolotti alla piemontese.",
+            "fr": "Sélection Michelin : cuisine inspirée de l'Italie du Nord, dont les agnolotti alla piemontese cités par le guide.",
+            "en": "Michelin selection: cooking inspired by northern Italy, with agnolotti alla piemontese among the dishes noted."
+          }
         },
         {
           "nome": "Ristorante St-Paul",
@@ -692,7 +942,12 @@
           "nota": "Cucina italiana di famiglia con terrazza ombreggiata da 30 posti: 14 punti GaultMillau nell'edizione 2027.",
           "lat": 46.52816,
           "lon": 6.61642,
-          "foto": "/img/ristoranti/losanna-r4.webp"
+          "foto": "/img/ristoranti/losanna-r4.webp",
+          "note": {
+            "de": "Italienische Familienküche mit schattiger Terrasse für 30 Gäste: 14 Punkte GaultMillau in der Ausgabe 2027.",
+            "fr": "Cuisine italienne de famille avec terrasse ombragée de 30 places : 14 points GaultMillau dans l'édition 2027.",
+            "en": "Family Italian cooking with a shaded 30-seat terrace: 14 GaultMillau points in the 2027 edition."
+          }
         },
         {
           "nome": "L'Accademia",
@@ -704,7 +959,12 @@
           "fonteUrl": "https://www.gaultmillau.ch/fr/top-10/lausanne-dix-restos-ouverts-le-dimanche-599215",
           "nota": "Ristorante dell'Hotel Angleterre a Ouchy con terrazza sul lago: cucina italiana tradizionale con tocco creativo.",
           "lat": 46.50737,
-          "lon": 6.62855
+          "lon": 6.62855,
+          "note": {
+            "de": "Restaurant des Hotels Angleterre in Ouchy mit Seeterrasse: traditionelle italienische Küche mit kreativer Note.",
+            "fr": "Restaurant de l'Hôtel Angleterre à Ouchy avec terrasse sur le lac : cuisine italienne traditionnelle à la touche créative.",
+            "en": "Restaurant of the Hotel Angleterre in Ouchy with a lakeside terrace: traditional Italian cooking with a creative touch."
+          }
         }
       ],
       "pizzerie": [
@@ -719,7 +979,12 @@
           "nota": "Al Flon: impasti a lunga maturazione di scuola napoletana, linea al padellino più alta e un rooftop.",
           "lat": 46.52132,
           "lon": 6.62783,
-          "foto": "/img/ristoranti/losanna-p1.webp"
+          "foto": "/img/ristoranti/losanna-p1.webp",
+          "note": {
+            "de": "Im Flon: lange gereifte Teige neapolitanischer Schule, eine höhere Linie «al padellino» und eine Dachterrasse.",
+            "fr": "Au Flon : pâtes à longue maturation d'école napolitaine, une ligne « al padellino » plus épaisse et un rooftop.",
+            "en": "In the Flon: long-matured dough of the Neapolitan school, a thicker al padellino range and a rooftop."
+          }
         },
         {
           "nome": "Mami Pizza",
@@ -732,7 +997,12 @@
           "nota": "Impasto leggero ben cotto: Margherita o Napoletana accanto a pizze speciali, due spicchi Gambero Rosso 2026.",
           "lat": 46.52447,
           "lon": 6.61319,
-          "foto": "/img/ristoranti/losanna-p2.webp"
+          "foto": "/img/ristoranti/losanna-p2.webp",
+          "note": {
+            "de": "Leichter, gut gebackener Teig: Margherita oder Napoletana neben Spezialpizzen, zwei Spicchi Gambero Rosso 2026.",
+            "fr": "Pâte légère bien cuite : Margherita ou Napoletana à côté de pizzas spéciales, deux Spicchi Gambero Rosso 2026.",
+            "en": "Light, well-baked dough: Margherita or Napoletana alongside special pizzas, two Spicchi in Gambero Rosso 2026."
+          }
         },
         {
           "nome": "Luigia Lausanne",
@@ -745,7 +1015,12 @@
           "nota": "Nell'ex cinema Atlantic: impasto a lievitazione naturale di 72 ore con prodotti di produttori italiani.",
           "lat": 46.51965,
           "lon": 6.63708,
-          "foto": "/img/ristoranti/losanna-p3.webp"
+          "foto": "/img/ristoranti/losanna-p3.webp",
+          "note": {
+            "de": "Im ehemaligen Kino Atlantic: Teig mit 72 Stunden natürlicher Gärung und Produkten italienischer Hersteller.",
+            "fr": "Dans l'ancien cinéma Atlantic : pâte à levain naturel de 72 heures et produits de producteurs italiens.",
+            "en": "In the former Atlantic cinema: naturally leavened 72-hour dough and products from Italian producers."
+          }
         },
         {
           "nome": "Domani Pizza",
@@ -759,7 +1034,12 @@
           "lat": 46.51883,
           "lon": 6.6316,
           "foto": "/img/ristoranti/losanna-p4.webp",
-          "fotoCredito": "Photo : Domani Pizza (Mario Mattiello)"
+          "fotoCredito": "Photo : Domani Pizza (Mario Mattiello)",
+          "note": {
+            "de": "Bio-Pizzen mit Zutaten aus maximal 30 km; langsam gegärter Teig, der Inhaber stammt aus Neapel.",
+            "fr": "Pizzas bio aux ingrédients pris à moins de 30 km ; pâte à levée lente, patron né à Naples.",
+            "en": "Organic pizzas with ingredients sourced within 30 km; slow-proved dough, owner born in Naples."
+          }
         },
         {
           "nome": "Fratel e Napule",
@@ -771,7 +1051,12 @@
           "fonteUrl": "https://www.blick.ch/fr/lifestyle/food/avec-mario-et-luigia-les-5-pizzerias-qu-on-prefere-a-lausanne-id18585220.html",
           "nota": "Piccola pizzeria vicino alla Riponne con una trentina di pizze in due misure (30 o 40 cm).",
           "lat": 46.52363,
-          "lon": 6.62935
+          "lon": 6.62935,
+          "note": {
+            "de": "Kleine Pizzeria bei der Riponne mit rund dreissig Pizzen in zwei Grössen (30 oder 40 cm).",
+            "fr": "Petite pizzeria près de la Riponne avec une trentaine de pizzas en deux tailles (30 ou 40 cm).",
+            "en": "Small pizzeria near the Riponne with around thirty pizzas in two sizes (30 or 40 cm)."
+          }
         }
       ]
     },
@@ -788,7 +1073,12 @@
           "nota": "Cucina italiana contemporanea dello chef Diego Della Schiava con tre menu degustazione: Anima, Mente, Cuore.",
           "lat": 45.98647,
           "lon": 8.9504,
-          "foto": "/img/ristoranti/lugano-r1.webp"
+          "foto": "/img/ristoranti/lugano-r1.webp",
+          "note": {
+            "de": "Zeitgemässe italienische Küche von Chef Diego Della Schiava mit drei Degustationsmenüs: Anima, Mente, Cuore.",
+            "fr": "Cuisine italienne contemporaine du chef Diego Della Schiava avec trois menus dégustation : Anima, Mente, Cuore.",
+            "en": "Contemporary Italian cooking by chef Diego Della Schiava with three tasting menus: Anima, Mente, Cuore."
+          }
         },
         {
           "nome": "META",
@@ -801,7 +1091,12 @@
           "nota": "Al secondo piano sulla Piazza della Riforma: cucina italiana dello chef Arturo Fragnito con menu degustazione.",
           "lat": 46.00408,
           "lon": 8.95115,
-          "foto": "/img/ristoranti/lugano-r2.webp"
+          "foto": "/img/ristoranti/lugano-r2.webp",
+          "note": {
+            "de": "Im zweiten Stock an der Piazza della Riforma: italienische Küche von Chef Arturo Fragnito mit Degustationsmenü.",
+            "fr": "Au deuxième étage sur la Piazza della Riforma : cuisine italienne du chef Arturo Fragnito avec menu dégustation.",
+            "en": "On the second floor above Piazza della Riforma: Italian cooking by chef Arturo Fragnito with a tasting menu."
+          }
         },
         {
           "nome": "I Due Sud",
@@ -814,7 +1109,12 @@
           "nota": "Nel Grand Hotel Splendide Royal: radici del Sud Italia con influssi ticinesi dello chef Marco Veneruso.",
           "lat": 45.99504,
           "lon": 8.94595,
-          "foto": "/img/ristoranti/lugano-r3.webp"
+          "foto": "/img/ristoranti/lugano-r3.webp",
+          "note": {
+            "de": "Im Grand Hotel Splendide Royal: Wurzeln im Süden Italiens mit Tessiner Einflüssen von Chef Marco Veneruso.",
+            "fr": "Au Grand Hotel Splendide Royal : racines du Sud de l'Italie et influences tessinoises du chef Marco Veneruso.",
+            "en": "At the Grand Hotel Splendide Royal: southern Italian roots with Ticino influences from chef Marco Veneruso."
+          }
         },
         {
           "nome": "Badalucci",
@@ -827,7 +1127,12 @@
           "nota": "Pesce e frutti di mare dello chef Marco Badalucci ispirati al mercato ittico di Milano.",
           "lat": 46.00802,
           "lon": 8.97259,
-          "foto": "/img/ristoranti/lugano-r4.webp"
+          "foto": "/img/ristoranti/lugano-r4.webp",
+          "note": {
+            "de": "Fisch und Meeresfrüchte von Chef Marco Badalucci, inspiriert vom Fischmarkt in Mailand.",
+            "fr": "Poissons et fruits de mer du chef Marco Badalucci, inspirés du marché aux poissons de Milan.",
+            "en": "Fish and seafood by chef Marco Badalucci, inspired by the Milan fish market."
+          }
         },
         {
           "nome": "Ciani",
@@ -840,7 +1145,12 @@
           "nota": "Ristorante cittadino degli chef Dario Ranza e Loris Meot: ravioli, risotti, testina di vitello.",
           "lat": 46.00506,
           "lon": 8.95634,
-          "foto": "/img/ristoranti/lugano-r5.webp"
+          "foto": "/img/ristoranti/lugano-r5.webp",
+          "note": {
+            "de": "Stadtrestaurant der Chefs Dario Ranza und Loris Meot: Ravioli, Risotti, Kalbskopf.",
+            "fr": "Restaurant citadin des chefs Dario Ranza et Loris Meot : ravioli, risottos, tête de veau.",
+            "en": "City restaurant of chefs Dario Ranza and Loris Meot: ravioli, risottos, calf's head."
+          }
         }
       ],
       "pizzerie": [
@@ -855,7 +1165,12 @@
           "nota": "Pizza napoletana con impasti a lievitazione di 48-72 ore, pizze gourmet e fritti napoletani.",
           "lat": 46.00435,
           "lon": 8.95266,
-          "foto": "/img/ristoranti/lugano-p1.webp"
+          "foto": "/img/ristoranti/lugano-p1.webp",
+          "note": {
+            "de": "Neapolitanische Pizza mit 48 bis 72 Stunden geführtem Teig, Gourmet-Pizzen und neapolitanisches Frittiertes.",
+            "fr": "Pizza napolitaine à pâte levée 48 à 72 heures, pizzas gourmet et fritures napolitaines.",
+            "en": "Neapolitan pizza with dough proved 48 to 72 hours, gourmet pizzas and Neapolitan fried snacks."
+          }
         },
         {
           "nome": "Autentiko",
@@ -868,7 +1183,12 @@
           "nota": "Aperta nel 2025 sul lungolago: pizza napoletana con prodotti DOP come pomodoro San Marzano e bufala campana.",
           "lat": 46.00376,
           "lon": 8.95472,
-          "foto": "/img/ristoranti/lugano-p2.webp"
+          "foto": "/img/ristoranti/lugano-p2.webp",
+          "note": {
+            "de": "2025 an der Seepromenade eröffnet: neapolitanische Pizza mit DOP-Produkten wie San-Marzano-Tomaten und Büffelmozzarella.",
+            "fr": "Ouverte en 2025 sur les quais : pizza napolitaine aux produits AOP comme la tomate San Marzano et la bufflonne de Campanie.",
+            "en": "Opened in 2025 on the lakefront: Neapolitan pizza with DOP products such as San Marzano tomatoes and buffalo mozzarella."
+          }
         },
         {
           "nome": "Verace",
@@ -881,7 +1201,12 @@
           "nota": "Pizzeria napoletana a Paradiso scelta da 50 Top Pizza tra le migliori pizzerie indipendenti svizzere 2026.",
           "lat": 45.9908,
           "lon": 8.94696,
-          "foto": "/img/ristoranti/lugano-p3.webp"
+          "foto": "/img/ristoranti/lugano-p3.webp",
+          "note": {
+            "de": "Neapolitanische Pizzeria in Paradiso, von 50 Top Pizza unter die besten unabhängigen Pizzerien der Schweiz 2026 gewählt.",
+            "fr": "Pizzeria napolitaine à Paradiso retenue par 50 Top Pizza parmi les meilleures pizzerias indépendantes de Suisse 2026.",
+            "en": "Neapolitan pizzeria in Paradiso named by 50 Top Pizza among the best independent pizzerias in Switzerland 2026."
+          }
         },
         {
           "nome": "Elvezia 31",
@@ -894,7 +1219,12 @@
           "nota": "Ristorante di cucina italiana con pizzeria serale dal martedì al sabato; anche posti all'aperto.",
           "lat": 46.00942,
           "lon": 8.95544,
-          "foto": "/img/ristoranti/lugano-p4.webp"
+          "foto": "/img/ristoranti/lugano-p4.webp",
+          "note": {
+            "de": "Restaurant mit italienischer Küche und Pizzeria am Abend von Dienstag bis Samstag; auch Plätze im Freien.",
+            "fr": "Restaurant de cuisine italienne avec pizzeria le soir du mardi au samedi ; aussi des places en plein air.",
+            "en": "Italian restaurant with an evening pizzeria from Tuesday to Saturday; outdoor seating too."
+          }
         }
       ]
     }
