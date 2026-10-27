@@ -145,7 +145,9 @@ function LeadOrizzontale({ a }: { a: Articolo }) {
   const sizes = [sizesCover(fr, 4 / 3, [['(min-width: 1320px)', 720, 'px'], ['(min-width: 768px)', 56, 'vw']]), sizesCover(fr, 0.85, [[null, 100, 'vw']])].join(', ')
   const pos = (r: number) => posFoto(a, src, r)?.objectPosition ?? 'center 18%'
   return (
-    <Link href={`/news/${a.slug}`} className="group relative block md:grid md:grid-cols-[1.25fr_1fr] md:gap-8 lg:gap-10 md:items-center md:pb-8 md:border-b md:border-line">
+    // data-no-zona: la notizia d'apertura la sceglie la redazione e si vede a tutti, anche se e'
+    // «Solo per una zona» (components/ZoneNotizie.tsx la nascondeva a chi e' fuori zona, 27.10.2026)
+    <Link data-no-zona href={`/news/${a.slug}`} className="group relative block md:grid md:grid-cols-[1.25fr_1fr] md:gap-8 lg:gap-10 md:items-center md:pb-8 md:border-b md:border-line">
       <span className="relative block zoom-foto !rounded-[20px] md:!rounded-[18px]">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
