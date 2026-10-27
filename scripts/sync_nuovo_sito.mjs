@@ -51,6 +51,10 @@ function embedUrl(u) {
   if (y) return `https://www.youtube.com/embed/${y[1]}`
   const v = u.match(/vimeo\.com\/(?:video\/)?(\d+)/)
   if (v) return `https://player.vimeo.com/video/${v[1]}`
+  // Facebook (28.10.2026): lettore ufficiale di Facebook con l'indirizzo del video
+  if (/^https?:\/\/(?:(?:www|m|web)\.)?(?:facebook\.com|fb\.watch)\//i.test(u) && !/\/plugins\/video\.php/i.test(u)) {
+    return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&width=1280`
+  }
   return u
 }
 // web_articoli (gestionale) -> Articolo (content/articoli.json). Stesso ordine di
