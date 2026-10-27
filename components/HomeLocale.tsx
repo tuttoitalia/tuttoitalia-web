@@ -489,7 +489,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     {cinemaArts.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="flex items-start gap-5 border-b border-white/15 pb-7 group">
                         {(a.cinema_cover || a.thumb || a.image) && (
-                          <span className="w-[82px] h-[116px] flex-none block zoom-foto">
+                          <span className="w-[103px] h-[145px] flex-none block zoom-foto">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img {...imgProps(a.cinema_cover || a.thumb || a.image!, '(min-width: 1024px) 33vw, 100vw', [320, 480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-full object-cover" />
                           </span>
