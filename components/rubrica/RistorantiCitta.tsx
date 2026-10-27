@@ -1,6 +1,6 @@
 'use client'
 
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { CITTA, DISPONIBILI, ELENCHI, TITOLO_CITTA, type Citta, type Locale } from '@/lib/guida-citta'
 import type { Lang } from '@/lib/i18n'
 import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
@@ -299,7 +299,18 @@ function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
   tipo: 'tutti' | 'ristoranti' | 'pizzerie'; setTipo: (t: 'tutti' | 'ristoranti' | 'pizzerie') => void
 }) {
   const t = T[lang], tp = P[lang], b = B[lang]
-  const [scrivi, setScrivi] = useState(false)
+  // Sulla guida generale si parte dal campo CAP o localita (Cirano, 27.10.2026): la posizione
+  // trovata (dispositivo, profilo, zona della home) resta il ripiego mostrato sotto. Il cursore va
+  // nel campo solo con il mouse, per non aprire la tastiera del telefono. Chi ha gia' scelto un
+  // luogo ritrova il menu con la sua scelta.
+  const [scrivi, setScrivi] = useState(!citta)
+  const [daMenu, setDaMenu] = useState(false)
+  const campo = useRef<HTMLInputElement>(null)
+  useEffect(() => { if (p.manuale) setScrivi(false) }, [p.manuale])
+  useEffect(() => {
+    if (!scrivi || daMenu) return
+    try { if (window.matchMedia('(pointer: fine)').matches) campo.current?.focus({ preventScroll: true }) } catch { /* niente */ }
+  }, [scrivi, daMenu])
   const [testo, setTesto] = useState('')
   const [errore, setErrore] = useState('')
   const [cerca, setCerca] = useState(false)
@@ -312,7 +323,7 @@ function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
 
   function scelta(v: string) {
     setErrore('')
-    if (v === 'altro') { setScrivi(true); return }
+    if (v === 'altro') { setDaMenu(true); setScrivi(true); return }
     if (v === 'auto') { p.automatica(); alla(generale); return }
     const c = DISPONIBILI.find(x => x.k === v)
     if (!c) return
@@ -348,7 +359,7 @@ function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
         {scrivi ? (
           <form onSubmit={conferma} className="flex min-w-0 flex-[1_1_260px] items-center gap-1.5 rounded-full border border-white/30 bg-white/10 py-1 pl-3 pr-1 sm:flex-none">
             {pin}
-            <input autoFocus value={testo} onChange={e => setTesto(e.target.value)} placeholder={tp.campo} aria-label={tp.campo} autoComplete="postal-code"
+            <input ref={campo} autoFocus={daMenu} value={testo} onChange={e => setTesto(e.target.value)} placeholder={tp.campo} aria-label={tp.campo} autoComplete="postal-code"
               onKeyDown={e => { if (e.key === 'Escape') { setScrivi(false); setTesto(''); setErrore('') } }}
               className="min-h-9 min-w-0 flex-1 bg-transparent font-sans text-[16px] text-white placeholder:text-[#D5E3DA] focus:outline-none sm:w-[170px]" />
             <button type="submit" disabled={cerca} className="min-h-9 rounded-full bg-white px-3.5 font-sans text-[14px] font-bold text-[#0C3B26] disabled:opacity-60">{tp.cerca}</button>
