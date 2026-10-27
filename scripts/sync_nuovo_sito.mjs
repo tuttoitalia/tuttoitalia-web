@@ -131,6 +131,9 @@ function convert(r) {
     // Titolo e descrizione SEO del gestionale: chiave solo se c'e', cosi' gli articoli
     // senza questi campi restano byte-identici nel file (niente diff/rebuild inutili).
     ...(r.seo_title ? { seo_title: r.seo_title } : {}),
+    // Foto da usare per posto, scelta nel gestionale (foto_meta.<posto>.foto = 'grande'): la hero al
+    // posto della copertina. Chiave solo se c'e' almeno una scelta (lib/foto-card.ts fotoPosto).
+    ...(() => { const s = {}; for (const [k, q] of [['apertura', 'piccola'], ['card', 'card'], ['rubrica', 'rubrica'], ['tag', 'tag']]) if (r.foto_grande && r.foto_meta?.[q]?.foto === 'grande') s[k] = true; return Object.keys(s).length ? { foto_hero: s } : {} })(),
     // Titolo breve per i posti stretti della prima pagina (foto_meta.titoli_brevi[lingua].t, scritto dal
     // gestionale al salvataggio, platform lib/titoli-brevi.ts). Vale solo se scritto dal titolo attuale.
     // Si mostra solo se acceso nella Regia (lib/impostazioni.ts titoloStretto).

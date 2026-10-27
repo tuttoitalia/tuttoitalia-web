@@ -1,4 +1,5 @@
 import Link from '@/components/Link'
+import { fotoPosto } from '@/lib/foto-card'
 import { Fragment } from 'react'
 import type { Articolo, Lang } from '@/lib/content'
 import { leggiDi } from '@/lib/i18n'
@@ -37,7 +38,7 @@ const MOSAICO = [
 // Riga dell'elenco (2 colonne): miniatura a sinistra, titolo e "Leggi l'articolo" a destra (niente data).
 function RigaElenco({ a }: { a: Articolo }) {
   // foto grande originale (Cirano, 20.10.2026: niente copertine piccole sgranate); il gestionale sceglie il taglio sulla stessa foto
-  const img = a.thumb || a.image
+  const img = fotoPosto(a, 'rubrica')
   // Notizie su eventi di cui tuttoItalia e' Official Media Partner: riga in evidenza, con la foto
   // grande il doppio (240 x 160 contro 120 x 80), titolo piu' grande, cornice gialla arrotondata e
   // l'etichetta. Sotto i 1280 px la colonna e' stretta: foto sopra e testo sotto invece che affiancati.

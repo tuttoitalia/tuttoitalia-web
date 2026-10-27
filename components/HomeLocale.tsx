@@ -19,6 +19,7 @@ import NewsletterForm from '@/components/NewsletterForm'
 import { rubricheHome, blocchiHome, quantitaHome, titoloStretto } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
+import { conFotoPosto } from '@/lib/foto-card'
 
 // Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
 function sezioneDaSlug(slug: string, lang: Lang) {
@@ -93,7 +94,8 @@ function ratioMobile(f: Focus | null | undefined): number {
   return Math.max(R45, Math.min(R_MOB, f.w / (f.h * chNecessario)))
 }
 
-function fotoCard45(a: Articolo): { src: string | null; pos: string | null; posM: string | null; arM: string } {
+function fotoCard45(art: Articolo): { src: string | null; pos: string | null; posM: string | null; arM: string } {
+  const a = conFotoPosto(art, 'card') // copertina o hero, scelta nel gestionale
   // La foto si sceglie una volta sola, sul 4:5 che e' il ritaglio piu' esigente in
   // altezza: la stessa immagine serve bene anche la cornice piu' bassa del telefono.
   const scelta = fotoCardScelta(a, R45)
@@ -126,7 +128,8 @@ function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string 
 }
 // Foto e taglio delle miniature in prima pagina (Ultime News 1:1, colonna notizie 4:3):
 // il punto scelto nel gestionale se c'e', altrimenti la copertina col taglio automatico.
-function fotoMini(a: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
+function fotoMini(art: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
+  const a = conFotoPosto(art, 'card') // copertina o hero, scelta nel gestionale
   const scelta = fotoCardScelta(a, ratio)
   if (scelta) return { src: scelta.src, pos: { objectPosition: scelta.pos } }
   const src = a.thumb || a.image
@@ -137,7 +140,8 @@ function fotoMini(a: Articolo, ratio: number): { src: string; pos?: { objectPosi
 // sinistra, rubrica, titolo intero, sottotitolo e «Leggi l'articolo» a destra. Sul telefono resta
 // lo stile B (foto 4:5 con il titolo sopra, sfocatura dietro al testo). Una sola immagine per
 // tutte e due: il ritaglio cambia con la proporzione (--pm telefono, --pd tablet e computer).
-function LeadOrizzontale({ a }: { a: Articolo }) {
+function LeadOrizzontale({ a: art }: { a: Articolo }) {
+  const a = conFotoPosto(art, 'apertura') // copertina o hero, scelta nel gestionale
   const src = a.thumb || a.image
   const cat = a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
   const f = src === a.image ? a.focus_image : a.focus_thumb
@@ -494,7 +498,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
         <section className="container-tt mb-14">
           <div className="bordered-title"><h2 className="bt-heading">{sezioni[0].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
-            {sezioni[0].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover breve />)}
+            {sezioni[0].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={conFotoPosto(a, 'card')} cover breve />)}
           </div>
         </section>
       )}
@@ -506,7 +510,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
         <section className="container-tt mb-14">
           <div className="bordered-title"><h2 className="bt-heading">{sezioni[1].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
-            {sezioni[1].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover breve />)}
+            {sezioni[1].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={conFotoPosto(a, 'card')} cover breve />)}
           </div>
         </section>
       )}
@@ -518,7 +522,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
         <section className="container-tt mb-14">
           <div className="bordered-title"><h2 className="bt-heading">{sezioni[2].cat.name.replace(/\s*\([^)]*\)\s*$/, '')}</h2></div>
           <div className={`grid sm:grid-cols-2 ${colonneGriglia(Q.rubrica)} gap-x-[37px] gap-y-10`}>
-            {sezioni[2].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={a} cover breve />)}
+            {sezioni[2].articoli.slice(0, Q.rubrica).map(a => <ArticleCard key={a.id} a={conFotoPosto(a, 'card')} cover breve />)}
           </div>
         </section>
       )}

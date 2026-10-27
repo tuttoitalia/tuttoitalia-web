@@ -20,6 +20,8 @@ export type Articolo = {
   slug: string
   lang: Lang
   title: string
+  /** posti dove usare la foto hero al posto della copertina (gestionale, foto_meta.<posto>.foto) */
+  foto_hero?: Partial<Record<'apertura' | 'card' | 'rubrica' | 'tag', boolean>>
   /** titolo breve per i posti stretti della prima pagina (gestionale, foto_meta.titolo_breve) */
   titolo_breve?: string
   subtitle: string | null

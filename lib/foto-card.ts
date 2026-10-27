@@ -9,7 +9,21 @@ import { posizioneVerticale, type Focus } from './foto-focus'
 
 const pixelUtili = (f: Focus | null | undefined, ratio: number) => (f && f.w && f.h ? Math.min(f.w, f.h * ratio) : 0)
 
-type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'> & Partial<Pick<Articolo, 'card_focus' | 'foto_pos_y'>>
+type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'> & Partial<Pick<Articolo, 'card_focus' | 'foto_pos_y' | 'foto_hero'>>
+
+export type PostoFoto = 'apertura' | 'card' | 'rubrica' | 'tag'
+
+/** La foto di un posto (27.10.2026, scelta nel gestionale per ogni posto): la hero se scelta, se no la
+ *  copertina; la hero solo se la copertina manca. */
+export function fotoPosto(a: ConFoto, posto: PostoFoto): string | null {
+  return (a.foto_hero?.[posto] && a.image) || a.thumb || a.image || null
+}
+
+/** L'articolo con la foto del posto messa al posto della copertina: i calcoli di ritaglio che partono
+ *  da `thumb` (punto focale, volti) lavorano cosi' sulla foto scelta. */
+export function conFotoPosto<T extends ConFoto>(a: T, posto: PostoFoto): T {
+  return a.foto_hero?.[posto] && a.image ? { ...a, thumb: a.image, focus_thumb: a.focus_image } : a
+}
 
 // 23.10.2026 (Cirano): «e' sbagliato usare la foto hero per la copertina nelle notizie, usa la foto
 // copertina». La copertina e' la foto scelta per rappresentare la notizia (la hero puo' essere
