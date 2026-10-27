@@ -58,12 +58,15 @@ export function urlInLingua(pathname: string, target: Lang): string {
   // percorso. Le pagine n NON hanno un equivalente certo nell'altra lingua (le rubriche sorelle
   // hanno un numero diverso di notizie, quindi pagine diverse): da una pagina n si va alla
   // pagina 1 della sorella. Nella lingua in cui si e' gia' si resta dove si e', pagina n compresa.
+  // La guida ai ristoranti (/rubrica/<slug>/guida, solo Gastronomia) esiste in tutte e quattro
+  // le lingue sotto la rubrica sorella: si va alla guida della sorella, non alla rubrica.
   if (p.startsWith('/rubrica/')) {
-    const m = p.match(/^\/rubrica\/([^/]+)(\/pagina\/\d+)?$/)
+    const m = p.match(/^\/rubrica\/([^/]+)(\/pagina\/\d+|\/guida)?$/)
     const slug = m?.[1]
     const riga = slug ? RUBRICHE_PARALLELE.find(r => r.it === slug || r.de === slug || r.fr === slug || r.en === slug) : undefined
     if (!riga) return casa
-    return riga[target] === slug ? p : `/rubrica/${riga[target]}`
+    if (riga[target] === slug) return p
+    return m?.[2] === '/guida' ? `/rubrica/${riga[target]}/guida` : `/rubrica/${riga[target]}`
   }
 
   // Speciale: quello con lo stesso tag nell'altra lingua.
