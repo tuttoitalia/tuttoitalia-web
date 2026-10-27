@@ -11,7 +11,6 @@ import { useEffect, useRef } from 'react'
 // La transform è su un elemento INTERNO (non sullo sticky) per non romperne
 // l'aggancio, e non altera il flusso: il testo sotto non si sposta.
 const ALZA = 15     // da grande: incollato 15px sotto il bordo del menu (com'era prima)
-const DOCK_TOP = 16 // da agganciato: il bordo ALTO scende a 16px SOTTO il menu (non dietro), verso i correlati
 
 export default function BannerAgganciato({ children }: { children: React.ReactNode }) {
   const outerRef = useRef<HTMLDivElement>(null)
@@ -123,8 +122,10 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         if (contentLeft + targetW > maxRight) targetW = Math.max(contentW, maxRight - contentLeft)
         sFull = targetW / Math.max(1, corniceW1)
         dxFull = contentLeft - b.left - sFull * (f.left - b.left)
-        // Da agganciato scende da hdr-15 a hdr+16: bordo alto sotto il menu, verso i correlati.
-        dyFull = ALZA + DOCK_TOP
+        // Da agganciato la cornice (fondo pieno, scritta compresa) parte ESATTAMENTE dal bordo basso
+        // del menu, sotto la linea rossa di lettura: prima restava una fascia di 16px in cui si vedeva
+        // scorrere la notizia sotto (Cirano, 27.10.2026: «attaccata alla linea rossa, senza spazi»).
+        dyFull = ALZA - sFull * (f.top - b.top)
       } else {
         // mobile / niente colonna: NIENTE rimpicciolimento: resta a piena
         // larghezza, già allineato al contenuto (notizie e skyscraper).
