@@ -242,6 +242,14 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
   )
 }
 
+// Etichetta sulla card dei video scelti nella Regia del sito (scheda Video, 27.10.2026)
+const ETICHETTA_VIDEO: Record<Lang, Record<'settimana' | 'mese' | 'evidenza', string>> = {
+  it: { settimana: 'Video della settimana', mese: 'Video del mese', evidenza: 'In evidenza' },
+  de: { settimana: 'Video der Woche', mese: 'Video des Monats', evidenza: 'Im Fokus' },
+  fr: { settimana: 'Vidéo de la semaine', mese: 'Vidéo du mois', evidenza: 'À la une' },
+  en: { settimana: 'Video of the week', mese: 'Video of the month', evidenza: 'Featured' },
+}
+
 export default function HomeLocale({ lang }: { lang: Lang }) {
   const t = L[lang]
   // Digest di prima pagina nell'ordine deciso dal pannello «Anteprima Home»
@@ -457,6 +465,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 50vw, 100vw', [480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.thumb || a.image, 1.67)} />
                         <div className="scrim" />
                         {/* titolo e «Leggi l'articolo» sempre a sinistra, col tasto play (richiesta di Cirano) */}
+                        {a.video_settimana && a.video_tipo && (
+                          <span className="absolute top-4 left-4 z-10 rounded-full bg-primary px-3 py-1 font-sans text-[11.5px] font-bold uppercase tracking-[.1em] text-white">{ETICHETTA_VIDEO[lang][a.video_tipo]}</span>
+                        )}
                         <div className="absolute bottom-0 left-0 p-6 z-10 flex items-center gap-4">
                           <span className="w-[60px] h-[60px] rounded-full bg-card flex items-center justify-center flex-none group-hover:scale-105 transition-transform">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="#131313"><path d="M8 5v14l11-7z" /></svg>

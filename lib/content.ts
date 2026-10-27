@@ -54,6 +54,8 @@ export type Articolo = {
   foto_size: string
   /** Scelto per la sezione «Video della settimana» della home (gestionale). */
   video_settimana?: boolean
+  /** Regia > Video: 'settimana' | 'mese' | 'evidenza' (etichetta sulla card in home). */
+  video_tipo?: 'settimana' | 'mese' | 'evidenza' | null
   /** Altezza hero scelta nel gestionale: px (schermo largo, su mobile in proporzione) o 'auto'. Vince su foto_size. */
   foto_altezza?: number | 'auto' | null
   /** Parte della foto da tenere quando la hero la taglia: 0 = alto, 50 = centro, 100 = basso. */
@@ -507,7 +509,9 @@ export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
 // se sono meno di n si completa con gli ultimi video pubblicati.
 export function articoliConVideo(lang: Lang, n = 2): Articolo[] {
   const conVideo = articoliByLang(lang).filter(a => a.video && (a.image || a.thumb))
-  const scelti = conVideo.filter(a => a.video_settimana)
+  // prima i video della settimana, poi del mese, poi in evidenza; poi gli ultimi pubblicati
+  const ordine = { settimana: 0, mese: 1, evidenza: 2 } as const
+  const scelti = conVideo.filter(a => a.video_settimana).sort((x, y) => ordine[x.video_tipo || 'settimana'] - ordine[y.video_tipo || 'settimana'])
   const altri = conVideo.filter(a => !a.video_settimana && !a.scaduto)
   return [...scelti, ...altri].slice(0, n)
 }

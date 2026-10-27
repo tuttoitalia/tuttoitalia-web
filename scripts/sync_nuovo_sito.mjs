@@ -98,6 +98,7 @@ function convert(r) {
     video: r.video_link ? embedUrl(r.video_link) : null,
     // scelto nel gestionale (Articoli > Video della settimana) per la sezione della home
     video_settimana: VIDEO_SETTIMANA.has(r.id),
+    video_tipo: VIDEO_TIPO.get(r.id) || null,
     // La galleria si mostra quando ci sono foto in foto_gallery, come su Webflow:
     // il flag booleano `fotogallery` è solo un toggle e spesso non è impostato, quindi
     // NON deve far sparire le foto (prima gate-ava e 24 gallerie su 28 non uscivano).
@@ -192,10 +193,19 @@ let scaricati = 0   // byte ricevuti dal gestionale, per il riepilogo nel log
 // Video della settimana scelti nel gestionale (Articoli > Video della settimana):
 // impostazioni.video_settimana = { ids } (non il vecchio flag Webflow, acceso su ~60 articoli vecchi)
 let VIDEO_SETTIMANA = new Set()
+// tipo per ogni id: «settimana», «mese» o «evidenza», con la data «fino» (Regia > Video, 27.10.2026)
+let VIDEO_TIPO = new Map()
 try {
   const r = await fetch(`${url}/rest/v1/impostazioni?chiave=eq.video_settimana&select=valore`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
   const j = r.ok ? await r.json() : []
-  if (Array.isArray(j[0]?.valore?.ids)) VIDEO_SETTIMANA = new Set(j[0].valore.ids)
+  const oggiZh = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+  const voci = j[0]?.valore?.voci || {}
+  for (const id of (Array.isArray(j[0]?.valore?.ids) ? j[0].valore.ids : [])) {
+    const v = voci[id]
+    if (v?.fino && v.fino < oggiZh) continue // scelta scaduta
+    VIDEO_SETTIMANA.add(id)
+    VIDEO_TIPO.set(id, ['settimana', 'mese', 'evidenza'].includes(v?.tipo) ? v.tipo : 'settimana')
+  }
 } catch { /* nessuna scelta: ultimi video pubblicati */ }
 // Punto focale delle foto (scripts/foto-focus.mjs): volti + analisi del contenuto,
 // per non tagliare le teste negli spazi del sito. { <url>: { w, h, ft, fb, pa } }
