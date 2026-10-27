@@ -441,6 +441,10 @@ ${urls.map(u => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.mod}</lastmod><chan
 `
   write('sitemap.xml', sitemap)
   write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${B}/sitemap.xml\n`)
+  // Elenco degli articoli in edizione: a fine estrazione unzip.php sposta fuori dal sito
+  // le cartelle news/ che non ci sono piu' (spunta DE tolta). Prima restavano online
+  // per sempre, senza canonical, e Google le segnava come duplicate (27.10.2026).
+  write('_news-attive.json', JSON.stringify(lista.map(a => a.slug)))
 
   // .htaccess. Finora il sito non ne aveva uno e si vedeva: rispondeva identico su
   // tuttoitalia.de e su www.tuttoitalia.de, ogni pagina esisteva anche come
@@ -472,6 +476,12 @@ ${urls.map(u => `  <url><loc>${esc(u.loc)}</loc><lastmod>${u.mod}</lastmod><chan
     '#    riscrittura interna di DirectoryIndex e si entrerebbe in ciclo.',
     'RewriteCond %{THE_REQUEST} \\s/+(.*/)?index\\.html[\\s?] [NC]',
     'RewriteRule ^ /%1 [L,R=301]',
+    '',
+    '# 5) Articolo tolto dall\'edizione tedesca: lo stesso articolo esiste su www, ci si va li\'.',
+    '#    Solo per le cartelle news/ che non esistono piu\': quelle in edizione restano qui.',
+    'RewriteCond %{REQUEST_FILENAME} !-d',
+    'RewriteCond %{REQUEST_FILENAME} !-f',
+    'RewriteRule ^news/([^/]+)/?$ https://www.tuttoitalia.ch/news/$1 [L,R=301]',
     '',
   ].join('\n'))
 }

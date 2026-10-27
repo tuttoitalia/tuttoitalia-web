@@ -47,6 +47,19 @@ if ($end >= $total) {
   // Deploy incrementale (scripts/solo-cambiati.mjs): l'elenco dei file online si aggiorna
   // SOLO ora che l'estrazione e' completa, mai a meta' di un deploy interrotto.
   if (file_exists($dir . '/_deploy-manifest.next.json')) @rename($dir . '/_deploy-manifest.next.json', $dir . '/deploy-manifest.json');
+  // Solo tuttoitalia.de (build-de.mjs scrive _news-attive.json): gli articoli tolti
+  // dall'edizione si spostano fuori dal sito, in ../tuttoitalia-de-orfani/, mai cancellati.
+  // L'.htaccess li manda poi in 301 allo stesso articolo su www.
+  $attive = @json_decode((string)@file_get_contents($dir . '/_news-attive.json'), true);
+  if (is_array($attive) && count($attive) > 20 && is_dir($dir . '/news')) {
+    $tieni = array_flip($attive);
+    $orfani = dirname($dir) . '/tuttoitalia-de-orfani';
+    foreach (scandir($dir . '/news') as $s) {
+      if ($s === '.' || $s === '..' || isset($tieni[$s]) || !is_dir($dir . '/news/' . $s)) continue;
+      @mkdir($orfani, 0755, true);
+      @rename($dir . '/news/' . $s, $orfani . '/' . $s . '-' . date('Ymd'));
+    }
+  }
   @unlink($zip);
   // unzip.php NON si cancella piu': un'altra pubblicazione in corso potrebbe ancora usarlo.
   // Resta protetto dalla chiave; ogni deploy lo ricarica identico.
