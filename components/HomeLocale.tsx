@@ -154,7 +154,10 @@ function LeadB({ a }: { a: Articolo }) {
         <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
           className="w-full aspect-[4/5] sm:aspect-[5/6] lg:aspect-auto lg:h-[min(800px,calc(100vh-var(--hdr-h,72px)-24px))] lg:min-h-[600px] object-cover block bg-line" style={posFoto(a, src, 0.9)} />
       ) : <div className="w-full aspect-[4/5] bg-night" />}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 via-30% to-transparent pointer-events-none" />
+      {/* Dietro al testo la foto si sfoca e si scurisce (27.10.2026): con locandine piene di
+          scritte il titolo prima si confondeva con le lettere dell'immagine. */}
+      <div className="absolute inset-0 pointer-events-none backdrop-blur-[14px] backdrop-saturate-[.9] [mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)] [-webkit-mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)]" />
+      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(0,0,0,.85)_0%,rgba(0,0,0,.6)_35%,rgba(0,0,0,0)_65%)]" />
       <div className="absolute left-0 right-0 bottom-0 z-10 p-5 sm:p-7 text-white">
         {cat && <span className="inline-block bg-white text-primary font-sans font-bold text-[11px] leading-none tracking-[.08em] uppercase px-2.5 py-1.5 rounded-full">{cat}</span>}
         <h1 className="font-sans font-extrabold text-[26px] leading-[1.1] sm:text-[34px] lg:text-[36px] tracking-[-.02em] mt-3 mb-2.5 text-white">{a.title}</h1>
