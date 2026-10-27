@@ -1,6 +1,6 @@
 'use client'
 
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import dati from '@/content/ristoranti-citta.json'
 import type { Lang } from '@/lib/i18n'
 import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
@@ -13,7 +13,7 @@ import { type FontePos, type PosLettore, usePosizioneLettore } from './posizione
 // riconoscibili (Gambero Rosso, 50 Top Pizza, Michelin, Gault&Millau), con la fonte accanto a ogni
 // nome e le coordinate. La posizione del lettore: posizione-lettore.ts (dispositivo, profilo, zona
 // della home, connessione, Zurigo), sempre mostrata con «Cambia». L'HTML statico parte da Zurigo.
-export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string; lat?: number; lon?: number; foto?: string; fotoCredito?: string }
+export type Locale = { nome: string; indirizzo: string; cap: string; localita: string; sito?: string; fonte: string; fonteUrl?: string; nota?: string; lat?: number; lon?: number; foto?: string; fotoCredito?: string; fotoAltre?: string[] }
 export type Elenco = { ristoranti: Locale[]; pizzerie: Locale[] }
 export type Citta = 'zurigo' | 'basilea' | 'berna' | 'ginevra' | 'losanna' | 'lugano' | 'argovia'
 
@@ -65,6 +65,50 @@ export const piuVicini = (p: Coord, tipo?: LocaleVicino['tipo']): LocaleVicino[]
 // Distanza per il lettore: «3 km», sotto 1 km «800 m» (in linea d'aria).
 export const distanza = (km: number) => (km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${Math.round(km)} km`)
 export const LONTANO_KM = 40
+
+// Carosello della scheda quando il locale ci ha mandato piu' foto (campo fotoAltre): si scorre col
+// dito o con le frecce, i pallini dicono a che foto si e'. Solo CSS scroll-snap, niente librerie.
+const ETICHETTE_CAROSELLO: Record<Lang, { prec: string; succ: string; foto: (n: number, tot: number) => string }> = {
+  it: { prec: 'Foto precedente', succ: 'Foto successiva', foto: (n, tot) => `Foto ${n} di ${tot}` },
+  de: { prec: 'Vorheriges Foto', succ: 'Nächstes Foto', foto: (n, tot) => `Foto ${n} von ${tot}` },
+  fr: { prec: 'Photo précédente', succ: 'Photo suivante', foto: (n, tot) => `Photo ${n} sur ${tot}` },
+  en: { prec: 'Previous photo', succ: 'Next photo', foto: (n, tot) => `Photo ${n} of ${tot}` },
+}
+function Carosello({ foto, nome, lang }: { foto: string[]; nome: string; lang: Lang }) {
+  const t = ETICHETTE_CAROSELLO[lang]
+  const nastro = useRef<HTMLDivElement>(null)
+  const [qui, setQui] = useState(0)
+  const vai = (n: number) => {
+    const el = nastro.current
+    if (!el) return
+    const dove = (n + foto.length) % foto.length
+    el.scrollTo({ left: dove * el.clientWidth, behavior: 'smooth' })
+  }
+  const freccia = 'absolute top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-ink shadow-[0_2px_8px_rgba(0,0,0,0.25)] hover:bg-white'
+  return (
+    <>
+      <div ref={nastro} onScroll={e => setQui(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
+        className="flex h-full w-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {foto.map((src, n) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt={`${nome}, ${t.foto(n + 1, foto.length)}`} loading="lazy" className="block h-full w-full shrink-0 snap-center object-cover" />
+        ))}
+      </div>
+      <button type="button" aria-label={t.prec} onClick={() => vai(qui - 1)} className={`${freccia} left-2.5`}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <button type="button" aria-label={t.succ} onClick={() => vai(qui + 1)} className={`${freccia} right-2.5`}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+      <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1.5">
+        {foto.map((_, n) => (
+          <button key={n} type="button" aria-label={t.foto(n + 1, foto.length)} aria-current={n === qui} onClick={() => vai(n)}
+            className={`h-2 rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.4)] transition-all ${n === qui ? 'w-5 bg-white' : 'w-2 bg-white/60'}`} />
+        ))}
+      </div>
+    </>
+  )
+}
 
 // Scheda di un locale: foto in alto (o il riquadro «foto richiesta» finche' il locale non ce la
 // manda), numero in classifica, nome, indirizzo, fonte (verde = guida principale, grigio =
