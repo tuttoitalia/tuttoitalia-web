@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import Link from '@/components/Link'
 import {
   articoliByLang, articoliHome, disponiPosti, leggiDi, diAutore, articoliInEvidenza, articoliConVideo,
@@ -30,13 +31,13 @@ function sezioneDaSlug(slug: string, lang: Lang) {
 }
 
 const L: Record<Lang, {
-  ultime: string; evidenza: string; video: string; cinema: string;
+  ultime: string; altre: string; tutte: string; evidenza: string; video: string; cinema: string;
   nlTitolo: string; nlTesto: string; scopri: string;
 }> = {
-  it: { ultime: 'Ultime News', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
-  de: { ultime: 'Aktuelle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
-  fr: { ultime: 'Dernières nouvelles', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
-  en: { ultime: 'Latest news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
+  it: { ultime: 'Ultime News', altre: 'Altre notizie', tutte: 'Tutte', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
+  de: { ultime: 'Aktuelle News', altre: 'Weitere News', tutte: 'Alle', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
+  fr: { ultime: 'Dernières nouvelles', altre: 'Autres actualités', tutte: 'Toutes', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
+  en: { ultime: 'Latest news', altre: 'More news', tutte: 'All', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
 }
 
 // "di La Redazione" è un autore generico/redazionale: in prima pagina non lo
@@ -132,39 +133,68 @@ function fotoMini(a: Articolo, ratio: number): { src: string; pos?: { objectPosi
   return src ? { src, pos: posFoto(a, src, ratio) } : null
 }
 
-// Notizia principale in stile B: foto grande arrotondata, sfumatura scura in basso,
-// rubrica in pastiglia bianca, titolo bianco Inter molto marcato. La foto usata è la copertina
-// (23.10.2026), la grande solo se la copertina manca.
-function LeadB({ a }: { a: Articolo }) {
+// Notizia principale, disposizione «Orizzontale» (27.10.2026). Da tablet in su: foto 4:3 a
+// sinistra, rubrica, titolo intero, sottotitolo e «Leggi l'articolo» a destra. Sul telefono resta
+// lo stile B (foto 4:5 con il titolo sopra, sfocatura dietro al testo). Una sola immagine per
+// tutte e due: il ritaglio cambia con la proporzione (--pm telefono, --pd tablet e computer).
+function LeadOrizzontale({ a }: { a: Articolo }) {
   const src = a.thumb || a.image
   const cat = a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
-  // Cornice verticale (4:5 su mobile, ~580x800 su schermo largo): la foto orizzontale e'
-  // disegnata molto piu' larga della cornice, sizes deve dirlo o il browser sceglie una
-  // versione troppo piccola e la allarga (sfocata).
   const f = src === a.image ? a.focus_image : a.focus_thumb
   const fr = f && f.w && f.h ? f.w / f.h : null
-  const sizes = [
-    `(min-width: 1024px) ${Math.round(Math.max(600, 800 * (fr ?? 1.5)) * 1.05)}px`,
-    sizesCover(fr, 0.83, [['(min-width: 768px)', 64, 'vw'], [null, 100, 'vw']]),
-  ].join(', ')
+  const sizes = [sizesCover(fr, 4 / 3, [['(min-width: 1320px)', 720, 'px'], ['(min-width: 768px)', 56, 'vw']]), sizesCover(fr, 0.85, [[null, 100, 'vw']])].join(', ')
+  const pos = (r: number) => posFoto(a, src, r)?.objectPosition ?? 'center 18%'
   return (
-    <Link href={`/news/${a.slug}`} className="block relative zoom-foto !rounded-[20px] group">
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-          className="w-full aspect-[4/5] sm:aspect-[5/6] lg:aspect-auto lg:h-[min(800px,calc(100vh-var(--hdr-h,72px)-24px))] lg:min-h-[600px] object-cover block bg-line" style={posFoto(a, src, 0.9)} />
-      ) : <div className="w-full aspect-[4/5] bg-night" />}
-      {/* Dietro al testo la foto si sfoca e si scurisce (27.10.2026): con locandine piene di
-          scritte il titolo prima si confondeva con le lettere dell'immagine. */}
-      <div className="absolute inset-0 pointer-events-none backdrop-blur-[14px] backdrop-saturate-[.9] [mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)] [-webkit-mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)]" />
-      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(0,0,0,.85)_0%,rgba(0,0,0,.6)_35%,rgba(0,0,0,0)_65%)]" />
-      <div className="absolute left-0 right-0 bottom-0 z-10 p-5 sm:p-7 text-white">
-        {cat && <span className="inline-block bg-white text-primary font-sans font-bold text-[11px] leading-none tracking-[.08em] uppercase px-2.5 py-1.5 rounded-full">{cat}</span>}
-        <h1 className="font-sans font-extrabold text-[26px] leading-[1.1] sm:text-[34px] lg:text-[36px] tracking-[-.02em] mt-3 mb-2.5 text-white">{a.title}</h1>
-        {a.subtitle && <p className="font-sans text-[15.5px] leading-[1.45] text-white/90 line-clamp-2 max-w-[60ch]">{a.subtitle}</p>}
-        {a.author && !genericoReda(a.author) && <p className="font-sans text-[13px] text-white/75 mt-2">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</p>}
-      </div>
+    <Link href={`/news/${a.slug}`} className="group relative block md:grid md:grid-cols-[1.25fr_1fr] md:gap-8 lg:gap-10 md:items-center md:pb-8 md:border-b md:border-line">
+      <span className="relative block zoom-foto !rounded-[20px] md:!rounded-[18px]">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
+            className="w-full aspect-[4/5] sm:aspect-[5/6] md:aspect-[4/3] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)]"
+            style={{ '--pm': pos(0.85), '--pd': pos(4 / 3), objectPosition: 'var(--po)' } as CSSProperties} />
+        ) : <span className="block w-full aspect-[4/5] md:aspect-[4/3] bg-night" />}
+        {/* Telefono: sfocatura e sfumatura dietro al titolo (27.10.2026), come prima */}
+        <span className="md:hidden absolute inset-0 pointer-events-none backdrop-blur-[14px] backdrop-saturate-[.9] [mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)] [-webkit-mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)]" />
+        <span className="md:hidden absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(0,0,0,.85)_0%,rgba(0,0,0,.6)_35%,rgba(0,0,0,0)_65%)]" />
+      </span>
+      <span className="absolute md:static left-0 right-0 bottom-0 z-10 block p-5 sm:p-7 md:p-0 text-white md:text-ink">
+        {cat && <span className="inline-block bg-white md:bg-transparent text-primary font-sans font-bold text-[11px] md:text-[12px] leading-none tracking-[.08em] md:tracking-[.12em] uppercase px-2.5 py-1.5 md:p-0 rounded-full">{cat}</span>}
+        <h1 className="font-sans font-extrabold md:font-black text-[26px] leading-[1.1] sm:text-[34px] md:text-[30px] lg:text-[40px] xl:text-[44px] md:leading-[1.06] tracking-[-.02em] mt-3 mb-2.5 text-white md:text-ink md:group-hover:text-primary transition-colors">{a.title}</h1>
+        {a.subtitle && <span className="block font-sans text-[15.5px] md:text-[17px] leading-[1.45] text-white/90 md:text-corpo line-clamp-2 md:line-clamp-3 max-w-[60ch]">{a.subtitle}</span>}
+        {a.author && !genericoReda(a.author) && <span className="block font-sans text-[13px] text-white/75 md:text-corpo mt-2">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+        <span className="hidden md:inline-block mt-4 font-sans font-bold text-[15px] text-ink border-b-2 border-primary pb-0.5">{leggiDi(a)}</span>
+      </span>
     </Link>
+  )
+}
+
+// Sezione a due colonne della prima pagina (Ultime News, Altre notizie): righe tutte uguali,
+// foto 4:3 da 150x112 a sinistra (+25% rispetto alla simulazione, Cirano 27.10.2026), rubrica e titolo breve.
+function SezioneRighe({ titolo, href, tutte, articoli }: { titolo: string; href?: string; tutte?: string; articoli: Articolo[] }) {
+  return (
+    <section>
+      <div className="flex items-baseline justify-between border-t-2 border-ink pt-2.5 mb-1">
+        <h2 className="font-sans font-extrabold text-[20px] tracking-[-.01em] text-ink">{href ? <Link href={href} className="hover:text-primary">{titolo}</Link> : titolo}</h2>
+        {href && tutte && <Link href={href} className="font-sans font-semibold text-[14px] text-primary hover:underline">{tutte}</Link>}
+      </div>
+      <div className="grid grid-cols-2 gap-x-7">
+        {articoli.map(a => {
+          const m = fotoMini(a, 4 / 3)
+          return (
+            <Link key={a.id} href={`/news/${a.slug}`} className="group flex items-center gap-4 py-4 border-b border-line min-w-0">
+              <span className="block shrink-0 w-[150px] h-[112px] rounded-[12px] overflow-hidden bg-line">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {m && <img {...imgProps(m.src, '300px', [160, 320, 480])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} />}
+              </span>
+              <span className="min-w-0">
+                {a.category_name && <span className="block font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                <span className="block font-sans font-bold text-[16.5px] leading-[1.28] text-ink mt-1 group-hover:text-primary transition-colors">{titoloStretto(a)}</span>
+              </span>
+            </Link>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 
@@ -231,6 +261,13 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     a => (fissoColonna(a) ? a.home_pos! - 2 - Q.ultime : null), Q.colonna,
   ).slice(0, Q.colonna)
 
+  // Disposizione «Orizzontale» (27.10.2026): due colonne, quindi numeri pari. Se le Ultime News
+  // sono dispari l'ultima scende in «Altre notizie»; se poi Altre e' dispari, l'ultima resta fuori.
+  const ultimeD = ultime.length % 2 ? ultime.slice(0, -1) : ultime
+  const altreTutte = [...ultime.slice(ultimeD.length), ...sidebarMini]
+  const altreD = altreTutte.length % 2 ? altreTutte.slice(0, -1) : altreTutte
+  const hrefUltime = `${lang === 'it' ? '' : `/${lang}`}/ultime-news`
+
   // Fascia «Dalla tua regione»: notizie della macrozona del visitatore (risolta nel browser).
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
   // si prendono le successive notizie locali non ancora mostrate.
@@ -284,102 +321,78 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* ===== Fascia «Dalla tua regione» (personalizzata lato browser) ===== */}
       <div className="pt-3"><DallaTuaRegione lang={lang} perZona={perZona} quante={Q.regione} /></div>
 
-      {/* ===== Digest principale (frront-page del sito storico) ===== */}
+      {/* ===== Digest principale (disposizione «Orizzontale», Cirano 27.10.2026, simulazione
+           https://claude.ai/artifact/1CBKrrL4nFPbV3gr8LQpzu). Da tablet in su: apertura a tutta
+           larghezza (foto a sinistra, testo a destra), sotto «Ultime News» e «Altre notizie» in due
+           colonne di righe uguali, accanto il banner verticale che resta fermo. Sul telefono resta la
+           disposizione del 25.10.2026: apertura con il titolo sulla foto, prossimi eventi, Ultime
+           News con la prima grande e le altre due per due, banner e colonna. ===== */}
       <div className="border-t-[1.5px] border-line pt-3">
         <div className="container-tt">
-          <div className="grid lg:grid-cols-[1fr_.33fr] gap-[30px]">
+          {featured && <LeadOrizzontale a={featured} />}
 
-            {/* colonna sinistra: featured grande + Ultime News.
-                flex-column stirata (dalla griglia esterna) all'altezza della colonna destra,
-                così la griglia interna può crescere e il featured resta fisso per tutto il digest. */}
-            <div className="lg:flex lg:flex-col">{/* senza rientro: la notizia principale parte allineata a logo, menu e «Dalla tua regione» */}
-              <div className="relative grid md:grid-cols-[1.45fr_.8fr] gap-[24px] items-start lg:grow">
-                {/* articolo in evidenza (stile B «magazine morbido», 19.10.2026): foto grande con
-                    angoli arrotondati, titolo bianco sulla sfumatura. Resta fisso mentre le colonne
-                    scorrono, poi si sblocca alla fine (come il sito storico). */}
-                {featured && (
-                  <div className="lg:self-start lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
-                    <LeadB a={featured} />
-                  </div>
-                )}
+          {/* Telefono (Cirano, 25.10.2026): i prossimi due eventi in Svizzera, come nel calendario,
+              prima di «Ultime News», poi il link a tutti gli eventi */}
+          {prossimiEventi.length > 0 && (
+            <div className="md:hidden mt-6">
+              <ProssimiEventi eventi={prossimiEventi} lang={lang} href={eventiPathL(lang)} />
+            </div>
+          )}
 
-                {/* Telefono (Cirano, 25.10.2026): i prossimi due eventi in Svizzera, come nel calendario,
-                    prima di «Ultime News», poi il link a tutti gli eventi */}
-                {prossimiEventi.length > 0 && (
-                  <div className="md:hidden">
-                    <ProssimiEventi eventi={prossimiEventi} lang={lang} href={eventiPathL(lang)} />
-                  </div>
-                )}
-
-                {/* colonna Ultime News: card bianca con righe compatte (foto quadrata a sinistra, 92/104px dal 20.10.2026) */}
-                <div className="lg:self-start bg-card rounded-[18px] border border-line p-[18px] pb-2">
-                  <Link href={`${lang === 'it' ? '' : `/${lang}`}/ultime-news`} className="hover:text-primary"><h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink mb-1">{t.ultime}</h2></Link>
-                  {/* Telefono (Cirano, 25.10.2026, simulazione C): la prima notizia grande, le altre in
-                      griglia due per due con foto quadrate. Da tablet in su resta l'elenco qui sotto. */}
-                  <div className="md:hidden pt-2 pb-3">
-                    {ultime.slice(0, 1).map(a => {
-                      const m = fotoMini(a, 4 / 3)
-                      return (
-                        <Link key={a.id} href={`/news/${a.slug}`} className="block group">
-                          {m && (
-                            <span className="block aspect-[4/3] rounded-[16px] overflow-hidden bg-line">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img {...imgProps(m.src, '92vw', [480, 640, 960])} alt={a.title} loading="eager" className="w-full h-full object-cover" style={m.pos} />
-                            </span>
-                          )}
-                          {a.category_name && <span className="block mt-3 font-sans font-bold text-[12px] tracking-[.12em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-                          <span className="block mt-1 font-sans font-extrabold text-[21px] leading-[1.25] text-ink group-hover:text-primary transition-colors">{a.title}</span>
-                        </Link>
-                      )
-                    })}
-                    <div className="mt-5 grid grid-cols-2 gap-x-3.5 gap-y-5">
-                      {ultime.slice(1).map(a => {
-                        const m = fotoMini(a, 1)
-                        return (
-                          <Link key={a.id} href={`/news/${a.slug}`} className="flex min-w-0 flex-col group">
-                            {m && (
-                              <span className="block aspect-square rounded-[14px] overflow-hidden bg-line">
-                                {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img {...imgProps(m.src, '46vw', [320, 480])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} />
-                              </span>
-                            )}
-                            {a.category_name && <span className="block mt-2.5 font-sans font-bold text-[11px] tracking-[.12em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-                            <span className="block mt-1 font-sans font-bold text-[15.5px] leading-[1.28] text-ink line-clamp-4 group-hover:text-primary transition-colors">{titoloStretto(a)}</span>
-                          </Link>
-                        )
-                      })}
-                    </div>
-                  </div>
-                  <div className="hidden md:block">
-                    {ultime.map((a, i) => (
-                      <Link key={a.id} href={`/news/${a.slug}`} className="flex gap-3 p-2.5 -mx-2.5 rounded-[12px] hover:bg-[#f4f1ea] dark:hover:bg-white/5 transition-colors group">
-                        {(() => { const m = fotoMini(a, 1); return m && (
-                          <span className="block shrink-0 w-[92px] h-[92px] xl:w-[104px] xl:h-[104px] rounded-[12px] overflow-hidden bg-line">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img {...imgProps(m.src, '208px', [160, 320, 480])} alt={a.title} loading={i === 0 ? 'eager' : 'lazy'} className="w-full h-full object-cover" style={m.pos} />
-                          </span>
-                        ) })()}
-                        <span className="min-w-0">
-                          {a.category_name && <span className="block font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-                          <span className="block font-sans font-bold text-[15px] leading-[1.3] text-ink mt-1 group-hover:text-primary transition-colors">{titoloStretto(a)}</span>
+          {/* Telefono: Ultime News in card bianca, la prima notizia grande, le altre due per due (simulazione C del 25.10.2026) */}
+          <div className="md:hidden mt-6 bg-card rounded-[18px] border border-line p-[18px] pb-2">
+            <Link href={hrefUltime} className="hover:text-primary"><h2 className="font-sans font-extrabold text-[19px] tracking-[-.01em] text-ink mb-1">{t.ultime}</h2></Link>
+            <div className="pt-2 pb-3">
+              {ultime.slice(0, 1).map(a => {
+                const m = fotoMini(a, 4 / 3)
+                return (
+                  <Link key={a.id} href={`/news/${a.slug}`} className="block group">
+                    {m && (
+                      <span className="block aspect-[4/3] rounded-[16px] overflow-hidden bg-line">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img {...imgProps(m.src, '92vw', [480, 640, 960])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} />
+                      </span>
+                    )}
+                    {a.category_name && <span className="block mt-3 font-sans font-bold text-[12px] tracking-[.12em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                    <span className="block mt-1 font-sans font-extrabold text-[21px] leading-[1.25] text-ink group-hover:text-primary transition-colors">{a.title}</span>
+                  </Link>
+                )
+              })}
+              <div className="mt-5 grid grid-cols-2 gap-x-3.5 gap-y-5">
+                {ultime.slice(1).map(a => {
+                  const m = fotoMini(a, 1)
+                  return (
+                    <Link key={a.id} href={`/news/${a.slug}`} className="flex min-w-0 flex-col group">
+                      {m && (
+                        <span className="block aspect-square rounded-[14px] overflow-hidden bg-line">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img {...imgProps(m.src, '46vw', [320, 480])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} />
                         </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
+                      )}
+                      {a.category_name && <span className="block mt-2.5 font-sans font-bold text-[11px] tracking-[.12em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                      <span className="block mt-1 font-sans font-bold text-[15.5px] leading-[1.28] text-ink line-clamp-4 group-hover:text-primary transition-colors">{titoloStretto(a)}</span>
+                    </Link>
+                  )
+                })}
               </div>
             </div>
+          </div>
 
-            {/* colonna destra: eventi + mini articoli + banner (ad-sidebar) */}
-            {/* Colonna in flex: serve solo per l'ordine sul telefono (vedi il banner in
-                fondo), su schermo largo resta la colonna di prima. */}
+          <div className="grid lg:grid-cols-[1fr_300px] gap-x-[36px] mt-6 md:mt-8">
+            {/* Tablet e computer: due sezioni a due colonne, righe tutte uguali */}
+            <div className="hidden md:block min-w-0">
+              <SezioneRighe titolo={t.ultime} href={hrefUltime} tutte={t.tutte} articoli={ultimeD} />
+              {altreD.length > 0 && <div className="mt-8"><SezioneRighe titolo={t.altre} articoli={altreD} /></div>}
+            </div>
+
+            {/* Banner verticale: sul computer accanto alle due sezioni e fermo mentre scorrono.
+                Sul telefono in cima alla colonna, prima delle notizie della colonna (come prima). */}
             <aside className="flex flex-col">
-              {/* Il box «Scopri tutti gli eventi» non c'e' piu' (tolto da Cirano il 20.10.2026):
-                  al calendario si arriva dal bottone Eventi della testata. */}
-
-              {/* mini articoli sidebar: righe con titolo a sinistra e miniatura 4:3 a destra
-                  (stesso formato per tutte, su mobile e su desktop; 20.10.2026) */}
-              <div className="divide-y divide-line">
+              <div className="order-first lg:order-none mb-8 lg:mb-0 md:mt-8 lg:mt-0 lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)] w-full md:max-w-[300px] md:mx-auto lg:mx-0">
+                <BannerSlot slot="home-sidebar" variant="sidebar" lang={lang} label="top" />
+              </div>
+              {/* Telefono: colonna notizie com'era (titolo a sinistra, miniatura 4:3 a destra) */}
+              <div className="md:hidden divide-y divide-line">
                 {sidebarMini.map(a => (
                   <Link key={a.id} href={`/news/${a.slug}`} className="flex items-start gap-3 py-3.5 first:pt-0 group">
                     <span className="min-w-0 flex-1">
@@ -392,15 +405,6 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     </span>
                   </Link>
                 ))}
-              </div>
-
-              {/* Banner sidebar: su schermo largo resta in fondo alla colonna destra e
-                  sticky, come il sito storico. Sul telefono sale in cima alla colonna,
-                  cioe' subito sotto il box «Ultime news»: li' finiva attaccato al banner
-                  della fascia grigia sotto il digest e se ne vedevano due di fila. Ora in
-                  mezzo ci sono le notizie della colonna. */}
-              <div className="order-first lg:order-none mb-8 lg:mb-0 lg:mt-10 lg:sticky lg:top-[calc(var(--hdr-h,72px)+8px)]">
-                <BannerSlot slot="home-sidebar" variant="sidebar" lang={lang} label="top" />
               </div>
             </aside>
           </div>
