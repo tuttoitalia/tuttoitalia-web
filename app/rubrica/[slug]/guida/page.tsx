@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { categoriaBySlug, rubricheSorelle } from '@/lib/content'
 import RistorantiCitta from '@/components/rubrica/RistorantiCitta'
-import { SITO, CODA_TITOLO, HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/components/rubrica/testi'
+import { SITO, HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/components/rubrica/testi'
 import { fotoCitta, jsonLdGuida, ld, paroleChiave } from '@/lib/guida-seo'
 
 // Guida ai ristoranti italiani e alle pizzerie delle citta svizzere: /rubrica/<slug>/guida, solo per
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const sorelle = rubricheSorelle(slug)
   const url = `${SITO}/rubrica/${slug}/guida`
   return {
-    title: CODA_TITOLO[lang](TITOLO[lang]),
+    title: TITOLO[lang],
     description: DESCRIZIONE[lang],
     alternates: {
       canonical: url,
@@ -47,8 +47,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       } } : {}),
     },
     keywords: paroleChiave(lang),
-    openGraph: { title: CODA_TITOLO[lang](TITOLO[lang]), description: DESCRIZIONE[lang], url, type: 'website', siteName: 'tuttoItalia.ch', ...(fotoCitta() ? { images: [{ url: fotoCitta()!, width: 720, height: 480 }] } : {}) },
-    twitter: { card: 'summary_large_image', title: CODA_TITOLO[lang](TITOLO[lang]), description: DESCRIZIONE[lang] },
+    openGraph: { title: TITOLO[lang], description: DESCRIZIONE[lang], url, type: 'website', siteName: 'tuttoItalia.ch', ...(fotoCitta() ? { images: [{ url: fotoCitta()!, width: 720, height: 480 }] } : {}) },
+    twitter: { card: 'summary_large_image', title: TITOLO[lang], description: DESCRIZIONE[lang] },
   }
 }
 

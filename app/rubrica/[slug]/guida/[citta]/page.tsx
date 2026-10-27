@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { categoriaBySlug, rubricheSorelle } from '@/lib/content'
 import RistorantiCitta from '@/components/rubrica/RistorantiCitta'
-import { CODA_TITOLO, HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/components/rubrica/testi'
+import { HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/components/rubrica/testi'
 import { DISPONIBILI, TITOLO_CITTA, type Citta } from '@/lib/guida-citta'
 import { TITOLO_GUIDA, datiCitta, descrizioneCitta, domandeCitta, fotoCitta, jsonLdCitta, ld, paroleChiave, urlGuida } from '@/lib/guida-seo'
 
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const sorelle = rubricheSorelle(slug)
   const foto = fotoCitta(c.k)
   return {
-    title: CODA_TITOLO[lang](titolo),
+    title: titolo,
     description: descrizione,
     keywords: paroleChiave(lang, c.k),
     alternates: {
