@@ -78,6 +78,14 @@ function VideoBanner({ src, className, onMisura }: { src: string; className: str
 // URL della piattaforma (my.tuttoitalia.ch) che serve i banner delle campagne.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
+// Schermate automatiche delle campagne (gestionale, lib/schermate-campagne.ts, 27.10.2026): con
+// ?foto=<id campagna> ogni spazio mostra solo i banner di quella campagna e nulla viene contato
+// (niente impressioni, clic o pixel), cosi' le foto per il cliente non falsano le statistiche.
+const UUID_FOTO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+function fotoCampagna(): string | null {
+  try { const v = new URLSearchParams(window.location.search).get('foto'); return v && UUID_FOTO.test(v) ? v : null } catch { return null }
+}
+
 // Forma restituita dall'ad-server (/api/pubblico/banner?action=getBanners&position=…):
 // - banner interni (caricati dal cliente col suo login): { id, tipo:"immagine", imageUrl, clickUrl, cliente }
 // - reti esterne (Google Ads/AdSense, TradeDoubler, GAM, affiliati): { id, tipo:"codice", codice }
@@ -287,7 +295,7 @@ export default function BannerSlot({
     if (paginaFetch.current !== pathname) { paginaFetch.current = pathname; setBanner(null); setDeciso(false) }
     const scadenza = setTimeout(() => { if (alive) setDeciso(true) }, 2500)
     // &pagina=: targeting per pagina e banner fissi decisi nel gestionale (Mappa banner)
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}`)
+    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}${fotoCampagna() ? `&foto=${fotoCampagna()}` : ''}`)
       .then(r => (r.ok ? r.json() : null))
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {
@@ -328,6 +336,7 @@ export default function BannerSlot({
   // impression quando entra in viewport (GET ?action=impression&id=)
   useEffect(() => {
     if (!banner || !ref.current) return
+    if (fotoCampagna()) return // schermate automatiche: non si conta niente
     const el = ref.current
     const io = new IntersectionObserver((entries) => {
       if (entries.some(e => e.isIntersecting)) {
@@ -456,7 +465,7 @@ export default function BannerSlot({
   if (clic && clic.esterno && banner) {
     box = (
       <a href={clic.href} target="_blank" rel="noopener noreferrer sponsored"
-        onClick={() => { fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
+        onClick={() => { if (!fotoCampagna()) fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
         className={`block cursor-pointer ${boxClass}`}>
         {interno}
       </a>
