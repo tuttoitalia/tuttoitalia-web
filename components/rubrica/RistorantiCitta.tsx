@@ -405,7 +405,9 @@ function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
 export default function RistorantiCitta({ lang, citta, slug, titolo }: { lang: Lang; citta?: Citta; slug?: string; titolo?: string }) {
   const fissa = CITTA.find(c => c.k === citta)
   const iniziale: PosLettore = fissa ? { c: fissa.c, nome: fissa.nome[lang], fonte: 'predefinita' } : zurigo(lang)
-  const p = usePosizioneLettore(lang, iniziale, !fissa, partenza, !!fissa)
+  // Il consenso alla posizione si chiede solo quando il lettore tocca «Vicino a me» (27.10.2026):
+  // all'apertura si usa il dispositivo solo se il permesso c'era gia'.
+  const p = usePosizioneLettore(lang, iniziale, false, partenza, !!fissa)
   const [tipo, setTipo] = useState<'tutti' | 'ristoranti' | 'pizzerie'>('tutti')
   const [quanti, setQuanti] = useState(PASSO)
   if (!DISPONIBILI.length) return null

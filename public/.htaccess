@@ -385,8 +385,10 @@ ErrorDocument 410 /404.html
   Header always set X-Content-Type-Options "nosniff"
   # Non far trapelare il percorso completo verso siti esterni.
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  # Spegne funzioni del browser che il sito non usa.
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Spegne fotocamera e microfono. La posizione e' permessa solo al sito stesso: la chiede la
+  # guida ristoranti quando il lettore tocca «Vicino a me» (27.10.2026). Con geolocation=() il
+  # browser non chiedeva nemmeno il consenso e rispondeva subito «non disponibile».
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
   # HSTS: forza HTTPS a livello browser per 6 mesi. SENZA includeSubDomains e SENZA
   # preload, per non impattare gli altri sottodomini (my., nl., olio., ...).
   Header always set Strict-Transport-Security "max-age=15552000"
