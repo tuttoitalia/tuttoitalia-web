@@ -1,7 +1,7 @@
 'use client'
 
 import { colonneGriglia } from '@/lib/griglia'
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import Link from '@/components/Link'
 import { LEGGI, type Lang } from '@/lib/i18n'
 import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, DALLA_TUA_REGIONE, DALL_ITALIA, LA_TUA_ZONA, CANTONE_ZONA, zonaDaCap, zonaDaProfilo, isZona } from '@/lib/regioni'
@@ -9,6 +9,7 @@ import { leggiMembro } from '@/lib/membro'
 import { imgProps, sizesCover } from '@/lib/img'
 import { SS_KEY, LS_AUTO, LS_POS, FUSI_ITALIA } from '@/lib/zona-head'
 import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
+import PannelloZona from '@/components/PannelloZona'
 
 // Card leggera (niente body): solo cio' che serve alla fascia.
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
@@ -26,11 +27,6 @@ const DAL_FUSO: Record<Lang, string> = {
   it: "Dal fuso orario del dispositivo", de: 'Anhand der Zeitzone deines Geräts', fr: 'Selon le fuseau horaire de ton appareil', en: "From your device's time zone",
 }
 const MODIFICA: Record<Lang, string> = { it: 'Modifica posizione', de: 'Standort ändern', fr: 'Modifier la position', en: 'Change location' }
-const CAP_LUOGO: Record<Lang, string> = { it: 'CAP o località', de: 'PLZ oder Ort', fr: 'NPA ou localité', en: 'Postcode or place' }
-const SCEGLI_ZONA: Record<Lang, string> = { it: 'Scegli la zona', de: 'Region wählen', fr: 'Choisis la région', en: 'Choose the region' }
-const OPPURE_LOCALITA: Record<Lang, string> = { it: 'Oppure la tua località', de: 'Oder dein Ort', fr: 'Ou ta localité', en: 'Or your town' }
-const AUTOMATICA: Record<Lang, string> = { it: 'Posizione automatica', de: 'Automatischer Standort', fr: 'Position automatique', en: 'Automatic location' }
-const NON_TROVATO: Record<Lang, string> = { it: 'Località non trovata in Svizzera o in Italia', de: 'Ort in der Schweiz oder in Italien nicht gefunden', fr: 'Localité introuvable en Suisse ou en Italie', en: 'Place not found in Switzerland or Italy' }
 const SCELTA_DA_TE: Record<Lang, string> = { it: 'Posizione scelta da te', de: 'Von dir gewählter Standort', fr: 'Position choisie par toi', en: 'Location chosen by you' }
 const DAL_TUO_IP: Record<Lang, string> = {
   it: 'Rilevato dal tuo indirizzo IP', de: 'Anhand deiner IP-Adresse', fr: 'Selon ton adresse IP', en: 'From your IP address',
@@ -108,9 +104,6 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
   // Posizione scritta dal lettore e stato del modulo «Modifica posizione».
   const [posizione, setPosizione] = useState<Posizione | null>(null)
   const [apri, setApri] = useState(false)
-  const [testo, setTesto] = useState('')
-  const [errore, setErrore] = useState('')
-  const [cerca, setCerca] = useState(false)
   const [rot, setRot] = useState<{ pool: number; seme: number } | null>(null)
   useEffect(() => {
     const telefono = window.matchMedia('(max-width: 639px)').matches
@@ -169,25 +162,19 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
     try { sessionStorage.setItem(SS_KEY, z) } catch {}
   }
 
-  async function conferma(e: FormEvent) {
-    e.preventDefault()
-    if (!testo.trim() || cerca) return
-    setCerca(true); setErrore('')
-    try {
-      const p = await cercaPosizione(testo, lang)
-      if (!p) { setErrore(NON_TROVATO[lang]); return }
-      try { localStorage.setItem(LS_POS, JSON.stringify(p)); sessionStorage.removeItem(SS_KEY) } catch {}
-      setPosizione(p); setApri(false); setTesto('')
-      mostra(p.z)
-      // Paese per i banner (lib/banner-luogo.ts): vale dal prossimo caricamento dei banner
-      if (p.z === 'italia') document.documentElement.setAttribute('data-paese', 'it')
-      else document.documentElement.removeAttribute('data-paese')
-      // Pagina ricaricata dall'inizio (Cirano, 24.10.2026): banner, notizie e zona ripartono dalla
-      // nuova posizione e si vede la testata, non il punto della pagina in cui si era.
-      try { history.scrollRestoration = 'manual' } catch {}
-      window.scrollTo(0, 0)
-      window.location.reload()
-    } catch { setErrore(NON_TROVATO[lang]) } finally { setCerca(false) }
+  // Posizione scelta nel pannello (CAP, comune suggerito, scelta rapida o «Vicino a me»)
+  function applica(p: Posizione) {
+    try { localStorage.setItem(LS_POS, JSON.stringify(p)); sessionStorage.removeItem(SS_KEY) } catch {}
+    setPosizione(p); setApri(false)
+    mostra(p.z)
+    // Paese per i banner (lib/banner-luogo.ts): vale dal prossimo caricamento dei banner
+    if (p.z === 'italia') document.documentElement.setAttribute('data-paese', 'it')
+    else document.documentElement.removeAttribute('data-paese')
+    // Pagina ricaricata dall'inizio (Cirano, 24.10.2026): banner, notizie e zona ripartono dalla
+    // nuova posizione e si vede la testata, non il punto della pagina in cui si era.
+    try { history.scrollRestoration = 'manual' } catch {}
+    window.scrollTo(0, 0)
+    window.location.reload()
   }
 
   // Torna alla posizione automatica (IP, fuso orario, profilo): si ricarica la pagina
@@ -211,7 +198,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
               {/* Selettore a pillola (22.10.2026): zona e localita' in un solo bottone; al clic un
                   pannello con le tre zone, il CAP e la posizione automatica. */}
               <div className="relative" data-selettore-zona>
-                <button type="button" onClick={() => { setApri(v => !v); setErrore('') }} aria-expanded={apri} aria-haspopup="dialog"
+                <button type="button" onClick={() => setApri(v => !v)} aria-expanded={apri} aria-haspopup="dialog"
                   title={posizione ? SCELTA_DA_TE[lang] : luogo === ITALIA[lang] ? DAL_FUSO[lang] : luogo ? DAL_TUO_IP[lang] : MODIFICA[lang]}
                   className={`group inline-flex items-center gap-2.5 rounded-full border bg-card py-1.5 pl-1.5 pr-3.5 text-left text-ink transition hover:border-ink hover:shadow-[0_2px_10px_rgba(0,0,0,.08)] ${apri ? 'border-ink shadow-[0_2px_10px_rgba(0,0,0,.08)]' : 'border-line'}`}>
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden>
@@ -226,41 +213,10 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                   </span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden className={`text-corpo transition-transform ${apri ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
                 </button>
+                {/* Pannello a due schede, «Il mio CAP» per prima (Cirano, 27.10.2026): components/PannelloZona.tsx */}
                 {apri && (
-                  <div role="dialog" aria-label={MODIFICA[lang]}
-                    className="absolute left-0 sm:left-auto sm:right-0 top-[calc(100%+10px)] z-30 w-[min(360px,calc(100vw-32px))] rounded-2xl border border-line bg-card p-4 shadow-[0_14px_40px_rgba(20,16,10,.16)]">
-                    {zona !== 'italia' && (<>
-                      <p className="mb-2.5 font-cooper font-bold text-[11px] tracking-[.14em] uppercase text-corpo">{SCEGLI_ZONA[lang]}</p>
-                      <div className="grid gap-1.5">
-                        {ZONE.map(z => {
-                          const attiva = z === zona
-                          return (
-                            <button key={z} type="button" aria-pressed={attiva} onClick={() => { scegli(z); setApri(false) }}
-                              className={`flex w-full items-center justify-between gap-2.5 rounded-[11px] border px-3 py-2.5 text-left font-cooper font-semibold text-[14.5px] text-ink transition-colors hover:bg-line/50 ${attiva ? 'border-ink bg-line/50' : 'border-line'}`}>
-                              {ZONA_LABEL[z][lang]}
-                              <span className={`grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-[1.5px] ${attiva ? 'border-[#0a7343] bg-[#0a7343] text-white' : 'border-line'}`} aria-hidden>
-                                {attiva && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5"><path d="m5 12 5 5 9-10" /></svg>}
-                              </span>
-                            </button>
-                          )
-                        })}
-                      </div>
-                      <div className="my-3.5 h-px bg-line" />
-                    </>)}
-                    <p className="mb-2.5 font-cooper font-bold text-[11px] tracking-[.14em] uppercase text-corpo">{zona !== 'italia' ? OPPURE_LOCALITA[lang] : CAP_LUOGO[lang]}</p>
-                    <form onSubmit={conferma} className="flex gap-1.5">
-                      <input value={testo} onChange={e => setTesto(e.target.value)} placeholder={CAP_LUOGO[lang]} aria-label={CAP_LUOGO[lang]} autoFocus
-                        className="min-w-0 flex-1 rounded-[10px] border border-line bg-transparent px-3 py-2 text-[16px] text-ink" />
-                      <button type="submit" disabled={cerca || !testo.trim()}
-                        className="rounded-[10px] bg-ink px-4 py-2 font-cooper font-bold text-[14px] text-[rgb(var(--bg))] disabled:opacity-50">OK</button>
-                    </form>
-                    {errore && <p className="mt-2 text-[12.5px] text-primary">{errore}</p>}
-                    <button type="button" onClick={automatica}
-                      className="mt-2.5 inline-flex items-center gap-1.5 text-[13px] text-corpo hover:text-primary">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
-                      {AUTOMATICA[lang]}
-                    </button>
-                  </div>
+                  <PannelloZona lang={lang} zona={zona} onZona={z => { scegli(z); setApri(false) }} onPosizione={applica}
+                    onCerca={testo => cercaPosizione(testo, lang)} onAutomatica={automatica} onChiudi={() => setApri(false)} />
                 )}
               </div>
             </div>
