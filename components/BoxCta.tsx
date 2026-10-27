@@ -104,7 +104,9 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
   const titolo = titoloScelto || eventi[0].title.split(/\s[-–:|]\s/)[0]
   const mp = eventi.some(e => e.mediaPartner)
   return (
-    <div className={`${mp ? 'w-fit' : 'w-[240px]'} shrink-0 rounded-xl border border-line bg-card p-4 font-sans`}>
+    <>
+    <BigliettiMobile eventi={eventi} lang={lang} titolo={titolo} mp={mp} />
+    <div className={`hidden lg:block ${mp ? 'w-fit' : 'w-[240px]'} shrink-0 rounded-xl border border-line bg-card p-4 font-sans`}>
       <div className={mp ? 'w-0 min-w-full' : undefined}>
       <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{t.date}</div>
       <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>
@@ -134,6 +136,73 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
       </div>
       {mp && <TarghettaMP />}
     </div>
+    </>
+  )
+}
+
+// Telefono: le date come biglietti strappati (variante B della simulazione «Date nell'articolo,
+// varianti mobile», scelta da Cirano il 27.10.2026). A sinistra la data, oltre la linea
+// tratteggiata città e sala (porta alla scheda evento), il cerchio rosso apre la prevendita.
+const SUGG: Record<Lang, string> = {
+  it: 'Tocca una data per i dettagli, il cerchio rosso per i biglietti.',
+  de: 'Tippen Sie auf ein Datum für Details, auf den roten Kreis für Tickets.',
+  fr: 'Touchez une date pour les détails, le cercle rouge pour les billets.',
+  en: 'Tap a date for details, the red circle for tickets.',
+}
+function parti(iso: string, lang: Lang) {
+  const d = new Date(iso + 'T12:00:00')
+  if (isNaN(d.getTime())) return { gs: '', g: iso, m: '', a: '' }
+  const loc = LOCALE[lang]
+  const pulito = (x: string) => x.replace(/\.$/, '')
+  return {
+    gs: pulito(d.toLocaleDateString(loc, { weekday: 'short' })),
+    g: String(d.getDate()),
+    m: pulito(d.toLocaleDateString(loc, { month: 'short' })),
+    a: String(d.getFullYear()),
+  }
+}
+function BigliettiMobile({ eventi, lang, titolo, mp }: { eventi: Evento[]; lang: Lang; titolo: string; mp: boolean }) {
+  const t = T[lang] || T.it
+  return (
+    <div className="lg:hidden w-full font-sans">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="font-bold text-[11px] tracking-[.12em] uppercase text-primary">{t.date}</span>
+        {mp && <span className="font-extrabold text-[10px] tracking-[.08em] uppercase text-[#a17a12]">Official Media Partner</span>}
+      </div>
+      <div className="font-cooper font-bold text-[22px] leading-[1.15] text-ink mt-1">{titolo}</div>
+      <ul className="mt-3.5 space-y-2.5">
+        {eventi.map(e => {
+          const d = parti(e.date!, lang)
+          return (
+            <li key={e.id} className="relative flex items-stretch rounded-[14px] bg-[rgb(var(--ink)/0.05)]">
+              <div className="flex-none w-[74px] py-2.5 flex flex-col items-center justify-center border-r-2 border-dashed border-[rgb(var(--ink)/0.18)]">
+                <span className="text-[10.5px] font-bold tracking-[.08em] uppercase text-primary">{d.gs}</span>
+                <span className="font-cooper font-bold text-[30px] leading-none text-ink">{d.g}</span>
+                <span className="text-[11px] font-semibold uppercase text-meta">{d.m}</span>
+              </div>
+              {/* le tacche del biglietto */}
+              <span aria-hidden className="absolute left-[66px] -top-2 w-4 h-4 rounded-full bg-[rgb(var(--bg))]" />
+              <span aria-hidden className="absolute left-[66px] -bottom-2 w-4 h-4 rounded-full bg-[rgb(var(--bg))]" />
+              <a href={eventoUrl(e.slug)} className="flex-1 min-w-0 py-3 pl-3.5 pr-2 flex flex-col justify-center group">
+                <span className="block font-bold text-[15.5px] leading-tight text-ink group-hover:text-primary">{e.city || e.venue}</span>
+                <span className="block text-[13px] text-meta truncate">{[e.city ? e.venue : null, d.a].filter(Boolean).join(' · ')}</span>
+              </a>
+              <div className="flex-none flex items-center pr-3">
+                {e.soldOut ? (
+                  <span className="rounded-full border border-line px-2.5 py-1 font-cooper font-semibold text-[11px] text-adlabel">{t.soldOut}</span>
+                ) : e.ticketUrl ? (
+                  <a href={e.ticketUrl} target="_blank" rel="noopener sponsored" aria-label={`${t.biglietti}: ${e.city || e.venue || ''} ${dataLunga(e.date!, lang)}`}
+                    className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center hover:opacity-90 transition-opacity">
+                    <IcoBiglietto grande />
+                  </a>
+                ) : null}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {eventi.some(e => e.ticketUrl && !e.soldOut) && <p className="mt-2.5 text-[12.5px] text-meta">{SUGG[lang] || SUGG.it}</p>}
+    </div>
   )
 }
 
@@ -157,8 +226,8 @@ function IcoCalendario() {
 function IcoLuogo() {
   return <svg {...ico} className="flex-none mt-[2px] text-adlabel"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
 }
-function IcoBiglietto() {
-  return <svg {...ico} className="flex-none"><path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1Z" /><path d="M13 5v2M13 17v2M13 11v2" /></svg>
+function IcoBiglietto({ grande = false }: { grande?: boolean }) {
+  return <svg {...ico} {...(grande ? { width: 19, height: 19 } : {})} className="flex-none"><path d="M3 9a3 3 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1Z" /><path d="M13 5v2M13 17v2M13 11v2" /></svg>
 }
 function IcoCarrello() {
   return <svg {...ico} className="flex-none"><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></svg>

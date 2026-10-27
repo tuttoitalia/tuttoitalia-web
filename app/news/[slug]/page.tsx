@@ -465,7 +465,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             {/* box evento (prevendita) o prodotto (acquista), scelto nel gestionale:
                 segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
             {(boxScelto || evAuto.length > 0) && (
-              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] w-fit max-w-full">
+              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] w-full lg:w-fit max-w-full">
                 {/* sui monitor larghi il box finisce dove finisce «Salva articolo» e sporge a sinistra
                     nel margine della pagina; sotto i 1500px il margine non basta e resta allineato a sinistra */}
                 <SagomaSalva lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
