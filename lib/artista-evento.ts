@@ -28,6 +28,7 @@ export type RigaTour = {
   eventoSlug: string | null    // se la data ha la scheda su eventi.tuttoitalia.ch
   corrente: boolean            // e' la data della pagina che si sta guardando
   fonte: 'tuttoitalia' | 'manuale' | 'auto'
+  aggiunta?: string | null     // quando la data e' entrata nel gestionale (validFrom dei dati strutturati)
 }
 
 export type TappaTour = {
@@ -124,7 +125,7 @@ function anagrafiche(): Anagrafica[] {
 
 type RigaGrezza = {
   data: string; ora: string | null; citta: string; venue: string | null; paese: string | null
-  tour: string | null; ticketUrl: string | null; stato: StatoDataTour; fonte: 'manuale' | 'auto'
+  tour: string | null; ticketUrl: string | null; stato: StatoDataTour; fonte: 'manuale' | 'auto'; aggiunta: string | null
 }
 const STATI: StatoDataTour[] = ['confermata', 'sold_out', 'annullata', 'rinviata']
 const _righePer = new Map<string, Map<string, RigaGrezza[]>>()
@@ -147,6 +148,7 @@ function righeTour(file = 'artisti-date.json'): Map<string, RigaGrezza[]> {
       tour: testo(o.tour),
       ticketUrl: testo(o.ticketUrl),
       fonte: o.fonte === 'auto' ? 'auto' : 'manuale',
+      aggiunta: testo(o.aggiunta),
     }
     if (!_righe.has(artista)) _righe.set(artista, [])
     _righe.get(artista)!.push(riga)
@@ -440,7 +442,7 @@ function rigaDaGrezza(g: RigaGrezza): RigaTour {
   const paese = paeseItaliano(g.paese) || PAESE_DI_CITTA[cn] || PAESE_DI_CITTA_DEBOLE[cn] || ''
   return {
     data: g.data, ora: g.ora, citta: g.citta, venue: g.venue, paese, italia: paese === 'Italia',
-    tour: g.tour, stato: g.stato, ticketUrl: g.ticketUrl, eventoSlug: null, corrente: false, fonte: g.fonte,
+    tour: g.tour, stato: g.stato, ticketUrl: g.ticketUrl, eventoSlug: null, corrente: false, fonte: g.fonte, aggiunta: g.aggiunta,
   }
 }
 

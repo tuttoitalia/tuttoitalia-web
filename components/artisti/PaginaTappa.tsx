@@ -1,3 +1,4 @@
+import { valutaPaese } from '@/components/eventi/SchedaEvento'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -192,14 +193,24 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
       '@context': 'https://schema.org', '@type': 'MusicEvent',
       name: `${n}: ${c}`, url, inLanguage: lang,
       startDate: r.ora ? `${r.data}T${r.ora}` : r.data,
+      // concerto di una sera: fine = inizio, come nelle schede evento (Search Console «Campo mancante endDate»)
+      endDate: r.ora ? `${r.data}T${r.ora}` : r.data,
       eventStatus: STATO_SCHEMA[r.stato], eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       description: frase,
       ...(a.foto ? { image: [a.foto] } : {}),
       location: { '@type': 'Place', name: r.venue || c, address: { '@type': 'PostalAddress', addressLocality: c, addressCountry: p } },
       performer: { '@type': 'MusicGroup', name: n, ...(a.sitoWeb ? { sameAs: [a.sitoWeb] } : {}) },
       ...(tour ? { superEvent: { '@type': 'EventSeries', name: tour } } : {}),
-      ...(!t.passata && (linkBiglietti || a.sitoWeb) ? { offers: { '@type': 'Offer', url: linkBiglietti || a.sitoWeb, availability: r.stato === 'sold_out' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } } : {}),
+      // offers: valuta del paese e validFrom = giorno in cui la data e' entrata nel gestionale
+      // (Search Console «Campo mancante validFrom», 27.10.2026). Il prezzo non lo conosciamo: meglio niente che inventato.
+      ...(!t.passata && (linkBiglietti || a.sitoWeb) ? { offers: {
+        '@type': 'Offer', url: linkBiglietti || a.sitoWeb, priceCurrency: valutaPaese(r.paese),
+        availability: r.stato === 'sold_out' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+        validFrom: r.aggiunta || r.data,
+      } } : {}),
       publisher: { '@id': ORG_ID },
+      // organizer come nelle schede evento (Search Console «Campo mancante organizer»)
+      organizer: { '@type': 'Organization', name: 'Tuttoitalia', url: 'https://www.tuttoitalia.ch' },
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',

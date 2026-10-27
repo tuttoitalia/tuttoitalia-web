@@ -132,7 +132,7 @@ async function esportaArtisti() {
     }
 
     const dat = await leggiTabellaPubblica(
-      'artisti_date?select=artista_id,data,ora,citta,venue,paese,tour,ticket_url,stato,fonte'
+      'artisti_date?select=artista_id,data,ora,citta,venue,paese,tour,ticket_url,stato,fonte,created_at'
       + '&order=data.asc,id.asc')  // anche le passate: vanno nell'archivio (OUT_ARTISTI_DATE_PASSATE)
     if (dat.stato === 'errore') {
       console.warn(`[export-eventi] Date tour: lettura non riuscita (${dat.motivo}). Tengo i file esistenti.`)
@@ -172,6 +172,8 @@ async function esportaArtisti() {
           ticketUrl: testo(r.ticket_url),
           stato: STATI.includes(r.stato) ? r.stato : 'confermata',
           fonte: r.fonte === 'auto' ? 'auto' : 'manuale',
+          // quando la data e' entrata nel gestionale: validFrom dei dati strutturati (27.10.2026)
+          aggiunta: testo(r.created_at),
         })
       }
     } else {

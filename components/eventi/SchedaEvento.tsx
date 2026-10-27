@@ -180,7 +180,7 @@ const VALUTE: Record<string, string> = {
   Thailandia: 'THB', India: 'INR', Israele: 'ILS', 'Emirati Arabi Uniti': 'AED',
   Sudafrica: 'ZAR', Marocco: 'MAD', Tunisia: 'TND', Egitto: 'EGP',
 }
-function valutaPaese(paese: string | null): string {
+export function valutaPaese(paese: string | null): string {
   return (paese && VALUTE[paese]) || 'CHF' // il sito e' svizzero: CHF come fallback
 }
 
