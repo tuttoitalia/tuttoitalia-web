@@ -140,10 +140,10 @@ export default function Header() {
 
             {/* selettore lingua con bandierine: mostra la lingua corrente */}
             <div className="relative" ref={langRef}>
-              <button onClick={() => setLangOpen(v => !v)} className="flex items-center gap-1.5 p-2 -m-1" aria-label={cur.label} aria-expanded={langOpen}>
+              <button onClick={() => setLangOpen(v => !v)} className={`group flex items-center gap-1.5 rounded-full border px-3 py-1 text-ink hover:border-primary hover:text-primary transition-colors ${langOpen ? 'border-primary text-primary' : 'border-transparent'}`} aria-label={cur.label} aria-expanded={langOpen}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={cur.flag} alt="" className="w-5 h-5 rounded-full object-cover" />
-                <span className="hidden sm:inline font-cooper text-[14px] text-ink">{cur.label}</span>
+                <span className="hidden sm:inline font-cooper text-[14px] text-ink group-hover:text-primary transition-colors">{cur.label}</span>
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
               </button>
               {langOpen && (
