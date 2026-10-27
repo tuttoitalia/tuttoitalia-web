@@ -3,6 +3,7 @@ import Link from '@/components/Link'
 import {
   articoliByLang, articoliHome, disponiPosti, leggiDi, diAutore, articoliInEvidenza, articoliConVideo,
   categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
+  traduzioniDi, articoloBySlug,
 } from '@/lib/content'
 import type { ZonaFascia } from '@/lib/regioni'
 import { coordArticolo, luogoArticolo } from '@/lib/luoghi-coord'
@@ -16,7 +17,7 @@ import { stileFoto, latoTesto, posizioneVerticale, type Focus } from '@/lib/foto
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
-import { rubricheHome, blocchiHome, quantitaHome, titoloStretto } from '@/lib/impostazioni'
+import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 import { conFotoPosto } from '@/lib/foto-card'
@@ -307,7 +308,19 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     // Il triplo delle notizie da mostrare: con una posizione scelta dal lettore il componente
     // mette prima le piu' vicine (si vedono comunque solo Q.regione).
     // almeno 15: la fascia ruota a ogni visita pescando fra le ultime 15 (schermo largo) o 7 (telefono)
-    return tutte.slice(0, Math.max(15, Q.regione * 3)).map(slimCard)
+    // Notizie scelte nella Regia del sito (Dalla tua regione): fisse in testa, poi quelle in rotazione,
+    // poi le automatiche. Si sceglie la versione italiana, qui si prende quella della lingua della pagina.
+    const scelte = z === 'italia' ? [] : evidenzaRegione(z).map(e => {
+      const slug = lang === 'it' ? e.slug : traduzioniDi(e.slug)?.[lang]
+      const a = slug ? articoloBySlug(slug) : undefined
+      return a && a.lang === lang && !a.scaduto ? { a, modo: e.modo } : null
+    }).filter(Boolean) as { a: Articolo; modo: 'fissa' | 'rotazione' }[]
+    const gia = new Set(scelte.map(x => x.a.slug))
+    const auto = tutte.filter(a => !gia.has(a.slug)).slice(0, Math.max(15, Q.regione * 3))
+    return [
+      ...scelte.map(x => ({ ...slimCard(x.a), evidenza: x.modo })),
+      ...auto.map(slimCard),
+    ]
   }
   // Chi si collega dall'Italia non vede mai una zona svizzera: solo notizie sull'Italia, o niente.
   const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca'), italia: locali('italia') } as Record<ZonaFascia, CardRegione[]>

@@ -14,7 +14,8 @@ import PannelloZona from '@/components/PannelloZona'
 // Card leggera (niente body): solo cio' che serve alla fascia.
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
 // pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
-export type CardRegione = { id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; arM?: string | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
+// evidenza: scelta nella Regia del sito, 'fissa' (sempre visibile, in testa) o 'rotazione' (sempre fra quelle che girano).
+export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; arM?: string | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -192,7 +193,12 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
   return (
     <>
       {[...ZONE, 'italia' as const].map(zona => {
-        const cards = ruota(perVicinanza(perZona[zona] || [], posizione), quante, rot)
+        const lista = perZona[zona] || []
+        const fisse = lista.filter(c => c.evidenza === 'fissa').slice(0, quante)
+        const inRotazione = lista.filter(c => c.evidenza === 'rotazione')
+        // le scelte in rotazione stanno in testa al gruppo da cui si pesca, cosi' girano sempre
+        const resto = [...inRotazione, ...perVicinanza(lista.filter(c => !c.evidenza), posizione)]
+        const cards = [...fisse, ...ruota(resto, quante - fisse.length, rot && { ...rot, pool: Math.max(rot.pool, inRotazione.length + 2) })]
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-6">

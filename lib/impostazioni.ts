@@ -191,3 +191,14 @@ export function pagineNuove(): PaginaNuova[] {
   return (I.pagineSito?.nuove ?? []).filter(p => p && p.slug && p.visibile !== false && (p.titolo?.it || p.titolo?.de || p.titolo?.fr || p.titolo?.en))
 }
 export const paginaNuova = (slug: string) => pagineNuove().find(p => p.slug === slug)
+
+/** Regia del sito > Dalla tua regione (27.10.2026): notizie italiane in evidenza per zona.
+ *  'fissa' = sempre visibile nei primi posti; 'rotazione' = sempre fra quelle che girano.
+ *  Dopo «fino» (data AAAA-MM-GG) la scelta non vale piu' (vale dalla ricostruzione successiva). */
+export type EvidenzaRegione = { slug: string; modo: 'fissa' | 'rotazione'; fino?: string | null }
+export function evidenzaRegione(zona: string): EvidenzaRegione[] {
+  const v = (I as { regioneEvidenza?: Record<string, EvidenzaRegione[]> }).regioneEvidenza?.[zona]
+  if (!Array.isArray(v)) return []
+  const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+  return v.filter(x => x && typeof x.slug === 'string' && (x.modo === 'fissa' || x.modo === 'rotazione') && (!x.fino || x.fino >= oggi))
+}

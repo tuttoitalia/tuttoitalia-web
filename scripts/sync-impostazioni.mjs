@@ -79,6 +79,8 @@ async function main() {
     bannerSegnaposto: valore('banner_segnaposto') ?? attuale.bannerSegnaposto ?? null,
     // Regia del sito > Box pagine: riquadri nascosti su telefono o computer (lib/impostazioni.ts classiBox)
     boxPagine: valore('box_pagine') ?? attuale.boxPagine ?? {},
+    // Regia del sito > Dalla tua regione: notizie fisse o in rotazione per zona (lib/impostazioni.ts evidenzaRegione)
+    regioneEvidenza: valore('regione_evidenza') ?? attuale.regioneEvidenza ?? {},
   }
 
   const voci = Object.values(nuovo.menu).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0)
