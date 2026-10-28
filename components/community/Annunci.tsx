@@ -7,6 +7,7 @@ import { leggiMembro, type Membro } from '@/lib/membro'
 import { api, apriAccesso, caricaFoto, formatPrezzo, dataBreve, CANTONI, REGIONI_IT } from '@/lib/community'
 import { TC, type TipoAnnuncio, type TestiCommunity } from '@/lib/community-testi'
 import { TV, type TestiVetrina } from '@/lib/annunci-vetrina-testi'
+import CercoLavoro from '@/components/lavoro/CercoLavoro'
 import { CartinaRegioni, CartinaZoom, CartinaContesto, chiaveRegione, useCoordinate } from '@/components/community/CartinaItalia'
 
 export type Annuncio = {
@@ -95,10 +96,13 @@ export default function Annunci({ lang, tipi }: { lang: Lang; tipi: TipoAnnuncio
   // le case vacanza hanno la vetrina completa: apertura con foto, come funziona, invito ai proprietari
   const vetrina = tipo === 'casa_vacanza' && !id
   const fotoVetrina = useFotoVetrina(vetrina)
+  const soloCerco = tipi.length === 1 && tipi[0] === 'lavoro'
 
   return (
-    <div className="container-tt py-8 sm:py-10">
-      {id ? <Dettaglio id={id} lang={lang} t={t} v={v} membro={membro} onIndietro={() => apri(null)} onApri={apri} /> : (
+    <div className={`container-tt ${soloCerco && !id ? 'pb-8' : 'py-8 sm:py-10'}`}>
+      {id ? <Dettaglio id={id} lang={lang} t={t} v={v} membro={membro} onIndietro={() => apri(null)} onApri={apri} />
+        // «Cerco lavoro»: stessa struttura della bacheca offerte (components/lavoro/CercoLavoro.tsx, 28.10.2026)
+        : soloCerco ? <CercoLavoro lang={lang} onApri={apri} onPubblica={pubblica} /> : (
         <>
           {vetrina ? <Apertura v={v} foto={fotoVetrina} onProponi={pubblica} /> : (
             <div className="flex flex-wrap items-end justify-between gap-4 mb-6">

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Annunci from '@/components/community/Annunci'
-import SchedeLavoro from '@/components/lavoro/SchedeLavoro'
 import { TC } from '@/lib/community-testi'
 
 const B = 'https://www.tuttoitalia.ch'
@@ -15,7 +14,6 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <>
-      <div className="container-tt max-w-6xl pt-6"><SchedeLavoro lang="de" attiva="cerco" /></div>
       <Annunci lang="de" tipi={['lavoro']} />
     </>
   )
