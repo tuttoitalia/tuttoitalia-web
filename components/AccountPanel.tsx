@@ -8,6 +8,8 @@
 import MieiEventi, { ETICHETTA_MIEI_EVENTI } from '@/components/account/MieiEventi'
 import FotoArtista from '@/components/account/FotoArtista'
 import FotoProfilo from '@/components/account/FotoProfilo'
+import Avatar from '@/components/Avatar'
+import { profiloSalvato, type ProfiloMembro } from '@/lib/presenza'
 import { useEffect, useState, useCallback, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, HOME_HREF } from '@/lib/i18n'
@@ -188,6 +190,14 @@ export default function AccountPanel() {
   const [pronto, setPronto] = useState(false)
   const [tab, setTabState] = useState<Tab>('panoramica')
   const [nonLetti, setNonLetti] = useState(0)
+  // foto profilo salvata (lib/presenza.ts) e i suoi aggiornamenti, come in AccountMenu
+  const [profilo, setProfilo] = useState<ProfiloMembro | null>(null)
+  useEffect(() => {
+    setProfilo(profiloSalvato())
+    const su = (e: Event) => setProfilo((e as CustomEvent).detail as ProfiloMembro | null)
+    window.addEventListener('profilo-membro', su)
+    return () => window.removeEventListener('profilo-membro', su)
+  }, [])
 
   // ?tab=messaggi (link dalle email di avviso e dalle pagine community)
   useEffect(() => {
@@ -261,7 +271,10 @@ export default function AccountPanel() {
 
         <aside className="w-full lg:w-[250px] lg:flex-none lg:sticky lg:top-6">
           <div className="hidden lg:flex items-center gap-3 px-3 mb-5">
-            <span className="w-11 h-11 rounded-full bg-[rgb(var(--ev-verde-btn))] text-white flex items-center justify-center font-sans font-bold text-[15px] flex-none">{iniziali(membro.nome)}</span>
+            {/* foto profilo come nel menu in alto (Cirano, 28.10.2026); senza foto restano le iniziali */}
+            {profilo?.foto
+              ? <span className="flex-none"><Avatar nome={membro.nome} foto={profilo.foto} stato={profilo.mostraOnline === false ? null : 'online'} size={44} /></span>
+              : <span className="w-11 h-11 rounded-full bg-[rgb(var(--ev-verde-btn))] text-white flex items-center justify-center font-sans font-bold text-[15px] flex-none">{iniziali(membro.nome)}</span>}
             <div className="min-w-0">
               <div className="font-sans font-bold text-ink text-[15px] truncate">{membro.nome}</div>
               <button type="button" onClick={() => salvaMembro(null)} className="font-sans text-[13px] text-meta hover:text-primary">{t.esci}</button>
