@@ -10,7 +10,7 @@ import { leggiMembro } from '@/lib/membro'
 import type { Lang } from '@/lib/content'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
-const NO = 'link-ricerca-no'
+const NO = 'link-ricerca-no-2' // nuovo nome: chi era stato escluso per errore il 28.10.2026 riprova
 
 const T: Record<Lang, { etichetta: string; copia: string; copiato: string; foto: string }> = {
   it: { etichetta: 'Link breve di questa ricerca', copia: 'Copia', copiato: 'Copiato', foto: 'Scegli la foto per WhatsApp' },
