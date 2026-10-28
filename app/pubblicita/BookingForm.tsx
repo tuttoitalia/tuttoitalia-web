@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
+import { useTurnstile } from '@/lib/useTurnstile'
 import { TESTI_PUBB, type LinguaPubb, type Obiettivo } from './testi'
 import PubblicoMappa, { type Centro } from './PubblicoMappa'
 
@@ -59,6 +60,9 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
   const [erroreInvio, setErroreInvio] = useState(false)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
+  // Verifica anti-bot Cloudflare (29.10.2026), solo all'ultimo passo: il gestionale la esige
+  const [scuro, setScuro] = useState(false)
+  const ts = useTurnstile(lang, passo === MAX && !sent, scuro ? 'dark' : 'light')
 
   const inizio = useRef<number>(0)
   const modulo = useRef<HTMLDivElement>(null)
@@ -67,6 +71,7 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
 
   useEffect(() => {
     inizio.current = Date.now()
+    setScuro(document.documentElement.getAttribute('data-theme') === 'dark')
     return () => { if (avanzaTimer.current) clearTimeout(avanzaTimer.current) }
   }, [])
 
@@ -213,12 +218,14 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
           // controlli antispam già previsti dall'API: campo esca e tempo di compilazione
           hp: hp || undefined,
           ms: inizio.current ? Date.now() - inizio.current : undefined,
+          captcha: ts.token,
         }),
       })
       if (!r.ok) throw new Error()
       setSent(true)
     } catch {
       setErroreInvio(true)
+      ts.reset()
     } finally {
       setSending(false)
     }
@@ -357,6 +364,7 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
                   <textarea id={`${idp}pb-msg`} placeholder={f.msgPh} value={msg} onChange={e => setMsg(e.target.value)} />
                 </div>
               </div>
+              {passo === MAX && <div ref={ts.ref} className="pverifica" style={{ marginTop: 16, minHeight: 65 }} />}
             </fieldset>
 
             {errore && <p className="perrore" role="alert">{errore}</p>}
@@ -376,7 +384,7 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
                   )}
                   {passo < MAX
                     ? <button className="pbtn" type="button" onClick={avanti}>{t.ctaHero.avantiVerso} {f.nomiPassi[passo]}<Freccia d="M5 12h14M13 6l6 6-6 6" /></button>
-                    : <button className="pbtn" type="submit" disabled={sending}>{sending ? f.invio : f.invia}{!sending && <Freccia d="M5 12h14M13 6l6 6-6 6" />}</button>}
+                    : <button className="pbtn" type="submit" disabled={sending || !ts.token}>{sending ? f.invio : f.invia}{!sending && <Freccia d="M5 12h14M13 6l6 6-6 6" />}</button>}
                 </div>
                 <p className="pgaranzia">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
@@ -388,7 +396,7 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
                 {passo > 1 && <button className="pbtn2" type="button" onClick={() => vai(passo - 1)}>{f.indietro}</button>}
                 {passo < MAX
                   ? <button className="pbtn" type="button" onClick={avanti}>{f.avanti}</button>
-                  : <button className="pbtn" type="submit" disabled={sending}>{sending ? f.invio : f.invia}</button>}
+                  : <button className="pbtn" type="submit" disabled={sending || !ts.token}>{sending ? f.invio : f.invia}</button>}
               </div>
             )}
           </form>

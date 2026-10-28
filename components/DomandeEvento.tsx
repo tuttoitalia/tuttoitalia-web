@@ -5,6 +5,7 @@ import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import { T, AuthGate, Composer, CommentoRiga, type Commento } from '@/components/Commenti'
 import type { Lang } from '@/lib/i18n'
+import { useTurnstile } from '@/lib/useTurnstile'
 
 // Riquadro sotto le "Domande frequenti" della scheda evento: il lettore puo'
 //  - chiederci qualcosa in privato (arriva in "Richieste dal sito" del gestionale, nessun login)
@@ -226,11 +227,17 @@ function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td, premium 
   const [hp, setHp] = useState('')
   const [invio, setInvio] = useState(false)
   const [esito, setEsito] = useState<'ok' | string | null>(null)
+  // Verifica anti-bot Cloudflare (29.10.2026): si carica solo quando il lettore tocca un campo,
+  // cosi' le schede evento non scaricano Turnstile a ogni visita. Il gestionale la esige.
+  const [toccato, setToccato] = useState(false)
+  const [scuro, setScuro] = useState(false)
+  const ts = useTurnstile(lang, toccato, scuro ? 'dark' : 'light')
+  const tocca = () => { if (!toccato) { setScuro(document.documentElement.getAttribute('data-theme') === 'dark'); setToccato(true) } }
 
   useEffect(() => { if (membro?.nome) setNome(n => n || membro.nome) }, [membro])
 
   const emailOk = /.+@.+\..+/.test(email.trim())
-  const pronto = nome.trim().length > 1 && emailOk && domanda.trim().length > 4
+  const pronto = nome.trim().length > 1 && emailOk && domanda.trim().length > 4 && !!ts.token
 
   async function invia() {
     if (!pronto || invio) return
@@ -239,7 +246,7 @@ function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td, premium 
       const r = await fetch(`${ADMIN}/api/pubblico/form`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          tipo: 'domanda_evento', lang, hp, replyTo: email.trim(), pagina,
+          tipo: 'domanda_evento', lang, hp, replyTo: email.trim(), pagina, captcha: ts.token,
           campi: [
             { label: 'Evento', value: titolo },
             { label: 'Data evento', value: dataEvento || '' },
@@ -252,8 +259,10 @@ function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td, premium 
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d?.success) throw new Error(d?.error || td.errore)
       setEsito('ok'); setDomanda('')
+      setToccato(false)   // il riquadro sparisce: il widget si ricrea alla prossima domanda
     } catch (e) {
       setEsito(e instanceof Error ? e.message : td.errore)
+      ts.reset()
     } finally { setInvio(false) }
   }
 
@@ -271,7 +280,7 @@ function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td, premium 
     ? 'w-full rounded-[12px] border border-line bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] px-3.5 py-2.5 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-ink focus:bg-card'
     : 'w-full rounded-xl border border-line bg-card px-3 py-2 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-primary'
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" onFocusCapture={tocca}>
       <div className="grid sm:grid-cols-2 gap-3">
         <input value={nome} onChange={e => setNome(e.target.value)} placeholder={td.nome} autoComplete="name" className={campo} aria-label={td.nome} />
         <input value={email} onChange={e => setEmail(e.target.value)} placeholder={td.email} type="email" autoComplete="email" className={campo} aria-label={td.email} />
@@ -279,6 +288,7 @@ function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td, premium 
       <textarea value={domanda} onChange={e => setDomanda(e.target.value)} rows={3} placeholder={td.laDomanda} className={`${campo} resize-y`} aria-label={td.laDomanda} />
       {/* trappola per i bot: invisibile alle persone */}
       <input value={hp} onChange={e => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+      {toccato && <div ref={ts.ref} className="min-h-[65px]" />}
       {esito && <p className="text-[14px] text-primary">{esito}</p>}
       <div className="flex justify-end">
         <button type="button" onClick={invia} disabled={!pronto || invio}
