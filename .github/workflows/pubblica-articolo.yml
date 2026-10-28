@@ -28,7 +28,7 @@ concurrency:
 jobs:
   pubblica:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18   # fino a ~10 minuti di tentativi FTP se Hostpoint rifiuta l'accesso
     steps:
       - uses: actions/checkout@v4
         with:
