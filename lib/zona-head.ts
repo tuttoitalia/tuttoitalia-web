@@ -33,12 +33,15 @@ export const LS_POS = 'zona-posizione'
 // segnaposto svizzeri (globals.css) e luogo=it all'ad-server (lib/banner-luogo.ts).
 // Roaming: con una SIM svizzera in Italia il traffico mobile esce dalla rete dell'operatore
 // svizzero e l'IP risulta in Svizzera (es. Sunrise, Bellinzona). Il fuso orario del
-// dispositivo invece lo imposta il telefono sul posto: 'Europe/Rome' vince sull'IP svizzero.
+// dispositivo invece lo imposta il telefono sul posto: per le notizie 'Europe/Rome' vince
+// sull'IP svizzero (zona 'italia'). Per i banner no (Cirano, 28.10.2026): chi ha una SIM
+// svizzera abita in Svizzera e vede i banner svizzeri, quindi con IP svizzero niente
+// data-paese (il paese dell'IP resta ricordato in LS_AUTO.p per le pagine senza geo).
 export const FUSI_ITALIA = /^Europe\/(Rome|Vatican|San_Marino)$/
 export const ZONA_HEAD_SCRIPT = `(function(){try{
 var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var fi=/^Europe\\/(Rome|Vatican|San_Marino)$/.test(tz);
 var d=document.documentElement,Z=['italiana','francese','tedesca','italia'],ok=function(z){return Z.indexOf(z)>=0};
-var pi=fi;try{var p0=JSON.parse(localStorage.getItem('${LS_POS}')||'null');var a0=JSON.parse(localStorage.getItem('${LS_AUTO}')||'null');if(p0&&ok(p0.z))pi=p0.z==='italia';else if(a0&&a0.z==='italia')pi=true}catch(e){}
+var pi=fi;try{var p0=JSON.parse(localStorage.getItem('${LS_POS}')||'null');var a0=JSON.parse(localStorage.getItem('${LS_AUTO}')||'null');if(p0&&ok(p0.z))pi=p0.z==='italia';else if(a0&&a0.z==='italia')pi=true;if(a0&&a0.p==='CH'&&Date.now()-a0.t<6048e5)pi=false}catch(e){}
 if(pi)d.setAttribute('data-paese','it');
 var z=new URLSearchParams(location.search).get('zona');
 if(!ok(z)){try{z=sessionStorage.getItem('${SS_KEY}')}catch(e){}}
@@ -53,8 +56,8 @@ d.setAttribute(gz&&(gz==='italia'?fi:ch)?'data-zona-auto':'data-zona-provvisoria
 var fine=function(){d.removeAttribute('data-zona-provvisoria')};
 fetch('${ADMIN}/api/pubblico/geo').then(function(r){return r.ok?r.json():null}).then(function(g){
 if(!g){fine();return}var p=String(g.country||'').toUpperCase(),n=(p==='IT'||p==='SM'||p==='VA'||(p==='CH'&&fi))?'italia':(p==='CH'&&ok(g.zona))?g.zona:'nessuna';
-try{localStorage.setItem('${LS_AUTO}',JSON.stringify({z:n,t:Date.now()}))}catch(e){}
-if(n==='italia')d.setAttribute('data-paese','it');else if(!fi)d.removeAttribute('data-paese');
+try{localStorage.setItem('${LS_AUTO}',JSON.stringify({z:n,t:Date.now(),p:p}))}catch(e){}
+if(n==='italia'&&p!=='CH')d.setAttribute('data-paese','it');else if(!fi||p==='CH')d.removeAttribute('data-paese');
 if(!d.hasAttribute('data-zona-provvisoria')&&!d.hasAttribute('data-zona-auto'))return;
 fine();d.removeAttribute('data-zona-auto');
 if(n==='nessuna')d.removeAttribute('data-zona');else if(d.getAttribute('data-zona')!==n)d.setAttribute('data-zona',n);
