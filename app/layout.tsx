@@ -7,6 +7,7 @@ import NewsletterSezione from '@/components/NewsletterSezione'
 import BannerTop from '@/components/BannerTop'
 import CookieConsent from '@/components/CookieConsent'
 import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
+import { MEMBRO_HEAD_SCRIPT } from '@/lib/membro-head'
 import { schemaSito, ldJson } from '@/lib/schema'
 import LangSync from '@/components/LangSync'
 import ScrollInCima from '@/components/ScrollInCima'
@@ -80,6 +81,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://my.tuttoitalia.ch" crossOrigin="anonymous" />
         {/* Zona del visitatore (fascia «Dalla tua regione») decisa PRIMA del paint */}
         <script dangerouslySetInnerHTML={{ __html: ZONA_HEAD_SCRIPT }} />
+        {/* membro collegato gia' prima che la pagina si disegni: niente lampo di «Accedi» (lib/membro-head.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: MEMBRO_HEAD_SCRIPT }} />
         {/* Ripiego foto: se la versione ridotta di img.php non arriva (Hostpoint risponde 429
             quando una pagina d'archivio chiede decine di miniature non ancora in cache), si
             carica l'originale. Ascolto in cattura sul documento: prende anche le foto che

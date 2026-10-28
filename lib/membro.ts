@@ -12,7 +12,21 @@ export function leggiMembro(): Membro {
   } catch { return null }
 }
 
+// <html data-membro> e variabili CSS del segnaposto in testata (lib/membro-head.ts): all'uscita vanno
+// tolti, altrimenti il bottone «Accedi» resterebbe nascosto fino al prossimo caricamento.
+function segnaHtml(m: Membro) {
+  try {
+    const d = document.documentElement
+    if (!m) { d.removeAttribute('data-membro'); ['--membro-nome', '--membro-iniziali', '--membro-foto'].forEach(v => d.style.removeProperty(v)); return }
+    const n = m.nome.replace(/["\\\n]/g, '').trim()
+    d.setAttribute('data-membro', '1')
+    d.style.setProperty('--membro-nome', `"${n.split(/\s+/)[0] || n}"`)
+    d.style.setProperty('--membro-iniziali', `"${n.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x.charAt(0).toUpperCase()).join('') || '?'}"`)
+  } catch { /* ssr */ }
+}
+
 export function salvaMembro(m: Membro) {
+  segnaHtml(m)
   try {
     if (m) localStorage.setItem('membro', JSON.stringify(m))
     else localStorage.removeItem('membro')

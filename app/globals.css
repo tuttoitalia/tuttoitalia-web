@@ -575,3 +575,14 @@ body:has(.conc-dialog[open]) { overflow: hidden; }
   [class*="bg-[rgba(15,15,15,.58)]"] { background-color: rgba(15, 15, 15, .74) !important; }
   img[style*="blur("] { filter: none !important; }
 }
+
+/* Membro collegato nel primo istante della pagina (lib/membro-head.ts, components/AccountMenu.tsx):
+   con <html data-membro> si vede il segnaposto con nome e foto, mai «Accedi / Registrati». */
+.membro-segnaposto { display: none; }
+html[data-membro] .membro-segnaposto { display: inline-flex; }
+html[data-membro] .membro-accedi { display: none; }
+.membro-segnaposto-av { width: 30px; height: 30px; border-radius: 9999px; flex: none; display: grid; place-items: center;
+  background: #0a7343 var(--membro-foto, none) center / cover no-repeat; color: #fff; font-family: var(--font-roboto), Roboto, sans-serif; font-size: 11px; font-weight: 700; }
+html[data-membro] .membro-segnaposto-av::before { content: var(--membro-iniziali, ""); }
+html[data-membro][style*="--membro-foto"] .membro-segnaposto-av::before { content: ""; }
+.membro-segnaposto-nome::before { content: var(--membro-nome, ""); }

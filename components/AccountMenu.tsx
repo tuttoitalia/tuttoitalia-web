@@ -152,9 +152,17 @@ export default function AccountMenu({ lang }: { lang: string }) {
           )}
         </>
       ) : ACCESSO_MEMBRI ? (
-        <button type="button" onClick={() => { setIniziale('login'); setMotivo(null); setErroreSocial(''); setOpen(true) }} className={pill} aria-label={t.entra}>
-          <UserIcon /><span className="hidden sm:inline">{t.entra}</span>
-        </button>
+        <>
+          {/* Segnaposto del membro collegato (lib/membro-head.ts): si vede solo nel primo istante, prima che
+              React legga l'accesso, con nome, iniziali e foto presi dal browser. Poi arriva il bottone vero. */}
+          <span className="membro-segnaposto items-center gap-2 rounded-full border border-line py-1 pl-1 pr-1 sm:pr-3 font-cooper font-semibold text-[13px] text-ink" aria-hidden>
+            <span className="membro-segnaposto-av" />
+            <span className="membro-segnaposto-nome hidden sm:inline" />
+          </span>
+          <button type="button" onClick={() => { setIniziale('login'); setMotivo(null); setErroreSocial(''); setOpen(true) }} className={`${pill} membro-accedi`} aria-label={t.entra}>
+            <UserIcon /><span className="hidden sm:inline">{t.entra}</span>
+          </button>
+        </>
       ) : null}
 
       {open && <AccessoModale lang={L} iniziale={iniziale} errore={erroreSocial} onChiudi={chiudi} motivo={motivo} />}
