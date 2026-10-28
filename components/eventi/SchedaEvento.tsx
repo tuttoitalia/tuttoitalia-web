@@ -1,4 +1,5 @@
 import Link from '@/components/Link'
+import { ISO_PAESE } from '@/lib/bandiere'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import {
@@ -94,8 +95,20 @@ const META = {
     kw: ['Italian events in Switzerland', 'tickets'] },
 }
 
+// Titolo e descrizione SEO del gestionale solo se dicono piu' del nome dell'evento (controllo SEO/GEO del
+// 28.10.2026): molti erano il titolo nudo («Paolo Ruffini - DIN DON DOWN», senza citta' ne' data) o la riga
+// automatica «Titolo · Sala · Citta' · 2027-04-04», che in Google e nelle risposte AI non spiegano niente.
+const seoTitoloBuono = (e: Evento) => {
+  const t = (e.seoTitle || '').trim()
+  return t.length >= 30 && t.toLowerCase() !== e.title.trim().toLowerCase() && (!e.city || t.toLowerCase().includes(e.city.toLowerCase().slice(0, 4)))
+}
+const seoDescrBuona = (e: Evento) => {
+  const d = (e.seoDescription || '').trim()
+  return d.length >= 80 && !/ · /.test(d) && !/\d{4}-\d{2}-\d{2}/.test(d)
+}
+
 function metaTitolo(e: Evento, lang: Lang = 'it'): string {
-  if (e.seoTitle && !e.passato) return e.seoTitle
+  if (e.seoTitle && !e.passato && seoTitoloBuono(e)) return e.seoTitle
   const m = META[lang]
   const luogo = e.city ? ` ${m.a} ${nomeCitta(e.city, lang)}` : ''
   const data = e.date ? `, ${dataL(e.date, lang)}` : ''
@@ -104,7 +117,7 @@ function metaTitolo(e: Evento, lang: Lang = 'it'): string {
   return `${e.title}${luogo}${data} | ${e.passato ? m.evento : m.biglietti}`
 }
 function metaDescr(e: Evento, lang: Lang = 'it'): string {
-  if (e.seoDescription && !e.passato) return e.seoDescription
+  if (e.seoDescription && !e.passato && seoDescrBuona(e)) return e.seoDescription
   const d = testoPiano(e.description, 155)
   if (d) return d
   const m = META[lang]
@@ -139,7 +152,7 @@ export function metadataSchedaEvento(slug: string, lang: Lang = 'it'): Metadata 
     // ma mille pagine quasi uguali in Google farebbero danno a tutto il sito
     robots: e.breve ? { index: false, follow: true } : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
     openGraph: {
-      title, description, url: eventoUrlL(e.slug, lang), type: 'website', siteName: 'TuttoItalia', locale: OG_LOCALE[lang],
+      title, description, url: eventoUrlL(e.slug, lang), type: 'website', siteName: 'tuttoItalia.ch', locale: OG_LOCALE[lang],
       images: fotoSocial ? [fotoSocial] : [{ url: eventoOgImage(e.slug), width: 1200, height: 630 }],
     },
     twitter: { card: 'summary_large_image', title, description, images: [fotoSocial || eventoOgImage(e.slug)] },
@@ -243,7 +256,8 @@ function jsonLd(e: Evento, statoData: StatoDataTour | null, lang: Lang): string 
         '@type': 'PostalAddress',
         ...(e.address ? { streetAddress: e.address } : {}),
         ...(e.city ? { addressLocality: e.city } : {}),
-        addressCountry: e.country || 'Svizzera',
+        // codice ISO (CH, DE, IT...) come chiede schema.org; se il paese non e' in tabella resta il nome
+        addressCountry: ISO_PAESE[e.country || 'Svizzera']?.toUpperCase() || e.country,
       },
       ...(e.lat && e.lng ? { geo: { '@type': 'GeoCoordinates', latitude: e.lat, longitude: e.lng } } : {}),
     }

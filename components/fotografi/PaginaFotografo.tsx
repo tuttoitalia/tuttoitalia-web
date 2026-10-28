@@ -71,7 +71,7 @@ export default function PaginaFotografo({ lang, slug }: { lang: Lang; slug: stri
         '@type': 'Person', name: f.nome, jobTitle: t.fotografo, url,
         ...(f.foto ? { image: f.foto } : {}), ...(bio ? { description: bio } : {}),
         ...(link.length ? { sameAs: link.map(l => l.href) } : {}),
-        worksFor: { '@type': 'NewsMediaOrganization', name: 'TuttoItalia', url: B },
+        worksFor: { '@type': 'NewsMediaOrganization', '@id': 'https://www.tuttoitalia.ch/#organization', name: 'tuttoItalia.ch', url: B },
       },
     },
     {

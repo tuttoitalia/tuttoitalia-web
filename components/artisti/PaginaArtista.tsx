@@ -55,7 +55,7 @@ export function metadataArtista(slug: string, lang: Lang = 'it'): Metadata {
     keywords: [a.nome, `${a.nome} tour ${anno}`, `${a.nome} ${TE[lang].eventi.toLowerCase()}`, ta.artisti],
     alternates: alternatesArtisti(lang, `/${a.slug}`),
     robots: vuota ? { index: false, follow: true } : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
-    openGraph: { title, description, url: artistiUrlL(lang, `/${a.slug}`), type: 'website', siteName: 'TuttoItalia', locale: OG_LOCALE[lang], images: [img] },
+    openGraph: { title, description, url: artistiUrlL(lang, `/${a.slug}`), type: 'website', siteName: 'tuttoItalia.ch', locale: OG_LOCALE[lang], images: [img] },
     twitter: { card: 'summary_large_image', title, description, images: [img] },
   }
 }

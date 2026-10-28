@@ -61,7 +61,7 @@ export function metadataArchivio(lang: Lang = 'it'): Metadata {
     alternates: alternatesEventi(lang, '/archivio'),
     robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
     openGraph: {
-      title: a.og, description: a.ogDesc, url: eventiUrlL(lang, '/archivio'), type: 'website', siteName: 'TuttoItalia',
+      title: a.og, description: a.ogDesc, url: eventiUrlL(lang, '/archivio'), type: 'website', siteName: 'tuttoItalia.ch',
       locale: OG_LOCALE[lang], images: [`${EVENTI_BASE}/eventi-svizzera.jpg`],
     },
   }

@@ -122,7 +122,7 @@ export function metadataCalendario(lang: Lang = 'it'): Metadata {
     robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
     openGraph: {
       title: m.og, description: m.desc,
-      url: eventiUrlL(lang), type: 'website', siteName: 'TuttoItalia', locale: OG_LOCALE[lang],
+      url: eventiUrlL(lang), type: 'website', siteName: 'tuttoItalia.ch', locale: OG_LOCALE[lang],
       images: [`${EVENTI_BASE}/eventi-svizzera.jpg`],
     },
     twitter: { card: 'summary_large_image', title: m.og, description: m.desc, images: [`${EVENTI_BASE}/eventi-svizzera.jpg`] },
@@ -151,12 +151,12 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
     {
       '@context': 'https://schema.org', '@type': 'CollectionPage',
       name: m.title, description: m.desc, url: eventiUrlL(lang), inLanguage: lang,
-      isPartOf: { '@type': 'WebSite', name: 'TuttoItalia', url: 'https://www.tuttoitalia.ch' },
+      isPartOf: { '@type': 'WebSite', '@id': 'https://www.tuttoitalia.ch/#website', name: 'tuttoItalia.ch', url: 'https://www.tuttoitalia.ch/' },
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'TuttoItalia', item: 'https://www.tuttoitalia.ch' },
+        { '@type': 'ListItem', position: 1, name: 'tuttoItalia.ch', item: 'https://www.tuttoitalia.ch/' },
         { '@type': 'ListItem', position: 2, name: m.og, item: eventiUrlL(lang) },
       ],
     },

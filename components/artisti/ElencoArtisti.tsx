@@ -27,7 +27,7 @@ export function metadataElencoArtisti(lang: Lang = 'it'): Metadata {
     description,
     alternates: alternatesArtisti(lang),
     robots: voci().length ? { index: true, follow: true, 'max-image-preview': 'large' } : { index: false, follow: true },
-    openGraph: { title, description, url: artistiUrlL(lang), type: 'website', siteName: 'TuttoItalia', locale: OG_LOCALE[lang], images: [img] },
+    openGraph: { title, description, url: artistiUrlL(lang), type: 'website', siteName: 'tuttoItalia.ch', locale: OG_LOCALE[lang], images: [img] },
     twitter: { card: 'summary_large_image', title, description, images: [img] },
   }
 }

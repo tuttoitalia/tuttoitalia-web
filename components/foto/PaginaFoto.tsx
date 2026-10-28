@@ -97,7 +97,7 @@ export default function PaginaFoto({ lang }: { lang: Lang }) {
     {
       '@context': 'https://schema.org', '@type': 'CollectionPage', name: t.title.replace(/ \| TuttoItalia$/, ''), url, inLanguage: LOCALE[lang],
       description: t.desc(n(num.gallerie, lang), n(num.foto, lang), String(num.citta)),
-      publisher: { '@type': 'NewsMediaOrganization', name: 'TuttoItalia', url: B },
+      publisher: { '@type': 'NewsMediaOrganization', '@id': 'https://www.tuttoitalia.ch/#organization', name: 'tuttoItalia.ch', url: B },
       about: { '@type': 'Place', name: 'Switzerland', address: { '@type': 'PostalAddress', addressCountry: 'CH' } },
       mainEntity: {
         '@type': 'ItemList', numberOfItems: voci.length,

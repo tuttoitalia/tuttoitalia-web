@@ -7,7 +7,7 @@ import type { Evento } from '@/lib/eventi'
 import type { RigaTour } from '@/lib/artista-evento'
 import { tappa, slugTappa, tutteLeTappe } from '@/lib/tappe'
 import { ldJson, ORG_ID } from '@/lib/schema'
-import { bandieraSrc } from '@/lib/bandiere'
+import { bandieraSrc, ISO_PAESE } from '@/lib/bandiere'
 import {
   OG_LOCALE, alternatesArtisti, artistiPathL, artistiUrlL, eventoPathL, dataEv, dataConGiornoEv, nomeCittaFiltro, nomePaese, oraEv,
 } from '@/lib/eventi-i18n'
@@ -154,7 +154,7 @@ export function metadataTappa(slugArtista: string, slugT: string, lang: Lang = '
     keywords: [n, `${n} ${c}`, `${n} ${c} ${r.data.slice(0, 4)}`, r.venue || '', r.tour || '', `${n} tour`].filter(Boolean),
     alternates: alternatesArtisti(lang, resto),
     robots: { index: r.stato !== 'annullata', follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
-    openGraph: { title, description, url: artistiUrlL(lang, resto), type: 'website', siteName: 'TuttoItalia', locale: OG_LOCALE[lang], ...(img ? { images: [img] } : {}) },
+    openGraph: { title, description, url: artistiUrlL(lang, resto), type: 'website', siteName: 'tuttoItalia.ch', locale: OG_LOCALE[lang], ...(img ? { images: [img] } : {}) },
     twitter: { card: 'summary_large_image', title, description, ...(img ? { images: [img] } : {}) },
   }
 }
@@ -198,7 +198,7 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
       eventStatus: STATO_SCHEMA[r.stato], eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       description: frase,
       ...(a.foto ? { image: [a.foto] } : {}),
-      location: { '@type': 'Place', name: r.venue || c, address: { '@type': 'PostalAddress', addressLocality: c, addressCountry: p } },
+      location: { '@type': 'Place', name: r.venue || c, address: { '@type': 'PostalAddress', addressLocality: c, addressCountry: ISO_PAESE[r.paese]?.toUpperCase() || p } },
       performer: { '@type': 'MusicGroup', name: n, ...(a.sitoWeb ? { sameAs: [a.sitoWeb] } : {}) },
       ...(tour ? { superEvent: { '@type': 'EventSeries', name: tour } } : {}),
       // offers: valuta del paese e validFrom = giorno in cui la data e' entrata nel gestionale

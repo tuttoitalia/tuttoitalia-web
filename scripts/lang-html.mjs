@@ -30,6 +30,38 @@ const mappe = {
   perRubrica: new Map(leggi('categorie.json').map(c => [c.slug, c.lang])),
 }
 
+// Meta tag uguali su tutte le pagine (controllo SEO/GEO/AEO del 28.10.2026): molte pagine definivano
+// openGraph senza og:url, og:site_name o og:locale (Next sostituisce l'oggetto intero, non lo unisce)
+// e il robots di base non chiedeva l'anteprima grande delle foto (Discover, risposte AI con immagini).
+//   og:url        = il canonical della pagina, se manca
+//   og:site_name  = «tuttoItalia.ch» ovunque (c'erano anche «TuttoItalia» e niente)
+//   og:locale     = la lingua vera della pagina (le pagine /en uscivano con it_CH)
+//   robots        = index, follow con max-image-preview:large, max-snippet:-1, max-video-preview:-1
+//                   (le pagine noindex restano noindex, senza aggiunte)
+const OG_LOCALE = { it: 'it_CH', de: 'de_CH', fr: 'fr_CH', en: 'en_GB' }
+const SITO = 'tuttoItalia.ch'
+const ANTEPRIME = 'max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+export function sistemaMeta(html, l) {
+  const head = html.indexOf('</head>')
+  if (head < 0) return html
+  let testa = html.slice(0, head)
+  const aggiungi = []
+  const can = testa.match(/<link rel="canonical" href="([^"]+)"/)
+  if (can && !/property="og:url"/.test(testa)) aggiungi.push(`<meta property="og:url" content="${can[1]}"/>`)
+  if (/property="og:site_name"/.test(testa)) testa = testa.replace(/(property="og:site_name" content=")[^"]*"/, `$1${SITO}"`)
+  else if (/property="og:/.test(testa)) aggiungi.push(`<meta property="og:site_name" content="${SITO}"/>`)
+  if (/property="og:locale"/.test(testa)) testa = testa.replace(/(property="og:locale" content=")[^"]*"/, `$1${OG_LOCALE[l]}"`)
+  else if (/property="og:/.test(testa)) aggiungi.push(`<meta property="og:locale" content="${OG_LOCALE[l]}"/>`)
+  const rob = testa.match(/<meta name="robots" content="([^"]*)"\/?>/)
+  if (rob) {
+    if (!/noindex/.test(rob[1]) && !/max-image-preview/.test(rob[1])) {
+      const pulito = rob[1].split(',').map(x => x.trim()).filter(x => x && !/^max-(snippet|video-preview)/.test(x)).join(', ')
+      testa = testa.replace(rob[0], `<meta name="robots" content="${pulito}, ${ANTEPRIME}"/>`)
+    }
+  } else aggiungi.push(`<meta name="robots" content="index, follow, ${ANTEPRIME}"/>`)
+  return testa + aggiungi.join('') + html.slice(head)
+}
+
 let cambiate = 0, viste = 0
 const conteggio = {}
 function giro(dir) {
@@ -41,9 +73,9 @@ function giro(dir) {
     const html = fs.readFileSync(f, 'utf8')
     const l = linguaPagina(path.relative(OUT, f), html, mappe)
     conteggio[l] = (conteggio[l] || 0) + 1
-    const nuovo = html.replace(/<html lang="[^"]*"/, `<html lang="${HL[l]}"`)
+    const nuovo = sistemaMeta(html.replace(/<html lang="[^"]*"/, `<html lang="${HL[l]}"`), l)
     if (nuovo !== html) { fs.writeFileSync(f, nuovo); cambiate++ }
   }
 }
-if (fs.existsSync(OUT)) giro(OUT)
+if (fs.existsSync(OUT) && process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) giro(OUT)
 console.log(`lang-html: ${viste} pagine, ${cambiate} aggiornate`, JSON.stringify(conteggio))

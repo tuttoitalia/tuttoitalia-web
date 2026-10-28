@@ -35,7 +35,7 @@ export function metadataHub(tipo: HubTipo, slug: string, lang: Lang = 'it'): Met
       ? { index: false, follow: true }
       : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
     openGraph: {
-      title, description, url: hubUrl(hub, lang), type: 'website', siteName: 'TuttoItalia', locale: OG_LOCALE[lang],
+      title, description, url: hubUrl(hub, lang), type: 'website', siteName: 'tuttoItalia.ch', locale: OG_LOCALE[lang],
       images: [`${EVENTI_BASE}/eventi-svizzera.jpg`],
     },
     twitter: { card: 'summary_large_image', title, description, images: [`${EVENTI_BASE}/eventi-svizzera.jpg`] },

@@ -352,12 +352,25 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   } : ld
   // Scheda dei video (VideoObject): su Webflow c'era, nel sito nuovo mancava
   const ldVideo = schemaVideo(a, shareUrl)
+  // Briciole di pane Home > Rubrica > Articolo (controllo SEO/GEO del 28.10.2026: gli articoli non le avevano,
+  // le schede evento e le pagine tag si'). Google le mostra al posto dell'indirizzo nei risultati.
+  const homeLd = { it: ['Home', ''], de: ['Startseite', '/de'], fr: ['Accueil', '/fr'], en: ['Home', '/en'] }[a.lang as 'it' | 'de' | 'fr' | 'en'] || ['Home', '']
+  const ldBriciole = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: homeLd[0], item: `https://www.tuttoitalia.ch${homeLd[1] || '/'}` },
+      ...(a.category_name && a.category_slug ? [{ '@type': 'ListItem', position: 2, name: a.category_name.replace(/\s*\([^)]*\)\s*$/, ''), item: `https://www.tuttoitalia.ch/rubrica/${a.category_slug}` }] : []),
+      { '@type': 'ListItem', position: a.category_name && a.category_slug ? 3 : 2, name: a.title, item: shareUrl },
+    ],
+  }
 
   return (
     <div>
       <LangMark lang={a.lang} traduzioni={traduzioniDi(a.slug)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ldFinale) }} />
       {ldVideo && <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ldVideo)} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ldBriciole)} />
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
       <div className="border-t border-line">
         {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'

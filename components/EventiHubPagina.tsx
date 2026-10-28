@@ -150,12 +150,12 @@ export default function EventiHubPagina({ hub, lang = 'it' }: { hub: Hub; lang?:
     {
       '@context': 'https://schema.org', '@type': 'CollectionPage',
       name: titolo, description: descrizioneHub(hub, lang), url: hubUrl(hub, lang), inLanguage: lang,
-      isPartOf: { '@type': 'WebSite', name: 'TuttoItalia', url: 'https://www.tuttoitalia.ch' },
+      isPartOf: { '@type': 'WebSite', '@id': 'https://www.tuttoitalia.ch/#website', name: 'tuttoItalia.ch', url: 'https://www.tuttoitalia.ch/' },
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'TuttoItalia', item: 'https://www.tuttoitalia.ch' },
+        { '@type': 'ListItem', position: 1, name: 'tuttoItalia.ch', item: 'https://www.tuttoitalia.ch/' },
         { '@type': 'ListItem', position: 2, name: th.calendario, item: eventiUrlL(lang) },
         { '@type': 'ListItem', position: 3, name: titolo, item: hubUrl(hub, lang) },
       ],
