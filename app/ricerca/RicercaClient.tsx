@@ -1,7 +1,7 @@
 'use client'
 
 import Link from '@/components/Link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'
 import { imgW } from '@/lib/img'
@@ -103,9 +103,13 @@ export default function RicercaClient() {
   const [quanti, setQuanti] = useState(PASSO)
   // filtro per paese degli eventi (compare da solo se gli eventi trovati sono in piu' paesi)
   const [paese, setPaese] = useState('')
+  // Campo gia' attivo all'arrivo (dal bottone «Cerca» dell'header): si scrive subito, senza cliccare.
+  // Sul telefono la tastiera si apre solo al tocco del lettore (limite del browser), ma il campo e' pronto.
+  const campo = useRef<HTMLInputElement>(null)
   // ?q=parola nell'indirizzo (redirect delle vecchie pagine Webflow, link esterni)
   useEffect(() => {
     try { const v = new URLSearchParams(window.location.search).get('q'); if (v) setQ(v) } catch { /* niente */ }
+    campo.current?.focus({ preventScroll: true })
   }, [])
   useEffect(() => {
     try {
@@ -307,7 +311,7 @@ export default function RicercaClient() {
         <label className="relative block mt-4 max-w-[820px]">
           <span className="sr-only">{t.titolo}</span>
           <svg aria-hidden viewBox="0 0 24 24" className="absolute left-[18px] top-1/2 -translate-y-1/2 w-[22px] h-[22px] text-[#0b7a3b]" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-          <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.ph} enterKeyHint="search" autoComplete="off"
+          <input ref={campo} type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.ph} enterKeyHint="search" autoComplete="off"
             className="w-full rounded-full border-2 border-line bg-white pl-[52px] pr-[54px] py-4 font-sans text-[17px] sm:text-[18px] text-[#131313] placeholder:text-[#62666d] shadow-[0_6px_20px_rgba(0,0,0,.06)] focus:outline-none focus:border-[#0b7a3b] [&::-webkit-search-cancel-button]:hidden" />
           {q && <button type="button" onClick={() => setQ('')} aria-label={t.cancella} className="absolute right-2.5 top-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-full bg-[#e6e6e6] text-[#131313] text-[22px] leading-none grid place-items-center">×</button>}
         </label>
