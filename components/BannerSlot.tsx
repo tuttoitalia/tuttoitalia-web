@@ -151,6 +151,9 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
 // altrimenti usciva rimpicciolito: l'altezza la dice --lb-h (20.10.2026).
 // Sul telefono l'altezza la da' il banner stesso (niente spazio vuoto sopra e sotto, Cirano 21.10.2026)
 const LEADER_BOX = 'w-full max-w-[1400px] sm:h-[var(--lb-h,160px)] sm:w-[min(100%,var(--lb-w,100%))] flex items-center justify-center overflow-hidden'
+// Con la proporzione del creativo nota, l'altezza segue la larghezza: su uno schermo piu' stretto
+// del banner la cornice si abbassa con lui, senza fascia vuota sopra e sotto (Cirano, 28.10.2026)
+const LEADER_BOX_AR = 'w-full max-w-[1400px] sm:aspect-[var(--lb-ar)] sm:max-h-[var(--lb-h,160px)] sm:w-[min(100%,var(--lb-w,100%))] flex items-start justify-center overflow-hidden'
 
 // Proporzione "L/A" dal nome del file del creativo (es. banner-1400x160.webp), se c'e'.
 function proporzioneDaNome(src?: string | null): string | null {
@@ -450,13 +453,16 @@ export default function BannerSlot({
       {/* Scritta sempre SOPRA il banner, come su 20 Minuten ("bottom" compreso) */}
       {label !== 'none' && label !== 'lato' && <div className="mb-2.5">{adLabel}</div>}
       {label === 'lato' ? (
-        // Banner TOP (Cirano, 22.10.2026): niente filetto sopra, la scritta a destra del banner in basso
-        <div className={`flex flex-col sm:flex-row sm:items-end justify-center gap-0.5 sm:gap-2${fascia}`}>
-          {variant === 'leaderboard' ? <div className={`${LEADER_BOX} min-w-0`} style={leaderStyle}>{content}</div> : content}
-          <span className="ad-lato self-end sm:self-auto">{LABEL[lang] || LABEL.it}</span>
+        // Banner TOP: niente filetto sopra. La scritta sta SOTTO il banner, nell'angolo a destra,
+        // cosi' il banner resta centrato sullo schermo (Cirano, 28.10.2026)
+        <div className={`flex justify-center${fascia}`}>
+          <div className="flex flex-col items-end gap-0.5 min-w-0 w-full max-w-[1400px] sm:w-[min(100%,var(--lb-w,100%))]" style={leaderStyle}>
+            {variant === 'leaderboard' ? <div className={`${leaderStyle?.['--lb-ar' as keyof React.CSSProperties] ? LEADER_BOX_AR : LEADER_BOX} min-w-0`} style={leaderStyle}>{content}</div> : content}
+            <span className="ad-lato">{LABEL[lang] || LABEL.it}</span>
+          </div>
         </div>
       ) : (
-        <div className={`flex justify-center${fascia}`}>{variant === 'leaderboard' ? <div className={LEADER_BOX} style={leaderStyle}>{content}</div> : content}</div>
+        <div className={`flex justify-center${fascia}`}>{variant === 'leaderboard' ? <div className={leaderStyle?.['--lb-ar' as keyof React.CSSProperties] ? LEADER_BOX_AR : LEADER_BOX} style={leaderStyle}>{content}</div> : content}</div>
       )}
     </>
   )
