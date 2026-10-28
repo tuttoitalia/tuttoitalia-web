@@ -39,10 +39,13 @@ def main():
 
     # Hostpoint a volte rifiuta l'accesso per qualche secondo ("530 Login authentication
     # failed") anche con le credenziali giuste: due pubblicazioni fallite cosi' il 02.10.2026.
-    # Si riprova fino a 4 volte con pause crescenti prima di arrendersi.
+    # Si riprova con pause crescenti prima di arrendersi.
     # Stessa cosa per i guasti di rete ("Network is unreachable", timeout): il 14.10.2026
     # un rebuild e' fallito al primo tentativo di connessione senza riprovare.
-    for tentativo in range(4):
+    # Il 28.10.2026 il rifiuto e' durato piu' di 2 minuti (pubblicazione veloce caricata mentre
+    # una ricostruzione completa caricava il suo pacchetto): ora 8 tentativi, circa 10 minuti.
+    PAUSE = [20, 40, 60, 90, 120, 120, 150]
+    for tentativo in range(len(PAUSE) + 1):
         try:
             ftp = ReusedFTP_TLS(context=ctx)
             ftp.connect(host, 21, timeout=60)
@@ -50,11 +53,11 @@ def main():
             break
         except (ftplib.error_perm, OSError) as e:
             rete = not isinstance(e, ftplib.error_perm)
-            if tentativo == 3 or not (rete or str(e).startswith("530")):
+            if tentativo == len(PAUSE) or not (rete or str(e).startswith("530")):
                 raise
-            attesa = 20 * (tentativo + 1)
+            attesa = PAUSE[tentativo]
             motivo = "Connessione FTP non riuscita" if rete else "Accesso FTP rifiutato"
-            print(f"{motivo} ({e}), riprovo tra {attesa} s")
+            print(f"{motivo} ({e}), riprovo tra {attesa} s", flush=True)
             try:
                 ftp.close()
             except Exception:
