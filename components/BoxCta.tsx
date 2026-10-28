@@ -43,8 +43,16 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
 
   const etichetta = box.bottone || (box.tipo === 'evento' ? t.prevendita : t.acquista)
 
+  // Telefono: anche la data singola come biglietto strappato, come i box con più date
+  // (Cirano, 28.10.2026, articolo Brignano). Sul computer resta il riquadro qui sotto.
+  const mobile = box.tipo === 'evento' && data
+    ? { id: ev?.id || 'box', slug: ev?.slug || '', date: data, time: ora, city: ev ? ev.city : luogo, venue: ev ? ev.venue : null, ticketUrl: url, soldOut } as unknown as Evento
+    : null
+
   return (
-    <div className={`${ev?.mediaPartner ? 'w-fit' : 'w-[240px]'} shrink-0 rounded-xl border border-line bg-card p-4 font-sans`}>
+    <>
+    {mobile && <BigliettiMobile eventi={[mobile]} lang={lang} titolo={titolo || ''} mp={!!ev?.mediaPartner} etichetta={t.evento} />}
+    <div className={`${mobile ? 'hidden lg:block ' : ''}${ev?.mediaPartner ? 'w-fit' : 'w-[240px]'} shrink-0 rounded-xl border border-line bg-card p-4 font-sans`}>
       <div className={ev?.mediaPartner ? 'w-0 min-w-full' : undefined}>
       <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{box.tipo === 'evento' ? t.evento : t.prodotto}</div>
       {titolo && <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>}
@@ -93,6 +101,7 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
       </div>
       {ev?.mediaPartner && <TarghettaMP />}
     </div>
+    </>
   )
 }
 
@@ -161,12 +170,12 @@ function parti(iso: string, lang: Lang) {
     a: String(d.getFullYear()),
   }
 }
-function BigliettiMobile({ eventi, lang, titolo, mp }: { eventi: Evento[]; lang: Lang; titolo: string; mp: boolean }) {
+function BigliettiMobile({ eventi, lang, titolo, mp, etichetta }: { eventi: Evento[]; lang: Lang; titolo: string; mp: boolean; etichetta?: string }) {
   const t = T[lang] || T.it
   return (
     <div className="lg:hidden w-full font-sans">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="font-bold text-[11px] tracking-[.12em] uppercase text-primary">{t.date}</span>
+        <span className="font-bold text-[11px] tracking-[.12em] uppercase text-primary">{etichetta || t.date}</span>
         {mp && <span className="font-extrabold text-[10px] tracking-[.08em] uppercase text-[#a17a12]">Official Media Partner</span>}
       </div>
       <div className="font-cooper font-bold text-[22px] leading-[1.15] text-ink mt-1">{titolo}</div>
@@ -183,10 +192,15 @@ function BigliettiMobile({ eventi, lang, titolo, mp }: { eventi: Evento[]; lang:
               {/* le tacche del biglietto */}
               <span aria-hidden className="absolute left-[66px] -top-2 w-4 h-4 rounded-full bg-[rgb(var(--bg))]" />
               <span aria-hidden className="absolute left-[66px] -bottom-2 w-4 h-4 rounded-full bg-[rgb(var(--bg))]" />
-              <a href={eventoUrl(e.slug)} className="flex-1 min-w-0 py-3 pl-3.5 pr-2 flex flex-col justify-center group">
-                <span className="block font-bold text-[15.5px] leading-tight text-ink group-hover:text-primary">{e.city || e.venue}</span>
-                <span className="block text-[13px] text-meta truncate">{[e.city ? e.venue : null, d.a].filter(Boolean).join(' · ')}</span>
-              </a>
+              {(() => {
+                const ora = e.time ? `${t.ore ? `${t.ore} ` : ''}${String(e.time).slice(0, 5)}` : null
+                const dentro = <>
+                  <span className="block font-bold text-[15.5px] leading-tight text-ink group-hover:text-primary">{e.city || e.venue}</span>
+                  <span className="block text-[13px] text-meta truncate">{[e.city ? e.venue : null, ora, d.a].filter(Boolean).join(' · ')}</span>
+                </>
+                const cls = 'flex-1 min-w-0 py-3 pl-3.5 pr-2 flex flex-col justify-center group'
+                return e.slug ? <a href={eventoUrl(e.slug)} className={cls}>{dentro}</a> : <div className={cls}>{dentro}</div>
+              })()}
               <div className="flex-none flex items-center pr-3">
                 {e.soldOut ? (
                   <span className="rounded-full border border-line px-2.5 py-1 font-cooper font-semibold text-[11px] text-adlabel">{t.soldOut}</span>
