@@ -132,17 +132,12 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     return [...m.entries()]
   }
 
-  // Quando si scrive nella ricerca si cerca in TUTTO il calendario: i filtri
-  // attivi vengono ignorati (e azzerati alla digitazione, cosi' le pillole non
-  // dicono una cosa e la lista un'altra). Cercare "lig" con Locarno acceso
-  // rispondeva "0 appuntamenti", che e' falso.
+  // Ricerca e filtri si sommano (28.10.2026): «morricone» con la Svizzera accesa mostra i concerti
+  // di Morricone in Svizzera. Le pillole dei filtri accesi restano in vista, ognuna con la sua X.
   const filtrati = useMemo(() => {
     const s = q.trim().toLowerCase()
     return eventi.filter(e => {
-      if (s) {
-        return `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''} ${nomiTradotti(e, lang)}`
-          .toLowerCase().includes(s)
-      }
+      if (s && !testoEvento(e, lang).includes(s)) return false
       if (cats.length && !cats.includes(e.category || '')) return false
       if (cittaSel.length && !cittaSel.includes(e.city || '')) return false
       if (paesiSel.length && !paesiSel.includes(e.country || '')) return false
@@ -165,9 +160,11 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     const s = q.trim().toLowerCase()
     if (!s || !archivio) return []
     return archivio
-      .filter(e => `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''} ${nomiTradotti(e, lang)}`.toLowerCase().includes(s))
+      .filter(e => testoEvento(e, lang).includes(s))
+      // stessi filtri della lista in programma
+      .filter(e => (!cats.length || cats.includes(e.category || '')) && (!cittaSel.length || cittaSel.includes(e.city || '')) && (!paesiSel.length || paesiSel.includes(e.country || '')))
       .sort((a, b) => (b.date || '').localeCompare(a.date || '')) // dalla piu' recente
-  }, [archivio, q, lang])
+  }, [archivio, q, lang, cats, cittaSel, paesiSel])
   const [passatiTutti, setPassatiTutti] = useState(false)
   useEffect(() => { setPassatiTutti(false) }, [q])
   const [indice, setIndice] = useState<Notizia[] | null>(null)
@@ -276,7 +273,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
           <div className="relative flex-1 min-w-0">
             {/* campo bianco con bordo e lente verde, come la ricerca del gestionale (21.10.2026) */}
             <svg className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-[#0a7343] dark:text-[rgb(var(--ev-verde))]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            <input value={q} onChange={e => { const v = e.target.value; setQ(v); if (v.trim()) { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false); setSoloMP(false) } }}
+            <input value={q} onChange={e => setQ(e.target.value)}
               placeholder={t.cercaPh} aria-label={t.cercaAria}
               className="w-full h-[44px] sm:h-[48px] rounded-[12px] sm:rounded-[14px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-10 sm:pl-12 pr-2 sm:pr-4 text-[16px] text-ellipsis outline-none transition-colors hover:border-[#bdb8ad] focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
           </div>
@@ -348,9 +345,9 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
 
       {filtriAperti && (
         <FinestraFiltri lang={lang} categorie={categorie} paesi={paesi} citta={citta} eventi={eventi}
-          iniziali={{ cats, paesi: paesiSel, citta: cittaSel }}
+          iniziali={{ q, cats, paesi: paesiSel, citta: cittaSel }}
           chiudi={() => setFiltriAperti(false)}
-          applica={f => { setCats(f.cats); setPaesiSel(f.paesi); setCittaSel(f.citta); setQ(''); setFiltriAperti(false) }} />
+          applica={f => { setQ(f.q); setCats(f.cats); setPaesiSel(f.paesi); setCittaSel(f.citta); setFiltriAperti(false) }} />
       )}
 
       {/* ===== IN EVIDENZA: i Media Partner come grandi locandine ===== */}
@@ -469,7 +466,11 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
 const nomiTradotti = (e: Evento, lang: Lang) =>
   lang === 'it' ? '' : `${nomeCitta(e.city, lang)} ${nomePaese(e.country, lang)} ${nomeCategoria(e.category, lang)}`
 
-type SceltaFiltri = { cats: string[]; paesi: string[]; citta: string[] }
+type SceltaFiltri = { q: string; cats: string[]; paesi: string[]; citta: string[] }
+
+// testo in cui cerca la casella di ricerca (pagina e finestra Filtri)
+const testoEvento = (e: Evento, lang: Lang) =>
+  `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''} ${nomiTradotti(e, lang)}`.toLowerCase()
 
 // Finestra "Filtra eventi" (come su concorsi.tuttoitalia.ch): categoria, paese e citta',
 // ognuno a scelta multipla, in ordine alfabetico. Le scelte valgono solo con "Applica".
@@ -499,18 +500,32 @@ function FinestraFiltri({ lang, categorie, paesi, citta, eventi, iniziali, chiud
     for (const [v] of voci) { const k = nome(v); if (!m.has(k)) m.set(k, []); m.get(k)!.push(v) }
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], LOCALE[lang]))
   }
+  // con una parola scritta, categorie, paesi e citta' sono solo quelli degli eventi che la contengono
+  const conTesto = useMemo(() => {
+    const s = f.q.trim().toLowerCase()
+    return s ? eventi.filter(e => testoEvento(e, lang).includes(s)) : eventi
+  }, [eventi, f.q, lang])
+  const presenti = (voci: [string, number][], campo: (e: Evento) => string | null | undefined) => {
+    if (!f.q.trim()) return voci
+    const conta = new Map<string, number>()
+    for (const e of conTesto) { const v = campo(e) || ''; conta.set(v, (conta.get(v) || 0) + 1) }
+    return voci.filter(([v]) => conta.has(v)).map(([v]) => [v, conta.get(v)!] as [string, number])
+  }
+  const categorieVisibili = presenti(categorie, e => e.category)
+  const paesiVisibili = presenti(paesi, e => e.country)
   const cittaVisibili = useMemo(() => {
-    if (!f.paesi.length) return citta
-    const ok = new Set(eventi.filter(e => f.paesi.includes(e.country || '')).map(e => e.city))
-    return citta.filter(([c]) => ok.has(c))
-  }, [citta, eventi, f.paesi])
+    const base = presenti(citta, e => e.city)
+    if (!f.paesi.length) return base
+    const ok = new Set(conTesto.filter(e => f.paesi.includes(e.country || '')).map(e => e.city))
+    return base.filter(([c]) => ok.has(c))
+  }, [citta, conTesto, f.paesi, f.q]) // eslint-disable-line react-hooks/exhaustive-deps
   const scambia = (l: string[], valori: string[], acceso: boolean) =>
     acceso ? l.filter(x => !valori.includes(x)) : [...new Set([...l, ...valori])]
   const pill = (a: boolean) =>
     // attivo come le pillole della pagina: grigio chiaro con bordo spesso grigio scuro (21.10.2026)
     `py-2 rounded-lg text-[14px] transition-colors ${a ? 'px-[15px] border-2 bg-[#e8e6e1] text-ink font-semibold border-[#55524c] dark:bg-white/15 dark:border-[#b5b0a6]' : 'px-4 border bg-card text-ink border-line hover:border-ink'}`
 
-  const sezione = (titolo: string, tutte: string, voci: [string, number][], nome: (v: string) => string, chiave: keyof SceltaFiltri) => (
+  const sezione = (titolo: string, tutte: string, voci: [string, number][], nome: (v: string) => string, chiave: 'cats' | 'paesi' | 'citta') => (
     <section className="mt-7">
       <h3 className="font-cooper font-bold text-ink text-[19px] mb-3">{titolo}</h3>
       <div className="flex flex-wrap gap-2">
@@ -541,12 +556,21 @@ function FinestraFiltri({ lang, categorie, paesi, citta, eventi, iniziali, chiud
           </button>
           <h2 className="font-cooper font-bold text-[24px] text-center">{t.filtraTitolo}</h2>
           <p className="text-corpo text-[15px] text-center mt-1">{t.filtraSub}</p>
-          {sezione(t.categoria, t.tutteCat, categorie, c => nomeCategoria(c, lang), 'cats')}
-          {sezione(t.paese, t.tuttiPaesi, paesi, c => nomePaese(c, lang), 'paesi')}
+          {/* la parola della ricerca, modificabile: i filtri si sommano a lei (28.10.2026) */}
+          <label className="relative block mt-5">
+            <span className="sr-only">{t.cercaAria}</span>
+            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0a7343] dark:text-[rgb(var(--ev-verde))]" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
+            <input value={f.q} onChange={e => setF({ ...f, q: e.target.value })} placeholder={t.cercaPh} enterKeyHint="search"
+              onKeyDown={e => { if (e.key === 'Enter') applica(f) }}
+              className="w-full h-[46px] rounded-[12px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-11 pr-10 text-[16px] outline-none focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
+            {f.q && <button type="button" onClick={() => setF({ ...f, q: '' })} aria-label={t.chiudi} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 grid place-items-center text-meta hover:text-ink">×</button>}
+          </label>
+          {sezione(t.categoria, t.tutteCat, categorieVisibili, c => nomeCategoria(c, lang), 'cats')}
+          {sezione(t.paese, t.tuttiPaesi, paesiVisibili, c => nomePaese(c, lang), 'paesi')}
           {sezione(t.citta, t.tutteCitta, cittaVisibili, c => nomeCittaFiltro(c, lang), 'citta')}
         </div>
         <div className="grid grid-cols-2 gap-3 px-6 py-4 border-t border-line">
-          <button onClick={() => setF({ cats: [], paesi: [], citta: [] })}
+          <button onClick={() => setF({ ...f, cats: [], paesi: [], citta: [] })}
             className="py-3 rounded-lg border border-line text-ink font-semibold hover:border-ink">{t.resetFiltri}</button>
           <button onClick={() => applica(f)}
             className="py-3 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">{t.applica}</button>
