@@ -28,6 +28,12 @@ const DAL_FUSO: Record<Lang, string> = {
   it: "Dal fuso orario del dispositivo", de: 'Anhand der Zeitzone deines Geräts', fr: 'Selon le fuseau horaire de ton appareil', en: "From your device's time zone",
 }
 const MODIFICA: Record<Lang, string> = { it: 'Modifica posizione', de: 'Standort ändern', fr: 'Modifier la position', en: 'Change location' }
+const SCEGLI_CAP: Record<Lang, string> = { it: 'Scegli il CAP', de: 'PLZ wählen', fr: 'Choisir le NPA', en: 'Choose postcode' }
+// Riquadro della zona su telefono (variante C, Cirano 28.10.2026): CAP sopra, comune sotto.
+function capComune(label: string): [string, string] {
+  const m = label.trim().match(/^(\d{4,5})\s+(.+)$/)
+  return m ? [m[1], m[2]] : ['', label.trim()]
+}
 const SCELTA_DA_TE: Record<Lang, string> = { it: 'Posizione scelta da te', de: 'Von dir gewählter Standort', fr: 'Position choisie par toi', en: 'Location chosen by you' }
 const DAL_TUO_IP: Record<Lang, string> = {
   it: 'Rilevato dal tuo indirizzo IP', de: 'Anhand deiner IP-Adresse', fr: 'Selon ton adresse IP', en: 'From your IP address',
@@ -204,14 +210,34 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
           <section key={zona} data-z={zona} className="zona-band container-tt mb-6">
             {/* Stessa testata delle rubriche (22.10.2026): filetto rosso sopra il titolo grande,
                 una sola riga nera sotto, niente riga sopra (app/rubrica/[slug]/page.tsx). */}
-            <div className="mt-0.5 mb-6 pb-3 border-b-[1.5px] border-black flex items-end justify-between gap-x-5 gap-y-2.5 flex-wrap">
-              <h2 className="relative pt-3 font-cooper font-bold text-ink text-[28px] sm:text-[34px] leading-none tracking-[-0.02em] before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary">{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
+            {/* Telefono (variante C, Cirano 28.10.2026): titolo più piccolo e riquadro della zona sulla
+                stessa riga, a destra; la regione diventa l'occhiello rosso sopra il titolo. */}
+            <div className="mt-0.5 mb-6 pb-3 border-b-[1.5px] border-black flex items-end justify-between gap-x-2.5 sm:gap-x-5 gap-y-2.5 flex-nowrap sm:flex-wrap">
+              <div className="min-w-0">
+                {zona !== 'italia' && <p className="sm:hidden mb-1.5 font-cooper font-bold text-[10.5px] tracking-[.14em] uppercase text-primary truncate">{ZONA_LABEL[zona][lang]}</p>}
+                <h2 className={`relative font-cooper font-bold text-ink text-[23px] sm:text-[34px] leading-none tracking-[-0.02em] whitespace-nowrap sm:whitespace-normal sm:pt-3 before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary ${zona === 'italia' ? 'pt-3' : 'max-sm:before:hidden'}`}>{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
+              </div>
               {/* Selettore a pillola (22.10.2026): zona e localita' in un solo bottone; al clic un
                   pannello con le tre zone, il CAP e la posizione automatica. */}
-              <div className="relative" data-selettore-zona>
+              <div className="relative shrink-0" data-selettore-zona>
+                {(() => {
+                  const [cap, comune] = capComune(!neutro ? (posizione ? posizione.label : luogo) : '')
+                  return (
+                    <button type="button" onClick={() => setApri(v => !v)} aria-expanded={apri} aria-haspopup="dialog"
+                      aria-label={`${LA_TUA_ZONA[lang]}: ${[cap, comune].filter(Boolean).join(' ') || SCEGLI_CAP[lang]}`}
+                      className={`sm:hidden flex h-11 max-w-[156px] items-center gap-2 rounded-xl border-[1.5px] border-ink bg-card px-2.5 text-left text-ink ${apri ? 'shadow-[0_2px_10px_rgba(0,0,0,.12)]' : ''}`}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden className="flex-none text-primary"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg>
+                      <span className="grid min-w-0 leading-[1.1]">
+                        <span className="font-sans text-[11px] text-corpo">{cap || LA_TUA_ZONA[lang]}</span>
+                        <span className="font-cooper font-bold text-[14px] truncate">{comune || SCEGLI_CAP[lang]}</span>
+                      </span>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden className={`flex-none transition-transform ${apri ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+                    </button>
+                  )
+                })()}
                 <button type="button" onClick={() => setApri(v => !v)} aria-expanded={apri} aria-haspopup="dialog"
                   title={posizione ? SCELTA_DA_TE[lang] : luogo === ITALIA[lang] ? DAL_FUSO[lang] : luogo ? DAL_TUO_IP[lang] : MODIFICA[lang]}
-                  className={`group inline-flex items-center gap-2.5 rounded-full border bg-card py-1.5 pl-1.5 pr-3.5 text-left text-ink transition hover:border-ink hover:shadow-[0_2px_10px_rgba(0,0,0,.08)] ${apri ? 'border-ink shadow-[0_2px_10px_rgba(0,0,0,.08)]' : 'border-line'}`}>
+                  className={`group hidden sm:inline-flex items-center gap-2.5 rounded-full border bg-card py-1.5 pl-1.5 pr-3.5 text-left text-ink transition hover:border-ink hover:shadow-[0_2px_10px_rgba(0,0,0,.08)] ${apri ? 'border-ink shadow-[0_2px_10px_rgba(0,0,0,.08)]' : 'border-line'}`}>
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg>
                   </span>
