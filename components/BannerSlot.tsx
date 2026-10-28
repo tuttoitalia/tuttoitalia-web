@@ -8,7 +8,7 @@ import AdCode from '@/components/AdCode'
 import Link from '@/components/Link'
 import { pescaBanner } from '@/lib/pesca-banner'
 import { imgW } from '@/lib/img'
-import { linkSegnaposto, stessoArgomento } from '@/lib/banner-link'
+import { linkSegnaposto, nuovaSchedaSegnaposto, stessoArgomento } from '@/lib/banner-link'
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
@@ -394,7 +394,7 @@ export default function BannerSlot({
     )
     const href = linkSegnaposto(placeholder)
     content = img
-    if (href) clic = { href, esterno: false }
+    if (href) clic = { href, esterno: nuovaSchedaSegnaposto(placeholder) }
   } else {
     // House banner: lo spazio resta visibile e promuove la pubblicità sul portale
     const boxClass =
@@ -462,10 +462,10 @@ export default function BannerSlot({
   )
   // Con una destinazione, la cornice intera e' il link: si clicca ovunque nel riquadro.
   let box: React.ReactNode = <div className={boxClass}>{interno}</div>
-  if (clic && clic.esterno && banner) {
+  if (clic && clic.esterno) {
     box = (
       <a href={clic.href} target="_blank" rel="noopener noreferrer sponsored"
-        onClick={() => { if (!fotoCampagna()) fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
+        onClick={() => { if (banner && !fotoCampagna()) fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}
         className={`block cursor-pointer ${boxClass}`}>
         {interno}
       </a>

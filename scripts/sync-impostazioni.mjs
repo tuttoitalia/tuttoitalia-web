@@ -77,6 +77,8 @@ async function main() {
     pagineSito: valore('pagine_sito') ?? attuale.pagineSito ?? {},
     // banner segnaposto (gestionale: Campagne > Banner segnaposto); null = elenco di lib/banner-placeholder.ts
     bannerSegnaposto: valore('banner_segnaposto') ?? attuale.bannerSegnaposto ?? null,
+    // link di ogni segnaposto e nuova scheda si' o no (lib/banner-link.ts)
+    bannerSegnapostoLink: valore('banner_segnaposto_link') ?? attuale.bannerSegnapostoLink ?? {},
     // Regia del sito > Box pagine: riquadri nascosti su telefono o computer (lib/impostazioni.ts classiBox)
     boxPagine: valore('box_pagine') ?? attuale.boxPagine ?? {},
     // Regia del sito > Dalla tua regione: notizie fisse o in rotazione per zona (lib/impostazioni.ts evidenzaRegione)

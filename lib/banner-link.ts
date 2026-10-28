@@ -1,3 +1,5 @@
+import impostazioni from '@/content/impostazioni.json'
+
 // Landing page dei banner di riempimento (lib/banner-placeholder.ts): ogni creativo porta
 // all'ultimo articolo del sito su quell'evento (date, luoghi e link ai biglietti).
 // Si riconosce l'evento dal nome del file dell'immagine. Nuovo creativo di riempimento =
@@ -13,9 +15,22 @@ const LANDING: { file: RegExp; href: string }[] = [
   { file: /il-volo/i, href: '/news/il-volo-annuncia-la-data-di-zurigo-nel-world-tour-2026-2027' },
 ]
 
+// Link scelto nel gestionale per ogni segnaposto (Campagne > Banner segnaposto, 28.10.2026):
+// { <url immagine>: { url, nuovaScheda } }. Vale piu' delle landing qui sopra.
+type LinkGestionale = Record<string, { url?: string; nuovaScheda?: boolean }>
+const DAL_GESTIONALE: LinkGestionale = ((impostazioni as { bannerSegnapostoLink?: LinkGestionale | null }).bannerSegnapostoLink) || {}
+
 export function linkSegnaposto(src: string): string | null {
+  const scelto = DAL_GESTIONALE[src]?.url
+  if (scelto && /^(https?:\/\/|\/)/i.test(scelto)) return scelto
   const nome = src.split('/').pop() || ''
   return LANDING.find(l => l.file.test(nome))?.href ?? null
+}
+/** Il link del segnaposto si apre in una nuova scheda? Con un link scelto nel gestionale si',
+ *  salvo scelta diversa; le landing interne di riserva restano nella stessa scheda. */
+export function nuovaSchedaSegnaposto(src: string): boolean {
+  const g = DAL_GESTIONALE[src]
+  return !!g?.url && g.nuovaScheda !== false
 }
 
 // REGOLA: un banner non esce mai nella pagina che parla dello stesso evento/artista

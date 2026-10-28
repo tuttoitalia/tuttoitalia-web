@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
-import { stessoArgomento } from '@/lib/banner-link'
+import { linkSegnaposto, nuovaSchedaSegnaposto, stessoArgomento } from '@/lib/banner-link'
 import { imgW } from '@/lib/img'
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
@@ -104,6 +104,12 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
       ) : banner?.clickUrl ? (
         <a href={banner.clickUrl} target="_blank" rel="noopener noreferrer sponsored" className="block"
           onClick={() => { fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${banner.id}`, { keepalive: true }).catch(() => {}) }}>
+          {sfondo}
+        </a>
+      ) : !banner && placeholder && linkSegnaposto(placeholder) ? (
+        // segnaposto con il link scelto nel gestionale (Campagne > Banner segnaposto, 28.10.2026)
+        <a href={linkSegnaposto(placeholder)!} className="block"
+          {...(nuovaSchedaSegnaposto(placeholder) ? { target: '_blank', rel: 'noopener noreferrer sponsored' } : {})}>
           {sfondo}
         </a>
       ) : sfondo}
