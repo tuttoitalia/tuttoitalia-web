@@ -107,6 +107,8 @@ const seoDescrBuona = (e: Evento) => {
   return d.length >= 80 && !/ · /.test(d) && !/\d{4}-\d{2}-\d{2}/.test(d)
 }
 
+const BIGLIETTI_TITOLO: Record<Lang, string> = { it: 'biglietti', de: 'Tickets', fr: 'billets', en: 'tickets' }
+
 function metaTitolo(e: Evento, lang: Lang = 'it'): string {
   if (e.seoTitle && !e.passato && seoTitoloBuono(e)) return e.seoTitle
   const m = META[lang]
@@ -114,7 +116,9 @@ function metaTitolo(e: Evento, lang: Lang = 'it'): string {
   const data = e.date ? `, ${dataL(e.date, lang)}` : ''
   // Su un evento passato "Biglietti" e' una promessa che la pagina non mantiene:
   // in SERP fa cliccare chi cerca di comprare, e quel clic torna indietro subito.
-  return `${e.title}${luogo}${data} | ${e.passato ? m.evento : m.biglietti}`
+  // un solo suffisso (quello del sito, «| tuttoItalia.ch»): prima «| Biglietti ed eventi | tuttoItalia.ch»
+  // portava il titolo oltre i 90 caratteri e Google lo tagliava (28.10.2026)
+  return e.passato ? `${e.title}${luogo}${data}` : `${e.title}${luogo}${data}: ${BIGLIETTI_TITOLO[lang]}`
 }
 function metaDescr(e: Evento, lang: Lang = 'it'): string {
   if (e.seoDescription && !e.passato && seoDescrBuona(e)) return e.seoDescription
