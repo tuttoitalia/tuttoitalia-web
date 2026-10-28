@@ -241,7 +241,8 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
           <div>
             <p className="font-sans font-bold text-[11.5px] tracking-[.14em] uppercase text-[#c8102e] dark:text-primary mb-2 sm:mb-3">{B.etichetta}</p>
             <h1 className="font-sans font-black text-ink text-[27px] sm:text-[44px] xl:text-[50px] leading-[1.02] tracking-[-.035em] lg:whitespace-nowrap">{(!paesiSel.includes('Svizzera') && h1Mondo) || h1 || t.h1}</h1>
-            <p className="font-sans text-corpo text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.5] mt-2 sm:mt-3.5 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>
+            {/* sottotitolo vuoto = nessun testo sotto il titolo (calendario, Cirano 28.10.2026) */}
+            {sottotitolo !== "" && <p className="font-sans text-corpo text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.5] mt-2 sm:mt-3.5 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>}
             <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
               className="inline-flex items-center gap-1.5 mt-3 sm:mt-4 bg-card border border-line rounded-full px-3.5 sm:px-4 h-[32px] sm:h-[36px] text-ink text-[13px] sm:text-[13.5px] font-semibold hover:border-ink transition-colors">
               {t.segnala}

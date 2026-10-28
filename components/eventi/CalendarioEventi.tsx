@@ -173,7 +173,7 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }} />
       <EventiCalendario eventi={eventi} lang={lang}
-        {...(conc.length ? { h1: c.h1, h1Mondo: c.h1Mondo, sottotitolo: c.sotto(conc.length, descrivi(conc[0], lang)) } : {})} />
+        sottotitolo="" {...(conc.length ? { h1: c.h1, h1Mondo: c.h1Mondo } : {})} />
       {/* Subito dopo «Non perdere il prossimo concerto»: tutto l'archivio, come /eventi/archivio (Cirano, 21.10.2026) */}
       <section aria-labelledby="titolo-archivio" className="mt-16">
         <div className="container-tt">
