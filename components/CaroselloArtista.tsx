@@ -1,7 +1,7 @@
 'use client'
 
 import Link from '@/components/Link'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { imgProps } from '@/lib/img'
 import type { StoriaArtista } from '@/lib/storie-artista'
 
@@ -26,6 +26,18 @@ function data(d: string | null, lang: string): string {
 export default function CaroselloArtista({ nome, storie, lang = 'it' }: { nome: string; storie: StoriaArtista[]; lang?: string }) {
   const t = T[lang] || T.it
   const riga = useRef<HTMLDivElement>(null)
+  // Frecce solo se le notizie non stanno tutte nella riga (Cirano, 28.10.2026: con 4 notizie
+  // su schermo largo non servivano). Si ricalcola quando cambia la larghezza.
+  const [scorre, setScorre] = useState(false)
+  useEffect(() => {
+    const el = riga.current
+    if (!el) return
+    const misura = () => setScorre(el.scrollWidth > el.clientWidth + 4)
+    misura()
+    const ro = new ResizeObserver(misura)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [storie.length])
   const scorri = (verso: 1 | -1) => {
     const el = riga.current
     if (el) el.scrollBy({ left: verso * Math.max(260, el.clientWidth * 0.8), behavior: 'smooth' })
@@ -36,14 +48,14 @@ export default function CaroselloArtista({ nome, storie, lang = 'it' }: { nome: 
     <section aria-labelledby="carosello-artista" className="container-tt mt-12">
       <div className="flex items-center justify-between gap-4 border-b border-line pb-3 mb-5">
         <h2 id="carosello-artista" className="font-cooper font-bold text-ink text-[21px] sm:text-[24px]">{t.titolo(nome)}</h2>
-        <div className="flex gap-2 shrink-0">
+        {scorre && <div className="flex gap-2 shrink-0">
           <button type="button" onClick={() => scorri(-1)} aria-label={t.prima} className={freccia}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
           </button>
           <button type="button" onClick={() => scorri(1)} aria-label={t.dopo} className={freccia}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
           </button>
-        </div>
+        </div>}
       </div>
 
       <div ref={riga} className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
