@@ -302,11 +302,19 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       {/* ===== FILTRI A PILLOLE ===== (a destra, fisso sotto le viste, il bottone Filtri in verde) */}
       <div className="container-tt mt-2.5 sm:mt-3 flex items-center sm:items-start gap-2 sm:gap-3">
       <div className="flex-1 min-w-0 flex flex-nowrap sm:flex-wrap gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar [mask-image:linear-gradient(to_right,#000_88%,transparent)] sm:[mask-image:none]">
+        {/* Filtro fisso «Svizzera» con la bandiera, prima di «Tutti» (Cirano, 28.10.2026): acceso o spento
+            con un clic. La bandiera e' un'immagine, non un'emoji: su Windows l'emoji esce come «CH». */}
+        {eventi.some(e => e.country === 'Svizzera') && (
+          <button className={chip(paesiSel.includes('Svizzera'))} aria-pressed={paesiSel.includes('Svizzera')}
+            onClick={() => setPaesiSel(paesiSel.includes('Svizzera') ? paesiSel.filter(x => x !== 'Svizzera') : [...paesiSel, 'Svizzera'])}>
+            <Bandiera paese="Svizzera" />{nomePaese('Svizzera', lang)}
+          </button>
+        )}
         <button className={chip(!attivo)} onClick={azzera}>{t.tutti}</button>
         {unici(cats, c => nomeCategoria(c, lang)).map(([n, vv]) => (
           <button key={'c' + n} className={chip(true)} onClick={() => setCats(cats.filter(x => !vv.includes(x)))}>{n} {'✕'}</button>
         ))}
-        {unici(paesiSel, c => nomePaese(c, lang)).map(([n, vv]) => (
+        {unici(paesiSel.filter(x => x !== 'Svizzera'), c => nomePaese(c, lang)).map(([n, vv]) => (
           <button key={'p' + n} className={chip(true)} onClick={() => setPaesiSel(paesiSel.filter(x => !vv.includes(x)))}>{n} {'✕'}</button>
         ))}
         {nMP > 0 && (
