@@ -27,7 +27,15 @@ export const PAGINE_CONCORSI = /^concorsi\/(?!__next)[^/]+(\.html|\.txt|\/)/
 /** Una pagina di un concorso vero (non il segnaposto che l'export statico vuole quando non ce n'e' nessuno). */
 const PAGINA_CONCORSO_VERO = /^concorsi\/(?!__next|nessun-concorso\.)[^/]+\.html$/
 
-const daTogliere = p => ARCHIVIO_RUBRICHE.test(p) || PAGINE_CONCORSI.test(p)
+/**
+ * Le schede evento in tutte le lingue: eventi/<slug>.html, .txt e la cartella eventi/<slug>/… . Una data spostata o tolta dal
+ * calendario cambia slug o sparisce dalla build, ma il file restava online con i dati di allora: il 29.10.2026 erano 193 schede
+ * servite in 200 senza endDate (Search Console «Campo mancante endDate»). La soglia del 25% qui sotto protegge da una build
+ * uscita senza eventi. I file del calendario (eventi.html, eventi/__next.*) non si toccano.
+ */
+export const PAGINE_EVENTI = /^(de\/|fr\/|en\/)?eventi\/(?!__next)[^/]+(\.html|\.txt|\/)/
+
+const daTogliere = p => ARCHIVIO_RUBRICHE.test(p) || PAGINE_CONCORSI.test(p) || PAGINE_EVENTI.test(p)
 
 /**
  * @param {Record<string,string>} nuovo   manifest COMPLETO della build appena fatta (percorso -> impronta)
