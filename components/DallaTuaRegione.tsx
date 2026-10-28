@@ -15,7 +15,7 @@ import PannelloZona from '@/components/PannelloZona'
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
 // pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
 // evidenza: scelta nella Regia del sito, 'fissa' (sempre visibile, in testa) o 'rotazione' (sempre fra quelle che girano).
-export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; arM?: string | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
+export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -271,7 +271,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                     {a.thumb && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img {...imgProps(a.thumb, '78vw', [320, 480, 640])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.pos || '50% 50%' }} />
+                        className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.pos43 || '50% 22%' }} />
                     )}
                     {a.luogo && <span className="absolute bottom-3 left-3 rounded-full bg-[rgba(17,17,17,.78)] px-2.5 py-1 font-sans text-[12.5px] font-medium text-white">{a.luogo}</span>}
                   </span>

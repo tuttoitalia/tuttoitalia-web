@@ -95,7 +95,8 @@ function ratioMobile(f: Focus | null | undefined): number {
   return Math.max(R45, Math.min(R_MOB, f.w / (f.h * chNecessario)))
 }
 
-function fotoCard45(art: Articolo): { src: string | null; pos: string | null; posM: string | null; arM: string } {
+// pos43: taglio per la foto 4:3 del carosello sul telefono (28.10.2026: usava quello del 4:5 e tagliava le teste)
+function fotoCard45(art: Articolo): { src: string | null; pos: string | null; posM: string | null; arM: string; pos43: string | null } {
   const a = conFotoPosto(art, 'card') // copertina o hero, scelta nel gestionale
   // La foto si sceglie una volta sola, sul 4:5 che e' il ritaglio piu' esigente in
   // altezza: la stessa immagine serve bene anche la cornice piu' bassa del telefono.
@@ -103,14 +104,14 @@ function fotoCard45(art: Articolo): { src: string | null; pos: string | null; po
   if (scelta) {
     const f = scelta.src === a.image ? a.focus_image : a.focus_thumb
     const rM = ratioMobile(f)
-    return { src: scelta.src, pos: scelta.pos, posM: fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4) }
+    return { src: scelta.src, pos: scelta.pos, posM: fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4), pos43: fotoCardScelta(a, 4 / 3)?.pos ?? scelta.pos }
   }
   // Nelle card la copertina, la grande solo se manca (Cirano, 23.10.2026; lib/foto-card.ts)
   const usaGrande = !a.thumb && !!a.image
   const src = usaGrande ? a.image! : (a.thumb || null)
-  if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4) }
+  if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4), pos43: null }
   const rM = ratioMobile(usaGrande ? a.focus_image : a.focus_thumb)
-  return { src, pos: posCard(a, usaGrande, R45), posM: posCard(a, usaGrande, rM), arM: rM.toFixed(4) }
+  return { src, pos: posCard(a, usaGrande, R45), posM: posCard(a, usaGrande, rM), arM: rM.toFixed(4), pos43: posCard(a, usaGrande, 4 / 3) }
 }
 
 // Punto focale scelto a mano nel gestionale (foto_meta.card, sulla foto grande) -> object-position
@@ -297,9 +298,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       .map(e => ({ ...eventoInLingua(e, lang), description: null }))
   } catch { prossimiEventi = [] }
   const slimCard = (a: Articolo): CardRegione => {
-    const { src, pos, posM, arM } = fotoCard45(a)
+    const { src, pos, posM, arM, pos43 } = fotoCard45(a)
     const f = src === a.image ? a.focus_image : a.focus_thumb
-    return { id: a.id, slug: a.slug, title: titoloStretto(a), thumb: src, category_name: a.category_name, pos, posM, arM, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
+    return { id: a.id, slug: a.slug, title: titoloStretto(a), thumb: src, category_name: a.category_name, pos, posM, arM, pos43, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
       // per il carosello su telefono: data e luogo citato (sulla foto)
       data: a.date ? dataEv(a.date, lang) : null, luogo: (() => { const l = luogoArticolo(a.title, a.subtitle); return l ? nomeCittaFiltro(l, lang) : null })(), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
   }
