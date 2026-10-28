@@ -53,7 +53,7 @@ const C: Record<Lang, {
   it: {
     titolo: `Concerti italiani in Svizzera ${ANNO} e ${ANNO + 1}: date e biglietti`,
     desc: `Tutti i concerti italiani in Svizzera nel ${ANNO} e nel ${ANNO + 1}: date, sale e biglietti a Zurigo, Basilea, Berna, Ginevra e Lugano. Più opera, teatro e feste.`,
-    h1: `Concerti italiani in Svizzera ${ANNO} e ${ANNO + 1}`,
+    h1: `Eventi italiani ${ANNO}/${String(ANNO + 1).slice(2)}`, // titolo sulla pagina (Cirano, 28.10.2026); il titolo per Google resta sui concerti
     h1Mondo: `Concerti italiani nel mondo ${ANNO} e ${ANNO + 1}`,
     sotto: (n, p) => `${n} concerti italiani in calendario in Svizzera. Il prossimo: ${p}. Qui sotto anche spettacoli, opera e feste.`,
     prossimi: 'I prossimi concerti italiani in Svizzera', perCitta: 'Concerti per città',
@@ -65,7 +65,7 @@ const C: Record<Lang, {
   de: {
     titolo: `Italienische Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}: Daten und Tickets`,
     desc: `Alle italienischen Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}: Daten, Hallen und Tickets in Zürich, Basel, Bern, Genf und Lugano. Dazu Oper, Theater und Feste.`,
-    h1: `Italienische Konzerte in der Schweiz ${ANNO} und ${ANNO + 1}`,
+    h1: `Italienische Events ${ANNO}/${String(ANNO + 1).slice(2)}`,
     h1Mondo: `Italienische Konzerte weltweit ${ANNO} und ${ANNO + 1}`,
     sotto: (n, p) => `${n} italienische Konzerte in der Schweiz im Kalender. Das nächste: ${p}. Weiter unten auch Shows, Oper und Feste.`,
     prossimi: 'Die nächsten italienischen Konzerte in der Schweiz', perCitta: 'Konzerte nach Stadt',
@@ -77,7 +77,7 @@ const C: Record<Lang, {
   fr: {
     titolo: `Concerts italiens en Suisse ${ANNO} et ${ANNO + 1} : dates et billets`,
     desc: `Tous les concerts italiens en Suisse en ${ANNO} et ${ANNO + 1} : dates, salles et billets à Zurich, Bâle, Berne, Genève et Lugano. Et aussi opéra, théâtre et fêtes.`,
-    h1: `Concerts italiens en Suisse ${ANNO} et ${ANNO + 1}`,
+    h1: `Événements italiens ${ANNO}/${String(ANNO + 1).slice(2)}`,
     h1Mondo: `Concerts italiens dans le monde ${ANNO} et ${ANNO + 1}`,
     sotto: (n, p) => `${n} concerts italiens en Suisse au calendrier. Le prochain : ${p}. Plus bas, aussi les spectacles, l’opéra et les fêtes.`,
     prossimi: 'Les prochains concerts italiens en Suisse', perCitta: 'Concerts par ville',
@@ -89,7 +89,7 @@ const C: Record<Lang, {
   en: {
     titolo: `Italian concerts in Switzerland ${ANNO} and ${ANNO + 1}: dates and tickets`,
     desc: `All Italian concerts in Switzerland in ${ANNO} and ${ANNO + 1}: dates, venues and tickets in Zurich, Basel, Bern, Geneva and Lugano. Plus opera, theatre and celebrations.`,
-    h1: `Italian concerts in Switzerland ${ANNO} and ${ANNO + 1}`,
+    h1: `Italian events ${ANNO}/${String(ANNO + 1).slice(2)}`,
     h1Mondo: `Italian concerts worldwide ${ANNO} and ${ANNO + 1}`,
     sotto: (n, p) => `${n} Italian concerts in Switzerland on the calendar. Next up: ${p}. Shows, opera and celebrations further down.`,
     prossimi: 'Upcoming Italian concerts in Switzerland', perCitta: 'Concerts by city',
