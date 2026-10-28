@@ -29,7 +29,11 @@ export function schemaSito() {
         correctionsPolicy: `${B}/linee-editoriali`,
         ethicsPolicy: `${B}/linee-editoriali`,
         description: "Il primo giornale online in lingua italiana in Svizzera: attualità, eventi, cultura, gastronomia e servizi per la comunità italiana in Svizzera, in italiano, tedesco, francese e inglese.",
-        address: { '@type': 'PostalAddress', addressLocality: 'Zürich', addressCountry: 'CH' },
+        // indirizzo e telefono uguali alla scheda Google Maps e all'Impressum (confermati da Cirano il 29.10.2026):
+        // Google collega sito e scheda come la stessa azienda
+        address: { '@type': 'PostalAddress', streetAddress: 'Hermetschloostrasse 77', postalCode: '8048', addressLocality: 'Zürich', addressCountry: 'CH' },
+        telephone: '+41 44 506 30 52',
+        email: 'info@tuttoitalia.ch',
         areaServed: { '@type': 'Country', name: 'Switzerland' },
         knowsLanguage: ['it', 'de', 'fr', 'en'],
         sameAs: [
