@@ -139,7 +139,9 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     const s = q.trim().toLowerCase()
     return eventi.filter(e => {
       if (s && !testoEvento(e, lang).includes(s)) return false
-      if (cats.length && !cats.includes(e.category || '')) return false
+      // un evento senza categoria nel gestionale non sparisce mai per il filtro di categoria:
+      // i Morricone, Bocelli o Einaudi senza categoria restavano fuori da Concerto + Spettacolo comico (28.10.2026)
+      if (cats.length && e.category && !cats.includes(e.category)) return false
       if (cittaSel.length && !cittaSel.includes(e.city || '')) return false
       if (paesiSel.length && !paesiSel.includes(e.country || '')) return false
       if (soloNuovi && !e.nuovo) return false
@@ -163,7 +165,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     return archivio
       .filter(e => testoEvento(e, lang).includes(s))
       // stessi filtri della lista in programma
-      .filter(e => (!cats.length || cats.includes(e.category || '')) && (!cittaSel.length || cittaSel.includes(e.city || '')) && (!paesiSel.length || paesiSel.includes(e.country || '')))
+      .filter(e => (!cats.length || !e.category || cats.includes(e.category)) && (!cittaSel.length || cittaSel.includes(e.city || '')) && (!paesiSel.length || paesiSel.includes(e.country || '')))
       .sort((a, b) => (b.date || '').localeCompare(a.date || '')) // dalla piu' recente
   }, [archivio, q, lang, cats, cittaSel, paesiSel])
   const [passatiTutti, setPassatiTutti] = useState(false)
