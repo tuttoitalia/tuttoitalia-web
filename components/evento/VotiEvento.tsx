@@ -152,7 +152,6 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
           <div className="pb-1">
             <Stelle valore={dati.media || 0} />
             <p className="font-sans text-[12.5px] text-meta mt-0.5">{dati.totale > 0 ? t.voti(dati.totale) : t.nessunoBreve}</p>
-            {dati.storici && <p className="font-sans text-[11.5px] text-meta">{t.vecchi(dati.storici.totale.toLocaleString(LOCALE[lang]))}</p>}
           </div>
         </div>
         {/* dei voti del vecchio sito non ci sono le stelle una per una: le barre contano solo i voti nuovi */}
@@ -220,7 +219,6 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
                 <Stelle valore={dati.media} />
               </div>
               <p className="font-sans text-[14px] text-corpo mt-1">{t.voti(dati.totale)}</p>
-              {dati.storici && <p className="font-sans text-[12.5px] text-meta">{t.vecchi(dati.storici.totale.toLocaleString(LOCALE[lang]))}</p>}
             </div>
           )}
         </div>
