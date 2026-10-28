@@ -300,9 +300,10 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
         </div>
       </div>
 
-      {/* ===== FILTRI A PILLOLE ===== (a destra, fisso sotto le viste, il bottone Filtri in verde) */}
+      {/* ===== FILTRI A PILLOLE ===== (a destra, fisso sotto le viste, il bottone Filtri in verde)
+          Le pillole non si stringono mai (shrink-0): su telefono la fila scorre, se no il testo usciva dalla cornice. */}
       <div className="container-tt mt-2.5 sm:mt-3 flex items-center sm:items-start gap-2 sm:gap-3">
-      <div className="flex-1 min-w-0 flex flex-nowrap sm:flex-wrap gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar [mask-image:linear-gradient(to_right,#000_88%,transparent)] sm:[mask-image:none]">
+      <div className="flex-1 min-w-0 flex flex-nowrap sm:flex-wrap gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar [&>*]:shrink-0 [mask-image:linear-gradient(to_right,#000_88%,transparent)] sm:[mask-image:none]">
         {/* Filtro fisso «Svizzera» con la bandiera, prima di «Tutti» (Cirano, 28.10.2026): acceso o spento
             con un clic. La bandiera e' un'immagine, non un'emoji: su Windows l'emoji esce come «CH». */}
         {eventi.some(e => e.country === 'Svizzera') && (
