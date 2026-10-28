@@ -1,4 +1,5 @@
-import { valutaPaese } from '@/components/eventi/SchedaEvento'
+import { valutaPaese, prezzoOfferta } from '@/components/eventi/SchedaEvento'
+import { eventoBySlug } from '@/lib/eventi'
 import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -178,7 +179,9 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
   // data gia' svolta: al posto delle altre date, le prossime dell'artista
   const altre = (t.passata ? a.date : a.date.filter(x => x !== r && x.paese !== 'Svizzera')).slice(0, 8)
   const linkBiglietti = !t.passata && r.ticketUrl && r.stato !== 'annullata' && r.stato !== 'sold_out' ? r.ticketUrl : null
-  const statoTesto = t.passata ? s.svolto : r.stato === 'sold_out' ? s.soldOut : r.stato === 'annullata' ? s.annullata : r.stato === 'rinviata' ? s.rinviata : s.confermata
+  const evCal = r.eventoSlug ? eventoBySlug(r.eventoSlug) : undefined
+  const prezzo = evCal ? prezzoOfferta(evCal) : null
+  const statoTesto =t.passata ? s.svolto : r.stato === 'sold_out' ? s.soldOut : r.stato === 'annullata' ? s.annullata : r.stato === 'rinviata' ? s.rinviata : s.confermata
 
   const faq = [
     { q: t.passata ? s.qQuandoPassata(n, c) : s.qQuando(n, c), a: `${quando}.` },
@@ -202,10 +205,13 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
       performer: { '@type': 'MusicGroup', name: n, ...(a.sitoWeb ? { sameAs: [a.sitoWeb] } : {}) },
       ...(tour ? { superEvent: { '@type': 'EventSeries', name: tour } } : {}),
       // offers: valuta del paese e validFrom = giorno in cui la data e' entrata nel gestionale
-      // (Search Console «Campo mancante validFrom», 27.10.2026). Il prezzo non lo conosciamo: meglio niente che inventato.
-      ...(!t.passata && (linkBiglietti || a.sitoWeb) ? { offers: {
-        '@type': 'Offer', url: linkBiglietti || a.sitoWeb, priceCurrency: valutaPaese(r.paese),
-        availability: r.stato === 'sold_out' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      // (Search Console «Campo mancante validFrom», 27.10.2026). Senza link l'offerta punta a questa
+      // pagina («Campo mancante offers», 29.10.2026). Il prezzo solo se la data ha la scheda nel
+      // calendario con un prezzo scritto: meglio niente che inventato. Data annullata: nessuna offerta.
+      ...(!t.passata && r.stato !== 'annullata' ? { offers: {
+        '@type': 'Offer', url: linkBiglietti || a.sitoWeb || url, priceCurrency: valutaPaese(r.paese),
+        ...(prezzo !== null ? { price: prezzo } : {}),
+        ...(r.stato === 'sold_out' ? { availability: 'https://schema.org/SoldOut' } : linkBiglietti ? { availability: 'https://schema.org/InStock' } : {}),
         validFrom: r.aggiunta || r.data,
       } } : {}),
       publisher: { '@id': ORG_ID },

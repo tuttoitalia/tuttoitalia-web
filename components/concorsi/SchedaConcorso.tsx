@@ -46,7 +46,8 @@ const decodifica = (s: string): string => s
 function descrizione(c: ConcorsoPubblico, fase: FaseConcorso, lang: LangConc): string {
   const t = TP[lang]
   if (c.seo_description) return c.seo_description
-  const corpo = decodifica(testoPiano(htmlPulito(c.descrizione).replace(/<h[1-6]\b[\s\S]*?<\/h[1-6]\s*>/gi, ' '), 1000))
+  // spazio dopo ogni blocco: senza, il primo paragrafo si attaccava al seguente («tourIl celebre trio»)
+  const corpo = decodifica(testoPiano(htmlPulito(c.descrizione).replace(/<h[1-6]\b[\s\S]*?<\/h[1-6]\s*>/gi, ' ').replace(/<\/(p|div|li|strong|b)\s*>|<br\s*\/?>/gi, '$& '), 1000)).replace(/\s{2,}/g, ' ').trim()
   const d = corpo.length > 155 ? corpo.slice(0, 154).trimEnd() + '…' : corpo
   if (d) return d
   const premio = etichettaPremio(c)
@@ -69,10 +70,15 @@ const immagineSocial = (c: ConcorsoPubblico, immagineEvento: string | null): str
 }
 
 /** Titolo per i motori nella lingua: come titoloPagina (data in piu' per i titoli doppi) ma con il titolo tradotto. */
+// Search Console, 29.10.2026: le quattro versioni di un concorso avevano lo stesso <title> («Il Volo») e Google
+// ne teneva una sola («ha scelto una pagina canonica diversa»). La parola della lingua davanti le distingue.
+const PAROLA_CONCORSO: Record<LangConc, string> = { it: 'Concorso', de: 'Gewinnspiel', fr: 'Concours', en: 'Contest' }
 function titoloInLingua(it: ConcorsoPubblico, c: ConcorsoPubblico, lang: LangConc): string {
   if (c.seo_title) return c.seo_title
   const base = titoloPagina({ ...it, seo_title: null }, lang)
-  return base === it.titolo ? c.titolo : base.replace(it.titolo, c.titolo)
+  const t = base === it.titolo ? c.titolo : base.replace(it.titolo, c.titolo)
+  const parola = PAROLA_CONCORSO[lang]
+  return t.toLowerCase().includes(parola.toLowerCase()) ? t : `${parola} ${t}`
 }
 
 export function metadataSchedaConcorso(slug: string, lang: LangConc): Metadata {

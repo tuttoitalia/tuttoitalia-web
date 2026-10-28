@@ -216,7 +216,7 @@ function prezzoTesto(txt: string | null | undefined): number | null {
     .filter(n => Number.isFinite(n))
   return numeri.length ? Math.min(...numeri) : null
 }
-function prezzoOfferta(e: Evento): number | null {
+export function prezzoOfferta(e: Evento): number | null {
   if (e.freeEntry) return 0
   return prezzoTesto(e.price) ?? prezzoTesto(e.ticketInfo)
 }
@@ -276,16 +276,19 @@ function jsonLd(e: Evento, statoData: StatoDataTour | null, lang: Lang): string 
   if (kw.length) data.keywords = kw.join(', ')
   // Nessuna "offerta" su un evento gia' avvenuto o annullato: i biglietti non sono piu' in
   // vendita e dichiarare InStock sarebbe un dato strutturato falso.
-  if (e.ticketUrl && !e.passato && !annullato) {
+  // Senza link ai biglietti (161 elementi «Campo mancante offers», 29.10.2026) l'offerta punta
+  // alla scheda stessa, che dice dove si comprano i biglietti: la disponibilita' non la
+  // conosciamo e resta fuori.
+  if (!e.passato && !annullato) {
     const prezzo = prezzoOfferta(e)
     data.offers = {
       '@type': 'Offer',
-      url: e.ticketUrl,
+      url: e.ticketUrl || eventoUrlL(e.slug, lang),
       // priceCurrency e' richiesto da Google dentro "offers" (altrimenti:
       // "Campo mancante priceCurrency"). La valuta viene dal paese dell'evento.
       priceCurrency: valutaPaese(e.country),
       ...(prezzo !== null ? { price: prezzo } : {}),
-      availability: e.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      ...(e.soldOut ? { availability: 'https://schema.org/SoldOut' } : e.ticketUrl ? { availability: 'https://schema.org/InStock' } : {}),
       // validFrom: da quando i biglietti sono in vendita. Senza, Search Console segnala
       // «Campo mancante validFrom (in offers)» (24.10.2026, date tedesche di Geolier senza ora d'inizio).
       ...((e.venditaDa || e.dateISO || e.date) ? { validFrom: e.venditaDa || e.dateISO || e.date } : {}),
