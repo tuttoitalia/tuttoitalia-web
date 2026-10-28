@@ -54,6 +54,8 @@ export type Articolo = {
   foto_size: string
   /** Scelto per la sezione «Video della settimana» della home (gestionale). */
   video_settimana?: boolean
+  /** Galleria: 'mosaico' | 'carosello' (assente = griglia), components/Galleria.tsx */
+  galleria_vista?: 'mosaico' | 'carosello'
   /** Regia > Video: 'settimana' | 'mese' | 'evidenza' (etichetta sulla card in home). */
   video_tipo?: 'settimana' | 'mese' | 'evidenza' | null
   /** Altezza hero scelta nel gestionale: px (schermo largo, su mobile in proporzione) o 'auto'. Vince su foto_size. */

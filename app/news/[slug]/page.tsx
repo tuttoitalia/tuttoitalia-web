@@ -486,7 +486,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {a.body && corpoConBanner(a.body, a.lang)}
 
               {galleria.length > 0 && (
-                <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} alts={galleria.map(u => altFoto(u, a.lang))} />
+                <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} alts={galleria.map(u => altFoto(u, a.lang))} lang={a.lang}
+                  vista={a.galleria_vista || (a.lang !== 'it' && traduzioniDi(a.slug)?.it ? articoloBySlug(traduzioniDi(a.slug)!.it!)?.galleria_vista : undefined) || 'griglia'} />
               )}
 
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}
