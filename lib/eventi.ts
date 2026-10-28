@@ -35,6 +35,10 @@ export type Evento = {
   lat: number | null
   lng: number | null
   category: string | null
+  /** compare con qualsiasi filtro di categoria del calendario (scheda evento, 28.10.2026) */
+  sempreVisibile?: boolean
+  /** filtri di categoria in cui compare oltre alla sua */
+  categorieExtra?: string[]
   description: string | null     // può contenere HTML
   image: string | null           // card/lista/OG: poster, poi foto (compatibilita': non cambia)
   headerImage?: string | null    // foto d'artista in testa alla scheda (immagine_header_upload, poi immagine_url); null = solo poster

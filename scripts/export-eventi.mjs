@@ -549,10 +549,19 @@ try {
     const r = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'}/api/pubblico/eventi-foto`, { signal: AbortSignal.timeout(15000) })
     if (r.ok) posFoto = await r.json()
   } catch { /* posizione automatica */ }
+  // Visibilita' nel calendario scelta nella scheda evento (Cirano, 28.10.2026):
+  // { <evento_id>: { sempre?: true, categorie?: string[] } }. Se il gestionale non risponde, conta solo la categoria.
+  let visib = {}
+  try {
+    const r = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'}/api/pubblico/eventi-visibilita`, { signal: AbortSignal.timeout(15000) })
+    if (r.ok) visib = await r.json()
+  } catch { /* solo la categoria */ }
   const grezzi = [...rawFuturi, ...rawPassati]
     .filter(r => r.title && r.date)          // servono almeno titolo e data
     .map(r => toEvento(r))
-    .map(e => ({ ...e, breve: lunghezzaTesto(e.description) < SOGLIA_ARCHIVIO, ...(posFoto[e.id] ? { headerPos: posFoto[e.id] } : {}) }))
+    .map(e => ({ ...e, breve: lunghezzaTesto(e.description) < SOGLIA_ARCHIVIO, ...(posFoto[e.id] ? { headerPos: posFoto[e.id] } : {}),
+      ...(visib[e.id]?.sempre ? { sempreVisibile: true } : {}),
+      ...(Array.isArray(visib[e.id]?.categorie) && visib[e.id].categorie.length ? { categorieExtra: visib[e.id].categorie } : {}) }))
 
   // 1) via i pacchetti biglietti: non sono eventi
   const pacchetti = grezzi.filter(e => PACCHETTO.test(e.title))
@@ -617,7 +626,8 @@ try {
   const focusDi = u => { const f = u && mappaFocus[u]; return f ? { w: f.w, h: f.h, ft: f.ft, fb: f.fb, fl: f.fl ?? null, fr: f.fr ?? null, pa: f.pa } : null }
   fs.writeFileSync(path.join(ROOT, 'public', 'eventi-archivio-ricerca.json'), JSON.stringify(
     archivio.map(e => ({ id: e.id, slug: e.slug, title: e.title, date: e.date, time: e.time, city: e.city, venue: e.venue,
-      country: e.country, category: e.category, image: e.image, mediaPartner: e.mediaPartner, focus: focusDi(e.image) }))), 'utf-8')
+      country: e.country, category: e.category, image: e.image, mediaPartner: e.mediaPartner, focus: focusDi(e.image),
+      ...(e.sempreVisibile ? { sempreVisibile: true } : {}), ...(e.categorieExtra ? { categorieExtra: e.categorieExtra } : {}) }))), 'utf-8')
   // Eventi futuri per la chat "Hai una domanda?" (my.tuttoitalia.ch/api/pubblico/chat
   // la scarica da www.tuttoitalia.ch): solo i campi che servono a rispondere.
   const testoBreve = h => (h || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 280)

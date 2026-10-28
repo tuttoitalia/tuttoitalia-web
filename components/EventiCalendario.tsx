@@ -139,9 +139,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     const s = q.trim().toLowerCase()
     return eventi.filter(e => {
       if (s && !testoEvento(e, lang).includes(s)) return false
-      // un evento senza categoria nel gestionale non sparisce mai per il filtro di categoria:
-      // i Morricone, Bocelli o Einaudi senza categoria restavano fuori da Concerto + Spettacolo comico (28.10.2026)
-      if (cats.length && e.category && !cats.includes(e.category)) return false
+      if (!passaCategoria(e, cats)) return false
       if (cittaSel.length && !cittaSel.includes(e.city || '')) return false
       if (paesiSel.length && !paesiSel.includes(e.country || '')) return false
       if (soloNuovi && !e.nuovo) return false
@@ -165,7 +163,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     return archivio
       .filter(e => testoEvento(e, lang).includes(s))
       // stessi filtri della lista in programma
-      .filter(e => (!cats.length || !e.category || cats.includes(e.category)) && (!cittaSel.length || cittaSel.includes(e.city || '')) && (!paesiSel.length || paesiSel.includes(e.country || '')))
+      .filter(e => passaCategoria(e, cats) && (!cittaSel.length || cittaSel.includes(e.city || '')) && (!paesiSel.length || paesiSel.includes(e.country || '')))
       .sort((a, b) => (b.date || '').localeCompare(a.date || '')) // dalla piu' recente
   }, [archivio, q, lang, cats, cittaSel, paesiSel])
   const [passatiTutti, setPassatiTutti] = useState(false)
@@ -481,6 +479,10 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
 // Nomi di citta', paese e categoria nella lingua della pagina, per la ricerca libera.
 const nomiTradotti = (e: Evento, lang: Lang) =>
   lang === 'it' ? '' : `${nomeCitta(e.city, lang)} ${nomePaese(e.country, lang)} ${nomeCategoria(e.category, lang)}`
+
+// filtro di categoria: la sua, quelle in piu' scelte nella scheda evento, o sempre se «Sempre visibile» (28.10.2026)
+const passaCategoria = (e: Evento, cats: string[]) =>
+  !cats.length || !!e.sempreVisibile || cats.includes(e.category || '') || !!e.categorieExtra?.some(c => cats.includes(c))
 
 type SceltaFiltri = { q: string; cats: string[]; paesi: string[]; citta: string[] }
 
