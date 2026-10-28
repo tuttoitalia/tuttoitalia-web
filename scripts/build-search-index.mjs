@@ -169,6 +169,8 @@ console.log('indice-404.json: elenco per la pagina 404')
         d: e.date || '',
         f: ((e.endISO || '').slice(0, 10) || e.date || ''), // ultimo giorno: serve a dire "in programma"
         cy: e.city || '',
+        // paese (nome italiano): bandiera e filtro per paese nella pagina Ricerca (28.10.2026)
+        ...(e.country ? { p: e.country } : {}),
         // locale e biglietti per la card "In programma" della pagina Ricerca
         v: e.venue || '',
         ...(e.ticketUrl ? { tk: e.ticketUrl } : {}),

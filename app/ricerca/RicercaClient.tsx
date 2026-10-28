@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'
 import { imgW } from '@/lib/img'
 import ChiediChat from '@/components/ChiediChat'
+import { bandieraSrc } from '@/lib/bandiere'
+import { nomePaese } from '@/lib/eventi-i18n'
 
 // Pagina Ricerca (simulazione approvata da Cirano il 22.10.2026). Ogni tipo di risultato ha colore e
 // forma propri: evento IN PROGRAMMA (arancio, card grande con la data, sempre in cima, il piu' vicino
@@ -15,7 +17,7 @@ import ChiediChat from '@/components/ChiediChat'
 // Dati: /search-index.json (articoli), /search-eventi.json (eventi), /ricerca-gallerie-<lingua>.json.
 
 type Art = { s: string; t: string; c: string; d: string; l: string; i: string; k?: string }
-type Ev = { s: string; u: string; t: string; d: string; f: string; cy: string; v?: string; tk?: string; so?: number; l: string; i: string; k: string }
+type Ev = { s: string; u: string; t: string; d: string; f: string; cy: string; p?: string; v?: string; tk?: string; so?: number; l: string; i: string; k: string }
 type Gal = { u: string; a: string | null; t: string; d: string; n: number; cy: string; f: string[]; k: string }
 type Voce =
   | { k: 'a'; d: string; a: Art; g?: Gal }
@@ -33,7 +35,7 @@ const L: Record<Lang, {
   oggi: string; domani: string; tra: (n: number) => string; biglietti: string; dettagli: string; esaurito: string
   apriGalleria: string; guardaFoto: string; foto: string; altri: string
   nessuno: string; nessunoSub: string; nessunFuturo: string; nessunFuturoSub: string; scrivi: string; scriviSub: string
-  chiedi: string; chiediSub: string; legenda: string; locale: string
+  chiedi: string; chiediSub: string; legenda: string; locale: string; paesi: string; tuttiPaesi: string
 }> = {
   it: {
     titolo: 'Ricerca', sub: 'Articoli, eventi e gallerie fotografiche di TuttoItalia, in un solo posto.', ph: 'Artista, evento, città, argomento', cancella: 'Cancella la ricerca', tipi: 'Tipo di risultato',
@@ -44,7 +46,7 @@ const L: Record<Lang, {
     nessuno: 'Nessun risultato', nessunoSub: 'Prova con un’altra parola, per esempio il nome dell’artista o la città.',
     nessunFuturo: 'Nessun evento in programma', nessunFuturoSub: 'Appena esce una nuova data la trovi qui, in cima ai risultati.',
     scrivi: 'Cosa stai cercando?', scriviSub: 'Scrivi almeno due lettere: un artista, una città, un locale o un argomento.',
-    chiedi: 'Hai una domanda?', chiediSub: 'Scrivila come la diresti a un amico: rispondiamo con gli articoli e gli eventi del sito.', legenda: 'I colori dei risultati', locale: 'it-CH',
+    chiedi: 'Hai una domanda?', chiediSub: 'Scrivila come la diresti a un amico: rispondiamo con gli articoli e gli eventi del sito.', legenda: 'I colori dei risultati', locale: 'it-CH', paesi: 'Paese', tuttiPaesi: 'Tutti i paesi',
   },
   de: {
     titolo: 'Suche', sub: 'Artikel, Veranstaltungen und Fotogalerien von TuttoItalia an einem Ort.', ph: 'Künstler, Event, Stadt, Thema', cancella: 'Suche löschen', tipi: 'Art des Ergebnisses',
@@ -55,7 +57,7 @@ const L: Record<Lang, {
     nessuno: 'Keine Ergebnisse', nessunoSub: 'Versuch es mit einem anderen Wort, zum Beispiel dem Namen des Künstlers oder der Stadt.',
     nessunFuturo: 'Keine kommenden Events', nessunFuturoSub: 'Sobald ein neues Datum bekannt ist, steht es hier ganz oben.',
     scrivi: 'Was suchst du?', scriviSub: 'Schreib mindestens zwei Buchstaben: einen Künstler, eine Stadt, ein Lokal oder ein Thema.',
-    chiedi: 'Hast du eine Frage?', chiediSub: 'Schreib sie so, wie du sie einem Freund stellen würdest: Wir antworten mit den Artikeln und Events der Seite.', legenda: 'Die Farben der Ergebnisse', locale: 'de-CH',
+    chiedi: 'Hast du eine Frage?', chiediSub: 'Schreib sie so, wie du sie einem Freund stellen würdest: Wir antworten mit den Artikeln und Events der Seite.', legenda: 'Die Farben der Ergebnisse', locale: 'de-CH', paesi: 'Land', tuttiPaesi: 'Alle Länder',
   },
   fr: {
     titolo: 'Recherche', sub: 'Articles, événements et galeries photos de TuttoItalia, au même endroit.', ph: 'Artiste, événement, ville, sujet', cancella: 'Effacer la recherche', tipi: 'Type de résultat',
@@ -66,7 +68,7 @@ const L: Record<Lang, {
     nessuno: 'Aucun résultat', nessunoSub: 'Essaie un autre mot, par exemple le nom de l’artiste ou la ville.',
     nessunFuturo: 'Aucun événement à venir', nessunFuturoSub: 'Dès qu’une nouvelle date sort, tu la trouves ici, en haut des résultats.',
     scrivi: 'Que cherches-tu ?', scriviSub: 'Écris au moins deux lettres : un artiste, une ville, un lieu ou un sujet.',
-    chiedi: 'Vous avez une question ?', chiediSub: 'Écrivez-la comme à un ami : nous répondons avec les articles et les événements du site.', legenda: 'Les couleurs des résultats', locale: 'fr-CH',
+    chiedi: 'Vous avez une question ?', chiediSub: 'Écrivez-la comme à un ami : nous répondons avec les articles et les événements du site.', legenda: 'Les couleurs des résultats', locale: 'fr-CH', paesi: 'Pays', tuttiPaesi: 'Tous les pays',
   },
   en: {
     titolo: 'Search', sub: 'TuttoItalia articles, events and photo galleries in one place.', ph: 'Artist, event, city, topic', cancella: 'Clear search', tipi: 'Result type',
@@ -77,7 +79,7 @@ const L: Record<Lang, {
     nessuno: 'No results', nessunoSub: 'Try another word, for example the artist’s name or the city.',
     nessunFuturo: 'No upcoming events', nessunFuturoSub: 'As soon as a new date is out, you will find it here, at the top.',
     scrivi: 'What are you looking for?', scriviSub: 'Type at least two letters: an artist, a city, a venue or a topic.',
-    chiedi: 'Have a question?', chiediSub: 'Ask it the way you would ask a friend: we answer with the articles and events on the site.', legenda: 'Result colours', locale: 'en-GB',
+    chiedi: 'Have a question?', chiediSub: 'Ask it the way you would ask a friend: we answer with the articles and events on the site.', legenda: 'Result colours', locale: 'en-GB', paesi: 'Country', tuttiPaesi: 'All countries',
   },
 }
 
@@ -99,6 +101,8 @@ export default function RicercaClient() {
   const [q, setQ] = useState('')
   const [tipo, setTipo] = useState<Tipo>('tutto')
   const [quanti, setQuanti] = useState(PASSO)
+  // filtro per paese degli eventi (compare da solo se gli eventi trovati sono in piu' paesi)
+  const [paese, setPaese] = useState('')
   // ?q=parola nell'indirizzo (redirect delle vecchie pagine Webflow, link esterni)
   useEffect(() => {
     try { const v = new URLSearchParams(window.location.search).get('q'); if (v) setQ(v) } catch { /* niente */ }
@@ -109,7 +113,7 @@ export default function RicercaClient() {
       if (q.trim()) u.searchParams.set('q', q.trim()); else u.searchParams.delete('q')
       window.history.replaceState(null, '', u.toString())
     } catch { /* niente */ }
-    setTipo('tutto'); setQuanti(PASSO)
+    setTipo('tutto'); setQuanti(PASSO); setPaese('')
   }, [q])
   const [dati, setDati] = useState<{ art: Art[]; ev: Ev[]; gal: Gal[] } | null>(null)
   // Quando c'è una conversazione in corso la chat occupa tutta la pagina e la ricerca si nasconde
@@ -149,7 +153,12 @@ export default function RicercaClient() {
     const gal = filtra(dati.gal, g => g.k)
 
     const fine = (e: Ev) => (e.f || e.d || '').slice(0, 10)
-    const fut = ev.filter(e => fine(e) >= oggi).sort((a, b) => a.d.localeCompare(b.d))
+    // paesi degli eventi trovati, col numero: il filtro per paese si apre da solo se sono almeno due
+    const perPaese = new Map<string, number>()
+    for (const e of ev) if (e.p) perPaese.set(e.p, (perPaese.get(e.p) || 0) + 1)
+    const paesi = [...perPaese].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))
+    const evF = paese ? ev.filter(e => e.p === paese) : ev
+    const fut = evF.filter(e => fine(e) >= oggi).sort((a, b) => a.d.localeCompare(b.d))
     // la galleria di un articolo trovato sta nella sua riga, anche se la parola non e' nella galleria
     const galPerArt = new Map(dati.gal.filter(g => g.a).map(g => [g.a!, g]))
     const voci: Voce[] = []
@@ -160,10 +169,10 @@ export default function RicercaClient() {
       voci.push({ k: 'a', d: (a.d || '').slice(0, 10), a, g })
     }
     for (const g of gal) if (!dentro.has(g.u)) voci.push({ k: 'g', d: g.d, g })
-    for (const e of ev) if (fine(e) < oggi) voci.push({ k: 'p', d: (e.d || '').slice(0, 10), e })
+    for (const e of evF) if (fine(e) < oggi) voci.push({ k: 'p', d: (e.d || '').slice(0, 10), e })
     voci.sort((x, y) => y.d.localeCompare(x.d))
-    return { fut, voci }
-  }, [dati, q, oggi])
+    return { fut, voci, paesi }
+  }, [dati, q, oggi, paese])
 
   const fmt = (n: number) => n.toLocaleString(t.locale)
   const dataL = (d: string) => (d ? g12(d).toLocaleDateString(t.locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '')
@@ -183,6 +192,11 @@ export default function RicercaClient() {
       <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#e3f1e8] text-[#0b7a3b] dark:bg-[#163222] dark:text-[#4fc07d] font-sans font-bold text-[14px] px-2.5 py-1.5">{Ico.cam()}{testo} · {fmt(g.n)} {t.foto}</span>
     </span>
   )
+  // bandiera del paese, piccola, dopo la data
+  const bandiera = (e: Ev) => {
+    const src = bandieraSrc(e.p)
+    return src ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt={nomePaese(e.p, lang)} title={nomePaese(e.p, lang)} width={18} height={13} className="inline-block align-[-1px] ml-1.5 w-[18px] h-[13px] rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(0,0,0,.12)]" /> : null
+  }
   const etichetta = 'inline-flex items-center gap-1.5 font-barlow font-bold text-[14px] tracking-[.08em] uppercase'
   const titoloRiga = 'block font-barlow font-semibold text-ink text-[19px] sm:text-[21px] leading-[1.1] mt-0.5 mb-1 [text-wrap:balance] group-hover:text-primary'
   const griglia = 'grid grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[120px_minmax(0,1fr)] gap-3 sm:gap-4'
@@ -239,7 +253,7 @@ export default function RicercaClient() {
           <span className="min-w-0 block">
             <span className={`${etichetta} text-[#6b7079] dark:text-[#969ca6]`}>{Ico.ora()}{t.passato}</span>
             <span className="block font-barlow font-semibold text-ink text-[19px] leading-[1.1] mt-0.5 group-hover:text-primary">{e.t}</span>
-            <span className="block font-sans text-[14px] text-meta mt-0.5">{[e.v, cittaOk(e.cy), dataL(e.d)].filter(Boolean).join(' · ')}</span>
+            <span className="block font-sans text-[14px] text-meta mt-0.5">{[e.v, cittaOk(e.cy), dataL(e.d)].filter(Boolean).join(' · ')}{bandiera(e)}</span>
           </span>
         </Link>
       )
@@ -260,7 +274,7 @@ export default function RicercaClient() {
           {Ico.cal()}{t.inProgramma} · {tra(e.d)}
         </span>
         <Link href={e.u} className="font-barlow font-bold text-ink text-[23px] sm:text-[26px] leading-[1.05] hover:text-primary after:absolute after:inset-0 after:content-['']">{e.t}</Link>
-        <span className="font-sans text-[15px] text-corpo">{[e.v, cittaOk(e.cy), dataL(e.d)].filter(Boolean).join(' · ')}</span>
+        <span className="font-sans text-[15px] text-corpo">{[e.v, cittaOk(e.cy), dataL(e.d)].filter(Boolean).join(' · ')}{bandiera(e)}</span>
         <span className="relative z-[1] flex flex-wrap gap-2 mt-1.5">
           {e.so ? <span className="inline-flex items-center rounded-full border-2 border-line px-4 py-1.5 font-barlow font-bold text-[16px] text-meta">{t.esaurito}</span>
             : e.tk ? <a href={e.tk} target="_blank" rel="noopener sponsored" className="inline-flex items-center rounded-full px-4 py-1.5 font-barlow font-bold text-[16px] text-white border-2" style={{ background: ARANCIO, borderColor: ARANCIO }}>{t.biglietti}</a> : null}
@@ -306,6 +320,23 @@ export default function RicercaClient() {
                 {l} <b className={`tabular-nums ${tipo === k ? 'text-page' : 'text-meta'}`}>{fmt(conta[k])}</b>
               </button>
             ))}
+          </div>
+        )}
+        {ris && ris.paesi.length > 1 && (
+          <div role="group" aria-label={t.paesi} className="flex items-center gap-2 mt-2.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">
+            <span className="shrink-0 font-barlow font-bold uppercase tracking-[.06em] text-[13px] text-meta mr-0.5">{t.paesi}</span>
+            {[['', 0] as [string, number], ...ris.paesi].map(([p, n]) => {
+              const on = paese === p, src = p ? bandieraSrc(p) : null
+              return (
+                <button key={p || 'tutti'} type="button" onClick={() => { setPaese(p); setQuanti(PASSO) }} aria-pressed={on}
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-sans font-semibold text-[14px] ${on ? 'bg-ink border-ink text-page' : 'bg-card border-line text-ink hover:border-ink'}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {src && <img src={src} alt="" width={18} height={13} className="w-[18px] h-[13px] rounded-[2px] object-cover shadow-[0_0_0_1px_rgba(0,0,0,.12)]" />}
+                  {p ? nomePaese(p, lang) : t.tuttiPaesi}
+                  {p && <b className={`tabular-nums font-semibold ${on ? 'text-page' : 'text-meta'}`}>{fmt(n)}</b>}
+                </button>
+              )
+            })}
           </div>
         )}
       </section>
