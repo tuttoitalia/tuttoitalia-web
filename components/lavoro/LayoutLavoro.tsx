@@ -71,7 +71,7 @@ export function FasciaLavoro({ titolo, sotto, cta, href, onClick }: { titolo: st
 export function ColonneLavoro({ filtri, children }: { filtri: ReactNode; children: ReactNode }) {
   return (
     <div className="lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-9 lg:items-start">
-      <aside className="mb-6 lg:mb-0 lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)] grid gap-5">{filtri}</aside>
+      <aside className="mb-6 lg:mb-0 lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)] grid grid-cols-[minmax(0,1fr)] gap-5 min-w-0 [&>*]:min-w-0">{filtri}</aside>
       <div className="min-w-0">{children}</div>
     </div>
   )
