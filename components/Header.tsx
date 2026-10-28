@@ -24,6 +24,7 @@ import MenuMobile from './MenuMobile'
 import { BASE_CONC } from '@/components/concorsi/lingua'
 import { personalizzaVoci, scorciatoieScelte } from '@/lib/impostazioni'
 import type React from 'react'
+import { dentroSchermo } from '@/lib/dentro-schermo'
 
 const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
   { code: 'it', label: 'Italiano', href: '/', flag: '/flags/it.png' },
@@ -147,7 +148,7 @@ export default function Header() {
                 <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
               </button>
               {langOpen && (
-                <div className="absolute right-0 top-full mt-2 z-50 bg-card border border-line shadow-lg py-1 min-w-[150px]">
+                <div ref={dentroSchermo} className="absolute right-0 top-full mt-2 z-50 bg-card border border-line shadow-lg py-1 min-w-[150px]">
                   {LANGS.map(l => (
                     // Stessa pagina nell'altra lingua, subito e senza ricaricare: porta con se' la ricerca,
                     // i filtri e la posizione (?q=..., #...), 21.10.2026

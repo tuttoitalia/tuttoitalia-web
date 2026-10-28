@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { TS } from './testi-scheda'
+import { dentroSchermo } from '@/lib/dentro-schermo'
 
 // Azioni della testata: aggiungi al calendario (Google oppure file .ics per Apple e Outlook)
 // e condividi: una tendina come quella del calendario (WhatsApp, Facebook, email, copia del link),
@@ -115,7 +116,7 @@ export default function AzioniEvento({ lang, titolo, url, luogo, data, ora, dett
             {t.calendario}
           </button>
           {aperto === 'cal' && (
-            <div role="menu" className={menu}>
+            <div role="menu" ref={dentroSchermo} className={menu}>
               {google && <a role="menuitem" href={google} target="_blank" rel="noopener noreferrer" className={voce} onClick={() => setAperto(null)}>{t.googleCal}</a>}
               <button role="menuitem" type="button" className={voce} onClick={scaricaIcs}>{t.fileIcs}</button>
             </div>
@@ -129,7 +130,7 @@ export default function AzioniEvento({ lang, titolo, url, luogo, data, ora, dett
         </button>
         {aperto === 'share' && (
           // allineata a destra del pulsante: sul telefono «Condividi» sta a destra e la tendina non esce dallo schermo
-          <div role="menu" className={menu.replace('left-0', 'right-0')}>
+          <div role="menu" ref={dentroSchermo} className={menu.replace('left-0', 'right-0')}>
             <a role="menuitem" href={`https://wa.me/?text=${encodeURIComponent(`${titolo}: ${url}`)}`} target="_blank" rel="noopener noreferrer" className={voce} onClick={() => setAperto(null)}>{t.whatsapp}</a>
             <a role="menuitem" href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className={voce} onClick={() => setAperto(null)}>Facebook</a>
             <a role="menuitem" href={`mailto:?subject=${encodeURIComponent(titolo)}&body=${encodeURIComponent(`${dettagli}

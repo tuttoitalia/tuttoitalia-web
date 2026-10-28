@@ -9,6 +9,7 @@ import { ACCESSO_MEMBRI } from '@/lib/flags'
 import AccessoModale, { TESTI_ACCESSO, type MotivoAccesso } from './AccessoModale'
 import Avatar from './Avatar'
 import { avviaPresenza, dimenticaProfilo, profiloSalvato, salvaProfilo, type ProfiloMembro } from '@/lib/presenza'
+import { dentroSchermo } from '@/lib/dentro-schermo'
 
 // Foto profilo e stato online nel menu (Cirano, 25.10.2026, lib/presenza.ts)
 const TP: Record<Lang, { online: string; nascosto: string; foto: string; mostra: string }> = {
@@ -124,7 +125,7 @@ export default function AccountMenu({ lang }: { lang: string }) {
             <span className="hidden sm:inline max-w-[120px] truncate">{membro.nome.split(' ')[0] || membro.nome}</span>
           </button>
           {menu && (
-            <div className="absolute right-0 top-full mt-2 z-[60] bg-card border border-line shadow-lg rounded-xl py-1 w-[290px] max-w-[calc(100vw-24px)]">
+            <div ref={dentroSchermo} className="absolute right-0 top-full mt-2 z-[60] bg-card border border-line shadow-lg rounded-xl py-1 w-[290px] max-w-[calc(100vw-24px)]">
               <div className="flex items-center gap-3 px-4 py-3 border-b border-line">
                 <Avatar nome={membro.nome} foto={profilo?.foto} stato={profilo?.mostraOnline === false ? null : 'online'} size={48} />
                 <div className="min-w-0">
