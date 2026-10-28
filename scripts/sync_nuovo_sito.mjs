@@ -155,8 +155,8 @@ function convert(r) {
     ...(cardFocus(r.foto_meta?.card) ? { card_focus: cardFocus(r.foto_meta?.card) } : {}),
     // quanto alzare la foto nella card verticale (foto_meta.card.alza, 0-40 %): components/DallaTuaRegione.tsx
     ...(Number(r.foto_meta?.card?.alza) > 0 ? { card_alza: Math.min(40, Math.round(Number(r.foto_meta.card.alza))) } : {}),
-    // quanto alzare la foto nella card grande di «Articoli correlati» (foto_meta.card.alza_rel, 0-40 %): app/news/[slug]/page.tsx
-    ...(Number(r.foto_meta?.card?.alza_rel) > 0 ? { card_alza_rel: Math.min(40, Math.round(Number(r.foto_meta.card.alza_rel))) } : {}),
+    // foto della card grande di «Articoli correlati» alzata (+) o abbassata (-), -40..40 %: app/news/[slug]/page.tsx
+    ...(Number(r.foto_meta?.card?.alza_rel) ? { card_alza_rel: Math.max(-40, Math.min(40, Math.round(Number(r.foto_meta.card.alza_rel)))) } : {}),
   }
 }
 

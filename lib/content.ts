@@ -75,7 +75,7 @@ export type Articolo = {
   card_focus?: { x: number; y: number } | null
   /** Foto alzata nella card verticale (0-40 % dell'altezza), sotto il bordo specchiato e sfocato */
   card_alza?: number | null
-  /** quanto alzare la foto nella card grande di «Articoli correlati» (0-40 %) */
+  /** foto della card grande di «Articoli correlati»: alzata (+) o abbassata (-), -40..40 % */
   card_alza_rel?: number | null
   /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
   focus_image?: Focus | null
