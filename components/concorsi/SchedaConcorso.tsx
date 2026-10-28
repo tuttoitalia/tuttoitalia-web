@@ -74,7 +74,8 @@ const immagineSocial = (c: ConcorsoPubblico, immagineEvento: string | null): str
 // ne teneva una sola («ha scelto una pagina canonica diversa»). La parola della lingua davanti le distingue.
 const PAROLA_CONCORSO: Record<LangConc, string> = { it: 'Concorso', de: 'Gewinnspiel', fr: 'Concours', en: 'Contest' }
 function titoloInLingua(it: ConcorsoPubblico, c: ConcorsoPubblico, lang: LangConc): string {
-  if (c.seo_title) return c.seo_title
+  // un seo_title uguale al titolo (import da Base44: «Il Volo») non e' una scelta della redazione
+  if (c.seo_title && c.seo_title.trim().toLowerCase() !== c.titolo.trim().toLowerCase()) return c.seo_title
   const base = titoloPagina({ ...it, seo_title: null }, lang)
   const t = base === it.titolo ? c.titolo : base.replace(it.titolo, c.titolo)
   const parola = PAROLA_CONCORSO[lang]
