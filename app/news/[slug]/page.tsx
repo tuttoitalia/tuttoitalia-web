@@ -1,6 +1,7 @@
 import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { titoloStretto } from '@/lib/impostazioni' // titoli brevi anche negli articoli correlati (Cirano, 28.10.2026)
 import { type BoxCtaDati, tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
 import { eventiPathL } from '@/lib/eventi-i18n'
@@ -564,7 +565,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       <span className="block font-sans font-bold text-[10.5px] leading-none tracking-[.1em] uppercase text-[#ff9aa8]">
                         {[r.category_name?.replace(/\s*\([^)]*\)\s*$/, ''), fmtData(r.date, r.lang)].filter(Boolean).join(' · ')}
                       </span>
-                      <span className="block font-cooper font-bold text-[15.5px] leading-[1.25] mt-1.5 line-clamp-3">{r.title}</span>
+                      <span className="block font-cooper font-bold text-[15.5px] leading-[1.25] mt-1.5 line-clamp-3">{titoloStretto(r)}</span>
                     </span>
                   </Link>
                 ))}
@@ -582,7 +583,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                             {r.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
                           </span>
                         )}
-                        <span className="block font-cooper font-semibold text-[14.5px] leading-[1.3] text-ink mt-1.5 line-clamp-3 group-hover:text-primary transition-colors">{r.title}</span>
+                        <span className="block font-cooper font-semibold text-[14.5px] leading-[1.3] text-ink mt-1.5 line-clamp-3 group-hover:text-primary transition-colors">{titoloStretto(r)}</span>
                         <span className="block font-sans text-[12px] text-meta mt-1">{fmtData(r.date, r.lang)}</span>
                       </span>
                       {(r.image || r.thumb) && (
