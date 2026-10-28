@@ -102,6 +102,23 @@ estrai() {
   rm -f "$zip" "$nomi" "$nomi.file" "$nomi.dir" "$nomi.ris" "$nomi.pag" "$st.man"
   echo "OK $((ris + pag)) file in $(( $(date +%s) - t0 )) s, $tolti pagine d'archivio tolte" > "$st.stato"
   echo "$(ora) $(cat "$st.stato")" >> "$st.log"
+  svuota_cloudflare "$st.log"
+}
+
+# www.tuttoitalia.ch passa da Cloudflare (dal 28.10.2026, contro il 429 di Hostpoint): le pagine
+# restano in cache fino a 4 ore, quindi dopo OGNI pubblicazione riuscita si svuota la cache.
+# Token con il solo permesso Cache Purge sulla zona tuttoitalia.ch in ~/.cloudflare-purge (chmod 600).
+svuota_cloudflare() {
+  local log=$1 tok risp
+  [ -s "$HOME/.cloudflare-purge" ] || { echo "$(ora) cache Cloudflare: token assente, salto" >> "$log"; return 0; }
+  tok=$(tr -d ' \r\n' < "$HOME/.cloudflare-purge")
+  for tentativo in 1 2 3; do
+    risp=$(curl -s -m 30 -X POST "https://api.cloudflare.com/client/v4/zones/3ac9f5e7d4e363458a4ca2df005abbaf/purge_cache" \
+      -H "Authorization: Bearer $tok" -H "Content-Type: application/json" -d '{"purge_everything":true}')
+    case "$risp" in *'"success":true'*) echo "$(ora) cache Cloudflare svuotata" >> "$log"; return 0 ;; esac
+    sleep 5
+  done
+  echo "$(ora) cache Cloudflare NON svuotata: $risp" >> "$log"
 }
 
 # Svuota la coda in ordine di arrivo. Gira sotto lockf: una sola estrazione alla volta; chi
