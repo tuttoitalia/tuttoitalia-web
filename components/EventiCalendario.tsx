@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { createContext, useContext } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { TE, LOCALE, eventoPathL, dataConGiornoEv, dataRigaEv, meseAnnoEv, oraEv, nomeCitta, nomeCittaFiltro, nomePaese, nomeCategoria, luogoEv } from '@/lib/eventi-i18n'
+import LinkBreveRicerca from '@/components/eventi/LinkBreveRicerca'
 import { bandieraSrc } from '@/lib/bandiere'
 import { stileFotoCentrata } from '@/lib/foto-focus'
 import { imgProps, sizesCover } from '@/lib/img'
@@ -351,6 +352,10 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
           )}
         </button>
       </div>
+
+      {/* Link breve della ricerca: solo per lo staff collegato (components/eventi/LinkBreveRicerca.tsx) */}
+      <LinkBreveRicerca q={q} lang={lang} risultati={filtrati.length}
+        foto={[...new Set(filtrati.map(e => e.image).filter((u): u is string => !!u))]} />
 
       {filtriAperti && (
         <FinestraFiltri lang={lang} categorie={categorie} paesi={paesi} citta={citta} eventi={eventi}

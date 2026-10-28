@@ -30,6 +30,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 #     END e non L: con L Apache rileggeva le regole con link-breve.php e la 1b mandava l'apex
 #     a www.tuttoitalia.ch/link-breve.php?t=..., un passaggio in piu' con l'indirizzo tecnico.
 RewriteRule ^(n|e)/([0-9a-zA-Z-]{3,60})/?$ link-breve.php?t=$1&c=$2 [END]
+# Link brevi delle ricerche nel calendario eventi (28.10.2026): tuttoitalia.ch/r/<nome>, dati e foto
+#     dell'anteprima dal gestionale (Regia del sito > Link brevi), vedi link-ricerca.php.
+RewriteRule ^r/([0-9a-zA-Z-]{1,60})/?$ link-ricerca.php?c=$1 [END]
 
 # 1b) Forza www SOLO dall'apex tuttoitalia.ch (NON dai sottodomini come anteprima,
 #     altrimenti l'anteprima verrebbe rimbalzata al vecchio sito Webflow).
