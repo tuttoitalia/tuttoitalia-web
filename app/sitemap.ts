@@ -236,5 +236,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       }))
     })
   } catch { artisti = [] }
-  return [...statiche, ...rubriche, ...archivio, ...eventiLingue, ...artisti, ...tag, ...articoli].filter(e => !visti.has(e.url) && !!visti.add(e.url))
+  return [...statiche, ...rubriche, ...archivio, ...eventiLingue, ...artisti, ...tag, ...articoli]
+    .filter(e => !visti.has(e.url) && !!visti.add(e.url))
+    .map(e => (e.images ? { ...e, images: e.images.map(xmlSicuro) } : e))
+}
+
+// Next scrive <image:loc> così com'è: una "&" nuda (img.php?u=...&w=480) rendeva
+// illeggibile l'intera sitemap per Google, "Errore analisi" con 0 pagine (27.10.2026).
+function xmlSicuro(u: string): string {
+  return u.replace(/&(?!(amp|lt|gt|quot|apos|#\d+);)/g, '&amp;').replace(/</g, '%3C').replace(/>/g, '%3E')
 }
