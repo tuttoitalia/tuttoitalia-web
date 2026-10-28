@@ -575,8 +575,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       // foto piu' grandi del 15% (20.10.2026): da 64 a 74 px. La misura sta
                       // in due posti, la colonna della griglia e il riquadro: vanno cambiate
                       // insieme, altrimenti resta una fessura vuota a destra.
-                      className="group grid grid-cols-[26px_minmax(0,1fr)_74px] gap-3 items-start -mx-2.5 px-2.5 py-3 rounded-xl transition-colors hover:bg-[#f3f1ec] dark:hover:bg-white/5">
-                      <span aria-hidden className="font-cooper font-extrabold text-[26px] leading-none text-primary pt-0.5">{k + 2}</span>
+                      // senza numeri, con una riga sottile fra un articolo e l'altro (Cirano, 28.10.2026)
+                      className={`group grid grid-cols-[minmax(0,1fr)_74px] gap-3 items-start py-3.5 border-line transition-colors ${k > 0 ? 'border-t' : ''}`}>
                       <span className="block min-w-0">
                         {r.category_name && (
                           <span className="inline-block rounded-md bg-[#fdecef] dark:bg-primary/20 px-2 py-1 font-sans font-bold text-[10px] leading-none tracking-[.08em] uppercase text-primary">
