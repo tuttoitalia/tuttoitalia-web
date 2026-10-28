@@ -9,6 +9,7 @@ import { leggiMembro } from '@/lib/membro'
 import { caricaFoto } from '@/lib/community'
 import { profiloSalvato, salvaProfilo, type ProfiloMembro } from '@/lib/presenza'
 import Avatar from '@/components/Avatar'
+import RitaglioFoto from './RitaglioFoto'
 
 const T: Record<Lang, { titolo: string; sotto: string; carica: string; cambia: string; togli: string; mostra: string; mostraSub: string; err: string; attesa: string; caricando: string }> = {
   it: { titolo: 'Foto profilo', sotto: 'La vedono gli altri membri accanto ai tuoi commenti e nei messaggi.', carica: 'Carica una foto', cambia: 'Cambia foto', togli: 'Togli la foto', mostra: 'Mostra agli altri membri quando sono online', mostraSub: 'Se lo spegni, non vedi nemmeno tu lo stato degli altri.', err: 'Foto non salvata, riprova.', attesa: 'Funzione in attivazione, riprova tra poco.', caricando: 'Caricamento…' },
@@ -24,6 +25,8 @@ export default function FotoProfilo({ nome }: { nome: string }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const input = useRef<HTMLInputElement>(null)
+  // la foto scelta si ritaglia prima di caricarla (RitaglioFoto, 28.10.2026)
+  const [daRitagliare, setDaRitagliare] = useState<File | null>(null)
 
   useEffect(() => {
     setP(profiloSalvato())
@@ -34,8 +37,12 @@ export default function FotoProfilo({ nome }: { nome: string }) {
 
   const token = () => leggiMembro()?.token || ''
 
-  async function scegli(f: File | undefined) {
-    if (!f) return
+  function scegli(f: File | undefined) {
+    if (input.current) input.current.value = ''
+    if (f) { setErr(''); setDaRitagliare(f) }
+  }
+  async function carica(f: File) {
+    setDaRitagliare(null)
     setBusy(true); setErr('')
     try {
       const url = await caricaFoto(f, 'membri')
@@ -64,6 +71,7 @@ export default function FotoProfilo({ nome }: { nome: string }) {
           {p?.foto && <button type="button" className={btn} disabled={busy} onClick={togli}>{t.togli}</button>}
         </div>
         <input ref={input} type="file" accept="image/*" className="hidden" onChange={e => scegli(e.target.files?.[0])} />
+        {daRitagliare && <RitaglioFoto file={daRitagliare} lang={L} onAnnulla={() => setDaRitagliare(null)} onFatto={carica} />}
       </div>
       {err && <p className="px-5 sm:px-6 pb-4 font-sans text-[14px] text-[#b91c1c]">{err}</p>}
       {p && (
