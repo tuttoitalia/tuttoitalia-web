@@ -82,7 +82,8 @@ export function metadataFoto(lang: Lang): Metadata {
   return {
     title: t.title, description: desc,
     alternates: { canonical: `${B}${PERCORSO[lang]}`, languages: HREF },
-    openGraph: { title: t.title.replace(/ \| TuttoItalia$/, ''), description: desc, url: `${B}${PERCORSO[lang]}`, type: 'website', locale: OG[lang] },
+    // anteprima social: la copertina della galleria piu' recente (prima non c'era nessuna immagine, 28.10.2026)
+    openGraph: { title: t.title.replace(/ \| TuttoItalia$/, ''), description: desc, url: `${B}${PERCORSO[lang]}`, type: 'website', locale: OG[lang], siteName: 'tuttoItalia.ch', images: [tutteLeFoto(lang).find(v => v.copertina)?.copertina || `${B}/og/tuttoitalia.png`] },
   }
 }
 

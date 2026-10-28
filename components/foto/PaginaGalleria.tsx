@@ -73,6 +73,13 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
   for (const u of g.foto) for (const p of paroleFoto(u)) conta.set(p, (conta.get(p) || 0) + 1)
   const paroleGalleria = [...new Set([...g.tag.map(x => x.name), ...[...conta].sort((x, y) => y[1] - x[1]).map(([p]) => p)])].slice(0, 20)
   const luoghi = g.citta.map(c => ({ '@type': 'Place', name: c, address: { '@type': 'PostalAddress', addressLocality: c, addressCountry: 'CH' } }))
+  // fotografi della galleria: dal registro (con la loro pagina) o il nome scritto nell'articolo
+  const fotografiReg = g.fotografi.map(sl => fotografoBySlug(sl)).filter((x): x is NonNullable<typeof x> => !!x)
+  const nomiFotografi = fotografiReg.length ? fotografiReg.map(x => x.nome).join(', ') : (g.fotografo || '')
+  const autoreFoto = fotografiReg.length
+    ? (fotografiReg.length === 1 ? { '@type': 'Person', name: fotografiReg[0].nome, url: `${B}${fotografoPath(g.fotografi[0], lang)}` } : fotografiReg.map((x, k) => ({ '@type': 'Person', name: x.nome, url: `${B}${fotografoPath(g.fotografi[k], lang)}` })))
+    : g.fotografo ? { '@type': 'Person', name: g.fotografo } : null
+  const crediti = nomiFotografi ? `${nomiFotografi} / tuttoItalia.ch` : 'tuttoItalia.ch'
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'ImageGallery', name: g.titolo, url, inLanguage: LOCALE[lang],
@@ -84,7 +91,21 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
       publisher: { '@type': 'NewsMediaOrganization', '@id': 'https://www.tuttoitalia.ch/#organization', name: 'tuttoItalia.ch', url: B },
       ...(g.articolo ? { isPartOf: { '@type': 'WebPage', '@id': `${B}${g.articolo}`, url: `${B}${g.articolo}` } } : {}),
       numberOfItems: g.foto.length,
-      image: g.foto.slice(0, 100).map((f, i) => ({ '@type': 'ImageObject', contentUrl: f, caption: didascalia(i), ...(paroleFoto(f).length ? { keywords: paroleFoto(f).join(', ') } : {}), ...(g.fotografo ? { creator: { '@type': 'Person', name: g.fotografo } } : {}) })),
+      // ogni foto con autore (la pagina del fotografo, se e' nel registro), crediti, copyright e licenza:
+      // Google Immagini mostra «Crediti» e il badge «Con licenza», le AI citano la fonte (28.10.2026)
+      image: g.foto.slice(0, 100).map((f, i) => ({
+        '@type': 'ImageObject', contentUrl: f, url: f, caption: didascalia(i), name: didascalia(i),
+        ...(i === 0 ? { representativeOfPage: true } : {}),
+        ...(paroleFoto(f).length ? { keywords: paroleFoto(f).join(', ') } : {}),
+        ...(autoreFoto ? { creator: autoreFoto } : {}),
+        creditText: crediti,
+        copyrightNotice: `© ${(g.data || '').slice(0, 4) || new Date().getFullYear()} tuttoItalia.ch${nomiFotografi ? `, ${nomiFotografi}` : ''}`,
+        copyrightHolder: { '@id': 'https://www.tuttoitalia.ch/#organization' },
+        license: `${B}/condizioni`,
+        acquireLicensePage: `${B}/contatti`,
+        ...(g.data ? { datePublished: g.data } : {}),
+        ...(luoghi.length ? { contentLocation: luoghi[0] } : {}),
+      })),
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',

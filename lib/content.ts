@@ -24,6 +24,8 @@ export type Articolo = {
   foto_hero?: Partial<Record<'apertura' | 'card' | 'rubrica' | 'tag', boolean>>
   /** titolo breve per i posti stretti della prima pagina (gestionale, foto_meta.titolo_breve) */
   titolo_breve?: string
+  /** «In breve»: chi, cosa, dove, quando in una o due frasi (gestionale, foto_meta.in_breve) */
+  in_breve?: string
   subtitle: string | null
   body: string | null
   date: string | null

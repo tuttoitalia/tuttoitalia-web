@@ -119,6 +119,10 @@ function corpoConBanner(htmlOriginale: string, lang: string) {
 // Proporzione standard della foto hero (larghezza / altezza).
 const HERO_STANDARD_RATIO = 2.89
 
+
+// etichetta del riquadro «In breve» sotto il sottotitolo
+const IN_BREVE = { it: 'In breve', de: 'Kurz gesagt', fr: 'En bref', en: 'In brief' }
+
 export function generateStaticParams() {
   // Pubblicazione veloce (pubblica-articolo.yml): SOLO_ARTICOLI=slug1,slug2 costruisce solo
   // quegli articoli e le loro traduzioni invece di tutti (circa 6.000 pagine).
@@ -309,6 +313,18 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // migliore comprensione e resa nella ricerca (anche immagini).
   const collaborazione = (a as { collaborazione?: string | null }).collaborazione || null
   const descLd = (a.subtitle || '').slice(0, 250)
+  const inBreve = !lettera ? (a as { in_breve?: string }).in_breve || '' : ''
+  // se il sottotitolo dice gia' le stesse cose (stesse parole per oltre il 60%), il riquadro visibile
+  // sarebbe un doppione: la frase resta solo nei dati strutturati (abstract)
+  const parole = (t: string) => new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w.length > 3))
+  const inBreveVisibile = (() => {
+    if (!inBreve) return false
+    const pb = parole(inBreve), ps = parole(a.subtitle || '')
+    if (!pb.size) return false
+    let comuni = 0
+    for (const w of pb) if (ps.has(w)) comuni++
+    return comuni / pb.size <= 0.6
+  })()
   // ultima modifica vera, scritta da scripts/sync_nuovo_sito.mjs solo per gli articoli nati nel gestionale
   const modificato = (a as { modified?: string | null }).modified
   // una sola galleria per notizia: le versioni de/fr/en mostrano quella dell'articolo italiano (lib/foto.ts)
@@ -335,6 +351,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     mainEntityOfPage: { '@type': 'WebPage', '@id': shareUrl },
     ...(a.category_name ? { articleSection: a.category_name.replace(/\s*\([^)]*\)\s*$/, '') } : {}),
     isAccessibleForFree: true,
+    ...(inBreve ? { abstract: inBreve } : {}),
     ...(keywordsLd.length ? { keywords: keywordsLd.join(', ') } : {}),
   }
 
@@ -416,6 +433,16 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {a.subtitle && (
         <div className="max-w-[860px] mx-auto text-center px-5 sm:px-8 mt-7">
           <p className="font-sans text-[18px] leading-[25px] sm:text-[21px] sm:leading-[29px] text-corpo">{a.subtitle}</p>
+        </div>
+      )}
+      {/* ===== In breve: chi, cosa, dove, quando (gestionale, lib/in-breve.ts). La riga che Google
+              e gli assistenti AI citano; mai sulle lettere dei lettori (28.10.2026) ===== */}
+      {inBreveVisibile && (
+        <div className="max-w-[760px] mx-auto px-5 sm:px-8 mt-5">
+          <p className="in-breve rounded-xl border border-line bg-card px-4 py-3 font-sans text-[16px] leading-[24px] text-ink">
+            <strong className="mr-1.5 font-bold uppercase tracking-[.08em] text-[12px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))]">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</strong>
+            {inBreve}
+          </p>
         </div>
       )}
 

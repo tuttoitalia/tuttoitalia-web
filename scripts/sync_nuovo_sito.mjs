@@ -145,6 +145,13 @@ function convert(r) {
     // gestionale al salvataggio, platform lib/titoli-brevi.ts). Vale solo se scritto dal titolo attuale.
     // Si mostra solo se acceso nella Regia (lib/impostazioni.ts titoloStretto).
     ...(() => { const v = r.foto_meta?.titoli_brevi?.[r.lang]; return v && typeof v.t === 'string' && v.t.trim() && String(v.da || '').trim() === String(r.titolo || '').trim() ? { titolo_breve: v.t.trim().slice(0, 60) } : {} })(),
+    // «In breve» (chi, cosa, dove, quando) scritto dal gestionale, platform lib/in-breve.ts: vale solo se
+    // scritto dal titolo e sottotitolo attuali (stessa impronta del gestionale). 28.10.2026
+    ...(() => {
+      const v = r.foto_meta?.in_breve?.[r.lang]
+      const imp = `${String(r.titolo || '').trim()}|${String(r.sottotitolo || '').trim()}`.replace(/\s+/g, ' ').slice(0, 400)
+      return v && typeof v.t === 'string' && v.t.trim() && v.da === imp ? { in_breve: v.t.trim().slice(0, 300) } : {}
+    })(),
     ...(r.seo_description ? { seo_description: r.seo_description } : {}),
     // Parte della copertina da tenere nella pagina rubrica e nelle pagine tag (foto_meta.rubrica / .tag),
     // scelta nel gestionale. Chiave solo se c'e'.

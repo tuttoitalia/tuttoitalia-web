@@ -42,6 +42,8 @@ export function faqEvento(e: Evento, o: { annullata: boolean; rimandata: boolean
 
   if (e.doors) {
     out.push({ d: 'A che ora aprono le porte?', r: `Le porte aprono alle ${e.doors}${e.time ? `, l'inizio è previsto alle ${e.time}` : ''}.` })
+  } else if (e.time) {
+    out.push({ d: 'A che ora inizia?', r: `L'inizio è previsto alle ${e.time}.` })
   }
   if (e.freeEntry) {
     out.push({ d: 'Serve un biglietto?', r: 'No, l\'ingresso è libero.' })
@@ -52,6 +54,12 @@ export function faqEvento(e: Evento, o: { annullata: boolean; rimandata: boolean
         : 'Presso la biglietteria ufficiale: il link diretto è nel riquadro Biglietti di questa pagina.',
     })
     if (e.price && /\d/.test(e.price)) out.push({ d: 'Quanto costano i biglietti?', r: `Biglietti da ${e.price.trim().replace(/\.$/, '')} nella biglietteria ufficiale.` })
+    // disponibilita' (28.10.2026): la domanda piu' frequente dopo il prezzo
+    if (!e.soldOut) out.push({ d: 'Ci sono ancora biglietti?', r: e.lastTickets ? 'Sì, ma sono gli ultimi: la biglietteria ufficiale segnala pochi posti rimasti.' : 'Sì, al momento dell\'ultimo aggiornamento i biglietti sono in vendita nella biglietteria ufficiale.' })
+  }
+  // come arrivare: indirizzo e percorso su Google Maps nel riquadro Luogo (28.10.2026)
+  if (e.venue && e.address) {
+    out.push({ d: `Come si arriva a ${e.venue}?`, r: `L'indirizzo è ${luogoDi(e).replace(`${e.venue}, `, '')}. Nel riquadro Luogo di questa pagina c'è il link al percorso su Google Maps.` })
   }
   return out.length >= MINIMO ? out : []
 }
@@ -64,6 +72,8 @@ function faqEventoLingua(e: Evento, o: { annullata: boolean; rimandata: boolean 
   const estero = e.country && e.country !== 'Svizzera' ? ` (${nomePaese(e.country, lang)})` : ''
   const prezzo = e.price && /\d/.test(e.price) ? e.price.trim().replace(/\.$/, '') : ''
   const p = e.passato
+  // indirizzo per «come si arriva»: via e citta', senza ripetere il nome della sala
+  const indirizzo = [e.address, e.city && !(e.address || '').includes(e.city) ? nomeCitta(e.city, lang) : null].filter(Boolean).join(', ')
   const h = (ora: string | null | undefined) => (ora || '').replace(':', 'h')
   const T = {
     de: {
@@ -77,6 +87,9 @@ function faqEventoLingua(e: Evento, o: { annullata: boolean; rimandata: boolean 
       dove2: 'Wo gibt es Tickets?', rDove2: e.soldOut ? 'Bei der offiziellen Ticketstelle sind die Tickets ausverkauft.'
         : 'Bei der offiziellen Ticketstelle: Der direkte Link steht im Kasten Tickets auf dieser Seite.',
       costo: 'Wie viel kosten die Tickets?', rCosto: `Tickets ab ${prezzo} in der offiziellen Vorverkaufsstelle.`,
+      inizio: 'Wann beginnt es?', rInizio: `Beginn ist um ${e.time} Uhr.`,
+      dispo: 'Gibt es noch Tickets?', rDispo: e.lastTickets ? 'Ja, aber nur noch wenige: Die offizielle Vorverkaufsstelle meldet die letzten Plätze.' : 'Ja, beim letzten Update waren die Tickets bei der offiziellen Vorverkaufsstelle erhältlich.',
+      arrivo: `Wie komme ich zu ${e.venue}?`, rArrivo: `Die Adresse ist ${indirizzo}. Im Kasten Ort auf dieser Seite steht der Link zur Route auf Google Maps.`,
     },
     fr: {
       quando: `Quand ${p ? 'a eu lieu' : 'a lieu'} ${e.title} ?`,
@@ -89,6 +102,9 @@ function faqEventoLingua(e: Evento, o: { annullata: boolean; rimandata: boolean 
       dove2: 'Où acheter les billets ?', rDove2: e.soldOut ? 'Les billets sont épuisés auprès de la billetterie officielle.'
         : 'Auprès de la billetterie officielle : le lien direct se trouve dans l’encadré Billets de cette page.',
       costo: 'Combien coûtent les billets ?', rCosto: `Billets dès ${prezzo} à la billetterie officielle.`,
+      inizio: 'À quelle heure ça commence ?', rInizio: `Le début est prévu à ${h(e.time)}.`,
+      dispo: 'Reste-t-il des billets ?', rDispo: e.lastTickets ? 'Oui, mais ce sont les derniers : la billetterie officielle signale peu de places restantes.' : 'Oui, lors de la dernière mise à jour, les billets étaient en vente à la billetterie officielle.',
+      arrivo: `Comment se rendre à ${e.venue} ?`, rArrivo: `L’adresse est ${indirizzo}. L’encadré Lieu de cette page contient le lien vers l’itinéraire sur Google Maps.`,
     },
     en: {
       quando: `When ${p ? 'was' : 'is'} ${e.title}?`,
@@ -101,6 +117,9 @@ function faqEventoLingua(e: Evento, o: { annullata: boolean; rimandata: boolean 
       dove2: 'Where can I buy tickets?', rDove2: e.soldOut ? 'Tickets are sold out at the official box office.'
         : 'At the official box office: the direct link is in the Tickets box on this page.',
       costo: 'How much are the tickets?', rCosto: `Tickets from ${prezzo} at the official box office.`,
+      inizio: 'What time does it start?', rInizio: `The show starts at ${e.time}.`,
+      dispo: 'Are tickets still available?', rDispo: e.lastTickets ? 'Yes, but only a few: the official box office reports the last seats.' : 'Yes, at the last update tickets were on sale at the official box office.',
+      arrivo: `How do I get to ${e.venue}?`, rArrivo: `The address is ${indirizzo}. The Venue box on this page has a link to the route on Google Maps.`,
     },
   }[lang]
 
@@ -108,11 +127,14 @@ function faqEventoLingua(e: Evento, o: { annullata: boolean; rimandata: boolean 
   if (luogo) out.push({ d: T.dove, r: T.rDove })
   if (p || o.annullata) return out.length >= MINIMO ? out : []
   if (e.doors) out.push({ d: T.porte, r: T.rPorte })
+  else if (e.time) out.push({ d: T.inizio, r: T.rInizio })
   if (e.freeEntry) out.push({ d: T.serve, r: T.rServe })
   else if (e.ticketUrl) {
     out.push({ d: T.dove2, r: T.rDove2 })
     if (prezzo) out.push({ d: T.costo, r: T.rCosto })
+    if (!e.soldOut) out.push({ d: T.dispo, r: T.rDispo })
   }
+  if (e.venue && e.address) out.push({ d: T.arrivo, r: T.rArrivo })
   return out.length >= MINIMO ? out : []
 }
 
