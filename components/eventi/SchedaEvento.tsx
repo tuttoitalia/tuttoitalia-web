@@ -17,6 +17,7 @@ import AltriEventi from '@/components/evento/AltriEventi'
 import { datiArtista, type DatiArtista, type StatoDataTour } from '@/lib/artista-evento'
 import { fotoScheda, partiData } from '@/lib/evento-vista'
 import TestataEvento from '@/components/evento/TestataEvento'
+import { fraseRisposta } from '@/lib/frase-evento'
 import InBreve from '@/components/evento/InBreve'
 import NavSezioni from '@/components/evento/NavSezioni'
 import SezioneBiglietti from '@/components/evento/SezioneBiglietti'
@@ -124,6 +125,8 @@ function metaDescr(e: Evento, lang: Lang = 'it'): string {
   if (e.seoDescription && !e.passato && seoDescrBuona(e)) return e.seoDescription
   const d = testoPiano(e.description, 155)
   if (d) return d
+  const fr = fraseRisposta(e, lang)
+  if (fr && fr.length <= 165) return fr
   const m = META[lang]
   const parti = [e.title, e.venue, nomeCitta(e.city, lang)].filter(Boolean).join(', ')
   const quando = e.date ? ` ${m.il} ${dataL(e.date, lang)}` : ''
@@ -399,6 +402,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
   // barra fissa dei biglietti su telefono: solo se si possono davvero comprare
   const barra = !e.passato && !annullataTutta && !e.soldOut && !!e.ticketUrl
   const haBiglietti = e.passato || annullataTutta || !!(e.ticketUrl || e.ticketUrl2 || e.ticketInfo || e.price || e.soldOut || e.freeEntry)
+  const risposta = fraseRisposta(e, lang, { annullata: annullataTutta, rimandata: rimandataTutta })
   const faqDomande = faqEvento(e, { annullata: annullataTutta, rimandata: rimandataTutta }, lang)
   const haLuogo = !!(e.venue || e.address || e.city)
   const gallerieEvento = galleriePerEvento(e.id)
@@ -459,6 +463,8 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
             <section id="panoramica" aria-labelledby="ev-panoramica-titolo" className={SCROLL}>
               <h2 id="ev-panoramica-titolo" className="font-sans font-extrabold text-ink text-[24px] sm:text-[28px] tracking-[-.025em]">{s.lEvento}</h2>
               <div className={`ev-testo mt-4 min-w-0 rounded-2xl px-5 py-6 sm:p-8 ${cornice}`}>
+                {/* risposta in una frase (chi, quando, dove, porte, prezzo): la riga che Google e le AI citano (28.10.2026) */}
+                {risposta && <p className="ev-risposta mb-5 font-sans font-semibold text-[18px] leading-[28px] text-ink">{risposta}</p>}
                 {e.description
                   // Il titolo della pagina e' l'unico h1: un h1 dentro il testo scritto nel gestionale (58 eventi su 187) diventa h2.
                   ? <div className="article-body" dangerouslySetInnerHTML={{ __html: declassaH1(e.description) }} />
