@@ -27,9 +27,9 @@ const CITTA_CH = ['Zurigo', 'Basilea', 'Berna', 'Ginevra', 'Losanna', 'Lugano', 
 
 const T: Record<Lang, Record<string, string>> = {
   it: {
-    titolo: 'Segnala un evento e vinci 2 biglietti con tuttoItalia.ch!',
-    intro: 'Conosci un evento italiano che non è ancora nel nostro calendario? Segnalacelo:',
-    premio: 'se sei il primo, vinci 2 biglietti omaggio.',
+    titolo: 'Segnala un evento che manca e se sei il primo vinci 2 biglietti',
+    intro: 'Conosci un evento italiano che non è ancora nel nostro calendario? Segnalacelo qui sotto.',
+    premio: 'Vinci i 2 biglietti omaggio solo se sei il primo utente a segnalarcelo e se tuttoItalia non conosceva ancora l\'evento.',
     come: 'Come funziona', step1: 'Segnala un evento che non conosciamo ancora.', step2: 'Se sei il primo a segnalarlo, vinci 2 biglietti omaggio.', step3: 'Segui lo stato delle tue segnalazioni qui sotto o nel tuo account.',
     regole: 'Regole di partecipazione',
     regola1: 'L\'evento non deve essere già conosciuto da tuttoItalia né presente nel calendario eventi.',
@@ -51,9 +51,9 @@ const T: Record<Lang, Record<string, string>> = {
     segnalataIl: 'segnalata il',
   },
   de: {
-    titolo: 'Melde ein Event und gewinne 2 Tickets mit tuttoItalia.ch!',
-    intro: 'Kennst du ein italienisches Event, das noch nicht in unserem Kalender steht? Melde es uns:',
-    premio: 'wenn du der Erste bist, gewinnst du 2 Freikarten.',
+    titolo: 'Melde einen fehlenden Event und gewinne als Erster 2 Tickets',
+    intro: 'Kennst du ein italienisches Event, das noch nicht in unserem Kalender steht? Melde es uns hier.',
+    premio: 'Die 2 Freikarten gewinnst du nur, wenn du es uns als Erster meldest und tuttoItalia den Event noch nicht kannte.',
     come: 'So funktioniert\'s', step1: 'Melde ein Event, das wir noch nicht kennen.', step2: 'Wenn du es als Erster meldest, gewinnst du 2 Freikarten.', step3: 'Verfolge den Status deiner Meldungen hier unten oder in deinem Konto.',
     regole: 'Teilnahmeregeln',
     regola1: 'Das Event darf tuttoItalia nicht bekannt sein und nicht im Veranstaltungskalender stehen.',
@@ -75,9 +75,9 @@ const T: Record<Lang, Record<string, string>> = {
     segnalataIl: 'gemeldet am',
   },
   fr: {
-    titolo: 'Signalez un événement et gagnez 2 billets avec tuttoItalia.ch!',
-    intro: 'Vous connaissez un événement italien qui n\'est pas encore dans notre calendrier? Signalez-le:',
-    premio: 'si vous êtes le premier, vous gagnez 2 billets gratuits.',
+    titolo: 'Signalez un événement manquant: le premier gagne 2 billets',
+    intro: 'Vous connaissez un événement italien qui n\'est pas encore dans notre calendrier? Signalez-le ci-dessous.',
+    premio: 'Vous gagnez les 2 billets gratuits seulement si vous êtes le premier à nous le signaler et si tuttoItalia ne connaissait pas encore l\'événement.',
     come: 'Comment ça marche', step1: 'Signalez un événement que nous ne connaissons pas encore.', step2: 'Si vous êtes le premier à le signaler, vous gagnez 2 billets gratuits.', step3: 'Suivez le statut de vos signalements ci-dessous ou dans votre compte.',
     regole: 'Règles de participation',
     regola1: 'L\'événement ne doit pas être déjà connu de tuttoItalia ni figurer dans le calendrier.',
@@ -99,9 +99,9 @@ const T: Record<Lang, Record<string, string>> = {
     segnalataIl: 'signalé le',
   },
   en: {
-    titolo: 'Report an event and win 2 tickets with tuttoItalia.ch!',
-    intro: 'Do you know an Italian event that is not yet in our calendar? Report it to us:',
-    premio: 'if you are the first, you win 2 complimentary tickets.',
+    titolo: 'Report a missing event: be the first and win 2 tickets',
+    intro: 'Do you know an Italian event that is not yet in our calendar? Report it to us below.',
+    premio: 'You win the 2 complimentary tickets only if you are the first user to report it and tuttoItalia did not already know about the event.',
     come: 'How it works', step1: 'Report an event we don\'t know about yet.', step2: 'If you are the first to report it, you win 2 complimentary tickets.', step3: 'Follow the status of your reports below or in your account.',
     regole: 'Participation rules',
     regola1: 'The event must not already be known to tuttoItalia or listed in the events calendar.',
@@ -206,7 +206,9 @@ export default function SegnalaEvento() {
   return (
     <div className="container-tt py-10 max-w-[900px]">
       <h1 className="font-cooper font-bold text-ink text-[28px] sm:text-[38px] leading-tight">{t.titolo}</h1>
-      <p className="font-sans text-[17px] leading-[27px] text-corpo mt-3">{t.intro} <b className="text-ink">{t.premio}</b></p>
+      <p className="font-sans text-[17px] leading-[27px] text-corpo mt-3">{t.intro}</p>
+      {/* condizione del premio ben chiara in alto (Cirano, 29.10.2026) */}
+      <p className="font-sans text-[16px] leading-[25px] font-semibold text-[#0a7343] dark:text-[#4fd18f] bg-[#e7f3ec] dark:bg-[#0a7343]/20 border border-[#bfe0cc] dark:border-[#0a7343] rounded-[12px] px-4 py-3 mt-4">{t.premio}</p>
 
       <div className="grid sm:grid-cols-2 gap-4 mt-6">
         <div className="rounded-2xl border border-line bg-card p-5">

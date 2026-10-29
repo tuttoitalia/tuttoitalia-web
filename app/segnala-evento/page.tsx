@@ -4,7 +4,7 @@ import SegnalaEvento from '@/components/SegnalaEvento'
 // Segnala un evento e vinci 2 biglietti: modulo e stato delle segnalazioni del membro
 // (components/SegnalaEvento.tsx, dati da my.tuttoitalia.ch/api/pubblico/segnalazioni).
 export const metadata: Metadata = {
-  title: 'Segnala un evento e vinci 2 biglietti',
+  title: 'Segnala un evento che manca e se sei il primo vinci 2 biglietti',
   description: 'Conosci un evento italiano in Svizzera che non è ancora nel calendario di tuttoItalia? Segnalalo: se sei il primo vinci 2 biglietti omaggio.',
   alternates: {
     canonical: 'https://www.tuttoitalia.ch/segnala-evento',
