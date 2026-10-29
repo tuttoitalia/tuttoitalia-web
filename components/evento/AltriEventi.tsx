@@ -51,7 +51,7 @@ function Riga({ e, lang }: { e: Evento; lang: Lang }) {
   )
 
   return (
-    <article className={`relative grid grid-cols-[58px_78px_minmax(0,1fr)] sm:grid-cols-[72px_92px_minmax(0,1fr)_auto] gap-3 sm:gap-4 items-center rounded-[18px] border p-3 sm:p-3.5 sm:pr-4 transition-colors ${
+    <article data-evento-id={e.id} className={`relative grid grid-cols-[58px_78px_minmax(0,1fr)] sm:grid-cols-[72px_92px_minmax(0,1fr)_auto] gap-3 sm:gap-4 items-center rounded-[18px] border p-3 sm:p-3.5 sm:pr-4 transition-colors ${
       gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fffaf0] to-card to-40% hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
       <div className="text-center border-r border-line pr-2 sm:pr-3">
         <b className="block font-sans font-extrabold text-ink text-[30px] sm:text-[36px] leading-none tracking-[-.04em]">{d ? d.getUTCDate() : ''}</b>

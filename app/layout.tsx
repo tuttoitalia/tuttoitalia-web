@@ -7,6 +7,7 @@ import NewsletterSezione from '@/components/NewsletterSezione'
 import BannerTop from '@/components/BannerTop'
 import CookieConsent from '@/components/CookieConsent'
 import ContaBiglietti from '@/components/ContaBiglietti'
+import TracciaEventi from '@/components/TracciaEventi'
 import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
 import { MEMBRO_HEAD_SCRIPT } from '@/lib/membro-head'
 import { schemaSito, ldJson } from '@/lib/schema'
@@ -107,6 +108,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CookieConsent />
         {/* clic sui link delle prevendite, contati nel gestionale */}
         <ContaBiglietti />
+        {/* clic e ricerche nel calendario eventi e nelle schede, per il gestionale */}
+        <TracciaEventi />
         {/* Notizie locali: card nascoste a chi non è nella zona scelta nel gestionale */}
         <ZoneNotizie />
       </body>

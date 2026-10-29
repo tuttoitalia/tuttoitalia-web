@@ -43,7 +43,8 @@ const normTesto = (s: string) => (s || '').toLowerCase().normalize('NFD').replac
 const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // h1/sottotitolo: la pagina calendario li passa costruiti sui dati (SEO "concerti italiani in Svizzera")
-export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sottotitolo }: { eventi: Evento[]; lang?: Lang; h1?: string; h1Mondo?: string; sottotitolo?: string }) {
+// aggiornato: data e ora (Zurigo) della ricostruzione che ha esportato gli eventi, gia' formattate
+export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sottotitolo, aggiornato }: { eventi: Evento[]; lang?: Lang; h1?: string; h1Mondo?: string; sottotitolo?: string; aggiornato?: { data: string; ora: string } }) {
   const t = TE[lang]
   const [q, setQ] = useState('')
   // Filtri a scelta multipla, come sul calendario di concorsi.tuttoitalia.ch (Base44):
@@ -238,21 +239,27 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     <LinguaCtx.Provider value={lang}>
     <div className="bg-[#f4f2ed] dark:bg-transparent pb-4">
       {/* ===== APERTURA ===== */}
-      <div className="container-tt pt-5 sm:pt-12">
-        <div className="grid gap-3.5 sm:gap-6 items-end">
+      {/* Apertura compatta (Cirano, 29.10.2026): riga 1 data dell'aggiornamento + «Segnala»,
+          riga 2 titolo a sinistra e numeri a destra */}
+      <div className="container-tt pt-4 sm:pt-7">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-2 sm:mb-3">
+          <p className="font-sans font-bold text-[11.5px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary">
+            {aggiornato ? B.aggiornatoAl(aggiornato.data, aggiornato.ora) : B.etichetta}
+          </p>
+          <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
+            className="inline-flex items-center gap-1.5 bg-card border border-line rounded-full px-3.5 h-[32px] text-ink text-[13px] font-semibold hover:border-ink transition-colors">
+            {t.segnala}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div>
-            <p className="font-sans font-bold text-[11.5px] tracking-[.14em] uppercase text-[#c8102e] dark:text-primary mb-2 sm:mb-3">{B.etichetta}</p>
-            <h1 className="font-sans font-black text-ink text-[27px] sm:text-[44px] xl:text-[50px] leading-[1.02] tracking-[-.035em] lg:whitespace-nowrap">{(!paesiSel.includes('Svizzera') && h1Mondo) || h1 || t.h1}</h1>
+            <h1 className="font-sans font-black text-ink text-[27px] sm:text-[38px] xl:text-[42px] leading-[1.02] tracking-[-.035em] lg:whitespace-nowrap">{(!paesiSel.includes('Svizzera') && h1Mondo) || h1 || t.h1}</h1>
             {/* sottotitolo vuoto = nessun testo sotto il titolo (calendario, Cirano 28.10.2026) */}
-            {sottotitolo !== "" && <p className="font-sans text-corpo text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.5] mt-2 sm:mt-3.5 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>}
-            <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
-              className="inline-flex items-center gap-1.5 mt-3 sm:mt-4 bg-card border border-line rounded-full px-3.5 sm:px-4 h-[32px] sm:h-[36px] text-ink text-[13px] sm:text-[13.5px] font-semibold hover:border-ink transition-colors">
-              {t.segnala}
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </a>
+            {sottotitolo !== "" && <p className="font-sans text-corpo text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.5] mt-2 sm:mt-3 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>}
           </div>
           {/* numeri: sul telefono una riga sola (numero e parola affiancati) per lasciare spazio al calendario */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-7">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-6">
             {([[nelPaese.length, B.nApp], [nCitta, B.nCitta], ...(nMP > 0 ? [[nMP, 'Media Partner']] : [])] as [number, string][]).map(([n, l]) => (
               <div key={l} className="flex items-baseline gap-1.5 sm:block">
                 <b className="block font-sans font-extrabold text-ink text-[21px] sm:text-[34px] leading-none tracking-[-.03em]">{n}</b>
@@ -276,7 +283,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
           <div className="relative flex-1 min-w-0">
             {/* campo bianco con bordo e lente verde, come la ricerca del gestionale (21.10.2026) */}
             <svg className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-[#0a7343] dark:text-[rgb(var(--ev-verde))]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            <input value={q} onChange={e => setQ(e.target.value)}
+            <input value={q} onChange={e => setQ(e.target.value)} data-traccia-ricerca=""
               placeholder={t.cercaPh} aria-label={t.cercaAria}
               className="w-full h-[44px] sm:h-[48px] rounded-[12px] sm:rounded-[14px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-10 sm:pl-12 pr-2 sm:pr-4 text-[16px] text-ellipsis outline-none transition-colors hover:border-[#bdb8ad] focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
           </div>
@@ -580,7 +587,7 @@ function FinestraFiltri({ lang, categorie, paesi, citta, eventi, iniziali, chiud
           <label className="relative block mt-5">
             <span className="sr-only">{t.cercaAria}</span>
             <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#0a7343] dark:text-[rgb(var(--ev-verde))]" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            <input value={f.q} onChange={e => setF({ ...f, q: e.target.value })} placeholder={t.cercaPh} enterKeyHint="search"
+            <input value={f.q} onChange={e => setF({ ...f, q: e.target.value })} data-traccia-ricerca="" placeholder={t.cercaPh} enterKeyHint="search"
               onKeyDown={e => { if (e.key === 'Enter') applica(f) }}
               className="w-full h-[46px] rounded-[12px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-11 pr-10 text-[16px] outline-none focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
             {f.q && <button type="button" onClick={() => setF({ ...f, q: '' })} aria-label={t.chiudi} className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 grid place-items-center text-meta hover:text-ink">×</button>}
@@ -793,7 +800,7 @@ function CardRiga({ e, conAnno = false }: { e: Evento; conAnno?: boolean }) {
   const sett = fmt({ weekday: 'short' }).replace('.', '')
   return (
     // Media Partner: locandina piu' grande, +10% su telefono (74 -> 81) e +25% su desktop (96 -> 120), 21.10.2026
-    <article className={`group/riga relative grid ${gold ? 'grid-cols-[58px_81px_minmax(0,1fr)] sm:grid-cols-[78px_132px_minmax(0,1fr)_auto]' : 'grid-cols-[58px_74px_minmax(0,1fr)] sm:grid-cols-[78px_96px_minmax(0,1fr)_auto]'} gap-3 sm:gap-5 items-center rounded-[18px] border p-3 sm:p-3.5 sm:pr-5 transition-colors ${
+    <article data-evento-id={e.id} className={`group/riga relative grid ${gold ? 'grid-cols-[58px_81px_minmax(0,1fr)] sm:grid-cols-[78px_132px_minmax(0,1fr)_auto]' : 'grid-cols-[58px_74px_minmax(0,1fr)] sm:grid-cols-[78px_96px_minmax(0,1fr)_auto]'} gap-3 sm:gap-5 items-center rounded-[18px] border p-3 sm:p-3.5 sm:pr-5 transition-colors ${
       // Media Partner: locandina +10% su desktop e fondo giallo ben visibile (21.10.2026)
       gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fcecb8] via-[#fff5d6] to-[#fffbef] hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#3a3220] dark:via-[#2a2519] dark:to-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
       <div className="text-center border-r border-line pr-2 sm:pr-3">
@@ -836,7 +843,7 @@ function CardFoto({ e }: { e: Evento }) {
   const href = eventoPathL(e.slug, lang)
   const gold = e.mediaPartner
   return (
-    <article className={`rounded-[18px] border p-3 sm:p-4 transition-colors ${gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fffaf0] to-card to-50% hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
+    <article data-evento-id={e.id} className={`rounded-[18px] border p-3 sm:p-4 transition-colors ${gold ? 'border-[#e2c46b] bg-gradient-to-r from-[#fffaf0] to-card to-50% hover:border-[#b8860b] dark:border-[#a37f12] dark:from-[#24211a]' : 'border-line bg-card hover:border-ink'}`}>
       <div className="flex flex-col sm:flex-row gap-4 sm:gap-6">
         <Link href={href} className="group relative block w-full sm:w-[370px] h-[200px] sm:h-[220px] flex-none rounded-[14px] overflow-hidden bg-line">
           <Poster e={e} className="w-full h-full" ratio={1.7} />
@@ -869,11 +876,11 @@ function CardFoto({ e }: { e: Evento }) {
 const ARCHIVIO: Record<Lang, string> = { it: 'Archivio', de: 'Archiv', fr: 'Archives', en: 'Archive' }
 
 // --- Testi della versione B, nelle quattro lingue ---------------------------
-const TB: Record<Lang, { nNuovi: string; targhetta: string; etichetta: string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
-  it: { nNuovi: 'nuovi', targhetta: 'Nuovo evento', etichetta: 'Calendario · aggiornato ogni giorno', nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Scopri gli eventi in evidenza', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
-  de: { nNuovi: 'neu', targhetta: 'Neuer Event', etichetta: 'Kalender · täglich aktualisiert', nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Highlights entdecken', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
-  fr: { nNuovi: 'nouveaux', targhetta: 'Nouvel événement', etichetta: 'Agenda · mis à jour chaque jour', nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Découvrir les événements à la une', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
-  en: { nNuovi: 'new', targhetta: 'New event', etichetta: 'Calendar · updated every day', nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'Discover all featured events', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
+const TB: Record<Lang, { nNuovi: string; targhetta: string; etichetta: string; aggiornatoAl: (d: string, o: string) => string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
+  it: { nNuovi: 'nuovi', targhetta: 'Nuovo evento', etichetta: 'Calendario · aggiornato ogni giorno', aggiornatoAl: (d, o) => `Calendario aggiornato al ${d}, ore ${o}`, nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Scopri gli eventi in evidenza', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
+  de: { nNuovi: 'neu', targhetta: 'Neuer Event', etichetta: 'Kalender · täglich aktualisiert', aggiornatoAl: (d, o) => `Kalender aktualisiert am ${d}, ${o} Uhr`, nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Highlights entdecken', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
+  fr: { nNuovi: 'nouveaux', targhetta: 'Nouvel événement', etichetta: 'Agenda · mis à jour chaque jour', aggiornatoAl: (d, o) => `Agenda mis à jour le ${d} à ${o.replace(':', 'h')}`, nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Découvrir les événements à la une', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
+  en: { nNuovi: 'new', targhetta: 'New event', etichetta: 'Calendar · updated every day', aggiornatoAl: (d, o) => `Calendar updated on ${d}, ${o}`, nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'Discover all featured events', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
 }
 
 // Titolo del mese: filo nero sopra, mese grande, quanti appuntamenti
@@ -944,7 +951,7 @@ function CardEvidenza({ e, grande, altre = 0, cls = '' }: { e: Evento; grande: b
   const B = TB[lang]
   const href = eventoPathL(e.slug, lang)
   return (
-    <article className={`group relative rounded-[22px] overflow-hidden bg-night transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(.42,.16,.2,1)] [backface-visibility:hidden] ${grande ? 'min-h-[400px] md:min-h-[560px]' : 'min-h-[320px] md:min-h-[272px]'} ${cls}`}>
+    <article data-evento-id={e.id} className={`group relative rounded-[22px] overflow-hidden bg-night transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(.42,.16,.2,1)] [backface-visibility:hidden] ${grande ? 'min-h-[400px] md:min-h-[560px]' : 'min-h-[320px] md:min-h-[272px]'} ${cls}`}>
       <Link href={href} className="absolute inset-0" aria-label={e.title}>
         {e.image && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -969,7 +976,7 @@ function CardEvidenza({ e, grande, altre = 0, cls = '' }: { e: Evento; grande: b
 function CardMini({ e, cls = '' }: { e: Evento; cls?: string }) {
   const lang = useContext(LinguaCtx)
   return (
-    <Link href={eventoPathL(e.slug, lang)} className={`group block transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(.42,.16,.2,1)] [backface-visibility:hidden] ${cls}`}>
+    <Link href={eventoPathL(e.slug, lang)} data-evento-id={e.id} className={`group block transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(.42,.16,.2,1)] [backface-visibility:hidden] ${cls}`}>
       <span className="block relative aspect-[4/5] rounded-[12px] overflow-hidden bg-night">
         {e.image && (
           // eslint-disable-next-line @next/next/no-img-element

@@ -425,7 +425,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
   ]
 
   return (
-    <div className={`ev-scheda ${barra ? 'pb-[88px] lg:pb-0' : ''}`}>
+    <div data-evento-pagina={e.id} className={`ev-scheda ${barra ? 'pb-[88px] lg:pb-0' : ''}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(e, d?.statoCorrente ?? null, lang) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbLd(e, lang) }} />
 
