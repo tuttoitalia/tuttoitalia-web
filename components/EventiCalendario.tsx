@@ -258,19 +258,20 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
             {/* sottotitolo vuoto = nessun testo sotto il titolo (calendario, Cirano 28.10.2026) */}
             {sottotitolo !== "" && <p className="font-sans text-corpo text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.5] mt-2 sm:mt-3 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>}
           </div>
-          {/* numeri: sul telefono una riga sola (numero e parola affiancati) per lasciare spazio al calendario */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-6">
-            {([[nelPaese.length, B.nApp], [nCitta, B.nCitta], ...(nMP > 0 ? [[nMP, 'Media Partner']] : [])] as [number, string][]).map(([n, l]) => (
-              <div key={l} className="flex items-baseline gap-1.5 sm:block">
-                <b className="block font-sans font-extrabold text-ink text-[21px] sm:text-[34px] leading-none tracking-[-.03em]">{n}</b>
-                <span className="font-sans text-[13px] sm:text-[12.5px] text-meta">{l}</span>
+          {/* numeri in tessere bianche (design A, Cirano 29.10.2026): Media Partner in oro, i nuovi in verde
+              e cliccabili. Sul telefono quattro tessere in una riga sotto il titolo. */}
+          <div className="grid grid-cols-4 gap-1.5 w-full sm:flex sm:w-auto sm:gap-2.5">
+            {([[nelPaese.length, B.nApp, ''], [nCitta, B.nCitta, ''], ...(nMP > 0 ? [[nMP, 'Media Partner', 'mp']] : [])] as [number, string, string][]).map(([n, l, k]) => (
+              <div key={l} className="min-w-0 bg-card border border-line rounded-[12px] sm:rounded-[14px] px-2 sm:px-4 pt-2 pb-2 sm:pt-2.5 sm:pb-[11px] sm:min-w-[92px] shadow-[0_1px_2px_rgba(20,18,15,.04),0_6px_16px_rgba(20,18,15,.05)]">
+                <b className={`block font-sans font-extrabold text-[21px] sm:text-[28px] leading-none tracking-[-.03em] tabular-nums ${k === 'mp' ? 'text-[#a87a12] dark:text-[#e0b54a]' : 'text-ink'}`}>{n}</b>
+                <span className="block mt-1 sm:mt-[5px] font-sans font-semibold sm:font-bold text-[11px] sm:text-[10.5px] sm:tracking-[.1em] sm:uppercase text-meta truncate">{l}</span>
               </div>
             ))}
             {nNuoviPaese > 0 && (
               <button type="button" onClick={() => setSoloNuovi(true)} aria-pressed={soloNuovi}
-                className="flex items-baseline gap-1.5 sm:block text-left group">
-                <b className="block font-sans font-extrabold text-[#0a7343] dark:text-[#4fd18f] text-[21px] sm:text-[34px] leading-none tracking-[-.03em]">+{nNuoviPaese}</b>
-                <span className="font-sans text-[13px] sm:text-[12.5px] text-[#0a7343] dark:text-[#4fd18f] font-semibold group-hover:underline">{B.nNuovi}</span>
+                className="min-w-0 text-left bg-[#e7f3ec] dark:bg-[#0a7343]/25 border border-[#bfe0cc] dark:border-[#0a7343] rounded-[12px] sm:rounded-[14px] px-2 sm:px-4 pt-2 pb-2 sm:pt-2.5 sm:pb-[11px] sm:min-w-[92px] hover:border-[#0a7343] transition-colors">
+                <b className="block font-sans font-extrabold text-[#0a7343] dark:text-[#4fd18f] text-[21px] sm:text-[28px] leading-none tracking-[-.03em] tabular-nums">+{nNuoviPaese}</b>
+                <span className="block mt-1 sm:mt-[5px] font-sans font-semibold sm:font-bold text-[11px] sm:text-[10.5px] sm:tracking-[.1em] sm:uppercase text-[#0a7343] dark:text-[#4fd18f] truncate">{B.nNuovi}</span>
               </button>
             )}
           </div>

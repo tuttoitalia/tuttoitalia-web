@@ -132,6 +132,12 @@ export function metadataCalendario(lang: Lang = 'it'): Metadata {
 export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
   const eventi = tuttiEventi().map(e => eventoInLingua(e, lang))
   const c = C[lang]
+  // momento della ricostruzione (gli eventi si esportano li'): «Calendario aggiornato al ...»
+  const ora = new Date()
+  const aggiornato = {
+    data: ora.toLocaleDateString('de-CH', { timeZone: 'Europe/Zurich', day: '2-digit', month: '2-digit', year: 'numeric' }),
+    ora: ora.toLocaleTimeString('de-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' }),
+  }
   const conc = concertiSvizzera(eventi)
   const m = conc.length ? { ...META[lang], title: c.titolo, desc: c.desc } : META[lang]
   const urlEvento = (e: Evento) => (lang === 'it' ? eventoUrl(e.slug) : eventoUrlL(e.slug, lang))
@@ -172,7 +178,7 @@ export default function CalendarioEventi({ lang = 'it' }: { lang?: Lang }) {
     <div className="eventi-sistema">
       <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }} />
-      <EventiCalendario eventi={eventi} lang={lang}
+      <EventiCalendario eventi={eventi} lang={lang} aggiornato={aggiornato}
         sottotitolo="" {...(conc.length ? { h1: c.h1, h1Mondo: c.h1Mondo } : {})} />
       {/* Subito dopo «Non perdere il prossimo concerto»: tutto l'archivio, come /eventi/archivio (Cirano, 21.10.2026) */}
       <section aria-labelledby="titolo-archivio" className="mt-16">
