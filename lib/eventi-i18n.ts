@@ -274,7 +274,7 @@ const T_IT = {
   // calendario
   h1: 'Eventi Italiani in Svizzera',
   sottotitolo: 'Scopri concerti, spettacoli, feste e festival della comunità italiana',
-  segnala: 'Manca un evento? Segnalalo e vinci 2 biglietti',
+  segnala: 'Segnala un evento che manca e vinci 2 biglietti',
   cercaPh: 'Cerca per nome, città, artista…', cercaAria: 'Cerca eventi',
   tutti: 'Tutti', novita: 'Novità', concerti: 'Concerti',
   mostraFiltri: 'Mostra filtri', nascondiFiltri: 'Nascondi filtri',
@@ -348,7 +348,7 @@ export type TestiEventi = typeof T_IT
 const T_DE: TestiEventi = {
   h1: 'Italienische Events in der Schweiz',
   sottotitolo: 'Entdecke Konzerte, Shows, Feste und Festivals der italienischen Gemeinschaft',
-  segnala: 'Fehlt ein Event? Melde es und gewinne 2 Tickets',
+  segnala: 'Melde einen fehlenden Event und gewinne 2 Tickets',
   cercaPh: 'Nach Name, Stadt, Künstler suchen…', cercaAria: 'Events suchen',
   tutti: 'Alle', novita: 'Neu', concerti: 'Konzerte',
   mostraFiltri: 'Filter anzeigen', nascondiFiltri: 'Filter ausblenden',
@@ -411,7 +411,7 @@ const T_DE: TestiEventi = {
 const T_FR: TestiEventi = {
   h1: 'Événements italiens en Suisse',
   sottotitolo: 'Découvre les concerts, spectacles, fêtes et festivals de la communauté italienne',
-  segnala: 'Un événement manque ? Signale-le et gagne 2 billets',
+  segnala: 'Signale un événement manquant et gagne 2 billets',
   cercaPh: 'Rechercher par nom, ville, artiste…', cercaAria: 'Rechercher des événements',
   tutti: 'Tous', novita: 'Nouveautés', concerti: 'Concerts',
   mostraFiltri: 'Afficher les filtres', nascondiFiltri: 'Masquer les filtres',
@@ -474,7 +474,7 @@ const T_FR: TestiEventi = {
 const T_EN: TestiEventi = {
   h1: 'Italian events in Switzerland',
   sottotitolo: 'Discover concerts, shows, celebrations and festivals of the Italian community',
-  segnala: 'Missing an event? Report it and win 2 tickets',
+  segnala: 'Report a missing event and win 2 tickets',
   cercaPh: 'Search by name, city, artist…', cercaAria: 'Search events',
   tutti: 'All', novita: 'New', concerti: 'Concerts',
   mostraFiltri: 'Show filters', nascondiFiltri: 'Hide filters',
