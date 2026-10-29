@@ -1,11 +1,13 @@
 import { Fragment } from 'react'
 import Link from '@/components/Link'
 import type { RigaTour } from '@/lib/artista-evento'
+import { eventoBySlug } from '@/lib/eventi'
 import type { Lang } from '@/lib/i18n'
 import { TE, eventoPathL, dataTabellaEv, dataConGiornoEv, nomeCittaFiltro, nomePaese, oraEv } from '@/lib/eventi-i18n'
 import { bandieraSrc } from '@/lib/bandiere'
 import { tappa, slugTappa } from '@/lib/tappe'
 import { artistiPathL } from '@/lib/eventi-i18n'
+import { attrBiglietti } from '@/lib/biglietti-click'
 
 // Tabella "Prossime date" dell'artista. Tutte le righe stanno nell'HTML statico, leggibili
 // senza JavaScript. I filtri a chip (Tutte, Svizzera, Italia, Resto del mondo) sono radio
@@ -110,7 +112,7 @@ export default function CalendarioDate({ nome, righe, aggiornato, sitoWeb, lang 
                       {/* Dettagli: la scheda di quella data sul sito (non serve per la data della pagina) */}
                       {pagina && <Link href={pagina} className="ev-link-dettagli">{t.dettagli}</Link>}
                       {r.ticketUrl && r.stato !== 'annullata' && r.stato !== 'sold_out' && (
-                        <a href={r.ticketUrl} target="_blank" rel="noopener noreferrer nofollow"
+                        <a href={r.ticketUrl} target="_blank" rel="noopener noreferrer nofollow" {...attrBiglietti(r.eventoSlug ? eventoBySlug(r.eventoSlug)?.id : null, 1, 'date-tour')}
                           aria-label={t.bigliettiPer(nomeC, quando)} className="ev-link-biglietti">
                           {t.biglietti}
                         </a>

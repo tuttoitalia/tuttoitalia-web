@@ -1,5 +1,6 @@
 import type { Evento } from '@/lib/eventi'
 import { IcBiglietto, IcEsterno } from './Icone'
+import { attrBiglietti } from '@/lib/biglietti-click'
 import type { Lang } from '@/lib/i18n'
 import { TE, nomeCitta } from '@/lib/eventi-i18n'
 
@@ -43,12 +44,12 @@ export default function BoxBiglietti({ e, dataLunga, annullato = false, lang = '
       {(acquisto || secondo) && (
         <div className="mt-4 flex flex-col gap-2.5">
           {acquisto && (
-            <a href={e.ticketUrl!} target="_blank" rel={rel} className="ev-btn">
+            <a href={e.ticketUrl!} target="_blank" rel={rel} className="ev-btn" {...attrBiglietti(e.id, 1, 'box')}>
               {e.freeEntry ? t.maggioriInfo : t.acquista} <IcEsterno size={15} />
             </a>
           )}
           {secondo && (
-            <a href={e.ticketUrl2!} target="_blank" rel={rel} className="ev-btn ev-btn-contorno">
+            <a href={e.ticketUrl2!} target="_blank" rel={rel} className="ev-btn ev-btn-contorno" {...attrBiglietti(e.id, 2, 'box')}>
               {t.altraRivendita} <IcEsterno size={15} />
             </a>
           )}

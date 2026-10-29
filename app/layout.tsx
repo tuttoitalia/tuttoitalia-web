@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import NewsletterSezione from '@/components/NewsletterSezione'
 import BannerTop from '@/components/BannerTop'
 import CookieConsent from '@/components/CookieConsent'
+import ContaBiglietti from '@/components/ContaBiglietti'
 import { ZONA_HEAD_SCRIPT } from '@/lib/zona-head'
 import { MEMBRO_HEAD_SCRIPT } from '@/lib/membro-head'
 import { schemaSito, ldJson } from '@/lib/schema'
@@ -104,6 +105,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NewsletterSezione />
         <Footer />
         <CookieConsent />
+        {/* clic sui link delle prevendite, contati nel gestionale */}
+        <ContaBiglietti />
         {/* Notizie locali: card nascoste a chi non è nella zona scelta nel gestionale */}
         <ZoneNotizie />
       </body>

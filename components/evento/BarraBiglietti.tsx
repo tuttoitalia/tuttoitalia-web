@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { IcEsterno } from './Icone'
+import { attrBiglietti } from '@/lib/biglietti-click'
 
 // Barra fissa in basso, solo su telefono e tablet (come Ticketmaster e Live Nation): compare
 // quando il bottone dei biglietti della testata esce dallo schermo, con titolo, data e bottone.
-export default function BarraBiglietti({ titolo, quando, href, etichetta, oro, osserva }: {
+export default function BarraBiglietti({ evento, titolo, quando, href, etichetta, oro, osserva }: {
+  /** id dell'evento, per contare i clic sui biglietti (components/ContaBiglietti.tsx) */
+  evento: string
   titolo: string
   quando: string
   href: string
@@ -31,7 +34,7 @@ export default function BarraBiglietti({ titolo, quando, href, etichetta, oro, o
           <p className="font-sans font-extrabold text-[15px] leading-5 text-ink truncate">{titolo}</p>
           <p className="font-sans text-[13px] leading-[18px] text-corpo truncate">{quando}</p>
         </div>
-        <a href={href} target="_blank" rel="noopener noreferrer nofollow" tabIndex={vedi ? 0 : -1}
+        <a href={href} target="_blank" rel="noopener noreferrer nofollow" tabIndex={vedi ? 0 : -1} {...attrBiglietti(evento, 1, 'barra')}
           className={`shrink-0 inline-flex items-center gap-2 h-[46px] px-5 rounded-full font-sans font-bold text-[15px] whitespace-nowrap ${oro ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00]' : 'bg-[#0a7343] text-white'}`}>
           {etichetta} <IcEsterno size={15} />
         </a>

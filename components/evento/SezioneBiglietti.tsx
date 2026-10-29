@@ -3,6 +3,7 @@ import type { Lang } from '@/lib/i18n'
 import { TE, nomeCitta } from '@/lib/eventi-i18n'
 import { IcBiglietto, IcEsterno } from './Icone'
 import { TS } from './testi-scheda'
+import { attrBiglietti } from '@/lib/biglietti-click'
 import { RigaDataEvento } from './InBreve'
 
 // Sezione «Biglietti» del corpo della scheda: stato della vendita, prezzo, biglietterie
@@ -51,13 +52,13 @@ export default function SezioneBiglietti({ e, lang, annullata, dataLunga, childr
             {(acquisto || secondo) && (
               <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
                 {acquisto && (
-                  <a href={e.ticketUrl!} target="_blank" rel={rel}
+                  <a href={e.ticketUrl!} target="_blank" rel={rel} {...attrBiglietti(e.id, 1, 'sezione')}
                     className={`flex items-center justify-center gap-2 h-[52px] px-5 rounded-full font-sans font-extrabold text-[16px] transition ${oro ? 'bg-gradient-to-br from-[#f7d774] to-[#d9a520] text-[#2b1d00] hover:brightness-105' : 'bg-[#0a7343] text-white hover:bg-[#085c36]'}`}>
                     {e.freeEntry ? t.maggioriInfo : t.acquista} <IcEsterno size={16} />
                   </a>
                 )}
                 {secondo && (
-                  <a href={e.ticketUrl2!} target="_blank" rel={rel}
+                  <a href={e.ticketUrl2!} target="_blank" rel={rel} {...attrBiglietti(e.id, 2, 'sezione')}
                     className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full border-[1.5px] border-ink text-ink font-sans font-bold text-[16px] hover:bg-ink hover:text-[rgb(var(--bg))] transition-colors">
                     {t.altraRivendita} <IcEsterno size={16} />
                   </a>

@@ -6,6 +6,7 @@ import FotoTesta from './FotoTesta'
 import AzioniEvento from './AzioniEvento'
 import ContoAllaRovescia from './ContoAllaRovescia'
 import { IcEsterno } from './Icone'
+import { attrBiglietti } from '@/lib/biglietti-click'
 import { TS } from './testi-scheda'
 
 // Testata della scheda evento nella linea premium di /eventi (ottobre 2026): foto grande,
@@ -95,13 +96,13 @@ export default function TestataEvento({ e, foto, lang, annullata, rimandata, url
         {/* bottone dei biglietti: sotto il titolo su telefono, a destra su schermo largo */}
         <div id="ev-cta" className="mt-6 lg:mt-0">
           {vendibile && (
-            <a href={e.ticketUrl!} target="_blank" rel={rel}
+            <a href={e.ticketUrl!} target="_blank" rel={rel} {...attrBiglietti(e.id, 1, 'testata')}
               className={`flex w-full items-center justify-center gap-2 h-[54px] px-6 rounded-full font-sans font-extrabold text-[17px] transition ${oro ? 'bg-gradient-to-br from-[#f7d774] to-[#d9a520] text-[#2b1d00] hover:brightness-105' : 'bg-[#0a7343] text-white hover:bg-[#085c36]'}`}>
               {e.freeEntry ? t.maggioriInfo : t.acquista} <IcEsterno size={17} />
             </a>
           )}
           {secondo && (
-            <a href={e.ticketUrl2!} target="_blank" rel={rel}
+            <a href={e.ticketUrl2!} target="_blank" rel={rel} {...attrBiglietti(e.id, 2, 'testata')}
               className="mt-2.5 flex w-full items-center justify-center gap-2 h-[48px] px-6 rounded-full border border-white/40 text-white font-sans font-bold text-[15px] hover:bg-white/10">
               {t.altraRivendita} <IcEsterno size={15} />
             </a>

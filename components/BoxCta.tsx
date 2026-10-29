@@ -1,5 +1,6 @@
 import { eventiConArchivio, eventoUrl, type Evento } from '@/lib/eventi'
 import type { BoxCtaDati, Lang } from '@/lib/content'
+import { attrBiglietti } from '@/lib/biglietti-click'
 
 // Box riassuntivo nella colonna sinistra dell'articolo, sotto «Salva articolo»:
 //  - evento: titolo, data, ora, luogo + bottone alla prevendita;
@@ -132,7 +133,7 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
             {e.soldOut ? (
               <span className="mt-2 ml-[23px] inline-block rounded-full border border-line px-3 py-1 font-cooper font-semibold text-[12px] text-adlabel">{t.soldOut}</span>
             ) : e.ticketUrl ? (
-              <a href={e.ticketUrl} target="_blank" rel="noopener sponsored"
+              <a href={e.ticketUrl} target="_blank" rel="noopener sponsored" {...attrBiglietti(e.id !== 'box' ? e.id : null, 1, 'articolo')}
                 className="mt-2 ml-[23px] inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 font-cooper font-semibold text-[12px] text-white hover:opacity-90 transition-opacity">
                 <IcoBiglietto />{t.biglietti}
               </a>
@@ -205,7 +206,7 @@ function BigliettiMobile({ eventi, lang, titolo, mp, etichetta }: { eventi: Even
                 {e.soldOut ? (
                   <span className="rounded-full border border-line px-2.5 py-1 font-cooper font-semibold text-[11px] text-adlabel">{t.soldOut}</span>
                 ) : e.ticketUrl ? (
-                  <a href={e.ticketUrl} target="_blank" rel="noopener sponsored" aria-label={`${t.biglietti}: ${e.city || e.venue || ''} ${dataLunga(e.date!, lang)}`}
+                  <a href={e.ticketUrl} target="_blank" rel="noopener sponsored" {...attrBiglietti(e.id !== 'box' ? e.id : null, 1, 'articolo')} aria-label={`${t.biglietti}: ${e.city || e.venue || ''} ${dataLunga(e.date!, lang)}`}
                     className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center hover:opacity-90 transition-opacity">
                     <IcoBiglietto grande />
                   </a>

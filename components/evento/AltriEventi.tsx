@@ -1,5 +1,6 @@
 import Link from '@/components/Link'
 import type { Evento } from '@/lib/eventi'
+import { attrBiglietti } from '@/lib/biglietti-click'
 import type { Lang } from '@/lib/i18n'
 import { imgProps } from '@/lib/img'
 import { stileFotoCentrata } from '@/lib/foto-focus'
@@ -41,7 +42,7 @@ function Riga({ e, lang }: { e: Evento; lang: Lang }) {
         {x.dettagli}
       </Link>
       {vendita && (
-        <a href={e.ticketUrl!} target="_blank" rel="noopener noreferrer nofollow"
+        <a href={e.ticketUrl!} target="_blank" rel="noopener noreferrer nofollow" {...attrBiglietti(e.id, 1, 'altri-eventi')}
           className={`${btn} ${gold ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'border-[1.5px] border-ink bg-page text-ink hover:bg-ink hover:text-[rgb(var(--bg))]'}`}>
           {x.biglietti}
         </a>

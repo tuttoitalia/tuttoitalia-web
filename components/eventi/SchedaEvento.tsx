@@ -581,7 +581,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
       </div>
 
       {barra && (
-        <BarraBiglietti titolo={e.title} quando={[dataLunga + oraEv(e.time, lang), citta].filter(Boolean).join(' · ')}
+        <BarraBiglietti evento={e.id} titolo={e.title} quando={[dataLunga + oraEv(e.time, lang), citta].filter(Boolean).join(' · ')}
           href={e.ticketUrl!} etichetta={s.biglietti} oro={e.mediaPartner} osserva="ev-cta" />
       )}
     </div>

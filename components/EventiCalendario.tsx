@@ -10,6 +10,7 @@ import { bandieraSrc } from '@/lib/bandiere'
 import { stileFotoCentrata } from '@/lib/foto-focus'
 import { imgProps, sizesCover } from '@/lib/img'
 import type { Evento } from '@/lib/eventi'
+import { attrBiglietti } from '@/lib/biglietti-click'
 import AvvisoArtista from '@/components/eventi/AvvisoArtista'
 
 // La mappa (Leaflet) va solo lato client: import dinamico senza SSR.
@@ -1001,6 +1002,6 @@ function BottoneBiglietti({ e, href }: { e: Evento; href: string }) {
   const cls = `inline-flex items-center justify-center h-[40px] px-4 sm:px-5 rounded-full font-sans font-bold text-[13.5px] whitespace-nowrap transition-colors ${
     e.mediaPartner ? 'bg-gradient-to-br from-[#e9b93c] to-[#c98f0e] text-[#2b1d00] hover:brightness-95' : 'border-[1.5px] border-ink bg-page text-ink hover:bg-ink hover:text-[rgb(var(--bg))]'}`
   return e.ticketUrl && !e.soldOut
-    ? <a href={e.ticketUrl} target="_blank" rel="noopener" className={cls}>{B.biglietti}</a>
+    ? <a href={e.ticketUrl} target="_blank" rel="noopener" className={cls} {...attrBiglietti(e.id, 1, 'calendario')}>{B.biglietti}</a>
     : <Link href={href} className={cls}>{B.scheda}</Link>
 }

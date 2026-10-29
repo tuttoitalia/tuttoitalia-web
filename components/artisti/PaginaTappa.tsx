@@ -1,5 +1,6 @@
 import { valutaPaese, prezzoOfferta } from '@/components/eventi/SchedaEvento'
 import { eventoBySlug } from '@/lib/eventi'
+import { attrBiglietti } from '@/lib/biglietti-click'
 import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -296,7 +297,7 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
               {tour && <><dt className="text-meta">{s.tour}</dt><dd className="text-ink">{tour}</dd></>}
             </dl>
             {linkBiglietti ? (
-              <a href={linkBiglietti} target="_blank" rel="noopener noreferrer nofollow"
+              <a href={linkBiglietti} target="_blank" rel="noopener noreferrer nofollow" {...attrBiglietti(evCal?.id, 1, 'tappa')}
                 className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full bg-[#0a7343] text-white font-sans font-extrabold text-[16px] hover:bg-[#085c36]">{s.biglietti} <IcEsterno size={16} /></a>
             ) : t.passata ? (
               <Link href={`${artistiPathL(lang, `/${a.slug}`)}#date`}
