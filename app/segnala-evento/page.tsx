@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import SegnalaEvento from '@/components/SegnalaEvento'
+import { eventiPerControllo } from '@/lib/eventi-controllo'
 
 // Segnala un evento e vinci 2 biglietti: modulo e stato delle segnalazioni del membro
 // (components/SegnalaEvento.tsx, dati da my.tuttoitalia.ch/api/pubblico/segnalazioni).
@@ -12,4 +13,4 @@ export const metadata: Metadata = {
   },
 }
 
-export default function Page() { return <SegnalaEvento /> }
+export default function Page() { return <SegnalaEvento eventi={eventiPerControllo()} /> }

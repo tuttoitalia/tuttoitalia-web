@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import SegnalaEvento from '@/components/SegnalaEvento'
+import { eventiPerControllo } from '@/lib/eventi-controllo'
 
 export const metadata: Metadata = {
   title: 'Event melden und 2 Tickets gewinnen',
@@ -10,4 +11,4 @@ export const metadata: Metadata = {
   },
 }
 
-export default function Page() { return <SegnalaEvento /> }
+export default function Page() { return <SegnalaEvento eventi={eventiPerControllo()} /> }
