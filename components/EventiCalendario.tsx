@@ -43,6 +43,10 @@ const normTesto = (s: string) => (s || '').toLowerCase().normalize('NFD').replac
 const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // h1/sottotitolo: la pagina calendario li passa costruiti sui dati (SEO "concerti italiani in Svizzera")
+// Tessere dei numeri in testata: sul telefono colonne centrate dentro una tessera sola, da sm in su tessere separate
+const TESSERA = 'min-w-0 flex flex-col items-center text-center gap-1 px-1 pt-2.5 pb-2 border-line [&:not(:first-child)]:border-l sm:block sm:text-left sm:px-4 sm:pt-2.5 sm:pb-[11px] sm:min-w-[92px] sm:border sm:rounded-[14px] sm:shadow-[0_1px_2px_rgba(20,18,15,.04),0_6px_16px_rgba(20,18,15,.05)]'
+const ETICHETTA = 'block font-sans font-bold text-[9.5px] sm:text-[10.5px] tracking-[.05em] sm:tracking-[.1em] uppercase leading-[1.15] hyphens-auto sm:mt-[5px] sm:truncate'
+
 // aggiornato: data e ora (Zurigo) della ricostruzione che ha esportato gli eventi, gia' formattate
 export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sottotitolo, aggiornato }: { eventi: Evento[]; lang?: Lang; h1?: string; h1Mondo?: string; sottotitolo?: string; aggiornato?: { data: string; ora: string } }) {
   const t = TE[lang]
@@ -206,6 +210,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     `inline-flex items-center gap-1.5 h-[34px] rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap ${
       a ? 'px-[13px] border-2 bg-[#e8e6e1] text-ink border-[#55524c] dark:bg-white/15 dark:border-[#b5b0a6]' : 'px-3.5 border bg-card text-ink border-line hover:border-ink'}`
   const B = TB[lang]
+  const SEGNALA = `https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`
   // Numeri dell'apertura: quello che c'e' in programma nel paese scelto (di solito la Svizzera)
   const nelPaese = paesiSel.length ? eventi.filter(e => paesiSel.includes(e.country || '')) : eventi
   const nCitta = new Set(nelPaese.map(e => e.city).filter(Boolean)).size
@@ -240,42 +245,54 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     <div className="bg-[#f4f2ed] dark:bg-transparent pb-4">
       {/* ===== APERTURA ===== */}
       {/* Apertura compatta (Cirano, 29.10.2026): riga 1 data dell'aggiornamento + «Segnala»,
-          riga 2 titolo a sinistra e numeri a destra */}
+          riga 2 titolo a sinistra e numeri a destra. Sul telefono (proposta «premium compatta»):
+          data breve con il punto rosso, titolo, numeri in un'unica tessera divisa, «Segnala» come barra scura. */}
       <div className="container-tt pt-4 sm:pt-7">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-2 sm:mb-3">
-          <p className="font-sans font-bold text-[11.5px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary">
-            {aggiornato ? B.aggiornatoAl(aggiornato.data, aggiornato.ora) : B.etichetta}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-1.5 sm:mb-3">
+          <p className="flex items-center gap-[7px] font-sans font-bold text-[10.5px] sm:text-[11.5px] tracking-[.1em] sm:tracking-[.12em] uppercase text-[#c8102e] dark:text-primary">
+            <span aria-hidden className="sm:hidden w-1.5 h-1.5 rounded-full bg-[#c8102e] shadow-[0_0_0_3px_rgba(200,16,46,.15)]" />
+            {aggiornato ? (<>
+              <span className="sm:hidden">{B.aggiornatoBreve(aggiornato.data, aggiornato.ora)}</span>
+              <span className="hidden sm:inline">{B.aggiornatoAl(aggiornato.data, aggiornato.ora)}</span>
+            </>) : B.etichetta}
           </p>
-          <a href={`https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`}
-            className="inline-flex items-center gap-1.5 bg-card border border-line rounded-full px-3.5 h-[32px] text-ink text-[13px] font-semibold hover:border-ink transition-colors">
+          <a href={SEGNALA}
+            className="hidden sm:inline-flex items-center gap-1.5 bg-card border border-line rounded-full px-3.5 h-[32px] text-ink text-[13px] font-semibold hover:border-ink transition-colors">
             {t.segnala}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <div>
-            <h1 className="font-sans font-black text-ink text-[27px] sm:text-[38px] xl:text-[42px] leading-[1.02] tracking-[-.035em] lg:whitespace-nowrap">{(!paesiSel.includes('Svizzera') && h1Mondo) || h1 || t.h1}</h1>
+            <h1 className="font-sans font-black text-ink text-[28px] sm:text-[38px] xl:text-[42px] leading-[1.02] tracking-[-.04em] sm:tracking-[-.035em] lg:whitespace-nowrap">{(!paesiSel.includes('Svizzera') && h1Mondo) || h1 || t.h1}</h1>
             {/* sottotitolo vuoto = nessun testo sotto il titolo (calendario, Cirano 28.10.2026) */}
             {sottotitolo !== "" && <p className="font-sans text-corpo text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.5] mt-2 sm:mt-3 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>}
           </div>
-          {/* numeri in tessere bianche (design A, Cirano 29.10.2026): Media Partner in oro, i nuovi in verde
-              e cliccabili. Sul telefono quattro tessere in una riga sotto il titolo. */}
-          <div className="grid grid-cols-4 gap-1.5 w-full sm:flex sm:w-auto sm:gap-2.5">
+          {/* numeri: su computer tessere bianche separate (design A, Cirano 29.10.2026), sul telefono
+              una tessera sola divisa in colonne. Media Partner in oro, i nuovi in verde e cliccabili. */}
+          <div className="grid grid-flow-col auto-cols-fr w-full bg-card border border-line rounded-[16px] overflow-hidden shadow-[0_1px_2px_rgba(20,18,15,.04),0_10px_24px_rgba(20,18,15,.07)] sm:flex sm:w-auto sm:gap-2.5 sm:bg-transparent sm:border-0 sm:rounded-none sm:overflow-visible sm:shadow-none">
             {([[nelPaese.length, B.nApp, ''], [nCitta, B.nCitta, ''], ...(nMP > 0 ? [[nMP, 'Media Partner', 'mp']] : [])] as [number, string, string][]).map(([n, l, k]) => (
-              <div key={l} className="min-w-0 bg-card border border-line rounded-[12px] sm:rounded-[14px] px-2 sm:px-4 pt-2 pb-2 sm:pt-2.5 sm:pb-[11px] sm:min-w-[92px] shadow-[0_1px_2px_rgba(20,18,15,.04),0_6px_16px_rgba(20,18,15,.05)]">
-                <b className={`block font-sans font-extrabold text-[21px] sm:text-[28px] leading-none tracking-[-.03em] tabular-nums ${k === 'mp' ? 'text-[#a87a12] dark:text-[#e0b54a]' : 'text-ink'}`}>{n}</b>
-                <span className="block mt-1 sm:mt-[5px] font-sans font-semibold sm:font-bold text-[11px] sm:text-[10.5px] sm:tracking-[.1em] sm:uppercase text-meta truncate">{l}</span>
+              <div key={l} className={TESSERA + ' sm:bg-card sm:border-line'}>
+                <b className={`block font-sans font-extrabold text-[22px] sm:text-[28px] leading-none tracking-[-.03em] tabular-nums ${k === 'mp' ? 'text-[#a87a12] dark:text-[#e0b54a]' : 'text-ink'}`}>{n}</b>
+                <span className={ETICHETTA + ' text-meta'}>{l}</span>
               </div>
             ))}
             {nNuoviPaese > 0 && (
               <button type="button" onClick={() => setSoloNuovi(true)} aria-pressed={soloNuovi}
-                className="min-w-0 text-left bg-[#e7f3ec] dark:bg-[#0a7343]/25 border border-[#bfe0cc] dark:border-[#0a7343] rounded-[12px] sm:rounded-[14px] px-2 sm:px-4 pt-2 pb-2 sm:pt-2.5 sm:pb-[11px] sm:min-w-[92px] hover:border-[#0a7343] transition-colors">
-                <b className="block font-sans font-extrabold text-[#0a7343] dark:text-[#4fd18f] text-[21px] sm:text-[28px] leading-none tracking-[-.03em] tabular-nums">+{nNuoviPaese}</b>
-                <span className="block mt-1 sm:mt-[5px] font-sans font-semibold sm:font-bold text-[11px] sm:text-[10.5px] sm:tracking-[.1em] sm:uppercase text-[#0a7343] dark:text-[#4fd18f] truncate">{B.nNuovi}</span>
+                className={TESSERA + ' bg-[#e7f3ec] dark:bg-[#0a7343]/25 sm:border-[#bfe0cc] dark:sm:border-[#0a7343] sm:hover:border-[#0a7343] transition-colors'}>
+                <b className="block font-sans font-extrabold text-[#0a7343] dark:text-[#4fd18f] text-[22px] sm:text-[28px] leading-none tracking-[-.03em] tabular-nums">+{nNuoviPaese}</b>
+                <span className={ETICHETTA + ' text-[#0a7343] dark:text-[#4fd18f]'}>{B.nNuovi}</span>
               </button>
             )}
           </div>
         </div>
+        <a href={SEGNALA}
+          className="sm:hidden mt-2.5 flex items-center justify-between gap-2 h-[40px] pl-3.5 pr-1.5 rounded-[12px] bg-[#151412] text-white text-[13px] font-semibold">
+          <span className="truncate">{t.segnala}</span>
+          <span aria-hidden className="grid place-items-center shrink-0 w-7 h-7 rounded-[9px] bg-white/[.12]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </span>
+        </a>
       </div>
 
       {/* ===== BARRA DI RICERCA (resta in vista) ===== */}
@@ -877,11 +894,11 @@ function CardFoto({ e }: { e: Evento }) {
 const ARCHIVIO: Record<Lang, string> = { it: 'Archivio', de: 'Archiv', fr: 'Archives', en: 'Archive' }
 
 // --- Testi della versione B, nelle quattro lingue ---------------------------
-const TB: Record<Lang, { nNuovi: string; targhetta: string; etichetta: string; aggiornatoAl: (d: string, o: string) => string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
-  it: { nNuovi: 'nuovi', targhetta: 'Nuovo evento', etichetta: 'Calendario · aggiornato ogni giorno', aggiornatoAl: (d, o) => `Calendario aggiornato al ${d}, ore ${o}`, nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Scopri gli eventi in evidenza', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
-  de: { nNuovi: 'neu', targhetta: 'Neuer Event', etichetta: 'Kalender · täglich aktualisiert', aggiornatoAl: (d, o) => `Kalender aktualisiert am ${d}, ${o} Uhr`, nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Highlights entdecken', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
-  fr: { nNuovi: 'nouveaux', targhetta: 'Nouvel événement', etichetta: 'Agenda · mis à jour chaque jour', aggiornatoAl: (d, o) => `Agenda mis à jour le ${d} à ${o.replace(':', 'h')}`, nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Découvrir les événements à la une', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
-  en: { nNuovi: 'new', targhetta: 'New event', etichetta: 'Calendar · updated every day', aggiornatoAl: (d, o) => `Calendar updated on ${d}, ${o}`, nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'Discover all featured events', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
+const TB: Record<Lang, { nNuovi: string; targhetta: string; etichetta: string; aggiornatoAl: (d: string, o: string) => string; aggiornatoBreve: (d: string, o: string) => string; nApp: string; nCitta: string; soloMP: string; evidenza: string; tuttiMP: string; biglietti: string; scheda: string; dettagli: string; altreDate: (n: number) => string; app: (n: number) => string }> = {
+  it: { nNuovi: 'nuovi', targhetta: 'Nuovo evento', etichetta: 'Calendario · aggiornato ogni giorno', aggiornatoAl: (d, o) => `Calendario aggiornato al ${d}, ore ${o}`, aggiornatoBreve: (d, o) => `Aggiornato al ${d}, ore ${o}`, nApp: 'appuntamenti', nCitta: 'città', soloMP: 'Solo Media Partner', evidenza: 'In evidenza', tuttiMP: 'Scopri gli eventi in evidenza', biglietti: 'Biglietti', scheda: 'Scheda', dettagli: 'Dettagli', altreDate: n => `+ ${n} ${n === 1 ? 'altra data' : 'altre date'}`, app: n => `${n} ${n === 1 ? 'appuntamento' : 'appuntamenti'}` },
+  de: { nNuovi: 'neu', targhetta: 'Neuer Event', etichetta: 'Kalender · täglich aktualisiert', aggiornatoAl: (d, o) => `Kalender aktualisiert am ${d}, ${o} Uhr`, aggiornatoBreve: (d, o) => `Aktualisiert am ${d}, ${o} Uhr`, nApp: 'Termine', nCitta: 'Städte', soloMP: 'Nur Media Partner', evidenza: 'Im Fokus', tuttiMP: 'Alle Highlights entdecken', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`, app: n => `${n} ${n === 1 ? 'Termin' : 'Termine'}` },
+  fr: { nNuovi: 'nouveaux', targhetta: 'Nouvel événement', etichetta: 'Agenda · mis à jour chaque jour', aggiornatoAl: (d, o) => `Agenda mis à jour le ${d} à ${o.replace(':', 'h')}`, aggiornatoBreve: (d, o) => `Mis à jour le ${d} à ${o.replace(':', 'h')}`, nApp: 'rendez-vous', nCitta: 'villes', soloMP: 'Seulement Media Partner', evidenza: 'À la une', tuttiMP: 'Découvrir les événements à la une', biglietti: 'Billets', scheda: 'Fiche', dettagli: 'Détails', altreDate: n => `+ ${n} ${n === 1 ? 'autre date' : 'autres dates'}`, app: n => `${n} rendez-vous` },
+  en: { nNuovi: 'new', targhetta: 'New event', etichetta: 'Calendar · updated every day', aggiornatoAl: (d, o) => `Calendar updated on ${d}, ${o}`, aggiornatoBreve: (d, o) => `Updated on ${d}, ${o}`, nApp: 'events', nCitta: 'cities', soloMP: 'Media Partners only', evidenza: 'Featured', tuttiMP: 'Discover all featured events', biglietti: 'Tickets', scheda: 'Details', dettagli: 'Details', altreDate: n => `+ ${n} more ${n === 1 ? 'date' : 'dates'}`, app: n => `${n} ${n === 1 ? 'event' : 'events'}` },
 }
 
 // Titolo del mese: filo nero sopra, mese grande, quanti appuntamenti
