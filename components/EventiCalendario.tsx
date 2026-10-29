@@ -44,8 +44,9 @@ const escRe = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // h1/sottotitolo: la pagina calendario li passa costruiti sui dati (SEO "concerti italiani in Svizzera")
 // Tessere dei numeri in testata: sul telefono colonne centrate dentro una tessera sola, da sm in su tessere separate
-const TESSERA = 'min-w-0 flex flex-col items-center text-center gap-1 px-1 pt-2.5 pb-2 border-line [&:not(:first-child)]:border-l sm:block sm:text-left sm:px-4 sm:pt-2.5 sm:pb-[11px] sm:min-w-[92px] sm:border sm:rounded-[14px] sm:shadow-[0_1px_2px_rgba(20,18,15,.04),0_6px_16px_rgba(20,18,15,.05)]'
-const ETICHETTA = 'block font-sans font-bold text-[9.5px] sm:text-[10.5px] tracking-[.05em] sm:tracking-[.1em] uppercase leading-[1.15] hyphens-auto sm:mt-[5px] sm:truncate'
+// basse con numero e parola sulla stessa riga (livello 3 «massimo», Cirano 29.10.2026)
+const TESSERA = 'min-w-0 flex flex-col items-center text-center gap-1 px-1 pt-2.5 pb-2 border-line [&:not(:first-child)]:border-l sm:flex-row sm:items-baseline sm:gap-[7px] sm:text-left sm:px-3.5 sm:py-[9px] sm:border sm:rounded-[14px] sm:shadow-[0_1px_2px_rgba(20,18,15,.04),0_6px_16px_rgba(20,18,15,.05)]'
+const ETICHETTA = 'block font-sans font-bold text-[9.5px] sm:text-[10.5px] tracking-[.05em] sm:tracking-[.1em] uppercase leading-[1.15] hyphens-auto sm:whitespace-nowrap'
 
 // aggiornato: data e ora (Zurigo) della ricostruzione che ha esportato gli eventi, gia' formattate
 export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sottotitolo, aggiornato }: { eventi: Evento[]; lang?: Lang; h1?: string; h1Mondo?: string; sottotitolo?: string; aggiornato?: { data: string; ora: string } }) {
@@ -207,7 +208,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
   // come grandi locandine, elenco per mese con il giorno in grande.
   const chip = (a: boolean) =>
     // attivo: grigio chiaro con bordo spesso grigio scuro, non piu' nero (Cirano, 21.10.2026)
-    `inline-flex items-center gap-1.5 h-[34px] rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap ${
+    `inline-flex items-center gap-1.5 h-[34px] sm:h-[30px] rounded-full text-[13px] font-semibold transition-colors whitespace-nowrap ${
       a ? 'px-[13px] border-2 bg-[#e8e6e1] text-ink border-[#55524c] dark:bg-white/15 dark:border-[#b5b0a6]' : 'px-3.5 border bg-card text-ink border-line hover:border-ink'}`
   const B = TB[lang]
   const SEGNALA = `https://www.tuttoitalia.ch${lang === 'it' ? '' : `/${lang}`}/segnala-evento`
@@ -247,8 +248,8 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       {/* Apertura compatta (Cirano, 29.10.2026): riga 1 data dell'aggiornamento + «Segnala»,
           riga 2 titolo a sinistra e numeri a destra. Sul telefono (proposta «premium compatta»):
           data breve con il punto rosso, titolo, numeri in un'unica tessera divisa, «Segnala» come barra scura. */}
-      <div className="container-tt pt-4 sm:pt-7">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-1.5 sm:mb-3">
+      <div className="container-tt pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 mb-1 sm:mb-0.5">
           <p className="flex items-center gap-[7px] font-sans font-bold text-[10.5px] sm:text-[11.5px] tracking-[.1em] sm:tracking-[.12em] uppercase text-[#c8102e] dark:text-primary">
             <span aria-hidden className="sm:hidden w-1.5 h-1.5 rounded-full bg-[#c8102e] shadow-[0_0_0_3px_rgba(200,16,46,.15)]" />
             {aggiornato ? (<>
@@ -257,14 +258,14 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
             </>) : B.etichetta}
           </p>
           <a href={SEGNALA}
-            className="hidden sm:inline-flex items-center gap-1.5 bg-card border border-line rounded-full px-3.5 h-[32px] text-ink text-[13px] font-semibold hover:border-ink transition-colors">
+            className="hidden sm:inline-flex items-center gap-1 text-[#0a7343] dark:text-[#4fd18f] text-[13px] font-semibold hover:underline underline-offset-2">
             {t.segnala}
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
         </div>
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
           <div>
-            <h1 className="font-sans font-black text-ink text-[28px] sm:text-[38px] xl:text-[42px] leading-[1.02] tracking-[-.04em] sm:tracking-[-.035em] lg:whitespace-nowrap">{(!paesiSel.includes('Svizzera') && h1Mondo) || h1 || t.h1}</h1>
+            <h1 className="font-sans font-black text-ink text-[28px] sm:text-[34px] xl:text-[38px] leading-[1.02] tracking-[-.04em] sm:tracking-[-.035em] lg:whitespace-nowrap">{(!paesiSel.includes('Svizzera') && h1Mondo) || h1 || t.h1}</h1>
             {/* sottotitolo vuoto = nessun testo sotto il titolo (calendario, Cirano 28.10.2026) */}
             {sottotitolo !== "" && <p className="font-sans text-corpo text-[15px] sm:text-[17px] leading-[1.45] sm:leading-[1.5] mt-2 sm:mt-3 max-w-[680px]">{sottotitolo || t.sottotitolo}</p>}
           </div>
@@ -273,21 +274,21 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
           <div className="grid grid-flow-col auto-cols-fr w-full bg-card border border-line rounded-[16px] overflow-hidden shadow-[0_1px_2px_rgba(20,18,15,.04),0_10px_24px_rgba(20,18,15,.07)] sm:flex sm:w-auto sm:gap-2.5 sm:bg-transparent sm:border-0 sm:rounded-none sm:overflow-visible sm:shadow-none">
             {([[nelPaese.length, B.nApp, ''], [nCitta, B.nCitta, ''], ...(nMP > 0 ? [[nMP, 'Media Partner', 'mp']] : [])] as [number, string, string][]).map(([n, l, k]) => (
               <div key={l} className={TESSERA + ' sm:bg-card sm:border-line'}>
-                <b className={`block font-sans font-extrabold text-[22px] sm:text-[28px] leading-none tracking-[-.03em] tabular-nums ${k === 'mp' ? 'text-[#a87a12] dark:text-[#e0b54a]' : 'text-ink'}`}>{n}</b>
+                <b className={`block font-sans font-extrabold text-[22px] leading-none tracking-[-.03em] tabular-nums ${k === 'mp' ? 'text-[#a87a12] dark:text-[#e0b54a]' : 'text-ink'}`}>{n}</b>
                 <span className={ETICHETTA + ' text-meta'}>{l}</span>
               </div>
             ))}
             {nNuoviPaese > 0 && (
               <button type="button" onClick={() => setSoloNuovi(true)} aria-pressed={soloNuovi}
                 className={TESSERA + ' bg-[#e7f3ec] dark:bg-[#0a7343]/25 sm:border-[#bfe0cc] dark:sm:border-[#0a7343] sm:hover:border-[#0a7343] transition-colors'}>
-                <b className="block font-sans font-extrabold text-[#0a7343] dark:text-[#4fd18f] text-[22px] sm:text-[28px] leading-none tracking-[-.03em] tabular-nums">+{nNuoviPaese}</b>
+                <b className="block font-sans font-extrabold text-[#0a7343] dark:text-[#4fd18f] text-[22px] leading-none tracking-[-.03em] tabular-nums">+{nNuoviPaese}</b>
                 <span className={ETICHETTA + ' text-[#0a7343] dark:text-[#4fd18f]'}>{B.nNuovi}</span>
               </button>
             )}
           </div>
         </div>
         <a href={SEGNALA}
-          className="sm:hidden mt-2.5 flex items-center justify-between gap-2 h-[40px] pl-3.5 pr-1.5 rounded-[12px] bg-[#151412] text-white text-[13px] font-semibold">
+          className="sm:hidden mt-2 flex items-center justify-between gap-2 h-[38px] pl-3.5 pr-1.5 rounded-[12px] bg-[#151412] text-white text-[13px] font-semibold">
           <span className="truncate">{t.segnala}</span>
           <span aria-hidden className="grid place-items-center shrink-0 w-7 h-7 rounded-[9px] bg-white/[.12]">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -296,14 +297,14 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       </div>
 
       {/* ===== BARRA DI RICERCA (resta in vista) ===== */}
-      <div className="sticky top-[calc(var(--hdr-h,72px)+6px)] z-30 container-tt mt-4 sm:mt-6">
-        <div className="bg-card/95 backdrop-blur border border-line rounded-[16px] sm:rounded-[18px] p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 shadow-[0_6px_20px_rgba(0,0,0,.05)]">
+      <div className="sticky top-[calc(var(--hdr-h,72px)+6px)] z-30 container-tt mt-2.5">
+        <div className="bg-card/95 backdrop-blur border border-line rounded-[16px] sm:rounded-[18px] p-1.5 sm:p-[5px] flex items-center gap-1.5 sm:gap-2 shadow-[0_6px_20px_rgba(0,0,0,.05)]">
           <div className="relative flex-1 min-w-0">
             {/* campo bianco con bordo e lente verde, come la ricerca del gestionale (21.10.2026) */}
             <svg className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-[#0a7343] dark:text-[rgb(var(--ev-verde))]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
             <input value={q} onChange={e => setQ(e.target.value)} data-traccia-ricerca=""
               placeholder={t.cercaPh} aria-label={t.cercaAria}
-              className="w-full h-[44px] sm:h-[48px] rounded-[12px] sm:rounded-[14px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-10 sm:pl-12 pr-2 sm:pr-4 text-[16px] text-ellipsis outline-none transition-colors hover:border-[#bdb8ad] focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
+              className="w-full h-[44px] sm:h-[42px] rounded-[12px] sm:rounded-[14px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-10 sm:pl-12 pr-2 sm:pr-4 text-[16px] text-ellipsis outline-none transition-colors hover:border-[#bdb8ad] focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
           </div>
           <div className="flex shrink-0 bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] rounded-[12px] p-0.5 sm:p-1">
             <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta={t.vElenco}>
@@ -328,7 +329,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
 
       {/* ===== FILTRI A PILLOLE ===== (a destra, fisso sotto le viste, il bottone Filtri in verde)
           Le pillole non si stringono mai (shrink-0): su telefono la fila scorre, se no il testo usciva dalla cornice. */}
-      <div className="container-tt mt-2.5 sm:mt-3 flex items-center sm:items-start gap-2 sm:gap-3">
+      <div className="container-tt mt-2 flex items-center sm:items-start gap-2 sm:gap-3">
       <div className="flex-1 min-w-0 flex flex-nowrap sm:flex-wrap gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar [&>*]:shrink-0 [mask-image:linear-gradient(to_right,#000_88%,transparent)] sm:[mask-image:none]">
         {/* Filtro fisso «Svizzera» con la bandiera, prima di «Tutti» (Cirano, 28.10.2026): acceso o spento
             con un clic. La bandiera e' un'immagine, non un'emoji: su Windows l'emoji esce come «CH». */}
@@ -347,7 +348,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
         ))}
         {nMP > 0 && (
           <button onClick={() => setSoloMP(!soloMP)}
-            className={`inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center gap-1.5 h-[34px] sm:h-[30px] px-3.5 rounded-full text-[13px] font-semibold border transition-colors whitespace-nowrap ${
               soloMP ? 'bg-[#d9a520] text-[#2b1d00] border-[#d9a520]' : 'bg-[#fff8e1] dark:bg-[#24211a] text-[#7a5600] dark:text-[#e6b422] border-[#e2c46b] hover:border-[#b8860b]'}`}>
             <Stella /> {B.soloMP}{soloMP ? ' ✕' : <span className="font-medium opacity-70">{nMP}</span>}
           </button>
@@ -371,7 +372,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       </div>
         {/* Filtri: sempre a destra, verde e pieno, si distingue dalle pillole */}
         <button onClick={() => setFiltriAperti(true)} aria-haspopup="dialog"
-          className="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 h-[36px] sm:h-[38px] px-3 sm:px-4 rounded-full text-[14px] font-bold whitespace-nowrap border-2 border-[#0a7343] bg-[#0a7343] text-white shadow-sm hover:bg-[#085c36] hover:border-[#085c36] transition-colors">
+          className="shrink-0 inline-flex items-center gap-1.5 sm:gap-2 h-[36px] sm:h-[32px] px-3 sm:px-4 rounded-full text-[14px] font-bold whitespace-nowrap border-2 border-[#0a7343] bg-[#0a7343] text-white shadow-sm hover:bg-[#085c36] hover:border-[#085c36] transition-colors">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
           {t.filtri}
           {cats.length + paesiSel.length + cittaSel.length > 0 && (
@@ -393,8 +394,8 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
 
       {/* ===== IN EVIDENZA: i Media Partner come grandi locandine ===== */}
       {mostraEvidenza && (
-        <section className="container-tt mt-6 sm:mt-10">
-          <div className="flex items-baseline justify-between gap-4 mb-3 sm:mb-4">
+        <section className="container-tt mt-4 sm:mt-[18px]">
+          <div className="flex items-baseline justify-between gap-4 mb-2.5">
             <h2 className="font-sans font-extrabold text-ink text-[24px] sm:text-[26px] tracking-[-.02em]">{B.evidenza}</h2>
             <button onClick={() => setSoloMP(true)} className="font-sans font-semibold text-[13.5px] text-right leading-tight text-[#0a7343] dark:text-[rgb(var(--ev-verde))] hover:underline">{B.tuttiMP} ›</button>
           </div>
@@ -631,7 +632,7 @@ function BottoneVista({ attiva, onClick, etichetta, children }: {
   // Segmento della barra: acceso = bianco in rilievo (come il menu delle rubriche)
   return (
     <button onClick={onClick} aria-label={etichetta} title={etichetta} aria-pressed={attiva}
-      className={`inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[36px] w-[36px] sm:w-auto sm:px-3 rounded-[9px] font-sans font-semibold text-[13px] transition-colors ${
+      className={`inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[32px] w-[36px] sm:w-auto sm:px-3 rounded-[9px] font-sans font-semibold text-[13px] transition-colors ${
         attiva ? 'bg-card text-ink shadow-[0_1px_3px_rgba(0,0,0,.12)]' : 'text-corpo hover:text-ink'}`}>
       {children}
     </button>
