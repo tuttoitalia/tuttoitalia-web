@@ -104,7 +104,8 @@ export default function AzioniEvento({ lang, titolo, url, luogo, data, ora, dett
   }
 
   const btn = 'inline-flex items-center justify-center gap-2 h-[44px] px-4 rounded-full border border-white/35 bg-white/10 text-white font-sans font-semibold text-[14px] whitespace-nowrap hover:bg-white/20 transition-colors'
-  const menu = 'absolute left-0 top-[calc(100%+8px)] z-30 min-w-[230px] rounded-xl border border-line bg-card p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.25)]'
+  // z-40: sopra la barra delle sezioni (NavSezioni, z-30, che le copriva), sotto la testata del sito (z-50)
+  const menu = 'absolute left-0 top-[calc(100%+8px)] z-40 min-w-[230px] rounded-xl border border-line bg-card p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.25)]'
   const voce = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 font-sans text-[15px] font-medium text-ink text-left hover:bg-ink/5'
 
   return (
