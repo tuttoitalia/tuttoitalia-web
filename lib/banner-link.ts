@@ -43,9 +43,13 @@ export function stessoArgomento(pagina: string | null | undefined, ...banner: (s
   const p = pagina.replace(/\/+$/, '').toLowerCase()
   const testi = banner.filter(Boolean) as string[]
   for (const t of testi) {
-    let dest = t
-    try { dest = new URL(t, 'https://www.tuttoitalia.ch').pathname } catch { /* non e' un link */ }
-    if (dest.replace(/\/+$/, '').toLowerCase() === p) return true
+    // Solo i link verso tuttoitalia.ch: il sito del cliente (es. https://centrum-garage.ch/)
+    // ha percorso "/" come la prima pagina e veniva scartato in home, dove usciva
+    // sempre il segnaposto (Cirano, 29.10.2026).
+    let u: URL
+    try { u = new URL(t, 'https://www.tuttoitalia.ch') } catch { continue }
+    if (!/(^|\.)tuttoitalia\.ch$/i.test(u.hostname)) continue
+    if (u.pathname.replace(/\/+$/, '').toLowerCase() === p) return true
   }
   const link = testi.map(t => linkSegnaposto(t)).find(Boolean)
   if (link && link.replace(/\/+$/, '').toLowerCase() === p) return true
