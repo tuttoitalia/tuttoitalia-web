@@ -2,6 +2,19 @@
 
 import { imgProps } from '@/lib/img'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { pescaBanner } from '@/lib/pesca-banner'
+import { stessoArgomento } from '@/lib/banner-link'
+import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
+import { posizioneBanner } from '@/lib/residenza'
+
+// Pubblicita' nella galleria a tutto schermo (Cirano, 28.10.2026): dopo N clic sulle frecce (o sui tasti
+// freccia) esce un banner al posto della foto; mai nel carosello delle miniature ne'
+// nella griglia dell'articolo. N si sceglie nella Mappa banner del gestionale (5-25), i banner sono
+// quelli assegnati allo spazio galleria_foto (fissi o a rotazione). Senza banner non esce nulla.
+const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
+type BannerGalleria = { id: string; imageUrl: string; clickUrl: string; cliente?: string; peso?: number }
+const PUB: Record<string, string> = { it: 'Pubblicità', de: 'Werbung', fr: 'Publicité', en: 'Advertisement' }
+const CONTINUA: Record<string, string> = { it: 'Continua con le foto', de: 'Weiter zu den Fotos', fr: 'Continuer avec les photos', en: 'Continue with the photos' }
 
 // Galleria foto dell'articolo con apertura a tutto schermo (lightbox), come su
 // www.tuttoitalia.ch: click su una miniatura → immagine grande, frecce sinistra/
@@ -22,8 +35,44 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
   // descrizione della singola foto (lib/foto-meta.ts) se c'e', altrimenti titolo + numero
   const altDi = (i: number) => alts?.[i] || `${base}, foto ${i + 1}`
   const [aperta, setAperta] = useState<number | null>(null)
+  // pubblicita': regola e banner letti alla prima apertura; ad = banner mostrato e foto che viene dopo
+  const [pub, setPub] = useState<{ ogni: number; banners: BannerGalleria[] } | null>(null)
+  const [ad, setAd] = useState<{ b: BannerGalleria; poi: number } | null>(null)
+  const clic = useRef(0)
+  const letta = useRef(false)
+  useEffect(() => {
+    if (aperta === null || letta.current) return
+    letta.current = true
+    const path = window.location.pathname
+    Promise.all([
+      fetch(`${ADMIN}/api/pubblico/banner?action=galleria`).then(r => r.json()).catch(() => null),
+      fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=galleria_foto${luogoBanner()}${posizioneBanner()}${paginaBanner(path)}`).then(r => r.json()).catch(() => []),
+    ]).then(([g, arr]) => {
+      const banners = (Array.isArray(arr) ? arr as BannerGalleria[] : []).filter(b => b?.imageUrl && !stessoArgomento(path, b.imageUrl, b.clickUrl, b.cliente))
+      setPub({ ogni: Math.max(1, Number(g?.ogni) || 10), banners })
+    })
+  }, [aperta])
 
-  const chiudi = useCallback(() => setAperta(null), [])
+  const chiudi = useCallback(() => { setAperta(null); setAd(null) }, [])
+  // frecce e tasti: contano i clic; raggiunta la soglia esce la pubblicita' prima della foto
+  const naviga = (dir: 1 | -1) => {
+    if (aperta === null) return
+    if (ad) { const poi = ad.poi; setAd(null); if (dir === 1) setAperta(poi); return }
+    const dest = (aperta + dir + images.length) % images.length
+    clic.current += 1
+    if (pub && pub.banners.length && clic.current >= pub.ogni) {
+      clic.current = 0
+      const b = pescaBanner(pub.banners)
+      if (b) {
+        setAd({ b, poi: dest })
+        fetch(`${ADMIN}/api/pubblico/banner?action=impression&id=${b.id}`, { keepalive: true }).catch(() => {})
+        return
+      }
+    }
+    setAperta(dest)
+  }
+  const navRef = useRef(naviga)
+  navRef.current = naviga
   const vaiA = useCallback((i: number) => {
     setAperta(() => (i + images.length) % images.length)
   }, [images.length])
@@ -32,8 +81,8 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
   useEffect(() => {
     if (aperta === null) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') setAperta(p => (p === null ? p : (p + 1) % images.length))
-      else if (e.key === 'ArrowLeft') setAperta(p => (p === null ? p : (p - 1 + images.length) % images.length))
+      if (e.key === 'ArrowRight') navRef.current(1)
+      else if (e.key === 'ArrowLeft') navRef.current(-1)
     }
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
@@ -157,15 +206,29 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
           {/* immagine grande + frecce */}
           <div className="flex-1 min-h-0 flex items-center justify-center px-3 sm:px-16 py-6" onClick={e => e.stopPropagation()}>
             {images.length > 1 && (
-              <button type="button" onClick={() => vaiA(aperta - 1)} aria-label="Precedente"
+              <button type="button" onClick={() => naviga(-1)} aria-label="Precedente"
                 className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
               </button>
             )}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...imgProps(images[aperta], '100vw', [960, 1600, 2000])} alt={altDi(aperta)} className="max-h-full max-w-full object-contain select-none" />
+            {ad ? (
+              <div className="max-h-full max-w-full flex flex-col items-center gap-3">
+                <span className="text-[11px] font-bold tracking-[.16em] uppercase text-white/70">{PUB[lang] || PUB.it}</span>
+                <a href={ad.b.clickUrl || undefined} target="_blank" rel="sponsored noopener noreferrer" className="block min-h-0"
+                  onClick={() => fetch(`${ADMIN}/api/pubblico/banner?action=click&id=${ad.b.id}`, { keepalive: true }).catch(() => {})}>
+                  {/\.(mp4|webm)(\?|$)/i.test(ad.b.imageUrl)
+                    ? <video src={ad.b.imageUrl} autoPlay muted loop playsInline className="max-h-[calc(100vh-220px)] max-w-full object-contain" />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    : <img src={ad.b.imageUrl} alt={ad.b.cliente || PUB[lang] || PUB.it} className="max-h-[calc(100vh-220px)] max-w-full object-contain" />}
+                </a>
+                <button type="button" onClick={() => naviga(1)} className="rounded-full border border-white/40 px-4 py-1.5 text-[14px] font-semibold text-white hover:bg-white hover:text-black transition-colors">{CONTINUA[lang] || CONTINUA.it} ›</button>
+              </div>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img {...imgProps(images[aperta], '100vw', [960, 1600, 2000])} alt={altDi(aperta)} className="max-h-full max-w-full object-contain select-none" />
+            )}
             {images.length > 1 && (
-              <button type="button" onClick={() => vaiA(aperta + 1)} aria-label="Successiva"
+              <button type="button" onClick={() => naviga(1)} aria-label="Successiva"
                 className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
               </button>
@@ -177,7 +240,7 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
             <div className="flex-none overflow-x-auto px-3 pb-5" onClick={e => e.stopPropagation()}>
               <div className="flex gap-2 justify-center min-w-min mx-auto">
                 {images.map((g, i) => (
-                  <button key={i} type="button" onClick={() => vaiA(i)} aria-label={`Foto ${i + 1}`}
+                  <button key={i} type="button" onClick={() => { setAd(null); vaiA(i) }} aria-label={`Foto ${i + 1}`}
                     className={`flex-none w-[74px] h-[54px] overflow-hidden rounded-sm transition-opacity ${i === aperta ? 'ring-2 ring-white opacity-100' : 'opacity-50 hover:opacity-90'}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img {...imgProps(g, '120px', [160, 240])} alt={altDi(i)} loading="lazy" className="w-full h-full object-cover" />
