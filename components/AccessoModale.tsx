@@ -127,6 +127,15 @@ const PROVIDER: { id: string; nome: string; icona: React.ReactNode }[] = [
 // Perché si è aperto il popup: chi tocca «Salva articolo» senza account vede in testa
 // l'articolo da salvare (components/SalvaArticolo.tsx lo salva da solo appena entra).
 export type MotivoAccesso = { tipo: 'salva'; titolo?: string; lettera?: boolean }
+  // «Avvisami per articoli simili» (components/AvvisaSimili.tsx): l'avviso si attiva da solo dopo l'accesso
+  | { tipo: 'avvisa'; argomenti: string[] }
+
+const TESTI_AVVISA: Record<Lang, { titolo: string; reg: string; login: string }> = {
+  it: { titolo: 'Avvisami per articoli simili', reg: "Crea il tuo account gratuito: resti su questo articolo e l'avviso si attiva da solo. Ti scriviamo solo quando pubblichiamo su questi argomenti.", login: "Accedi: resti su questo articolo e l'avviso si attiva da solo." },
+  de: { titolo: 'Bei ähnlichen Artikeln benachrichtigen', reg: 'Erstelle dein kostenloses Konto: Du bleibst bei diesem Artikel und der Hinweis wird automatisch aktiviert. Wir schreiben dir nur, wenn wir zu diesen Themen veröffentlichen.', login: 'Melde dich an: Du bleibst bei diesem Artikel und der Hinweis wird automatisch aktiviert.' },
+  fr: { titolo: 'Me prévenir pour des articles similaires', reg: "Créez votre compte gratuit : vous restez sur cet article et l'alerte s'active toute seule. Nous vous écrivons uniquement quand nous publions sur ces sujets.", login: "Connectez-vous : vous restez sur cet article et l'alerte s'active toute seule." },
+  en: { titolo: 'Notify me about similar articles', reg: 'Create your free account: you stay on this article and the alert switches on by itself. We only write when we publish on these topics.', login: 'Sign in: you stay on this article and the alert switches on by itself.' },
+}
 
 const TESTI_SALVA: Record<Lang, { art: string; let: string; regArt: string; regLet: string; loginArt: string; loginLet: string }> = {
   it: {
@@ -334,6 +343,17 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
               </>
             ) : (
               <>
+                {motivo?.tipo === 'avvisa' && (
+                  <div className="mb-5 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
+                    <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+                    </span>
+                    <div className="min-w-0 pt-0.5">
+                      <div className="font-sans font-semibold text-[15px] text-[#0b5e30]">{TESTI_AVVISA[lang].titolo}</div>
+                      {motivo.argomenti.length > 0 && <div className="font-sans text-[14px] leading-5 text-[#2b2b2b] mt-0.5">{motivo.argomenti.join(' · ')}</div>}
+                    </div>
+                  </div>
+                )}
                 {motivo?.tipo === 'salva' && (
                   <div className="mb-5 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
@@ -357,7 +377,9 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
 
                 <h2 className="font-sans font-bold text-[22px] text-[#131313] mt-5">{modo === 'registra' ? t.titoloRegistra : t.titoloLogin}</h2>
                 <p className="font-sans text-[15px] text-[#62666d] mt-1">
-                  {motivo?.tipo === 'salva'
+                  {motivo?.tipo === 'avvisa'
+                    ? (modo === 'registra' ? TESTI_AVVISA[lang].reg : TESTI_AVVISA[lang].login)
+                    : motivo?.tipo === 'salva'
                     ? (modo === 'registra' ? (motivo.lettera ? ts.regLet : ts.regArt) : (motivo.lettera ? ts.loginLet : ts.loginArt))
                     : t.sotto}
                 </p>

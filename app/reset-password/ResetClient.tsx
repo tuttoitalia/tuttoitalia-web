@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { HOME_HREF, type Lang } from '@/lib/i18n'
 import { salvaMembro } from '@/lib/membro'
+import { leggiInAttesa } from '@/lib/avvisa-simili'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
@@ -21,6 +22,8 @@ const T: Record<Lang, {
   en: { eyebrow: 'Tuttoitalia account', titolo: 'Reset your password', sotto: 'Choose a new password for your account.', nuova: 'New password', ripeti: 'Repeat password', salva: 'Save the new password', fatto: "Password updated. You're signed back in.", vaiHome: 'Go to the site', corta: 'The password must be at least 8 characters.', diverse: 'The two passwords do not match.', errore: 'Something went wrong, please try again.', linkNonValido: 'Invalid or incomplete link.', home: 'Back to home' },
 }
 
+const TORNA: Record<Lang, string> = { it: "Torna all'articolo", de: 'Zurück zum Artikel', fr: "Retour à l'article", en: 'Back to the article' }
+
 export default function ResetClient() {
   const sp = useSearchParams()
   const token = sp.get('token') || ''
@@ -33,6 +36,8 @@ export default function ResetClient() {
   const [err, setErr] = useState('')
   const [ok, setOk] = useState(false)
   const [invio, setInvio] = useState(false)
+  // Arrivato qui dal box «Avvisami per articoli simili»: si torna all'articolo, dove l'avviso si attiva da solo
+  const [torna, setTorna] = useState<string | null>(null)
 
   async function submit() {
     if (invio) return
@@ -49,6 +54,12 @@ export default function ResetClient() {
       if (!r.ok || !d?.token) { setErr(d?.error || t.errore); return }
       salvaMembro({ token: d.token, nome: d.nome || '' })
       setOk(true)
+      const attesa = leggiInAttesa()
+      if (attesa?.url) {
+        const u = attesa.url + '#avvisami'
+        setTorna(u)
+        setTimeout(() => { window.location.href = u }, 2500)
+      }
     } catch { setErr(t.errore) } finally { setInvio(false) }
   }
 
@@ -73,7 +84,9 @@ export default function ResetClient() {
           ) : ok ? (
             <>
               <p className="font-sans text-[15px] leading-6 text-[#0b5e30] bg-[#e8f4ec] rounded-lg px-3 py-2.5 mt-3">{t.fatto}</p>
-              <Link href={HOME_HREF[lang]} className={`${bottone} mt-5`}>{t.vaiHome}</Link>
+              {torna
+                ? <a href={torna} className={`${bottone} mt-5`}>{TORNA[lang]}</a>
+                : <Link href={HOME_HREF[lang]} className={`${bottone} mt-5`}>{t.vaiHome}</Link>}
             </>
           ) : (
             <form onSubmit={e => { e.preventDefault(); submit() }}>

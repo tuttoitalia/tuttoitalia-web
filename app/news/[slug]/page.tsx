@@ -19,6 +19,8 @@ import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
 import { fotoNitida, fotoCard } from '@/lib/foto-card'
 import SalvaArticolo, { SagomaSalva } from '@/components/SalvaArticolo'
+import AvvisaSimili from '@/components/AvvisaSimili'
+import { slugTag } from '@/lib/tag-norm'
 import BoxCta, { BoxEventiMulti } from '@/components/BoxCta'
 import { eventiDellArticolo } from '@/lib/box-auto'
 import { eventiConArchivio } from '@/lib/eventi'
@@ -549,6 +551,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     ))}
                   </div>
                 </div>
+              )}
+
+              {/* «Vuoi essere avvisato quando pubblicheremo articoli simili?» sugli argomenti qui sopra */}
+              {!lettera && tagMostrati.length > 0 && (
+                <AvvisaSimili slug={a.slug} lang={a.lang} argomenti={tagMostrati.map(tg => ({ slug: slugTag(tg.name), nome: tg.name }))} />
               )}
 
               {/* Articoli sui concerti: strada verso il calendario (date e biglietti) */}
