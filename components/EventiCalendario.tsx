@@ -69,6 +69,8 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
   )
   const [vista, setVista] = useState<'lista' | 'griglia' | 'calendario' | 'mappa'>('lista')
   const [filtriAperti, setFiltriAperti] = useState(false)
+  // spazio a destra nel campo di ricerca per l'icona del link breve (solo staff)
+  const [spazioLink, setSpazioLink] = useState(0)
   const [calMese, setCalMese] = useState((eventi[0]?.date || '2026-08').slice(0, 7))
   const [giornoSel, setGiornoSel] = useState<string | null>(null)
   const [oggi, setOggi] = useState<string | null>(null)
@@ -154,6 +156,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       return true
     })
   }, [eventi, q, cats, cittaSel, paesiSel, soloNuovi, soloMP, lang])
+  const fotoRicerca = useMemo(() => [...new Set(filtrati.map(e => e.image).filter((u): u is string => !!u))], [filtrati])
 
   // Chi cerca un artista vuole sapere tutto: oltre alle date in programma si
   // mostrano le date gia' svolte (archivio) e poi le notizie che ne parlano.
@@ -304,7 +307,11 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
             <svg className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-[#0a7343] dark:text-[rgb(var(--ev-verde))]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
             <input value={q} onChange={e => setQ(e.target.value)} data-traccia-ricerca=""
               placeholder={t.cercaPh} aria-label={t.cercaAria}
+              style={spazioLink ? { paddingRight: spazioLink } : undefined}
               className="w-full h-[44px] sm:h-[42px] rounded-[12px] sm:rounded-[14px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-10 sm:pl-12 pr-2 sm:pr-4 text-[16px] text-ellipsis outline-none transition-colors hover:border-[#bdb8ad] focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
+            {/* Link breve della ricerca, dentro il campo: solo per lo staff collegato (components/eventi/LinkBreveRicerca.tsx) */}
+            <LinkBreveRicerca q={q} lang={lang} risultati={filtrati.length} onSpazio={setSpazioLink}
+              foto={fotoRicerca} />
           </div>
           <div className="flex shrink-0 bg-[#f4f2ed] dark:bg-[rgb(var(--bg))] rounded-[12px] p-0.5 sm:p-1">
             <BottoneVista attiva={vista === 'lista'} onClick={() => setVista('lista')} etichetta={t.vElenco}>
@@ -380,10 +387,6 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
           )}
         </button>
       </div>
-
-      {/* Link breve della ricerca: solo per lo staff collegato (components/eventi/LinkBreveRicerca.tsx) */}
-      <LinkBreveRicerca q={q} lang={lang} risultati={filtrati.length}
-        foto={[...new Set(filtrati.map(e => e.image).filter((u): u is string => !!u))]} />
 
       {filtriAperti && (
         <FinestraFiltri lang={lang} categorie={categorie} paesi={paesi} citta={citta} eventi={eventi}
