@@ -35,16 +35,18 @@ export const Spunta = ({ className = '' }: { className?: string }) => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden className={className}><path d="m5 12 5 5 9-10" /></svg>
 )
 
-// Fascia a tutta larghezza dentro .container-tt (body ha overflow-x: clip, quindi niente barra orizzontale).
-const TUTTA_LARGHEZZA = 'relative mx-[calc(50%-50vw)]'
+// Fondo a tutta larghezza senza allargare la pagina: un'ombra piena di 100vmax ai lati, tagliata
+// sopra e sotto da clip-path (con 100vw la pagina sbordava di qualche pixel e compariva la barra orizzontale).
+const FONDO_TESTATA = 'shadow-[0_0_0_100vmax_rgb(var(--line)/0.35)] [clip-path:inset(0_-100vmax)]'
+const FONDO_BARRA = 'shadow-[0_0_0_100vmax_rgb(var(--bg)),0_1px_0_100vmax_rgb(var(--line))] [clip-path:inset(0_-100vmax_-1px)]'
 
 /** Testata chiara: occhiello, titolo, spunte, schede Offerte / Cerco lavoro, ricerca; a destra il riquadro per chi pubblica. */
 export function TestataLavoro({ lang, attiva, occhiello, titolo, intro, garanzie, ricerca, riquadro }: {
   lang: Lang; attiva: 'offerte' | 'cerco'; occhiello: string; titolo: string; intro?: string; garanzie: string[]; ricerca: ReactNode; riquadro: ReactNode
 }) {
   return (
-    <section className={`${TUTTA_LARGHEZZA} mt-3.5 bg-line/35 border-y border-line`}>
-      <div className="container-tt py-7 md:py-10 flex flex-col lg:flex-row lg:items-center gap-7 lg:gap-10">
+    <section className={`mt-3.5 bg-line/35 ${FONDO_TESTATA}`}>
+      <div className="py-7 md:py-10 flex flex-col lg:flex-row lg:items-center gap-7 lg:gap-10">
         <div className="min-w-0 flex-1 grid gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-cooper font-bold text-[12.5px] tracking-[.14em] uppercase text-primary">{occhiello}</p>
@@ -114,8 +116,8 @@ export function RiquadroPubblica({ titolo, punti, cta, href, onClick }: { titolo
 /** Barra dei filtri sotto la testata: resta in alto mentre si scorre l'elenco. */
 export function BarraFiltri({ children, destra }: { children: ReactNode; destra?: ReactNode }) {
   return (
-    <div className={`${TUTTA_LARGHEZZA} sticky top-[var(--hdr-h,64px)] z-20 bg-page/95 backdrop-blur border-b border-line`}>
-      <div className="container-tt py-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+    <div className={`sticky top-[var(--hdr-h,64px)] z-20 bg-page ${FONDO_BARRA}`}>
+      <div className="py-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
         {children}
         {destra && <div className="ml-auto pl-3 flex flex-none items-center gap-3">{destra}</div>}
       </div>
@@ -142,7 +144,7 @@ export function FiltroPillola({ etichetta, valore, onCambia, opzioni, tutte }: {
 /** Elenco a sinistra, colonna stretta a destra (sul telefono la colonna va sotto l'elenco). */
 export function ColonneLavoro({ destra, children }: { destra: ReactNode; children: ReactNode }) {
   return (
-    <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-9 lg:items-start">
+    <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_344px] lg:gap-9 lg:items-start">
       <div className="min-w-0">{children}</div>
       <aside className="mt-8 lg:mt-0 lg:sticky lg:top-[calc(var(--hdr-h,64px)+76px)] grid gap-4 min-w-0">{destra}</aside>
     </div>
