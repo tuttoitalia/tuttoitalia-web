@@ -181,7 +181,7 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
 function SezioneRighe({ titolo, href, tutte, articoli }: { titolo: string; href?: string; tutte?: string; articoli: Articolo[] }) {
   return (
     <section>
-      <div className="flex items-baseline justify-between border-t-2 border-ink pt-2.5 mb-1">
+      <div className="flex items-baseline justify-between mb-1">
         <h2 className="font-sans font-extrabold text-[20px] tracking-[-.01em] text-ink">{href ? <Link href={href} className="hover:text-primary">{titolo}</Link> : titolo}</h2>
         {href && tutte && <Link href={href} className="font-sans font-semibold text-[14px] text-primary hover:underline">{tutte}</Link>}
       </div>
