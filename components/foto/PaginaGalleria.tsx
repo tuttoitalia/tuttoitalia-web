@@ -97,7 +97,8 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
         '@type': 'ImageObject', contentUrl: f, url: f, caption: didascalia(i), name: didascalia(i),
         ...(i === 0 ? { representativeOfPage: true } : {}),
         ...(paroleFoto(f).length ? { keywords: paroleFoto(f).join(', ') } : {}),
-        ...(autoreFoto ? { creator: autoreFoto } : {}),
+        // senza fotografo noto il creatore e' la redazione: Google segnala «Campo mancante creator» (30.10.2026)
+        creator: autoreFoto || { '@type': 'Organization', '@id': 'https://www.tuttoitalia.ch/#organization', name: 'tuttoItalia.ch', url: B },
         creditText: crediti,
         copyrightNotice: `© ${(g.data || '').slice(0, 4) || new Date().getFullYear()} tuttoItalia.ch${nomiFotografi ? `, ${nomiFotografi}` : ''}`,
         copyrightHolder: { '@id': 'https://www.tuttoitalia.ch/#organization' },
