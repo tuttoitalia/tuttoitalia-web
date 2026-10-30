@@ -73,6 +73,8 @@ export default function AvvisaSimili({ slug, lang: l, argomenti }: { slug: strin
   const t = T[lang]
   const boxRef = useRef<HTMLDivElement>(null)
   const [loggato, setLoggato] = useState(false)
+  // Finche' il browser non ha letto l'accesso, niente riquadro «Registrati»: chi e' gia' dentro lo vedrebbe lampeggiare
+  const [pronto, setPronto] = useState(false)
   const [scelti, setScelti] = useState<string[]>(argomenti.map(a => a.slug))
   const [attivo, setAttivo] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -93,7 +95,7 @@ export default function AvvisaSimili({ slug, lang: l, argomenti }: { slug: strin
   useEffect(() => {
     const agg = () => {
       const m = leggiMembro()
-      setLoggato(!!m)
+      setLoggato(!!m); setPronto(true)
       if (!m) { setAttivo(false); return }
       // Appena entrato dopo aver toccato il flag: l'avviso si attiva da solo, qui
       const attesa = leggiInAttesa()
@@ -184,7 +186,7 @@ export default function AvvisaSimili({ slug, lang: l, argomenti }: { slug: strin
         <span className="font-sans font-semibold text-[16px] leading-6 text-ink">{attivo && loggato ? t.attivo : t.flag}</span>
       </label>
 
-      {!loggato && (
+      {pronto && !loggato && (
         <div className="mt-4 rounded-xl bg-white border border-line px-4 py-4">
           <p className="font-sans text-[15px] leading-6 text-ink">{t.ospite}</p>
           <div className="mt-3.5 flex flex-col sm:flex-row gap-2.5">
