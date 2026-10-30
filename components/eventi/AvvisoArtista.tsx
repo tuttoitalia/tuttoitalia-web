@@ -154,9 +154,9 @@ export default function AvvisoArtista({ modo, artista: artistaFisso = '', lang: 
           ) : (
             <form onSubmit={ev => { ev.preventDefault(); chiedi(testo) }} className="flex flex-col sm:flex-row gap-2">
               <input value={testo} onChange={ev => setTesto(ev.target.value)} placeholder={t.ph} aria-label={t.ph} maxLength={80}
-                className="flex-1 min-w-0 h-[48px] rounded-full bg-white text-[#121212] placeholder:text-[#6f6a60] px-5 text-[15px] outline-none focus:ring-2 focus:ring-[#121212]/40" />
+                className="shrink-0 sm:flex-1 min-w-0 h-[52px] min-h-[52px] rounded-full bg-white text-[#121212] placeholder:text-[#6f6a60] px-5 text-[16px] outline-none focus:ring-2 focus:ring-[#121212]/40" />
               <button type="submit" disabled={busy || testo.trim().length < 2}
-                className="h-[48px] px-6 rounded-full bg-[#121212] text-white font-sans font-bold text-[14.5px] whitespace-nowrap hover:bg-black disabled:opacity-70 inline-flex items-center justify-center gap-2">
+                className="shrink-0 h-[52px] px-6 rounded-full bg-[#121212] text-white font-sans font-bold text-[14.5px] whitespace-nowrap hover:bg-black disabled:opacity-70 inline-flex items-center justify-center gap-2">
                 <Campanella />{t.attiva}
               </button>
             </form>
