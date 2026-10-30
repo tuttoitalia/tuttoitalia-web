@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from '@/components/Link'
 import { useTurnstile } from '@/lib/useTurnstile'
-import { TLL, TestataLavoro, FasciaLavoro, ColonneLavoro, CampoRicerca, SceltaFiltro, SettoriFiltro, PilloleFiltro } from '@/components/lavoro/LayoutLavoro'
+import { TLL, TestataLavoro, RicercaLavoro, RiquadroPubblica, BarraFiltri, FiltroPillola, ColonneLavoro, SettoriColonna } from '@/components/lavoro/LayoutLavoro'
 import type { Lang } from '@/lib/i18n'
 import {
   TL, PREF, SETTORI, ZONE, FASCE, inFascia, apiLavoro, fmtStipendio, fmtPerc, fmtLuogo, fmtQuando, eNuova,
@@ -100,57 +100,55 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
 
   const p = PIU[lang]
   const l = TLL[lang]
-  // Prima frase del sottotitolo: "Gratis, senza registrazione" diventa la riga delle spunte.
-  const intro = t.sottotitolo.replace(/\.\s.*$/, '.')
+  // Titolo = prima frase del sottotitolo ("Offerte di lavoro in Svizzera per chi parla italiano"),
+  // "Gratis, senza registrazione" diventa la riga delle spunte.
+  const titolo = t.sottotitolo.replace(/\.\s.*$/, '').replace(/\.$/, '')
+  const settori = SETTORI.map(x => [x, t.settori[x]] as [string, string])
+  const zone = ZONE.map(z => [z, t.zone[z]] as [string, string])
 
-  // Struttura uguale a «Cerco lavoro» (variante B, Cirano 28.10.2026, components/lavoro/LayoutLavoro.tsx)
+  // Variante B della simulazione «Lavoro: varianti premium» (Cirano 30.10.2026, components/lavoro/LayoutLavoro.tsx)
   return (
     <div className="container-tt pb-16">
-      <TestataLavoro lang={lang} attiva="offerte" titolo={t.titolo} intro={intro} garanzie={p.garanzie} />
+      <TestataLavoro lang={lang} attiva="offerte" occhiello={t.titolo} titolo={titolo} garanzie={p.garanzie}
+        ricerca={<RicercaLavoro valore={f.q} onCambia={v => set('q', v)} segnaposto={t.cerca} bottone={p.cercaBtn}
+          luogo={{ etichetta: l.cantone, valore: f.zona, onCambia: v => set('zona', v), tutte: t.ovunque, opzioni: zone }} />}
+        riquadro={<RiquadroPubblica titolo={t.aziendeTitolo} punti={p.vantaggi} cta={l.fasciaOfferte.cta} href={`${PREF[lang]}/lavoro/pubblica`} />} />
+
+      <BarraFiltri destra={<>
+        {attivi && <button type="button" onClick={() => setF(VUOTI)} className="font-sans text-[14px] text-primary underline underline-offset-2 whitespace-nowrap">{t.azzera}</button>}
+        <p className="font-cooper font-bold text-[15px] text-ink whitespace-nowrap" aria-live="polite">{t.risultati(lista.length)}</p>
+      </>}>
+        <FiltroPillola etichetta={l.cantone} valore={f.zona} onCambia={v => set('zona', v)} tutte={t.ovunque} opzioni={zone} />
+        <FiltroPillola etichetta={l.settore} valore={f.settore} onCambia={v => set('settore', v)} tutte={l.tuttiSettori} opzioni={settori} />
+        <FiltroPillola etichetta={p.orario} valore={f.fascia} onCambia={v => set('fascia', v)} tutte={t.tutti} opzioni={FASCE.map(x => [x, t.fasce[x]] as [string, string])} />
+        {salvate.length > 0 && <Chip attivo={f.salvate} onClick={() => set('salvate', !f.salvate)}>{t.salvate} ({salvate.length})</Chip>}
+      </BarraFiltri>
 
       {avviso && (
-        <div role="status" className="mb-4 rounded-xl border border-line bg-card px-4 py-3 font-sans text-[15px] text-ink flex items-start gap-3">
+        <div role="status" className="mt-5 rounded-xl border border-line bg-card px-4 py-3 font-sans text-[15px] text-ink flex items-start gap-3">
           <span className="flex-1">{avviso}</span>
           <button type="button" onClick={() => setAvviso(null)} className="text-meta text-[20px] leading-none px-1" aria-label={t.chiudi}>×</button>
         </div>
       )}
 
-      <FasciaLavoro titolo={l.fasciaOfferte.titolo} sotto={l.fasciaOfferte.sotto} cta={l.fasciaOfferte.cta} href={`${PREF[lang]}/lavoro/pubblica`} />
-
-      <ColonneLavoro filtri={<>
-        <CampoRicerca valore={f.q} onCambia={v => set('q', v)} segnaposto={t.cerca} />
-        <SceltaFiltro etichetta={l.cantone} valore={f.zona} onCambia={v => set('zona', v)} tutte={t.ovunque} opzioni={ZONE.map(z => [z, t.zone[z]] as [string, string])} />
-        <SettoriFiltro etichetta={l.settore} valore={f.settore} onCambia={v => set('settore', v)} tutti={l.tuttiSettori} opzioni={SETTORI.map(x => [x, t.settori[x]] as [string, string])} />
-        <PilloleFiltro etichetta={p.orario} valore={f.fascia} onCambia={v => set('fascia', v)} opzioni={FASCE.map(x => [x, t.fasce[x]] as [string, string])} />
-        {(salvate.length > 0 || attivi) && (
-          <div className="flex flex-wrap items-center gap-2">
-            {salvate.length > 0 && <Chip attivo={f.salvate} onClick={() => set('salvate', !f.salvate)}>{t.salvate} ({salvate.length})</Chip>}
-            {attivi && <button type="button" onClick={() => setF(VUOTI)} className="px-1 py-2 font-sans text-[14px] text-primary underline underline-offset-2">{t.azzera}</button>}
-          </div>
-        )}
-        <div className="hidden lg:block"><Avvisi lang={lang} filtri={f} /></div>
+      <ColonneLavoro destra={<>
+        <Avvisi lang={lang} filtri={f} />
+        <div className="hidden lg:block"><SettoriColonna etichetta={l.settore} valore={f.settore} onCambia={v => set('settore', v)} tutti={l.tuttiSettori} opzioni={settori} /></div>
       </>}>
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <p className="font-cooper font-bold text-[15px] text-ink" aria-live="polite">
-            {t.risultati(lista.length)} <span className="font-medium text-corpo">· {f.zona ? t.zone[f.zona] : t.ovunque}</span>
-          </p>
-          <a href={`${PREF[lang]}/lavoro/pubblica`} className="font-cooper font-bold text-[14px] text-ink border-b-[1.5px] border-primary pb-0.5 hover:text-primary transition-colors">{t.pubblicaGratis}</a>
-        </div>
         {lista.length === 0 ? (
           <div className="rounded-2xl border border-line bg-card px-5 py-8 text-center">
             <p className="font-cooper font-semibold text-ink text-[19px]">{t.nessuno}</p>
             <p className="font-sans text-corpo text-[15px] mt-1.5 max-w-[460px] mx-auto">{t.nessunoSub}</p>
           </div>
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="border-t border-line">
             {lista.map(o => (
-              <li key={o.id} className="flex">
+              <li key={o.id}>
                 <Scheda o={o} lang={lang} href={hrefOfferta(o, lang, statici)} salvata={salvate.includes(o.id)} onSalva={() => toggleSalva(o.id)} />
               </li>
             ))}
           </ul>
         )}
-        <div className="lg:hidden mt-6"><Avvisi lang={lang} filtri={f} /></div>
         <p className="mt-6 font-sans text-[14px] text-corpo">{p.perAziende}: <a href={`${PREF[lang]}/lavoro/aziende`} className="underline underline-offset-[3px] hover:text-primary">{t.mandaci}</a></p>
       </ColonneLavoro>
     </div>
@@ -162,42 +160,44 @@ function Scheda({ o, lang, href, salvata, onSalva }: { o: Offerta; lang: Lang; h
   const stip = fmtStipendio(o, lang)
   const nuova = eNuova(o)
   const luogo = fmtLuogo(o), perc = fmtPerc(o), contratto = o.contratto ? t.contratti[o.contratto] : null
+  const settore = o.settore ? t.settori[o.settore] : null
   const etichetta = 'inline-flex items-center gap-1.5 rounded-lg bg-line/50 px-2.5 py-1.5 font-sans text-[13px] leading-none text-ink'
   const ico = 'w-3.5 h-3.5 shrink-0 text-meta'
-  // Scheda per le due colonne (28.10.2026): logo e titolo in alto, etichette, in fondo data, Salva e Candidati.
+  // Riga a tutta larghezza (variante B, 30.10.2026): logo, titolo, azienda ed etichette; a destra data, Salva e Candidati.
   return (
-    <div className="group relative flex w-full flex-col rounded-[18px] border border-line bg-card p-5 transition hover:border-ink hover:shadow-[0_10px_30px_rgba(20,16,10,.10)] motion-safe:hover:-translate-y-px">
-      {nuova && <span aria-hidden className="absolute -left-px top-5 bottom-5 w-[3px] rounded-r bg-primary" />}
-      <div className="flex items-start gap-3.5">
+    <div className="group relative flex flex-col sm:flex-row sm:items-center gap-4 border-b border-line px-1 py-5 transition-colors hover:bg-line/20">
+      <div className="flex items-start gap-4 min-w-0 flex-1">
         <Logo o={o} misura="w-14 h-14 text-[22px]" />
         <div className="min-w-0">
-          <h2 className="font-cooper font-bold text-ink text-[19px] leading-tight tracking-[-0.01em]">
-            {/* L'intera scheda è cliccabile (link esteso con ::after). */}
-            <a href={href} className="after:absolute after:inset-0 after:rounded-[18px] after:content-[''] focus:outline-none focus-visible:underline group-hover:text-primary transition-colors">{o.titolo}</a>
+          <h2 className="font-cooper font-bold text-ink text-[19px] sm:text-[20px] leading-tight tracking-[-0.01em]">
+            {/* L'intera riga è cliccabile (link esteso con ::after). */}
+            <a href={href} className="after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:underline group-hover:text-primary transition-colors">{o.titolo}</a>
           </h2>
-          <p className="font-sans text-[14.5px] text-corpo mt-0.5 truncate">{o.azienda}</p>
-          {o.verificata && <p className="mt-1 inline-flex items-center gap-1 font-sans text-[12.5px] font-medium text-green-700"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden><path d="m5 12 5 5 9-10" /></svg>{t.verificata}</p>}
+          <p className="font-sans text-[15px] text-corpo mt-0.5 truncate">
+            {o.azienda}
+            {o.verificata && <span className="ml-2 inline-flex items-center gap-1 font-sans text-[12.5px] font-medium text-green-700 align-middle"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden><path d="m5 12 5 5 9-10" /></svg>{t.verificata}</span>}
+          </p>
+          <div className="flex flex-wrap gap-1.5 mt-2.5">
+            {luogo && <span className={etichetta}><svg aria-hidden viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>{luogo}</span>}
+            {perc && <span className={etichetta}><svg aria-hidden viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{perc}</span>}
+            {contratto && <span className={etichetta}><svg aria-hidden viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5h6v2" /></svg>{contratto}</span>}
+            {settore && <span className={etichetta}>{settore}</span>}
+            {stip && <span className={`${etichetta} !bg-green-700/10 !text-green-700 font-medium`}>{stip}</span>}
+          </div>
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5 mt-4">
-        {luogo && <span className={etichetta}><svg aria-hidden viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>{luogo}</span>}
-        {perc && <span className={etichetta}><svg aria-hidden viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{perc}</span>}
-        {contratto && <span className={etichetta}><svg aria-hidden viewBox="0 0 24 24" className={ico} fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5h6v2" /></svg>{contratto}</span>}
-        {stip && <span className={`${etichetta} !bg-green-700/10 !text-green-700 font-medium`}>{stip}</span>}
-      </div>
-      <div className="mt-auto pt-4 flex items-center justify-between gap-2.5">
-        <span className="flex items-center gap-2 font-sans text-[12.5px] text-meta">
+      <div className="flex flex-none items-center justify-between sm:justify-end gap-2.5 pl-[72px] sm:pl-0">
+        <span className="flex items-center gap-2 font-sans text-[13px] text-meta sm:min-w-[96px] sm:justify-end">
           {nuova && <span className="rounded-md bg-primary px-[7px] py-[3px] font-cooper font-bold text-[10.5px] leading-none tracking-[.12em] uppercase text-white">{t.nuova}</span>}
           {fmtQuando(o.pubblicato_at, lang)}
         </span>
         <span className="flex items-center gap-2">
           <button type="button" onClick={onSalva} aria-pressed={salvata} aria-label={salvata ? t.salvata : t.salva}
-            className={`relative z-10 w-10 h-10 flex items-center justify-center rounded-full border transition-colors ${salvata ? 'bg-ink border-ink text-page' : 'bg-card border-line text-ink hover:border-ink'}`}>
+            className={`relative z-10 w-11 h-11 flex items-center justify-center rounded-[10px] border transition-colors ${salvata ? 'bg-ink border-ink text-page' : 'bg-card border-line text-ink hover:border-ink'}`}>
             <svg viewBox="0 0 24 24" className="w-4 h-4" fill={salvata ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.2"><path d="M6 3h12v18l-6-4-6 4z" strokeLinejoin="round" /></svg>
           </button>
-          <span aria-hidden className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-ink px-4 py-2.5 font-cooper font-bold text-[14px] leading-none text-page">
+          <span aria-hidden className="inline-flex items-center whitespace-nowrap rounded-[10px] bg-ink px-4 py-3 font-cooper font-bold text-[14.5px] leading-none text-page group-hover:bg-primary transition-colors">
             {t.candidati}
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </span>
         </span>
       </div>

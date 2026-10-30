@@ -1,7 +1,7 @@
 'use client'
-// «Cerco lavoro» (/lavoro/cerco) con la stessa struttura delle offerte (variante B, Cirano 28.10.2026):
-// testata con le schede, fascia scura «Pubblica il tuo profilo gratis», filtri a sinistra, profili su
-// due colonne con presentazione, grado, lingue, settore e «Scrivi a ...». I dati sono gli annunci
+// «Cerco lavoro» (/lavoro/cerco) con la stessa struttura delle offerte (variante B, Cirano 30.10.2026):
+// testata chiara con ricerca e riquadro «Pubblica il tuo profilo gratis», barra dei filtri, profili su
+// due colonne con presentazione, grado, lingue, settore e «Scrivi a ...», settori nella colonna destra. I dati sono gli annunci
 // community di tipo lavoro (offro_cerco = cerco); il dettaglio e il contatto restano quelli di
 // components/community/Annunci.tsx (?id=).
 import { useCallback, useEffect, useState } from 'react'
@@ -9,7 +9,8 @@ import type { Lang } from '@/lib/i18n'
 import { api, dataBreve, CANTONI } from '@/lib/community'
 import { TC } from '@/lib/community-testi'
 import type { Annuncio } from '@/components/community/Annunci'
-import { TLL, TestataLavoro, FasciaLavoro, ColonneLavoro, CampoRicerca, SceltaFiltro, SettoriFiltro } from '@/components/lavoro/LayoutLavoro'
+import { TLL, TestataLavoro, RicercaLavoro, RiquadroPubblica, BarraFiltri, FiltroPillola, ColonneLavoro, SettoriColonna } from '@/components/lavoro/LayoutLavoro'
+import { TL } from '@/lib/lavoro'
 
 const COLORI = ['#0a7343', '#1f4e79', '#b45309', '#7c3aed', '#be185d', '#0369a1', '#4d7c0f']
 const colore = (s: string) => COLORI[[...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % COLORI.length]
@@ -49,21 +50,30 @@ export default function CercoLavoro({ lang, onApri, onPubblica }: { lang: Lang; 
   useEffect(() => { carica(0) }, [categoria, regione])
   const attivi = !!(q || regione || categoria)
 
+  const categorie = Object.entries(tt.categorie) as [string, string][]
+  const cantoni = CANTONI.map(c => [c, c] as [string, string])
+  const azzera = () => { setQ(''); setRegione(''); setCategoria(''); setTimeout(() => carica(0), 0) }
+
   return (
     <div className="pb-16">
-      <TestataLavoro lang={lang} attiva="cerco" titolo={tt.titolo} intro={tt.intro} garanzie={GARANZIE[lang]} />
-      <FasciaLavoro titolo={l.fasciaCerco.titolo} sotto={l.fasciaCerco.sotto} cta={l.fasciaCerco.cta} onClick={onPubblica} />
-      <ColonneLavoro filtri={<>
-        <CampoRicerca valore={q} onCambia={setQ} segnaposto={t.cercaPh} onInvio={() => carica(0)} />
-        <SceltaFiltro etichetta={l.cantone} valore={regione} onCambia={setRegione} tutte={l.tutta} opzioni={CANTONI.map(c => [c, c] as [string, string])} />
-        <SettoriFiltro etichetta={l.settore} valore={categoria} onCambia={setCategoria} tutti={l.tuttiSettori} opzioni={Object.entries(tt.categorie) as [string, string][]} />
-        {attivi && <button type="button" onClick={() => { setQ(''); setRegione(''); setCategoria(''); setTimeout(() => carica(0), 0) }} className="justify-self-start px-1 py-1 font-sans text-[14px] text-primary underline underline-offset-2">{l.azzera}</button>}
+      <TestataLavoro lang={lang} attiva="cerco" occhiello={(TL[lang] || TL.it).titolo} titolo={tt.titolo} intro={tt.intro} garanzie={GARANZIE[lang]}
+        ricerca={<RicercaLavoro valore={q} onCambia={setQ} segnaposto={t.cercaPh} onInvio={() => carica(0)} bottone={l.cerca}
+          luogo={{ etichetta: l.cantone, valore: regione, onCambia: setRegione, tutte: l.tutta, opzioni: cantoni }} />}
+        riquadro={<RiquadroPubblica titolo={l.fasciaCerco.titolo} punti={[l.fasciaCerco.sotto]} cta={l.fasciaCerco.cta} onClick={onPubblica} />} />
+
+      <BarraFiltri destra={<>
+        {attivi && <button type="button" onClick={azzera} className="font-sans text-[14px] text-primary underline underline-offset-2 whitespace-nowrap">{l.azzera}</button>}
+        <p className="font-cooper font-bold text-[15px] text-ink whitespace-nowrap" aria-live="polite">{l.profili(totale)}</p>
+      </>}>
+        <FiltroPillola etichetta={l.cantone} valore={regione} onCambia={setRegione} tutte={l.tutta} opzioni={cantoni} />
+        <FiltroPillola etichetta={l.settore} valore={categoria} onCambia={setCategoria} tutte={l.tuttiSettori} opzioni={categorie} />
+      </BarraFiltri>
+
+      <ColonneLavoro destra={<>
+        <div className="hidden lg:block"><SettoriColonna etichetta={l.settore} valore={categoria} onCambia={setCategoria} tutti={l.tuttiSettori} opzioni={categorie} /></div>
+        <p className="font-sans text-[13px] leading-5 text-meta border-l-[3px] border-[#0a7343] pl-3">{t.sicurezza}</p>
       </>}>
         {!attivo && <div className="rounded-xl border border-line bg-card p-4 mb-5 font-sans text-[15px] text-corpo">{t.inArrivo}</div>}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-          <p className="font-cooper font-bold text-[15px] text-ink" aria-live="polite">{l.profili(totale)} <span className="font-medium text-corpo">· {regione || l.tutta}</span></p>
-          <button type="button" onClick={onPubblica} className="font-cooper font-bold text-[14px] text-ink border-b-[1.5px] border-primary pb-0.5 hover:text-primary transition-colors">{tt.nuovo}</button>
-        </div>
         {righe === null ? <p className="text-meta">{t.caricamento}</p>
           : righe.length === 0 ? (
             <div className="rounded-2xl border border-line bg-card px-5 py-8 text-center">
@@ -78,7 +88,6 @@ export default function CercoLavoro({ lang, onApri, onPubblica }: { lang: Lang; 
               {righe.length < totale && <div className="text-center mt-8"><button type="button" onClick={() => carica(pagina + 1)} className="inline-flex items-center justify-center rounded-full border border-line px-5 py-2.5 font-cooper font-semibold text-[14px] text-ink hover:border-primary hover:text-primary">{t.altri}</button></div>}
             </>
           )}
-        <p className="mt-6 font-sans text-[13px] leading-5 text-meta border-l-[3px] border-[#0a7343] pl-3">{t.sicurezza}</p>
       </ColonneLavoro>
     </div>
   )
