@@ -252,7 +252,9 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                 </button>
                 {/* Pannello a due schede, «Il mio CAP» per prima (Cirano, 27.10.2026): components/PannelloZona.tsx */}
                 {apri && (
-                  <PannelloZona lang={lang} zona={zona} onZona={z => { scegli(z); setApri(false) }} onPosizione={applica}
+                  <PannelloZona lang={lang} zona={zona}
+                    origine={posizione ? { tipo: 'scelta', luogo: posizione.label } : neutro ? { tipo: 'regione' } : luogo && luogo !== ITALIA[lang] ? { tipo: 'ip', luogo } : { tipo: 'nessuna' }}
+                    onZona={z => { scegli(z); setApri(false) }} onPosizione={applica}
                     onCerca={testo => cercaPosizione(testo, lang)} onAutomatica={automatica} onChiudi={() => setApri(false)} />
                 )}
               </div>

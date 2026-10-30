@@ -1,9 +1,11 @@
 'use client'
-// Pannello «La tua zona» della fascia «Dalla tua regione» (variante B della simulazione «La tua
-// zona, CAP prima», scelta da Cirano il 27.10.2026): due schede, «Il mio CAP» (aperta per prima)
-// e «La mia regione». Nel CAP: campo con i suggerimenti dei comuni svizzeri (public/comuni-ch.json),
-// scelte rapide con le città grandi e «Vicino a me» (posizione del telefono). Telefono: pannello
-// che sale dal basso sopra la pagina oscurata; computer: tendina sotto la pillola.
+// Pannello «La tua zona» della fascia «Dalla tua regione». In cima il bottone «Usa la mia posizione»
+// (simulazione «La tua zona: usa la mia posizione», bottone B scelto da Cirano il 30.10.2026): chiede
+// il permesso al browser e mostra cosa sta succedendo (in attesa, trovata, bloccata con i passi per
+// sbloccarla). Sotto, «oppure scrivi il CAP»: le due schede «Il mio CAP» e «La mia regione» (27.10.2026)
+// con i suggerimenti dei comuni svizzeri (public/comuni-ch.json) e le città grandi. In fondo da dove
+// viene la zona attuale (connessione internet, scelta del lettore). Telefono: pannello che sale dal
+// basso sopra la pagina oscurata; computer: tendina sotto la pillola.
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, CANTONE_ZONA, zonaDaCap } from '@/lib/regioni'
@@ -11,12 +13,55 @@ import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, CANTONE_ZONA, zonaDaCap }
 export type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
 type Comune = [string, string, number, number, string] // nome, cantone, lon, lat, "cap cap ..."
 
-const T: Record<Lang, { cap: string; regione: string; campo: string; rapide: string; vicino: string; automatica: string; chiudi: string; nonTrovato: string; noGps: string; zona: string }> = {
-  it: { cap: 'Il mio CAP', regione: 'La mia regione', campo: 'Scrivi il CAP o la località', rapide: 'Scelte rapide', vicino: 'Vicino a me', automatica: 'Posizione automatica', chiudi: 'Chiudi', nonTrovato: 'Località non trovata in Svizzera o in Italia', noGps: 'Posizione del dispositivo non disponibile', zona: 'La tua zona' },
-  de: { cap: 'Meine PLZ', regione: 'Meine Region', campo: 'PLZ oder Ort eingeben', rapide: 'Schnellauswahl', vicino: 'In meiner Nähe', automatica: 'Automatischer Standort', chiudi: 'Schliessen', nonTrovato: 'Ort in der Schweiz oder in Italien nicht gefunden', noGps: 'Gerätestandort nicht verfügbar', zona: 'Deine Region' },
-  fr: { cap: 'Mon NPA', regione: 'Ma région', campo: 'Indique ton NPA ou ta localité', rapide: 'Choix rapide', vicino: 'Près de moi', automatica: 'Position automatique', chiudi: 'Fermer', nonTrovato: 'Localité introuvable en Suisse ou en Italie', noGps: 'Position de l’appareil indisponible', zona: 'Ta région' },
-  en: { cap: 'My postcode', regione: 'My region', campo: 'Enter your postcode or town', rapide: 'Quick picks', vicino: 'Near me', automatica: 'Automatic location', chiudi: 'Close', nonTrovato: 'Place not found in Switzerland or Italy', noGps: 'Device location not available', zona: 'Your region' },
+type Testi = {
+  cap: string; regione: string; campo: string; rapide: string; chiudi: string; nonTrovato: string; noGps: string; fuori: string; zona: string
+  usa: string; usaSotto: string; permessoPc: string; permessoTel: string; serve: string; attesa: string; attesaPc: string; attesaTel: string
+  posDispositivo: string; mostra: string; bloccata: string; passiPc: string[]; passiTel: string[]; riprova: string; oppure: string
+  origineIp: (luogo: string) => string; origineScelta: (luogo: string) => string; origineRegione: string; origineNessuna: string; tornaIp: string
 }
+const T: Record<Lang, Testi> = {
+  it: { cap: 'Il mio CAP', regione: 'La mia regione', campo: 'Scrivi il CAP o la località', rapide: 'Scelte rapide', chiudi: 'Chiudi', nonTrovato: 'Località non trovata in Svizzera o in Italia', noGps: 'Il dispositivo non ha trovato la posizione. Riprova o scrivi il CAP.', fuori: 'Sembri fuori dalla Svizzera: scrivi il CAP o la località.', zona: 'La tua zona',
+    usa: 'Usa la mia posizione', usaSotto: 'Trova la tua zona in un tocco', permessoPc: 'Il browser ti chiede il permesso: clicca «Consenti».', permessoTel: 'Il telefono ti chiede il permesso: tocca «Consenti».', serve: 'Serve solo a mostrarti le notizie e gli eventi vicino a te.',
+    attesa: 'In attesa del tuo permesso', attesaPc: 'Il browser ha aperto una finestrella in alto, vicino alla barra dell’indirizzo: clicca «Consenti».', attesaTel: 'Rispondi alla finestra del telefono e tocca «Consenti».',
+    posDispositivo: 'posizione del dispositivo', mostra: 'Mostra le notizie vicino a me', bloccata: 'La posizione è bloccata nel browser',
+    passiPc: ['Clicca l’icona a sinistra dell’indirizzo tuttoitalia.ch', 'Accanto a «Posizione» scegli «Consenti»', 'Clicca «Ho sbloccato, riprova»'],
+    passiTel: ['Apri le impostazioni del browser e cerca «Posizione»', 'Consenti la posizione per tuttoitalia.ch', 'Torna qui e tocca «Ho sbloccato, riprova»'],
+    riprova: 'Ho sbloccato, riprova', oppure: 'oppure scrivi il CAP',
+    origineIp: l => `Per ora la zona è ${l}: è ricavata dalla tua connessione internet, quindi può essere lontana anche 30 km.`,
+    origineScelta: l => `Zona scelta da te: ${l}. Puoi cambiarla quando vuoi.`, origineRegione: 'Regione scelta da te. Puoi cambiarla quando vuoi.',
+    origineNessuna: 'Non sappiamo ancora dove sei: usa la tua posizione o scrivi il CAP.', tornaIp: 'Torna alla zona della connessione' },
+  de: { cap: 'Meine PLZ', regione: 'Meine Region', campo: 'PLZ oder Ort eingeben', rapide: 'Schnellauswahl', chiudi: 'Schliessen', nonTrovato: 'Ort in der Schweiz oder in Italien nicht gefunden', noGps: 'Das Gerät hat den Standort nicht gefunden. Versuchen Sie es nochmals oder geben Sie die PLZ ein.', fuori: 'Sie scheinen ausserhalb der Schweiz zu sein: Geben Sie PLZ oder Ort ein.', zona: 'Deine Region',
+    usa: 'Meinen Standort verwenden', usaSotto: 'Ihre Region mit einem Klick', permessoPc: 'Der Browser fragt nach Ihrer Erlaubnis: Klicken Sie auf «Zulassen».', permessoTel: 'Das Telefon fragt nach Ihrer Erlaubnis: Tippen Sie auf «Zulassen».', serve: 'Damit zeigen wir Ihnen nur Nachrichten und Events in Ihrer Nähe.',
+    attesa: 'Wir warten auf Ihre Erlaubnis', attesaPc: 'Der Browser hat oben, bei der Adressleiste, ein kleines Fenster geöffnet: Klicken Sie auf «Zulassen».', attesaTel: 'Antworten Sie im Fenster des Telefons und tippen Sie auf «Zulassen».',
+    posDispositivo: 'Standort des Geräts', mostra: 'Nachrichten in meiner Nähe zeigen', bloccata: 'Der Standort ist im Browser gesperrt',
+    passiPc: ['Klicken Sie auf das Symbol links neben der Adresse tuttoitalia.ch', 'Wählen Sie bei «Standort» die Option «Zulassen»', 'Klicken Sie auf «Freigegeben, nochmals versuchen»'],
+    passiTel: ['Öffnen Sie die Browser-Einstellungen und suchen Sie «Standort»', 'Erlauben Sie den Standort für tuttoitalia.ch', 'Kommen Sie zurück und tippen Sie auf «Freigegeben, nochmals versuchen»'],
+    riprova: 'Freigegeben, nochmals versuchen', oppure: 'oder PLZ eingeben',
+    origineIp: l => `Ihre Region ist im Moment ${l}: Sie stammt aus Ihrer Internetverbindung und kann bis zu 30 km daneben liegen.`,
+    origineScelta: l => `Von Ihnen gewählt: ${l}. Sie können sie jederzeit ändern.`, origineRegione: 'Von Ihnen gewählte Region. Sie können sie jederzeit ändern.',
+    origineNessuna: 'Wir wissen noch nicht, wo Sie sind: Verwenden Sie Ihren Standort oder geben Sie die PLZ ein.', tornaIp: 'Zurück zur Region der Verbindung' },
+  fr: { cap: 'Mon NPA', regione: 'Ma région', campo: 'Indique ton NPA ou ta localité', rapide: 'Choix rapide', chiudi: 'Fermer', nonTrovato: 'Localité introuvable en Suisse ou en Italie', noGps: 'L’appareil n’a pas trouvé la position. Réessaie ou indique ton NPA.', fuori: 'Tu sembles hors de Suisse : indique ton NPA ou ta localité.', zona: 'Ta région',
+    usa: 'Utiliser ma position', usaSotto: 'Ta région en un geste', permessoPc: 'Le navigateur te demande l’autorisation : clique sur « Autoriser ».', permessoTel: 'Le téléphone te demande l’autorisation : touche « Autoriser ».', serve: 'Elle sert seulement à te montrer les nouvelles et les événements près de chez toi.',
+    attesa: 'En attente de ton autorisation', attesaPc: 'Le navigateur a ouvert une petite fenêtre en haut, près de la barre d’adresse : clique sur « Autoriser ».', attesaTel: 'Réponds à la fenêtre du téléphone et touche « Autoriser ».',
+    posDispositivo: 'position de l’appareil', mostra: 'Voir les nouvelles près de chez moi', bloccata: 'La position est bloquée dans le navigateur',
+    passiPc: ['Clique sur l’icône à gauche de l’adresse tuttoitalia.ch', 'À côté de « Position », choisis « Autoriser »', 'Clique sur « Débloqué, réessayer »'],
+    passiTel: ['Ouvre les réglages du navigateur et cherche « Position »', 'Autorise la position pour tuttoitalia.ch', 'Reviens ici et touche « Débloqué, réessayer »'],
+    riprova: 'Débloqué, réessayer', oppure: 'ou indique ton NPA',
+    origineIp: l => `Pour l’instant ta région est ${l} : elle vient de ta connexion internet, elle peut donc être à 30 km.`,
+    origineScelta: l => `Choisie par toi : ${l}. Tu peux la changer quand tu veux.`, origineRegione: 'Région choisie par toi. Tu peux la changer quand tu veux.',
+    origineNessuna: 'Nous ne savons pas encore où tu es : utilise ta position ou indique ton NPA.', tornaIp: 'Revenir à la région de la connexion' },
+  en: { cap: 'My postcode', regione: 'My region', campo: 'Enter your postcode or town', rapide: 'Quick picks', chiudi: 'Close', nonTrovato: 'Place not found in Switzerland or Italy', noGps: 'Your device could not find its location. Try again or enter your postcode.', fuori: 'You seem to be outside Switzerland: enter your postcode or town.', zona: 'Your region',
+    usa: 'Use my location', usaSotto: 'Find your area in one tap', permessoPc: 'Your browser asks for permission: click “Allow”.', permessoTel: 'Your phone asks for permission: tap “Allow”.', serve: 'We only use it to show you news and events near you.',
+    attesa: 'Waiting for your permission', attesaPc: 'Your browser opened a small window at the top, near the address bar: click “Allow”.', attesaTel: 'Answer the window on your phone and tap “Allow”.',
+    posDispositivo: 'device location', mostra: 'Show news near me', bloccata: 'Location is blocked in your browser',
+    passiPc: ['Click the icon to the left of the tuttoitalia.ch address', 'Next to “Location” choose “Allow”', 'Click “Unblocked, try again”'],
+    passiTel: ['Open your browser settings and look for “Location”', 'Allow location for tuttoitalia.ch', 'Come back and tap “Unblocked, try again”'],
+    riprova: 'Unblocked, try again', oppure: 'or enter your postcode',
+    origineIp: l => `For now your area is ${l}: it comes from your internet connection, so it can be up to 30 km off.`,
+    origineScelta: l => `Chosen by you: ${l}. You can change it at any time.`, origineRegione: 'Region chosen by you. You can change it at any time.',
+    origineNessuna: 'We do not know where you are yet: use your location or enter your postcode.', tornaIp: 'Back to the connection’s area' },
+}
+export type OrigineZona = { tipo: 'ip' | 'scelta' | 'regione' | 'nessuna'; luogo?: string }
 const CITTA_ZONA: Record<Zona, Record<Lang, string>> = {
   tedesca: { it: 'Zurigo, Basilea, Berna, Lucerna', de: 'Zürich, Basel, Bern, Luzern', fr: 'Zurich, Bâle, Berne, Lucerne', en: 'Zurich, Basel, Bern, Lucerne' },
   francese: { it: 'Ginevra, Losanna, Friburgo', de: 'Genf, Lausanne, Freiburg', fr: 'Genève, Lausanne, Fribourg', en: 'Geneva, Lausanne, Fribourg' },
@@ -60,8 +105,8 @@ function cerca(comuni: Comune[], q: string): Posizione[] {
   return out.sort((a, b) => a.r - b.r || a.p.label.length - b.p.label.length).slice(0, 5).map(x => x.p)
 }
 
-export default function PannelloZona({ lang, zona, onZona, onPosizione, onCerca, onAutomatica, onChiudi }: {
-  lang: Lang; zona: ZonaFascia
+export default function PannelloZona({ lang, zona, origine, onZona, onPosizione, onCerca, onAutomatica, onChiudi }: {
+  lang: Lang; zona: ZonaFascia; origine: OrigineZona
   onZona: (z: Zona) => void
   onPosizione: (p: Posizione) => void
   onCerca: (testo: string) => Promise<Posizione | null>
@@ -75,6 +120,12 @@ export default function PannelloZona({ lang, zona, onZona, onPosizione, onCerca,
   const [attivo, setAttivo] = useState(0)
   const [errore, setErrore] = useState('')
   const [occupato, setOccupato] = useState(false)
+  // Posizione del dispositivo: pronto, in attesa del permesso, trovata (da confermare), bloccata
+  const [gps, setGps] = useState<'pronto' | 'attesa' | 'trovata' | 'bloccata'>('pronto')
+  const [trovata, setTrovata] = useState<Posizione | null>(null)
+  const [erroreGps, setErroreGps] = useState('')
+  const [telefono, setTelefono] = useState(false)
+  useEffect(() => { setTelefono(window.matchMedia('(pointer: coarse)').matches) }, [])
   const campo = useRef<HTMLInputElement>(null)
 
   useEffect(() => { caricaComuni().then(setComuni) }, [])
@@ -91,9 +142,16 @@ export default function PannelloZona({ lang, zona, onZona, onPosizione, onCerca,
     catch { setErrore(t.nonTrovato) } finally { setOccupato(false) }
   }
 
-  function vicino() {
-    setErrore('')
-    if (!('geolocation' in navigator)) { setErrore(t.noGps); return }
+  // «Usa la mia posizione»: se il permesso e' gia' negato si mostrano subito i passi per sbloccarlo,
+  // altrimenti il browser apre la sua finestra e il pannello dice di rispondere li'.
+  async function usaPosizione() {
+    setErroreGps('')
+    if (!('geolocation' in navigator)) { setErroreGps(t.noGps); return }
+    try {
+      const st = await navigator.permissions?.query({ name: 'geolocation' as PermissionName })
+      if (st?.state === 'denied') { setGps('bloccata'); return }
+    } catch { /* Safari vecchi: si chiede direttamente */ }
+    setGps('attesa')
     navigator.geolocation.getCurrentPosition(async g => {
       const lista = comuni.length ? comuni : await caricaComuni()
       const { latitude: la, longitude: lo } = g.coords
@@ -103,10 +161,13 @@ export default function PannelloZona({ lang, zona, onZona, onPosizione, onCerca,
       if (meglio && Math.sqrt(d) * 111 < 30) {
         const cap = meglio[4].split(' ')[0] || ''
         const z = zonaComune(meglio[1], cap)
-        if (z) { onPosizione({ z, lat: la, lon: lo, label: `${cap} ${meglio[0]}` }); return }
+        if (z) { setTrovata({ z, lat: la, lon: lo, label: `${cap} ${meglio[0]}` }); setGps('trovata'); return }
       }
-      setErrore(t.noGps)
-    }, () => setErrore(t.noGps), { timeout: 10000, maximumAge: 600000 })
+      setGps('pronto'); setErroreGps(t.fuori)
+    }, err => {
+      if (err.code === err.PERMISSION_DENIED) setGps('bloccata')
+      else { setGps('pronto'); setErroreGps(t.noGps) }
+    }, { timeout: 20000, maximumAge: 600000 })
   }
 
   const sceltaRegione = zona !== 'italia'
@@ -125,6 +186,68 @@ export default function PannelloZona({ lang, zona, onZona, onPosizione, onCerca,
           <button type="button" onClick={onChiudi} aria-label={t.chiudi} className="grid h-10 w-10 place-items-center rounded-full bg-line/60 text-ink">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
+        </div>
+
+        {/* 1. Posizione del dispositivo (bottone B della simulazione, 30.10.2026) */}
+        {gps === 'pronto' && (
+          <div>
+            <button type="button" onClick={usaPosizione}
+              className="group flex w-full items-center gap-3.5 rounded-2xl border-2 border-[#0a7343] bg-[#eef6f1] p-3.5 text-left transition hover:shadow-[0_6px_18px_-6px_rgba(10,115,67,.45)] dark:bg-[#0a7343]/15">
+              <span aria-hidden className="grid h-12 w-12 flex-none place-items-center rounded-full bg-[#0a7343] text-white">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3"><circle cx="12" cy="12" r="3.2" /><circle cx="12" cy="12" r="7.5" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" /></svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-cooper font-bold text-[19px] leading-tight text-ink">{t.usa}</span>
+                <span className="mt-0.5 block font-sans text-[14px] leading-snug text-corpo">{t.usaSotto}</span>
+              </span>
+              <span aria-hidden className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#0a7343] text-white transition-transform group-hover:translate-x-0.5">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </span>
+            </button>
+            {erroreGps
+              ? <p role="alert" className="mt-2 px-0.5 font-sans text-[13.5px] leading-snug text-primary">{erroreGps}</p>
+              : <p className="mt-2 px-0.5 font-sans text-[13px] leading-snug text-corpo">{telefono ? t.permessoTel : t.permessoPc} {t.serve}</p>}
+          </div>
+        )}
+        {gps === 'attesa' && (
+          <div role="status" className="rounded-2xl border-[1.5px] border-[#b9dcc8] bg-[#eef6f1] p-4 dark:bg-[#0a7343]/15">
+            <p className="flex items-center gap-2.5 font-cooper font-bold text-[16px] text-[#0a5c36] dark:text-[#7fd1a6]">
+              <span aria-hidden className="h-[18px] w-[18px] flex-none animate-spin rounded-full border-[2.5px] border-[#b9dcc8] border-t-[#0a7343]" />
+              {t.attesa}
+            </p>
+            <p className="mt-2 font-sans text-[14px] leading-snug text-ink">{telefono ? t.attesaTel : t.attesaPc}</p>
+          </div>
+        )}
+        {gps === 'trovata' && trovata && (
+          <div role="status" className="rounded-2xl border-[1.5px] border-[#0a7343] bg-[#eef6f1] p-4 dark:bg-[#0a7343]/15">
+            <div className="flex items-center gap-2.5">
+              <span aria-hidden className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full bg-[#0a7343] text-white">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m5 12 5 5 9-10" /></svg>
+              </span>
+              <span>
+                <span className="block font-cooper font-bold text-[17px] text-ink">{trovata.label}</span>
+                <span className="block font-sans text-[13.5px] text-corpo">{trovata.z === 'italia' ? '' : `${ZONA_LABEL[trovata.z as Zona][lang]} · `}{t.posDispositivo}</span>
+              </span>
+            </div>
+            <button type="button" onClick={() => onPosizione(trovata)} className="mt-3.5 h-12 w-full rounded-xl bg-ink font-cooper font-bold text-[15.5px] text-page">{t.mostra}</button>
+          </div>
+        )}
+        {gps === 'bloccata' && (
+          <div role="alert" className="rounded-2xl border-[1.5px] border-[#e8b04b] bg-[#fff7e8] p-4 dark:bg-[#e8b04b]/10">
+            <p className="flex items-center gap-2.5 font-cooper font-bold text-[16px] text-[#7a4a00] dark:text-[#f0c36d]">
+              <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" className="flex-none"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg>
+              {t.bloccata}
+            </p>
+            <ol className="mt-2.5 grid list-decimal gap-1 pl-5 font-sans text-[14px] leading-snug text-ink">
+              {(telefono ? t.passiTel : t.passiPc).map(x => <li key={x}>{x}</li>)}
+            </ol>
+            <button type="button" onClick={usaPosizione} className="mt-3 h-11 rounded-xl border-[1.5px] border-ink bg-card px-4 font-cooper font-bold text-[14.5px] text-ink">{t.riprova}</button>
+          </div>
+        )}
+
+        {/* 2. In alternativa: CAP o regione */}
+        <div className="my-4 flex items-center gap-3 font-cooper font-bold text-[11px] uppercase tracking-[.14em] text-corpo" aria-hidden>
+          <span className="h-px flex-1 bg-line" />{t.oppure}<span className="h-px flex-1 bg-line" />
         </div>
 
         {sceltaRegione && (
@@ -166,11 +289,6 @@ export default function PannelloZona({ lang, zona, onZona, onPosizione, onCerca,
             {errore && <p className="mt-2 text-[13px] text-primary">{errore}</p>}
             <p className="mt-3.5 font-cooper font-bold text-[11px] uppercase tracking-[.14em] text-corpo">{t.rapide}</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" onClick={vicino}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border-[1.5px] border-[#0a7343] px-3.5 font-sans text-[14px] font-bold text-[#0a7343]">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
-                {t.vicino}
-              </button>
               {RAPIDE.map(r => (
                 <button key={r.cap} type="button" onClick={() => onPosizione({ z: r.z, lat: r.lat, lon: r.lon, label: `${r.cap} ${r.nome[lang]}` })}
                   className="h-10 rounded-full border-[1.5px] border-line bg-line/30 px-3.5 font-sans text-[14px] font-semibold text-ink hover:border-ink">
@@ -197,10 +315,18 @@ export default function PannelloZona({ lang, zona, onZona, onPosizione, onCerca,
           </div>
         )}
 
-        <button type="button" onClick={onAutomatica} className="mt-3.5 inline-flex min-h-10 items-center gap-1.5 text-[13px] text-corpo hover:text-primary">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M21 12a9 9 0 1 1-3-6.7L21 8" /><path d="M21 3v5h-5" /></svg>
-          {t.automatica}
-        </button>
+        {/* 3. Da dove viene la zona attuale */}
+        <div className="mt-4 flex items-start gap-2.5 border-t border-line pt-3.5">
+          <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-px flex-none text-corpo"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+          <div className="min-w-0 font-sans text-[13px] leading-snug text-corpo">
+            <p>{origine.tipo === 'ip' && origine.luogo ? t.origineIp(origine.luogo)
+              : origine.tipo === 'scelta' && origine.luogo ? t.origineScelta(origine.luogo)
+              : origine.tipo === 'regione' ? t.origineRegione : t.origineNessuna}</p>
+            {(origine.tipo === 'scelta' || origine.tipo === 'regione') && (
+              <button type="button" onClick={onAutomatica} className="mt-1 min-h-9 underline underline-offset-2 hover:text-primary">{t.tornaIp}</button>
+            )}
+          </div>
+        </div>
       </div>
     </>
   )
