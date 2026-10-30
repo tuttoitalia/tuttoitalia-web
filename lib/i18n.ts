@@ -145,7 +145,7 @@ export const CINEMA_SLUG: Record<Lang, string> = {
 // Navigazione: l'elenco vero arriva dal gestionale (vedi lib/impostazioni.ts e
 // NAV piu' sotto). Questo e' il menu con cui il sito e' nato, usato come riserva
 // se le impostazioni non contengono niente per quella lingua.
-const NAV_DI_PARTENZA: Record<Lang, { label: string; slug: string }[]> = {
+export const NAV_DI_PARTENZA: Record<Lang, { label: string; slug: string }[]> = {
   it: [
     { label: 'Attualità', slug: 'attualita' }, { label: 'Cinema', slug: 'cinema' },
     { label: 'Eventi', slug: 'eventi' }, { label: 'Gastronomia', slug: 'gastronomia' },

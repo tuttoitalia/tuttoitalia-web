@@ -1,6 +1,11 @@
 import fs from 'fs'
 import path from 'path'
-import { CAT_LANG, rubricheSorelle, youtubeEmbed, type Lang } from './i18n'
+import { CAT_LANG, NAV_DI_PARTENZA, rubricheSorelle, youtubeEmbed, type Lang } from './i18n'
+
+// Nome della rubrica come nel menu: dal gestionale arriva "Wellness (Italian)" e il sito, togliendo
+// la parte tra parentesi, mostrava solo "Wellness" invece di "Wellness & Salute" (Cirano, 30.10.2026).
+const NOME_RUBRICA: Record<string, string> = Object.fromEntries(
+  Object.values(NAV_DI_PARTENZA).flat().map(v => [v.slug, v.label]))
 import { type Zona, isZona, zoneDaArticolo, parlaDiItalia } from './regioni'
 import { articoloScaduto } from './scadenze'
 import type { Focus } from './foto-focus'
@@ -247,7 +252,7 @@ export function tuttiArticoli(): Articolo[] {
         const regione: Zona | null = zone[0] ?? null
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, zona_esplicita: isZona(rawReg), body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
+        return { ...a, category_name: (category_slug && NOME_RUBRICA[category_slug]) || a.category_name, zona_esplicita: isZona(rawReg), body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -263,7 +268,8 @@ export function tutteCategorie(): Categoria[] {
   if (!_cat) {
     _cat = read<Categoria[]>('categorie.json').map(c => {
       const l = CAT_LANG[c.slug]
-      return l && l !== c.lang ? { ...c, lang: l } : c
+      const nome = NOME_RUBRICA[c.slug] || c.name
+      return l && l !== c.lang ? { ...c, name: nome, lang: l } : { ...c, name: nome }
     })
   }
   return _cat
