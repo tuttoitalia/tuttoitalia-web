@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { salvaMembro } from '@/lib/membro'
 
 // Popup «Area membri» (accesso e registrazione), sul modello di my.tuttoitalia.ch/portal/login:
@@ -306,7 +307,10 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   const pronto = modo === 'reset' ? emailOk
     : emailOk && password.length >= 8 && (modo === 'login' || nome.trim().length >= 2)
 
-  return (
+  // Portale su <body> (30.10.2026): dentro la testata sticky (z-50) il popup restava sotto la barra
+  // rossa di lettura (ProgressBar, z-70), che lo tagliava in alto.
+  if (typeof document === 'undefined') return null
+  return createPortal(
     <div className="fixed inset-0 z-[90] bg-black/60 overflow-y-auto">
       <div className="min-h-full flex items-start sm:items-center justify-center px-4 py-6 sm:py-10">
         <div role="dialog" aria-modal="true" aria-label={t.area}
@@ -458,5 +462,5 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
         </div>
       </div>
     </div>
-  )
+  , document.body)
 }
