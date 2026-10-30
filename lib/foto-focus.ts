@@ -19,9 +19,13 @@ export function larghezzaFotoPiccola(f: Focus | null | undefined): number | null
   return f && f.w > 0 && f.w < 640 ? f.w : null
 }
 
-/** Aggiunge allo stile di una foto il limite alla sua larghezza reale (centrata), se è piccola. */
-export function stileFotoNonIngrandita(f: Focus | null | undefined, stile?: { objectPosition?: string }) {
+/** Aggiunge allo stile di una foto il limite alla sua larghezza reale (centrata), se è piccola.
+ *  `larghezzaPosto`: spazio (in px CSS) che la foto deve riempire. Se la foto è già più larga
+ *  (es. miniature da 120 px) si taglia normalmente: altrimenti una foto verticale sotto i 640 px
+ *  usciva intera e lunghissima nell'elenco della rubrica (Terapia di coppia, 30.10.2026). */
+export function stileFotoNonIngrandita(f: Focus | null | undefined, stile?: { objectPosition?: string }, larghezzaPosto?: number) {
   const w = larghezzaFotoPiccola(f)
+  if (w && larghezzaPosto && w >= larghezzaPosto) return stile
   // altezza e proporzione libere: la foto resta intera, della sua misura, senza tagli
   return w ? { ...stile, maxWidth: w, height: 'auto', aspectRatio: 'auto', marginLeft: 'auto', marginRight: 'auto', display: 'block' as const } : stile
 }

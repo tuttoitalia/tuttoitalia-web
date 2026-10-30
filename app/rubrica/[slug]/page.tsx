@@ -95,7 +95,7 @@ function NotizieSottoApertura({ articoli }: { articoli: Articolo[] }) {
               {img && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img {...imgProps(img, '140px', [160, 280, 320])} alt="" loading="lazy" className="w-[120px] h-[80px] flex-none rounded object-cover"
-                  style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || CENTRO })} />
+                  style={stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || CENTRO }, 240)} />
               )}
               <span className="min-w-0">
                 <span className="mt-1 block font-cooper font-semibold text-ink text-[17px] leading-[22px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
