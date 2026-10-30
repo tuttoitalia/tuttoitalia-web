@@ -169,7 +169,7 @@ export default function EventiMappa({ eventi, tutti, lang = 'it' }: { eventi: Ev
   return (
     <div className="mt-5">
       <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] rounded-[22px] overflow-hidden border border-line bg-card">
-        <div ref={boxRef} className={`w-full h-[460px] lg:h-[620px] ${scuro ? 'bg-[#1b1d22]' : 'bg-[#e9e9e9]'}`} style={{ zIndex: 0 }} />
+        <div ref={boxRef} className={`w-full h-[230px] lg:h-[620px] ${scuro ? 'bg-[#1b1d22]' : 'bg-[#e9e9e9]'}`} style={{ zIndex: 0 }} />
         <div className="border-t lg:border-t-0 lg:border-l border-line flex flex-col lg:max-h-[620px]">
           <div className="px-5 pt-5 pb-3 border-b border-line">
             {sel?.vicino && <p className="font-sans font-bold text-[10.5px] tracking-[.12em] uppercase text-meta mb-1">{t.vicino}</p>}
