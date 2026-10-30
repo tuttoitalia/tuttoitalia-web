@@ -77,7 +77,7 @@ export default function CercoLavoro({ lang, onApri, onPubblica }: { lang: Lang; 
               {righe.length < totale && <div className="text-center mt-8"><button type="button" onClick={() => carica(pagina + 1)} className="inline-flex items-center justify-center rounded-full border border-line bg-card px-5 py-2.5 font-cooper font-semibold text-[14px] text-ink hover:border-primary hover:text-primary">{t.altri}</button></div>}
             </>
           )}
-        <InvitoInserisci lang={lang} onClick={onPubblica} />
+        <div className="mt-6"><InvitoInserisci lang={lang} onClick={onPubblica} /></div>
       </ColonneAnnunci>
     </PaginaAnnunci>
   )

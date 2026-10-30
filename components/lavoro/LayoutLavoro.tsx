@@ -254,7 +254,7 @@ export function InvitoInserisci({ lang, href, onClick }: { lang: Lang; href?: st
   const l = TLL[lang]
   const btn = 'flex-none inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 font-cooper font-bold text-[15px] text-white hover:brightness-110 transition'
   return (
-    <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-line bg-card px-5 py-5">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-2xl border border-line bg-card px-5 py-5">
       <div className="min-w-0">
         <p className="font-cooper font-bold text-ink text-[18px] leading-tight">{l.invitoTitolo}</p>
         <p className="font-sans text-[14.5px] text-corpo mt-1">{l.invitoSub}</p>

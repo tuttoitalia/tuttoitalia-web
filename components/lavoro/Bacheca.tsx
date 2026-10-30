@@ -130,7 +130,7 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
               </label>
             )}
           </>}
-          sotto={<Avvisi lang={lang} filtri={f} />}>
+          >
           {lista.length === 0 ? (
             <div className="rounded-2xl border border-line bg-card px-5 py-8 text-center">
               <p className="font-cooper font-semibold text-ink text-[19px]">{t.nessuno}</p>
@@ -145,7 +145,11 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
               ))}
             </GrigliaAnnunci>
           )}
-          <InvitoInserisci lang={lang} href={pubblica} />
+          {/* Avvisi in fondo all'elenco: la verifica anti-bot e' larga 300 px, nella colonna dei filtri non ci sta */}
+          <div className="mt-6 grid gap-4 xl:grid-cols-2 xl:items-start">
+            <Avvisi lang={lang} filtri={f} />
+            <InvitoInserisci lang={lang} href={pubblica} />
+          </div>
           <p className="mt-5 font-sans text-[14px] text-corpo">{p.perAziende}: <a href={`${PREF[lang]}/lavoro/aziende`} className="underline underline-offset-[3px] hover:text-primary">{t.mandaci}</a></p>
         </ColonneAnnunci>
       </PaginaAnnunci>
