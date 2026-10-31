@@ -73,16 +73,40 @@ export default function EventiMappa({ eventi, tutti, lang = 'it' }: { eventi: Ev
     return () => mo.disconnect()
   }, [])
 
+  // true quando il visitatore ha spostato o zoomato la cartina: allora un ridimensionamento non
+  // gli rifa' l'inquadratura
+  const mossa = useRef(false)
+
   useEffect(() => {
     let cancelled = false
+    let ro: ResizeObserver | null = null
     ;(async () => {
       const L = (await import('leaflet')).default
       if (cancelled || !boxRef.current || ctx.current) return
       const map = L.map(boxRef.current, { scrollWheelZoom: false, minZoom: 6 }).setView([46.8, 8.2], 8)
       ctx.current = { L, map, layer: L.layerGroup().addTo(map), tile: null }
       disegnaRef.current()
+      // Il riquadro cambia altezza (230px sul telefono, 620px da lg in su) quando si gira il
+      // telefono o si allarga la finestra: Leaflet va avvisato con invalidateSize, se no restano
+      // zone grigie e i cluster escono dal centro. Finche' il visitatore non ha spostato o
+      // zoomato la cartina si rifa' anche l'inquadratura sulla Svizzera.
+      map.on('dragstart', () => { mossa.current = true })
+      const box = boxRef.current
+      box.addEventListener('wheel', () => { mossa.current = true }, { passive: true })
+      box.addEventListener('dblclick', () => { mossa.current = true })
+      box.addEventListener('touchstart', (e: TouchEvent) => { if (e.touches.length > 1) mossa.current = true }, { passive: true })
+      map.getContainer().querySelector('.leaflet-control-zoom')?.addEventListener('click', () => { mossa.current = true })
+      let ultima = ''
+      ro = new ResizeObserver(([e]) => {
+        const k = `${Math.round(e.contentRect.width)}x${Math.round(e.contentRect.height)}`
+        if (k === ultima || !ctx.current) return
+        ultima = k
+        map.invalidateSize()
+        if (!mossa.current) inquadraRef.current()
+      })
+      ro.observe(boxRef.current)
     })()
-    return () => { cancelled = true; if (ctx.current) { ctx.current.map.remove(); ctx.current = null } }
+    return () => { cancelled = true; ro?.disconnect(); if (ctx.current) { ctx.current.map.remove(); ctx.current = null } }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -141,7 +165,15 @@ export default function EventiMappa({ eventi, tutti, lang = 'it' }: { eventi: Ev
       if (n >= 2 || g.mp) layer.addLayer(etich(g, r, scuro ? '#ffffff' : '#121212'))
     }
 
-    if (adatta) {
+    if (adatta) { mossa.current = false; inquadra() }
+    setTimeout(() => map.invalidateSize(), 60)
+  }
+
+  function inquadra() {
+    const c = ctx.current
+    if (!c) return
+    const { L, map } = c
+    {
       // Con «Tutti» ci sono anche le date nelle Americhe: con minZoom 6 la cartina si centrava
       // nell'oceano fra i due continenti e non mostrava nulla (Cirano, 20.10.2026). Se ci sono
       // date in Europa si inquadra l'Europa; per vedere il resto si allontana con il «-».
@@ -156,12 +188,13 @@ export default function EventiMappa({ eventi, tutti, lang = 'it' }: { eventi: Ev
         map.fitBounds(b, { maxZoom: 10 })
       }
     }
-    setTimeout(() => map.invalidateSize(), 60)
   }
 
   // la mappa nasce dopo un import asincrono: deve usare i dati e il tema di ADESSO, non del primo render
   const disegnaRef = useRef(disegna)
   disegnaRef.current = disegna
+  const inquadraRef = useRef(inquadra)
+  inquadraRef.current = inquadra
 
   const lista = sel ? sel.ev : conPosizione
   const fmt = (d: string | null) => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(LOCALE[lang], { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }) : ''
