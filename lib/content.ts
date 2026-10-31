@@ -460,7 +460,19 @@ export function tagCollegati(slug: string, arts: Articolo[], n = 6): Tag[] {
 // ─── Autori (pagine /team/<slug>) ────────────────────────────────────────────
 let _aut: AutoreProfilo[] | null = null
 export function autoriProfili(): AutoreProfilo[] {
-  if (!_aut) { try { _aut = read<AutoreProfilo[]>('autori-profili.json') } catch { _aut = [] } }
+  if (!_aut) {
+    try { _aut = read<AutoreProfilo[]>('autori-profili.json') } catch { _aut = [] }
+    // Autori aggiunti dal gestionale (Profili pubblici > Nuovo autore): solo nome, niente foto
+    // ne' bio. La pagina /team nasce solo quando firmano almeno un articolo: senza articoli
+    // sarebbe una pagina vuota (31.10.2026).
+    let extra: Record<string, { nome?: string | null }> = {}
+    try { extra = read<typeof extra>('collaboratori-visibilita.json') } catch {}
+    const presenti = new Set(_aut.map(a => a.slug))
+    for (const [slug, v] of Object.entries(extra)) {
+      if (presenti.has(slug) || !v?.nome || !articoliByAutore(slug).length) continue
+      _aut.push({ slug, nome: v.nome, position: '', picture: null, email: null, linkedin: null, twitter: null, bio: {} })
+    }
+  }
   return _aut
 }
 export function autoreBySlug(slug: string): AutoreProfilo | undefined {

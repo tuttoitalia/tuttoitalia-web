@@ -256,8 +256,10 @@ await syncTabellaTag('web_tag_info', 'slug,titolo,intro&order=slug', 'tag-info.j
 // Profili pubblici dei collaboratori (gestionale, Collaboratori > Profili pubblici): genere per
 // il pulsante "Contatta il collaboratore / la collaboratrice" e spunte dei contatti visibili.
 // Senza file (tabella assente) il sito non mostra nessun contatto: e' il default voluto.
-await syncTabellaTag('autori_pubblici', 'slug,genere,mostra_email,mostra_linkedin,mostra_twitter&order=slug', 'collaboratori-visibilita.json',
-  d => Object.fromEntries(d.filter(a => a.slug).map(a => [a.slug, { genere: a.genere || null, email: a.mostra_email === true, linkedin: a.mostra_linkedin === true, twitter: a.mostra_twitter === true }])))
+// Il nome serve agli autori aggiunti dal gestionale (Nuovo autore): non stanno in
+// autori-profili.json e lib/content.ts gli costruisce la pagina /team da qui (31.10.2026).
+await syncTabellaTag('autori_pubblici', 'slug,nome,genere,mostra_email,mostra_linkedin,mostra_twitter&order=slug', 'collaboratori-visibilita.json',
+  d => Object.fromEntries(d.filter(a => a.slug).map(a => [a.slug, { nome: a.nome || null, genere: a.genere || null, email: a.mostra_email === true, linkedin: a.mostra_linkedin === true, twitter: a.mostra_twitter === true }])))
 // Fotografi (gestionale, Articoli > Fotografi -> impostazioni.fotografi): sezione «I nostri fotografi»
 // in Chi siamo, pagine /fotografi/<slug> e «Foto di ...» sotto le gallerie. Solo i visibili, senza
 // le firme (servono solo al riconoscimento nel gestionale).
