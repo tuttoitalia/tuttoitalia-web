@@ -207,15 +207,17 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         const cards = [...fisse, ...ruota(resto, quante - fisse.length, rot && { ...rot, pool: Math.max(rot.pool, inRotazione.length + 2) })]
         if (!cards.length) return null
         return (
-          <section key={zona} data-z={zona} className="zona-band container-tt mb-6">
+          <section key={zona} data-z={zona} className="zona-band container-tt mb-6 sm:mb-3.5">
             {/* Stessa testata delle rubriche (22.10.2026): filetto rosso sopra il titolo grande,
                 una sola riga nera sotto, niente riga sopra (app/rubrica/[slug]/page.tsx). */}
+            {/* Da tablet in su (versione D, Cirano 31.10.2026): niente riga nera sotto il titolo,
+                spazi stretti e card quadrate (simulazione https://claude.ai/artifact/L8JrraQR7k4KZEMbp1RVto). */}
             {/* Telefono (variante C, Cirano 28.10.2026): titolo più piccolo e riquadro della zona sulla
                 stessa riga, a destra; la regione diventa l'occhiello rosso sopra il titolo. */}
-            <div className="mt-0.5 mb-6 pb-3 border-b-[1.5px] border-black flex items-end justify-between gap-x-2.5 sm:gap-x-5 gap-y-2.5 flex-nowrap sm:flex-wrap">
+            <div className="mt-0.5 mb-6 sm:mb-3 pb-3 sm:pb-0 border-b-[1.5px] sm:border-b-0 border-black flex items-end justify-between gap-x-2.5 sm:gap-x-5 gap-y-2.5 flex-nowrap sm:flex-wrap">
               <div className="min-w-0">
                 {zona !== 'italia' && <p className="sm:hidden mb-1.5 font-cooper font-bold text-[10.5px] tracking-[.14em] uppercase text-primary truncate">{ZONA_LABEL[zona][lang]}</p>}
-                <h2 className={`relative font-cooper font-bold text-ink text-[23px] sm:text-[34px] leading-none tracking-[-0.02em] whitespace-nowrap sm:whitespace-normal sm:pt-3 before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary ${zona === 'italia' ? 'pt-3' : 'max-sm:before:hidden'}`}>{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
+                <h2 className={`relative font-cooper font-bold text-ink text-[23px] sm:text-[30px] leading-none tracking-[-0.02em] whitespace-nowrap sm:whitespace-normal sm:pt-2.5 before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary ${zona === 'italia' ? 'pt-3' : 'max-sm:before:hidden'}`}>{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
               </div>
               {/* Selettore a pillola (22.10.2026): zona e localita' in un solo bottone; al clic un
                   pannello con le tre zone, il CAP e la posizione automatica. */}
@@ -237,13 +239,13 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                 })()}
                 <button type="button" onClick={() => setApri(v => !v)} aria-expanded={apri} aria-haspopup="dialog"
                   title={posizione ? SCELTA_DA_TE[lang] : luogo === ITALIA[lang] ? DAL_FUSO[lang] : luogo ? DAL_TUO_IP[lang] : MODIFICA[lang]}
-                  className={`group hidden sm:inline-flex items-center gap-2.5 rounded-full border bg-card py-1.5 pl-1.5 pr-3.5 text-left text-ink transition hover:border-ink hover:shadow-[0_2px_10px_rgba(0,0,0,.08)] ${apri ? 'border-ink shadow-[0_2px_10px_rgba(0,0,0,.08)]' : 'border-line'}`}>
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden>
+                  className={`group hidden sm:inline-flex items-center gap-2.5 rounded-full border bg-card py-1 pl-1 pr-3.5 text-left text-ink transition hover:border-ink hover:shadow-[0_2px_10px_rgba(0,0,0,.08)] ${apri ? 'border-ink shadow-[0_2px_10px_rgba(0,0,0,.08)]' : 'border-line'}`}>
+                  <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full bg-primary/10 text-primary" aria-hidden>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg>
                   </span>
                   <span className="grid leading-[1.15]">
-                    <span className="font-cooper font-bold text-[10.5px] tracking-[.14em] uppercase text-corpo">{LA_TUA_ZONA[lang]}</span>
-                    <span className="font-cooper font-bold text-[14.5px]">
+                    <span className="font-cooper font-bold text-[10px] tracking-[.14em] uppercase text-corpo">{LA_TUA_ZONA[lang]}</span>
+                    <span className="font-cooper font-bold text-[14px]">
                       {zona === 'italia' ? ITALIA[lang] : ZONA_LABEL[zona][lang]}
                       {!neutro && (posizione || luogo) && <span className="font-medium text-corpo"> · {posizione ? posizione.label : luogo}</span>}
                     </span>
@@ -287,14 +289,14 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
             </div>
             <div className={`hidden sm:grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[22px] gap-y-6`}>
               {cards.map((a, i) => (
-                <Link key={a.id} href={`/news/${a.slug}`} style={{ '--ar': a.arM || '1.2308' } as CSSProperties} className={`group relative ${i >= 2 ? 'hidden sm:block' : 'block'} [aspect-ratio:var(--ar)] sm:aspect-[4/5] overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}>
+                <Link key={a.id} href={`/news/${a.slug}`} style={{ '--ar': a.arM || '1.2308' } as CSSProperties} className={`group relative ${i >= 2 ? 'hidden sm:block' : 'block'} [aspect-ratio:var(--ar)] sm:aspect-square overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}>
                   {a.thumb && a.alza ? (
                     // Foto alzata dal gestionale (foto_meta.card.alza): sotto la foto, il suo bordo inferiore
                     // specchiato e sfocato riempie lo spazio, coperto dal pannello del titolo (Cirano, 23.10.2026)
                     <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
                       <div className="absolute inset-0" style={{ transform: `translateY(-${a.alza}%)` }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img {...imgProps(a.thumb, sizesCover(a.fr, 0.8, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
+                        <img {...imgProps(a.thumb, sizesCover(a.fr, 1, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
                           className="absolute inset-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)]"
                           style={{ '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -308,7 +310,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                     // calcolata sul 16:13 del telefono, `--pd` quella del 4:5. Senza le due
                     // varianti la cornice piu' bassa taglierebbe i volti.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img {...imgProps(a.thumb, sizesCover(a.fr, 0.8, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async"
+                    <img {...imgProps(a.thumb, sizesCover(a.fr, 1, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async"
                       className="absolute inset-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)] transition-transform duration-500 ease-out group-hover:scale-105"
                       style={{ '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
                   )}

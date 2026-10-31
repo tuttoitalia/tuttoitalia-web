@@ -62,11 +62,13 @@ const posFoto = (a: Articolo, src: string | null | undefined, ratio: number) =>
 // (la copertina e' spesso piccola, ~900 px, e allargata a tutta card si sgranava), poi il
 // ritaglio si centra sui volti anche in orizzontale, non solo in verticale.
 const R45 = 0.8
+// Da tablet in su la card e' quadrata (versione D, Cirano 31.10.2026): ritaglio su 1:1.
+const R_CARD = 1
 // Su telefono la card e' piu' bassa del 35% (20.10.2026): 16/13 invece di 4/5. Il
 // ritaglio cambia, quindi serve una SECONDA posizione calcolata su quella proporzione,
 // altrimenti la finestra piu' larga taglia la faccia che il 4:5 teneva dentro.
 const R_MOB = 16 / 13
-const pixelUtili = (f: Focus | null | undefined) => (f && f.w && f.h ? Math.min(f.w, f.h * R45) : 0)
+const pixelUtili = (f: Focus | null | undefined) => (f && f.w && f.h ? Math.min(f.w, f.h * R_CARD) : 0)
 
 // object-position del ritaglio per una proporzione, sulla foto gia' scelta.
 function posCard(a: Articolo, usaGrande: boolean, ratio: number): string | null {
@@ -100,7 +102,7 @@ function fotoCard45(art: Articolo): { src: string | null; pos: string | null; po
   const a = conFotoPosto(art, 'card') // copertina o hero, scelta nel gestionale
   // La foto si sceglie una volta sola, sul 4:5 che e' il ritaglio piu' esigente in
   // altezza: la stessa immagine serve bene anche la cornice piu' bassa del telefono.
-  const scelta = fotoCardScelta(a, R45)
+  const scelta = fotoCardScelta(a, R_CARD)
   if (scelta) {
     const f = scelta.src === a.image ? a.focus_image : a.focus_thumb
     const rM = ratioMobile(f)
@@ -111,7 +113,7 @@ function fotoCard45(art: Articolo): { src: string | null; pos: string | null; po
   const src = usaGrande ? a.image! : (a.thumb || null)
   if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4), pos43: null }
   const rM = ratioMobile(usaGrande ? a.focus_image : a.focus_thumb)
-  return { src, pos: posCard(a, usaGrande, R45), posM: posCard(a, usaGrande, rM), arM: rM.toFixed(4), pos43: posCard(a, usaGrande, 4 / 3) }
+  return { src, pos: posCard(a, usaGrande, R_CARD), posM: posCard(a, usaGrande, rM), arM: rM.toFixed(4), pos43: posCard(a, usaGrande, 4 / 3) }
 }
 
 // Punto focale scelto a mano nel gestionale (foto_meta.card, sulla foto grande) -> object-position
@@ -349,7 +351,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   return (
     <div>
       {/* ===== Fascia «Dalla tua regione» (personalizzata lato browser) ===== */}
-      <div className="pt-3"><DallaTuaRegione lang={lang} perZona={perZona} quante={Q.regione} /></div>
+      <div className="pt-3 sm:pt-1.5"><DallaTuaRegione lang={lang} perZona={perZona} quante={Q.regione} /></div>
 
       {/* ===== Digest principale (disposizione «Orizzontale», Cirano 27.10.2026, simulazione
            https://claude.ai/artifact/1CBKrrL4nFPbV3gr8LQpzu). Da tablet in su: apertura a tutta
@@ -357,7 +359,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
            colonne di righe uguali, accanto il banner verticale che resta fermo. Sul telefono resta la
            disposizione del 25.10.2026: apertura con il titolo sulla foto, prossimi eventi, Ultime
            News con la prima grande e le altre due per due, banner e colonna. ===== */}
-      <div className="border-t-[1.5px] border-line pt-3">
+      <div className="border-t-[1.5px] border-line pt-3 sm:pt-2">
         <div className="container-tt">
           {featured && <LeadOrizzontale a={featured} />}
 
