@@ -642,7 +642,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       </span>
                       {(r.image || r.thumb) && (
                         <span role="img" aria-label={r.title} className="block w-[74px] h-[74px] rounded-lg bg-cover bg-center bg-line"
-                          style={{ backgroundImage: `url("${imgW(fotoNitida(r, 1).src!, 320)}")`, backgroundPosition: fotoCard(r, 1).pos || 'center' }} />
+                          style={{ backgroundImage: `url("${imgW(fotoNitida(r, 1).src!, 320)}")`, backgroundPosition: r.card_pos_mini != null ? `${r.card_pos_mini}% ${r.card_pos_mini}%` : (fotoCard(r, 1).pos || 'center') }} />
                       )}
                     </Link>
                   ))}

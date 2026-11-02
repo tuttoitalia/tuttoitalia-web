@@ -86,6 +86,10 @@ export type Articolo = {
   card_alza?: number | null
   /** foto della card grande di «Articoli correlati»: alzata (+) o abbassata (-), -40..40 % */
   card_alza_rel?: number | null
+  /** posizione scelta a mano (0-100) per la miniatura 1:1 e la riga notizie 4:3: con object-fit cover
+   *  si muove solo il lato tagliato, quindi vale come «x% y%» con lo stesso numero */
+  card_pos_mini?: number | null
+  card_pos_riga?: number | null
   /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
   focus_image?: Focus | null
   focus_thumb?: Focus | null

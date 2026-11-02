@@ -176,6 +176,9 @@ function convert(r) {
     // quanto alzare la foto nella card verticale (foto_meta.card.alza, 0-40 %): components/DallaTuaRegione.tsx
     ...(Number(r.foto_meta?.card?.alza) > 0 ? { card_alza: Math.min(40, Math.round(Number(r.foto_meta.card.alza))) } : {}),
     // foto della card grande di «Articoli correlati» alzata (+) o abbassata (-), -40..40 %: app/news/[slug]/page.tsx
+    // posizione scelta a mano per miniatura (1:1) e riga notizie (4:3), 0-100 lungo il lato tagliato (02.11.2026)
+    ...(Number.isFinite(Number(r.foto_meta?.card?.pos_mini)) && r.foto_meta?.card?.pos_mini != null ? { card_pos_mini: Math.max(0, Math.min(100, Math.round(Number(r.foto_meta.card.pos_mini)))) } : {}),
+    ...(Number.isFinite(Number(r.foto_meta?.card?.pos_riga)) && r.foto_meta?.card?.pos_riga != null ? { card_pos_riga: Math.max(0, Math.min(100, Math.round(Number(r.foto_meta.card.pos_riga)))) } : {}),
     ...(Number(r.foto_meta?.card?.alza_rel) ? { card_alza_rel: Math.max(-40, Math.min(40, Math.round(Number(r.foto_meta.card.alza_rel)))) } : {}),
   }
 }

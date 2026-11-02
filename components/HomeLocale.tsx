@@ -134,6 +134,9 @@ function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string 
 // il punto scelto nel gestionale se c'e', altrimenti la copertina col taglio automatico.
 function fotoMini(art: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
   const a = conFotoPosto(art, ratio === 1 ? 'mini' : 'riga') // foto scelta nel gestionale per la miniatura o la riga
+  // posizione spostata a mano con la barra del gestionale (02.11.2026): vince sul taglio automatico
+  const mano = ratio === 1 ? a.card_pos_mini : a.card_pos_riga
+  if (mano != null) { const s = fotoCardScelta(a, ratio)?.src || a.thumb || a.image; if (s) return { src: s, pos: { objectPosition: `${mano}% ${mano}%` } } }
   const scelta = fotoCardScelta(a, ratio)
   if (scelta) return { src: scelta.src, pos: { objectPosition: scelta.pos } }
   const src = a.thumb || a.image
