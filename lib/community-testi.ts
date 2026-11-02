@@ -98,8 +98,8 @@ const it: TestiCommunity = {
   },
   acc: {
     annunci: 'I miei annunci', messaggi: 'Messaggi', membership: 'Membership', nessunAnnuncio: 'Non hai ancora pubblicato annunci.', nuovoAnnuncio: 'Pubblica un annuncio', nota: 'Nota della redazione',
-    pianoGratis: 'Piano gratuito', pianoMembro: 'Sei Membro', diventa: 'Diventa Membro · CHF 4.90 al mese', gestisci: 'Gestisci l\'abbonamento', nonDisponibile: 'Il piano Membro sarà disponibile a breve.', attivato: 'Benvenuto tra i Membri!',
-    vantaggi: 'Vedi tutti i vantaggi', membroDesc: 'Piano alimentare completo, prevendite e biglietti scontati, concorsi riservati, nessuna pubblicità.', gratisDesc: 'Hai accesso a tutti i servizi gratuiti della community.',
+    pianoGratis: 'Piano gratuito', pianoMembro: 'Sei Membro', diventa: 'Diventa Membro: primo mese a CHF 1', gestisci: 'Gestisci l\'abbonamento', nonDisponibile: 'Il piano Membro sarà disponibile a breve.', attivato: 'Benvenuto tra i Membri!',
+    vantaggi: 'Vedi tutti i vantaggi', membroDesc: 'Nessuna pubblicità, piano alimentare completo e tessera Membro digitale.', gratisDesc: 'Hai accesso a tutti i servizi gratuiti della community.',
   },
 }
 
@@ -157,8 +157,8 @@ const de: TestiCommunity = {
   },
   acc: {
     annunci: 'Meine Inserate', messaggi: 'Nachrichten', membership: 'Mitgliedschaft', nessunAnnuncio: 'Du hast noch keine Inserate aufgegeben.', nuovoAnnuncio: 'Inserat aufgeben', nota: 'Hinweis der Redaktion',
-    pianoGratis: 'Kostenloser Plan', pianoMembro: 'Du bist Mitglied', diventa: 'Mitglied werden · CHF 4.90 pro Monat', gestisci: 'Abo verwalten', nonDisponibile: 'Die Mitgliedschaft ist bald verfügbar.', attivato: 'Willkommen als Mitglied!',
-    vantaggi: 'Alle Vorteile ansehen', membroDesc: 'Vollständiger Ernährungsplan, Vorverkauf und vergünstigte Tickets, exklusive Gewinnspiele, keine Werbung.', gratisDesc: 'Du hast Zugang zu allen kostenlosen Diensten der Community.',
+    pianoGratis: 'Kostenloser Plan', pianoMembro: 'Du bist Mitglied', diventa: 'Mitglied werden: erster Monat für CHF 1', gestisci: 'Abo verwalten', nonDisponibile: 'Die Mitgliedschaft ist bald verfügbar.', attivato: 'Willkommen als Mitglied!',
+    vantaggi: 'Alle Vorteile ansehen', membroDesc: 'Keine Werbung, vollständiger Ernährungsplan und digitale Mitgliederkarte.', gratisDesc: 'Du hast Zugang zu allen kostenlosen Diensten der Community.',
   },
 }
 
@@ -216,8 +216,8 @@ const fr: TestiCommunity = {
   },
   acc: {
     annunci: 'Mes annonces', messaggi: 'Messages', membership: 'Adhésion', nessunAnnuncio: 'Vous n\'avez encore publié aucune annonce.', nuovoAnnuncio: 'Publier une annonce', nota: 'Note de la rédaction',
-    pianoGratis: 'Offre gratuite', pianoMembro: 'Vous êtes Membre', diventa: 'Devenir Membre · CHF 4.90 par mois', gestisci: 'Gérer l\'abonnement', nonDisponibile: 'L\'adhésion Membre sera bientôt disponible.', attivato: 'Bienvenue parmi les Membres !',
-    vantaggi: 'Voir tous les avantages', membroDesc: 'Plan alimentaire complet, préventes et billets à prix réduit, concours réservés, aucune publicité.', gratisDesc: 'Vous avez accès à tous les services gratuits de la communauté.',
+    pianoGratis: 'Offre gratuite', pianoMembro: 'Vous êtes Membre', diventa: 'Devenir Membre: premier mois à CHF 1', gestisci: 'Gérer l\'abonnement', nonDisponibile: 'L\'adhésion Membre sera bientôt disponible.', attivato: 'Bienvenue parmi les Membres !',
+    vantaggi: 'Voir tous les avantages', membroDesc: 'Aucune publicité, plan alimentaire complet et carte de Membre numérique.', gratisDesc: 'Vous avez accès à tous les services gratuits de la communauté.',
   },
 }
 
@@ -275,8 +275,8 @@ const en: TestiCommunity = {
   },
   acc: {
     annunci: 'My listings', messaggi: 'Messages', membership: 'Membership', nessunAnnuncio: 'You have not posted any listings yet.', nuovoAnnuncio: 'Post a listing', nota: 'Note from the editors',
-    pianoGratis: 'Free plan', pianoMembro: 'You are a Member', diventa: 'Become a Member · CHF 4.90 per month', gestisci: 'Manage subscription', nonDisponibile: 'Membership will be available soon.', attivato: 'Welcome to the Members!',
-    vantaggi: 'See all benefits', membroDesc: 'Full meal plan, presales and discounted tickets, members-only contests, no ads.', gratisDesc: 'You have access to all the free community services.',
+    pianoGratis: 'Free plan', pianoMembro: 'You are a Member', diventa: 'Become a Member: first month for CHF 1', gestisci: 'Manage subscription', nonDisponibile: 'Membership will be available soon.', attivato: 'Welcome to the Members!',
+    vantaggi: 'See all benefits', membroDesc: 'No ads, full meal plan and digital membership card.', gratisDesc: 'You have access to all the free community services.',
   },
 }
 

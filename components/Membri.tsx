@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
 import { leggiMembro, type Membro } from '@/lib/membro'
+import Piani from '@/components/membership/Piani'
+import { TM } from '@/components/membership/testi'
 
-// Pagina informativa /membri: cosa si ottiene registrandosi e cosa aggiunge la membership.
+// Pagina informativa /membri: cosa si ottiene registrandosi e i piani della membership (Piani).
 // Un servizio non ancora pronto si segna con `presto: true` (etichetta "In arrivo").
 type Servizio = { k: string; icona: string; presto?: boolean }
 // pagina del servizio (relativa alla home della lingua); account = area membri
@@ -42,9 +44,6 @@ type Testi = {
   ctaReg: string; ctaAccount: string; ctaPiani: string; attivo: string; presto: string
   gruppi: Record<'account' | 'community' | 'stile', { titolo: string; sub: string }>
   servizi: Record<string, [string, string]>
-  pianiH: string; pianiSub: string
-  gratis: { nome: string; prezzo: string; periodo: string; voci: string[] }
-  membro: { nome: string; prezzo: string; periodo: string; voci: string[]; badge: string; cta: string }
   faqH: string; faq: [string, string][]
   finaleH: string; finaleP: string
 }
@@ -76,9 +75,6 @@ const T: Record<Lang, Testi> = {
       alimentazione: ['Alimentazione mediterranea', 'Ricette della tradizione, menù bilanciati e consigli per stare in forma alla maniera italiana.'],
       beauty: ['Beauty', 'Skincare, cosmetica e rituali di bellezza della tradizione italiana.'],
     },
-    pianiH: 'Gratuito o Membro', pianiSub: 'La registrazione è gratuita per sempre. Con la membership aggiungi vantaggi esclusivi.',
-    gratis: { nome: 'Gratuito', prezzo: 'CHF 0', periodo: 'per sempre', voci: ['Profilo, articoli salvati e commenti', 'Concorsi, newsletter e avvisi di voto', 'Incontri, lavoro, mercatino e immobiliare', 'Guide su benessere, alimentazione e beauty'] },
-    membro: { nome: 'Membro', prezzo: 'CHF 4.90', periodo: 'al mese', badge: 'In arrivo', cta: 'Registrati: ti avvisiamo al lancio', voci: ['Tutto quello del piano gratuito', 'Piano alimentare mediterraneo completo', 'Prevendite e biglietti scontati agli eventi', 'Concorsi e contenuti riservati ai membri', 'Nessuna pubblicità sul sito'] },
     faqH: 'Domande frequenti',
     faq: [
       ['La registrazione costa qualcosa?', 'No. Registrarsi è gratuito e lo resta. La membership a pagamento è facoltativa: aggiunge solo vantaggi extra.'],
@@ -114,9 +110,6 @@ const T: Record<Lang, Testi> = {
       alimentazione: ['Mediterrane Ernährung', 'Traditionelle Rezepte, ausgewogene Menüs und Tipps, um auf italienische Art fit zu bleiben.'],
       beauty: ['Beauty', 'Hautpflege, Kosmetik und Schönheitsrituale aus der italienischen Tradition.'],
     },
-    pianiH: 'Kostenlos oder Mitglied', pianiSub: 'Die Registrierung ist für immer kostenlos. Mit der Mitgliedschaft erhältst du exklusive Vorteile.',
-    gratis: { nome: 'Kostenlos', prezzo: 'CHF 0', periodo: 'für immer', voci: ['Profil, gespeicherte Artikel und Kommentare', 'Gewinnspiele, Newsletter und Abstimmungshinweise', 'Kontakte, Jobs, Marktplatz und Immobilien', 'Ratgeber zu Wellness, Ernährung und Beauty'] },
-    membro: { nome: 'Mitglied', prezzo: 'CHF 4.90', periodo: 'pro Monat', badge: 'Demnächst', cta: 'Registrieren: wir informieren dich zum Start', voci: ['Alles aus dem kostenlosen Plan', 'Vollständiger mediterraner Ernährungsplan', 'Vorverkauf und vergünstigte Tickets für Events', 'Gewinnspiele und Inhalte nur für Mitglieder', 'Keine Werbung auf der Website'] },
     faqH: 'Häufige Fragen',
     faq: [
       ['Kostet die Registrierung etwas?', 'Nein. Die Registrierung ist und bleibt kostenlos. Die kostenpflichtige Mitgliedschaft ist freiwillig und bietet zusätzliche Vorteile.'],
@@ -152,9 +145,6 @@ const T: Record<Lang, Testi> = {
       alimentazione: ['Alimentation méditerranéenne', 'Recettes de tradition, menus équilibrés et conseils pour rester en forme à l\'italienne.'],
       beauty: ['Beauté', 'Soins de la peau, cosmétiques et rituels de beauté de la tradition italienne.'],
     },
-    pianiH: 'Gratuit ou Membre', pianiSub: 'L\'inscription est gratuite pour toujours. Avec l\'adhésion, vous ajoutez des avantages exclusifs.',
-    gratis: { nome: 'Gratuit', prezzo: 'CHF 0', periodo: 'pour toujours', voci: ['Profil, articles enregistrés et commentaires', 'Concours, newsletter et alertes de vote', 'Rencontres, emploi, petites annonces et immobilier', 'Guides bien-être, alimentation et beauté'] },
-    membro: { nome: 'Membre', prezzo: 'CHF 4.90', periodo: 'par mois', badge: 'Bientôt', cta: 'Inscrivez-vous : nous vous prévenons au lancement', voci: ['Tout le contenu de l\'offre gratuite', 'Plan alimentaire méditerranéen complet', 'Préventes et billets à prix réduit pour les événements', 'Concours et contenus réservés aux membres', 'Aucune publicité sur le site'] },
     faqH: 'Questions fréquentes',
     faq: [
       ['L\'inscription est-elle payante ?', 'Non. L\'inscription est gratuite et le reste. L\'adhésion payante est facultative : elle ajoute seulement des avantages.'],
@@ -190,9 +180,6 @@ const T: Record<Lang, Testi> = {
       alimentazione: ['Mediterranean diet', 'Traditional recipes, balanced menus and tips to stay fit the Italian way.'],
       beauty: ['Beauty', 'Skincare, cosmetics and beauty rituals from the Italian tradition.'],
     },
-    pianiH: 'Free or Member', pianiSub: 'Registration is free forever. Membership adds exclusive benefits.',
-    gratis: { nome: 'Free', prezzo: 'CHF 0', periodo: 'forever', voci: ['Profile, saved articles and comments', 'Contests, newsletter and voting alerts', 'Dating, jobs, marketplace and property', 'Guides on wellbeing, diet and beauty'] },
-    membro: { nome: 'Member', prezzo: 'CHF 4.90', periodo: 'per month', badge: 'Coming soon', cta: 'Register: we will tell you at launch', voci: ['Everything in the free plan', 'Full Mediterranean meal plan', 'Presales and discounted event tickets', 'Members-only contests and content', 'No ads on the site'] },
     faqH: 'Frequently asked questions',
     faq: [
       ['Does registration cost anything?', 'No. Registration is free and will stay free. The paid membership is optional and only adds extra benefits.'],
@@ -213,13 +200,6 @@ function Icona({ d }: { d: string }) {
   )
 }
 
-function Spunta() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="flex-none mt-[3px] text-primary" aria-hidden>
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  )
-}
 
 export default function Membri({ lang }: { lang: Lang }) {
   const t = T[lang] || T.it
@@ -238,7 +218,6 @@ export default function Membri({ lang }: { lang: Lang }) {
   const registrati = () => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: 'registra' }))
 
   const btnPieno = 'inline-flex items-center justify-center rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-6 py-3 hover:bg-primary/90 transition-colors'
-  const btnVuoto = 'inline-flex items-center justify-center rounded-full border border-line text-ink font-cooper font-semibold text-[15px] px-6 py-3 hover:border-primary hover:text-primary transition-colors'
 
   const Cta = ({ testo, classe }: { testo?: string; classe?: string }) => membro
     ? <a href={`${home}account`} className={classe || btnPieno}>{t.ctaAccount}</a>
@@ -260,6 +239,9 @@ export default function Membri({ lang }: { lang: Lang }) {
           <span className="font-sans text-[14px] text-white/60">{t.statL}</span>
         </div>
       </section>
+
+      {/* piani, tessera e regalo (components/membership) */}
+      <Piani lang={lang} />
 
       {/* servizi per gruppo */}
       {GRUPPI.map(g => (
@@ -286,38 +268,11 @@ export default function Membri({ lang }: { lang: Lang }) {
         </section>
       ))}
 
-      {/* piani */}
-      <section id="piani" className="mt-14 scroll-mt-24">
-        <div className="bordered-title !mb-2"><h2 className="bt-heading">{t.pianiH}</h2></div>
-        <p className="font-sans text-[15px] leading-6 text-meta mb-5">{t.pianiSub}</p>
-        <div className="grid md:grid-cols-2 gap-4">
-          <div className="rounded-2xl border border-line bg-card p-6 flex flex-col">
-            <div className="font-cooper font-bold text-ink text-[18px]">{t.gratis.nome}</div>
-            <div className="mt-2 flex items-baseline gap-2"><span className="font-cooper font-bold text-ink text-[32px]">{t.gratis.prezzo}</span><span className="meta-text">{t.gratis.periodo}</span></div>
-            <ul className="mt-5 space-y-2.5 flex-1">
-              {t.gratis.voci.map(v => <li key={v} className="font-sans text-[15px] leading-6 text-corpo flex gap-2.5"><Spunta />{v}</li>)}
-            </ul>
-            <div className="mt-6"><Cta classe={`${btnPieno} w-full`} /></div>
-          </div>
-          <div className="rounded-2xl border-2 border-primary bg-card p-6 flex flex-col">
-            <div className="flex items-center justify-between gap-3">
-              <div className="font-cooper font-bold text-ink text-[18px]">{t.membro.nome}</div>
-              <span className="font-cooper font-semibold text-[11px] uppercase tracking-[.08em] rounded-full px-2.5 py-1 bg-primary/10 text-primary">{t.membro.badge}</span>
-            </div>
-            <div className="mt-2 flex items-baseline gap-2"><span className="font-cooper font-bold text-ink text-[32px]">{t.membro.prezzo}</span><span className="meta-text">{t.membro.periodo}</span></div>
-            <ul className="mt-5 space-y-2.5 flex-1">
-              {t.membro.voci.map(v => <li key={v} className="font-sans text-[15px] leading-6 text-corpo flex gap-2.5"><Spunta />{v}</li>)}
-            </ul>
-            <div className="mt-6"><Cta testo={t.membro.cta} classe={`${btnVuoto} w-full text-center`} /></div>
-          </div>
-        </div>
-      </section>
-
       {/* faq */}
       <section className="mt-14">
         <div className="bordered-title"><h2 className="bt-heading">{t.faqH}</h2></div>
         <div className="divide-y divide-line border-y border-line">
-          {t.faq.map(([q, a]) => (
+          {[...TM[lang].faq, ...t.faq].map(([q, a]) => (
             <details key={q} className="group py-4">
               <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-cooper font-semibold text-ink text-[16px]">
                 {q}

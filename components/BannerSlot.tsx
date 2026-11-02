@@ -13,6 +13,7 @@ import { linkSegnaposto, nuovaSchedaSegnaposto, stessoArgomento } from '@/lib/ba
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
+import { ePagante } from '@/lib/pagante'
 
 // Video dei banner: devono partire da soli, senza che il lettore tocchi il tasto play
 // (Cirano, 23.10.2026). Su iPhone React non scrive l'attributo `muted` nell'HTML e Safari
@@ -311,6 +312,7 @@ export default function BannerSlot({
 
   useEffect(() => {
     if (!vicino) return
+    if (ePagante()) return   // membership a pagamento: nessuna richiesta all'ad-server
     let alive = true
     const posizione = posizioneDi(slot)
     // Cambiando pagina (spazi del layout come la testata, che restano montati) il banner

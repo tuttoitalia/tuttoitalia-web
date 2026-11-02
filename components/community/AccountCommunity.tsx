@@ -1,6 +1,6 @@
 'use client'
 
-// Schede community dell'area account: I miei annunci, Messaggi, Membership.
+// Schede community dell'area account: I miei annunci, Messaggi (Membership: components/membership/AccountMembership).
 import '@/lib/primo-del-mese'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
@@ -181,47 +181,6 @@ function Conversazione({ con, lang, onIndietro }: { con: string; lang: Lang; onI
         <button type="button" onClick={blocco} className="font-sans text-[13px] text-meta hover:text-primary">{dati.bloccato ? m.sblocca : m.blocca}</button>
         {ultimoAltrui && <Segnala tipo="messaggio" id={ultimoAltrui.id} t={t} />}
       </div>
-    </div>
-  )
-}
-
-export function Membership({ lang }: { lang: Lang }) {
-  const t = TC[lang] || TC.it
-  const a = t.acc
-  const [s, setS] = useState<{ attivo: boolean; gestibile: boolean; disponibile: boolean } | null>(null)
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [appena, setAppena] = useState(false)
-
-  useEffect(() => {
-    const sid = new URLSearchParams(window.location.search).get('session_id')
-    api(`membership${sid ? `?session_id=${encodeURIComponent(sid)}` : ''}`).then(r => {
-      setS({ attivo: !!r.dati.attivo, gestibile: !!r.dati.gestibile, disponibile: !!r.dati.disponibile })
-      if (sid && r.dati.attivo) setAppena(true)
-    }).catch(() => setS({ attivo: false, gestibile: false, disponibile: false }))
-  }, [])
-
-  async function vai(azione: 'checkout' | 'portale') {
-    setBusy(true); setErr('')
-    const r = await api('membership', { method: 'POST', body: JSON.stringify({ azione, lang }) }).catch(() => null)
-    if (r?.ok && r.dati.url) { window.location.href = r.dati.url; return }
-    setBusy(false); setErr(r?.dati?.error || t.errGen)
-  }
-
-  if (!s) return <div className="text-meta">…</div>
-  return (
-    <div className={box}>
-      {appena && <p className="font-cooper font-semibold text-green-700 text-[16px] mb-3">{a.attivato}</p>}
-      <div className="font-cooper font-bold text-ink text-[20px]">{s.attivo ? a.pianoMembro : a.pianoGratis}</div>
-      <p className="font-sans text-[15px] leading-6 text-corpo mt-2">{s.attivo ? a.membroDesc : a.gratisDesc}</p>
-      <div className="flex flex-wrap items-center gap-3 mt-5">
-        {s.attivo
-          ? s.gestibile && <button type="button" onClick={() => vai('portale')} disabled={busy} className={btnVuoto}>{a.gestisci}</button>
-          : s.disponibile
-            ? <button type="button" onClick={() => vai('checkout')} disabled={busy} className={btnPieno}>{a.diventa}</button>
-            : <p className="font-sans text-[14px] text-meta">{a.nonDisponibile}</p>}
-        <a href={`${HOME_HREF[lang]}membri#piani`} className="font-sans text-[14px] text-primary hover:underline">{a.vantaggi}</a>
-      </div>
-      {!s.attivo && <p className="font-sans text-[13px] text-meta mt-4">{a.membroDesc}</p>}
-      {err && <p className="text-[13px] text-primary mt-3">{err}</p>}
     </div>
   )
 }

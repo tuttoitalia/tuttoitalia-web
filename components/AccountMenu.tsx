@@ -10,6 +10,7 @@ import AccessoModale, { TESTI_ACCESSO, type MotivoAccesso } from './AccessoModal
 import Avatar from './Avatar'
 import { avviaPresenza, dimenticaProfilo, profiloSalvato, salvaProfilo, type ProfiloMembro } from '@/lib/presenza'
 import { dentroSchermo } from '@/lib/dentro-schermo'
+import { daControllare, segnaPagante } from '@/lib/pagante'
 
 // Foto profilo e stato online nel menu (Cirano, 25.10.2026, lib/presenza.ts)
 const TP: Record<Lang, { online: string; nascosto: string; foto: string; mostra: string }> = {
@@ -61,6 +62,15 @@ export default function AccountMenu({ lang }: { lang: string }) {
     window.addEventListener('profilo-membro', su)
     const ferma = avviaPresenza(membro.token)
     return () => { ferma(); window.removeEventListener('profilo-membro', su) }
+  }, [membro?.token])
+
+  // membership a pagamento (niente pubblicità): riletta dal gestionale al massimo ogni 6 ore
+  useEffect(() => {
+    if (!membro?.token || !daControllare()) return
+    fetch(`${ADMIN}/api/pubblico/community/membership?leggero=1`, { headers: { Authorization: `Bearer ${membro.token}` } })
+      .then(r => (r.ok ? r.json() : null))
+      .then(d => { if (d) segnaPagante(!!d.attivo, d.fino) })
+      .catch(() => {})
   }, [membro?.token])
 
   // stato membro dal localStorage, sincronizzato tra header e commenti

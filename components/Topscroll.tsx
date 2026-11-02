@@ -7,6 +7,7 @@ import { stessoArgomento } from '@/lib/banner-link'
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
+import { ePagante } from '@/lib/pagante'
 
 // Banner a SCHERMO INTERO "topscroll" (come Luzerner Zeitung): all'apertura riempie tutta
 // la finestra, sopra la testata; scorrendo verso il basso si schiarisce fino a sparire e
@@ -75,6 +76,7 @@ export default function Topscroll() {
     } catch { /* storage non disponibile: si mostra */ }
     // sulla pagina dell'informativa privacy non si mostra (lì c'è già la finestra consenso)
     if (/\/privacy\/?$/.test(pathname || '')) return
+    if (ePagante()) return   // membership a pagamento: niente pubblicità
 
     let alive = true
     const pos = 'topscroll'

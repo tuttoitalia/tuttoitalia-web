@@ -17,7 +17,12 @@ export function leggiMembro(): Membro {
 function segnaHtml(m: Membro) {
   try {
     const d = document.documentElement
-    if (!m) { d.removeAttribute('data-membro'); ['--membro-nome', '--membro-iniziali', '--membro-foto'].forEach(v => d.style.removeProperty(v)); return }
+    if (!m) {
+      d.removeAttribute('data-membro'); ['--membro-nome', '--membro-iniziali', '--membro-foto'].forEach(v => d.style.removeProperty(v))
+      // uscendo si perde anche la membership a pagamento di questo browser (lib/pagante.ts)
+      d.removeAttribute('data-pagante'); try { localStorage.removeItem('membro-pagante') } catch { /* storage */ }
+      return
+    }
     const n = m.nome.replace(/["\\\n]/g, '').trim()
     d.setAttribute('data-membro', '1')
     d.style.setProperty('--membro-nome', `"${n.split(/\s+/)[0] || n}"`)

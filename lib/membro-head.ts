@@ -12,4 +12,7 @@ export const MEMBRO_HEAD_SCRIPT =
   "d.setAttribute('data-membro','1');d.style.setProperty('--membro-nome','\"'+(n.split(/\\s+/)[0]||n)+'\"');" +
   "d.style.setProperty('--membro-iniziali','\"'+i+'\"');" +
   "if(p&&p.foto&&/^https:\\/\\//.test(p.foto))d.style.setProperty('--membro-foto','url(\"'+String(p.foto).replace(/[\"\\\\\\n]/g,'')+'\")');" +
+  // membership a pagamento ancora valida: niente pubblicita' fin dal primo istante (lib/pagante.ts)
+  "var g=null;try{g=JSON.parse(localStorage.getItem('membro-pagante')||'null')}catch(e){}" +
+  "if(g&&g.fino>Date.now())d.setAttribute('data-pagante','1');" +
   "}catch(e){}})();"

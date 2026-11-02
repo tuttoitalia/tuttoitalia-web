@@ -11,6 +11,7 @@ import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import AdCode from '@/components/AdCode'
+import { ePagante } from '@/lib/pagante'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 const LABEL: Record<string, string> = { it: 'Pubblicità', de: 'Werbung', fr: 'Publicité', en: 'Advertising' }
@@ -53,6 +54,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
     : null
 
   useEffect(() => {
+    if (ePagante()) return   // membership a pagamento: niente pubblicità
     let alive = true
     const pos = POSIZIONE[slot] ?? (slot.startsWith('articolo') ? 'articolo_background' : slot)
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}`)
@@ -97,7 +99,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
   )
 
   return (
-    <section ref={ref} data-banner-tipo={codice || banner?.imageUrl ? 'campagna' : 'segnaposto'} className="w-full my-12">
+    <section ref={ref} data-pubblicita data-banner-tipo={codice || banner?.imageUrl ? 'campagna' : 'segnaposto'} className="w-full my-12">
       <div className="ad-label mb-2">{LABEL[lang] || LABEL.it}</div>
       {codice ? (
         <div className="container-tt"><AdCode html={codice} /></div>
