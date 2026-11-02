@@ -68,6 +68,8 @@ export type Articolo = {
   video_settimana?: boolean
   /** Galleria: 'mosaico' | 'carosello' (assente = griglia), components/Galleria.tsx */
   galleria_vista?: 'mosaico' | 'carosello'
+  /** pagina /foto: la galleria esce anche con meno di 10 foto (spunta nel gestionale, 02.11.2026) */
+  galleria_sempre?: boolean
   /** Regia > Video: 'settimana' | 'mese' | 'evidenza' (etichetta sulla card in home). */
   video_tipo?: 'settimana' | 'mese' | 'evidenza' | null
   /** Altezza hero scelta nel gestionale: px (schermo largo, su mobile in proporzione) o 'auto'. Vince su foto_size. */

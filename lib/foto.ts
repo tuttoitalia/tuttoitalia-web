@@ -30,7 +30,13 @@ export type VoceFoto = {
   parole: string
   /** due foto dall'interno della galleria, per l'anteprima sopra la copertina */
   extra: string[]
+  /** esce nella pagina /foto anche con meno di 10 foto (spunta nel gestionale, foto_meta.galleria_sempre) */
+  sempre?: boolean
 }
+
+/** Pagina /foto (02.11.2026, variante C): di base solo le gallerie vere, da 10 foto in su o con la spunta. */
+export const FOTO_MINIME = 10
+export const galleriaVera = (v: Pick<VoceFoto, 'numero' | 'sempre'>) => v.numero >= FOTO_MINIME || !!v.sempre
 
 function coreImg(url: string): string {
   let f = (url || '').split('/').pop() || ''
@@ -149,6 +155,7 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
       tag, citta: cittaDi(`${a.title} ${a.subtitle || ''} ${tag.map(t => t.name).join(' ')}`, lang),
       parole: paroleGalleria(foto),
       extra: foto.slice(1, 3),
+      ...(l.some(x => x.galleria_sempre) ? { sempre: true } : {}),
     }
   })
   const vecchie: VoceFoto[] = tutteGallerie().map(g => ({

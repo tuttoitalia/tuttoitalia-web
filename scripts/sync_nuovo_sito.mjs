@@ -109,6 +109,7 @@ function convert(r) {
     gallery: Array.isArray(r.foto_gallery) ? r.foto_gallery.filter(u => typeof u === 'string' && u) : [],
     // come mostrare la galleria (editor: «Come mostrare le foto», 28.10.2026): chiave solo se scelta
     ...(['mosaico', 'carosello'].includes(r.foto_meta?.galleria_vista) ? { galleria_vista: r.foto_meta.galleria_vista } : {}),
+    ...(r.foto_meta?.galleria_sempre === true ? { galleria_sempre: true } : {}),
     // fotografi della galleria (gestionale, lib/fotografi.ts): chiave solo se ci sono
     ...(Array.isArray(r.foto_meta?.fotografi) && r.foto_meta.fotografi.length ? { fotografi: r.foto_meta.fotografi.filter(x => typeof x === 'string' && x) } : {}),
     featured: !!r.prima_pagina,

@@ -3,7 +3,7 @@
 import '@/lib/primo-del-mese'
 import { useEffect, useMemo, useState } from 'react'
 import { imgW } from '@/lib/img'
-import type { VoceFoto } from '@/lib/foto'
+import { galleriaVera, type VoceFoto } from '@/lib/foto'
 
 // Elenco delle gallerie a provini (simulazione approvata da Cirano il 22.10.2026): miniature quadrate
 // fitte, raggruppate per anno, 2 colonne sul telefono e fino a 6 sul computer. Ogni galleria e' un
@@ -12,16 +12,21 @@ import type { VoceFoto } from '@/lib/foto'
 // presi da /foto-articoli-<lingua>.json, scaricato solo alla prima ricerca.
 // Anno e ricerca restano nell'indirizzo (?anno=2026&q=...). Una ricerca non finisce mai a zero per
 // colpa dell'anno scelto prima: se in quell'anno non c'e' nulla si mostrano tutti gli anni.
+// Variante C «Archivio» (Cirano, 02.11.2026): senza ricerca le gallerie vere (10 foto o piu', oppure con la
+// spunta nel gestionale) escono un anno alla volta, con l'anno grande a sinistra, tre foto per galleria e
+// il numero delle foto in verde. «Mostra tutte le foto» (?tutte=1) aggiunge le piccole in un elenco sotto
+// ogni anno. Ricerca stretta con gli anni accanto sulla stessa riga.
 export type TestiElenco = {
   cerca: string; cercaLabel: string; tutti: string; una: string; molte: string
   nessuna: string; nessunaSub: string; altre: string; foto: string; filtroAnno: string; locale: string; indietro: string
   gallerie: string; articoli: string; articolo: string; conGalleria: string; altriArticoli: string
   fuoriAnno: string; togliAnno: string; cancella: string
+  tutteFoto: string; altreFoto: string; apri: string; nascoste: string
 }
 
 type ArtFoto = { s: string; t: string; c: string; d: string; i: string; g?: number; k: string }
 
-const PASSO = 48
+const PASSO = 30
 const PASSO_ART = 12
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
 const normK = (s: string) => norm(s).replace(/[^a-z0-9]+/g, ' ')
@@ -39,6 +44,7 @@ const griglia = 'grid grid-cols-2 min-[520px]:grid-cols-3 md:grid-cols-4 min-[10
 export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; anni: string[]; t: TestiElenco; lang: string }) {
   const [q, setQ] = useState('')
   const [anno, setAnno] = useState('')
+  const [tutte, setTutte] = useState(false)
   const [quante, setQuante] = useState(PASSO)
   const [quantiArt, setQuantiArt] = useState(PASSO_ART)
   const [articoli, setArticoli] = useState<ArtFoto[] | null>(null)
@@ -49,15 +55,17 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
       setQ(p.get('q') || '')
       const a = p.get('anno') || ''
       if (anni.includes(a)) setAnno(a)
+      setTutte(p.get('tutte') === '1')
     } catch { /* */ }
   }, [anni])
   useEffect(() => {
     const u = new URL(window.location.href)
     if (q.trim()) u.searchParams.set('q', q.trim()); else u.searchParams.delete('q')
     if (anno) u.searchParams.set('anno', anno); else u.searchParams.delete('anno')
+    if (tutte) u.searchParams.set('tutte', '1'); else u.searchParams.delete('tutte')
     window.history.replaceState(null, '', u.toString())
     setQuante(PASSO); setQuantiArt(PASSO_ART)
-  }, [q, anno])
+  }, [q, anno, tutte])
   // gli articoli si scaricano solo quando si cerca qualcosa
   const cercando = !!q.trim()
   useEffect(() => {
@@ -75,9 +83,12 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
       return parole.every(p => testo.includes(p))
     })
   }, [voci, parole])
-  const nellAnno = anno ? trovate.filter(v => v.anno === anno) : trovate
-  const fuoriAnno = !!anno && parole.length > 0 && nellAnno.length === 0 && trovate.length > 0
-  const lista = fuoriAnno ? trovate : nellAnno
+  // senza ricerca e senza «Mostra tutte le foto» restano le gallerie vere
+  const scelte = useMemo(() => (parole.length || tutte ? trovate : trovate.filter(galleriaVera)), [trovate, parole, tutte])
+  const nascoste = useMemo(() => (anno ? trovate.filter(v => v.anno === anno) : trovate).filter(v => !galleriaVera(v)).length, [trovate, anno])
+  const nellAnno = anno ? scelte.filter(v => v.anno === anno) : scelte
+  const fuoriAnno = !!anno && parole.length > 0 && nellAnno.length === 0 && scelte.length > 0
+  const lista = fuoriAnno ? scelte : nellAnno
   const art = useMemo(() => (parole.length && articoli ? articoli.filter(a => parole.every(p => a.k.includes(p))) : []), [articoli, parole])
   const artVisti = anno && !fuoriAnno ? art.filter(a => a.d.startsWith(anno)) : art
 
@@ -87,10 +98,10 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
     for (const v of lista.slice(0, quante)) { const k = v.anno || '…'; const l = m.get(k) || []; l.push(v); m.set(k, l) }
     return [...m]
   }, [lista, quante])
-  const contaAnno = useMemo(() => { const m = new Map<string, number>(); for (const v of lista) m.set(v.anno || '…', (m.get(v.anno || '…') || 0) + 1); return m }, [lista])
+  const contaAnno = useMemo(() => { const m = new Map<string, number>(); for (const v of lista) if (galleriaVera(v)) m.set(v.anno || '…', (m.get(v.anno || '…') || 0) + 1); return m }, [lista])
 
   function tornaIndietro() {
-    setQ(''); setAnno('')
+    setQ(''); setAnno(''); setTutte(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const fotoTrovate = lista.reduce((s, v) => s + v.numero, 0)
@@ -125,28 +136,80 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
     </li>
   )
 
+  const img = (u: string, w: number, cls: string, alt = '', presto = false) => (
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img src={imgW(u, w)} srcSet={`${imgW(u, Math.round(w / 2))} ${Math.round(w / 2)}w, ${imgW(u, w)} ${w}w`} sizes={`${Math.round(w / 2)}px`}
+      alt={alt} loading={presto ? 'eager' : 'lazy'} decoding="async" className={cls} />
+  )
+  // galleria vera: copertina grande e due foto interne, a destra numero delle foto, titolo e luogo
+  const riga = (v: VoceFoto, i: number) => {
+    const x = v.extra || []
+    const piena = 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]'
+    return (
+      <li key={v.chiave} className="border-b border-line last:border-b-0">
+        <a href={v.href} className="group grid gap-3 sm:gap-6 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] py-4 sm:py-5">
+          <div className={`grid gap-[5px] aspect-[16/10] rounded-md overflow-hidden bg-line ${x.length ? 'grid-cols-[2fr_1fr] grid-rows-2' : ''}`}>
+            <div className={`overflow-hidden ${x.length ? 'row-span-2' : ''}`}>
+              {v.copertina && img(v.copertina, 960, piena, [v.titolo, v.citta.join(', '), v.anno].filter(Boolean).join(', '), i < 3)}
+            </div>
+            {x.slice(0, 2).map(u => <div key={u} className="overflow-hidden">{img(u, 480, piena)}</div>)}
+            {x.length === 1 && v.copertina && <div className="overflow-hidden">{img(v.copertina, 480, piena)}</div>}
+          </div>
+          <div className="flex flex-col justify-center min-w-0">
+            <p className={`flex items-baseline gap-1.5 font-barlow font-bold ${VERDE}`}>
+              <span className="text-[40px] sm:text-[46px] leading-none tabular-nums">{fmt(v.numero)}</span>
+              <span className="text-[16px] uppercase tracking-[.06em]">{t.foto}</span>
+            </p>
+            <h3 className="font-barlow font-bold text-ink text-[22px] sm:text-[27px] leading-[1.1] mt-1.5 [text-wrap:balance] group-hover:text-primary">{v.titolo}</h3>
+            <p className="font-sans text-[14px] text-meta mt-2">{[v.citta.join(', '), dataB(v.data)].filter(Boolean).join(' · ')}</p>
+            <span className={`font-sans font-bold text-[14px] mt-3 ${VERDE}`}>{t.apri} ›</span>
+          </div>
+        </a>
+      </li>
+    )
+  }
+  // galleria con meno di 10 foto, solo con «Mostra tutte le foto»: una riga sobria
+  const piccola = (v: VoceFoto) => (
+    <li key={v.chiave} className="min-w-0">
+      <a href={v.href} className="group grid grid-cols-[56px_minmax(0,1fr)_auto] gap-3 items-center py-2 border-b border-dashed border-line">
+        {v.copertina ? img(v.copertina, 160, 'w-14 h-14 object-cover rounded') : <span className="w-14 h-14 rounded bg-line" />}
+        <span className="font-barlow font-semibold text-ink text-[17px] leading-tight line-clamp-2 group-hover:text-primary">{v.titolo}</span>
+        <span className="font-barlow font-semibold text-[15px] text-meta whitespace-nowrap">{fmt(v.numero)} {t.foto}</span>
+      </a>
+    </li>
+  )
+
   return (
     <>
       <div className="sticky top-[var(--hdr-h,64px)] z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-page/95 backdrop-blur border-b border-line">
-        <label className="relative block">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+        <label className="relative block sm:w-[300px] sm:shrink-0">
           <span className="sr-only">{t.cercaLabel}</span>
-          <svg aria-hidden viewBox="0 0 24 24" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#0b7a3b]" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <svg aria-hidden viewBox="0 0 24 24" className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#0b7a3b]" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.cerca} enterKeyHint="search" autoComplete="off"
-            className="w-full rounded-full border-2 border-line bg-white pl-12 pr-12 py-3 font-sans text-[16px] sm:text-[17px] text-[#131313] placeholder:text-[#62666d] focus:outline-none focus:border-[#0b7a3b] [&::-webkit-search-cancel-button]:hidden" />
+            className="w-full rounded-full border-2 border-line bg-white pl-11 pr-11 py-2 font-sans text-[16px] sm:text-[17px] text-[#131313] placeholder:text-[#62666d] focus:outline-none focus:border-[#0b7a3b] [&::-webkit-search-cancel-button]:hidden" />
           {q && (
             <button type="button" onClick={() => setQ('')} aria-label={t.cancella}
               className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#e6e6e6] text-[#131313] text-[22px] leading-none grid place-items-center">×</button>
           )}
         </label>
         {anni.length > 1 && (
-          <div role="group" aria-label={t.filtroAnno} className="flex gap-2 overflow-x-auto no-scrollbar mt-2.5 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+          <div role="group" aria-label={t.filtroAnno} className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-1 sm:min-w-0">
             <button type="button" onClick={() => setAnno('')} aria-pressed={!anno} className={chip(!anno)}>{t.tutti}</button>
             {anni.map(a => <button key={a} type="button" onClick={() => setAnno(anno === a ? '' : a)} aria-pressed={anno === a} className={chip(anno === a)}>{a}</button>)}
           </div>
         )}
+        <button type="button" role="switch" aria-checked={tutte} onClick={() => setTutte(x => !x)}
+          className="self-start sm:self-auto shrink-0 inline-flex items-center gap-2 font-barlow font-semibold text-[16px] text-ink whitespace-nowrap">
+          <span aria-hidden className={`relative w-[38px] h-[22px] rounded-full transition-colors ${tutte ? 'bg-[#0b7a3b]' : 'bg-line'}`}>
+            <span className={`absolute top-[3px] left-[3px] w-4 h-4 rounded-full bg-white shadow transition-transform ${tutte ? 'translate-x-4' : ''}`} />
+          </span>
+          {t.tutteFoto}
+        </button>
+        </div>
       </div>
 
-      {(cercando || anno) && (
+      {(cercando || anno || tutte) && (
         <button type="button" onClick={tornaIndietro}
           className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-ink text-ink font-sans font-semibold text-[14px] px-4 py-2 hover:border-primary hover:text-primary">
           <span aria-hidden>‹</span> {t.indietro}
@@ -162,18 +225,34 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
       {!cercando ? (
         <>
           <p className="font-sans text-[14px] text-meta mt-4" aria-live="polite">{quanteG(lista.length)} · {fmt(fotoTrovate)} {t.foto}</p>
-          {perAnno.map(([a, l], gi) => (
-            <section key={a} aria-labelledby={`anno-${a}`}>
-              <div className="flex items-baseline gap-3 mt-7 mb-3">
-                <h2 id={`anno-${a}`} className="font-barlow font-bold text-ink text-[30px] leading-none">{a}</h2>
-                <span className="font-barlow font-semibold uppercase tracking-[.05em] text-[15px] text-meta whitespace-nowrap">{quanteG(contaAnno.get(a) || 0)}</span>
-                <span aria-hidden className="flex-1 h-px bg-line" />
-              </div>
-              <ul className={griglia}>{l.map((v, i) => provino(v, gi === 0 ? i : 99))}</ul>
-            </section>
-          ))}
+          {perAnno.map(([a, l], gi) => {
+            const vere = l.filter(galleriaVera), altre = l.filter(v => !galleriaVera(v))
+            return (
+              <section key={a} aria-labelledby={`anno-${a}`} className="grid gap-2 sm:gap-6 sm:grid-cols-[120px_minmax(0,1fr)] mt-7 pt-4 border-t-[1.5px] border-ink">
+                <div className="flex items-baseline gap-3 sm:block sm:sticky sm:top-[calc(var(--hdr-h,64px)+76px)] sm:self-start">
+                  <h2 id={`anno-${a}`} className="font-barlow font-bold text-ink text-[38px] sm:text-[54px] leading-[.9]">{a}</h2>
+                  <span className="font-barlow font-semibold uppercase tracking-[.07em] text-[14px] text-meta">{quanteG(contaAnno.get(a) || 0)}</span>
+                </div>
+                <div className="min-w-0">
+                  {vere.length > 0 && <ul>{vere.map((v, i) => riga(v, gi === 0 ? i : 99))}</ul>}
+                  {altre.length > 0 && (
+                    <>
+                      <p className="flex items-center gap-2.5 mt-4 mb-1 font-barlow font-bold text-[15px] uppercase tracking-[.08em] text-meta after:content-[''] after:flex-1 after:h-px after:bg-line">{t.altreFoto}</p>
+                      <ul className="grid md:grid-cols-2 gap-x-6">{altre.map(piccola)}</ul>
+                    </>
+                  )}
+                </div>
+              </section>
+            )
+          })}
           {lista.length > quante && (
             <div className="text-center mt-10"><button type="button" onClick={() => setQuante(x => x + PASSO)} className={bottoneAltre}>{t.altre}</button></div>
+          )}
+          {!tutte && nascoste > 0 && lista.length <= quante && (
+            <p className="font-sans text-[15px] text-corpo text-center mt-10">
+              {t.nascoste.replace('{n}', fmt(nascoste))}{' '}
+              <button type="button" onClick={() => setTutte(true)} className={`font-semibold underline underline-offset-2 ${VERDE}`}>{t.tutteFoto}</button>
+            </p>
           )}
         </>
       ) : (
