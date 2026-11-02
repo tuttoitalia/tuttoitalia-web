@@ -3,7 +3,8 @@
 import '@/lib/primo-del-mese'
 import { useEffect, useMemo, useState } from 'react'
 import { imgW } from '@/lib/img'
-import { galleriaVera, type VoceFoto } from '@/lib/foto'
+import type { VoceFoto } from '@/lib/foto'
+import { galleriaVera } from '@/lib/foto-regole'
 
 // Elenco delle gallerie a provini (simulazione approvata da Cirano il 22.10.2026): miniature quadrate
 // fitte, raggruppate per anno, 2 colonne sul telefono e fino a 6 sul computer. Ogni galleria e' un

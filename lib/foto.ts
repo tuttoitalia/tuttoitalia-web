@@ -34,9 +34,7 @@ export type VoceFoto = {
   sempre?: boolean
 }
 
-/** Pagina /foto (02.11.2026, variante C): di base solo le gallerie vere, da 10 foto in su o con la spunta. */
-export const FOTO_MINIME = 10
-export const galleriaVera = (v: Pick<VoceFoto, 'numero' | 'sempre'>) => v.numero >= FOTO_MINIME || !!v.sempre
+export { FOTO_MINIME, galleriaVera } from '@/lib/foto-regole'
 
 function coreImg(url: string): string {
   let f = (url || '').split('/').pop() || ''
