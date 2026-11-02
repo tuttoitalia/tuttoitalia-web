@@ -9,26 +9,26 @@ const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
 
 const T: Record<Lang, { pill: string; h: string; p: string; punti: string[]; cta: string; nota: string; breve: string }> = {
   it: {
-    pill: 'Per promoter e organizzatori', h: 'Organizzi un evento? Diventa Media Partner di TuttoItalia',
-    p: 'I nostri Media Partner passano davanti a tutti: locandina in evidenza nel calendario, scheda in oro, bottone biglietti dedicato, articoli in quattro lingue.',
+    pill: 'Per promoter e organizzatori', h: 'Organizzi un evento? TuttoItalia può esserne il Media Partner',
+    p: 'Gli eventi di cui siamo Media Partner passano davanti a tutti: locandina in evidenza nel calendario, scheda in oro, bottone biglietti dedicato, articoli in quattro lingue.',
     punti: ['Tutti i posti del sito dove il tuo evento si vede di più', 'Come appare sul computer e sul telefono', 'Presentazione in PDF da scaricare'],
     cta: 'Scopri i vantaggi', nota: 'Area riservata a promoter e agenzie: l\'accesso si chiede in un minuto.', breve: 'Organizzi un evento? Scopri l\'area Media Partner',
   },
   de: {
-    pill: 'Für Veranstalter und Organisatoren', h: 'Sie organisieren ein Event? Werden Sie Media Partner von TuttoItalia',
-    p: 'Unsere Media Partner stehen vor allen anderen: Plakat im Fokus des Kalenders, goldene Eventseite, eigener Ticket-Button, Artikel in vier Sprachen.',
+    pill: 'Für Veranstalter und Organisatoren', h: 'Sie organisieren ein Event? TuttoItalia kann sein Media Partner sein',
+    p: 'Events, deren Media Partner wir sind, stehen vor allen anderen: Plakat im Fokus des Kalenders, goldene Eventseite, eigener Ticket-Button, Artikel in vier Sprachen.',
     punti: ['Alle Stellen der Website, an denen Ihr Event am meisten auffällt', 'So sieht es auf dem Computer und auf dem Handy aus', 'Präsentation als PDF zum Herunterladen'],
     cta: 'Vorteile entdecken', nota: 'Geschützter Bereich für Veranstalter und Agenturen: Zugang in einer Minute beantragt.', breve: 'Sie organisieren ein Event? Zum Media-Partner-Bereich',
   },
   fr: {
-    pill: 'Pour promoteurs et organisateurs', h: 'Vous organisez un événement ? Devenez Media Partner de TuttoItalia',
-    p: 'Nos Media Partner passent devant tous les autres : affiche à la une de l\'agenda, fiche en or, bouton billets dédié, articles en quatre langues.',
+    pill: 'Pour promoteurs et organisateurs', h: 'Vous organisez un événement ? TuttoItalia peut en être le Media Partner',
+    p: 'Les événements dont nous sommes Media Partner passent devant tous les autres : affiche à la une de l\'agenda, fiche en or, bouton billets dédié, articles en quatre langues.',
     punti: ['Tous les emplacements du site où votre événement se voit le plus', 'Son apparence sur ordinateur et sur mobile', 'Présentation en PDF à télécharger'],
     cta: 'Découvrir les avantages', nota: 'Espace réservé aux promoteurs et agences : l\'accès se demande en une minute.', breve: 'Vous organisez un événement ? Découvrez l\'espace Media Partner',
   },
   en: {
-    pill: 'For promoters and organisers', h: 'Organising an event? Become a TuttoItalia Media Partner',
-    p: 'Our Media Partners come first: featured poster in the calendar, gold event page, a dedicated tickets button, articles in four languages.',
+    pill: 'For promoters and organisers', h: 'Organising an event? TuttoItalia can be its Media Partner',
+    p: 'Events we are Media Partner of come first: featured poster in the calendar, gold event page, a dedicated tickets button, articles in four languages.',
     punti: ['Every place on the site where your event stands out most', 'How it looks on desktop and on mobile', 'Downloadable PDF presentation'],
     cta: 'Discover the benefits', nota: 'Restricted area for promoters and agencies: request access in a minute.', breve: 'Organising an event? Visit the Media Partner area',
   },

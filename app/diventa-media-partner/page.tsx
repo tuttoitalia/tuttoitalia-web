@@ -4,7 +4,7 @@ import { posterMediaPartner } from '@/lib/media-partner-poster'
 
 // Area riservata a promoter e agenzie: accesso con richiesta e codice personale (fuori da Google).
 export const metadata: Metadata = {
-  title: 'Diventa Media Partner | TuttoItalia',
+  title: 'TuttoItalia Media Partner del tuo evento',
   robots: { index: false, follow: false },
   // anteprima nei messaggi: il muro delle locandine Media Partner (scripts/og-media-partner.mjs)
   openGraph: { images: [{ url: '/og/media-partner.jpg', width: 1200, height: 630 }] },

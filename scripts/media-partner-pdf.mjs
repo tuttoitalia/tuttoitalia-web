@@ -1,4 +1,4 @@
-// PDF "Diventa Media Partner" in 4 lingue -> public/media-partner/tuttoitalia-media-partner-<lingua>.pdf
+// PDF dell'area Media Partner per i promoter, in 4 lingue -> public/media-partner/tuttoitalia-media-partner-<lingua>.pdf
 // Stessi testi e miniature della pagina riservata (lib/media-partner-contenuto.mjs), locandine vere
 // degli eventi Official Media Partner in programma (content/eventi.json). Si lancia a mano:
 //   node scripts/export-eventi.mjs   (eventi aggiornati, facoltativo)
