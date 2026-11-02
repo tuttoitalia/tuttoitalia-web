@@ -41,6 +41,10 @@ export function nuovaSchedaSegnaposto(src: string): boolean {
 export function stessoArgomento(pagina: string | null | undefined, ...banner: (string | null | undefined)[]): boolean {
   if (!pagina) return false
   const p = pagina.replace(/\/+$/, '').toLowerCase()
+  // La home ('/' -> '') e le radici di lingua non parlano di un evento preciso: non si
+  // filtra nulla. Senza questa riga un banner con link a dominio nudo (pathname '/' -> '')
+  // combaciava con la home ('' === '') e veniva tolto, lasciando uscire il segnaposto.
+  if (!p) return false
   const testi = banner.filter(Boolean) as string[]
   for (const t of testi) {
     // Solo i link verso tuttoitalia.ch: il sito del cliente (es. https://centrum-garage.ch/)
