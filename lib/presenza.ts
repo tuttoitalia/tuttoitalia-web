@@ -77,3 +77,10 @@ export function testoStato(p: Pick<Presenza, 'stato' | 'visto_at'> | null | unde
   if (giorni <= 1) return t.ieri
   return giorni <= 30 ? t.giorni(giorni) : ''
 }
+
+/** Quanti membri sono online adesso (contatore nell'header); null se non risponde. */
+export async function contaOnline(): Promise<number | null> {
+  const r = await fetch(`${ADMIN}/api/pubblico/presenza?conta=1`).catch(() => null)
+  const d = r?.ok ? await r.json().catch(() => null) : null
+  return typeof d?.online === 'number' ? d.online : null
+}

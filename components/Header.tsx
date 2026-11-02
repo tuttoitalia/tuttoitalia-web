@@ -20,6 +20,7 @@ const TIT_RUBRICHE: Record<Lang, string> = { it: 'Rubriche', de: 'Rubriken', fr:
 const CHIUDI_MENU: Record<Lang, string> = { it: 'Chiudi il menu', de: 'Menü schliessen', fr: 'Fermer le menu', en: 'Close menu' }
 const TIT_SERVIZI: Record<Lang, string> = { it: 'Per te', de: 'Für dich', fr: 'Pour toi', en: 'For you' }
 import AccountMenu from './AccountMenu'
+import MembriOnline from './MembriOnline'
 import MenuMobile from './MenuMobile'
 import { BASE_CONC } from '@/components/concorsi/lingua'
 import { personalizzaVoci, scorciatoieScelte } from '@/lib/impostazioni'
@@ -137,6 +138,7 @@ export default function Header() {
 
           <div className="flex items-center gap-2 sm:gap-3 sm:pb-1">
             {/* Accedi / Registrati membri del sito (stato condiviso coi commenti) */}
+            <MembriOnline lang={lang} />
             <AccountMenu lang={lang} />
 
             {/* selettore lingua con bandierine: mostra la lingua corrente */}
