@@ -129,9 +129,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    divisori (--line), lo stesso della banda "bg-line" sotto gli articoli: prima usava --adfill
    (grigio chiarissimo) e sulla banda si vedeva un riquadro piu' chiaro dentro uno piu' scuro
    (Cirano, 02.11.2026: "leva il grigio chiaro, lascia solo il grigio scuro, in tutto il sito"). */
-/* 02.11.2026: Cirano «elimina il rettangolo scuro attorno al banner», ovunque e anche sul telefono:
-   il creativo sta direttamente sul fondo della pagina (o della banda), senza riquadro. */
-.ad-fondo { background: transparent; }
+/* 02.11.2026 sera: Cirano «aggiungi immediatamente il grigio sottofondo sotto ai banner»: torna il
+   grigio dei divisori (era stato tolto nel pomeriggio, «elimina il rettangolo scuro»). */
+.ad-fondo { background: rgb(var(--line)); }
 /* Telefono (Cirano, 24.10.2026): la fascia grigia va da un bordo all'altro dello schermo, senza il
    bianco dei margini della pagina ai lati. Il creativo resta al centro con i suoi 12 px di respiro. */
 @media (max-width: 639px) {
