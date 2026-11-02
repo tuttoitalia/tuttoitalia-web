@@ -400,7 +400,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             «Home › Rubrica» sta nella riga dei bottoni dell'header e la voce del menu resta accesa (lo stile
             qui sotto, senza JavaScript); sul telefono quella riga non c'e' e le briciole stanno sopra il titolo. */}
         {a.category_name && a.category_slug && (<>
-          <style dangerouslySetInnerHTML={{ __html: `.voce-menu[data-href="/rubrica/${a.category_slug}"]{background:#fff;color:#000;box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 -2.5px 0 rgb(var(--primary))}:root[data-theme="dark"] .voce-menu[data-href="/rubrica/${a.category_slug}"]{background:#3a3e46;color:#fff;box-shadow:inset 0 -2.5px 0 rgb(var(--primary))}` }} />
+          <style dangerouslySetInnerHTML={{ __html: `.voce-menu[data-href="/rubrica/${a.category_slug}"]{background:#fff;color:#000;box-shadow:0 1px 3px rgba(0,0,0,.12);text-decoration:underline;text-decoration-color:rgb(var(--primary));text-decoration-thickness:2.5px;text-underline-offset:6px}:root[data-theme="dark"] .voce-menu[data-href="/rubrica/${a.category_slug}"]{background:#3a3e46;color:#fff;box-shadow:none}` }} />
           <BricioleRubrica casa={homeLd[0]} casaHref={homeLd[1] ? homeLd[1] + '/' : '/'} nome={a.category_name.replace(/\s*\([^)]*\)\s*$/, '')} href={`/rubrica/${a.category_slug}`} />
         </>)}
         <div className="max-w-[1180px] mx-auto text-center px-3.5 sm:px-10 pt-3 sm:pt-4 pb-3 sm:pb-8">
