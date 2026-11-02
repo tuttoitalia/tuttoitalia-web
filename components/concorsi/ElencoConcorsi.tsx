@@ -11,7 +11,7 @@ import ContoRovescia from './ContoRovescia'
 import PuoiPartecipareTra from './PuoiPartecipareTra'
 import InArrivoCompatto, { type VoceArrivo } from './InArrivoCompatto'
 import { imgW } from '@/lib/img'
-import { AzioniTestata, RiquadroInvito } from './InvitoAccount'
+import { AzioniTestata, IstruzioniConcorsi } from './InvitoAccount'
 import type { ConcorsoPubblico } from './tipi'
 import type { FaseConcorso, EventoCollegato } from '@/lib/concorsi'
 import ArchivioConcorsi, { type RigaArchivio } from './ArchivioConcorsi'
@@ -314,21 +314,8 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
       </div>
 
       <div className="container-tt">
-      <RiquadroInvito lang={lang} />
-
-      {/* Come funziona: tre passi */}
-      <section aria-labelledby="conc-come" className="mt-12">
-        <div className="bordered-title"><h2 id="conc-come" className="bt-heading">{t.comeFunziona}</h2></div>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {t.passi.map((p, i) => (
-            <li key={p.titolo} className="rounded-2xl border border-line bg-card p-5">
-              <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-primary font-cooper text-[18px] font-bold text-white">{i + 1}</span>
-              <p className="mt-3 font-cooper text-[18px] font-bold leading-6 text-ink">{p.titolo}</p>
-              <p className="mt-1 font-sans text-[15px] leading-6 text-corpo">{p.testo}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* Istruzioni a frecce: prima erano due blocchi, «Crea l'account» e «Come funziona» (02.11.2026) */}
+      <IstruzioniConcorsi lang={lang} />
 
       {terminati.length > 0 && (
         <section aria-labelledby="conc-terminati" className="mt-12">

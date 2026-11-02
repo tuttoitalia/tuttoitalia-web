@@ -83,3 +83,47 @@ export function RiquadroInvito({ lang }: { lang: LangConc }) {
     </section>
   )
 }
+
+/** «Istruzioni: come partecipare» (proposta C della simulazione, Cirano 02.11.2026): i due blocchi di
+ *  prima («Crea l'account gratis e partecipa» e «Come funziona») in un solo percorso a frecce che finisce
+ *  sul pulsante. Chi e' gia' entrato vede il percorso senza pulsante di registrazione. */
+export function IstruzioniConcorsi({ lang }: { lang: LangConc }) {
+  const t = TP[lang]
+  const m = useMembro()
+  const freccia = 'polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%)'
+  return (
+    <section aria-labelledby="conc-come" className="mt-10 rounded-2xl bg-card p-4 shadow-[0_0_0_1px_rgb(var(--line))] sm:px-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="conc-come" className="font-cooper text-[24px] font-bold uppercase leading-7 text-ink">
+          <span className="text-primary">{t.istruzioni}:</span> {t.comePartecipare}
+        </h2>
+        <span className="font-sans text-[14px] font-bold text-[#0a7d33] dark:text-[#5ccf86]">✓ {t.gratisBreve}</span>
+      </div>
+      <div className="flex flex-col gap-1.5 md:flex-row md:items-stretch md:gap-0">
+        <ol className="contents">
+          {t.passiBrevi.map((p, i) => (
+            <li key={p.titolo}
+              className={`flex-1 rounded-[10px] bg-[#fdecef] px-3.5 py-2.5 dark:bg-primary/20 md:rounded-none md:py-3 md:[clip-path:var(--freccia)] ${i === 0 ? 'md:rounded-l-[10px] md:pl-4 md:pr-6' : 'md:-ml-2 md:pl-7 md:pr-6'}`}
+              style={{ ['--freccia' as string]: i === 0 ? 'polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%)' : freccia }}>
+              <span className="block font-cooper text-[14px] font-bold uppercase tracking-[.08em] text-primary">{t.passo} {i + 1}</span>
+              <span className="block font-cooper text-[18px] font-bold leading-6 text-ink">{p.titolo}</span>
+              <span className="block font-sans text-[14px] leading-5 text-corpo">{p.testo}</span>
+            </li>
+          ))}
+        </ol>
+        {!m && (
+          <div className="flex flex-none flex-col items-start gap-1.5 pt-2 md:items-center md:justify-center md:pl-4 md:pt-0">
+            <button type="button" onClick={() => apriAccesso('registra')}
+              className="whitespace-nowrap rounded-full bg-primary px-6 py-3 font-cooper text-[16px] font-bold text-white hover:opacity-90">
+              {t.creaAccount}
+            </button>
+            <p className="font-sans text-[13.5px] text-corpo">
+              {t.haiAccount}{' '}
+              <button type="button" onClick={() => apriAccesso('login')} className="font-semibold text-ink underline underline-offset-2">{t.accedi}</button>
+            </p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

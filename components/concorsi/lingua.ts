@@ -118,6 +118,11 @@ export type TestiPagina = {
   ciao: (nome: string) => string
   prontoTesto: string
   comeFunziona: string
+  /** blocco «Istruzioni: come partecipare» a frecce (proposta C, Cirano 02.11.2026) */
+  istruzioni: string
+  passo: string
+  gratisBreve: string
+  passiBrevi: { titolo: string; testo: string }[]
   ultimiVincitori: string
   ultimiVincitoriSub: string
 }
@@ -181,6 +186,14 @@ const IT: TestiPagina = {
   ciao: nome => (nome ? `Ciao ${nome}, sei pronto a vincere` : 'Sei pronto a vincere'),
   prontoTesto: 'Il tuo account è attivo: scegli un concorso e partecipa.',
   comeFunziona: 'Come funziona',
+  istruzioni: 'Istruzioni',
+  passo: 'Passo',
+  gratisBreve: 'Gratis, senza abbonamento',
+  passiBrevi: [
+    { titolo: "Crea l'account", testo: 'Un minuto, gratis.' },
+    { titolo: 'Compila il modulo', testo: 'Dati e risposte, se ci sono.' },
+    { titolo: "Aspetta l'estrazione", testo: "Ai vincitori arriva un'email." },
+  ],
   ultimiVincitori: 'Gli ultimi vincitori',
   ultimiVincitoriSub: 'Persone vere, biglietti veri: ecco chi ha vinto negli ultimi concorsi.',
   terminiSoloIt: '',
@@ -245,6 +258,14 @@ const DE: TestiPagina = {
   ciao: nome => (nome ? `Hallo ${nome}, bereit zum Gewinnen` : 'Bereit zum Gewinnen'),
   prontoTesto: 'Dein Konto ist aktiv: Wähle einen Wettbewerb und mach mit.',
   comeFunziona: "So funktioniert's",
+  istruzioni: 'Anleitung',
+  passo: 'Schritt',
+  gratisBreve: 'Gratis, ohne Abo',
+  passiBrevi: [
+    { titolo: 'Konto erstellen', testo: 'Eine Minute, gratis.' },
+    { titolo: 'Formular ausfüllen', testo: 'Daten und Antworten, falls nötig.' },
+    { titolo: 'Verlosung abwarten', testo: 'Die Gewinner erhalten eine E-Mail.' },
+  ],
   ultimiVincitori: 'Die letzten Gewinner',
   ultimiVincitoriSub: 'Echte Menschen, echte Tickets: Das sind die Gewinner der letzten Wettbewerbe.',
   terminiSoloIt: 'Die Teilnahmebedingungen sind auf Italienisch verfasst.',
@@ -309,6 +330,14 @@ const FR: TestiPagina = {
   ciao: nome => (nome ? `Salut ${nome}, prêt à gagner` : 'Prêt à gagner'),
   prontoTesto: 'Ton compte est actif : choisis un concours et participe.',
   comeFunziona: 'Comment ça marche',
+  istruzioni: 'Mode d’emploi',
+  passo: 'Étape',
+  gratisBreve: 'Gratuit, sans abonnement',
+  passiBrevi: [
+    { titolo: 'Crée ton compte', testo: 'Une minute, gratuit.' },
+    { titolo: 'Remplis le formulaire', testo: 'Tes données et les réponses, s’il y en a.' },
+    { titolo: 'Attends le tirage', testo: 'Les gagnants reçoivent un e-mail.' },
+  ],
   ultimiVincitori: 'Les derniers gagnants',
   ultimiVincitoriSub: 'De vraies personnes, de vrais billets : voici les gagnants des derniers concours.',
   terminiSoloIt: 'Les conditions de participation sont rédigées en italien.',
@@ -374,6 +403,14 @@ const EN: TestiPagina = {
   ciao: nome => (nome ? `Hi ${nome}, ready to win` : 'Ready to win'),
   prontoTesto: 'Your account is active: pick a contest and enter.',
   comeFunziona: 'How it works',
+  istruzioni: 'Instructions',
+  passo: 'Step',
+  gratisBreve: 'Free, no subscription',
+  passiBrevi: [
+    { titolo: 'Create your account', testo: 'One minute, free.' },
+    { titolo: 'Fill in the form', testo: 'Your details and answers, if any.' },
+    { titolo: 'Wait for the draw', testo: 'Winners receive an email.' },
+  ],
   ultimiVincitori: 'The latest winners',
   ultimiVincitoriSub: 'Real people, real tickets: these are the winners of the latest contests.',
   terminiSoloIt: 'The terms and conditions are written in Italian.',
