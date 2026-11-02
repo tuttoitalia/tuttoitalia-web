@@ -2,6 +2,7 @@
 
 // Helper dei servizi community (annunci, incontri, messaggi, club, membership).
 // Il sito è statico: tutto passa dalle API di my.tuttoitalia.ch col token membro.
+import '@/lib/primo-del-mese'
 import { leggiMembro, salvaMembro } from '@/lib/membro'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import type { MotivoAccesso } from '@/components/AccessoModale'

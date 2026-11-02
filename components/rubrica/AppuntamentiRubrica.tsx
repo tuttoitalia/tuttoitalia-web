@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import Link from '@/components/Link'
 import { useEffect, useState } from 'react'
 import type { AppuntamentoPagina } from '@/lib/appuntamenti'

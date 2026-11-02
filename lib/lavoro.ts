@@ -1,6 +1,7 @@
 // Bacheca Lavoro (www.tuttoitalia.ch/lavoro): tipi, testi in 4 lingue, formati.
 // Le API stanno su my.tuttoitalia.ch (/api/pubblico/lavoro/*); le offerte già online
 // al momento del build sono anche in content/lavoro.json (pagine statiche per Google).
+import '@/lib/primo-del-mese'
 import type { Lang } from '@/lib/i18n'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 

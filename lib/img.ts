@@ -55,3 +55,18 @@ export function imgCorpo(html: string, sizes = '(min-width: 768px) 720px, 100vw'
     return `<img${prima} src="${imgW(src, 960)}" srcset="${imgSet(src, [480, 720, 960, 1440])}" sizes="${sizes}"${lazy}${dopo}>`
   })
 }
+
+/**
+ * Visori a tutto schermo: scarica in anticipo le foto vicine (stessa misura che il browser
+ * sceglierebbe dal srcset), cosi' la freccia mostra subito la foto dopo (02.11.2026).
+ */
+export function precaricaFoto(srcs: (string | null | undefined)[], sizes: string, larghezze: number[]) {
+  if (typeof window === 'undefined') return
+  for (const src of srcs) {
+    if (!src) continue
+    const p = imgProps(src, sizes, larghezze)
+    const im = new Image()
+    if (p.srcSet) { im.sizes = p.sizes || ''; im.srcset = p.srcSet }
+    im.src = p.src
+  }
+}

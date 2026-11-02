@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import { useEffect, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import FotoArtista from '@/components/account/FotoArtista'

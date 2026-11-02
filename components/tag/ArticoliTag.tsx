@@ -5,6 +5,7 @@
 //  C: titolo con «N articoli · aggiornato il …», argomenti su una riga che scorre, articoli
 //     raggruppati per mese lungo una linea verticale, con miniature piccole.
 // Stessi testi, stessi link e stessi dati strutturati nelle due varianti: cambia solo l'aspetto.
+import '@/lib/primo-del-mese'
 import { fotoPosto } from '@/lib/foto-card'
 import Link from '@/components/Link'
 import { fmtData, type Articolo, type Lang } from '@/lib/content'

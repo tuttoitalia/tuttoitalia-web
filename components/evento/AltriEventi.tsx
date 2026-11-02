@@ -1,3 +1,4 @@
+import '@/lib/primo-del-mese'
 import Link from '@/components/Link'
 import type { Evento } from '@/lib/eventi'
 import { attrBiglietti } from '@/lib/biglietti-click'

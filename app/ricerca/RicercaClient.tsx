@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import Link from '@/components/Link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'

@@ -2,6 +2,7 @@
 // modulo (client). Date e orari sono sempre nel fuso di Zurigo, a prescindere da dove gira il build
 // o dove si trova chi legge. I nomi dei mesi sono scritti qui e non vengono dai dati locali del
 // browser (ICU): cosi' server e client producono lo stesso testo e non c'e' disallineamento in idratazione.
+import { giornoOrd } from '@/lib/primo-del-mese'
 import type { ConcorsoPubblico, Premio, VincitorePubblico } from './tipi'
 import { TP } from './lingua'
 
@@ -57,9 +58,9 @@ function dataTesto(y: number, m: number, d: number, wd: number | null, lang: Lan
   const mese = MESI[lang][m - 1] || ''
   const g = conGiorno && wd != null ? `${GIORNI[lang][wd]} ` : ''
   if (lang === 'de') return `${g}${d}. ${mese} ${y}`
-  if (lang === 'en') return `${g}${d} ${mese} ${y}`
+  if (lang === 'en') return `${g}${giornoOrd(d, lang)} ${mese} ${y}`
   if (lang === 'fr') return `${g}${d === 1 ? '1er' : d} ${mese} ${y}`
-  return `${g}${d} ${mese} ${y}`
+  return `${g}${giornoOrd(d, lang)} ${mese} ${y}`
 }
 
 /** "22 ottobre 2026" (o "giovedì 22 ottobre 2026" con conGiorno). Stringa vuota se la data non e' valida. */

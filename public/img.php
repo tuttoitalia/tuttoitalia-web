@@ -67,7 +67,9 @@ if (!is_file($file)) {
       $im->stripImage();
       $im->setImageFormat('webp');
       $im->setImageCompressionQuality($qualita);
-      $im->setOption('webp:method', '6');
+      // metodo 4 invece di 6: stessa qualita' a occhio, file appena piu' grande, ma la prima copia
+      // di una foto grande arriva in circa la meta' del tempo (galleria Pausini: 1,5-2 s per foto, 02.11.2026)
+      $im->setOption('webp:method', '4');
       $im->setOption('webp:use-sharp-yuv', 'true');
       $tmp = $file . '.' . getmypid() . '.tmp';
       if (@file_put_contents($tmp, $im->getImagesBlob()) === false) $originale();

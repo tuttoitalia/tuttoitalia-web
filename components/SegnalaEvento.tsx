@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'

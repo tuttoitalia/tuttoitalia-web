@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { imgProps, imgW } from '@/lib/img'
+import { imgProps, imgW, precaricaFoto } from '@/lib/img'
 import { IcChevron, IcChiudi, IcEsterno } from './Icone'
 import type { Lang } from '@/lib/i18n'
 import { TE } from '@/lib/eventi-i18n'
@@ -48,6 +48,11 @@ export default function Lightbox({ immagini, indice, onIndice, onChiudi, titolo,
   useEffect(() => {
     strisciaRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [indice])
+
+  // la foto dopo e quella prima arrivano in anticipo: la freccia non lascia lo schermo nero
+  useEffect(() => {
+    if (n > 1) precaricaFoto([immagini[(indice + 1) % n], immagini[(indice - 1 + n) % n]], '100vw', [960, 1600, 2000])
+  }, [indice, n, immagini])
 
   const vai = (i: number) => onIndice(((i % n) + n) % n)
   const tasti = (ev: React.KeyboardEvent) => {

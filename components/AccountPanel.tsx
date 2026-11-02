@@ -5,6 +5,7 @@
 // sezione Account a righe come le impostazioni di Google/Apple. Le funzioni delle schede sono
 // quelle di prima; ?tab=<id> apre ancora una scheda (link dalle email e dalla community).
 
+import '@/lib/primo-del-mese'
 import MieiEventi, { ETICHETTA_MIEI_EVENTI } from '@/components/account/MieiEventi'
 import FotoArtista from '@/components/account/FotoArtista'
 import FotoProfilo from '@/components/account/FotoProfilo'

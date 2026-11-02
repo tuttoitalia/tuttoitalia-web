@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import Link from '@/components/Link'
 import { useEffect, useMemo, useState } from 'react'
 import { NAV, HOME_HREF, langFromPath, type Lang } from '@/lib/i18n'

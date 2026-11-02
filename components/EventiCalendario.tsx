@@ -1,4 +1,5 @@
 'use client'
+import '@/lib/primo-del-mese'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from '@/components/Link'
 import dynamic from 'next/dynamic'

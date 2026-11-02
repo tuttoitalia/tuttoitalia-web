@@ -146,7 +146,7 @@ fs.writeFileSync(path.join(DIST, 'robots.txt'),
 
 // GEO: llms.txt: mappa leggibile dagli assistenti AI (ChatGPT/Perplexity/AI Overviews)
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
-const dataIt = (d) => { if (!d) return ''; const [y, m, g] = d.split('-'); return `${Number(g)} ${MESI[Number(m) - 1]} ${y}` }
+const dataIt = (d) => { if (!d) return ''; const [y, m, g] = d.split('-'); return `${Number(g) === 1 ? '1°' : Number(g)} ${MESI[Number(m) - 1]} ${y}` }
 const strip = (h) => (h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)
 const llms = `# TuttoItalia: Eventi italiani in Svizzera\n\n`
   + `> Calendario degli eventi italiani in Svizzera e dintorni: concerti, opera, teatro, festival e feste della comunità italiana. Ogni evento ha una pagina con data, luogo, biglietti e dati strutturati.\n\n`

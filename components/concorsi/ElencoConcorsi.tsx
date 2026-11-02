@@ -1,4 +1,5 @@
 // Elenco dei concorsi, in tutte le lingue: /concorsi, /wettbewerbe, /concours, /contests (le rotte in app/ sono solo ingressi).
+import '@/lib/primo-del-mese'
 import Link from '@/components/Link'
 import type { Metadata } from 'next'
 import { concorsiAttivi, concorsiTerminati, faseConcorso, eventoDelConcorso, riepilogoSvolti } from '@/lib/concorsi'

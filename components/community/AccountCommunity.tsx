@@ -1,6 +1,7 @@
 'use client'
 
 // Schede community dell'area account: I miei annunci, Messaggi, Membership.
+import '@/lib/primo-del-mese'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'

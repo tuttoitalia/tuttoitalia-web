@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import Link from '@/components/Link'
 import { useEffect, useRef, useState } from 'react'
 import { imgProps } from '@/lib/img'

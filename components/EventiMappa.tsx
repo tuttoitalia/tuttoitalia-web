@@ -1,4 +1,5 @@
 'use client'
+import '@/lib/primo-del-mese'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
 import type { Evento } from '@/lib/eventi'

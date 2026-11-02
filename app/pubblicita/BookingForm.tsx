@@ -5,6 +5,7 @@
 // L'API manda un'email alla redazione e registra la richiesta nel gestionale:
 // NON manda una copia al richiedente, quindi la pagina non la promette.
 
+import '@/lib/primo-del-mese'
 import { useEffect, useRef, useState } from 'react'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { useTurnstile } from '@/lib/useTurnstile'

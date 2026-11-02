@@ -17,6 +17,7 @@
 // Quale schermata si vede (nell'ordine): concorso inesistente, chiuso, estratto o non ancora aperto · invito
 // all'accesso · gia' partecipato · senza termini attivi non si partecipa · pausa di 2 ore · quiz a passi (bloccato,
 // da fare, superato) · modulo con tutti i dati obbligatori.
+import '@/lib/primo-del-mese'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Link from '@/components/Link'
 import { leggiMembro } from '@/lib/membro'

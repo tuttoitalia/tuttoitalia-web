@@ -1,3 +1,4 @@
+import '@/lib/primo-del-mese'
 import { eventiConArchivio, eventoUrl, type Evento } from '@/lib/eventi'
 import type { BoxCtaDati, Lang } from '@/lib/content'
 import { attrBiglietti } from '@/lib/biglietti-click'

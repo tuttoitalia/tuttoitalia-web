@@ -1,3 +1,4 @@
+import '@/lib/primo-del-mese'
 import type { Articolo, Lang } from '@/lib/content'
 import { LETTERE } from '@/lib/i18n'
 

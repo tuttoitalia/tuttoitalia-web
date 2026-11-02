@@ -3,6 +3,7 @@
 // fs) re-esporta tutto da qui, così i server component possono continuare a
 // importare da '@/lib/content'.
 
+import '@/lib/primo-del-mese'
 import { menuDi, specialiDi } from './impostazioni'
 
 export type Lang = 'it' | 'de' | 'fr' | 'en'

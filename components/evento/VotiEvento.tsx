@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import { useCallback, useEffect, useState } from 'react'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'

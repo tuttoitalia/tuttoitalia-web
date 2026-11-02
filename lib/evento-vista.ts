@@ -1,4 +1,5 @@
 import type { Evento } from './eventi'
+import { giornoOrd } from '@/lib/primo-del-mese'
 import type { Focus } from './foto-focus'
 
 // Scelte di presentazione della scheda evento (components/evento/*): quali foto
@@ -99,18 +100,18 @@ export function dataConGiorno(iso: string | null | undefined): string {
   const p = partiData(iso)
   if (!p) return ''
   const gg = p.nomeGiorno.charAt(0).toUpperCase() + p.nomeGiorno.slice(1)
-  return `${gg} ${p.giorno} ${p.nomeMese} ${p.anno}`
+  return `${gg} ${giornoOrd(p.giorno, 'it')} ${p.nomeMese} ${p.anno}`
 }
 
 /** Per la tabella: { sett: "mar", data: "26 gen 2027" } */
 export function dataTabella(iso: string): { sett: string; data: string } {
   const p = partiData(iso)
   if (!p) return { sett: '', data: iso }
-  return { sett: p.nomeGiorno.slice(0, 3), data: `${p.giorno} ${p.nomeMese.slice(0, 3)} ${p.anno}` }
+  return { sett: p.nomeGiorno.slice(0, 3), data: `${giornoOrd(p.giorno, 'it')} ${p.nomeMese.slice(0, 3)} ${p.anno}` }
 }
 
 /** "26 gennaio" (senza anno), per le righe di tappa precedente/successiva */
 export function dataSenzaAnno(iso: string): string {
   const p = partiData(iso)
-  return p ? `${p.giorno} ${p.nomeMese}` : iso
+  return p ? `${giornoOrd(p.giorno, 'it')} ${p.nomeMese}` : iso
 }

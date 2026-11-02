@@ -2,6 +2,7 @@
 // Foto, bio, link (sito, Instagram, Facebook) e TUTTE le sue gallerie con tutte le foto, dalla piu'
 // recente. I fotografi e le gallerie si gestiscono nel gestionale (Articoli > Fotografi e la pagina
 // di ogni galleria); i dati arrivano da content/fotografi.json e content/articoli.json.
+import '@/lib/primo-del-mese'
 import type { Metadata } from 'next'
 import Link from '@/components/Link'
 import { notFound } from 'next/navigation'

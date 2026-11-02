@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import { useEffect, useMemo, useState } from 'react'
 import { imgW } from '@/lib/img'
 import type { VoceFoto } from '@/lib/foto'

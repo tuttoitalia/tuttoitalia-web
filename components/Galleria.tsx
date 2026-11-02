@@ -1,6 +1,6 @@
 'use client'
 
-import { imgProps } from '@/lib/img'
+import { imgProps, precaricaFoto } from '@/lib/img'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { pescaBanner } from '@/lib/pesca-banner'
 import { stessoArgomento } from '@/lib/banner-link'
@@ -76,6 +76,13 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
   const vaiA = useCallback((i: number) => {
     setAperta(() => (i + images.length) % images.length)
   }, [images.length])
+
+  // foto vicine scaricate in anticipo: la freccia mostra subito la successiva
+  useEffect(() => {
+    if (aperta === null || images.length < 2) return
+    const n = images.length
+    precaricaFoto([images[(aperta + 1) % n], images[(aperta - 1 + n) % n]], '100vw', [960, 1600, 2000])
+  }, [aperta, images])
 
   // tastiera: le frecce navigano (si chiude solo con la X); blocca lo scroll del body quando aperta
   useEffect(() => {

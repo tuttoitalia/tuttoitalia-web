@@ -1,3 +1,4 @@
+import '@/lib/primo-del-mese'
 import fs from 'fs'
 import path from 'path'
 

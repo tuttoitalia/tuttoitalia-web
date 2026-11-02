@@ -1,5 +1,6 @@
 'use client'
 
+import '@/lib/primo-del-mese'
 import { useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { CalendarWidget } from '@/components/EventiCalendario'

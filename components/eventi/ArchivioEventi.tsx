@@ -1,3 +1,4 @@
+import '@/lib/primo-del-mese'
 import Link from '@/components/Link'
 import type { Metadata } from 'next'
 import { eventiArchivio, eventoInLingua, EVENTI_BASE } from '@/lib/eventi'
