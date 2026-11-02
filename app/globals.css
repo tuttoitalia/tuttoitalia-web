@@ -600,3 +600,49 @@ html[data-membro][style*="--membro-foto"] .membro-segnaposto-av::before { conten
 .briciole-rubrica a:hover { color: rgb(var(--primary)); text-decoration: underline; text-underline-offset: 3px; }
 .briciole-rubrica .briciole-attiva { color: rgb(var(--primary)); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 12.5px; }
 :root[data-theme="dark"] .briciole-rubrica .briciole-attiva { color: rgb(var(--ink)); }
+
+/* House banner animato "Veneziana" (components/BannerVeneziana.tsx, Cirano 02.11.2026).
+   Colori fissi del creativo (verde brand, bianco), uguali di giorno e di notte. Fascia larga:
+   misure in cqh (l'altezza e' quella che stringe); riquadro sotto 600 px: misure in cqw. */
+.ven { display: block; position: relative; container: ven / size; border: 1px solid #111; color: #fff; text-decoration: none; }
+.ven-in { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background: #009246; font-family: Roboto, ui-sans-serif, system-ui, Arial, sans-serif; }
+.ven-foto { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: center 35%; animation: ven-zoom 10s ease-out infinite; }
+.ven-in::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(6,30,18,.85) 0, rgba(6,30,18,.4) 50%, rgba(6,30,18,0) 78%); }
+@keyframes ven-zoom { 0%, 30% { transform: scale(1.12) } 85%, 100% { transform: scale(1) } }
+.ven-lama { position: absolute; top: 0; bottom: 0; z-index: 4; left: calc(var(--i) * 12.5% - 30px); width: calc(12.5% + 61px); clip-path: polygon(60px 0, 100% 0, calc(100% - 60px) 100%, 0 100%); background: #009246; animation: ven-su 10s cubic-bezier(.75,0,.2,1) infinite; animation-delay: calc(var(--i) * .07s); }
+.ven-lama:nth-child(even) { background: #008a42; animation-name: ven-giu; }
+@keyframes ven-su { 0%, 28% { transform: translateY(0) } 44%, 80% { transform: translateY(-102%) } 94%, 100% { transform: translateY(0) } }
+@keyframes ven-giu { 0%, 28% { transform: translateY(0) } 44%, 80% { transform: translateY(102%) } 94%, 100% { transform: translateY(0) } }
+.ven-targa { display: inline-flex; align-items: center; flex: none; background: #fff; padding: 9cqh 11cqh; clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%); }
+.ven-targa img { display: block; height: 24cqh; width: auto; max-width: none; }
+.ven-targa-piccola { padding: 4cqh 7cqh; clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+.ven-targa-piccola img { height: 12cqh; }
+.ven-tit { font-family: 'Cooper Hewitt', Roboto, sans-serif; font-weight: 700; font-size: 22cqh; line-height: 1.05; }
+.ven-sub { font-size: 10cqh; line-height: 1.3; font-weight: 500; }
+.ven-num { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 27cqh; line-height: .95; }
+.ven-cta { display: inline-block; flex: none; font-weight: 700; font-size: 9.5cqh; line-height: 1; background: #ce2b37; color: #fff; padding: 4.5cqh 8cqh; border-radius: 999px; white-space: nowrap; }
+.ven-verde { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; gap: 3cqw; padding: 0 4cqw; animation: ven-v 10s cubic-bezier(.75,0,.2,1) infinite; }
+.ven-riga { display: flex; flex-direction: column; gap: 3cqh; min-width: 0; border-left: 2px solid rgba(255,255,255,.5); padding-left: 3cqw; }
+@keyframes ven-v { 0%, 24% { opacity: 1; transform: none } 32%, 86% { opacity: 0; transform: scale(.97) } 96%, 100% { opacity: 1; transform: none } }
+.ven-foto-msg { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 4.5cqh; padding-left: 4.5cqw; animation: ven-f 10s cubic-bezier(.75,0,.2,1) infinite; }
+.ven-riga-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 3cqh 2.4cqw; }
+@keyframes ven-f { 0%, 40% { opacity: 0; transform: translateY(8cqh) } 50%, 78% { opacity: 1; transform: none } 84%, 100% { opacity: 0 } }
+.ven:hover .ven-cta, .ven:focus-visible .ven-cta { background: #a8202b; }
+.ven:focus-visible { outline: 2px solid #009246; outline-offset: 2px; }
+@container ven (max-width: 600px) {
+  .ven-lama { left: calc(var(--i) * 25% - 30px); width: calc(25% + 61px); }
+  .ven-in::before { background: linear-gradient(0deg, rgba(6,30,18,.9) 0, rgba(6,30,18,.4) 60%, rgba(6,30,18,0) 85%); }
+  .ven-targa { padding: 3cqw 7cqw; }
+  .ven-targa img { height: 10cqw; }
+  .ven-targa-piccola { padding: 1.8cqw 4.4cqw; }
+  .ven-targa-piccola img { height: 5.4cqw; }
+  .ven-tit { font-size: 7cqw; }
+  .ven-sub { font-size: 4.2cqw; }
+  .ven-num { font-size: 12cqw; }
+  .ven-cta { font-size: 3.6cqw; padding: 2.4cqw 4cqw; }
+  .ven-verde { flex-direction: column; gap: 4cqw; text-align: center; padding: 0 6cqw; }
+  .ven-riga { border-left: 0; padding-left: 0; align-items: center; gap: 2cqw; }
+  .ven-foto-msg { justify-content: flex-end; padding: 0 6cqw 6cqw; gap: 2.2cqw; }
+  .ven-riga-cta { gap: 2.4cqw; }
+}
+@media (prefers-reduced-motion: reduce) { .ven *, .ven-in::before { animation: none !important; } }

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { UI, HOME_HREF, PUBBLICITA_HREF, langFromPath, type Lang } from '@/lib/i18n'
+import { HOME_HREF, PUBBLICITA_HREF, langFromPath, type Lang } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
 import AdCode from '@/components/AdCode'
+import BannerVeneziana from '@/components/BannerVeneziana'
 import Link from '@/components/Link'
 import { pescaBanner } from '@/lib/pesca-banner'
 import { imgW } from '@/lib/img'
@@ -418,22 +419,15 @@ export default function BannerSlot({
     content = img
     if (href) clic = { href, esterno: nuovaSchedaSegnaposto(placeholder) }
   } else {
-    // House banner: lo spazio resta visibile e promuove la pubblicità sul portale
+    // House banner: lo spazio resta visibile e promuove la pubblicità sul portale.
+    // Dal 02.11.2026 e' il banner animato "Veneziana" (components/BannerVeneziana.tsx); il riquadro
+    // ha sempre un'altezza propria perche' le misure interne seguono lo spazio (container query).
     const boxClass =
-      variant === 'leaderboard' ? 'w-full h-full' :
+      variant === 'leaderboard' ? 'w-full aspect-[3/2] sm:aspect-auto sm:h-full' :
       variant === 'vertical' ? 'w-full max-w-[340px] aspect-[3/4]' :
       variant === 'sidebar' ? 'w-full max-w-[420px] aspect-square' :
-      'w-full max-w-[500px] aspect-[2/1] sm:aspect-[5/2]'
-    const t = UI[lang as keyof typeof UI] || UI.it
-    content = (
-      <a href={PUBBLICITA_HREF[lang as Lang] ?? PUBBLICITA_HREF.it} className={`${boxClass} border border-line bg-card flex flex-col items-center justify-center gap-2 px-6 text-center hover:border-adlabel transition-colors`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.svg" alt="tuttoItalia.ch" className="h-6 sm:h-8 w-auto opacity-80" />
-        <span className="font-cooper font-bold text-ink text-base sm:text-lg leading-tight">{t.adQui}</span>
-        <span className="font-sans text-[13px] text-adlabel leading-snug hidden sm:block">{t.adSub}</span>
-        <span className="font-cooper font-semibold text-[13px] text-primary underline underline-offset-2">{t.adCta}</span>
-      </a>
-    )
+      'w-full max-w-[500px] aspect-[6/5]'
+    content = <BannerVeneziana lang={lang} href={PUBBLICITA_HREF[lang as Lang] ?? PUBBLICITA_HREF.it} className={boxClass} />
   }
 
   // Cornice "pubblicità": i creativi a sfondo bianco (es. Formazione Dipendenti)
