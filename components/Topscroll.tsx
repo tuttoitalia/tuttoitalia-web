@@ -33,18 +33,25 @@ type Banner = { id: string; tipo?: 'immagine' | 'codice'; imageUrl?: string; cli
 
 const eVideo = (u?: string) => /\.(mp4|webm)(\?|$)/i.test(u || '')
 
-// Proporzione della grafica (larghezza/altezza). I video non si misurano: valgono come
-// orizzontali (i topscroll video sono di norma 16:9). Timeout di sicurezza: se una grafica
-// non si carica, non blocca la scelta.
+// Proporzione della grafica (larghezza/altezza), misurata sia sulle immagini sia sui video,
+// così la scelta desktop/mobile è corretta anche con creatività video verticali. Timeout di
+// sicurezza: se una grafica non si carica, non blocca la scelta (vale 1 = quadrata).
 function misura(url: string): Promise<number> {
-  if (eVideo(url)) return Promise.resolve(16 / 9)
   return new Promise(resolve => {
-    const img = new Image()
-    const fine = (r: number) => resolve(r)
+    const fine = (r: number) => resolve(r > 0 ? r : 1)
     const t = setTimeout(() => fine(1), 1500)
-    img.onload = () => { clearTimeout(t); fine(img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1) }
-    img.onerror = () => { clearTimeout(t); fine(1) }
-    img.src = url
+    if (eVideo(url)) {
+      const v = document.createElement('video')
+      v.preload = 'metadata'; v.muted = true
+      v.onloadedmetadata = () => { clearTimeout(t); fine(v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 1) }
+      v.onerror = () => { clearTimeout(t); fine(1) }
+      v.src = url
+    } else {
+      const img = new Image()
+      img.onload = () => { clearTimeout(t); fine(img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1) }
+      img.onerror = () => { clearTimeout(t); fine(1) }
+      img.src = url
+    }
   })
 }
 
