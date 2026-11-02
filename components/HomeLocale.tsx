@@ -33,13 +33,13 @@ function sezioneDaSlug(slug: string, lang: Lang) {
 }
 
 const L: Record<Lang, {
-  ultime: string; altre: string; tutte: string; evidenza: string; video: string; cinema: string;
+  ultime: string; altre: string; tutte: string; tutteNotizie: string; evidenza: string; video: string; cinema: string;
   nlTitolo: string; nlTesto: string; scopri: string;
 }> = {
-  it: { ultime: 'Ultime News', altre: 'Altre notizie', tutte: 'Tutte', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
-  de: { ultime: 'Aktuelle News', altre: 'Weitere News', tutte: 'Alle', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
-  fr: { ultime: 'Dernières nouvelles', altre: 'Autres actualités', tutte: 'Toutes', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
-  en: { ultime: 'Latest news', altre: 'More news', tutte: 'All', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
+  it: { ultime: 'Ultime News', altre: 'Altre notizie', tutte: 'Tutte', tutteNotizie: 'Tutte le notizie', evidenza: 'News in evidenza', video: 'Video della settimana', cinema: 'Al cinema', nlTitolo: 'Iscriviti alla nostra newsletter', nlTesto: 'Ricevi una sintesi mensile delle nostre storie più importanti direttamente nella tua casella di posta.', scopri: 'Scopri di più' },
+  de: { ultime: 'Aktuelle News', altre: 'Weitere News', tutte: 'Alle', tutteNotizie: 'Alle News', evidenza: 'Im Fokus', video: 'Video der Woche', cinema: 'Im Kino', nlTitolo: 'Abonniere unseren Newsletter', nlTesto: 'Erhalte monatlich eine Zusammenfassung unserer wichtigsten Geschichten direkt in dein Postfach.', scopri: 'Mehr erfahren' },
+  fr: { ultime: 'Dernières nouvelles', altre: 'Autres actualités', tutte: 'Toutes', tutteNotizie: 'Toutes les actualités', evidenza: 'À la une', video: 'Vidéo de la semaine', cinema: 'Au cinéma', nlTitolo: 'Abonne-toi à notre newsletter', nlTesto: 'Reçois chaque mois un résumé de nos histoires les plus importantes directement dans ta boîte mail.', scopri: 'En savoir plus' },
+  en: { ultime: 'Latest news', altre: 'More news', tutte: 'All', tutteNotizie: 'All news', evidenza: 'Featured news', video: 'Video of the week', cinema: 'At the cinema', nlTitolo: 'Subscribe to our newsletter', nlTesto: 'Receive a monthly digest of our most important stories straight to your inbox.', scopri: 'Discover more' },
 }
 
 // "di La Redazione" è un autore generico/redazionale: in prima pagina non lo
@@ -183,25 +183,43 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
 
 // Sezione a due colonne della prima pagina (Ultime News, Altre notizie): righe tutte uguali,
 // foto 4:3 da 150x112 a sinistra (+25% rispetto alla simulazione, Cirano 27.10.2026), rubrica e titolo breve.
-function SezioneRighe({ titolo, href, tutte, articoli }: { titolo: string; href?: string; tutte?: string; articoli: Articolo[] }) {
+// «Ultime News» in grande (Cirano, 02.11.2026, variante A della simulazione
+// https://claude.ai/artifact/5sU1cukUtmUEiseXCFW5qY): foto e testi +20% sul computer (foto 180x135,
+// titolo 20,5 px, rubrica 13 px), testata con filetto rosso e riga nera come le rubriche, sotto il
+// titolo la data e l'autore. Sul tablet resta la misura di prima, se no il titolo non ci sta.
+const LOCALE_DATA: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
+const firmaRedazione = (n?: string | null) => genericoReda(n) || /tuttoitalia/i.test(n || '')
+function SezioneRighe({ titolo, href, tutte, articoli, grande, lang }: { titolo: string; href?: string; tutte?: string; articoli: Articolo[]; grande?: boolean; lang?: Lang }) {
+  const quando = (d?: string | null) => (d && lang ? new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString(LOCALE_DATA[lang], { day: 'numeric', month: 'short' }) : '')
   return (
     <section>
-      <div className="flex items-baseline justify-between mb-1">
-        <h2 className="font-sans font-extrabold text-[20px] tracking-[-.01em] text-ink">{href ? <Link href={href} className="hover:text-primary">{titolo}</Link> : titolo}</h2>
-        {href && tutte && <Link href={href} className="font-sans font-semibold text-[14px] text-primary hover:underline">{tutte}</Link>}
-      </div>
-      <div className="grid grid-cols-2 gap-x-7">
+      {grande ? (
+        <div className="flex items-end justify-between gap-4 pb-3 mb-1 border-b-[1.5px] border-ink">
+          <h2 className="relative pt-3 font-sans font-black text-[26px] lg:text-[28px] leading-none tracking-[-.02em] text-ink before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary">
+            {href ? <Link href={href} className="hover:text-primary">{titolo}</Link> : titolo}
+          </h2>
+          {href && tutte && <Link href={href} className="font-sans font-bold text-[15px] text-primary hover:underline whitespace-nowrap">{tutte} ›</Link>}
+        </div>
+      ) : (
+        <div className="flex items-baseline justify-between mb-1">
+          <h2 className="font-sans font-extrabold text-[20px] tracking-[-.01em] text-ink">{href ? <Link href={href} className="hover:text-primary">{titolo}</Link> : titolo}</h2>
+          {href && tutte && <Link href={href} className="font-sans font-semibold text-[14px] text-primary hover:underline">{tutte}</Link>}
+        </div>
+      )}
+      <div className={`grid grid-cols-2 ${grande ? 'gap-x-7 lg:gap-x-10' : 'gap-x-7'}`}>
         {articoli.map(a => {
           const m = fotoMini(a, 4 / 3)
+          const firma = a.author && !firmaRedazione(a.author) ? a.author.replace(/\s*\([^)]*\)\s*$/, '') : ''
           return (
-            <Link key={a.id} href={`/news/${a.slug}`} className="group flex items-center gap-4 py-4 border-b border-line min-w-0">
-              <span className="block shrink-0 w-[150px] h-[112px] rounded-[12px] overflow-hidden bg-line">
+            <Link key={a.id} href={`/news/${a.slug}`} className={`group flex items-center border-b border-line min-w-0 ${grande ? 'gap-4 lg:gap-5 py-4 lg:py-5' : 'gap-4 py-4'}`}>
+              <span className={`block shrink-0 overflow-hidden bg-line ${grande ? 'w-[150px] h-[112px] lg:w-[180px] lg:h-[135px] rounded-[8px]' : 'w-[150px] h-[112px] rounded-[12px]'}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {m && <img {...imgProps(m.src, '300px', [160, 320, 480])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} />}
+                {m && <img {...imgProps(m.src, grande ? '360px' : '300px', [160, 320, 480])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} />}
               </span>
               <span className="min-w-0">
-                {a.category_name && <span className="block font-sans font-bold text-[11px] tracking-[.1em] uppercase text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
-                <span className="block font-sans font-bold text-[16.5px] leading-[1.28] text-ink mt-1 group-hover:text-primary transition-colors">{titoloStretto(a)}</span>
+                {a.category_name && <span className={`block font-sans font-bold uppercase text-primary ${grande ? 'text-[11px] lg:text-[13px] tracking-[.12em]' : 'text-[11px] tracking-[.1em]'}`}>{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
+                <span className={`block font-sans font-bold text-ink group-hover:text-primary transition-colors ${grande ? 'text-[16.5px] leading-[1.28] lg:text-[20.5px] lg:leading-[1.22] mt-1 lg:mt-1.5 [text-wrap:balance]' : 'text-[16.5px] leading-[1.28] mt-1'}`}>{titoloStretto(a)}</span>
+                {grande && (quando(a.date) || firma) && <span className="hidden lg:block font-sans text-[13.5px] text-meta mt-1.5">{[quando(a.date), firma].filter(Boolean).join(' · ')}</span>}
               </span>
             </Link>
           )
@@ -416,7 +434,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
           <div className="grid lg:grid-cols-[1fr_300px] gap-x-[36px] mt-6 md:mt-8">
             {/* Tablet e computer: due sezioni a due colonne, righe tutte uguali */}
             <div className="hidden md:block min-w-0">
-              <SezioneRighe titolo={t.ultime} href={hrefUltime} tutte={t.tutte} articoli={ultimeD} />
+              <SezioneRighe titolo={t.ultime} href={hrefUltime} tutte={t.tutteNotizie} articoli={ultimeD} grande lang={lang} />
               {altreD.length > 0 && <div className="mt-8"><SezioneRighe titolo={t.altre} articoli={altreD} /></div>}
             </div>
 
