@@ -8,6 +8,7 @@ import { eventiPathL } from '@/lib/eventi-i18n'
 import { stileFoto } from '@/lib/foto-focus'
 import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
+import CaroselloCorrelati from '@/components/CaroselloCorrelati'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
 import MeinungConta from '@/components/MeinungConta'
@@ -646,7 +647,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     </span>
                   </Link>
                 ))}
-                <div>
+                <CaroselloCorrelati>
                   {rel.slice(1).map(r0 => conFotoPosto(r0, 'mini')).map((r, k) => (
                     <Link key={r.id} href={`/news/${r.slug}`}
                       // foto piu' grandi del 15% (20.10.2026): da 64 a 74 px. La misura sta
@@ -669,7 +670,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       )}
                     </Link>
                   ))}
-                </div>
+                </CaroselloCorrelati>
               </>
             )}
             <div className="mt-8">

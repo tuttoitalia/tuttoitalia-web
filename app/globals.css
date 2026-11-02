@@ -337,6 +337,14 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 /* Righe di filtri scorrevoli in orizzontale (bacheca Lavoro): niente barra visibile. */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+/* Colonna "Articoli correlati" dell'articolo: da desktop in su diventa un carosello verticale di
+   altezza fissa che scorre da solo (CaroselloCorrelati.tsx), cosi' resta compatto quando il banner
+   verde house occupa spazio. Il ritaglio e' in CSS, gia' nel primo disegno, per non far "saltare"
+   la colonna dopo il caricamento. Chi preferisce meno movimento vede l'elenco intero, senza
+   ritaglio ne' scorrimento (Cirano, 02.11.2026). */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .correlati-carosello { max-height: 300px; overflow-y: auto; }
+}
 
 /* ===== Scheda evento (components/evento/*, app/eventi/[slug]) =====
    Verde e blu dei cerchi, dei link e dei bottoni: in tema scuro si schiariscono, il verde
