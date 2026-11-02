@@ -125,8 +125,11 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .ad-label { color: rgb(var(--adlabel)); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .ad-label::before, .ad-label::after { content: ""; height: 1px; flex: 1; background: rgb(var(--line)); }
 .ad-creativo { outline: 1px solid #111; outline-offset: -1px; }
-/* fondo grigio chiarissimo solo dove il creativo e' piu' stretto dello spazio (testata) */
-.ad-fondo { background: rgb(var(--adfill)); }
+/* Fondo attorno al creativo quando e' piu' stretto dello spazio. Unificato al grigio dei
+   divisori (--line), lo stesso della banda "bg-line" sotto gli articoli: prima usava --adfill
+   (grigio chiarissimo) e sulla banda si vedeva un riquadro piu' chiaro dentro uno piu' scuro
+   (Cirano, 02.11.2026: "leva il grigio chiaro, lascia solo il grigio scuro, in tutto il sito"). */
+.ad-fondo { background: rgb(var(--line)); }
 /* Telefono (Cirano, 24.10.2026): la fascia grigia va da un bordo all'altro dello schermo, senza il
    bianco dei margini della pagina ai lati. Il creativo resta al centro con i suoi 12 px di respiro. */
 @media (max-width: 639px) {

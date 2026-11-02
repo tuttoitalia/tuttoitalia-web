@@ -127,12 +127,13 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   // sul telefono riempie la cornice in larghezza (richiesta di Cirano, 21.10.2026); da sm come prima
   leaderboard: 'ad-creativo block w-full sm:w-auto max-w-full h-auto max-h-full object-contain mx-auto',
   square: 'ad-creativo block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
-  // Banner SOTTO l'articolo (slot "articolo-banner", l'unico che usa "vertical"): ridotto
-  // del 50% su richiesta di Cirano (02.11.2026). La creativita' verticale (es. caffeonline)
-  // riempiva quasi tutto lo schermo (80vh): ora al massimo 40vh di altezza (meta') e, per le
-  // creativita' orizzontali, meta' della larghezza. Le verticali restano legate all'altezza,
-  // quindi la larghezza cala da sola mantenendo la proporzione.
-  vertical: 'ad-creativo block w-auto h-auto max-w-[50%] max-h-[40vh] mx-auto',
+  // Banner SOTTO l'articolo (slot "articolo-banner", l'unico che usa "vertical"): rimpicciolito
+  // su richiesta di Cirano (02.11.2026). La creativita' verticale (es. caffeonline) riempiva
+  // quasi tutto lo schermo (80vh). Prima ridotto del 50% (40vh / 50% larghezza), poi ingrandito
+  // del 10%: ora al massimo 44vh di altezza e, per le creativita' orizzontali, il 55% della
+  // larghezza. Le verticali restano legate all'altezza, quindi la larghezza cala da sola
+  // mantenendo la proporzione.
+  vertical: 'ad-creativo block w-auto h-auto max-w-[55%] max-h-[44vh] mx-auto',
   // Colonna laterale: il banner si adatta alla colonna ma non supera la sua misura
   // originale (ingrandito si sfocava); i formati "story" molto alti non superano il
   // 70% dell'altezza dello schermo.
