@@ -25,6 +25,7 @@ import BoxCta, { BoxEventiMulti } from '@/components/BoxCta'
 import { eventiDellArticolo } from '@/lib/box-auto'
 import { eventiConArchivio } from '@/lib/eventi'
 import LangMark from '@/components/LangMark'
+import BricioleRubrica from '@/components/BricioleRubrica'
 import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID, schemaVideo, ldJson } from '@/lib/schema'
 import { competenzeAutore } from '@/lib/autori-competenze'
@@ -395,11 +396,20 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'
             allargarsi, cosi' una frase come quella dell'articolo sulla
             settimana bianca ci sta su una riga sola invece di spezzarsi. */}
-        <div className="max-w-[1180px] mx-auto text-center px-3.5 sm:px-10 pt-5 pb-3 sm:pb-8">
+        {/* Rubrica (Cirano, 02.11.2026, variante B): niente piu' scritta rossa sopra il titolo. Da tablet in su
+            «Home › Rubrica» sta nella riga dei bottoni dell'header e la voce del menu resta accesa (lo stile
+            qui sotto, senza JavaScript); sul telefono quella riga non c'e' e le briciole stanno sopra il titolo. */}
+        {a.category_name && a.category_slug && (<>
+          <style dangerouslySetInnerHTML={{ __html: `.voce-menu[data-href="/rubrica/${a.category_slug}"]{background:#fff;color:#000;box-shadow:0 1px 3px rgba(0,0,0,.12),inset 0 -2.5px 0 rgb(var(--primary))}:root[data-theme="dark"] .voce-menu[data-href="/rubrica/${a.category_slug}"]{background:#3a3e46;color:#fff;box-shadow:inset 0 -2.5px 0 rgb(var(--primary))}` }} />
+          <BricioleRubrica casa={homeLd[0]} casaHref={homeLd[1] ? homeLd[1] + '/' : '/'} nome={a.category_name.replace(/\s*\([^)]*\)\s*$/, '')} href={`/rubrica/${a.category_slug}`} />
+        </>)}
+        <div className="max-w-[1180px] mx-auto text-center px-3.5 sm:px-10 pt-3 sm:pt-4 pb-3 sm:pb-8">
           {a.category_name && a.category_slug && (
-            <Link href={`/rubrica/${a.category_slug}`} className="uppercase-cat hover:text-primary">
-              {a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}
-            </Link>
+            <nav aria-label="Briciole" className="briciole-rubrica justify-center sm:hidden">
+              <Link href={homeLd[1] ? homeLd[1] + '/' : '/'}>{homeLd[0]}</Link>
+              <span aria-hidden="true">›</span>
+              <Link href={`/rubrica/${a.category_slug}`} className="briciole-attiva">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</Link>
+            </nav>
           )}
           {/* Articolo a pagamento: dichiarato prima del titolo (linee editoriali) */}
           {collaborazione && (
@@ -409,7 +419,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           )}
           {/* Sul telefono i titoli lunghi un pelo piu' piccoli: 3, al massimo 4 righe (Cirano, 21.10.2026).
               I titoli corti restano a 28px; da sm in su non cambia nulla. */}
-          <h1 className={`font-cooper font-bold text-ink ${a.title.length > 80 ? 'text-[22px] leading-[26px]' : a.title.length > 55 ? 'text-[24px] leading-[28px]' : 'text-[28px] leading-[33px]'} sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-3 mb-2 max-w-[1120px] mx-auto [text-wrap:balance]`}>
+          <h1 className={`font-cooper font-bold text-ink ${a.title.length > 80 ? 'text-[22px] leading-[26px]' : a.title.length > 55 ? 'text-[24px] leading-[28px]' : 'text-[28px] leading-[33px]'} sm:text-[46px] sm:leading-[54px] tracking-[-.02em] mt-2 sm:mt-0 mb-2 max-w-[1120px] mx-auto [text-wrap:balance]`}>
             {a.title}
           </h1>
           {/* le lettere dei lettori si dichiarano subito per quello che sono */}

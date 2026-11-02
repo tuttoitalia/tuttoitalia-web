@@ -586,3 +586,9 @@ html[data-membro] .membro-accedi { display: none; }
 html[data-membro] .membro-segnaposto-av::before { content: var(--membro-iniziali, ""); }
 html[data-membro][style*="--membro-foto"] .membro-segnaposto-av::before { content: ""; }
 .membro-segnaposto-nome::before { content: var(--membro-nome, ""); }
+
+/* «Home › Rubrica» negli articoli (components/BricioleRubrica.tsx, variante B del 02.11.2026) */
+.briciole-rubrica { display: flex; align-items: center; gap: 6px; font-size: 13.5px; line-height: 20px; color: rgb(var(--corpo, 79 87 81)); }
+.briciole-rubrica a:hover { color: rgb(var(--primary)); text-decoration: underline; text-underline-offset: 3px; }
+.briciole-rubrica .briciole-attiva { color: rgb(var(--primary)); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 12.5px; }
+:root[data-theme="dark"] .briciole-rubrica .briciole-attiva { color: rgb(var(--ink)); }

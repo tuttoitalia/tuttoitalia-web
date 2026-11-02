@@ -204,7 +204,7 @@ export default function Header() {
             const href = r.href ?? `/rubrica/${r.slug}`
             const attiva = !!pathname && (pathname === href || pathname.startsWith(href.replace(/\/$/, '') + '/'))
             return (
-              <LinkCasa esterno={isEventi} key={r.slug} href={href} className={`voce-menu whitespace-nowrap ${attiva ? 'voce-menu-attiva' : ''}`}>
+              <LinkCasa esterno={isEventi} key={r.slug} href={href} data-href={href} className={`voce-menu whitespace-nowrap ${attiva ? 'voce-menu-attiva' : ''}`}>
                 {r.label}
               </LinkCasa>
             )
@@ -226,6 +226,8 @@ export default function Header() {
               {s.ico}{s.testo}
             </LinkCasa>
           ))}
+          {/* qui l'articolo mette «Home › Rubrica» (components/BricioleRubrica.tsx, 02.11.2026) */}
+          <span id="briciole-rubrica" className="ml-auto" />
         </div>
       </div>
 
