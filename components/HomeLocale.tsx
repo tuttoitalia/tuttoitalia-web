@@ -164,7 +164,7 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   return (
     // data-no-zona: la notizia d'apertura la sceglie la redazione e si vede a tutti, anche se e'
     // «Solo per una zona» (components/ZoneNotizie.tsx la nascondeva a chi e' fuori zona, 27.10.2026)
-    <Link data-no-zona href={`/news/${a.slug}`} className="group relative block md:grid md:grid-cols-[1.25fr_1fr] md:gap-8 lg:gap-10 md:items-center md:pb-8 md:border-b md:border-line">
+    <Link data-no-zona href={`/news/${a.slug}`} className="group relative block md:grid md:grid-cols-[1.25fr_1fr] md:gap-8 lg:gap-10 md:items-center">
       <span className="relative block zoom-foto !rounded-[20px] md:!rounded-[18px]">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -198,9 +198,9 @@ const firmaRedazione = (n?: string | null) => genericoReda(n) || /tuttoitalia/i.
 function SezioneRighe({ titolo, href, tutte, articoli, grande, lang }: { titolo: string; href?: string; tutte?: string; articoli: Articolo[]; grande?: boolean; lang?: Lang }) {
   const quando = (d?: string | null) => (d && lang ? new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString(LOCALE_DATA[lang], { day: 'numeric', month: 'short' }) : '')
   return (
-    <section>
+    <section className={grande ? 'rounded-[22px] bg-[#f7f5f1] dark:bg-[#202226] px-6 lg:px-[30px] pt-6 lg:pt-7 pb-5 lg:pb-7' : undefined}>
       {grande ? (
-        <div className="flex items-end justify-between gap-4 pb-3 mb-1 border-b-[1.5px] border-ink">
+        <div className="flex items-end justify-between gap-4 mb-2 lg:mb-3">
           <h2 className="relative pt-3 font-sans font-black text-[26px] lg:text-[28px] leading-none tracking-[-.02em] text-ink before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary">
             {href ? <Link href={href} className="hover:text-primary">{titolo}</Link> : titolo}
           </h2>
@@ -212,13 +212,13 @@ function SezioneRighe({ titolo, href, tutte, articoli, grande, lang }: { titolo:
           {href && tutte && <Link href={href} className="font-sans font-semibold text-[14px] text-primary hover:underline">{tutte}</Link>}
         </div>
       )}
-      <div className={`grid grid-cols-2 ${grande ? 'gap-x-7 lg:gap-x-10' : 'gap-x-7'}`}>
+      <div className={`grid grid-cols-2 ${grande ? 'gap-x-7 lg:gap-x-10 gap-y-1' : 'gap-x-7'}`}>
         {articoli.map(a => {
           const m = fotoMini(a, 4 / 3)
           const firma = a.author && !firmaRedazione(a.author) ? a.author.replace(/\s*\([^)]*\)\s*$/, '') : ''
           return (
-            <Link key={a.id} href={`/news/${a.slug}`} className={`group flex items-center border-b border-line min-w-0 ${grande ? 'gap-4 lg:gap-5 py-4 lg:py-5' : 'gap-4 py-4'}`}>
-              <span className={`block shrink-0 overflow-hidden bg-line ${grande ? 'w-[150px] h-[112px] lg:w-[180px] lg:h-[135px] rounded-[8px]' : 'w-[150px] h-[112px] rounded-[12px]'}`}>
+            <Link key={a.id} href={`/news/${a.slug}`} className={`group flex items-center min-w-0 ${grande ? 'gap-4 lg:gap-5 py-3 lg:py-3.5' : 'gap-4 py-4 border-b border-line'}`}>
+              <span className={`block shrink-0 overflow-hidden bg-line ${grande ? 'w-[150px] h-[112px] lg:w-[180px] lg:h-[135px] rounded-[8px] shadow-[0_1px_2px_rgba(0,0,0,.08)]' : 'w-[150px] h-[112px] rounded-[12px]'}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {m && <img {...imgProps(m.src, grande ? '360px' : '300px', [160, 320, 480])} alt={a.title} loading="lazy" className="w-full h-full object-cover" style={m.pos} />}
               </span>
@@ -388,7 +388,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
            colonne di righe uguali, accanto il banner verticale che resta fermo. Sul telefono resta la
            disposizione del 25.10.2026: apertura con il titolo sulla foto, prossimi eventi, Ultime
            News con la prima grande e le altre due per due, banner e colonna. ===== */}
-      <div className="border-t-[1.5px] border-line pt-3 sm:pt-2">
+      {/* Home senza linee grigie (Cirano, 02.11.2026, variante B https://claude.ai/artifact/6f2nossfn6diNTGsks2PuU):
+          via la riga sotto «Dalla tua regione» e sotto la notizia principale, spazi in altezza piu' stretti,
+          «Ultime News» in un riquadro color carta senza righe fra le notizie */}
+      <div className="pt-1 sm:pt-0">
         <div className="container-tt">
           {featured && <LeadOrizzontale a={featured} />}
 
@@ -439,7 +442,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-[1fr_300px] gap-x-[36px] mt-6 md:mt-8">
+          <div className="grid lg:grid-cols-[1fr_300px] gap-x-[36px] mt-6 md:mt-5">
             {/* Tablet e computer: due sezioni a due colonne, righe tutte uguali */}
             <div className="hidden md:block min-w-0">
               <SezioneRighe titolo={t.ultime} href={hrefUltime} tutte={t.tutteNotizie} articoli={ultimeD} grande lang={lang} />
