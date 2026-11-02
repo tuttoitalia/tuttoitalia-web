@@ -205,7 +205,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
                 )}
 
                 {gi === 1 && (
-                  <div className="bg-card rounded-[10px] p-4 sm:p-6 mt-2">
+                  <div className="bg-[rgb(var(--adfill))] rounded-[10px] p-4 sm:p-6 mt-2">
                     <BannerSlot slot="ultime-mid" variant="square" label="top" />
                   </div>
                 )}

@@ -13,7 +13,7 @@ export function ChiediPage({ lang }: { lang: Lang }) {
         <p className="mt-3 text-[16px] text-night/70">{t.sottotitolo}</p>
       </div>
       <ChiediChat lang={lang} />
-      <div className="mt-10 flex justify-center">
+      <div className="mt-10 bg-[rgb(var(--adfill))] py-8 flex justify-center">
         <BannerSlot slot="chiedi-bottom" variant="leaderboard" lang={lang} label="bottom" />
       </div>
     </div>

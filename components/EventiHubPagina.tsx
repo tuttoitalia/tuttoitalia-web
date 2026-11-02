@@ -221,7 +221,7 @@ export default function EventiHubPagina({ hub, lang = 'it' }: { hub: Hub; lang?:
 
         <FaqSezione faq={faqHub(hub, eventi, lang)} className="mt-12" titolo={t.domandeFrequenti} />
 
-        <div className="mt-12">
+        <div className="mt-12 bg-[rgb(var(--adfill))] py-10">
           <BannerSlot slot="eventi-hub" variant="leaderboard" lang={lang} label="top" />
         </div>
 
