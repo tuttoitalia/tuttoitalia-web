@@ -184,6 +184,17 @@ function convert(r) {
     // posizione scelta a mano per miniatura (1:1) e riga notizie (4:3), 0-100 lungo il lato tagliato (02.11.2026)
     ...(Number.isFinite(Number(r.foto_meta?.card?.pos_mini)) && r.foto_meta?.card?.pos_mini != null ? { card_pos_mini: Math.max(0, Math.min(100, Math.round(Number(r.foto_meta.card.pos_mini)))) } : {}),
     ...(Number.isFinite(Number(r.foto_meta?.card?.pos_riga)) && r.foto_meta?.card?.pos_riga != null ? { card_pos_riga: Math.max(0, Math.min(100, Math.round(Number(r.foto_meta.card.pos_riga)))) } : {}),
+    // punto scelto per ogni posto nella nuova finestra «Foto e video» (foto_meta.posti { <posto>: { x, y } } 0-100,
+    // 02.11.2026): vince sul taglio automatico e sui punti scelti prima. Rubrica, tag e foto grande restano
+    // in foto_meta.rubrica / .tag / .grande (rubrica_pos, tag_pos, foto_pos_y).
+    ...(() => {
+      const o = {}, n = v => Math.max(0, Math.min(100, Math.round(Number(v))))
+      for (const [k, v] of Object.entries(r.foto_meta?.posti || {})) {
+        if (!['apertura', 'regione', 'riga', 'mini', 'card', 'un16', 'un1'].includes(k)) continue
+        if (v && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)) && v.x !== null && v.y !== null) o[k] = `${n(v.x)}% ${n(v.y)}%`
+      }
+      return Object.keys(o).length ? { foto_posti: o } : {}
+    })(),
     ...(Number(r.foto_meta?.card?.alza_rel) ? { card_alza_rel: Math.max(-40, Math.min(40, Math.round(Number(r.foto_meta.card.alza_rel)))) } : {}),
   }
 }

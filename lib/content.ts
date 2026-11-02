@@ -95,6 +95,8 @@ export type Articolo = {
    *  si muove solo il lato tagliato, quindi vale come «x% y%» con lo stesso numero */
   card_pos_mini?: number | null
   card_pos_riga?: number | null
+  /** punto scelto per ogni posto nella finestra «Foto e video» del gestionale (object-position, 02.11.2026): lib/foto-card.ts posManuale */
+  foto_posti?: Partial<Record<'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'un16' | 'un1', string>>
   /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
   focus_image?: Focus | null
   focus_thumb?: Focus | null

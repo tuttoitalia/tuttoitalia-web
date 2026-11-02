@@ -17,7 +17,7 @@ import { storieArtista } from '@/lib/storie-artista'
 import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
-import { fotoNitida, fotoCard, conFotoPosto } from '@/lib/foto-card'
+import { fotoNitida, fotoCard, conFotoPosto, posManuale } from '@/lib/foto-card'
 import SalvaArticolo, { SagomaSalva } from '@/components/SalvaArticolo'
 import AvvisaSimili from '@/components/AvvisaSimili'
 import { slugTag } from '@/lib/tag-norm'
@@ -624,7 +624,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       // Con la posizione scelta nel gestionale (alza_rel) la foto parte dal centro come nell'anteprima del
                       // gestionale, non dal taglio automatico sui volti: online si vede quello che si e' visto li'
                       // (MindSwiss, 30.10.2026). Il punto scelto a mano (card_focus) vale comunque, anche li'.
-                      const pos = r.card_alza_rel && !r.card_focus ? 'center' : fotoCard(r, 4 / 3).pos || 'center'
+                      const pos = posManuale(r, 'card') || (r.card_alza_rel && !r.card_focus ? 'center' : fotoCard(r, 4 / 3).pos || 'center')
                       const sfondo = { backgroundImage: `image-set(url("${imgW(fotoNitida(r, 4 / 3).src!, 640)}") 1x, url("${imgW(fotoNitida(r, 4 / 3).src!, 1200)}") 2x)`, backgroundPosition: pos }
                       // foto alzata (+) o abbassata (-) dal gestionale (foto_meta.card.alza_rel): nello spazio che resta, il bordo specchiato e sfocato
                       return r.card_alza_rel ? (
@@ -665,7 +665,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       </span>
                       {(r.image || r.thumb) && (
                         <span role="img" aria-label={r.title} className="block w-[74px] h-[74px] rounded-lg bg-cover bg-center bg-line"
-                          style={{ backgroundImage: `url("${imgW(fotoNitida(r, 1).src!, 320)}")`, backgroundPosition: r.card_pos_mini != null ? `${r.card_pos_mini}% ${r.card_pos_mini}%` : (fotoCard(r, 1).pos || 'center') }} />
+                          style={{ backgroundImage: `url("${imgW(fotoNitida(r, 1).src!, 320)}")`, backgroundPosition: posManuale(r, 'mini') || (r.card_pos_mini != null ? `${r.card_pos_mini}% ${r.card_pos_mini}%` : (fotoCard(r, 1).pos || 'center') )}} />
                       )}
                     </Link>
                   ))}

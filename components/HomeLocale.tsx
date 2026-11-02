@@ -20,7 +20,7 @@ import NewsletterForm from '@/components/NewsletterForm'
 import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
-import { conFotoPosto } from '@/lib/foto-card'
+import { conFotoPosto, posManuale } from '@/lib/foto-card'
 
 // Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
 function sezioneDaSlug(slug: string, lang: Lang) {
@@ -100,20 +100,22 @@ function ratioMobile(f: Focus | null | undefined): number {
 // pos43: taglio per la foto 4:3 del carosello sul telefono (28.10.2026: usava quello del 4:5 e tagliava le teste)
 function fotoCard45(art: Articolo): { src: string | null; pos: string | null; posM: string | null; arM: string; pos43: string | null } {
   const a = conFotoPosto(art, 'card') // copertina o hero, scelta nel gestionale
+  // punto scelto a mano per «Dalla tua regione» nella finestra Foto e video (02.11.2026): vale per tutte le cornici
+  const man = posManuale(art, 'regione')
   // La foto si sceglie una volta sola, sul 4:5 che e' il ritaglio piu' esigente in
   // altezza: la stessa immagine serve bene anche la cornice piu' bassa del telefono.
   const scelta = fotoCardScelta(a, R_CARD)
   if (scelta) {
     const f = scelta.src === a.image ? a.focus_image : a.focus_thumb
     const rM = ratioMobile(f)
-    return { src: scelta.src, pos: scelta.pos, posM: fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4), pos43: fotoCardScelta(a, 4 / 3)?.pos ?? scelta.pos }
+    return { src: scelta.src, pos: man ?? scelta.pos, posM: man ?? fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4), pos43: man ?? fotoCardScelta(a, 4 / 3)?.pos ?? scelta.pos }
   }
   // Nelle card la copertina, la grande solo se manca (Cirano, 23.10.2026; lib/foto-card.ts)
   const usaGrande = !a.thumb && !!a.image
   const src = usaGrande ? a.image! : (a.thumb || null)
   if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4), pos43: null }
   const rM = ratioMobile(usaGrande ? a.focus_image : a.focus_thumb)
-  return { src, pos: posCard(a, usaGrande, R_CARD), posM: posCard(a, usaGrande, rM), arM: rM.toFixed(4), pos43: posCard(a, usaGrande, 4 / 3) }
+  return { src, pos: man ?? posCard(a, usaGrande, R_CARD), posM: man ?? posCard(a, usaGrande, rM), arM: rM.toFixed(4), pos43: man ?? posCard(a, usaGrande, 4 / 3) }
 }
 
 // Punto focale scelto a mano nel gestionale (foto_meta.card, sulla foto grande) -> object-position
@@ -134,6 +136,9 @@ function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string 
 // il punto scelto nel gestionale se c'e', altrimenti la copertina col taglio automatico.
 function fotoMini(art: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
   const a = conFotoPosto(art, ratio === 1 ? 'mini' : 'riga') // foto scelta nel gestionale per la miniatura o la riga
+  // punto scelto a mano nella finestra Foto e video (02.11.2026): vince su tutto
+  const man = posManuale(art, ratio === 1 ? 'mini' : 'riga')
+  if (man) { const s = fotoCardScelta(a, ratio)?.src || a.thumb || a.image; if (s) return { src: s, pos: { objectPosition: man } } }
   // posizione spostata a mano con la barra del gestionale (02.11.2026): vince sul taglio automatico
   const mano = ratio === 1 ? a.card_pos_mini : a.card_pos_riga
   if (mano != null) { const s = fotoCardScelta(a, ratio)?.src || a.thumb || a.image; if (s) return { src: s, pos: { objectPosition: `${mano}% ${mano}%` } } }
@@ -154,7 +159,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const f = src === a.image ? a.focus_image : a.focus_thumb
   const fr = f && f.w && f.h ? f.w / f.h : null
   const sizes = [sizesCover(fr, 4 / 3, [['(min-width: 1320px)', 720, 'px'], ['(min-width: 768px)', 56, 'vw']]), sizesCover(fr, 0.85, [[null, 100, 'vw']])].join(', ')
-  const pos = (r: number) => posFoto(a, src, r)?.objectPosition ?? 'center 18%'
+  const man = posManuale(art, 'apertura') // punto scelto a mano nella finestra Foto e video (02.11.2026)
+  const pos = (r: number) => man ?? posFoto(a, src, r)?.objectPosition ?? 'center 18%'
   return (
     // data-no-zona: la notizia d'apertura la sceglie la redazione e si vede a tutti, anche se e'
     // «Solo per una zona» (components/ZoneNotizie.tsx la nascondeva a chi e' fuori zona, 27.10.2026)
