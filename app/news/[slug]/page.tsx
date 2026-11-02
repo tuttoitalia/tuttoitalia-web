@@ -619,11 +619,6 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
           {/* sidebar correlati sticky: parte sotto al banner agganciato in cima */}
           <aside id="correlati-col" className="lg:pl-[30px] lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)]">
-            {/* Banner in cima alla colonna: la notizia principale dei correlati scende sotto, cosi' il
-                banner (anche quello verde house, alto) non la copre mai (Cirano, 03.11.2026). */}
-            <div className="mb-8">
-              <BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" />
-            </div>
             {rel.length > 0 && (
               <>
                 <div className="border-t-4 border-line pt-4 mb-4">
@@ -687,6 +682,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </CaroselloCorrelati>
               </>
             )}
+            <div className="mt-8">
+              <BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" />
+            </div>
           </aside>
         </div>
       </div>
