@@ -97,7 +97,7 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
           {/* Banner tra un blocco e l'altro: fascia grigia a tutta pagina, con
               almeno 100px di stacco sopra e sotto dalle notizie. */}
           {bi < blocchi.length - 1 && (
-            <section className="bg-line py-10 my-[100px]">
+            <section className="bg-[rgb(var(--adfill))] py-10 my-[100px]">
               <div className="container-tt">
                 <BannerSlot slot="articolo-continua" variant="leaderboard" lang={lang} label="bottom" />
               </div>

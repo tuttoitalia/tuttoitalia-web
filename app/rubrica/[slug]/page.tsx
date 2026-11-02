@@ -323,7 +323,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
 
       {/* ===== Banner a metà lista (blocco grigio pieno come il sito storico) ===== */}
       {arts.length > 7 && (
-        <div className="bg-line py-12 my-10">
+        <div className="bg-[rgb(var(--adfill))] py-12 my-10">
           <div className="container-tt">
             <BannerSlot slot={`rubrica-mid`} variant="square" lang={lang} label="top" mezzaAltezza />
           </div>

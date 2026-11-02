@@ -68,7 +68,7 @@ export default async function SpecialePage({ params }: { params: Promise<{ slug:
 
   return (
     <div>
-      <div className="bg-line py-5">
+      <div className="bg-[rgb(var(--adfill))] py-5">
         <div className="container-tt">
           <BannerSlot slot="tag-top" variant="square" lang={sp.lang} label="bottom" />
         </div>
@@ -90,7 +90,7 @@ export default async function SpecialePage({ params }: { params: Promise<{ slug:
       </div>
 
       {arts.length > 4 && (
-        <div className="bg-line py-12 my-10">
+        <div className="bg-[rgb(var(--adfill))] py-12 my-10">
           <div className="container-tt">
             <BannerSlot slot="tag-mid" variant="square" lang={sp.lang} label="top" />
           </div>

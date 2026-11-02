@@ -697,7 +697,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       <BackgroundBanner slot={`articolo-bg-${a.slug}`} />
 
       {/* ===== Banner articolo (sfondo grigio come il sito storico) ===== */}
-      <section className="bg-line py-10 mt-12">
+      <section className="bg-[rgb(var(--adfill))] py-10 mt-12">
         <div className="container-tt">
           <BannerSlot slot="articolo-banner" variant="vertical" lang={a.lang} label="top" />
         </div>

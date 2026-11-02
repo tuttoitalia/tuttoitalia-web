@@ -165,7 +165,7 @@ export default async function TagPage({ params }: { params: Promise<{ slug: stri
       </div>
 
       {arts.length > 4 && (
-        <div className="bg-line py-12 my-10">
+        <div className="bg-[rgb(var(--adfill))] py-12 my-10">
           <div className="container-tt">
             <BannerSlot slot="tag-mid" variant="square" lang={lang} label="top" />
           </div>

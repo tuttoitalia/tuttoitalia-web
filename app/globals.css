@@ -60,7 +60,7 @@
   --meta: 98 102 109;     /* meta autore/data */
   --line: 230 230 230;    /* bordi / divisori */
   --adlabel: 83 83 83;    /* etichetta pubblicità */
-  --adfill: 244 244 243;  /* fondo attorno ai banner piu' stretti dello spazio */
+  --adfill: 240 240 240;  /* #f0f0f0 - fondo/banda grigia attorno ai banner (Cirano, 02.11.2026) */
   --night: 27 27 27;      /* sezioni scure (hero, newsletter): restano scure in entrambi i temi */
   --bg: 255 255 255;      /* sfondo pagina */
   --card: 255 255 255;    /* superfici (box, riquadri banner) */
@@ -125,13 +125,11 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .ad-label { color: rgb(var(--adlabel)); text-align: center; font-family: 'Cooper Hewitt', Roboto, sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; line-height: 13px; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .ad-label::before, .ad-label::after { content: ""; height: 1px; flex: 1; background: rgb(var(--line)); }
 .ad-creativo { outline: 1px solid #111; outline-offset: -1px; }
-/* Fondo attorno al creativo quando e' piu' stretto dello spazio. Unificato al grigio dei
-   divisori (--line), lo stesso della banda "bg-line" sotto gli articoli: prima usava --adfill
-   (grigio chiarissimo) e sulla banda si vedeva un riquadro piu' chiaro dentro uno piu' scuro
-   (Cirano, 02.11.2026: "leva il grigio chiaro, lascia solo il grigio scuro, in tutto il sito"). */
-/* 02.11.2026 sera: Cirano «aggiungi immediatamente il grigio sottofondo sotto ai banner»: torna il
-   grigio dei divisori (era stato tolto nel pomeriggio, «elimina il rettangolo scuro»). */
-.ad-fondo { background: rgb(var(--line)); }
+/* Fondo/banda grigia attorno al creativo quando e' piu' stretto dello spazio. Colore unico in
+   tutto il sito: #f0f0f0 (--adfill), lo stesso delle bande "bg-[rgb(var(--adfill))]" sotto i
+   banner. (Cirano, 02.11.2026: prima --adfill chiarissimo, poi e6e6e6/--line, infine "il grigio
+   sotto al banner deve essere #f0f0f0, correggi ovunque nel sito".) */
+.ad-fondo { background: rgb(var(--adfill)); }
 /* Telefono (Cirano, 24.10.2026): la fascia grigia va da un bordo all'altro dello schermo, senza il
    bianco dei margini della pagina ai lati. Il creativo resta al centro con i suoi 12 px di respiro. */
 @media (max-width: 639px) {

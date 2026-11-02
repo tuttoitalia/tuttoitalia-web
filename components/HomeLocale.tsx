@@ -476,7 +476,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       </div>
 
       {/* ===== Banner orizzontale dopo il digest (section-32) ===== */}
-      <section className="mt-10 bg-line py-8">
+      <section className="mt-10 bg-[rgb(var(--adfill))] py-8">
         <div className="container-tt">
           <BannerSlot slot="home-mid-1" variant="square" lang={lang} label="top" mezzaAltezza />
         </div>
@@ -548,7 +548,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       )}
 
       {/* ===== Banner dopo la sezione video ===== */}
-      <section className="bg-line py-10 my-10">
+      <section className="bg-[rgb(var(--adfill))] py-10 my-10">
         <div className="container-tt">
           <BannerSlot slot="home-mid-2" variant="square" lang={lang} label="top" ridotto />
         </div>
@@ -592,7 +592,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       )}
 
       {/* ===== Banner prima della newsletter ===== */}
-      <section className="bg-line py-10 my-10">
+      <section className="bg-[rgb(var(--adfill))] py-10 my-10">
         <div className="container-tt">
           <BannerSlot slot="home-bottom" variant="square" lang={lang} label="top" ridotto />
         </div>
