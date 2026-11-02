@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { TESTI, numeri, schede, CSS, EMAIL_PROPOSTA } from '@/lib/media-partner-contenuto.mjs'
 
-// Area riservata "Diventa Media Partner" (www.tuttoitalia.ch/diventa-media-partner, /de /fr /en).
+// Area riservata "Diventa Media Partner" (www.tuttoitalia.ch/media-partner, /de /fr /en).
 // Senza codice: modulo per chiedere l'accesso (approvazione di Cirano in my.tuttoitalia.ch/admin/media-partner).
 // Con il codice personale (?c=TI-MP-XXXX, poi ricordato nel browser): la mappa della visibilita'
 // degli eventi Official Media Partner, versione «Standard» scelta da Cirano il 22.10.2026.

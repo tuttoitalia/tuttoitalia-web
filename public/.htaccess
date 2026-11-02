@@ -76,6 +76,10 @@ RewriteRule ^gallerie/(.+)$ /foto/$1 [L,R=301]
 RewriteRule ^de/pubblicita(\.html)?/?$ /de/werbung [L,R=301]
 RewriteRule ^fr/pubblicita(\.html)?/?$ /fr/publicite [L,R=301]
 RewriteRule ^en/pubblicita(\.html)?/?$ /en/advertising [L,R=301]
+# 2c-quinquies) L'area riservata ai promoter e' passata da /diventa-media-partner a /media-partner
+#     il 03.11.2026 (e' TuttoItalia a fare da media partner all'evento, non il contrario).
+#     La query string resta, cosi' i link personali gia' spediti (?c=TI-MP-...) entrano ancora.
+RewriteRule ^((?:de|fr|en)/)?diventa-media-partner(\.html)?/?$ /$1media-partner [L,R=301]
 # 2c-bis) Schede evento: dal 14.10.2026 la data nello slug e' scritta come la usiamo
 #     (09-gennaio-2027) e non piu' ISO (2027-01-09). Un 301 per mese porta i vecchi
 #     indirizzi sui nuovi, compresa l'eventuale coda -2 dei doppioni.

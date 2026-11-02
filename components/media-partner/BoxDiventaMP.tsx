@@ -34,7 +34,7 @@ const T: Record<Lang, { pill: string; h: string; p: string; punti: string[]; cta
   },
 }
 
-export const linkDiventaMP = (lang: Lang) => `${PREF[lang] || ''}/diventa-media-partner`
+export const linkDiventaMP = (lang: Lang) => `${PREF[lang] || ''}/media-partner`
 export const testoBreveMP = (lang: Lang) => (T[lang] || T.it).breve
 
 export default function BoxDiventaMP({ lang, className = '' }: { lang: Lang; className?: string }) {
