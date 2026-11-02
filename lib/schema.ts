@@ -126,7 +126,7 @@ export function schemaVideo(a: Articolo, url: string) {
     name: tutti.length > 1 ? `${a.title} (video ${i + 1})` : a.title,
     description: desc,
     uploadDate: a.date,
-    thumbnailUrl: v.yt ? [`https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg`] : [a.image || a.thumb].filter(Boolean),
+    thumbnailUrl: v.yt ? [`https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg`] : [(v.file && a.video_poster) || a.image || a.thumb].filter(Boolean),
     ...(v.embed ? { embedUrl: v.embed } : {}),
     ...(v.yt ? { contentUrl: `https://www.youtube.com/watch?v=${v.yt}` } : v.file ? { contentUrl: v.file } : {}),
     inLanguage: a.lang,

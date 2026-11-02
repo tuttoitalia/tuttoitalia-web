@@ -468,7 +468,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                     {video.map(a => (
                       <Link key={a.id} href={`/news/${a.slug}`} className="block relative group zoom-foto">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 50vw, 100vw', [480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.thumb || a.image, 1.67)} />
+                        {a.video_poster
+                          // fotogramma scelto nel gestionale per il nostro video (02.11.2026)
+                          ? <img src={a.video_poster} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" />
+                          : <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 50vw, 100vw', [480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.thumb || a.image, 1.67)} />}
                         <div className="scrim" />
                         {/* titolo e «Leggi l'articolo» sempre a sinistra, col tasto play (richiesta di Cirano) */}
                         {a.video_settimana && a.video_tipo && (

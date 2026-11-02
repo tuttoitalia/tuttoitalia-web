@@ -25,7 +25,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') jfail(405, 'Solo POST');
 
 // status usa il ticket di upload ('up'); gli altri hanno il proprio op.
 $opParam = $_GET['op'] ?? '';
-$verifyOp = $opParam === 'delete' ? 'del' : ($opParam === 'complete' ? 'complete' : ($opParam === 'poster' ? 'poster' : 'up'));
+$verifyOp = $opParam === 'delete' ? 'del' : ($opParam === 'complete' ? 'complete' : ($opParam === 'poster' ? 'poster' : ($opParam === 'comprimi' ? 'comprimi' : 'up')));
 $ticket = $_SERVER['HTTP_X_VIDEO_TICKET'] ?? '';
 $p = v_verify_ticket($ticket, $verifyOp);
 if (!$p) jfail(401, 'Ticket non valido o scaduto');
@@ -82,6 +82,40 @@ if ($opParam === 'poster') {
   $base = pathinfo($rel, PATHINFO_FILENAME);
   $posterDir = $VIDEO_BASE_DIR . '/poster';
   if (!is_dir($posterDir) && !@mkdir($posterDir, 0755, true) && !is_dir($posterDir)) jfail(500, 'Cartella poster non creabile');
+  // Fotogramma scelto a mano per l'articolo (Cirano, 02.11.2026): t = secondo del video (nel ticket
+  // firmato), file a parte poster/<id>-f<decimi>.jpg largo fino a 1280 px, il poster di serie resta.
+  if (isset($p['t'])) {
+    $t = max(0, min(36000, (float)$p['t']));
+    $nome = $base . '-f' . (int)round($t * 10) . '.jpg';
+    $outF = $posterDir . '/' . $nome;
+    $cmd = 'ffmpeg -y -ss ' . sprintf('%.2f', $t) . ' -i ' . escapeshellarg($dest)
+      . ' -frames:v 1 -vf ' . escapeshellarg("scale='min(1280,iw)':-2") . ' -q:v 2 ' . escapeshellarg($outF) . ' 2>&1';
+    @shell_exec($cmd);
+    clearstatcache();
+    if (!is_file($outF) || filesize($outF) < 100) jfail(500, 'Estrazione fotogramma fallita');
+    @chmod($outF, 0644);
+    echo json_encode(['ok' => true, 'url' => $VIDEO_BASE_URL . '/poster/' . $nome]);
+    exit;
+  }
+  // Fotogrammi proposti: n immagini piccole distribuite su tutta la durata, poster/<id>-s<i>.jpg
+  if (isset($p['n'])) {
+    $n = max(2, min(12, (int)$p['n']));
+    $durata = (float)trim((string)@shell_exec('ffprobe -v error -show_entries format=duration -of csv=p=0 ' . escapeshellarg($dest) . ' 2>/dev/null'));
+    if ($durata <= 0) jfail(500, 'Durata del video non leggibile');
+    $out = [];
+    for ($i = 0; $i < $n; $i++) {
+      $t = round($durata * ($i + 0.5) / $n, 1);
+      $nome = $base . '-s' . $i . '.jpg';
+      $outS = $posterDir . '/' . $nome;
+      $cmd = 'ffmpeg -y -ss ' . sprintf('%.2f', $t) . ' -i ' . escapeshellarg($dest)
+        . ' -frames:v 1 -vf ' . escapeshellarg("scale='min(400,iw)':-2") . ' -q:v 4 ' . escapeshellarg($outS) . ' 2>&1';
+      @shell_exec($cmd);
+      clearstatcache();
+      if (is_file($outS) && filesize($outS) > 100) { @chmod($outS, 0644); $out[] = ['t' => $t, 'url' => $VIDEO_BASE_URL . '/poster/' . $nome . '?v=' . filemtime($outS)]; }
+    }
+    echo json_encode(['ok' => true, 'durata' => $durata, 'fotogrammi' => $out]);
+    exit;
+  }
   $out = $posterDir . '/' . $base . '.jpg';
   $vf = "scale='min(640,iw)':-2";
   $mk = function ($seek) use ($dest, $out, $vf) {
@@ -94,6 +128,55 @@ if ($opParam === 'poster') {
   if (!$mk(1) && !$mk(0)) jfail(500, 'Estrazione fotogramma fallita');
   @chmod($out, 0644);
   echo json_encode(['ok' => true, 'url' => $VIDEO_BASE_URL . '/poster/' . $base . '.jpg']);
+  exit;
+}
+
+// ── OTTIMIZZAZIONE (video delle campagne, 20.10.2026) ───────────────────────────
+// Ricodifica il video in H.264 con qualita' costante (CRF 19, preset slower, tune animation):
+// sui banner animati il peso scende dell'85-93% con una somiglianza all'originale del 99,5%
+// (SSIM misurato sui video Caffeonline). Audio tolto solo se il video non ce l'ha; se c'e'
+// resta in AAC 128k. movflags faststart: parte subito anche prima di finire di scaricare.
+// Se il risultato non e' piu' leggero si tiene l'originale. Uscita sempre .mp4.
+if ($opParam === 'comprimi') {
+  if (!is_file($dest)) jfail(404, 'Video non trovato');
+  @set_time_limit(600);
+  $prima = filesize($dest);
+  $base = pathinfo($rel, PATHINFO_FILENAME);
+  $dir = dirname($dest);
+  $tmp = $VIDEO_BASE_DIR . '/.tmp/' . $base . '-ott.mp4';
+  $haAudio = trim((string)@shell_exec('ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 ' . escapeshellarg($dest) . ' 2>/dev/null')) !== '';
+  $cmd = 'nice -n 10 ffmpeg -y -v error -i ' . escapeshellarg($dest)
+    . ' -map 0:v:0' . ($haAudio ? ' -map 0:a:0 -c:a aac -b:a 128k' : ' -an')
+    . ' -c:v libx264 -preset slower -crf 19 -tune animation -profile:v high -pix_fmt yuv420p'
+    . " -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -movflags +faststart "
+    . escapeshellarg($tmp) . ' 2>&1';
+  $log = (string)@shell_exec($cmd);
+  clearstatcache();
+  if (!is_file($tmp) || filesize($tmp) < 1000) { @unlink($tmp); jfail(500, 'Ottimizzazione fallita: ' . substr(trim($log), 0, 300)); }
+  $dopo = filesize($tmp);
+  $finale = $dir . '/' . $base . '.mp4';
+  if ($dopo < $prima) {
+    if (!@rename($tmp, $finale)) { @unlink($tmp); jfail(500, 'Spostamento fallito'); }
+    if ($finale !== $dest && is_file($dest)) @unlink($dest);   // .mov / .webm di partenza
+  } else {
+    @unlink($tmp);
+    if ($finale !== $dest) { @rename($dest, $finale); }        // estensione normalizzata
+    $dopo = $prima;
+  }
+  @chmod($finale, 0644);
+  // anteprima (fotogramma a 1 s) per la lista del gestionale
+  $posterDir = $VIDEO_BASE_DIR . '/poster';
+  if (!is_dir($posterDir)) @mkdir($posterDir, 0755, true);
+  $poster = $posterDir . '/' . $base . '.jpg';
+  @shell_exec('ffmpeg -y -v error -ss 1 -i ' . escapeshellarg($finale) . " -frames:v 1 -vf 'scale=min(640\\,iw):-2' -q:v 3 " . escapeshellarg($poster) . ' 2>&1');
+  clearstatcache();
+  $info = trim((string)@shell_exec('ffprobe -v error -select_streams v:0 -show_entries stream=width,height:format=duration -of csv=p=0:s=x ' . escapeshellarg($finale) . ' 2>/dev/null'));
+  echo json_encode([
+    'ok' => true, 'prima' => $prima, 'dopo' => $dopo,
+    'url' => $VIDEO_BASE_URL . '/' . $area . '/' . $base . '.mp4',
+    'poster' => is_file($poster) ? $VIDEO_BASE_URL . '/poster/' . $base . '.jpg' : null,
+    'info' => $info,
+  ]);
   exit;
 }
 
