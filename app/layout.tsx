@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
+// modalita' notte: fondi chiari e testi scuri scritti a mano (generato, scripts/genera-notte-css.mjs)
+import './notte-auto.css'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import NewsletterSezione from '@/components/NewsletterSezione'

@@ -129,7 +129,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    divisori (--line), lo stesso della banda "bg-line" sotto gli articoli: prima usava --adfill
    (grigio chiarissimo) e sulla banda si vedeva un riquadro piu' chiaro dentro uno piu' scuro
    (Cirano, 02.11.2026: "leva il grigio chiaro, lascia solo il grigio scuro, in tutto il sito"). */
-.ad-fondo { background: rgb(var(--line)); }
+/* 02.11.2026: Cirano «elimina il rettangolo scuro attorno al banner», ovunque e anche sul telefono:
+   il creativo sta direttamente sul fondo della pagina (o della banda), senza riquadro. */
+.ad-fondo { background: transparent; }
 /* Telefono (Cirano, 24.10.2026): la fascia grigia va da un bordo all'altro dello schermo, senza il
    bianco dei margini della pagina ai lati. Il creativo resta al centro con i suoi 12 px di respiro. */
 @media (max-width: 639px) {
@@ -183,6 +185,9 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    colonna, mai oltre. Gli stili sono anche inline, questa è una rete di sicurezza. */
 .article-body figure.video-file { margin: 1.2rem 0; }
 .article-body video { max-width: 100%; width: 100%; height: auto; display: block; border-radius: 6px; background: #000; }
+/* video verticale: 70% della colonna, centrato (components/VideoVerticali.tsx, 02.11.2026) */
+.article-body .video-verticale, .article-body .video-verticale video { width: 70% !important; margin-left: auto; margin-right: auto; }
+.article-body figure.video-verticale video { width: 100% !important; }
 /* Video nel corpo (embed YouTube di Webflow): riquadro 16:9 largo quanto la
    colonna, come le foto. La figure di Webflow, senza il suo CSS, collasserebbe a
    larghezza 0 (l'iframe spariva); qui la forziamo a piena larghezza e ci mettiamo

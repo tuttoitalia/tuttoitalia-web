@@ -26,6 +26,7 @@ import { eventiDellArticolo } from '@/lib/box-auto'
 import { eventiConArchivio } from '@/lib/eventi'
 import LangMark from '@/components/LangMark'
 import BricioleRubrica from '@/components/BricioleRubrica'
+import VideoVerticali from '@/components/VideoVerticali'
 import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID, schemaVideo, ldJson } from '@/lib/schema'
 import { competenzeAutore } from '@/lib/autori-competenze'
@@ -449,6 +450,15 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       )}
       {/* ===== In breve: chi, cosa, dove, quando (gestionale, lib/in-breve.ts). La riga che Google
               e gli assistenti AI citano; mai sulle lettere dei lettori (28.10.2026) ===== */}
+
+      {/* ===== Banner leaderboard sotto la foto: si AGGANCIA sotto al menu fisso,
+              alzato di 15px, e si rimpicciolisce fino al 50% verso il centro
+              seguendo lo scroll (vedi BannerAgganciato) ===== */}
+      <BannerAgganciato>
+        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
+      </BannerAgganciato>
+
+      {/* «In breve» sotto il banner (Cirano, 02.11.2026) */}
       {inBreveVisibile && (
         <div className="max-w-[760px] mx-auto px-5 sm:px-8 mt-5">
           <p className="in-breve rounded-xl border border-line bg-card px-4 py-3 font-sans text-[16px] leading-[24px] text-ink">
@@ -457,13 +467,6 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           </p>
         </div>
       )}
-
-      {/* ===== Banner leaderboard sotto la foto: si AGGANCIA sotto al menu fisso,
-              alzato di 15px, e si rimpicciolisce fino al 50% verso il centro
-              seguendo lo scroll (vedi BannerAgganciato) ===== */}
-      <BannerAgganciato>
-        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
-      </BannerAgganciato>
 
       {/* ===== Video (se presente) ===== */}
       {a.video && (
@@ -477,6 +480,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Barra progresso lettura (linea sottile in cima) ===== */}
       <ProgressBar />
+      <VideoVerticali />
 
       {/* ===== Corpo: aside autore | testo | sidebar correlati ===== */}
       <div id="art-corpo" className="container-tt">
