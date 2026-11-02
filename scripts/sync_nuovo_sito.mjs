@@ -80,7 +80,7 @@ function convert(r) {
     lang: r.lang,
     title: r.titolo || '',
     subtitle: r.sottotitolo || null,
-    body: r.articolo || null,
+    body: posterNelTesto(r.articolo || null, r.video_link, r.foto_meta?.video_poster),
     date: r.data || null,
     category_slug: r.categoria_slug || null,
     category_name: r.categoria_nome || null,
@@ -225,6 +225,20 @@ const { url, key } = loadCreds()
 let scaricati = 0   // byte ricevuti dal gestionale, per il riepilogo nel log
 // Crop automatico delle foto hero (scripts/hero-crop.mjs): { <url foto>: pos_y 0-100 }
 // Video della settimana scelti nel gestionale (Articoli > Video della settimana):
+// Il nostro video dentro il testo, se e' lo stesso del video dell'articolo, usa il fotogramma scelto nel
+// gestionale (foto_meta.video_poster) e non quello automatico salvato nel corpo (02.11.2026).
+function posterNelTesto(corpo, video, poster) {
+  if (!corpo || !video || typeof poster !== 'string' || !/^https:\/\/media\.tuttoitalia\.ch\//.test(poster)) return corpo
+  const id = (String(video).match(/\/video\/pub\/([0-9a-f-]{36})\./i) || [])[1]
+  if (!id) return corpo
+  return corpo.replace(/<video\b[^>]*>[\s\S]*?<\/video>/gi, v => {
+    if (!v.includes(`/video/pub/${id}.`)) return v
+    return /\bposter=("[^"]*"|'[^']*')/i.test(v)
+      ? v.replace(/\bposter=("[^"]*"|'[^']*')/i, `poster="${poster.replace(/"/g, '&quot;')}"`)
+      : v.replace(/^<video\b/i, `<video poster="${poster.replace(/"/g, '&quot;')}"`)
+  })
+}
+
 // impostazioni.video_settimana = { ids } (non il vecchio flag Webflow, acceso su ~60 articoli vecchi)
 let VIDEO_SETTIMANA = new Set()
 // tipo per ogni id: «settimana», «mese» o «evidenza», con la data «fino» (Regia > Video, 27.10.2026)
