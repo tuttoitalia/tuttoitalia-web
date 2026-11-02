@@ -151,7 +151,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
                 )}
 
                 {resto.length === 1 && (() => { const a = resto[0]; const l = eLettera(a); return (
-                  <Link href={`/news/${a.slug}`} className={`group grid grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[200px_minmax(0,1fr)] gap-4 sm:gap-6 items-center rounded-[10px] p-3 sm:p-4 ${l ? `${cardLettera} ultime-lettera` : 'bg-card'}`}>
+                  <Link href={`/news/${a.slug}`} className={`group grid ${a.thumb || a.image ? 'grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[200px_minmax(0,1fr)]' : 'grid-cols-1'} gap-4 sm:gap-6 items-center rounded-[10px] p-3 sm:p-4 ${l ? `${cardLettera} ultime-lettera` : 'bg-card'}`}>
                     <Foto a={a} ratio={1} posto="mini" sizes="(min-width: 640px) 200px, 96px" larghezze={[200, 400]} className="w-full aspect-square object-cover rounded-md" />
                     <span className="flex flex-col gap-2 min-w-0">
                       <Etichetta a={a} lettera={l ? t.lettera : undefined} />
@@ -192,7 +192,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
                 {resto.length >= 3 && (
                   <div className="flex flex-col bg-card rounded-[10px] px-4 sm:px-5 py-1">
                     {resto.map((a, i) => { const l = eLettera(a); return (
-                      <Link key={a.id} href={`/news/${a.slug}`} className={`group grid grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[120px_minmax(0,1fr)] gap-4 sm:gap-5 items-center py-4 ${i ? 'border-t border-line' : ''}`}>
+                      <Link key={a.id} href={`/news/${a.slug}`} className={`group grid ${a.thumb || a.image ? 'grid-cols-[88px_minmax(0,1fr)] sm:grid-cols-[120px_minmax(0,1fr)]' : 'grid-cols-1'} gap-4 sm:gap-5 items-center py-4 ${i ? 'border-t border-line' : ''}`}>
                         <Foto a={a} ratio={l ? 1 : 4 / 3} sizes="120px" larghezze={[240]} className={`w-full aspect-[4/3] object-cover ${l ? 'rounded-full aspect-square w-16 sm:w-20 justify-self-center' : 'rounded-md'}`} />
                         <span className="flex flex-col gap-1.5 min-w-0">
                           <Etichetta a={a} lettera={l ? t.lettera : undefined} />
