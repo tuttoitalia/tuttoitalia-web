@@ -140,7 +140,20 @@ function convert(r) {
     ...(r.seo_title ? { seo_title: r.seo_title } : {}),
     // Foto da usare per posto, scelta nel gestionale (foto_meta.<posto>.foto = 'grande'): la hero al
     // posto della copertina. Chiave solo se c'e' almeno una scelta (lib/foto-card.ts fotoPosto).
-    ...(() => { const s = {}; for (const [k, q] of [['apertura', 'piccola'], ['card', 'card'], ['rubrica', 'rubrica'], ['tag', 'tag']]) if (r.foto_grande && r.foto_meta?.[q]?.foto === 'grande') s[k] = true; return Object.keys(s).length ? { foto_hero: s } : {} })(),
+    // Foto scelta per ogni formato nel gestionale (Foto e video, 02.11.2026): 'grande' = la foto hero, un
+    // indirizzo = qualsiasi foto dell'articolo (galleria, testo). Chiave solo se c'e' almeno una scelta.
+    ...(() => {
+      const s = {}, f = {}
+      const scelte = [['apertura', r.foto_meta?.piccola?.foto], ['card', r.foto_meta?.card?.foto], ['rubrica', r.foto_meta?.rubrica?.foto], ['tag', r.foto_meta?.tag?.foto],
+        ['mini', r.foto_meta?.card?.foto_mini], ['riga', r.foto_meta?.card?.foto_riga], ['correlati', r.foto_meta?.card?.foto_rel]]
+      for (const [k, v] of scelte) {
+        const u = v === 'grande' ? r.foto_grande : (typeof v === 'string' && /^https:\/\//.test(v) ? v : null)
+        if (!u) continue
+        s[k] = u
+        if (FOCUS[u] && u !== r.foto_grande && u !== r.foto_piccola) f[u] = FOCUS[u]
+      }
+      return Object.keys(s).length ? { foto_posto: s, ...(Object.keys(f).length ? { foto_posto_focus: f } : {}) } : {}
+    })(),
     // Titolo breve per i posti stretti della prima pagina (foto_meta.titoli_brevi[lingua].t, scritto dal
     // gestionale al salvataggio, platform lib/titoli-brevi.ts). Vale solo se scritto dal titolo attuale.
     // Si mostra solo se acceso nella Regia (lib/impostazioni.ts titoloStretto).

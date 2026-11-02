@@ -17,7 +17,7 @@ import { storieArtista } from '@/lib/storie-artista'
 import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
-import { fotoNitida, fotoCard } from '@/lib/foto-card'
+import { fotoNitida, fotoCard, conFotoPosto } from '@/lib/foto-card'
 import SalvaArticolo, { SagomaSalva } from '@/components/SalvaArticolo'
 import AvvisaSimili from '@/components/AvvisaSimili'
 import { slugTag } from '@/lib/tag-norm'
@@ -592,7 +592,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     pastiglia rosa e sfondo morbido al passaggio del mouse (scelta di Cirano, 19.10.2026).
                     Foto come sfondo CSS e non <img>: Google non deve poter scegliere la foto di un
                     correlato come miniatura di QUESTO articolo (successo con Brignano, foto Tozzi). */}
-                {rel.slice(0, 1).map(r => (
+                {rel.slice(0, 1).map(r0 => conFotoPosto(r0, 'correlati')).map(r => (
                   <Link key={r.id} href={`/news/${r.slug}`} className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-night mb-3">
                     {(r.image || r.thumb) && (() => {
                       // Con la posizione scelta nel gestionale (alza_rel) la foto parte dal centro come nell'anteprima del
@@ -621,7 +621,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   </Link>
                 ))}
                 <div>
-                  {rel.slice(1).map((r, k) => (
+                  {rel.slice(1).map(r0 => conFotoPosto(r0, 'mini')).map((r, k) => (
                     <Link key={r.id} href={`/news/${r.slug}`}
                       // foto piu' grandi del 15% (20.10.2026): da 64 a 74 px. La misura sta
                       // in due posti, la colonna della griglia e il riquadro: vanno cambiate

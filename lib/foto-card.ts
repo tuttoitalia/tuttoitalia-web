@@ -9,20 +9,32 @@ import { posizioneVerticale, type Focus } from './foto-focus'
 
 const pixelUtili = (f: Focus | null | undefined, ratio: number) => (f && f.w && f.h ? Math.min(f.w, f.h * ratio) : 0)
 
-type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'> & Partial<Pick<Articolo, 'card_focus' | 'foto_pos_y' | 'foto_hero'>>
+type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'> & Partial<Pick<Articolo, 'card_focus' | 'foto_pos_y' | 'foto_posto' | 'foto_posto_focus'>>
 
-export type PostoFoto = 'apertura' | 'card' | 'rubrica' | 'tag'
+export type PostoFoto = 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati'
 
-/** La foto di un posto (27.10.2026, scelta nel gestionale per ogni posto): la hero se scelta, se no la
- *  copertina; la hero solo se la copertina manca. */
-export function fotoPosto(a: ConFoto, posto: PostoFoto): string | null {
-  return (a.foto_hero?.[posto] && a.image) || a.thumb || a.image || null
+// Foto scelta per ogni formato (gestionale, Foto e video): copertina di serie, oppure la hero o una foto
+// qualsiasi dell'articolo (02.11.2026). Miniatura, riga notizie e correlati seguono la foto delle card
+// se per loro non e' stata scelta un'altra foto.
+const SEGUONO_CARD: PostoFoto[] = ['mini', 'riga', 'correlati']
+function sceltaPosto(a: ConFoto, posto: PostoFoto): string | undefined {
+  return a.foto_posto?.[posto] || (SEGUONO_CARD.includes(posto) ? a.foto_posto?.card : undefined)
 }
 
-/** L'articolo con la foto del posto messa al posto della copertina: i calcoli di ritaglio che partono
- *  da `thumb` (punto focale, volti) lavorano cosi' sulla foto scelta. */
+/** La foto di un formato: quella scelta nel gestionale, se no la copertina; la hero solo se la copertina manca. */
+export function fotoPosto(a: ConFoto, posto: PostoFoto): string | null {
+  return sceltaPosto(a, posto) || a.thumb || a.image || null
+}
+
+/** L'articolo con la foto del formato messa al posto della copertina: i calcoli di ritaglio che partono
+ *  da `thumb` (punto focale, volti) lavorano cosi' sulla foto scelta. Il punto scelto a mano per le card
+ *  vale solo sulla foto delle card: con una foto diversa il taglio torna automatico sui volti. */
 export function conFotoPosto<T extends ConFoto>(a: T, posto: PostoFoto): T {
-  return a.foto_hero?.[posto] && a.image ? { ...a, thumb: a.image, focus_thumb: a.focus_image } : a
+  const u = sceltaPosto(a, posto)
+  if (!u) return a
+  const focus = u === a.image ? a.focus_image : u === a.thumb ? a.focus_thumb : (a.foto_posto_focus?.[u] ?? null)
+  const fotoCard = a.foto_posto?.card || a.thumb || a.image
+  return { ...a, thumb: u, focus_thumb: focus, ...(posto !== 'card' && u !== fotoCard ? { card_focus: undefined } : {}) }
 }
 
 // 23.10.2026 (Cirano): «e' sbagliato usare la foto hero per la copertina nelle notizie, usa la foto

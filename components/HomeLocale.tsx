@@ -133,7 +133,7 @@ function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string 
 // Foto e taglio delle miniature in prima pagina (Ultime News 1:1, colonna notizie 4:3):
 // il punto scelto nel gestionale se c'e', altrimenti la copertina col taglio automatico.
 function fotoMini(art: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
-  const a = conFotoPosto(art, 'card') // copertina o hero, scelta nel gestionale
+  const a = conFotoPosto(art, ratio === 1 ? 'mini' : 'riga') // foto scelta nel gestionale per la miniatura o la riga
   const scelta = fotoCardScelta(a, ratio)
   if (scelta) return { src: scelta.src, pos: { objectPosition: scelta.pos } }
   const src = a.thumb || a.image
