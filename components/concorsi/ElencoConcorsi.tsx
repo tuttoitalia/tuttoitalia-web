@@ -233,8 +233,8 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
     .filter(x => x.img)
     .slice(0, 18)
   const P = PREM[lang]
-  // «Vinci il tuo prossimo concerto» solo se i concorsi in corso mettono in palio concerti, altrimenti «prossimo premio» (Cirano, 23.10.2026)
-  const soloConcerti = attivi.length > 0 && attivi.every(c => (c.tipo || '').toLowerCase() === 'concerto')
+  // Titolo sempre «Vinci il tuo prossimo premio» (Cirano, 02.11.2026). Dal 23.10.2026 diceva «concerto»
+  // quando tutti i concorsi in corso erano concerti.
 
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -256,7 +256,7 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
             <div>
               <p className="font-cooper text-[14px] font-bold uppercase tracking-[.14em] text-[#8a6400] dark:text-[#f2c84b]">★ {P.kicker}</p>
               <h1 className="mt-2.5 font-cooper text-[44px] font-bold uppercase leading-[.9] text-[#131313] dark:text-white sm:text-[72px]">
-                {P.h1a} <span className="bg-gradient-to-br from-[#c9961f] via-[#a8780a] to-[#7a5600] bg-clip-text text-transparent dark:from-[#f7d774] dark:via-[#d9a520] dark:to-[#a8780a]">{soloConcerti ? P.h1b : P.h1bPremio}</span>
+                {P.h1a} <span className="bg-gradient-to-br from-[#c9961f] via-[#a8780a] to-[#7a5600] bg-clip-text text-transparent dark:from-[#f7d774] dark:via-[#d9a520] dark:to-[#a8780a]">{P.h1bPremio}</span>
               </h1>
               <p className="mt-3 max-w-[620px] font-sans text-[16px] leading-6 text-[#3a3a3a] dark:text-[#cfc8b6]">{t.heroSub}</p>
               <AzioniTestata lang={lang} haInCorso={attivi.length > 0} />
