@@ -94,10 +94,12 @@ export function schemaRaccolta(o: { nome: string; descrizione: string; url: stri
 }
 
 /** Video di un articolo (campo video + iframe YouTube/Vimeo nel testo), senza doppioni. */
-export function videoDiArticolo(a: Pick<Articolo, 'video' | 'body'>): { embed: string; yt: string | null }[] {
+export function videoDiArticolo(a: Pick<Articolo, 'video' | 'body'>): { embed: string; yt: string | null; file?: string }[] {
   const srcs = [a.video, ...[...(a.body || '').matchAll(/<iframe[^>]*?\ssrc="([^"]+)"/gi)].map(m => m[1])]
   const visti = new Set<string>()
-  const out: { embed: string; yt: string | null }[] = []
+  const out: { embed: string; yt: string | null; file?: string }[] = []
+  // un nostro video caricato (file diretto su media.tuttoitalia.ch): contentUrl, niente embed
+  if (a.video && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)) out.push({ embed: '', yt: null, file: a.video })
   for (const s0 of srcs) {
     if (!s0) continue
     // embedly incapsula il video vero nel parametro src
@@ -125,8 +127,8 @@ export function schemaVideo(a: Articolo, url: string) {
     description: desc,
     uploadDate: a.date,
     thumbnailUrl: v.yt ? [`https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg`] : [a.image || a.thumb].filter(Boolean),
-    embedUrl: v.embed,
-    ...(v.yt ? { contentUrl: `https://www.youtube.com/watch?v=${v.yt}` } : {}),
+    ...(v.embed ? { embedUrl: v.embed } : {}),
+    ...(v.yt ? { contentUrl: `https://www.youtube.com/watch?v=${v.yt}` } : v.file ? { contentUrl: v.file } : {}),
     inLanguage: a.lang,
     publisher: { '@id': ORG_ID },
     isPartOf: { '@id': url },

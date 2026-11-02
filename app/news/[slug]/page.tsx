@@ -458,7 +458,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {/* ===== Video (se presente) ===== */}
       {a.video && (
         <div className="max-w-[900px] mx-auto px-4 mt-6">
-          <iframe src={a.video} className="w-full aspect-video border-0" allowFullScreen title={a.title} />
+          {/* un nostro video caricato nel gestionale (file su media.tuttoitalia.ch, 02.11.2026): lettore del browser */}
+          {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
+            ? <video src={a.video} controls playsInline preload="metadata" poster={a.image || a.thumb || undefined} className="w-full aspect-video bg-black" title={a.title} />
+            : <iframe src={a.video} className="w-full aspect-video border-0" allowFullScreen title={a.title} />}
         </div>
       )}
 
