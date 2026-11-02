@@ -212,7 +212,8 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
       ...(!t.passata && r.stato !== 'annullata' ? { offers: {
         '@type': 'Offer', url: linkBiglietti || a.sitoWeb || url, priceCurrency: valutaPaese(r.paese),
         ...(prezzo !== null ? { price: prezzo } : {}),
-        ...(r.stato === 'sold_out' ? { availability: 'https://schema.org/SoldOut' } : linkBiglietti ? { availability: 'https://schema.org/InStock' } : {}),
+        // availability sempre (Search Console, 02.11.2026): esaurito o in vendita
+        availability: r.stato === 'sold_out' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
         validFrom: r.aggiunta || r.data,
       } } : {}),
       publisher: { '@id': ORG_ID },

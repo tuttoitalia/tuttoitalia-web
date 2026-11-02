@@ -288,7 +288,11 @@ function jsonLd(e: Evento, statoData: StatoDataTour | null, lang: Lang): string 
       // "Campo mancante priceCurrency"). La valuta viene dal paese dell'evento.
       priceCurrency: valutaPaese(e.country),
       ...(prezzo !== null ? { price: prezzo } : {}),
-      ...(e.soldOut ? { availability: 'https://schema.org/SoldOut' } : e.ticketUrl ? { availability: 'https://schema.org/InStock' } : {}),
+      // availability sempre (Search Console «Campo mancante availability», 02.11.2026): esaurito, prevendita
+      // se l'inizio vendita e' ancora da venire, altrimenti in vendita (la scheda dice dove si comprano)
+      availability: e.soldOut ? 'https://schema.org/SoldOut'
+        : e.venditaDa && Date.parse(e.venditaDa) > Date.now() ? 'https://schema.org/PreOrder'
+        : 'https://schema.org/InStock',
       // validFrom: da quando i biglietti sono in vendita. Senza, Search Console segnala
       // «Campo mancante validFrom (in offers)» (24.10.2026, date tedesche di Geolier senza ora d'inizio).
       ...((e.venditaDa || e.dateISO || e.date) ? { validFrom: e.venditaDa || e.dateISO || e.date } : {}),
