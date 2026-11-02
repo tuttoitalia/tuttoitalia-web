@@ -35,6 +35,8 @@ export type Evento = {
   lat: number | null
   lng: number | null
   category: string | null
+  /** quando la scheda e' entrata nel gestionale: <lastmod> della sitemap */
+  creato?: string | null
   /** compare con qualsiasi filtro di categoria del calendario (scheda evento, 28.10.2026) */
   sempreVisibile?: boolean
   /** filtri di categoria in cui compare oltre alla sua */

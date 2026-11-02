@@ -398,6 +398,8 @@ function toEvento(r) {
     // casella «Mostra sempre il poster»: la locandina esce anche se piccola (21.10.2026)
     posterSempre: bool(r.mostra_poster_sempre),
     nuovo: !!r.created_at && new Date(r.created_at).getTime() >= NUOVO_CUTOFF,
+    // data della scheda per il <lastmod> della sitemap (02.11.2026)
+    creato: clean(r.created_at),
     stato: clean(r.stato_evento),
     seoTitle: clean(r.seo_title),
     seoDescription: clean(r.seo_description),

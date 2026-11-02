@@ -31,8 +31,8 @@ export function righeConPagina(a: SchedaArtista): RigaTour[] {
 }
 
 /** Tutte le pagine delle date, per generateStaticParams e la sitemap. */
-export function tutteLeTappe(): { slug: string; tappa: string }[] {
-  const out: { slug: string; tappa: string }[] = []
+export function tutteLeTappe(): { slug: string; tappa: string; aggiunta?: string | null }[] {
+  const out: { slug: string; tappa: string; aggiunta?: string | null }[] = []
   for (const s of slugArtisti()) {
     const a = scheda(s)
     if (!a) continue
@@ -41,7 +41,7 @@ export function tutteLeTappe(): { slug: string; tappa: string }[] {
       const t = slugTappa(r)
       if (visti.has(t)) continue
       visti.add(t)
-      out.push({ slug: a.slug, tappa: t })
+      out.push({ slug: a.slug, tappa: t, aggiunta: r.aggiunta || null })
     }
   }
   return out

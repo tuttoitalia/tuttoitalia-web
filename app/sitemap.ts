@@ -26,6 +26,13 @@ export const dynamic = 'force-static'
 // Eventi: dal 14.10.2026 stanno qui (www.tuttoitalia.ch/eventi), non piu' sul sottodominio
 // eventi.tuttoitalia.ch. Stessa scelta della vecchia sitemap del sottosito: hub solo se
 // oggi hanno eventi (gli altri sono noindex), schede in archivio solo se non "brevi".
+
+// data per <lastmod>: solo se leggibile e non nel futuro
+const dataValida = (v: string | null | undefined): Date | null => {
+  const t = v ? Date.parse(v) : NaN
+  return Number.isFinite(t) && t <= Date.now() ? new Date(t) : null
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const concorsi = tuttiConcorsi()
   const statiche: MetadataRoute.Sitemap = [
@@ -60,7 +67,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // foto: tutte le gallerie + quelle del vecchio sito (solo in italiano)
     ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/foto`, changeFrequency: 'weekly' as const, priority: 0.6 })),
     // una pagina galleria per notizia e per lingua (lib/foto.ts)
-    ...(['it', 'de', 'fr', 'en'] as const).flatMap(l => pagineGallerieLingua(l).map(g => ({ url: `${BASE}${l === 'it' ? '' : `/${l}`}/foto/${g.slug}`, changeFrequency: 'monthly' as const, priority: 0.5 }))),
+    // <lastmod> = data della galleria (02.11.2026: 1.249 gallerie erano senza data nella sitemap)
+    ...(['it', 'de', 'fr', 'en'] as const).flatMap(l => pagineGallerieLingua(l).map(g => ({ url: `${BASE}${l === 'it' ? '' : `/${l}`}/foto/${g.slug}`, ...(dataValida(g.data) ? { lastModified: dataValida(g.data)! } : {}), changeFrequency: 'monthly' as const, priority: 0.5 }))),
     // pagine create nella Regia del sito (lib/impostazioni.ts), nelle 4 lingue
     ...pagineNuove().flatMap(p => ['', '/de', '/fr', '/en'].map(l => ({ url: `${BASE}${l}/pagina/${p.slug}`, changeFrequency: 'monthly' as const, priority: 0.4 }))),
     // pagine dei fotografi nelle 4 lingue (lib/fotografi.ts)
@@ -195,10 +203,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       .map(h => ({ url: hubUrl(h), changeFrequency: 'daily' as const, priority: 0.8 })),
     ...tuttiEventi().map(e => ({
       url: eventoUrl(e.slug), changeFrequency: 'weekly' as const, priority: 0.8,
+      ...(dataValida(e.creato) ? { lastModified: dataValida(e.creato)! } : {}),
       ...(e.locandina && /^https?:\/\//i.test(e.locandina) ? { images: [e.locandina] } : {}),
     })),
     ...(eventiArch.length ? [{ url: `${BASE}/eventi/archivio`, changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
-    ...eventiArch.filter(e => !e.breve).map(e => ({ url: eventoUrl(e.slug), changeFrequency: 'yearly' as const, priority: 0.4 })),
+    ...eventiArch.filter(e => !e.breve).map(e => ({ url: eventoUrl(e.slug), ...(dataValida(e.creato) ? { lastModified: dataValida(e.creato)! } : {}), changeFrequency: 'yearly' as const, priority: 0.4 })),
   ]
   // Le stesse pagine in tedesco, francese e inglese (/de/eventi/...), ognuna con le sue sorelle
   // nelle altre lingue (hreflang anche nella sitemap, oltre che nell'HTML).
@@ -225,12 +234,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(voci.length ? [{ resto: '', priority: 0.7 }] : []),
       ...conContenuto.map(v => ({ resto: `/${v.slug}`, priority: 0.7 })),
       // pagine delle singole date del tour senza scheda evento (lib/tappe.ts)
-      ...tutteLeTappe().map(x => ({ resto: `/${x.slug}/${x.tappa}`, priority: 0.6 })),
+      ...tutteLeTappe().map(x => ({ resto: `/${x.slug}/${x.tappa}`, priority: 0.6, mod: dataValida(x.aggiunta) })),
     ]
     artisti = pagine.flatMap(p => {
       const lingue = Object.fromEntries((['it', 'de', 'fr', 'en'] as const).map(l => [l, artistiUrlL(l, p.resto)]))
       return (['it', 'de', 'fr', 'en'] as const).map(l => ({
-        url: lingue[l], changeFrequency: 'daily' as const,
+        url: lingue[l], ...((p as { mod?: Date | null }).mod ? { lastModified: (p as { mod?: Date | null }).mod! } : {}), changeFrequency: 'daily' as const,
         priority: l === 'it' ? p.priority : Math.round((p.priority - 0.1) * 10) / 10,
         alternates: { languages: lingue },
       }))
