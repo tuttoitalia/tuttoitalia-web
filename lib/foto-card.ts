@@ -50,6 +50,14 @@ export function fotoNitida(a: ConFoto, _ratio = 1.5): { src: string | null; focu
     : { src: a.thumb!, focus: a.focus_thumb ?? null, grande: false }
 }
 
+/** Taglio automatico di rubriche e tag (02.11.2026, Cirano: «Triple X Fitness, vengono tagliate le facce»):
+ *  prima era sempre il centro; ora sui volti della foto `img` per la proporzione `ratio`, il centro
+ *  solo se della foto non si sa nulla. Il punto scelto a mano nel gestionale (rubrica_pos, tag_pos) vince. */
+export function posizioneAutomatica(a: ConFoto, img: string, ratio: number): string {
+  const f = img === a.image ? a.focus_image : img === a.thumb ? a.focus_thumb : (a.foto_posto_focus?.[img] ?? null)
+  return fotoCard({ image: null, thumb: img, focus_image: null, focus_thumb: f }, ratio).pos || '50% 50%'
+}
+
 /** Foto e object-position per una card di proporzione `ratio`: punto scelto nel gestionale, se no i volti. */
 export function fotoCard(a: ConFoto, ratio: number): { src: string | null; pos: string | null; fr: number | null } {
   // il punto scelto nel gestionale vale sulla foto della card: la copertina (dal 23.10.2026
