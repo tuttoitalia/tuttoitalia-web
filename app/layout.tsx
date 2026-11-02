@@ -5,6 +5,7 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import NewsletterSezione from '@/components/NewsletterSezione'
 import BannerTop from '@/components/BannerTop'
+import Topscroll from '@/components/Topscroll'
 import CookieConsent from '@/components/CookieConsent'
 import ContaBiglietti from '@/components/ContaBiglietti'
 import TracciaEventi from '@/components/TracciaEventi'
@@ -99,6 +100,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(schemaSito())} />
         <LangSync />
         <ScrollInCima />
+        {/* Banner a schermo intero "topscroll" all'apertura (components/Topscroll.tsx): esce
+            solo se c'è una campagna sullo spazio "topscroll", al massimo una volta ogni 8 ore */}
+        <Topscroll />
         {/* Leaderboard sopra la testata (components/BannerTop.tsx), spegnibile per pagina */}
         <BannerTop />
         <Header />
