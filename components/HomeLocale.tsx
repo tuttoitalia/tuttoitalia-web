@@ -244,15 +244,17 @@ function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: 
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
   const destra = latoTesto(img === a.image ? a.focus_image : a.focus_thumb, 2.57) === 'destra'
   return (
-    <section className="bg-night pt-6 pb-0">
-      <div className="container-tt">
-        <div className="mb-4">
-          <span className="inline-block bg-[#ffd400] text-[#1b1b1b] font-cooper font-bold text-[17px] leading-none px-3.5 py-2 rounded">{label}</span>
-        </div>
-      </div>
+    <section className="bg-night pb-0">
       <Link href={`/news/${a.slug}`} className="block relative zoom-foto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img {...imgProps(img, '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" style={posFoto(a, img, 2.57)} />
+        {/* Etichetta sovrapposta in alto sulla foto: la foto arriva fino in cima, niente piu' barra
+            grigio scura sopra (Cirano, 02.11.2026) */}
+        <div className="absolute top-0 left-0 right-0 z-10">
+          <div className="container-tt pt-4 sm:pt-6">
+            <span className="inline-block bg-[#ffd400] text-[#1b1b1b] font-cooper font-bold text-[17px] leading-none px-3.5 py-2 rounded">{label}</span>
+          </div>
+        </div>
         <div className="scrim" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="container-tt pb-8 sm:pb-14">
@@ -471,7 +473,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       </div>
 
       {/* ===== Banner orizzontale dopo il digest (section-32) ===== */}
-      <section className="mt-10 bg-line/60 py-8">
+      <section className="mt-10 bg-line py-8">
         <div className="container-tt">
           <BannerSlot slot="home-mid-1" variant="square" lang={lang} label="top" mezzaAltezza />
         </div>
@@ -543,7 +545,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       )}
 
       {/* ===== Banner dopo la sezione video ===== */}
-      <section className="my-10">
+      <section className="bg-line py-10 my-10">
         <div className="container-tt">
           <BannerSlot slot="home-mid-2" variant="square" lang={lang} label="top" ridotto />
         </div>
@@ -587,7 +589,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       )}
 
       {/* ===== Banner prima della newsletter ===== */}
-      <section className="my-10">
+      <section className="bg-line py-10 my-10">
         <div className="container-tt">
           <BannerSlot slot="home-bottom" variant="square" lang={lang} label="top" ridotto />
         </div>
@@ -597,7 +599,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {blocchi.newsletter && (
       /* Stesse misure di NewsletterSezione: sulle altre pagine il blocco è identico
          e due versioni diverse dello stesso modulo si notano subito. */
-      <section className="bg-night py-16 sm:py-[150px]">
+      <section className="bg-night py-14 sm:py-20">
         <div className="container-tt">
           <div className="max-w-[635px] mx-auto text-center">
             <h2 className="font-cooper font-bold text-white text-[30px] leading-9 sm:text-[48px] sm:leading-[55px] tracking-[-.02em] mb-3 sm:mb-4">{t.nlTitolo}</h2>

@@ -31,7 +31,7 @@ export default function Footer() {
   const linkC = 'text-white/50 hover:text-white/80 text-[17px] leading-[30px]'
 
   return (
-    <footer className="bg-night pt-[60px] sm:pt-[75px] pb-[45px]">
+    <footer className="bg-night pt-10 sm:pt-12 pb-[45px]">
       <div className="container-tt flex flex-col items-center text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-footer.png" alt="tuttoItalia.ch" width={690} height={163} loading="lazy" className="h-14 sm:h-[70px] w-auto mb-10" />
