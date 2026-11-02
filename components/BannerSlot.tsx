@@ -220,9 +220,22 @@ function posizioneDi(slot: string): string {
   return POSIZIONE_GESTIONALE[slot] ?? slot
 }
 
-// Campagne gia' mostrate nella pagina corrente (si azzera cambiando pagina): serve agli spazi
-// "unico", che non devono riproporre lo stesso banner piu' volte nella stessa pagina.
+// Campagne gia' mostrate nella pagina corrente (si azzera cambiando pagina). Dal 02.11.2026 vale per
+// TUTTI gli spazi (Cirano: «due volte lo stesso banner non va bene»): lo stesso inserzionista non esce
+// in due spazi della stessa pagina, nemmeno con due creativi diversi (leaderboard e quadrato). Si
+// riconosce da id, cliente e sito di destinazione. Unica eccezione: il secondo inserto nel testo
+// quando l'ad-server chiede di ripetere il primo (opzione venduta «Lo stesso banner del primo inserto»).
 const mostrate: { pagina: string; ids: Set<string> } = { pagina: '', ids: new Set() }
+function chiaviBanner(b: Banner): string[] {
+  const k = ['id:' + b.id]
+  const cli = (b.cliente || '').trim().toLowerCase()
+  if (cli) k.push('cli:' + cli)
+  try { if (b.clickUrl) k.push('sito:' + new URL(b.clickUrl).hostname.replace(/^www\./, '')) } catch { /* link non valido */ }
+  if (b.imageUrl) k.push('img:' + b.imageUrl)
+  return k
+}
+const giaMostrato = (b: Banner) => chiaviBanner(b).some(k => mostrate.ids.has(k))
+const segnaMostrato = (b: Banner) => chiaviBanner(b).forEach(k => mostrate.ids.add(k))
 // Banner uscito nel primo inserto del testo: il secondo lo ripete (ripeti dall'ad-server, opzione
 // «Lo stesso banner del primo inserto») oppure lo evita (2 banner diversi nello stesso articolo).
 const primoInline: { pagina: string; banner: Banner | null } = { pagina: '', banner: null }
@@ -250,7 +263,7 @@ export default function BannerSlot({
   boxed?: boolean
   /** chiede il banner solo quando lo spazio e' vicino allo schermo: per gli spazi in fondo a pagine lunghe */
   lazy?: boolean
-  /** non ripete una campagna gia' mostrata in un altro spazio della stessa pagina (se non ce n'e' un'altra resta il riempimento) */
+  /** non serve piu': dal 02.11.2026 nessuno spazio ripete un inserzionista gia' mostrato nella pagina */
   unico?: boolean
   /** da tablet in su il creativo non supera il 40% dell'altezza dello schermo invece dell'80%:
    *  i manifesti verticali negli spazi larghi della home erano alti quasi quanto lo schermo */
@@ -316,15 +329,15 @@ export default function BannerSlot({
         if (mostrate.pagina !== pathname) { mostrate.pagina = pathname || ''; mostrate.ids.clear() }
         // Mai una campagna sullo stesso evento della pagina (regola in lib/banner-link.ts).
         const adatti = arr.filter(x => !stessoArgomento(pathname, x.imageUrl, x.clickUrl, x.cliente))
-        let liberi = unico ? adatti.filter(x => !mostrate.ids.has(x.id)) : adatti
-        if (liberi.length === 0) return
         const primo = primoInline.pagina === pathname ? primoInline.banner : null
+        // stesso banner del primo inserto nel testo, se l'ad-server dice di ripeterlo (venduto cosi')
+        if (posizione === 'articolo_inline_2' && primo && adatti.every(x => (x as { ripeti?: boolean }).ripeti)) {
+          const uguale = adatti.find(x => x.imageUrl === primo.imageUrl) || primo
+          setBanner(uguale); return
+        }
+        let liberi = adatti.filter(x => !giaMostrato(x))
+        if (liberi.length === 0) return
         if (posizione === 'articolo_inline_2' && primo) {
-          // stesso banner del primo inserto, se l'ad-server dice di ripeterlo
-          if (liberi.every(x => (x as { ripeti?: boolean }).ripeti)) {
-            const uguale = liberi.find(x => x.imageUrl === primo.imageUrl) || primo
-            mostrate.ids.add(uguale.id); setBanner(uguale); return
-          }
           // altrimenti un banner diverso dal primo, se ce n'e' un altro
           const diversi = liberi.filter(x => x.imageUrl !== primo.imageUrl)
           if (diversi.length) {
@@ -334,7 +347,7 @@ export default function BannerSlot({
         }
         const b = pescaBanner(liberi)
         if (b) {
-          mostrate.ids.add(b.id); setBanner(b)
+          segnaMostrato(b); setBanner(b)
           if (slot === 'articolo-inline-1') { primoInline.pagina = pathname || ''; primoInline.banner = b }
         }
       })

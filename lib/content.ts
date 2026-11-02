@@ -44,6 +44,7 @@ export type Articolo = {
   video: string | null      // URL embeddabile (youtube.com/embed/<id>) normalizzato al load
   /** fotogramma scelto nel gestionale per un nostro video (file su media.tuttoitalia.ch) */
   video_poster?: string | null
+  video_dove?: 'alto' | 'testo' | 'apertura' | 'nessuno' // dove esce il video (lib/video-posto.ts)
   gallery: string[]
   /** fotografi della galleria (slug di content/fotografi.json), scelti o riconosciuti nel gestionale */
   fotografi?: string[]

@@ -27,6 +27,7 @@ import { eventiConArchivio } from '@/lib/eventi'
 import LangMark from '@/components/LangMark'
 import BricioleRubrica from '@/components/BricioleRubrica'
 import VideoVerticali from '@/components/VideoVerticali'
+import { postoVideo } from '@/lib/video-posto'
 import { imgProps, imgCorpo, imgW } from '@/lib/img'
 import { ORG_ID, schemaVideo, ldJson } from '@/lib/schema'
 import { competenzeAutore } from '@/lib/autori-competenze'
@@ -287,6 +288,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     a.foto_size === 'contenuta' ? 'max-h-[720px]' :
     'max-h-[850px]'
   const heroContenuta = a.foto_size === 'contenuta' && a.foto_altezza == null
+  // il video esce una volta sola, nel posto scelto (lib/video-posto.ts, 02.11.2026)
+  const doveVideo = a.video ? postoVideo(a.video_dove, a.video, a.body) : 'nessuno'
   // Altezza scelta nel gestionale (vince sul file foto-layout.json):
   //  - numero: altezza fissa su schermo largo (1440 px), su schermi piu' stretti in proporzione;
   //  - 'auto': la hero prende l'altezza della foto (niente tagli), massimo 850 px.
@@ -432,7 +435,13 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Immagine principale: a tutta pagina (full-bleed) o contenuta nella
               larghezza del contenuto, scelta per-articolo in content/foto-layout.json ===== */}
-      {a.image && (heroContenuta ? (
+      {doveVideo === 'apertura' && a.video ? (
+        <div className="max-w-[1180px] mx-auto px-0 sm:px-10">
+          {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
+            ? <video src={a.video} controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black sm:rounded-md" title={a.title} />
+            : <iframe src={a.video} className="w-full aspect-video border-0 sm:rounded-md" allowFullScreen title={a.title} />}
+        </div>
+      ) : a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img {...imgProps(a.image, '(min-width: 1180px) 1100px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} {...dimHero} />
@@ -469,7 +478,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       )}
 
       {/* ===== Video (se presente) ===== */}
-      {a.video && (
+      {a.video && doveVideo === 'alto' && (
         <div className="max-w-[900px] mx-auto px-4 mt-6">
           {/* un nostro video caricato nel gestionale (file su media.tuttoitalia.ch, 02.11.2026): lettore del browser */}
           {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
