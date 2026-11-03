@@ -182,10 +182,17 @@ export function concorsiAttivi(adesso: Date = new Date()): ConcorsoPubblico[] {
   return tuttiConcorsi().filter(c => eAttivo(c, adesso)).sort((a, b) => chiaveData(a) - chiaveData(b) || a.titolo.localeCompare(b.titolo, 'it'))
 }
 
+/** Per l'archivio conta la data dell'evento, quella mostrata nella riga; poi estrazione e chiusura (Cirano, 03.11.2026:
+ *  Pausini a Ginevra il 1° novembre finiva sotto Nek di aprile perche' si ordinava per estrazione). */
+function chiaveArchivio(c: ConcorsoPubblico): number {
+  const v = [ms(c.data_evento ? `${c.data_evento}T12:00:00Z` : null), ms(c.data_estrazione), ms(c.data_fine)].find(x => !Number.isNaN(x))
+  return v ?? Number.MAX_SAFE_INTEGER
+}
+
 /** Concorsi finiti (chiusi, estratti, pubblicati scaduti), dal piu' recente. */
 export function concorsiTerminati(adesso: Date = new Date()): ConcorsoPubblico[] {
   return tuttiConcorsi().filter(c => !eAttivo(c, adesso)).sort((a, b) => {
-    const ka = chiaveData(a), kb = chiaveData(b)
+    const ka = chiaveArchivio(a), kb = chiaveArchivio(b)
     // senza nessuna data in fondo; il resto dal piu' recente
     if (ka === kb) return a.titolo.localeCompare(b.titolo, 'it')
     if (ka === Number.MAX_SAFE_INTEGER) return 1
