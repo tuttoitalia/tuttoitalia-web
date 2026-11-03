@@ -12,7 +12,7 @@ const pixelUtili = (f: Focus | null | undefined, ratio: number) => (f && f.w && 
 type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'> & Partial<Pick<Articolo, 'card_focus' | 'foto_pos_y' | 'foto_posto' | 'foto_posto_focus' | 'foto_posti'>>
 
 /** Posti con il punto scelto a mano nella finestra «Foto e video» (foto_meta.posti, 02.11.2026). */
-export type PostoManuale = 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'un16' | 'un1'
+export type PostoManuale = 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'un16' | 'un1'
 /** object-position scelto a mano per quel posto, se c'e': vince sul taglio automatico. */
 export const posManuale = (a: Partial<Pick<Articolo, 'foto_posti'>>, k: PostoManuale): string | null => a.foto_posti?.[k] || null
 

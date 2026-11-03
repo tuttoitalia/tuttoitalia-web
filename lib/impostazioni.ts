@@ -65,7 +65,7 @@ type Impostazioni = {
   scorciatoie?: Partial<Record<Lang, VoceLink[]>>
   pagineSito?: { voci?: Partial<Record<Lang, VoceLink[]>>; nuove?: PaginaNuova[] }
   menu?: Partial<Record<Lang, VoceMenu[]>>
-  home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome>; quantita?: Partial<QuantitaHome>; titoliBrevi?: boolean }
+  home?: { rubriche?: Partial<Record<Lang, string[]>>; blocchi?: Partial<BlocchiHome>; quantita?: Partial<QuantitaHome>; titoliBrevi?: boolean; aperturaMobile?: number }
   speciali?: Speciale[]
   pagine?: Record<string, { bannerTop?: boolean }>
   appuntamenti?: Appuntamento[]
@@ -114,6 +114,15 @@ export function titoliBrevi(): boolean {
 /** Titolo da mostrare in un posto stretto: il breve se acceso e scritto, altrimenti quello intero. */
 export function titoloStretto(a: { title: string; titolo_breve?: string }): string {
   return titoliBrevi() && a.titolo_breve ? a.titolo_breve : a.title
+}
+
+/** Proporzione (larghezza / altezza) della notizia d'apertura sul telefono, scelta nella Regia del sito
+ *  o nell'editor (sito_impostazioni.home.aperturaMobile, 03.11.2026). Prima era 4:5 (0,8), troppo alta:
+ *  senza impostazione e' quadrata. Stessi limiti del gestionale (src/lib/sito-impostazioni.ts). */
+export const APERTURA_MOBILE_DEFAULT = 1
+export function aperturaMobile(): number {
+  const v = Number(I.home?.aperturaMobile)
+  return Number.isFinite(v) && v > 0 ? Math.max(0.8, Math.min(4 / 3, v)) : APERTURA_MOBILE_DEFAULT
 }
 
 export function blocchiHome(): BlocchiHome {

@@ -197,11 +197,13 @@ function convert(r) {
     ...(() => {
       const o = {}, n = v => Math.max(0, Math.min(100, Math.round(Number(v))))
       for (const [k, v] of Object.entries(r.foto_meta?.posti || {})) {
-        if (!['apertura', 'regione', 'riga', 'mini', 'card', 'un16', 'un1'].includes(k)) continue
+        if (!['apertura', 'apertura_m', 'regione', 'riga', 'mini', 'card', 'un16', 'un1'].includes(k)) continue
         if (v && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)) && v.x !== null && v.y !== null) o[k] = `${n(v.x)}% ${n(v.y)}%`
       }
       return Object.keys(o).length ? { foto_posti: o } : {}
     })(),
+    // notizia d'apertura sul telefono ingrandita con + e − nel gestionale (foto_meta.piccola.zoom_m, 1-3, 03.11.2026)
+    ...(Number(r.foto_meta?.piccola?.zoom_m) > 1 ? { apertura_zoom_m: Math.min(3, Number(r.foto_meta.piccola.zoom_m)) } : {}),
     ...(Number(r.foto_meta?.card?.alza_rel) ? { card_alza_rel: Math.max(-40, Math.min(40, Math.round(Number(r.foto_meta.card.alza_rel)))) } : {}),
   }
 }

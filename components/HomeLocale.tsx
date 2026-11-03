@@ -17,7 +17,7 @@ import { stileFoto, latoTesto, posizioneVerticale, type Focus } from '@/lib/foto
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
-import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, schermoRubrica } from '@/lib/impostazioni'
+import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, schermoRubrica, aperturaMobile } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 import { conFotoPosto, posManuale } from '@/lib/foto-card'
@@ -150,28 +150,39 @@ function fotoMini(art: Articolo, ratio: number): { src: string; pos?: { objectPo
 
 // Notizia principale, disposizione «Orizzontale» (27.10.2026). Da tablet in su: foto 4:3 a
 // sinistra, rubrica, titolo intero, sottotitolo e «Leggi l'articolo» a destra. Sul telefono resta
-// lo stile B (foto 4:5 con il titolo sopra, sfocatura dietro al testo). Una sola immagine per
+// lo stile B (foto con il titolo sopra, sfocatura dietro al testo). Una sola immagine per
 // tutte e due: il ritaglio cambia con la proporzione (--pm telefono, --pd tablet e computer).
+// Sul telefono (03.11.2026) la card era 4:5, troppo alta: la proporzione si sceglie nel gestionale
+// (sito_impostazioni.home.aperturaMobile, di serie quadrata); punto e ingrandimento hanno un posto
+// loro, «Apertura sul telefono» nella finestra Foto e video (foto_meta.posti.apertura_m, piccola.zoom_m).
 function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const a = conFotoPosto(art, 'apertura') // copertina o hero, scelta nel gestionale
   const src = a.thumb || a.image
   const cat = a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
   const f = src === a.image ? a.focus_image : a.focus_thumb
   const fr = f && f.w && f.h ? f.w / f.h : null
-  const sizes = [sizesCover(fr, 4 / 3, [['(min-width: 1320px)', 720, 'px'], ['(min-width: 768px)', 56, 'vw']]), sizesCover(fr, 0.85, [[null, 100, 'vw']])].join(', ')
+  const sizes = [sizesCover(fr, 4 / 3, [['(min-width: 1320px)', 720, 'px'], ['(min-width: 768px)', 56, 'vw']]), sizesCover(fr, aperturaMobile(), [[null, 100, 'vw']], Math.max(1.05, art.apertura_zoom_m ?? 1))].join(', ')
   const man = posManuale(art, 'apertura') // punto scelto a mano nella finestra Foto e video (02.11.2026)
   const pos = (r: number) => man ?? posFoto(a, src, r)?.objectPosition ?? 'center 18%'
+  const rM = aperturaMobile()
+  const posM = posManuale(art, 'apertura_m') ?? pos(rM)
+  const zoomM = (art.apertura_zoom_m ?? 1) > 1 ? Math.min(3, art.apertura_zoom_m as number) : null
   return (
     // data-no-zona: la notizia d'apertura la sceglie la redazione e si vede a tutti, anche se e'
     // «Solo per una zona» (components/ZoneNotizie.tsx la nascondeva a chi e' fuori zona, 27.10.2026)
     <Link data-no-zona href={`/news/${a.slug}`} className="group relative block md:grid md:grid-cols-[1.25fr_1fr] md:gap-8 lg:gap-10 md:items-center">
       <span className="relative block zoom-foto !rounded-[20px] md:!rounded-[18px]">
         {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-            className="w-full aspect-[4/5] sm:aspect-[5/6] md:aspect-[4/3] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)]"
-            style={{ '--pm': pos(0.85), '--pd': pos(4 / 3), objectPosition: 'var(--po)' } as CSSProperties} />
-        ) : <span className="block w-full aspect-[4/5] md:aspect-[4/3] bg-night" />}
+          // zoom sul telefono: la cornice ingrandisce attorno al punto scelto (come la hero con zoom,
+          // object-position piu' scale con lo stesso punto come origine); da tablet in su niente zoom
+          <span className="block [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none]"
+            style={{ '--pm': posM, ...(zoomM ? { '--zm': `scale(${zoomM})` } : {}) } as CSSProperties}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
+              className="w-full aspect-[var(--arm)] md:aspect-[4/3] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)]"
+              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': pos(4 / 3), objectPosition: 'var(--po)' } as CSSProperties} />
+          </span>
+        ) : <span className="block w-full aspect-[var(--arm)] md:aspect-[4/3] bg-night" style={{ '--arm': rM.toFixed(4) } as CSSProperties} />}
         {/* Telefono: sfocatura e sfumatura dietro al titolo (27.10.2026), come prima */}
         <span className="md:hidden absolute inset-0 pointer-events-none backdrop-blur-[14px] backdrop-saturate-[.9] [mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)] [-webkit-mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)]" />
         <span className="md:hidden absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(0,0,0,.85)_0%,rgba(0,0,0,.6)_35%,rgba(0,0,0,0)_65%)]" />
