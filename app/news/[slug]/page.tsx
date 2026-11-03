@@ -658,7 +658,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           <aside id="correlati-col" className="lg:pl-[30px] lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)]">
             {rel.length > 0 && (
               <>
-                <div className="border-t-4 border-line pt-4 mb-4">
+                <div className="mb-4">{/* senza la riga grigia sopra (Cirano, 03.11.2026) */}
                   <span className="uppercase-cat !no-underline text-adlabel">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
                 </div>
                 {/* Prima notizia in grande con pannello «vetro», poi elenco numerato con la rubrica in una
