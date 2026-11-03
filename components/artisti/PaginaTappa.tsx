@@ -302,7 +302,7 @@ export default function PaginaTappa({ slug, tappa: slugT, lang = 'it' }: { slug:
                 className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full bg-[#0a7343] text-white font-sans font-extrabold text-[16px] hover:bg-[#085c36]">{s.biglietti} <IcEsterno size={16} /></a>
             ) : t.passata ? (
               <Link href={`${artistiPathL(lang, `/${a.slug}`)}#date`}
-                className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-extrabold text-[15px] hover:bg-black">{s.prossime(n)}</Link>
+                className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-extrabold text-[15px] hover:bg-black dark:hover:bg-white">{s.prossime(n)}</Link>
             ) : a.sitoWeb && r.stato !== 'annullata' ? (
               <a href={a.sitoWeb} target="_blank" rel="noopener noreferrer nofollow"
                 className="flex items-center justify-center gap-2 h-[52px] px-5 rounded-full border border-ink text-ink font-sans font-extrabold text-[15px] hover:bg-ink hover:text-[rgb(var(--bg))]">{s.bigliettiUfficiali(n)} <IcEsterno size={16} /></a>

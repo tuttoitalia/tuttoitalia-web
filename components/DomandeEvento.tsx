@@ -293,7 +293,7 @@ function DomandaPrivata({ titolo, dataEvento, membro, pagina, lang, td, premium 
       <div className="flex justify-end">
         <button type="button" onClick={invia} disabled={!pronto || invio}
           className={premium
-            ? 'h-[42px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] px-5 disabled:opacity-40 hover:bg-black transition-colors'
+            ? 'h-[42px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] px-5 disabled:opacity-40 hover:bg-black dark:hover:bg-white transition-colors'
             : 'rounded-full bg-primary text-white font-sans text-[14px] px-5 py-2 disabled:opacity-50 hover:bg-primary/90 transition-colors'}>
           {invio ? td.invio : td.invia}
         </button>

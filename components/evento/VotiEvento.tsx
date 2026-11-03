@@ -174,7 +174,7 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
         <div className="mt-5">
           {!membro ? (
             <>
-              <button type="button" onClick={() => apri('registra')} className="w-full h-[44px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] hover:bg-black transition-colors">★ {t.vota}</button>
+              <button type="button" onClick={() => apri('registra')} className="w-full h-[44px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] hover:bg-black dark:hover:bg-white transition-colors">★ {t.vota}</button>
               <p className="font-sans text-[12.5px] text-meta text-center mt-2">{t.serve} <button type="button" onClick={() => apri('login')} className="underline underline-offset-2 hover:text-ink">{t.accedi}</button></p>
             </>
           ) : (
@@ -194,7 +194,7 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
               {stato === 'err' && <p role="alert" className="font-sans text-[13px] text-primary mt-1.5">{msg}</p>}
               {stato === 'ok' && <p role="status" className="font-sans text-[13px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] mt-1.5">{t.grazie}</p>}
               <button type="button" onClick={() => invia('POST')} disabled={stato === 'invio'}
-                className="mt-2.5 w-full h-[42px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] hover:bg-black disabled:opacity-60">
+                className="mt-2.5 w-full h-[42px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] hover:bg-black dark:hover:bg-white disabled:opacity-60">
                 {dati.mio ? t.aggiorna : t.salva}
               </button>
               {dati.mio && <button type="button" onClick={() => invia('DELETE')} disabled={stato === 'invio'} className="mt-2 w-full font-sans text-[12.5px] text-meta underline underline-offset-2 hover:text-ink">{t.togli}</button>}

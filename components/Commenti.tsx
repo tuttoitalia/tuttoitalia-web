@@ -153,7 +153,7 @@ export default function Commenti({ slug, lang: langProp, card }: { slug: string;
                 <div className="flex items-center gap-2.5">
                   <span aria-hidden className="w-10 h-10 flex-none rounded-full border border-dashed border-[#cfc9bc] bg-[#f4f2ed] dark:bg-white/5 flex items-center justify-center font-sans font-bold text-[13px] text-meta">?</span>
                   <button type="button" onClick={() => apri('registra')} className="flex-1 min-w-0 h-11 rounded-full border border-line bg-[#f4f2ed] dark:bg-white/5 px-[18px] text-left font-sans text-[15px] text-meta hover:border-ink truncate">{t.scrivi}</button>
-                  <button type="button" onClick={() => apri('registra')} className="hidden sm:inline-flex h-11 items-center rounded-full bg-ink text-[rgb(var(--bg))] px-5 font-sans font-bold text-[14px] hover:bg-black">{t.invia}</button>
+                  <button type="button" onClick={() => apri('registra')} className="hidden sm:inline-flex h-11 items-center rounded-full bg-ink text-[rgb(var(--bg))] px-5 font-sans font-bold text-[14px] hover:bg-black dark:hover:bg-white">{t.invia}</button>
                 </div>
                 <p className="font-sans text-[12.5px] text-meta mt-2 sm:ml-[50px]">
                   {t.serve} <button type="button" onClick={() => apri('registra')} className="underline underline-offset-2 text-ink">{t.registrati}</button> {t.o} <button type="button" onClick={() => apri('login')} className="underline underline-offset-2 text-ink">{t.login}</button>
@@ -321,7 +321,7 @@ export function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci,
           </span>
         ) : <span />}
         <button type="button" onClick={invia} disabled={!testo.trim() || invio}
-          className="shrink-0 h-[40px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] px-5 disabled:opacity-40 hover:bg-black transition-colors">
+          className="shrink-0 h-[40px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] px-5 disabled:opacity-40 hover:bg-black dark:hover:bg-white transition-colors">
           {t.invia}
         </button>
       </div>
