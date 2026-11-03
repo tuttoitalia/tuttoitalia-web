@@ -6,7 +6,7 @@
 // tenere uguali): collegamenti fra traduzioni, stessa firma della galleria, oppure lingue diverse con
 // almeno meta' delle foto in comune e date entro 60 giorni (mai due articoli della stessa lingua).
 import { tuttiArticoli, traduzioniDi, type Articolo } from '@/lib/content'
-import { tutteGallerie } from '@/lib/gallerie'
+import { tutteGallerie, galleriaInLingua } from '@/lib/gallerie'
 import { cittaSvizzere } from '@/lib/tag-norm'
 import { eventiConArchivio, type Evento } from '@/lib/eventi'
 import { paroleFoto } from '@/lib/foto-meta'
@@ -167,13 +167,15 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
       ...(l.some(x => x.galleria_sempre) ? { sempre: true } : {}),
     }
   })
+  // gallerie senza articolo: le 5 del vecchio sito (solo italiano) e quelle create nel gestionale (4 lingue)
   const vecchie: VoceFoto[] = tutteGallerie().map(g => ({
-    chiave: `g:${g.slug}`, titolo: g.titolo, href: `/foto/${g.slug}`, copertina: g.copertina, numero: g.foto.length,
+    chiave: `g:${g.slug}`, titolo: galleriaInLingua(g, lang).titolo, href: galleriaInLingua(g, lang).href, copertina: g.copertina, numero: g.foto.length,
     data: g.data, anno: g.data ? g.data.slice(0, 4) : null, categoria: null,
     tag: (g.parole || []).slice(0, 6).map(p => ({ name: p, slug: '' })),
     citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, lang),
     parole: paroleGalleria(g.foto),
     extra: g.foto.slice(1, 3),
+    ...(g.visibilita === 'sempre' ? { sempre: true } : {}),
   }))
   // una foto sola non e' una galleria (di solito e' la locandina): sul sito si mostrano solo da 2 in su
   const out = [...articoli, ...vecchie].filter(v => v.numero >= 2).sort((x, y) => String(y.data || '').localeCompare(String(x.data || '')))
@@ -263,14 +265,19 @@ function pagine(): Map<string, PaginaGalleria> {
       })
     }
   }
-  // gallerie del vecchio sito (solo italiano)
+  // gallerie senza articolo: quelle del vecchio sito solo in italiano, quelle del gestionale in tutte e 4 le lingue
   for (const g of tutteGallerie()) {
     if (g.foto.length < 2) continue
-    out.set(`it:${g.slug}`, {
-      lang: 'it', slug: g.slug, titolo: g.titolo, sottotitolo: g.descrizione, foto: g.foto, data: g.data,
-      citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, 'it'), tag: (g.parole || []).slice(0, 8).map(p => ({ name: p, slug: '' })),
-      categoria: null, articolo: null, eventoId: g.eventoId, copertina: g.copertina, fotografo: g.fotografo, fotografi: [], lingue: { it: `/foto/${g.slug}` },
-    })
+    const lingueG: L4[] = g.gestionale ? ['it', 'de', 'fr', 'en'] : ['it']
+    const lingue = Object.fromEntries(lingueG.map(l => [l, galleriaInLingua(g, l).href])) as Partial<Record<L4, string>>
+    for (const l of lingueG) {
+      const t = galleriaInLingua(g, l)
+      out.set(`${l}:${g.slug}`, {
+        lang: l, slug: g.slug, titolo: t.titolo, sottotitolo: t.descrizione, foto: g.foto, data: g.data,
+        citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, l), tag: (g.parole || []).slice(0, 8).map(p => ({ name: p, slug: '' })),
+        categoria: null, articolo: null, eventoId: g.eventoId, copertina: g.copertina, fotografo: g.fotografo || (g.fotografi || []).map(f => fotografoBySlug(f)?.nome).filter(Boolean).join(', ') || null, fotografi: (g.fotografi || []).filter(f => fotografoBySlug(f)), lingue,
+      })
+    }
   }
   _pagine = out
   return out

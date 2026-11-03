@@ -37,7 +37,7 @@ import DomandeEvento from '@/components/DomandeEvento'
 import VotiEvento from '@/components/evento/VotiEvento'
 import SchedeDomande from '@/components/evento/SchedeDomande'
 import AvvisoArtista from '@/components/eventi/AvvisoArtista'
-import { galleriePerEvento, dataGalleria } from '@/lib/gallerie'
+import { galleriePerEvento, dataGalleria, galleriaInLingua } from '@/lib/gallerie'
 import { imgProps } from '@/lib/img'
 import { faqEvento } from '@/lib/faq'
 import LinkBreve from '@/components/LinkBreve'
@@ -542,13 +542,13 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
             {gallerieEvento.map(g => (
               <section key={g.slug} aria-label={TITOLO_GALLERIA[lang]} className="mt-14">
                 <div className="bordered-title"><h2 className="bt-heading">{TITOLO_GALLERIA[lang]}</h2></div>
-                <Link href={`/foto/${g.slug}`} className="group grid sm:grid-cols-[minmax(0,320px)_1fr] gap-5 items-center">
+                <Link href={galleriaInLingua(g, lang).href} className="group grid sm:grid-cols-[minmax(0,320px)_1fr] gap-5 items-center">
                   <div className="aspect-[4/3] overflow-hidden rounded-xl bg-line/50">
                     {g.copertina && /* eslint-disable-next-line @next/next/no-img-element */
                       <img {...imgProps(g.copertina, '(min-width:640px) 320px, 100vw', [480, 640])} alt={g.titolo} loading="lazy" className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" />}
                   </div>
                   <div>
-                    <p className="card-title group-hover:text-primary">{g.titolo}</p>
+                    <p className="card-title group-hover:text-primary">{galleriaInLingua(g, lang).titolo}</p>
                     <p className="font-sans text-[15px] text-corpo mt-1">{[dataGalleria(g.data), `${g.foto.length} ${FOTO[lang]}`].filter(Boolean).join(' · ')}</p>
                     <p className="font-sans text-[15px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] font-semibold mt-2">{GUARDA[lang]} ›</p>
                   </div>

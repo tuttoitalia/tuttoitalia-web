@@ -19,6 +19,14 @@ export type Galleria = {
   copertina: string | null
   foto: string[]
   parole: string[]
+  /** creata nel gestionale senza articolo («Crea galleria», tabella web_gallerie): esce in tutte e 4 le lingue */
+  gestionale?: boolean
+  /** slug dei fotografi (content/fotografi.json) */
+  fotografi?: string[]
+  /** pagina Foto: auto (10 foto o piu'), sempre, mai (le «mai» qui non arrivano) */
+  visibilita?: 'auto' | 'sempre' | 'mai'
+  /** titolo e descrizione tradotti da scripts/gallerie-gestionale.mjs */
+  traduzioni?: Partial<Record<'de' | 'fr' | 'en', { titolo: string; descrizione: string | null }>>
 }
 
 let cache: Galleria[] | null = null
@@ -28,7 +36,20 @@ export function tutteGallerie(): Galleria[] {
   try {
     cache = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'gallerie.json'), 'utf-8')) as Galleria[]
   } catch { cache = [] }
+  // piu' quelle create nel gestionale (scripts/gallerie-gestionale.mjs); quelle scelte «Mai» restano fuori dal sito
+  try {
+    const nuove = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'gallerie-gestionale.json'), 'utf-8')) as Galleria[]
+    const slug = new Set(cache.map(g => g.slug))
+    cache = [...cache, ...nuove.filter(g => g.visibilita !== 'mai' && !slug.has(g.slug))]
+  } catch { /* file assente: solo le gallerie del vecchio sito */ }
   return cache
+}
+
+/** Titolo, descrizione e percorso della galleria nella lingua della pagina (italiano se manca la traduzione). */
+export function galleriaInLingua(g: Galleria, lang: string): { titolo: string; descrizione: string | null; href: string } {
+  const t = lang !== 'it' ? g.traduzioni?.[lang as 'de' | 'fr' | 'en'] : undefined
+  const pref = g.gestionale && lang !== 'it' ? `/${lang}` : ''
+  return { titolo: t?.titolo || g.titolo, descrizione: t ? t.descrizione : g.descrizione, href: `${pref}/foto/${g.slug}` }
 }
 
 export const galleriaBySlug = (slug: string) => tutteGallerie().find(g => g.slug === slug)
