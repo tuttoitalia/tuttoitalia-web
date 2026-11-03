@@ -211,12 +211,12 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
 
       {!cercando ? (
         <>
-          <p className="font-sans text-[14px] text-meta mt-4" aria-live="polite">{quanteG(lista.length)} · {fmt(fotoTrovate)} {t.foto}</p>
+          {/* via il conteggio «150 gallerie · 2984 foto» e la riga sopra il primo anno (Cirano, 03.11.2026) */}
           <div id="elenco-foto" className="scroll-mt-[calc(var(--hdr-h,64px)+80px)]" />
           {perAnno.map(([a, l], gi) => {
             const viste = anno ? l.slice(0, quante) : l.slice(0, PER_ANNO)
             return (
-              <section key={a} aria-labelledby={`anno-${a}`} className="mt-8 pt-3 border-t-[1.5px] border-ink">
+              <section key={a} aria-labelledby={`anno-${a}`} className={gi === 0 ? 'mt-6' : 'mt-8 pt-3 border-t-[1.5px] border-ink'}>
                 <div className="flex items-baseline gap-3">
                   <h2 id={`anno-${a}`} className="font-barlow font-bold text-ink text-[32px] sm:text-[36px] leading-none tabular-nums">{a}</h2>
                   <span className="font-barlow font-semibold uppercase tracking-[.07em] text-[14px] text-meta">{quanteG(l.length)}</span>
