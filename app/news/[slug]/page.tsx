@@ -474,7 +474,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               alzato di 15px, e si rimpicciolisce fino al 50% verso il centro
               seguendo lo scroll (vedi BannerAgganciato) ===== */}
       <BannerAgganciato>
-        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
+        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed nienteHouse />
       </BannerAgganciato>
 
       {/* «In breve» sotto il banner (Cirano, 02.11.2026) */}
