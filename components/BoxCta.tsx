@@ -19,6 +19,14 @@ const T: Record<Lang, { evento: string; prodotto: string; prevendita: string; ac
 }
 const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
 
+// «Biglietti» (Cirano, 03.11.2026): niente piu' «Dettagli evento», il bottone apre la scheda
+// dell'evento sul sito, dove c'e' la prevendita. Solo se la data non ha una scheda si va dritti
+// alla prevendita (e solo li' si conta il clic: sulla scheda lo conta il suo bottone).
+function vaiA(scheda: string | null, prevendita?: string | null, evento?: string): Record<string, string> {
+  if (scheda) return { href: scheda }
+  return { href: prevendita || '#', target: '_blank', rel: 'noopener sponsored', ...attrBiglietti(evento && evento !== 'box' ? evento : null, 1, 'articolo') }
+}
+
 function dataLunga(iso: string, lang: Lang) {
   const d = new Date(iso + 'T12:00:00')
   if (isNaN(d.getTime())) return iso
@@ -43,6 +51,8 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
   }
   if (!url && !ev) return null
 
+  // il bottone porta alla scheda dell'evento, dove ci sono i biglietti (Cirano, 03.11.2026)
+  const scheda = ev && !ev.passato && ev.slug ? eventoUrl(ev.slug) : null
   const etichetta = box.bottone || (box.tipo === 'evento' ? t.prevendita : t.acquista)
 
   // Telefono: anche la data singola come biglietto strappato, come i box con più date
@@ -85,9 +95,9 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
             {t.soldOut}
           </span>
         </div>
-      ) : url && (
+      ) : (scheda || url) && (
         <div className="mt-4 flex justify-center">
-          <a href={url} target="_blank" rel="noopener sponsored"
+          <a {...vaiA(scheda, url)}
             className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-center font-cooper font-semibold text-[12px] leading-4 text-white hover:opacity-90 transition-opacity">
             {box.tipo === 'evento' ? <IcoBiglietto /> : <IcoCarrello />}
             {etichetta}
@@ -95,11 +105,6 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
         </div>
       )}
 
-      {ev && !ev.passato && (
-        <a href={eventoUrl(ev.slug)} className="mt-2.5 block text-center text-[12px] text-meta hover:text-primary hover:underline underline-offset-2 transition-colors">
-          {t.dettagli} →
-        </a>
-      )}
       </div>
       {ev?.mediaPartner && <TarghettaMP />}
     </div>
@@ -133,14 +138,12 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
             </div>
             {e.soldOut ? (
               <span className="mt-2 ml-[23px] inline-block rounded-full border border-line px-3 py-1 font-cooper font-semibold text-[12px] text-adlabel">{t.soldOut}</span>
-            ) : e.ticketUrl ? (
-              <a href={e.ticketUrl} target="_blank" rel="noopener sponsored" {...attrBiglietti(e.id !== 'box' ? e.id : null, 1, 'articolo')}
+            ) : e.slug || e.ticketUrl ? (
+              <a {...vaiA(e.slug ? eventoUrl(e.slug) : null, e.ticketUrl, e.id)}
                 className="mt-2 ml-[23px] inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 font-cooper font-semibold text-[12px] text-white hover:opacity-90 transition-opacity">
                 <IcoBiglietto />{t.biglietti}
               </a>
             ) : null}
-            {/* la scheda della data c'e' sempre, anche sotto il bottone dei biglietti */}
-            <a href={eventoUrl(e.slug)} className="mt-1.5 ml-[23px] block w-fit text-[12px] text-meta hover:text-primary hover:underline underline-offset-2 transition-colors">{t.dettagli} →</a>
           </li>
         ))}
       </ul>
@@ -206,8 +209,8 @@ function BigliettiMobile({ eventi, lang, titolo, mp, etichetta }: { eventi: Even
               <div className="flex-none flex items-center pr-3">
                 {e.soldOut ? (
                   <span className="rounded-full border border-line px-2.5 py-1 font-cooper font-semibold text-[11px] text-adlabel">{t.soldOut}</span>
-                ) : e.ticketUrl ? (
-                  <a href={e.ticketUrl} target="_blank" rel="noopener sponsored" {...attrBiglietti(e.id !== 'box' ? e.id : null, 1, 'articolo')} aria-label={`${t.biglietti}: ${e.city || e.venue || ''} ${dataLunga(e.date!, lang)}`}
+                ) : e.slug || e.ticketUrl ? (
+                  <a {...vaiA(e.slug ? eventoUrl(e.slug) : null, e.ticketUrl, e.id)} aria-label={`${t.biglietti}: ${e.city || e.venue || ''} ${dataLunga(e.date!, lang)}`}
                     className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center hover:opacity-90 transition-opacity">
                     <IcoBiglietto grande />
                   </a>
@@ -217,7 +220,7 @@ function BigliettiMobile({ eventi, lang, titolo, mp, etichetta }: { eventi: Even
           )
         })}
       </ul>
-      {eventi.some(e => e.ticketUrl && !e.soldOut) && <p className="mt-2.5 text-[12.5px] text-meta">{SUGG[lang] || SUGG.it}</p>}
+      {eventi.some(e => e.ticketUrl && !e.soldOut && !e.slug) && <p className="mt-2.5 text-[12.5px] text-meta">{SUGG[lang] || SUGG.it}</p>}
     </div>
   )
 }
