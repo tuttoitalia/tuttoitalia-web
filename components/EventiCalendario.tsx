@@ -300,8 +300,10 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
         </a>
       </div>
 
-      {/* ===== BARRA DI RICERCA (resta in vista) ===== */}
-      <div className="sticky top-[calc(var(--hdr-h,72px)+6px)] z-30 container-tt mt-2.5">
+      {/* ===== BARRA DI RICERCA (resta in vista) =====
+          Attaccata sotto il menu, senza spazio in cui si vedono passare gli eventi: fascia color
+          pagina dietro la barra (Cirano, 03.11.2026) */}
+      <div className="sticky top-[var(--hdr-h,72px)] z-30 container-tt mt-1 pt-1.5 pb-2 bg-[rgb(var(--bg))]">
         <div className="bg-card/95 backdrop-blur border border-line rounded-[16px] sm:rounded-[18px] p-1.5 sm:p-[5px] flex items-center gap-1.5 sm:gap-2 shadow-[0_6px_20px_rgba(0,0,0,.05)]">
           <div className="relative flex-1 min-w-0">
             {/* campo bianco con bordo e lente verde, come la ricerca del gestionale (21.10.2026) */}
