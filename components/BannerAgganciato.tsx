@@ -42,7 +42,6 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     let dyFull = 0     // spostamento verticale finale (scende sotto il menu)
     let skyEl: HTMLElement | null = null  // skyscraper: ultimo elemento della colonna correlati
     let colRef: HTMLElement | null = null  // colonna "Articoli correlati": le si lascia spazio sopra quando il banner si aggancia
-    let dockH = 0  // altezza del banner da agganciato (valore fisso): spazio da riservare sopra i correlati
     // Cornice grigia del banner: da agganciato si STRINGE attorno al creativo (niente
     // fasce grigie ai lati), cosi' il creativo occupa quasi tutta la larghezza della
     // colonna con solo un piccolo margine (13.10.2026).
@@ -146,17 +145,6 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         const sopra = creativo.getBoundingClientRect().top - outer.getBoundingClientRect().top
         outer.style.top = `${Math.round(hdr - sopra)}px`
       } else outer.style.top = ''
-      // Altezza del banner DA AGGANCIATO, misurata una volta (con cornice allargata e scala finali):
-      // è il valore FISSO da riservare sopra gli "Articoli correlati". Prima la riserva usava la
-      // distanza viva banner/colonna, che scrollando cresceva all'infinito e allungava la pagina
-      // (il sito «scrollava tutto giù» / si bloccava, Cirano 03.11.2026).
-      if (colRef && sFull < 1) {
-        if (cornice && corniceW1 < corniceW0) cornice.style.width = `${corniceW1}px`
-        banner.style.transform = `translate(${dxFull}px, ${dyFull}px) scale(${sFull})`
-        dockH = Math.round(banner.getBoundingClientRect().height) + 14
-        banner.style.transform = 'none'
-        if (cornice) cornice.style.width = ''
-      } else { dockH = 0; if (colRef) colRef.style.paddingTop = '' }
       applica()
     }
 
@@ -185,10 +173,16 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
       // e copriva i banner e i link che ci scorrevano sotto.
       banner.style.pointerEvents = op > 0.05 ? 'auto' : 'none'
-      // Spazio sopra gli "Articoli correlati": la colonna scende di una quota FISSA (l'altezza del
-      // banner agganciato) in proporzione a quanto il banner si è agganciato (p). Valore limitato,
-      // non dipende dallo scroll, quindi non allunga la pagina (Cirano, 03.11.2026).
-      if (colRef) colRef.style.paddingTop = p > 0 && dockH > 0 ? `${(dockH * p).toFixed(1)}px` : ''
+      // Spazio sopra gli "Articoli correlati": la colonna scende esattamente di quanto il banner
+      // agganciato le entra sopra, così non li copre. Guardie: solo quando il banner è agganciato
+      // (p alto) e la colonna è ancora in cima allo schermo (cr.top > -40), con un tetto, così la
+      // pagina non si allunga all'infinito scrollando (Cirano, 03.11.2026).
+      if (colRef) {
+        const cr = colRef.getBoundingClientRect()
+        const giu = banner.getBoundingClientRect().bottom - cr.top
+        const riserva = p > 0.15 && cr.top > -40 && giu > 0 ? Math.min(giu + 12, 900) : 0
+        colRef.style.paddingTop = riserva ? `${Math.round(riserva)}px` : ''
+      }
     }
 
     const onScroll = () => {
@@ -245,7 +239,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     // pagina, rimpicciolito) usciva oltre il bordo destro dello schermo e allargava
     // tutta la pagina (scorrimento orizzontale, linea rossa piu' lunga dell'header).
     // clip, a differenza di hidden, non rompe lo sticky.
-    <div ref={outerRef} className="banner-agg-wrap pointer-events-none sticky top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6 overflow-x-clip">
+    <div ref={outerRef} className="banner-agg-wrap pointer-events-none lg:sticky lg:top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6 overflow-x-clip">
       {/* Senza sfondo (21.10.2026): la cornice ora e' larga quanto il banner e uno sfondo pieno
           copriva la foto dell'articolo accanto. Clic solo sulla cornice, non sull'area vuota.
           origin alto-sinistra per ancorare l'angolo durante la morph. */}

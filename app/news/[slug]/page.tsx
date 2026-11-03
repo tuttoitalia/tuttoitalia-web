@@ -570,8 +570,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   : evAuto.length === 1 ? <BoxCta box={{ tipo: 'evento', evento_id: evAuto[0].id }} lang={a.lang} />
                   : <BoxEventiMulti eventi={evAuto} lang={a.lang} />}
                 </div>
-                {/* skyscraper 300x600 sotto il box: bordo destro allineato a «Salva articolo», si estende a sinistra */}
-                <SkyscraperSinistra sticky={false} className="mt-6 w-0 min-w-full flex min-[1500px]:justify-end">
+                {/* skyscraper 300x600 sotto il box: bordo destro allineato a «Salva articolo», si estende a sinistra. Nascosto su mobile (Cirano, 03.11.2026) */}
+                <SkyscraperSinistra sticky={false} className="mt-6 w-0 min-w-full hidden lg:flex min-[1500px]:justify-end">
                   <div className="w-[300px] max-w-full min-[1500px]:max-w-none min-[1500px]:shrink-0 sky-sinistra"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
                 </SkyscraperSinistra>
               </div>
@@ -581,7 +581,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     invisibile come riferimento) e poi si estende verso sinistra nel margine sui monitor
                     larghi; sotto i 1500px resta allineato a sinistra (Cirano, 03.11.2026) */}
                 <SagomaSalva lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
-                <SkyscraperSinistra sticky={false} className="w-0 min-w-full flex min-[1500px]:justify-end">
+                <SkyscraperSinistra sticky={false} className="w-0 min-w-full hidden lg:flex min-[1500px]:justify-end">
                   <div className="w-[300px] max-w-full min-[1500px]:max-w-none min-[1500px]:shrink-0 sky-sinistra"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
                 </SkyscraperSinistra>
               </div>
