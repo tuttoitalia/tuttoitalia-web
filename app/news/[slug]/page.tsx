@@ -100,6 +100,14 @@ function movConMp4(html: string) {
     })
 }
 
+// Stessa regola per i video in cima e in apertura (a.video): prima la copia MP4, poi il .mov.
+// La copia la crea il server ogni 10 minuti (media-hostpoint/mov-in-mp4.sh).
+function fontiVideo(url: string) {
+  const m = url.match(/^(https:\/\/media\.tuttoitalia\.ch\/video\/pub\/[A-Za-z0-9_-]+)\.mov$/i)
+  if (!m) return <source src={url} />
+  return <><source src={`${m[1]}.mp4`} type="video/mp4" /><source src={url} /></>
+}
+
 function corpoConBanner(htmlOriginale: string, lang: string) {
   // foto del testo ridimensionate per lo schermo (lib/img.ts)
   const html = movConMp4(imgCorpo(ordinaTitoli(htmlOriginale)))
@@ -472,7 +480,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           {isFacebook(a.video)
             ? <div className="px-4 sm:px-0"><VideoFacebook url={a.video} forma={a.video_forma} credito={a.video_credito} lang={a.lang} title={a.title} tondo /></div>
             : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
-            ? <video src={a.video} controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black sm:rounded-md" title={a.title} />
+            ? <video controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black sm:rounded-md" title={a.title}>{fontiVideo(a.video)}</video>
             : <iframe src={a.video} className="w-full aspect-video border-0 sm:rounded-md" allowFullScreen title={a.title} />}
         </div>
       ) : a.image && (heroContenuta ? (
@@ -515,7 +523,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           {isFacebook(a.video)
             ? <VideoFacebook url={a.video} forma={a.video_forma} credito={a.video_credito} lang={a.lang} title={a.title} />
             : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
-            ? <video src={a.video} controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black" title={a.title} />
+            ? <video controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black" title={a.title}>{fontiVideo(a.video)}</video>
             : <iframe src={a.video} className="w-full aspect-video border-0" allowFullScreen title={a.title} />}
         </div>
       )}
