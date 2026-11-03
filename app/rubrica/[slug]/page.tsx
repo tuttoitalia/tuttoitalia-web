@@ -314,7 +314,7 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
       {slug === 'turismo' && <div className="mt-10"><TurismoGuida /></div>}
 
       {/* ===== A tutto schermo: la notizia scelta nella Regia, a tutta larghezza come in home ===== */}
-      {aSchermo && <div className="mt-10"><FullscreenHero a={aSchermo} label={IN_EVIDENZA[lang] || IN_EVIDENZA.it} lang={lang} /></div>}
+      {aSchermo && <div className="mt-10"><FullscreenHero a={aSchermo} label={IN_EVIDENZA[lang] || IN_EVIDENZA.it} lang={lang} riquadro /></div>}
       {griglia.length > 0 && (
         <div className="container-tt">
           {/* grid-cols-1 anche sul telefono: senza, la colonna unica e' "auto" e il

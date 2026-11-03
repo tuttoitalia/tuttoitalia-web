@@ -238,26 +238,29 @@ function SezioneRighe({ titolo, href, tutte, articoli, grande, lang }: { titolo:
 // Hero a tutto schermo "News in evidenza" (fullscreen-post del sito storico).
 // Etichetta sopra la foto, meta + titolo + "Leggi l'articolo" sottolineato in
 // basso sopra lo scrim, come su www.tuttoitalia.ch.
-export function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: Lang }) {
+// riquadro: largo quanto la griglia della pagina, angoli arrotondati (rubriche, «A tutto schermo»,
+// Cirano 03.11.2026, simulazione «Sport 2»); senza, da bordo a bordo come in home.
+export function FullscreenHero({ a, label, lang, riquadro }: { a: Articolo; label: string; lang: Lang; riquadro?: boolean }) {
   const img = a.image || a.thumb
   if (!img) return null
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
   const destra = latoTesto(img === a.image ? a.focus_image : a.focus_thumb, 2.57) === 'destra'
+  const fascia = riquadro ? 'px-5 sm:px-7' : 'container-tt'
   return (
-    <section className="bg-night pb-0">
-      <Link href={`/news/${a.slug}`} className="block relative zoom-foto">
+    <section className={riquadro ? 'container-tt' : 'bg-night pb-0'}>
+      <Link href={`/news/${a.slug}`} className={`block relative zoom-foto ${riquadro ? 'rounded-2xl overflow-hidden bg-night' : ''}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...imgProps(img, '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="w-full h-[420px] sm:h-[560px] max-h-[650px] object-cover" style={posFoto(a, img, 2.57)} />
+        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`w-full object-cover ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={posFoto(a, img, 2.57)} />
         {/* Etichetta sovrapposta in alto sulla foto: la foto arriva fino in cima, niente piu' barra
             grigio scura sopra (Cirano, 02.11.2026) */}
         <div className="absolute top-0 left-0 right-0 z-10">
-          <div className="container-tt pt-4 sm:pt-6">
+          <div className={`${fascia} pt-4 sm:pt-6`}>
             <span className="inline-block bg-[#ffd400] text-[#1b1b1b] font-cooper font-bold text-[17px] leading-none px-3.5 py-2 rounded">{label}</span>
           </div>
         </div>
         <div className="scrim" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
-          <div className="container-tt pb-8 sm:pb-14">
+          <div className={`${fascia} ${riquadro ? 'pb-7 sm:pb-9' : 'pb-8 sm:pb-14'}`}>
             {/* A destra si sposta il BLOCCO (volto a sinistra), ma il testo resta allineato a sinistra: si legge meglio */}
             <div className={`max-w-3xl ${destra ? 'sm:ml-auto' : ''}`}>
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
