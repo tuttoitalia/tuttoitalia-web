@@ -22,6 +22,7 @@ import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
 import { fotoNitida, fotoCard, conFotoPosto, posManuale } from '@/lib/foto-card'
 import SalvaArticolo, { SagomaSalva } from '@/components/SalvaArticolo'
+import SkyscraperSinistra from '@/components/SkyscraperSinistra'
 import AvvisaSimili from '@/components/AvvisaSimili'
 import { slugTag } from '@/lib/tag-norm'
 import BoxCta, { BoxEventiMulti } from '@/components/BoxCta'
@@ -563,6 +564,15 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </div>
               </div>
             )}
+            {/* skyscraper nella colonna sinistra: compare in dissolvenza scendendo nel corpo,
+                poi resta agganciato. Solo se la colonna non ha gia' il box evento/prodotto, per
+                non impilare due elementi sticky (Cirano, 03.11.2026). A destra restano banner
+                agganciato in cima e Articoli correlati. */}
+            {!(boxScelto || evAuto.length > 0) && (
+              <SkyscraperSinistra>
+                <BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse />
+              </SkyscraperSinistra>
+            )}
           </aside>
 
           {/* corpo articolo */}
@@ -688,7 +698,6 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </CaroselloCorrelati>
               </>
             )}
-            <BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse className="mt-8" />
           </aside>
         </div>
       </div>
