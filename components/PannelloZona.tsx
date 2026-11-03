@@ -120,9 +120,8 @@ export default function PannelloZona({ lang, zona, origine, onZona, onPosizione,
   const [attivo, setAttivo] = useState(0)
   const [errore, setErrore] = useState('')
   const [occupato, setOccupato] = useState(false)
-  // Posizione del dispositivo: pronto, in attesa del permesso, trovata (da confermare), bloccata
-  const [gps, setGps] = useState<'pronto' | 'attesa' | 'trovata' | 'bloccata'>('pronto')
-  const [trovata, setTrovata] = useState<Posizione | null>(null)
+  // Posizione del dispositivo: pronto, in attesa del permesso, bloccata
+  const [gps, setGps] = useState<'pronto' | 'attesa' | 'bloccata'>('pronto')
   const [erroreGps, setErroreGps] = useState('')
   const [telefono, setTelefono] = useState(false)
   useEffect(() => { setTelefono(window.matchMedia('(pointer: coarse)').matches) }, [])
@@ -142,15 +141,12 @@ export default function PannelloZona({ lang, zona, origine, onZona, onPosizione,
     catch { setErrore(t.nonTrovato) } finally { setOccupato(false) }
   }
 
-  // «Usa la mia posizione»: se il permesso e' gia' negato si mostrano subito i passi per sbloccarlo,
-  // altrimenti il browser apre la sua finestra e il pannello dice di rispondere li'.
-  async function usaPosizione() {
+  // «Usa la mia posizione»: la richiesta parte subito nel tocco, senza await prima (su iPhone un await
+  // fa perdere il gesto e la finestra «Consenti» non si apre). Se il permesso e' negato arriva
+  // PERMISSION_DENIED e si mostrano i passi per sbloccarlo. Trovata la posizione, si applica subito.
+  function usaPosizione() {
     setErroreGps('')
     if (!('geolocation' in navigator)) { setErroreGps(t.noGps); return }
-    try {
-      const st = await navigator.permissions?.query({ name: 'geolocation' as PermissionName })
-      if (st?.state === 'denied') { setGps('bloccata'); return }
-    } catch { /* Safari vecchi: si chiede direttamente */ }
     setGps('attesa')
     navigator.geolocation.getCurrentPosition(async g => {
       const lista = comuni.length ? comuni : await caricaComuni()
@@ -161,7 +157,7 @@ export default function PannelloZona({ lang, zona, origine, onZona, onPosizione,
       if (meglio && Math.sqrt(d) * 111 < 30) {
         const cap = meglio[4].split(' ')[0] || ''
         const z = zonaComune(meglio[1], cap)
-        if (z) { setTrovata({ z, lat: la, lon: lo, label: `${cap} ${meglio[0]}` }); setGps('trovata'); return }
+        if (z) { setGps('pronto'); onPosizione({ z, lat: la, lon: lo, label: `${cap} ${meglio[0]}` }); return }
       }
       setGps('pronto'); setErroreGps(t.fuori)
     }, err => {
@@ -216,20 +212,6 @@ export default function PannelloZona({ lang, zona, origine, onZona, onPosizione,
               {t.attesa}
             </p>
             <p className="mt-2 font-sans text-[14px] leading-snug text-ink">{telefono ? t.attesaTel : t.attesaPc}</p>
-          </div>
-        )}
-        {gps === 'trovata' && trovata && (
-          <div role="status" className="rounded-2xl border-[1.5px] border-[#0a7343] bg-[#eef6f1] p-4 dark:bg-[#0a7343]/15">
-            <div className="flex items-center gap-2.5">
-              <span aria-hidden className="grid h-[34px] w-[34px] flex-none place-items-center rounded-full bg-[#0a7343] text-white">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="m5 12 5 5 9-10" /></svg>
-              </span>
-              <span>
-                <span className="block font-cooper font-bold text-[17px] text-ink">{trovata.label}</span>
-                <span className="block font-sans text-[13.5px] text-corpo">{trovata.z === 'italia' ? '' : `${ZONA_LABEL[trovata.z as Zona][lang]} · `}{t.posDispositivo}</span>
-              </span>
-            </div>
-            <button type="button" onClick={() => onPosizione(trovata)} className="mt-3.5 h-12 w-full rounded-xl bg-ink font-cooper font-bold text-[15.5px] text-page">{t.mostra}</button>
           </div>
         )}
         {gps === 'bloccata' && (
