@@ -482,16 +482,6 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
       </BannerAgganciato>
 
-      {/* «In breve» sotto il banner (Cirano, 02.11.2026) */}
-      {inBreveVisibile && (
-        <div className="max-w-[760px] mx-auto px-5 sm:px-8 mt-5">
-          <p className="in-breve rounded-xl border border-line bg-card px-4 py-3 font-sans text-[16px] leading-[24px] text-ink">
-            <strong className="mr-1.5 font-bold uppercase tracking-[.08em] text-[12px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))]">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</strong>
-            {inBreve}
-          </p>
-        </div>
-      )}
-
       {/* ===== Video (se presente) ===== */}
       {a.video && doveVideo === 'alto' && (
         <div className="max-w-[900px] mx-auto px-4 mt-6">
@@ -581,6 +571,14 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           {/* corpo articolo */}
           <article className="min-w-0">
             <div className="max-w-[720px] mx-auto">
+              {/* «In breve» in cima al testo, stessa larghezza, verde chiaro con filetto (Cirano, 03.11.2026,
+                  variante A https://claude.ai/artifact/Kc3bF9w7o4zGgXk698H6rZ). Prima era sotto il banner, centrato sulla pagina. */}
+              {inBreveVisibile && (
+                <div className="in-breve mb-8 rounded-[4px_14px_14px_4px] border-l-[5px] border-[#0a7343] dark:border-[rgb(var(--ev-verde))] bg-[#e9f5ee] dark:bg-[#12291c] px-5 py-4 sm:px-[22px] sm:py-[18px]">
+                  <div className="mb-1.5 font-sans font-extrabold uppercase tracking-[.12em] text-[13px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))]">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</div>
+                  <p className="m-0 font-sans font-medium text-[17px] leading-[1.55] sm:text-[18.5px] text-[#10291c] dark:text-ink">{inBreve}</p>
+                </div>
+              )}
               {a.body && corpoConBanner(a.body, a.lang)}
 
               {galleria.length > 0 && (
