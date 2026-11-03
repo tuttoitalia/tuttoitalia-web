@@ -1,10 +1,10 @@
 'use client'
-// Pannello «La tua zona» della fascia «Dalla tua regione». In cima il bottone «Usa la mia posizione»
-// (simulazione «La tua zona: usa la mia posizione», bottone B scelto da Cirano il 30.10.2026): chiede
-// il permesso al browser e mostra cosa sta succedendo (in attesa, trovata, bloccata con i passi per
-// sbloccarla). Sotto, «oppure scrivi il CAP»: le due schede «Il mio CAP» e «La mia regione» (27.10.2026)
-// con i suggerimenti dei comuni svizzeri (public/comuni-ch.json) e le città grandi. In fondo da dove
-// viene la zona attuale (connessione internet, scelta del lettore). Telefono: pannello che sale dal
+// Pannello «La tua zona» della fascia «Dalla tua regione», variante B «Morbida» (03.11.2026): scala
+// piccola, card sfumata, città e regione come link. In cima «Usa la mia posizione»: chiede
+// il permesso al browser e mostra cosa sta succedendo (in attesa, bloccata con i passi per
+// sbloccarla). Sotto, «oppure scrivi il CAP» con i suggerimenti dei comuni svizzeri
+// (public/comuni-ch.json) e le città grandi; «La mia regione» apre l'elenco delle tre regioni.
+// In fondo da dove viene la zona attuale (connessione internet, scelta del lettore). Telefono: pannello che sale dal
 // basso sopra la pagina oscurata; computer: tendina sotto la pillola.
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { Lang } from '@/lib/i18n'
@@ -16,7 +16,7 @@ type Comune = [string, string, number, number, string] // nome, cantone, lon, la
 type Testi = {
   cap: string; regione: string; campo: string; rapide: string; chiudi: string; nonTrovato: string; noGps: string; fuori: string; zona: string
   usa: string; usaSotto: string; permessoPc: string; permessoTel: string; serve: string; attesa: string; attesaPc: string; attesaTel: string
-  posDispositivo: string; mostra: string; bloccata: string; passiPc: string[]; passiTel: string[]; riprova: string; oppure: string
+  posDispositivo: string; mostra: string; bloccata: string; passiPc: string[]; passiTel: string[]; riprova: string; oppure: string; trova: string
   origineIp: (luogo: string) => string; origineScelta: (luogo: string) => string; origineRegione: string; origineNessuna: string; tornaIp: string
 }
 const T: Record<Lang, Testi> = {
@@ -26,7 +26,7 @@ const T: Record<Lang, Testi> = {
     posDispositivo: 'posizione del dispositivo', mostra: 'Mostra le notizie vicino a me', bloccata: 'La posizione è bloccata nel browser',
     passiPc: ['Clicca l’icona a sinistra dell’indirizzo tuttoitalia.ch', 'Accanto a «Posizione» scegli «Consenti»', 'Clicca «Ho sbloccato, riprova»'],
     passiTel: ['Apri le impostazioni del browser e cerca «Posizione»', 'Consenti la posizione per tuttoitalia.ch', 'Torna qui e tocca «Ho sbloccato, riprova»'],
-    riprova: 'Ho sbloccato, riprova', oppure: 'oppure scrivi il CAP',
+    riprova: 'Ho sbloccato, riprova', oppure: 'oppure scrivi il CAP', trova: 'Trova la mia zona',
     origineIp: l => `Per ora la zona è ${l}: è ricavata dalla tua connessione internet, quindi può essere lontana anche 30 km.`,
     origineScelta: l => `Zona scelta da te: ${l}. Puoi cambiarla quando vuoi.`, origineRegione: 'Regione scelta da te. Puoi cambiarla quando vuoi.',
     origineNessuna: 'Non sappiamo ancora dove sei: usa la tua posizione o scrivi il CAP.', tornaIp: 'Torna alla zona della connessione' },
@@ -36,7 +36,7 @@ const T: Record<Lang, Testi> = {
     posDispositivo: 'Standort des Geräts', mostra: 'Nachrichten in meiner Nähe zeigen', bloccata: 'Der Standort ist im Browser gesperrt',
     passiPc: ['Klicken Sie auf das Symbol links neben der Adresse tuttoitalia.ch', 'Wählen Sie bei «Standort» die Option «Zulassen»', 'Klicken Sie auf «Freigegeben, nochmals versuchen»'],
     passiTel: ['Öffnen Sie die Browser-Einstellungen und suchen Sie «Standort»', 'Erlauben Sie den Standort für tuttoitalia.ch', 'Kommen Sie zurück und tippen Sie auf «Freigegeben, nochmals versuchen»'],
-    riprova: 'Freigegeben, nochmals versuchen', oppure: 'oder PLZ eingeben',
+    riprova: 'Freigegeben, nochmals versuchen', oppure: 'oder PLZ eingeben', trova: 'Meine Region finden',
     origineIp: l => `Ihre Region ist im Moment ${l}: Sie stammt aus Ihrer Internetverbindung und kann bis zu 30 km daneben liegen.`,
     origineScelta: l => `Von Ihnen gewählt: ${l}. Sie können sie jederzeit ändern.`, origineRegione: 'Von Ihnen gewählte Region. Sie können sie jederzeit ändern.',
     origineNessuna: 'Wir wissen noch nicht, wo Sie sind: Verwenden Sie Ihren Standort oder geben Sie die PLZ ein.', tornaIp: 'Zurück zur Region der Verbindung' },
@@ -46,7 +46,7 @@ const T: Record<Lang, Testi> = {
     posDispositivo: 'position de l’appareil', mostra: 'Voir les nouvelles près de chez moi', bloccata: 'La position est bloquée dans le navigateur',
     passiPc: ['Clique sur l’icône à gauche de l’adresse tuttoitalia.ch', 'À côté de « Position », choisis « Autoriser »', 'Clique sur « Débloqué, réessayer »'],
     passiTel: ['Ouvre les réglages du navigateur et cherche « Position »', 'Autorise la position pour tuttoitalia.ch', 'Reviens ici et touche « Débloqué, réessayer »'],
-    riprova: 'Débloqué, réessayer', oppure: 'ou indique ton NPA',
+    riprova: 'Débloqué, réessayer', oppure: 'ou indique ton NPA', trova: 'Trouver ma région',
     origineIp: l => `Pour l’instant ta région est ${l} : elle vient de ta connexion internet, elle peut donc être à 30 km.`,
     origineScelta: l => `Choisie par toi : ${l}. Tu peux la changer quand tu veux.`, origineRegione: 'Région choisie par toi. Tu peux la changer quand tu veux.',
     origineNessuna: 'Nous ne savons pas encore où tu es : utilise ta position ou indique ton NPA.', tornaIp: 'Revenir à la région de la connexion' },
@@ -56,7 +56,7 @@ const T: Record<Lang, Testi> = {
     posDispositivo: 'device location', mostra: 'Show news near me', bloccata: 'Location is blocked in your browser',
     passiPc: ['Click the icon to the left of the tuttoitalia.ch address', 'Next to “Location” choose “Allow”', 'Click “Unblocked, try again”'],
     passiTel: ['Open your browser settings and look for “Location”', 'Allow location for tuttoitalia.ch', 'Come back and tap “Unblocked, try again”'],
-    riprova: 'Unblocked, try again', oppure: 'or enter your postcode',
+    riprova: 'Unblocked, try again', oppure: 'or enter your postcode', trova: 'Find my area',
     origineIp: l => `For now your area is ${l}: it comes from your internet connection, so it can be up to 30 km off.`,
     origineScelta: l => `Chosen by you: ${l}. You can change it at any time.`, origineRegione: 'Region chosen by you. You can change it at any time.',
     origineNessuna: 'We do not know where you are yet: use your location or enter your postcode.', tornaIp: 'Back to the connection’s area' },
@@ -167,100 +167,87 @@ export default function PannelloZona({ lang, zona, origine, onZona, onPosizione,
   }
 
   const sceltaRegione = zona !== 'italia'
-  const seg = (on: boolean) => `h-11 rounded-[10px] font-cooper font-bold text-[14.5px] transition ${on ? 'bg-card text-ink shadow-[0_2px_8px_rgba(0,0,0,.12)]' : 'text-corpo hover:text-ink'}`
+  const link = 'min-h-8 font-sans text-[13.5px] font-medium text-ink underline-offset-2 hover:underline'
 
   return (
     <>
       {/* telefono: pagina oscurata dietro il pannello */}
-      <div className="fixed inset-0 z-[89] bg-black/45 sm:hidden" onClick={onChiudi} aria-hidden />
+      <div className="fixed inset-0 z-[89] bg-black/40 sm:hidden" onClick={onChiudi} aria-hidden />
       <div role="dialog" aria-label={t.zona}
-        className="fixed inset-x-0 bottom-0 z-[90] max-h-[88vh] overflow-y-auto rounded-t-[24px] bg-card px-[18px] pt-2.5 pb-[calc(22px+env(safe-area-inset-bottom))] shadow-[0_-10px_40px_rgba(0,0,0,.25)]
-          sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-[calc(100%+10px)] sm:z-30 sm:w-[400px] sm:max-h-none sm:overflow-visible sm:rounded-2xl sm:border sm:border-line sm:p-[18px] sm:shadow-[0_24px_60px_-20px_rgba(0,0,0,.35)]">
-        <div className="mx-auto mb-3 h-[5px] w-11 rounded-full bg-line sm:hidden" aria-hidden />
+        className="fixed inset-x-0 bottom-0 z-[90] max-h-[88vh] overflow-y-auto rounded-t-[22px] bg-card px-4 pt-2 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(0,0,0,.18)]
+          sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-[calc(100%+10px)] sm:z-30 sm:w-[360px] sm:max-h-none sm:overflow-visible sm:rounded-2xl sm:border sm:border-line sm:p-4 sm:shadow-[0_24px_60px_-24px_rgba(0,0,0,.3)]">
+        <div className="mx-auto mb-2.5 h-1 w-9 rounded-full bg-line sm:hidden" aria-hidden />
         <div className="mb-3 flex items-center justify-between sm:hidden">
-          <span className="font-cooper font-bold text-[18px] text-ink">{t.zona}</span>
-          <button type="button" onClick={onChiudi} aria-label={t.chiudi} className="grid h-10 w-10 place-items-center rounded-full bg-line/60 text-ink">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+          <span className="font-sans font-bold text-[17px] tracking-[-.01em] text-ink">{t.zona}</span>
+          <button type="button" onClick={onChiudi} aria-label={t.chiudi} className="grid h-8 w-8 place-items-center rounded-full bg-line/50 text-corpo">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         </div>
 
-        {/* 1. Posizione del dispositivo (bottone B della simulazione, 30.10.2026) */}
+        {/* 1. Posizione del dispositivo (variante B «Morbida», scelta da Cirano il 03.11.2026) */}
         {gps === 'pronto' && (
           <div>
             <button type="button" onClick={usaPosizione}
-              className="group flex w-full items-center gap-3.5 rounded-2xl border-2 border-[#0a7343] bg-[#eef6f1] p-3.5 text-left transition hover:shadow-[0_6px_18px_-6px_rgba(10,115,67,.45)] dark:bg-[#0a7343]/15">
-              <span aria-hidden className="grid h-12 w-12 flex-none place-items-center rounded-full bg-[#0a7343] text-white">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3"><circle cx="12" cy="12" r="3.2" /><circle cx="12" cy="12" r="7.5" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" /></svg>
+              className="grid w-full gap-2.5 rounded-2xl bg-gradient-to-br from-[#e9f3ed] to-card p-3.5 text-left shadow-[inset_0_0_0_1px_rgb(var(--line))] transition hover:shadow-[inset_0_0_0_1px_#0a7343] dark:from-[#0a7343]/20">
+              <span className="flex items-center gap-2.5">
+                <span aria-hidden className="grid h-[30px] w-[30px] flex-none place-items-center rounded-full bg-card text-[#0a7343] shadow-[0_1px_4px_rgba(0,0,0,.1)]">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.5l7.5 2.9L13.4 21z" /></svg>
+                </span>
+                <span className="font-sans font-semibold text-[15px] text-ink">{t.usa}</span>
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-cooper font-bold text-[19px] leading-tight text-ink">{t.usa}</span>
-                <span className="mt-0.5 block font-sans text-[14px] leading-snug text-corpo">{t.usaSotto}</span>
-              </span>
-              <span aria-hidden className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#0a7343] text-white transition-transform group-hover:translate-x-0.5">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              </span>
+              <span className="block font-sans text-[13px] leading-snug text-corpo">{telefono ? t.permessoTel : t.permessoPc} {t.serve}</span>
+              <span className="inline-flex h-8 items-center justify-self-start rounded-full bg-[#0a7343] px-3.5 font-sans text-[13px] font-semibold text-white">{t.trova}</span>
             </button>
-            {erroreGps
-              ? <p role="alert" className="mt-2 px-0.5 font-sans text-[13.5px] leading-snug text-primary">{erroreGps}</p>
-              : <p className="mt-2 px-0.5 font-sans text-[13px] leading-snug text-corpo">{telefono ? t.permessoTel : t.permessoPc} {t.serve}</p>}
+            {erroreGps && <p role="alert" className="mt-2 px-0.5 font-sans text-[13px] leading-snug text-primary">{erroreGps}</p>}
           </div>
         )}
         {gps === 'attesa' && (
-          <div role="status" className="rounded-2xl border-[1.5px] border-[#b9dcc8] bg-[#eef6f1] p-4 dark:bg-[#0a7343]/15">
-            <p className="flex items-center gap-2.5 font-cooper font-bold text-[16px] text-[#0a5c36] dark:text-[#7fd1a6]">
-              <span aria-hidden className="h-[18px] w-[18px] flex-none animate-spin rounded-full border-[2.5px] border-[#b9dcc8] border-t-[#0a7343]" />
+          <div role="status" className="rounded-2xl bg-gradient-to-br from-[#e9f3ed] to-card p-3.5 shadow-[inset_0_0_0_1px_rgb(var(--line))] dark:from-[#0a7343]/20">
+            <p className="flex items-center gap-2.5 font-sans font-semibold text-[14.5px] text-[#0a5c36] dark:text-[#8fd6b0]">
+              <span aria-hidden className="h-4 w-4 flex-none animate-spin rounded-full border-2 border-[#cfe5d8] border-t-[#0a7343]" />
               {t.attesa}
             </p>
-            <p className="mt-2 font-sans text-[14px] leading-snug text-ink">{telefono ? t.attesaTel : t.attesaPc}</p>
+            <p className="mt-1.5 font-sans text-[13px] leading-snug text-corpo">{telefono ? t.attesaTel : t.attesaPc}</p>
           </div>
         )}
         {gps === 'bloccata' && (
-          <div role="alert" className="rounded-2xl border-[1.5px] border-[#e8b04b] bg-[#fff7e8] p-4 dark:bg-[#e8b04b]/10">
-            <p className="flex items-center gap-2.5 font-cooper font-bold text-[16px] text-[#7a4a00] dark:text-[#f0c36d]">
-              <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" className="flex-none"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg>
+          <div role="alert" className="rounded-2xl bg-[#fff8ec] p-3.5 shadow-[inset_0_0_0_1px_#f0d7a8] dark:bg-[#e8b04b]/10 dark:shadow-[inset_0_0_0_1px_rgba(232,176,75,.35)]">
+            <p className="flex items-center gap-2 font-sans font-semibold text-[14.5px] text-[#7a4a00] dark:text-[#f0c36d]">
+              <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="flex-none"><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></svg>
               {t.bloccata}
             </p>
-            <ol className="mt-2.5 grid list-decimal gap-1 pl-5 font-sans text-[14px] leading-snug text-ink">
+            <ol className="mt-2 grid list-decimal gap-1 pl-5 font-sans text-[13px] leading-snug text-ink">
               {(telefono ? t.passiTel : t.passiPc).map(x => <li key={x}>{x}</li>)}
             </ol>
-            <button type="button" onClick={usaPosizione} className="mt-3 h-11 rounded-xl border-[1.5px] border-ink bg-card px-4 font-cooper font-bold text-[14.5px] text-ink">{t.riprova}</button>
+            <button type="button" onClick={usaPosizione} className="mt-3 h-8 rounded-full bg-ink px-3.5 font-sans text-[13px] font-semibold text-[rgb(var(--bg))]">{t.riprova}</button>
           </div>
         )}
 
-        {/* 2. In alternativa: CAP o regione */}
-        <div className="my-4 flex items-center gap-3 font-cooper font-bold text-[11px] uppercase tracking-[.14em] text-corpo" aria-hidden>
-          <span className="h-px flex-1 bg-line" />{t.oppure}<span className="h-px flex-1 bg-line" />
-        </div>
-
-        {sceltaRegione && (
-          <div className="grid grid-cols-2 gap-1 rounded-[14px] bg-line/60 p-1" role="tablist">
-            <button type="button" role="tab" aria-selected={scheda === 'cap'} onClick={() => setScheda('cap')} className={seg(scheda === 'cap')}>{t.cap}</button>
-            <button type="button" role="tab" aria-selected={scheda === 'regione'} onClick={() => setScheda('regione')} className={seg(scheda === 'regione')}>{t.regione}</button>
-          </div>
-        )}
+        {/* 2. In alternativa: CAP (con le città grandi) o regione */}
+        <p className="mb-2 mt-4 font-sans text-[12.5px] font-semibold text-corpo first-letter:uppercase">{t.oppure}</p>
 
         {(scheda === 'cap' || !sceltaRegione) ? (
-          <div className="mt-3.5">
+          <div>
             <form onSubmit={invia} className="relative">
-              <label className="flex h-14 items-center gap-2.5 rounded-2xl border-2 border-[#0a7343] bg-card pl-3.5 pr-1.5 focus-within:shadow-[0_0_0_4px_rgba(10,115,67,.14)]">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c1121f" strokeWidth="2.2" aria-hidden className="flex-none"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2.2" /></svg>
+              <label className="flex h-11 items-center gap-2 rounded-xl bg-line/40 pl-3 pr-1 focus-within:bg-card focus-within:shadow-[inset_0_0_0_1.5px_#0a7343]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden className="flex-none text-corpo"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
                 <span className="sr-only">{t.campo}</span>
                 <input ref={campo} value={testo} onChange={e => { setTesto(e.target.value); setAttivo(0); setErrore('') }}
                   onKeyDown={e => {
                     if (e.key === 'ArrowDown') { e.preventDefault(); setAttivo(a => Math.min(a + 1, proposte.length - 1)) }
                     else if (e.key === 'ArrowUp') { e.preventDefault(); setAttivo(a => Math.max(a - 1, 0)) }
                   }}
-                  inputMode="search" autoComplete="off" placeholder={t.campo} aria-autocomplete="list" aria-expanded={proposte.length > 0}
-                  className="min-w-0 flex-1 bg-transparent font-sans text-[17px] font-semibold text-ink outline-none placeholder:font-normal placeholder:text-corpo" />
-                <button type="submit" disabled={occupato || !testo.trim()} className="h-11 rounded-xl bg-[#0a7343] px-[18px] font-cooper font-bold text-[15px] text-white disabled:opacity-50">OK</button>
+                  inputMode="search" enterKeyHint="go" autoComplete="off" placeholder={t.campo} aria-autocomplete="list" aria-expanded={proposte.length > 0}
+                  className="min-w-0 flex-1 bg-transparent font-sans text-[16px] font-medium text-ink outline-none placeholder:font-normal placeholder:text-corpo" />
+                {testo.trim() && <button type="submit" disabled={occupato} className="h-9 rounded-lg bg-[#0a7343] px-3.5 font-sans text-[13px] font-semibold text-white disabled:opacity-50">OK</button>}
               </label>
               {proposte.length > 0 && (
-                <ul role="listbox" className="mt-1.5 overflow-hidden rounded-[14px] border border-line bg-card">
+                <ul role="listbox" className="mt-1.5 overflow-hidden rounded-xl border border-line bg-card">
                   {proposte.map((p, i) => (
                     <li key={p.label} role="option" aria-selected={i === attivo}>
                       <button type="button" onClick={() => onPosizione(p)}
-                        className={`flex min-h-12 w-full items-center gap-2.5 border-b border-line/60 px-3.5 text-left font-sans text-[15.5px] text-ink last:border-0 ${i === attivo ? 'bg-line/50' : 'hover:bg-line/40'}`}>
-                        <b className="min-w-[46px] text-[#0a7343]">{p.label.split(' ')[0]}</b>{p.label.split(' ').slice(1).join(' ')}
+                        className={`flex min-h-11 w-full items-center gap-2.5 border-b border-line/60 px-3 text-left font-sans text-[14.5px] text-ink last:border-0 ${i === attivo ? 'bg-line/40' : 'hover:bg-line/30'}`}>
+                        <b className="min-w-[42px] font-semibold text-[#0a7343] dark:text-[#8fd6b0]">{p.label.split(' ')[0]}</b>{p.label.split(' ').slice(1).join(' ')}
                         <span className="ml-auto text-[12px] text-corpo">{p.z === 'italia' ? '' : ZONA_LABEL[p.z as Zona][lang]}</span>
                       </button>
                     </li>
@@ -269,45 +256,44 @@ export default function PannelloZona({ lang, zona, origine, onZona, onPosizione,
               )}
             </form>
             {errore && <p className="mt-2 text-[13px] text-primary">{errore}</p>}
-            <p className="mt-3.5 font-cooper font-bold text-[11px] uppercase tracking-[.14em] text-corpo">{t.rapide}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-0.5" aria-label={t.rapide}>
               {RAPIDE.map(r => (
-                <button key={r.cap} type="button" onClick={() => onPosizione({ z: r.z, lat: r.lat, lon: r.lon, label: `${r.cap} ${r.nome[lang]}` })}
-                  className="h-10 rounded-full border-[1.5px] border-line bg-line/30 px-3.5 font-sans text-[14px] font-semibold text-ink hover:border-ink">
+                <button key={r.cap} type="button" onClick={() => onPosizione({ z: r.z, lat: r.lat, lon: r.lon, label: `${r.cap} ${r.nome[lang]}` })} className={link}>
                   {r.nome[lang]}
                 </button>
               ))}
+              {sceltaRegione && <button type="button" onClick={() => setScheda('regione')} className={`${link} text-[#0a7343] dark:text-[#8fd6b0]`}>{t.regione}</button>}
             </div>
           </div>
         ) : (
-          <div className="mt-3.5 grid gap-2">
+          <div className="grid gap-1.5">
             {ZONE.map(z => {
               const on = z === zona
               return (
                 <button key={z} type="button" aria-pressed={on} onClick={() => onZona(z)}
-                  className={`flex min-h-[62px] w-full items-center justify-between gap-3 rounded-[14px] border-[1.5px] px-4 py-2 text-left transition ${on ? 'border-ink bg-ink text-[rgb(var(--bg))]' : 'border-line bg-line/25 text-ink hover:border-ink'}`}>
+                  className={`flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-left transition ${on ? 'bg-[#e9f3ed] shadow-[inset_0_0_0_1.5px_#0a7343] dark:bg-[#0a7343]/20' : 'bg-line/30 hover:bg-line/50'}`}>
                   <span>
-                    <span className="block font-cooper font-bold text-[15.5px]">{ZONA_LABEL[z][lang]}</span>
-                    <span className="block font-sans text-[12.5px] opacity-80">{CITTA_ZONA[z][lang]}</span>
+                    <span className="block font-sans font-semibold text-[14.5px] text-ink">{ZONA_LABEL[z][lang]}</span>
+                    <span className="block font-sans text-[12px] text-corpo">{CITTA_ZONA[z][lang]}</span>
                   </span>
-                  <span aria-hidden className={`h-[22px] w-[22px] flex-none rounded-full ${on ? 'border-[6px] border-ink bg-[#22c55e] shadow-[0_0_0_2px_#22c55e]' : 'border-2 border-line'}`} />
+                  {on
+                    ? <span aria-hidden className="grid h-5 w-5 flex-none place-items-center rounded-full bg-[#0a7343] text-white"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5"><path d="m5 12 5 5 9-10" /></svg></span>
+                    : <span aria-hidden className="h-5 w-5 flex-none rounded-full border-[1.5px] border-line" />}
                 </button>
               )
             })}
+            <button type="button" onClick={() => setScheda('cap')} className={`${link} mt-1 justify-self-start text-[#0a7343] dark:text-[#8fd6b0]`}>{t.cap}</button>
           </div>
         )}
 
         {/* 3. Da dove viene la zona attuale */}
-        <div className="mt-4 flex items-start gap-2.5 border-t border-line pt-3.5">
-          <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="mt-px flex-none text-corpo"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
-          <div className="min-w-0 font-sans text-[13px] leading-snug text-corpo">
-            <p>{origine.tipo === 'ip' && origine.luogo ? t.origineIp(origine.luogo)
-              : origine.tipo === 'scelta' && origine.luogo ? t.origineScelta(origine.luogo)
-              : origine.tipo === 'regione' ? t.origineRegione : t.origineNessuna}</p>
-            {(origine.tipo === 'scelta' || origine.tipo === 'regione') && (
-              <button type="button" onClick={onAutomatica} className="mt-1 min-h-9 underline underline-offset-2 hover:text-primary">{t.tornaIp}</button>
-            )}
-          </div>
+        <div className="mt-3.5 border-t border-line pt-3 font-sans text-[12.5px] leading-snug text-corpo">
+          <p>{origine.tipo === 'ip' && origine.luogo ? t.origineIp(origine.luogo)
+            : origine.tipo === 'scelta' && origine.luogo ? t.origineScelta(origine.luogo)
+            : origine.tipo === 'regione' ? t.origineRegione : t.origineNessuna}</p>
+          {(origine.tipo === 'scelta' || origine.tipo === 'regione') && (
+            <button type="button" onClick={onAutomatica} className="mt-0.5 min-h-8 text-[#0a7343] underline underline-offset-2 dark:text-[#8fd6b0]">{t.tornaIp}</button>
+          )}
         </div>
       </div>
     </>
