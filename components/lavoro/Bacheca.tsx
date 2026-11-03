@@ -5,6 +5,7 @@ import Link from '@/components/Link'
 import { useTurnstile } from '@/lib/useTurnstile'
 import { TLL, PaginaAnnunci, BarraAnnunci, IntestazioneAnnunci, BottoneSalvaRicerca, ColonneAnnunci, TipoAnnuncio, GruppoScelte, SchedaAnnuncio, GrigliaAnnunci, InvitoInserisci, fondoDa } from '@/components/lavoro/LayoutLavoro'
 import type { Lang } from '@/lib/i18n'
+import { nomiCitta } from '@/lib/eventi-i18n'
 import {
   TL, PREF, SETTORI, ZONE, FASCE, inFascia, apiLavoro, fmtStipendio, fmtPerc, fmtLuogo, fmtQuando, eNuova,
   leggiSalvate, scriviSalvate, conTraduzione, type Offerta,
@@ -79,7 +80,7 @@ export default function Bacheca({ lang, iniziali }: { lang: Lang; iniziali: Offe
     return offerte.filter(o =>
       (!f.zona || o.zona === f.zona) && (!f.settore || o.settore === f.settore) && (!f.fascia || inFascia(o, f.fascia))
       && (!f.salvate || salvate.includes(o.id))
-      && (!q || norm(`${o.titolo} ${o.azienda} ${o.localita || ''} ${o.cantone || ''} ${t.settori[o.settore || ''] || ''}`).includes(q)))
+      && (!q || norm(`${o.titolo} ${o.azienda} ${nomiCitta(o.localita)} ${o.cantone || ''} ${t.settori[o.settore || ''] || ''}`).includes(q)))
   }, [offerte, f, salvate, t])
 
   const set = <K extends keyof Filtri>(k: K, v: Filtri[K]) => setF(p => ({ ...p, [k]: v }))

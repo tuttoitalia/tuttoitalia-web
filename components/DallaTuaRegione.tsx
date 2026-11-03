@@ -10,6 +10,7 @@ import { imgProps, sizesCover } from '@/lib/img'
 import { SS_KEY, LS_AUTO, LS_POS, FUSI_ITALIA } from '@/lib/zona-head'
 import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 import PannelloZona from '@/components/PannelloZona'
+import { comuneUfficiale } from '@/lib/nomi-comuni'
 
 // Card leggera (niente body): solo cio' che serve alla fascia.
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
@@ -53,7 +54,7 @@ async function cercaPosizione(testo: string, lang: Lang): Promise<Posizione | nu
   const q = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', limit: '1', 'accept-language': lang })
   if (/^\d{4}$/.test(t)) { q.set('postalcode', t); q.set('countrycodes', 'ch') }
   else if (/^\d{5}$/.test(t)) { q.set('postalcode', t); q.set('countrycodes', 'it') }
-  else { q.set('q', t); q.set('countrycodes', 'ch,it') }
+  else { const uff = comuneUfficiale(t); q.set('q', uff ? `${uff}, Schweiz` : t); q.set('countrycodes', uff ? 'ch' : 'ch,it') } // Zurigo, Lucerna, Genf: nome ufficiale
   const r = await fetch(`https://nominatim.openstreetmap.org/search?${q}`)
   if (!r.ok) return null
   const g = (await r.json())?.[0]

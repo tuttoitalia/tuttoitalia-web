@@ -1,5 +1,6 @@
 import '@/lib/primo-del-mese'
 import type { Lang } from './i18n'
+import { NOMI_COMUNI, comuneUfficiale } from './nomi-comuni'
 
 // ---------------------------------------------------------------------------
 // Eventi in quattro lingue: /eventi (italiano), /de/eventi, /fr/eventi, /en/eventi.
@@ -227,6 +228,17 @@ const chiaveCitta = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').tr
 function trovaCitta(c: string): Nome | undefined {
   const k = chiaveCitta(c)
   return CITTA.find(x => [x.it, x.de, x.fr, x.en, ...(x.alt || [])].some(v => chiaveCitta(v) === k))
+}
+/** Tutti i nomi della citta' (it, de, fr, en e altre grafie, piu' i comuni di lib/nomi-comuni.ts), uniti da
+ *  spazi: nelle ricerche a testo libero «Zürich», «Zurich» e «Zurigo» trovano gli stessi risultati (03.11.2026). */
+export function nomiCitta(c: string | null | undefined): string {
+  return elencoNomiCitta(c).join(' ')
+}
+export function elencoNomiCitta(c: string | null | undefined): string[] {
+  if (!c) return []
+  const r = trovaCitta(c)
+  const uff = comuneUfficiale(c)
+  return [...new Set([c, ...(r ? [r.it, r.de, r.fr, r.en, ...(r.alt || [])] : []), ...(uff ? [uff, ...NOMI_COMUNI[uff]] : [])])]
 }
 export function nomePaese(p: string | null | undefined, lang: Lang): string {
   if (!p) return ''

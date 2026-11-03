@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { type Zona, type ZonaFascia, ZONE, ZONA_LABEL, CANTONE_ZONA, zonaDaCap } from '@/lib/regioni'
+import { nomiComune, nomeComuneIn, rangoComune } from '@/lib/nomi-comuni'
 
 export type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
 type Comune = [string, string, number, number, string] // nome, cantone, lon, lat, "cap cap ..."
@@ -81,28 +82,27 @@ const caricaComuni = () => (comuniCache ??= fetch('/comuni-ch.json').then(r => (
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 const zonaComune = (cantone: string, cap: string): Zona | null => (cantone === 'GR' && cap) || !CANTONE_ZONA[cantone] ? zonaDaCap(cap) : CANTONE_ZONA[cantone]
 
-function cerca(comuni: Comune[], q: string): Posizione[] {
+function cerca(comuni: Comune[], q: string, lang: Lang): Posizione[] {
   const t = norm(q)
   if (t.length < 2) return []
   const cap = t.match(/^\d{2,4}/)?.[0]
   const nome = t.replace(/^\d{2,4}\s*/, '')
-  const out: { p: Posizione; r: number }[] = []
+  const out: { p: Posizione; r: number; g: number }[] = []
   for (const [n, cant, lon, lat, caps] of comuni) {
-    const nn = norm(n)
     let r = -1
     let c = caps.split(' ')[0] || ''
     if (cap) {
       const trovato = caps.split(' ').find(x => x.startsWith(cap))
-      if (!trovato || (nome && !nn.startsWith(nome))) continue
+      if (!trovato || (nome && !nomiComune(n).some(nn => nn.startsWith(nome)))) continue
       c = trovato; r = trovato === cap ? 0 : 1
-    } else if (nn.startsWith(t)) r = nn === t ? 0 : 1
-    else if (nn.includes(t)) r = 2
+    } else r = rangoComune(n, t)
     if (r < 0) continue
     const z = zonaComune(cant, c)
     if (!z) continue
-    out.push({ p: { z, lat, lon, label: `${c} ${n}` }, r })
+    out.push({ p: { z, lat, lon, label: `${c} ${nomeComuneIn(n, lang)}` }, r, g: caps.split(' ').length })
   }
-  return out.sort((a, b) => a.r - b.r || a.p.label.length - b.p.label.length).slice(0, 5).map(x => x.p)
+  // a parità, prima le città grandi (più CAP): «Luce» propone Lucerna prima di Lucens
+  return out.sort((a, b) => a.r - b.r || b.g - a.g || a.p.label.length - b.p.label.length).slice(0, 5).map(x => x.p)
 }
 
 export default function PannelloZona({ lang, zona, origine, onZona, onPosizione, onCerca, onAutomatica, onChiudi }: {
@@ -130,7 +130,7 @@ export default function PannelloZona({ lang, zona, origine, onZona, onPosizione,
   useEffect(() => { caricaComuni().then(setComuni) }, [])
   // sul computer il cursore va subito nel campo; sul telefono no, la tastiera coprirebbe il pannello
   useEffect(() => { if (scheda === 'cap' && window.matchMedia('(min-width: 640px)').matches) campo.current?.focus() }, [scheda])
-  const proposte = useMemo(() => cerca(comuni, testo), [comuni, testo])
+  const proposte = useMemo(() => cerca(comuni, testo, lang), [comuni, testo, lang])
 
   async function invia(e: FormEvent) {
     e.preventDefault()

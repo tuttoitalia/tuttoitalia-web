@@ -9,6 +9,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import type { TestiForm } from './testi'
+import { conNomiUfficiali } from '@/lib/nomi-comuni'
 
 export type Suggerimento = { via: string; civico: string; cap: string; luogo: string; etichetta: string }
 
@@ -28,7 +29,7 @@ function daGeoAdmin(label: string): Suggerimento | null {
 async function cerca(testo: string, nazione: string, segnale: AbortSignal): Promise<Suggerimento[]> {
   const cc = CODICE[nazione]
   if (cc === 'CH' || cc === 'LI') {
-    const u = `https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&origins=address&limit=8&searchText=${encodeURIComponent(testo)}`
+    const u = `https://api3.geo.admin.ch/rest/services/api/SearchServer?type=locations&origins=address&limit=8&searchText=${encodeURIComponent(conNomiUfficiali(testo))}`
     const r = await fetch(u, { signal: segnale })
     if (!r.ok) return []
     const j = await r.json()

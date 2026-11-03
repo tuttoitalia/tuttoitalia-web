@@ -6,6 +6,7 @@ import { LS_POS } from '@/lib/zona-head'
 import { leggiMembro } from '@/lib/membro'
 import { LS_RES, salvaResidenza } from '@/lib/residenza'
 import type { Coord } from '@/lib/luoghi-coord'
+import { comuneUfficiale } from '@/lib/nomi-comuni'
 
 // Posizione del lettore per la guida ristoranti (versione A scelta da Cirano il 26.10.2026: i locali
 // piu' vicini a lui con i km). Ordine:
@@ -48,7 +49,7 @@ export async function cercaLuogo(testo: string, lang: Lang): Promise<Salvata | n
   const q = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', limit: '1', 'accept-language': lang })
   if (/^\d{4}$/.test(t)) { q.set('postalcode', t); q.set('countrycodes', 'ch') }
   else if (/^\d{5}$/.test(t)) { q.set('postalcode', t); q.set('countrycodes', 'it') }
-  else { q.set('q', t); q.set('countrycodes', 'ch,it') }
+  else { const uff = comuneUfficiale(t); q.set('q', uff ? `${uff}, Schweiz` : t); q.set('countrycodes', uff ? 'ch' : 'ch,it') } // Zurigo, Lucerna, Genf: nome ufficiale
   const g = await fetch(`https://nominatim.openstreetmap.org/search?${q}`).then(r => (r.ok ? r.json() : null)).catch(() => null)
   const x = g?.[0]
   if (!x) return null

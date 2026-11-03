@@ -296,7 +296,7 @@ export default function BookingForm({ lang = 'it', premium = false, idp = '' }: 
             {/* 2. pubblico */}
             <fieldset className="ppasso" data-passo="2" hidden={passo !== 2}>
               <legend className="pdomanda">{f.d2}</legend>
-              <PubblicoMappa idp={idp} visibile={passo === 2} f={f} zone={zone} setZone={setZone} cambiaZona={cambiaZona} rubriche={rubriche} cambiaRubrica={cambiaRubrica}
+              <PubblicoMappa idp={idp} lingua={lang} visibile={passo === 2} f={f} zone={zone} setZone={setZone} cambiaZona={cambiaZona} rubriche={rubriche} cambiaRubrica={cambiaRubrica}
                 modo={modo} setModo={setModo} centro={centro} setCentro={setCentro} km={km} setKm={setKm} />
             </fieldset>
 

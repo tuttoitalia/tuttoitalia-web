@@ -5,7 +5,7 @@ import Link from '@/components/Link'
 import dynamic from 'next/dynamic'
 import { createContext, useContext } from 'react'
 import type { Lang } from '@/lib/i18n'
-import { TE, LOCALE, eventoPathL, dataConGiornoEv, dataRigaEv, meseAnnoEv, oraEv, nomeCitta, nomeCittaFiltro, nomePaese, nomeCategoria, luogoEv } from '@/lib/eventi-i18n'
+import { TE, LOCALE, eventoPathL, dataConGiornoEv, dataRigaEv, meseAnnoEv, oraEv, nomeCitta, nomeCittaFiltro, nomiCitta, nomePaese, nomeCategoria, luogoEv } from '@/lib/eventi-i18n'
 import LinkBreveRicerca from '@/components/eventi/LinkBreveRicerca'
 import { bandieraSrc } from '@/lib/bandiere'
 import { stileFotoCentrata } from '@/lib/foto-focus'
@@ -522,7 +522,7 @@ type SceltaFiltri = { q: string; cats: string[]; paesi: string[]; citta: string[
 
 // testo in cui cerca la casella di ricerca (pagina e finestra Filtri)
 const testoEvento = (e: Evento, lang: Lang) =>
-  `${e.title} ${e.city || ''} ${e.venue || ''} ${e.category || ''} ${e.country || ''} ${nomiTradotti(e, lang)}`.toLowerCase()
+  `${e.title} ${nomiCitta(e.city)} ${e.venue || ''} ${e.category || ''} ${e.country || ''} ${nomiTradotti(e, lang)}`.toLowerCase()
 
 // Finestra "Filtra eventi" (come su concorsi.tuttoitalia.ch): categoria, paese e citta',
 // ognuno a scelta multipla, in ordine alfabetico. Le scelte valgono solo con "Applica".

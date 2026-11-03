@@ -9,6 +9,7 @@
 // filtri su due colonne e cartina larga quanto il riquadro.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TestiPubb } from './testi'
+import { nomiComune, nomeComuneIn, rangoComune } from '@/lib/nomi-comuni'
 
 type Form = TestiPubb['form']
 export type Centro = { nome: string; cap: string; lat: number; lon: number }
@@ -21,14 +22,15 @@ const caricaMappa = () => (mappaCache ??= fetch('/mappa-ch.json').then(r => (r.o
 const caricaComuni = () => (comuniCache ??= fetch('/comuni-ch.json').then(r => (r.ok ? r.json() : [])).catch(() => []))
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
-function cerca(comuni: Comune[], q: string): Centro[] {
+type Lingua = 'it' | 'de' | 'fr' | 'en'
+
+function cerca(comuni: Comune[], q: string, lingua: Lingua): Centro[] {
   const t = norm(q)
   if (t.length < 2) return []
   const cap = t.match(/^\d{2,4}/)?.[0]
   const nome = t.replace(/^\d{2,4}\s*/, '')
-  const out: { c: Centro; p: number }[] = []
+  const out: { c: Centro; p: number; g: number }[] = []
   for (const [n, , lon, lat, caps] of comuni) {
-    const nn = norm(n)
     let p = -1
     let capScelto = caps.split(' ')[0] || ''
     if (cap) {
@@ -36,17 +38,17 @@ function cerca(comuni: Comune[], q: string): Centro[] {
       if (!trovato) continue
       capScelto = trovato
       p = trovato === cap ? 0 : 1
-      if (nome && !nn.startsWith(nome)) continue
-    } else if (nn.startsWith(t)) p = nn === t ? 0 : 1
-    else if (nn.includes(t)) p = 2
+      if (nome && !nomiComune(n).some(nn => nn.startsWith(nome))) continue
+    } else p = rangoComune(n, t)
     if (p < 0) continue
-    out.push({ c: { nome: n, cap: capScelto, lat, lon }, p })
+    out.push({ c: { nome: nomeComuneIn(n, lingua), cap: capScelto, lat, lon }, p, g: caps.split(' ').length })
   }
-  return out.sort((a, b) => a.p - b.p || a.c.nome.length - b.c.nome.length).slice(0, 6).map(x => x.c)
+  // a parità, prima le città grandi (più CAP): «Luce» propone Lucerna prima di Lucens
+  return out.sort((a, b) => a.p - b.p || b.g - a.g || a.c.nome.length - b.c.nome.length).slice(0, 6).map(x => x.c)
 }
 
-export default function PubblicoMappa({ idp = '', visibile, f, zone, setZone, cambiaZona, rubriche, cambiaRubrica, modo, setModo, centro, setCentro, km, setKm }: {
-  idp?: string; visibile: boolean; f: Form; zone: string[]; setZone: (z: string[]) => void; cambiaZona: (v: string, on: boolean) => void
+export default function PubblicoMappa({ idp = '', lingua = 'it', visibile, f, zone, setZone, cambiaZona, rubriche, cambiaRubrica, modo, setModo, centro, setCentro, km, setKm }: {
+  idp?: string; lingua?: Lingua; visibile: boolean; f: Form; zone: string[]; setZone: (z: string[]) => void; cambiaZona: (v: string, on: boolean) => void
   rubriche: string[]; cambiaRubrica: (v: string, on: boolean) => void
   modo: 'raggio' | 'zone'; setModo: (m: 'raggio' | 'zone') => void
   centro: Centro | null; setCentro: (c: Centro | null) => void; km: number; setKm: (k: number) => void
@@ -62,7 +64,7 @@ export default function PubblicoMappa({ idp = '', visibile, f, zone, setZone, ca
   // la cartina si scarica solo quando si arriva al passo 2
   useEffect(() => { if (visibile && !mappa) caricaMappa().then(setMappa) }, [visibile, mappa])
   const prepara = () => { if (!comuni.length) caricaComuni().then(setComuni) }
-  const proposte = useMemo(() => (aperto ? cerca(comuni, testo) : []), [comuni, testo, aperto])
+  const proposte = useMemo(() => (aperto ? cerca(comuni, testo, lingua) : []), [comuni, testo, aperto, lingua])
 
   // zone: [0] tutta la Svizzera, [1] tedesca, [2] Ticino, [3] Romandia, [4] Italia (stesso ordine nelle 4 lingue)
   const [TUTTA, TED, TI, ROM, ITA] = f.zone

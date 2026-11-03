@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { caricaFoto } from '@/lib/community'
-import { eventoPathL } from '@/lib/eventi-i18n'
+import { eventoPathL, nomeCitta, elencoNomiCitta } from '@/lib/eventi-i18n'
 import { nomiSimili, type EventoControllo } from '@/lib/segnalazioni-simili'
 
 // «Segnala un evento e vinci 2 biglietti»: il membro del sito segnala un evento che non abbiamo ancora.
@@ -338,7 +338,8 @@ export default function SegnalaEvento({ eventi = [] }: { eventi?: EventoControll
                 <div>
                   <label className={etichetta} htmlFor="se-citta">{t.citta} *</label>
                   <input id="se-citta" className={campo} list={f.paese === 'Svizzera' ? 'se-citta-ch' : undefined} placeholder={t.cittaPh} value={f.citta} onChange={e => set('citta', e.target.value)} maxLength={120} />
-                  <datalist id="se-citta-ch">{CITTA_CH.map(c => <option key={c} value={c} />)}</datalist>
+                  {/* nomi nella lingua della pagina e, dopo, negli altri modi: si può scrivere Zurigo, Zürich o Zurich (03.11.2026) */}
+                  <datalist id="se-citta-ch">{[...new Set([...CITTA_CH.map(c => nomeCitta(c, lang)), ...CITTA_CH.flatMap(elencoNomiCitta)])].map(c => <option key={c} value={c} />)}</datalist>
                   {errori.citta && <p className="text-red-600 text-[14px] mt-1">{errori.citta}</p>}
                 </div>
                 <div className="sm:col-span-2">
