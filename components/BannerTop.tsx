@@ -13,8 +13,9 @@ export default function BannerTop() {
   const pathname = usePathname()
   if (!bannerTopVisibile(pathname)) return null
   return (
-    // Attaccato al bordo alto della finestra: niente spazio sopra (Cirano, 22.10.2026)
-    <section className="bg-[rgb(var(--adfill))] pt-0 pb-0 sm:pb-3">
+    // Attaccato al bordo alto della finestra: niente spazio sopra né sotto, così la base del
+    // banner combacia con la base del rettangolo grigio (Cirano, 03.11.2026)
+    <section className="bg-[rgb(var(--adfill))] pt-0 pb-0">
       <div className="container-tt">
         <BannerSlot slot="top-leaderboard" variant="leaderboard" label="lato" />
       </div>
