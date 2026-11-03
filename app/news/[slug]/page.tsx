@@ -88,9 +88,21 @@ function ordinaTitoli(html: string) {
   })
 }
 
+// Video .mov caricati dal gestionale (spesso HEVC dall'iPhone): Chrome e Firefox su Windows non li
+// riproducono e il play non parte (Cirano, 03.11.2026). Prima si offre la copia H.264
+// video/pub/<id>.mp4 accanto all'originale; se non c'e' il browser passa da solo al .mov, senza
+// il type «video/quicktime» che Chrome rifiuta in partenza.
+function movConMp4(html: string) {
+  return html.replace(/<source([^>]*?)\ssrc="(https:\/\/media\.tuttoitalia\.ch\/video\/pub\/[A-Za-z0-9_-]+)\.mov"([^>]*)>/g,
+    (_m, prima: string, base: string, dopo: string) => {
+      const resto = `${prima}${dopo}`.replace(/\stype="video\/quicktime"/g, '')
+      return `<source src="${base}.mp4" type="video/mp4"><source${resto} src="${base}.mov">`
+    })
+}
+
 function corpoConBanner(htmlOriginale: string, lang: string) {
   // foto del testo ridimensionate per lo schermo (lib/img.ts)
-  const html = imgCorpo(ordinaTitoli(htmlOriginale))
+  const html = movConMp4(imgCorpo(ordinaTitoli(htmlOriginale)))
   const pezzi = html.split('</p>')
   if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
