@@ -485,11 +485,12 @@ export default function BannerSlot({
       {label !== 'none' && label !== 'lato' && <div className="mb-2.5">{adLabel}</div>}
       {label === 'lato' ? (
         // Banner TOP: niente filetto sopra. La scritta sta SOTTO il banner, nell'angolo a destra,
-        // cosi' il banner resta centrato sullo schermo (Cirano, 28.10.2026)
+        // cosi' il banner resta centrato sullo schermo (Cirano, 28.10.2026). Da computer (03.11.2026) la scritta
+        // sta FUORI dal banner, alla sua destra in basso, e il banner resta centrato; sul telefono resta sotto.
         <div className={`flex justify-center${fascia}`}>
-          <div className="flex flex-col items-end gap-0.5 min-w-0 w-full max-w-[1400px] sm:w-[min(100%,var(--lb-w,100%))]" style={leaderStyle}>
+          <div className="relative flex flex-col items-end gap-0.5 xl:gap-0 min-w-0 w-full max-w-[1400px] sm:w-[min(100%,var(--lb-w,100%))]" style={leaderStyle}>
             {variant === 'leaderboard' ? <div className={`${leaderStyle?.['--lb-ar' as keyof React.CSSProperties] ? LEADER_BOX_AR : LEADER_BOX} min-w-0`} style={leaderStyle}>{content}</div> : content}
-            <span className="ad-lato">{LABEL[lang] || LABEL.it}</span>
+            <span className="ad-lato xl:absolute xl:left-full xl:bottom-0 xl:ml-2">{LABEL[lang] || LABEL.it}</span>
           </div>
         </div>
       ) : (
