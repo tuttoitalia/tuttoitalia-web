@@ -17,7 +17,7 @@ import { stileFoto, latoTesto, posizioneVerticale, type Focus } from '@/lib/foto
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
-import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione } from '@/lib/impostazioni'
+import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, schermoRubrica } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 import { conFotoPosto, posManuale } from '@/lib/foto-card'
@@ -282,6 +282,40 @@ const ETICHETTA_VIDEO: Record<Lang, Record<'settimana' | 'mese' | 'evidenza', st
   en: { settimana: 'Video of the week', mese: 'Video of the month', evidenza: 'Featured' },
 }
 
+// Scheda consigliata (Cirano, 03.11.2026): una notizia scelta nella Regia (Prima pagina), sotto
+// «Altre notizie» e prima della pubblicita', con la stessa grafica di «Forse cercavi» della 404.
+// Si salva in sito_impostazioni.rubrica_schermo.home = { slug italiano, fino }.
+const CONSIGLIO: Record<Lang, { eti: string; nota: string; leggi: string; locale: string }> = {
+  it: { eti: 'Da leggere', nota: 'Scelto dalla redazione', leggi: 'Leggi l’articolo', locale: 'it-CH' },
+  de: { eti: 'Lesetipp', nota: 'Von der Redaktion ausgewählt', leggi: 'Artikel lesen', locale: 'de-CH' },
+  fr: { eti: 'À lire', nota: 'Choisi par la rédaction', leggi: 'Lire l’article', locale: 'fr-CH' },
+  en: { eti: 'Worth reading', nota: 'Picked by the editors', leggi: 'Read the article', locale: 'en-GB' },
+}
+function ConsiglioHome({ a, lang }: { a: Articolo; lang: Lang }) {
+  const c = CONSIGLIO[lang] || CONSIGLIO.it
+  const m = fotoMini(a, 16 / 10)
+  const data = a.date ? new Date(`${a.date.slice(0, 10)}T12:00:00`).toLocaleDateString(c.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
+  const rub = a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
+  return (
+    <section aria-label={c.eti} className="mt-10">
+      <p className="font-sans text-[12.5px] font-bold uppercase tracking-[.14em] text-[#0a7343] dark:text-[rgb(var(--ev-verde))]">{c.eti}</p>
+      <Link href={`/news/${a.slug}`} className="group mt-3.5 flex flex-wrap items-center gap-5 sm:gap-6 rounded-[22px] border-[1.5px] border-[#bcd9c7] dark:border-[#2f5a40] bg-card p-3 sm:p-[18px] shadow-[0_18px_40px_-30px_rgba(10,115,67,.6)] hover:border-[#0a7343]">
+        {m
+          ? /* eslint-disable-next-line @next/next/no-img-element */ <img {...imgProps(m.src, '(min-width: 640px) 260px, 92vw', [320, 640])} alt="" loading="lazy" className="w-full sm:w-[260px] h-[150px] sm:h-[160px] rounded-[14px] object-cover bg-line/50 flex-none" style={m.pos} />
+          : <span className="w-full sm:w-[260px] h-[150px] sm:h-[160px] rounded-[14px] bg-line/50 flex-none" />}
+        <span className="flex-[1_1_320px] min-w-0">
+          <span className="block font-sans text-[12px] font-bold uppercase tracking-[.08em] text-primary">{[rub, data].filter(Boolean).join(' · ')}</span>
+          <span className="block mt-2 font-cooper font-bold text-ink text-[21px] sm:text-[27px] leading-tight group-hover:underline decoration-line underline-offset-4">{a.title}</span>
+          <span className="mt-3.5 flex flex-wrap items-center gap-3.5">
+            <span className="inline-flex items-center rounded-full bg-[#0a7343] text-white font-sans font-semibold text-[15px] px-5 py-2.5">{c.leggi} →</span>
+            <span className="font-sans text-[13px] text-meta">{c.nota}</span>
+          </span>
+        </span>
+      </Link>
+    </section>
+  )
+}
+
 export default function HomeLocale({ lang }: { lang: Lang }) {
   const t = L[lang]
   // Digest di prima pagina nell'ordine deciso dal pannello «Anteprima Home»
@@ -296,6 +330,11 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const resto = arts.filter(a => !usati.has(a.slug))
   // Quante notizie per sezione: si decide nella Regia del sito (lib/impostazioni.ts)
   const Q = quantitaHome()
+  // Scheda consigliata scelta nella Regia: la versione nella lingua della pagina, con foto
+  const cons = schermoRubrica('home')
+  const consSlug = cons ? (lang === 'it' ? cons.slug : traduzioniDi(cons.slug)?.[lang]) : undefined
+  const consArt = consSlug ? articoloBySlug(consSlug) : undefined
+  const consiglio = consArt && consArt.lang === lang && !consArt.scaduto && (consArt.thumb || consArt.image) ? consArt : undefined
   // Posti della prima pagina: 1 = apertura (evidenza_pos 1); 2..1+Q.ultime = colonna «Ultime News»;
   // i successivi = colonna destra con foto. home_pos = numero del posto, fissato nella Regia o
   // dall'editor; gli altri posti si riempiono per data.
@@ -472,6 +511,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               </div>
             </aside>
           </div>
+
+          {consiglio && <ConsiglioHome a={consiglio} lang={lang} />}
         </div>
       </div>
 
