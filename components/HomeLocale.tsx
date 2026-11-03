@@ -286,10 +286,10 @@ const ETICHETTA_VIDEO: Record<Lang, Record<'settimana' | 'mese' | 'evidenza', st
 // «Altre notizie» e prima della pubblicita', con la stessa grafica di «Forse cercavi» della 404.
 // Si salva in sito_impostazioni.rubrica_schermo.home = { slug italiano, fino }.
 const CONSIGLIO: Record<Lang, { eti: string; nota: string; leggi: string; locale: string }> = {
-  it: { eti: 'Da leggere', nota: 'Scelto dalla redazione', leggi: 'Leggi l’articolo', locale: 'it-CH' },
-  de: { eti: 'Lesetipp', nota: 'Von der Redaktion ausgewählt', leggi: 'Artikel lesen', locale: 'de-CH' },
-  fr: { eti: 'À lire', nota: 'Choisi par la rédaction', leggi: 'Lire l’article', locale: 'fr-CH' },
-  en: { eti: 'Worth reading', nota: 'Picked by the editors', leggi: 'Read the article', locale: 'en-GB' },
+  it: { eti: 'Special', nota: 'Scelto dalla redazione', leggi: 'Leggi l’articolo', locale: 'it-CH' },
+  de: { eti: 'Special', nota: 'Von der Redaktion ausgewählt', leggi: 'Artikel lesen', locale: 'de-CH' },
+  fr: { eti: 'Special', nota: 'Choisi par la rédaction', leggi: 'Lire l’article', locale: 'fr-CH' },
+  en: { eti: 'Special', nota: 'Picked by the editors', leggi: 'Read the article', locale: 'en-GB' },
 }
 function ConsiglioHome({ a, lang }: { a: Articolo; lang: Lang }) {
   const c = CONSIGLIO[lang] || CONSIGLIO.it
