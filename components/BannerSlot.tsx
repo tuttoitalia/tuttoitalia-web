@@ -446,7 +446,7 @@ export default function BannerSlot({
   // Spazio vuoto (nienteHouse senza campagna né segnaposto): nessun riquadro, nessuna scritta,
   // nessuna altezza. Gli effetti (richiesta all'ad-server) sono già partiti sopra: se arriva una
   // campagna il componente si ridisegna e la mostra.
-  if (niente) return <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo="vuoto" className={`w-full ${className}`} aria-hidden />
+  if (niente) return <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo="vuoto" className="w-full" aria-hidden />
 
   // Cornice "pubblicità": i creativi a sfondo bianco (es. Formazione Dipendenti)
   // si confondevano con i contenuti del sito. Ogni banner immagine (campagna o

@@ -682,9 +682,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </CaroselloCorrelati>
               </>
             )}
-            <div className="mt-8">
-              <BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse />
-            </div>
+            <BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse className="mt-8" />
           </aside>
         </div>
       </div>
