@@ -114,6 +114,8 @@ function convert(r) {
     ...(r.foto_meta?.galleria_sempre === true ? { galleria_sempre: true } : {}),
     // «Non far comparire le foto nella galleria» (03.11.2026): fuori da /foto, /foto/<slug> e fotografi
     ...(r.foto_meta?.galleria_nascosta === true ? { galleria_nascosta: true } : {}),
+    // box «Avvisami su articoli simili»: 'si' / 'no' scelto nell'editor, assente = regola della Regia (03.11.2026)
+    ...(r.foto_meta?.avvisa === 'si' || r.foto_meta?.avvisa === 'no' ? { avvisa: r.foto_meta.avvisa } : {}),
     // fotografi della galleria (gestionale, lib/fotografi.ts): chiave solo se ci sono
     ...(Array.isArray(r.foto_meta?.fotografi) && r.foto_meta.fotografi.length ? { fotografi: r.foto_meta.fotografi.filter(x => typeof x === 'string' && x) } : {}),
     featured: !!r.prima_pagina,

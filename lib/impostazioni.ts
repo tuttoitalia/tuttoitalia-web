@@ -107,6 +107,14 @@ export function quantitaHome(): QuantitaHome {
 
 /** Titoli brevi nei posti stretti della prima pagina: acceso o spento nella Regia del sito
  *  (scheda Prima pagina). Se manca l'impostazione restano accesi. */
+/** Box «Avvisami su articoli simili» in fondo all'articolo (03.11.2026): la scelta dell'articolo
+ *  ('si' / 'no', editor del gestionale) vince; senza, la regola della Regia (home.avvisaSimili, assente = acceso). */
+export function avvisaSimili(a: { avvisa?: 'si' | 'no' }): boolean {
+  if (a.avvisa === 'si') return true
+  if (a.avvisa === 'no') return false
+  return (I.home as { avvisaSimili?: boolean } | undefined)?.avvisaSimili !== false
+}
+
 export function titoliBrevi(): boolean {
   return I.home?.titoliBrevi !== false
 }

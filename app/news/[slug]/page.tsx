@@ -1,7 +1,7 @@
 import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { titoloStretto } from '@/lib/impostazioni' // titoli brevi anche negli articoli correlati (Cirano, 28.10.2026)
+import { titoloStretto, avvisaSimili } from '@/lib/impostazioni' // titoli brevi anche negli articoli correlati (Cirano, 28.10.2026)
 import { type BoxCtaDati, tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
 import { eventiPathL } from '@/lib/eventi-i18n'
@@ -627,7 +627,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               )}
 
               {/* «Vuoi essere avvisato quando pubblicheremo articoli simili?» sugli argomenti qui sopra */}
-              {!lettera && tagMostrati.length > 0 && (
+              {!lettera && tagMostrati.length > 0 && avvisaSimili(a) && (
                 <AvvisaSimili slug={a.slug} lang={a.lang} argomenti={tagMostrati.map(tg => ({ slug: slugTag(tg.name), nome: tg.name }))} />
               )}
 

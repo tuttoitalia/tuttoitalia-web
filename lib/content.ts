@@ -74,6 +74,8 @@ export type Articolo = {
   galleria_sempre?: boolean
   /** pagina /foto: la galleria non esce mai (spunta nel gestionale, 03.11.2026); nell'articolo le foto restano */
   galleria_nascosta?: boolean
+  /** box «Avvisami su articoli simili»: 'si' / 'no' dall'editor, assente = regola della Regia */
+  avvisa?: 'si' | 'no'
   /** Regia > Video: 'settimana' | 'mese' | 'evidenza' (etichetta sulla card in home). */
   video_tipo?: 'settimana' | 'mese' | 'evidenza' | null
   /** Altezza hero scelta nel gestionale: px (schermo largo, su mobile in proporzione) o 'auto'. Vince su foto_size. */
