@@ -254,6 +254,7 @@ export default function BannerSlot({
   unico = false,
   mezzaAltezza = false,
   ridotto = false,
+  nienteHouse = false,
 }: {
   slot: string
   variant?: BannerVariant
@@ -273,6 +274,9 @@ export default function BannerSlot({
   /** da tablet in su il creativo e' piu' piccolo del 30% (larghezza al 70%, altezza 56% dello schermo
    *  invece dell'80%): i quadrati grandi della home occupavano tutta la schermata (Cirano, 27.10.2026) */
   ridotto?: boolean
+  /** niente house banner "La tua pubblicità qui": se non c'è campagna né segnaposto lo spazio resta
+   *  vuoto. Si usa nella sidebar dell'articolo, così il verde non copre gli "Articoli correlati" (Cirano, 03.11.2026) */
+  nienteHouse?: boolean
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
   // L'ad-server ha risposto? Finche' non risponde lo spazio resta vuoto (invisibile): prima si
@@ -383,6 +387,9 @@ export default function BannerSlot({
   const adLabel = <div className="ad-label">{LABEL[lang] || LABEL.it}</div>
 
   let content: React.ReactNode
+  // Spazio lasciato vuoto: con nienteHouse, quando non c'è campagna né segnaposto non si mostra il
+  // banner house "La tua pubblicità qui" (Cirano, 03.11.2026).
+  let niente = false
   // Destinazione del clic per i banner immagine: la porta TUTTA la cornice
   // (bordo, fondo grigio e scritta "Pubblicità"), non solo l'immagine.
   let clic: { href: string; esterno: boolean } | null = null
@@ -420,6 +427,10 @@ export default function BannerSlot({
     const href = linkSegnaposto(placeholder)
     content = img
     if (href) clic = { href, esterno: nuovaSchedaSegnaposto(placeholder) }
+  } else if (nienteHouse) {
+    // Niente house banner qui: lo spazio resta vuoto, così il verde "La tua pubblicità qui" non
+    // copre gli "Articoli correlati" nella sidebar (Cirano, 03.11.2026).
+    niente = true
   } else {
     // House banner: lo spazio resta visibile e promuove la pubblicità sul portale.
     // Dal 02.11.2026 e' il banner animato "Veneziana" (components/BannerVeneziana.tsx); il riquadro
@@ -431,6 +442,11 @@ export default function BannerSlot({
       'w-full max-w-[500px] aspect-[6/5]'
     content = <BannerVeneziana lang={lang} href={PUBBLICITA_HREF[lang as Lang] ?? PUBBLICITA_HREF.it} className={boxClass} />
   }
+
+  // Spazio vuoto (nienteHouse senza campagna né segnaposto): nessun riquadro, nessuna scritta,
+  // nessuna altezza. Gli effetti (richiesta all'ad-server) sono già partiti sopra: se arriva una
+  // campagna il componente si ridisegna e la mostra.
+  if (niente) return <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo="vuoto" className={`w-full ${className}`} aria-hidden />
 
   // Cornice "pubblicità": i creativi a sfondo bianco (es. Formazione Dipendenti)
   // si confondevano con i contenuti del sito. Ogni banner immagine (campagna o
