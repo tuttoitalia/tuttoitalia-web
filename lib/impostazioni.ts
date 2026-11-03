@@ -37,7 +37,9 @@ export type QuantitaHome = {
   regione: number   // Dalla tua regione
   ultime: number    // Ultime News (accanto alla notizia principale)
   colonna: number   // colonna destra
-  video: number     // Video della settimana
+  videoSettimana: number // Video della settimana scelti nella Regia (scheda Video)
+  videoMese: number      // Video del mese scelti nella Regia
+  video: number     // altri video: in evidenza, poi gli ultimi pubblicati (dal 03.11.2026; prima era il totale)
   cinema: number    // Al cinema
   rubrica: number   // ogni rubrica in home
 }
@@ -87,11 +89,14 @@ export function rubricheHome(lang: Lang): string[] {
 }
 
 // Valori con cui la home e' nata; limiti per non rompere l'impaginazione.
-export const QUANTITA_BASE: QuantitaHome = { regione: 4, ultime: 7, colonna: 5, video: 2, cinema: 3, rubrica: 4 }
-const QUANTITA_MAX: QuantitaHome = { regione: 8, ultime: 15, colonna: 10, video: 4, cinema: 6, rubrica: 8 }
+// Video (03.11.2026): uno della settimana e uno del mese, gli altri posti a zero = i due video di sempre.
+export const QUANTITA_BASE: QuantitaHome = { regione: 4, ultime: 7, colonna: 5, videoSettimana: 1, videoMese: 1, video: 0, cinema: 3, rubrica: 4 }
+const QUANTITA_MAX: QuantitaHome = { regione: 8, ultime: 15, colonna: 10, videoSettimana: 4, videoMese: 4, video: 4, cinema: 6, rubrica: 8 }
 
 export function quantitaHome(): QuantitaHome {
-  const q = I.home?.quantita ?? {}
+  const q: Partial<QuantitaHome> = { ...(I.home?.quantita ?? {}) }
+  // salvato prima del 03.11.2026: «video» era il totale della sezione
+  if (q.videoSettimana == null && q.videoMese == null && q.video != null) q.video = Math.max(0, Number(q.video) - 2)
   const out = { ...QUANTITA_BASE }
   for (const k of Object.keys(QUANTITA_BASE) as (keyof QuantitaHome)[]) {
     const v = Number(q[k])

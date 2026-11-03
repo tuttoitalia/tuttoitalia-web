@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import Link from '@/components/Link'
 import {
-  articoliByLang, articoliHome, disponiPosti, leggiDi, diAutore, articoliInEvidenza, articoliConVideo,
+  articoliByLang, articoliHome, disponiPosti, leggiDi, diAutore, articoliInEvidenza, videoHome,
   categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
   traduzioniDi, articoloBySlug,
 } from '@/lib/content'
@@ -365,7 +365,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Chi si collega dall'Italia non vede mai una zona svizzera: solo notizie sull'Italia, o niente.
   const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca'), italia: locali('italia') } as Record<ZonaFascia, CardRegione[]>
 
-  const video = articoliConVideo(lang, Q.video)
+  const video = videoHome(lang, { settimana: Q.videoSettimana, mese: Q.videoMese, altri: Q.video })
   // Rubriche in home: quelle scelte nel gestionale (in quell'ordine); se non
   // ne e' stata scelta nessuna, restano le tre con piu' articoli.
   const blocchi = blocchiHome()

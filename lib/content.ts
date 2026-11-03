@@ -555,6 +555,15 @@ export function articoliConVideo(lang: Lang, n = 2): Articolo[] {
   return [...scelti, ...altri].slice(0, n)
 }
 
+/** Video della home con un numero per tipo, scelto nella Regia del sito (scheda Video, 03.11.2026).
+ *  Se mancano video della settimana o del mese scelti, il posto lo prende l'ultimo video pubblicato. */
+export function videoHome(lang: Lang, q: { settimana: number; mese: number; altri: number }): Articolo[] {
+  const conVideo = articoliByLang(lang).filter(a => a.video && (a.image || a.thumb))
+  const di = (t: 'settimana' | 'mese' | 'evidenza') => conVideo.filter(a => a.video_settimana && (a.video_tipo || 'settimana') === t)
+  const resto = [...di('evidenza'), ...conVideo.filter(a => !a.video_settimana && !a.scaduto)]
+  return [...di('settimana').slice(0, q.settimana), ...di('mese').slice(0, q.mese), ...resto].slice(0, q.settimana + q.mese + q.altri)
+}
+
 // Ultimi articoli di una categoria per una data lingua
 export function articoliByCategoriaLang(catSlug: string, lang: Lang, n = 4): Articolo[] {
   return tuttiArticoli().filter(a => a.lang === lang && a.category_slug === catSlug).slice(0, n)
