@@ -148,7 +148,7 @@ export default function PaginaFoto({ lang }: { lang: Lang }) {
           ))}
         </dl>
       </div>
-      <p className="font-sans text-[15px] leading-6 text-corpo mt-3 max-w-[680px]">{t.intro}</p>
+      <p className="font-sans text-[15px] leading-6 text-corpo mt-3">{t.intro}</p>{/* su una riga, senza larghezza massima (Cirano, 03.11.2026) */}
 
       <div className="mt-1"><ElencoFoto voci={voci} anni={num.anni} t={t.elenco} lang={lang} /></div>
       <FaqSezione faq={faq} className="mt-16" titolo={t.faqTitolo} />
