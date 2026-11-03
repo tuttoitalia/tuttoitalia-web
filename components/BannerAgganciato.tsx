@@ -41,6 +41,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     let dxFull = 0     // spostamento orizzontale finale (verso la colonna correlati)
     let dyFull = 0     // spostamento verticale finale (scende sotto il menu)
     let skyEl: HTMLElement | null = null  // skyscraper: ultimo elemento della colonna correlati
+    let colRef: HTMLElement | null = null  // colonna "Articoli correlati": le si lascia spazio sopra quando il banner si aggancia
     // Cornice grigia del banner: da agganciato si STRINGE attorno al creativo (niente
     // fasce grigie ai lati), cosi' il creativo occupa quasi tutta la larghezza della
     // colonna con solo un piccolo margine (13.10.2026).
@@ -79,6 +80,8 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       }
       void vh
       const col = window.innerWidth >= 1024 ? document.getElementById('correlati-col') : null
+      colRef = col
+      if (!colRef) { const c0 = document.getElementById('correlati-col'); if (c0) c0.style.paddingTop = '' }
       if (col && b.width > 0) {
         // Allinea il RIQUADRO del banner al CONTENUTO della colonna "Articoli
         // correlati" (stesso bordo sinistro e destro delle notizie e dello
@@ -170,6 +173,13 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
       // e copriva i banner e i link che ci scorrevano sotto.
       banner.style.pointerEvents = op > 0.05 ? 'auto' : 'none'
+      // Spazio sopra gli "Articoli correlati" per il banner agganciato: la colonna scende
+      // quel tanto che basta a non farsi coprire dal banner (Cirano, 03.11.2026). Nessun loop:
+      // il bordo alto della colonna non dipende dal suo padding-top. Solo da agganciato (p>0).
+      if (colRef) {
+        const sotto = banner.getBoundingClientRect().bottom - colRef.getBoundingClientRect().top + 16
+        colRef.style.paddingTop = p > 0 && sotto > 1 ? `${sotto.toFixed(1)}px` : ''
+      }
     }
 
     const onScroll = () => {
@@ -207,6 +217,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     window.addEventListener('resize', misura, { passive: true })
     return () => {
       cancelAnimationFrame(rafId)
+      if (colRef) colRef.style.paddingTop = ''
       window.clearTimeout(t1)
       window.clearTimeout(t2)
       ro.disconnect()

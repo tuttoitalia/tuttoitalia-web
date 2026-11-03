@@ -510,7 +510,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Corpo: aside autore | testo | sidebar correlati ===== */}
       <div id="art-corpo" className="container-tt">
-        <div className="grid lg:grid-cols-[.25fr_1fr_.5fr] gap-x-[11px] items-start pt-10">
+        <div className="grid lg:grid-cols-[.5fr_1.15fr_.4fr] gap-x-[11px] items-start pt-10">
 
           {/* aside autore: alta quanto la riga (self-stretch) cosi' il box evento/prodotto
               qui sotto puo' restare agganciato mentre si legge, fino alla fine dell'articolo */}
@@ -550,7 +550,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             </div>
             {/* box evento (prevendita) o prodotto (acquista), scelto nel gestionale:
                 segue lo scroll sotto al banner agganciato, come la colonna dei correlati */}
-            {(boxScelto || evAuto.length > 0) && (
+            {/* Sotto "Salva articolo", agganciati insieme allo scroll: il box evento/prodotto
+                (quando c'è) e lo skyscraper 300x600, che compare in dissolvenza scendendo nel
+                corpo (Cirano, 03.11.2026). A destra restano il banner agganciato in cima e gli
+                Articoli correlati. */}
+            {(boxScelto || evAuto.length > 0) ? (
               <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] w-full lg:w-fit max-w-full">
                 {/* sui monitor larghi il box finisce dove finisce «Salva articolo» e sporge a sinistra
                     nel margine della pagina; sotto i 1500px il margine non basta e resta allineato a sinistra */}
@@ -562,15 +566,14 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   : evAuto.length === 1 ? <BoxCta box={{ tipo: 'evento', evento_id: evAuto[0].id }} lang={a.lang} />
                   : <BoxEventiMulti eventi={evAuto} lang={a.lang} />}
                 </div>
+                {/* skyscraper sotto il box, agganciato insieme a lui (il contenitore è già sticky) */}
+                <SkyscraperSinistra sticky={false} className="mt-6">
+                  <div className="w-[300px] max-w-full"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
+                </SkyscraperSinistra>
               </div>
-            )}
-            {/* skyscraper nella colonna sinistra: compare in dissolvenza scendendo nel corpo,
-                poi resta agganciato. Solo se la colonna non ha gia' il box evento/prodotto, per
-                non impilare due elementi sticky (Cirano, 03.11.2026). A destra restano banner
-                agganciato in cima e Articoli correlati. */}
-            {!(boxScelto || evAuto.length > 0) && (
-              <SkyscraperSinistra>
-                <BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse />
+            ) : (
+              <SkyscraperSinistra className="mt-6">
+                <div className="w-[300px] max-w-full"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
               </SkyscraperSinistra>
             )}
           </aside>
