@@ -45,6 +45,8 @@ export type Articolo = {
   /** fotogramma scelto nel gestionale per un nostro video (file su media.tuttoitalia.ch) */
   video_poster?: string | null
   video_dove?: 'alto' | 'testo' | 'apertura' | 'nessuno' // dove esce il video (lib/video-posto.ts)
+  video_forma?: 'verticale' | 'orizzontale' | 'quadrato' | null // video di Facebook (lib/video-facebook.ts)
+  video_credito?: string | null // riga sotto il video di Facebook
   gallery: string[]
   /** fotografi della galleria (slug di content/fotografi.json), scelti o riconosciuti nel gestionale */
   fotografi?: string[]

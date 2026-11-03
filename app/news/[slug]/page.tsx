@@ -39,6 +39,8 @@ import LinkBreve from '@/components/LinkBreve'
 import { galleriaArticolo } from '@/lib/foto'
 import { altFoto } from '@/lib/foto-meta'
 import { linkBreveSito } from '@/lib/link-breve-sito'
+import VideoFacebook from '@/components/VideoFacebook'
+import { isFacebook } from '@/lib/video-facebook'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
 // (come 20min). Conta il TESTO letto, non solo i paragrafi (un titoletto + un
@@ -447,7 +449,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               larghezza del contenuto, scelta per-articolo in content/foto-layout.json ===== */}
       {doveVideo === 'apertura' && a.video ? (
         <div className="max-w-[1180px] mx-auto px-0 sm:px-10">
-          {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
+          {isFacebook(a.video)
+            ? <div className="px-4 sm:px-0"><VideoFacebook url={a.video} forma={a.video_forma} credito={a.video_credito} lang={a.lang} title={a.title} tondo /></div>
+            : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
             ? <video src={a.video} controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black sm:rounded-md" title={a.title} />
             : <iframe src={a.video} className="w-full aspect-video border-0 sm:rounded-md" allowFullScreen title={a.title} />}
         </div>
@@ -491,7 +495,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {a.video && doveVideo === 'alto' && (
         <div className="max-w-[900px] mx-auto px-4 mt-6">
           {/* un nostro video caricato nel gestionale (file su media.tuttoitalia.ch, 02.11.2026): lettore del browser */}
-          {/\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
+          {isFacebook(a.video)
+            ? <VideoFacebook url={a.video} forma={a.video_forma} credito={a.video_credito} lang={a.lang} title={a.title} />
+            : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
             ? <video src={a.video} controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black" title={a.title} />
             : <iframe src={a.video} className="w-full aspect-video border-0" allowFullScreen title={a.title} />}
         </div>
