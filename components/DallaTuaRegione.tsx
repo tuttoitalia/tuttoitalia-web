@@ -75,6 +75,44 @@ async function cercaPosizione(testo: string, lang: Lang): Promise<Posizione | nu
 
 // Con una posizione scelta: prima le notizie dei luoghi piu' vicini, poi quelle senza
 // luogo riconosciuto (nell'ordine per data in cui arrivano).
+// Telefono (Cirano, 03.11.2026, simulazione C https://claude.ai/artifact/G2jeeGx8Gcpx1fHziZxR6h, senza data):
+// card circa il 30% piu' piccole in un riquadro chiaro, foto con la localita' in basso a destra, rubrica in rosso
+// e titolo su tre righe fisse (card tutte alte uguali). Si vede una card intera e quasi meta' della seguente;
+// i puntini sotto dicono a che card sei.
+function CaroselloMobile({ cards }: { cards: CardRegione[] }) {
+  const [attiva, setAttiva] = useState(0)
+  return (
+    <div className="sm:hidden">
+      <div onScroll={e => { const t = e.currentTarget; const w = t.firstElementChild?.getBoundingClientRect().width || 1; setAttiva(Math.min(cards.length - 1, Math.round(t.scrollLeft / (w + 10)))) }}
+        className="-mx-4 flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-pl-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {cards.map((a, i) => (
+          <Link key={a.id} href={`/news/${a.slug}`} className="group flex w-[58vw] max-w-[218px] flex-none snap-start flex-col rounded-2xl bg-[#f7f5f1] dark:bg-[#202226] p-1.5 pb-3">
+            <span className="relative block aspect-[16/11] overflow-hidden rounded-[11px] bg-night">
+              {a.thumb && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img {...imgProps(a.thumb, '58vw', [240, 320, 480])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.pos43 || '50% 22%' }} />
+              )}
+              {a.luogo && <span className="absolute bottom-1.5 right-1.5 rounded-[7px] bg-[rgba(17,17,17,.78)] px-[7px] py-0.5 font-sans text-[10.5px] font-semibold text-white">{a.luogo}</span>}
+            </span>
+            <span className="px-[5px]">
+              {a.category_name && (
+                <span className="mt-2.5 block font-sans text-[10px] font-bold uppercase tracking-[.13em] text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
+              )}
+              <h3 className="mt-0.5 min-h-[3.75em] font-cooper text-[15px] font-bold leading-[1.25] text-ink line-clamp-3 group-hover:text-primary">{a.title}</h3>
+            </span>
+          </Link>
+        ))}
+      </div>
+      {cards.length > 1 && (
+        <div className="mt-2 flex justify-center gap-[5px]" aria-hidden>
+          {cards.map((a, i) => <span key={a.id} className={`h-[5px] rounded-full transition-all ${i === attiva ? 'w-4 bg-ink' : 'w-[5px] bg-line'}`} />)}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function perVicinanza(cards: CardRegione[], p: Posizione | null): CardRegione[] {
   if (!p) return cards
   const dist = (c: CardRegione) => c.geo?.length ? Math.min(...c.geo.map(g => distanzaKm([p.lat, p.lon], g))) : Infinity
@@ -266,27 +304,8 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
             {/* Su telefono si fermano a due: la fascia occupava quattro schermate intere
                 prima di arrivare al resto della home. Le altre restano nell'HTML e
                 riappaiono da tablet in su, dove stanno in riga. */}
-            {/* Telefono (Cirano, 25.10.2026, simulazione B): carosello da scorrere col dito, come le
-                gallerie foto: foto 4:3 con la localita' sopra, rubrica in rosso, titolo e data sotto. */}
-            <div className="sm:hidden -mx-4 flex gap-3.5 overflow-x-auto snap-x snap-mandatory scroll-pl-4 px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {cards.map((a, i) => (
-                <Link key={a.id} href={`/news/${a.slug}`} className="group flex w-[78vw] max-w-[300px] flex-none snap-start flex-col">
-                  <span className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-night">
-                    {a.thumb && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img {...imgProps(a.thumb, '78vw', [320, 480, 640])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.pos43 || '50% 22%' }} />
-                    )}
-                    {a.luogo && <span className="absolute bottom-3 left-3 rounded-full bg-[rgba(17,17,17,.78)] px-2.5 py-1 font-sans text-[12.5px] font-medium text-white">{a.luogo}</span>}
-                  </span>
-                  {a.category_name && (
-                    <span className="mt-3 font-sans text-[12px] font-bold uppercase tracking-[.12em] text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
-                  )}
-                  <h3 className="mt-1 font-cooper text-[20px] font-bold leading-[1.22] text-ink line-clamp-3 group-hover:text-primary">{a.title}</h3>
-                  {a.data && <span className="mt-2 font-sans text-[15px] text-corpo">{a.data}</span>}
-                </Link>
-              ))}
-            </div>
+            {/* Telefono: carosello da scorrere col dito (CaroselloMobile, simulazione C del 03.11.2026). */}
+            <CaroselloMobile cards={cards} />
             <div className={`hidden sm:grid sm:grid-cols-2 ${colonneGriglia(quante)} gap-x-[22px] gap-y-6`}>
               {cards.map((a, i) => (
                 <Link key={a.id} href={`/news/${a.slug}`} style={{ '--ar': a.arM || '1.2308' } as CSSProperties} className={`group relative ${i >= 2 ? 'hidden sm:block' : 'block'} [aspect-ratio:var(--ar)] sm:aspect-square overflow-hidden rounded-2xl bg-night focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}>
