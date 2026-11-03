@@ -572,7 +572,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </div>
                 {/* skyscraper 300x600 sotto il box: bordo destro allineato a «Salva articolo», si estende a sinistra */}
                 <SkyscraperSinistra sticky={false} className="mt-6 w-0 min-w-full flex min-[1500px]:justify-end">
-                  <div className="w-[300px] max-w-full min-[1500px]:max-w-none sky-sinistra"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
+                  <div className="w-[300px] max-w-full min-[1500px]:max-w-none min-[1500px]:shrink-0 sky-sinistra"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
                 </SkyscraperSinistra>
               </div>
             ) : (
@@ -582,7 +582,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     larghi; sotto i 1500px resta allineato a sinistra (Cirano, 03.11.2026) */}
                 <SagomaSalva lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
                 <SkyscraperSinistra sticky={false} className="w-0 min-w-full flex min-[1500px]:justify-end">
-                  <div className="w-[300px] max-w-full min-[1500px]:max-w-none sky-sinistra"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
+                  <div className="w-[300px] max-w-full min-[1500px]:max-w-none min-[1500px]:shrink-0 sky-sinistra"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
                 </SkyscraperSinistra>
               </div>
             )}
