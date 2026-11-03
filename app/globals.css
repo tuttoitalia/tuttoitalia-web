@@ -667,3 +667,103 @@ html[data-pagante] :is(section, div):has(> [data-banner-slot]):not(:has(> :not([
 html[data-pagante] :is(section, div):has(> .container-tt > [data-banner-slot]):not(:has(> :not(.container-tt))):not(:has(> .container-tt > :not([data-banner-slot]))) {
   display: none !important;
 }
+
+/* ===== Bottoni, proposta C «Morbido» (scelta di Cirano, 03.11.2026) =====
+   Un solo sistema per tutto il sito: angoli da 12px, Inter 600, rosso #c30d0d per leggere e
+   partecipare, verde #0a7343 per biglietti e conferme. Hover: si solleva di 1px con un'ombra;
+   premuto: torna giu' con un'ombra interna. Riprende il menu a segmenti color sabbia.
+   Tutto in questo blocco, senza toccare i componenti: per tornare indietro basta il git revert
+   del commit che l'ha aggiunto (vedi anche Inter-latin.woff2 in public/fonts). */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --k-rosso: #c30d0d; --k-rosso-h: #b00c0c; --k-rosso-a: #9a0a0a;
+  --k-verde: #0a7343; --k-verde-h: #096a3e; --k-verde-a: #075a34;
+  --k-font: Inter, var(--font-roboto), Roboto, Arial, sans-serif;
+  --k-ombra: 0 4px 10px rgba(0,0,0,.12);
+  --k-premuto: inset 0 1px 2px rgba(0,0,0,.2);
+}
+:root[data-theme="dark"] {
+  --k-rosso: #e0383e; --k-rosso-h: #d0333a; --k-rosso-a: #b52d32;
+  --k-verde: #13895a; --k-verde-h: #10804f; --k-verde-a: #0b6641;
+  --k-ombra: 0 4px 12px rgba(0,0,0,.45);
+}
+
+/* Forma comune: classi del sito e bottoni a pillola scritti con Tailwind.
+   Esclusi i bottoni tondi solo icona (larghezza fissa) */
+:root :is(.btn-red, .conc-btn, .ev-btn),
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-primary, .bg-\[\#a50b0b\], .bg-\[\#0a7343\], .bg-\[\#007a3d\], .bg-\[\#0b7a3b\], .bg-\[\#0a7d33\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]),
+:root :is(a, button).rounded-full:is(.bg-ink, .bg-\[\#121212\]):is(.hover\:bg-black, .hover\:opacity-90):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]),
+:root :is(a, button).rounded-full.border-ink.hover\:bg-ink {
+  border-radius: 12px;
+  font-family: var(--k-font);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background-color .15s, color .15s, border-color .15s, transform .15s, box-shadow .15s;
+}
+:root .conc-pagina .conc-btn { font-family: var(--k-font); font-weight: 600; letter-spacing: 0; }
+
+/* Rosso pieno */
+:root .btn-red,
+:root .conc-btn:not(.conc-btn-contorno),
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-primary, .bg-\[\#a50b0b\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]) {
+  background: var(--k-rosso); border-color: var(--k-rosso); color: #fff;
+}
+:root .btn-red:hover,
+:root .conc-btn:not(.conc-btn-contorno):not(:disabled):hover,
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-primary, .bg-\[\#a50b0b\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):hover {
+  background: var(--k-rosso-h); border-color: var(--k-rosso-h); color: #fff; opacity: 1; filter: none;
+}
+:root .btn-red:active,
+:root .conc-btn:not(.conc-btn-contorno):not(:disabled):active,
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-primary, .bg-\[\#a50b0b\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):active {
+  background: var(--k-rosso-a); border-color: var(--k-rosso-a);
+}
+
+/* Verde pieno: biglietti e conferme. I bottoni neri d'azione (Vota, Pubblica, Invia) passano al verde */
+:root .ev-btn:not(.ev-btn-contorno),
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-\[\#0a7343\], .bg-\[\#007a3d\], .bg-\[\#0b7a3b\], .bg-\[\#0a7d33\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]),
+:root :is(a, button).rounded-full:is(.bg-ink, .bg-\[\#121212\]):is(.hover\:bg-black, .hover\:opacity-90):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]) {
+  background: var(--k-verde); border-color: var(--k-verde); color: #fff;
+}
+:root .ev-btn:not(.ev-btn-contorno):hover,
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-\[\#0a7343\], .bg-\[\#007a3d\], .bg-\[\#0b7a3b\], .bg-\[\#0a7d33\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):hover,
+:root :is(a, button).rounded-full:is(.bg-ink, .bg-\[\#121212\]):is(.hover\:bg-black, .hover\:opacity-90):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):hover {
+  background: var(--k-verde-h); border-color: var(--k-verde-h); color: #fff; opacity: 1; filter: none;
+}
+:root .ev-btn:not(.ev-btn-contorno):active,
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-\[\#0a7343\], .bg-\[\#007a3d\], .bg-\[\#0b7a3b\], .bg-\[\#0a7d33\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):active,
+:root :is(a, button).rounded-full:is(.bg-ink, .bg-\[\#121212\]):is(.hover\:bg-black, .hover\:opacity-90):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):active {
+  background: var(--k-verde-a); border-color: var(--k-verde-a);
+}
+
+/* Contorno: resta inchiostro, si riempie all'hover come prima */
+:root :is(.conc-btn-contorno, .ev-btn-contorno) { border-radius: 12px; }
+
+/* Movimento comune: si solleva all'hover, torna giu' quando lo premi */
+:root :is(.btn-red, .conc-btn, .ev-btn):not(:disabled):hover,
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-primary, .bg-\[\#a50b0b\], .bg-\[\#0a7343\], .bg-\[\#007a3d\], .bg-\[\#0b7a3b\], .bg-\[\#0a7d33\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):hover,
+:root :is(a, button).rounded-full:is(.bg-ink, .bg-\[\#121212\]):is(.hover\:bg-black, .hover\:opacity-90):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):hover,
+:root :is(a, button).rounded-full.border-ink.hover\:bg-ink:hover {
+  transform: translateY(-1px); box-shadow: var(--k-ombra);
+}
+:root :is(.btn-red, .conc-btn, .ev-btn):not(:disabled):active,
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-primary, .bg-\[\#a50b0b\], .bg-\[\#0a7343\], .bg-\[\#007a3d\], .bg-\[\#0b7a3b\], .bg-\[\#0a7d33\]):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):active,
+:root :is(a, button).rounded-full:is(.bg-ink, .bg-\[\#121212\]):is(.hover\:bg-black, .hover\:opacity-90):not(.w-8, .w-9, .w-10, .w-11, .w-12, [class*="w-["]):not(:disabled):active,
+:root :is(a, button).rounded-full.border-ink.hover\:bg-ink:active {
+  transform: translateY(0) scale(1); box-shadow: var(--k-premuto);
+}
+:root :is(.btn-red, .conc-btn, .ev-btn):focus-visible,
+:root :is(a, button):is(.rounded-full, .rounded-xl):is(.bg-primary, .bg-ink, .bg-\[\#0a7343\], .bg-\[\#007a3d\]):focus-visible,
+:root :is(a, button).rounded-full.border-ink:focus-visible {
+  outline: 2px solid #2563eb; outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root :is(a, button):is(.btn-red, .conc-btn, .ev-btn, .rounded-full, .rounded-xl):hover { transform: none !important; }
+}
