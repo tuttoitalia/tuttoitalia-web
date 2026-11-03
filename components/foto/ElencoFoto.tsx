@@ -17,17 +17,24 @@ import { galleriaVera } from '@/lib/foto-regole'
 // spunta nel gestionale) escono un anno alla volta, con l'anno grande a sinistra, tre foto per galleria e
 // il numero delle foto in verde. «Mostra tutte le foto» (?tutte=1) aggiunge le piccole in un elenco sotto
 // ogni anno. Ricerca stretta con gli anni accanto sulla stessa riga.
+// Proposta C «per anni» (Cirano, 03.11.2026, al posto dell'Archivio): ogni anno ha una testata (anno, quante
+// gallerie, «Vedi tutte ›») e sotto una griglia di copertine 16:10 con il numero di foto in rosso, titolo e data.
+// Le gallerie scelte «Mai» nel gestionale (/admin/sito/gallerie/sul-sito) non arrivano qui: le toglie lib/foto.ts.
 export type TestiElenco = {
   cerca: string; cercaLabel: string; tutti: string; una: string; molte: string
   nessuna: string; nessunaSub: string; altre: string; foto: string; filtroAnno: string; locale: string; indietro: string
   gallerie: string; articoli: string; articolo: string; conGalleria: string; altriArticoli: string
   fuoriAnno: string; togliAnno: string; cancella: string
   tutteFoto: string; altreFoto: string; apri: string; nascoste: string
+  /** «Vedi tutte ›» accanto all'anno: apre l'anno intero */
+  vediTutte: string
 }
 
 type ArtFoto = { s: string; t: string; c: string; d: string; i: string; g?: number; k: string }
 
 const PASSO = 30
+// senza anno scelto ogni anno mostra le prime 8 gallerie (due righe sul computer), «Vedi tutte» apre il resto
+const PER_ANNO = 8
 const PASSO_ART = 12
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
 const normK = (s: string) => norm(s).replace(/[^a-z0-9]+/g, ' ')
@@ -96,10 +103,13 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
   // senza ricerca: provini raggruppati per anno
   const perAnno = useMemo(() => {
     const m = new Map<string, VoceFoto[]>()
-    for (const v of lista.slice(0, quante)) { const k = v.anno || '…'; const l = m.get(k) || []; l.push(v); m.set(k, l) }
+    for (const v of lista) { const k = v.anno || '…'; const l = m.get(k) || []; l.push(v); m.set(k, l) }
     return [...m]
-  }, [lista, quante])
-  const contaAnno = useMemo(() => { const m = new Map<string, number>(); for (const v of lista) if (galleriaVera(v)) m.set(v.anno || '…', (m.get(v.anno || '…') || 0) + 1); return m }, [lista])
+  }, [lista])
+  function apriAnno(a: string) {
+    setAnno(a)
+    document.getElementById('elenco-foto')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   function tornaIndietro() {
     setQ(''); setAnno(''); setTutte(false)
@@ -142,40 +152,16 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
     <img src={imgW(u, w)} srcSet={`${imgW(u, Math.round(w / 2))} ${Math.round(w / 2)}w, ${imgW(u, w)} ${w}w`} sizes={`${Math.round(w / 2)}px`}
       alt={alt} loading={presto ? 'eager' : 'lazy'} decoding="async" className={cls} />
   )
-  // galleria vera: copertina grande e due foto interne, a destra numero delle foto, titolo e luogo
-  const riga = (v: VoceFoto, i: number) => {
-    const x = v.extra || []
-    const piena = 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]'
-    return (
-      <li key={v.chiave} className="border-b border-line last:border-b-0">
-        <a href={v.href} className="group grid gap-3 sm:gap-6 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] py-4 sm:py-5">
-          <div className={`grid gap-[5px] aspect-[16/10] rounded-md overflow-hidden bg-line ${x.length ? 'grid-cols-[2fr_1fr] grid-rows-2' : ''}`}>
-            <div className={`overflow-hidden ${x.length ? 'row-span-2' : ''}`}>
-              {v.copertina && img(v.copertina, 960, piena, [v.titolo, v.citta.join(', '), v.anno].filter(Boolean).join(', '), i < 3)}
-            </div>
-            {x.slice(0, 2).map(u => <div key={u} className="overflow-hidden">{img(u, 480, piena)}</div>)}
-            {x.length === 1 && v.copertina && <div className="overflow-hidden">{img(v.copertina, 480, piena)}</div>}
-          </div>
-          <div className="flex flex-col justify-center min-w-0">
-            <p className={`flex items-baseline gap-1.5 font-barlow font-bold ${VERDE}`}>
-              <span className="text-[40px] sm:text-[46px] leading-none tabular-nums">{fmt(v.numero)}</span>
-              <span className="text-[16px] uppercase tracking-[.06em]">{t.foto}</span>
-            </p>
-            <h3 className="font-barlow font-bold text-ink text-[22px] sm:text-[27px] leading-[1.1] mt-1.5 [text-wrap:balance] group-hover:text-primary">{v.titolo}</h3>
-            <p className="font-sans text-[14px] text-meta mt-2">{[v.citta.join(', '), dataB(v.data)].filter(Boolean).join(' · ')}</p>
-            <span className={`font-sans font-bold text-[14px] mt-3 ${VERDE}`}>{t.apri} ›</span>
-          </div>
-        </a>
-      </li>
-    )
-  }
-  // galleria con meno di 10 foto, solo con «Mostra tutte le foto»: una riga sobria
-  const piccola = (v: VoceFoto) => (
+  // una galleria nella griglia dell'anno: copertina 16:10, numero di foto in rosso, titolo, citta' e data
+  const copertina = (v: VoceFoto, i: number) => (
     <li key={v.chiave} className="min-w-0">
-      <a href={v.href} className="group grid grid-cols-[56px_minmax(0,1fr)_auto] gap-3 items-center py-2 border-b border-dashed border-line">
-        {v.copertina ? img(v.copertina, 160, 'w-14 h-14 object-cover rounded') : <span className="w-14 h-14 rounded bg-line" />}
-        <span className="font-barlow font-semibold text-ink text-[17px] leading-tight line-clamp-2 group-hover:text-primary">{v.titolo}</span>
-        <span className="font-barlow font-semibold text-[15px] text-meta whitespace-nowrap">{fmt(v.numero)} {t.foto}</span>
+      <a href={v.href} className="group block">
+        <div className="relative aspect-[16/10] overflow-hidden rounded bg-line">
+          {v.copertina && img(v.copertina, 640, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]', [v.titolo, v.citta.join(', '), v.anno].filter(Boolean).join(', '), i < 4)}
+          <span className="absolute left-2.5 top-2.5 rounded-[3px] bg-[#c30d0d] px-2 py-[5px] font-barlow font-bold text-[14px] leading-none tracking-[.06em] uppercase text-white tabular-nums">{fmt(v.numero)} {t.foto}</span>
+        </div>
+        <h3 className="font-barlow font-bold text-ink text-[19px] leading-[1.15] mt-2.5 line-clamp-3 [text-wrap:balance] group-hover:text-primary">{v.titolo}</h3>
+        <p className="font-sans text-[13px] text-meta mt-1 truncate">{[v.citta[0], dataB(v.data)].filter(Boolean).join(' · ')}</p>
       </a>
     </li>
   )
@@ -226,30 +212,28 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
       {!cercando ? (
         <>
           <p className="font-sans text-[14px] text-meta mt-4" aria-live="polite">{quanteG(lista.length)} · {fmt(fotoTrovate)} {t.foto}</p>
+          <div id="elenco-foto" className="scroll-mt-[calc(var(--hdr-h,64px)+80px)]" />
           {perAnno.map(([a, l], gi) => {
-            const vere = l.filter(galleriaVera), altre = l.filter(v => !galleriaVera(v))
+            const viste = anno ? l.slice(0, quante) : l.slice(0, PER_ANNO)
             return (
-              <section key={a} aria-labelledby={`anno-${a}`} className="grid gap-2 sm:gap-6 sm:grid-cols-[120px_minmax(0,1fr)] mt-7 pt-4 border-t-[1.5px] border-ink">
-                <div className="flex items-baseline gap-3 sm:block sm:sticky sm:top-[calc(var(--hdr-h,64px)+76px)] sm:self-start">
-                  <h2 id={`anno-${a}`} className="font-barlow font-bold text-ink text-[38px] sm:text-[54px] leading-[.9]">{a}</h2>
-                  <span className="font-barlow font-semibold uppercase tracking-[.07em] text-[14px] text-meta">{quanteG(contaAnno.get(a) || 0)}</span>
-                </div>
-                <div className="min-w-0">
-                  {vere.length > 0 && <ul>{vere.map((v, i) => riga(v, gi === 0 ? i : 99))}</ul>}
-                  {altre.length > 0 && (
-                    <>
-                      <p className="flex items-center gap-2.5 mt-4 mb-1 font-barlow font-bold text-[15px] uppercase tracking-[.08em] text-meta after:content-[''] after:flex-1 after:h-px after:bg-line">{t.altreFoto}</p>
-                      <ul className="grid md:grid-cols-2 gap-x-6">{altre.map(piccola)}</ul>
-                    </>
+              <section key={a} aria-labelledby={`anno-${a}`} className="mt-8 pt-3 border-t-[1.5px] border-ink">
+                <div className="flex items-baseline gap-3">
+                  <h2 id={`anno-${a}`} className="font-barlow font-bold text-ink text-[32px] sm:text-[36px] leading-none tabular-nums">{a}</h2>
+                  <span className="font-barlow font-semibold uppercase tracking-[.07em] text-[14px] text-meta">{quanteG(l.length)}</span>
+                  {!anno && l.length > viste.length && (
+                    <button type="button" onClick={() => apriAnno(a)} className="ml-auto font-barlow font-bold text-[17px] text-primary hover:underline underline-offset-2 whitespace-nowrap">{t.vediTutte} ›</button>
                   )}
                 </div>
+                <ul className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 min-[1080px]:grid-cols-4 gap-x-4 gap-y-6 mt-4">
+                  {viste.map((v, i) => copertina(v, gi === 0 ? i : 99))}
+                </ul>
               </section>
             )
           })}
-          {lista.length > quante && (
+          {anno && lista.length > quante && (
             <div className="text-center mt-10"><button type="button" onClick={() => setQuante(x => x + PASSO)} className={bottoneAltre}>{t.altre}</button></div>
           )}
-          {!tutte && nascoste > 0 && lista.length <= quante && (
+          {!tutte && nascoste > 0 && (!anno || lista.length <= quante) && (
             <p className="font-sans text-[15px] text-corpo text-center mt-10">
               {t.nascoste.replace('{n}', fmt(nascoste))}{' '}
               <button type="button" onClick={() => setTutte(true)} className={`font-semibold underline underline-offset-2 ${VERDE}`}>{t.tutteFoto}</button>
