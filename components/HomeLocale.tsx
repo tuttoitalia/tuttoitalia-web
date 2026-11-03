@@ -238,7 +238,7 @@ function SezioneRighe({ titolo, href, tutte, articoli, grande, lang }: { titolo:
 // Hero a tutto schermo "News in evidenza" (fullscreen-post del sito storico).
 // Etichetta sopra la foto, meta + titolo + "Leggi l'articolo" sottolineato in
 // basso sopra lo scrim, come su www.tuttoitalia.ch.
-function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: Lang }) {
+export function FullscreenHero({ a, label, lang }: { a: Articolo; label: string; lang: Lang }) {
   const img = a.image || a.thumb
   if (!img) return null
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)

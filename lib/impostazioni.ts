@@ -207,3 +207,14 @@ export function evidenzaRegione(zona: string): EvidenzaRegione[] {
   const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
   return v.filter(x => x && typeof x.slug === 'string' && (x.modo === 'fissa' || x.modo === 'rotazione') && (!x.fino || x.fino >= oggi))
 }
+
+/** Regia del sito > Rubriche > A tutto schermo (03.11.2026): per rubrica (slug italiano) la notizia a
+ *  tutta larghezza dopo le prime notizie. slug = articolo italiano; dopo «fino» (ISO) non vale piu'
+ *  (dalla ricostruzione successiva, al piu' tardi quella notturna). */
+export type SchermoRubrica = { slug: string; fino?: string | null }
+export function schermoRubrica(rubricaIt: string): SchermoRubrica | null {
+  const v = (I as { rubricaSchermo?: Record<string, SchermoRubrica> }).rubricaSchermo?.[rubricaIt]
+  if (!v || typeof v.slug !== 'string' || !v.slug) return null
+  if (v.fino && Date.parse(v.fino) <= Date.now()) return null
+  return v
+}

@@ -3,7 +3,9 @@ import { fotoPosto, posizioneAutomatica } from '@/lib/foto-card'
 import { Fragment } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { tutteCategorie, categoriaBySlug, rubricheSorelle, leggiDi, diAutore, type Articolo } from '@/lib/content'
+import { tutteCategorie, categoriaBySlug, rubricheSorelle, leggiDi, diAutore, articoloBySlug, traduzioniDi, type Articolo } from '@/lib/content'
+import { schermoRubrica } from '@/lib/impostazioni'
+import { FullscreenHero } from '@/components/HomeLocale'
 import { larghezzaFotoPiccola, stileFotoNonIngrandita } from '@/lib/foto-focus'
 import { LETTERE, EMAIL_LETTERE } from '@/lib/i18n'
 import BannerSlot from '@/components/BannerSlot'
@@ -112,6 +114,8 @@ function NotizieSottoApertura({ articoli }: { articoli: Articolo[] }) {
 // Vanno a destra, sotto il banner, in un elenco di titoli cliccabili.
 const ALTRE: Record<string, string> = { it: 'Altre notizie', de: 'Weitere Nachrichten', fr: 'Autres nouvelles', en: 'More news' }
 const haFoto = (a: Articolo) => !!(a.image || a.thumb)
+// Etichetta del riquadro A tutto schermo, come «In evidenza» dei video in home
+const IN_EVIDENZA: Record<string, string> = { it: 'In evidenza', de: 'Im Fokus', fr: 'À la une', en: 'Featured' }
 
 function NotizieSenzaFoto({ articoli, lang }: { articoli: Articolo[]; lang: string }) {
   if (!articoli.length) return null
@@ -215,7 +219,13 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
   // Apertura e griglia solo con notizie che hanno la foto; quelle senza foto che sarebbero
   // finite li' vanno nell'elenco a destra. Si rimescola solo dentro la pagina 1: la
   // paginazione (pagina 2, 3...) non cambia.
-  const primi = arts.slice(0, PRIMA_PAGINA)
+  // A tutto schermo (Regia del sito > Rubriche, 03.11.2026): scelta sulla rubrica italiana, qui la
+  // versione nella lingua della pagina. Esce dopo le prime notizie e non si ripete piu' sotto.
+  const sc = schermoRubrica(rubricheSorelle(slug)?.it || slug)
+  const scSlug = sc ? (lang === 'it' ? sc.slug : traduzioniDi(sc.slug)?.[lang]) : undefined
+  const scArt = scSlug ? articoloBySlug(scSlug) : undefined
+  const aSchermo = scArt && scArt.lang === lang && !scArt.scaduto && haFoto(scArt) ? scArt : undefined
+  const primi = arts.filter(a => a.id !== aSchermo?.id).slice(0, PRIMA_PAGINA)
   const conFoto = primi.filter(haFoto)
   const apertura = conFoto[0]
   // Rubrica Eventi: a destra c'e' anche l'agenda, la colonna e' molto piu' alta: piu' notizie sotto l'apertura
@@ -302,6 +312,9 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
 
       {/* ===== Guida stagionale al turismo in Italia (solo rubrica Turismo IT), sotto le notizie in alto ===== */}
       {slug === 'turismo' && <div className="mt-10"><TurismoGuida /></div>}
+
+      {/* ===== A tutto schermo: la notizia scelta nella Regia, a tutta larghezza come in home ===== */}
+      {aSchermo && <div className="mt-10"><FullscreenHero a={aSchermo} label={IN_EVIDENZA[lang] || IN_EVIDENZA.it} lang={lang} /></div>}
       {griglia.length > 0 && (
         <div className="container-tt">
           {/* grid-cols-1 anche sul telefono: senza, la colonna unica e' "auto" e il
