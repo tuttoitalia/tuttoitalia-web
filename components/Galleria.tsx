@@ -27,6 +27,7 @@ const CONTINUA: Record<string, string> = { it: 'Continua con le foto', de: 'Weit
 export type VistaGalleria = 'griglia' | 'mosaico' | 'carosello'
 const PROSSIMA: Record<string, string> = { it: 'Foto successiva', de: 'Nächstes Foto', fr: 'Photo suivante', en: 'Next photo' }
 const PRECEDENTE: Record<string, string> = { it: 'Foto precedente', de: 'Vorheriges Foto', fr: 'Photo précédente', en: 'Previous photo' }
+const DI: Record<string, string> = { it: 'di', de: 'von', fr: 'sur', en: 'of' }
 const INGRANDISCI: Record<string, string> = { it: 'Schermo intero', de: 'Vollbild', fr: 'Plein écran', en: 'Full screen' }
 
 export default function Galleria({ images, titolo, soggetto, alts, vista = 'griglia', lang = 'it' }: { images: string[]; titolo: string; soggetto?: string; alts?: (string | null)[]; vista?: VistaGalleria; lang?: string }) {
@@ -113,6 +114,24 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
     el.scrollTo({ left: Math.max(0, Math.min(images.length - 1, cur + d)) * (w + 10), behavior: 'smooth' })
   }
 
+  // carosello computer (Cirano, 03.11.2026, sul modello di radiolombardia.it): la striscia delle
+  // miniature gira da sola e tiene al centro quella attiva, cosi' andando a destra arrivano le foto
+  // successive; la stessa cosa nella striscia della lightbox
+  const striscia = useRef<HTMLDivElement>(null)
+  const strisciaLb = useRef<HTMLDivElement>(null)
+  const centra = (el: HTMLDivElement | null, i: number) => {
+    const t = el?.children[i] as HTMLElement | undefined
+    if (!el || !t) return
+    el.scrollTo({ left: t.offsetLeft - el.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' })
+  }
+  useEffect(() => { centra(striscia.current, cur) }, [cur])
+  useEffect(() => { if (aperta !== null) centra(strisciaLb.current, aperta) }, [aperta])
+  useEffect(() => {
+    if (vista !== 'carosello' || images.length < 2) return
+    const n = images.length
+    precaricaFoto([images[(cur + 1) % n], images[(cur - 1 + n) % n]], '(min-width: 1024px) 760px, 100vw', [640, 960, 1200])
+  }, [cur, images, vista])
+
   if (!images || images.length === 0) return null
 
   const freccia = (dir: -1 | 1, cls: string, scuro = false) => (
@@ -127,31 +146,42 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
     <div className="mt-10">
       <div className="flex items-baseline justify-between gap-3 mb-3">
         <h2 className="font-cooper font-semibold text-[16px] leading-8 text-ink">{titolo}</h2>
-        {vista === 'carosello' && images.length > 1 && <span className="font-sans text-[13px] text-meta">{cur + 1} / {images.length}</span>}
+        {vista === 'carosello' && images.length > 1 && <span className="font-sans text-[13px] text-meta sm:hidden">{cur + 1} / {images.length}</span>}
       </div>
 
       {vista === 'carosello' ? (<>
-        {/* computer: una foto grande intera, frecce, schermo intero, miniature */}
-        <div className="hidden sm:block">
-          <div className="relative flex h-[560px] items-center justify-center overflow-hidden rounded-2xl bg-[#15110F]">
+        {/* computer: barra con didascalia, contatore e frecce sopra la foto; sotto le miniature che girano */}
+        <div className="hidden sm:block overflow-hidden rounded-2xl bg-[#15110F]">
+          <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3">
+            <p className="min-w-0 font-sans text-[14px] font-semibold italic leading-snug text-white line-clamp-2">{alts?.[cur] || base}</p>
+            {images.length > 1 && (
+              <div className="flex flex-none items-center gap-1">
+                <span className="mr-2 font-sans text-[13px] font-semibold text-white/85 tabular-nums">{cur + 1} {DI[lang] || DI.it} {images.length}</span>
+                {([-1, 1] as const).map(dir => (
+                  <button key={dir} type="button" onClick={() => setCur(c => (c + dir + images.length) % images.length)}
+                    aria-label={dir < 0 ? (PRECEDENTE[lang] || PRECEDENTE.it) : (PROSSIMA[lang] || PROSSIMA.it)}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/15">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d={dir < 0 ? 'm15 18-6-6 6-6' : 'm9 18 6-6-6-6'} /></svg>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="relative flex h-[520px] items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(images[cur], '(min-width: 1024px) 760px, 100vw', [640, 960, 1200])} alt={altDi(cur)} className="max-h-full max-w-full object-contain" />
-            {images.length > 1 && <>
-              {freccia(-1, 'absolute left-3.5 top-1/2 -translate-y-1/2')}
-              {freccia(1, 'absolute right-3.5 top-1/2 -translate-y-1/2')}
-            </>}
             <button type="button" onClick={() => setAperta(cur)} aria-label={INGRANDISCI[lang] || INGRANDISCI.it}
               className="absolute right-3.5 top-3.5 flex h-10 w-10 items-center justify-center rounded-[10px] bg-black/55 text-white">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>
             </button>
           </div>
           {images.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div ref={striscia} className="relative flex gap-2 overflow-x-auto border-t border-white/10 px-3 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {images.map((g, i) => (
                 <button key={i} type="button" onClick={() => setCur(i)} aria-label={`${titolo} ${i + 1}`}
-                  className={`h-[90px] w-[72px] flex-none overflow-hidden rounded-[10px] border-[3px] transition-opacity ${i === cur ? 'border-primary opacity-100' : 'border-transparent opacity-70 hover:opacity-100'}`}>
+                  className={`h-[64px] w-[96px] flex-none overflow-hidden rounded-md border-2 transition-opacity ${i === cur ? 'border-white opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps(g, '80px', [160, 240])} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img {...imgProps(g, '100px', [160, 240])} alt="" loading="lazy" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -244,8 +274,8 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
 
           {/* striscia miniature */}
           {images.length > 1 && (
-            <div className="flex-none overflow-x-auto px-3 pb-5" onClick={e => e.stopPropagation()}>
-              <div className="flex gap-2 justify-center min-w-min mx-auto">
+            <div className="flex-none px-3 pb-5" onClick={e => e.stopPropagation()}>
+              <div ref={strisciaLb} className="relative flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto">
                 {images.map((g, i) => (
                   <button key={i} type="button" onClick={() => { setAd(null); vaiA(i) }} aria-label={`Foto ${i + 1}`}
                     className={`flex-none w-[74px] h-[54px] overflow-hidden rounded-sm transition-opacity ${i === aperta ? 'ring-2 ring-white opacity-100' : 'opacity-50 hover:opacity-90'}`}>
