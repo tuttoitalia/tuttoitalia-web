@@ -356,7 +356,11 @@ async function fetchRighe() {
   // Non basta updated_at: il trigger web_articoli_touch nel DB non c'e' (scoperto il
   // 12.10.2026, articolo ripubblicato rimasto vecchio online). Una ripubblicazione cambia
   // comunque published_at, un cambio di data cambia data.
-  const CHIAVI = ['updated_at', 'published_at', 'data']
+  // 03.11.2026: un articolo con lingua/rubrica corrette (es. da 'de'/'sport-german' a 'it'/'sport')
+  // SENZA cambiare quei tre campi restava in cache nella vecchia lingua (usciva solo in tedesco).
+  // Si confrontano quindi anche lang e categoria_slug: cosi' un cambio di lingua o rubrica fa
+  // sempre riscaricare la riga. Due campi corti in piu' nell'elenco: egress trascurabile.
+  const CHIAVI = ['updated_at', 'published_at', 'data', 'lang', 'categoria_slug']
   const elenco = await fetchPagine('id,' + CHIAVI.join(','))
   const cambiati = new Set(elenco.filter(x => {
     const v = vecchie.get(x.id)
