@@ -9,6 +9,12 @@ let cache: Record<string, Meta> | null = null
 const tutte = () => {
   if (!cache) {
     try { cache = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'foto-meta.json'), 'utf-8')) } catch { cache = {} }
+    // piu' i tag delle foto delle gallerie senza articolo (content/gallerie-gestionale.json, «Genera» nel gestionale)
+    try {
+      for (const g of JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'gallerie-gestionale.json'), 'utf-8')) as { alt?: Record<string, Meta> }[]) {
+        for (const [u, m] of Object.entries(g.alt || {})) if (!cache![u]) cache![u] = m
+      }
+    } catch { /* file assente */ }
   }
   return cache!
 }

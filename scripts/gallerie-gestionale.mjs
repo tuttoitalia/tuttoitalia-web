@@ -44,18 +44,26 @@ const SB = E.NEXT_PUBLIC_SUPABASE_URL && E.SUPABASE_SERVICE_ROLE_KEY
   ? { url: E.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, ''), key: E.SUPABASE_SERVICE_ROLE_KEY } : null
 const sbHead = SB ? { apikey: SB.key, Authorization: `Bearer ${SB.key}`, 'Content-Type': 'application/json' } : {}
 
-const impronta = g => crypto.createHash('sha1').update(`${g.titolo || ''}\n${g.descrizione || ''}`).digest('hex').slice(0, 16)
+// testi da tradurre: titolo, descrizione e, dal 03.11.2026, titolo per Google e meta description («Genera»)
+const campi = g => ({
+  titolo: g.titolo,
+  ...(g.descrizione ? { descrizione: g.descrizione } : {}),
+  ...(g.foto_meta?.seo?.titolo ? { seo_titolo: g.foto_meta.seo.titolo } : {}),
+  ...(g.foto_meta?.seo?.meta ? { meta: g.foto_meta.seo.meta } : {}),
+})
+const impronta = g => crypto.createHash('sha1').update(JSON.stringify(campi(g))).digest('hex').slice(0, 16)
 
 const istruzioni = verso => `Sei il traduttore di TuttoItalia.ch, testata della comunità italiana in Svizzera.
-Traduci il titolo e la descrizione di una galleria fotografica di un evento dall'italiano in ${verso.map(l => `${NOME[l]} (${l})`).join(', ')}.
+Traduci i testi di una galleria fotografica di un evento dall'italiano in ${verso.map(l => `${NOME[l]} (${l})`).join(', ')}.
 Regole:
 - Tedesco svizzero: niente ß, usa sempre ss. Inglese britannico.
 - Nomi di artisti, persone, locali, marchi, città e titoli di tour o spettacoli restano come nell'originale.
 - Traduzione naturale da giornale, non letterale. Niente aggiunte, niente omissioni, nessun commento.
 - Mai il trattino lungo (em dash): usa virgola, due punti o punto.
 - Mai la virgola prima di e, ed, und, and, et.
-- Se la descrizione è vuota o assente, non metterla nell'output.
-Rispondi SOLO con un oggetto JSON: {${verso.map(l => `"${l}":{"titolo":"...","descrizione":"..."}`).join(',')}}.`
+- seo_titolo (titolo per Google) resta sotto i 60 caratteri, meta (meta description) sotto i 155 e finisce col punto.
+- Un campo assente nell'input non va nell'output.
+Rispondi SOLO con un oggetto JSON: {${verso.map(l => `"${l}":{...}`).join(',')}}, con gli stessi nomi di campo dell'input.`
 
 async function traduci(g, verso) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -63,7 +71,7 @@ async function traduci(g, verso) {
     headers: { 'x-api-key': E.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: MODELLO, max_tokens: 4000, system: istruzioni(verso),
-      messages: [{ role: 'user', content: JSON.stringify({ titolo: g.titolo, ...(g.descrizione ? { descrizione: g.descrizione } : {}) }) }],
+      messages: [{ role: 'user', content: JSON.stringify(campi(g)) }],
     }),
   })
   if (!r.ok) throw new Error(`Anthropic ${r.status} ${(await r.text()).slice(0, 300)}`)
@@ -96,7 +104,7 @@ async function main() {
     try {
       const j = await traduci(g, mancano)
       const nuove = { ...tr }
-      for (const l of mancano) if (j?.[l]?.titolo) nuove[l] = { titolo: String(j[l].titolo), descrizione: j[l].descrizione ? String(j[l].descrizione) : null, h }
+      for (const l of mancano) if (j?.[l]?.titolo) nuove[l] = { titolo: String(j[l].titolo), descrizione: j[l].descrizione ? String(j[l].descrizione) : null, seo_titolo: j[l].seo_titolo ? String(j[l].seo_titolo) : null, meta: j[l].meta ? String(j[l].meta) : null, h }
       g.traduzioni = nuove
       await fetch(`${SB.url}/rest/v1/web_gallerie?id=eq.${g.id}`, { method: 'PATCH', headers: sbHead, body: JSON.stringify({ traduzioni: nuove }) })
       console.log(`gallerie-gestionale: tradotta «${g.titolo}» (${mancano.join(', ')})`)
@@ -107,11 +115,25 @@ async function main() {
     const h = impronta(g)
     const traduzioni = Object.fromEntries(LINGUE.filter(l => g.traduzioni?.[l]?.h === h && g.traduzioni[l].titolo)
       .map(l => [l, { titolo: g.traduzioni[l].titolo, descrizione: g.traduzioni[l].descrizione || null }]))
-    const parole = [...new Set(Object.values(g.foto_meta?.galleria || {}).flatMap(m => String(m?.alt || '').toLowerCase().split(/[^\p{L}\p{N}]+/u)).filter(p => p.length > 3))].slice(0, 40)
+    // testi per Google per lingua (italiano dal gestionale, le altre tradotte qui)
+    const seo = {}
+    if (g.foto_meta?.seo?.titolo || g.foto_meta?.seo?.meta) seo.it = { titolo: g.foto_meta.seo.titolo || null, meta: g.foto_meta.seo.meta || null }
+    for (const l of LINGUE) if (g.traduzioni?.[l]?.h === h && (g.traduzioni[l].seo_titolo || g.traduzioni[l].meta)) seo[l] = { titolo: g.traduzioni[l].seo_titolo || null, meta: g.traduzioni[l].meta || null }
+    // tag di ogni foto nelle 4 lingue (scritti da «Genera», tag-foto li traduce gia'), come content/foto-meta.json
+    const alt = {}
+    for (const [u, m] of Object.entries(g.foto_meta?.galleria || {})) {
+      if (!m || !String(m.alt || '').trim()) continue
+      const v = { it: String(m.alt).trim() }
+      for (const [l, t] of Object.entries(m.alt_i18n || {})) if (typeof t === 'string' && t.trim() && !v[l]) v[l] = t.trim()
+      alt[u] = v
+    }
+    // parole per la ricerca nella pagina Foto: prima le parole chiave di «Genera», poi quelle dei tag delle foto
+    const parole = [...new Set([...(g.foto_meta?.seo?.parole || []), ...Object.values(g.foto_meta?.galleria || {}).flatMap(m => String(m?.alt || '').toLowerCase().split(/[^\p{L}\p{N}]+/u)).filter(p => p.length > 3)])].slice(0, 40)
     return {
       slug: g.slug, titolo: g.titolo, descrizione: g.descrizione || null, fotografo: null, data: g.data || null, luogo: g.luogo || null,
       eventoId: g.evento_id || null, copertina: g.foto[0], foto: g.foto, parole,
-      gestionale: true, fotografi: Array.isArray(g.fotografi) ? g.fotografi : [], visibilita: g.visibilita || 'auto', traduzioni,
+      gestionale: true, fotografi: Array.isArray(g.fotografi) ? g.fotografi : [], visibilita: g.visibilita || 'auto', traduzioni, seo, alt,
+      chiave: (g.foto_meta?.seo?.parole || []).slice(0, 8),
     }
   })
   scriviFile(out)

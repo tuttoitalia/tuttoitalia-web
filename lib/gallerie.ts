@@ -27,6 +27,12 @@ export type Galleria = {
   visibilita?: 'auto' | 'sempre' | 'mai'
   /** titolo e descrizione tradotti da scripts/gallerie-gestionale.mjs */
   traduzioni?: Partial<Record<'de' | 'fr' | 'en', { titolo: string; descrizione: string | null }>>
+  /** titolo per Google e meta description per lingua («Genera tag, SEO e meta» nel gestionale) */
+  seo?: Partial<Record<'it' | 'de' | 'fr' | 'en', { titolo: string | null; meta: string | null }>>
+  /** tag (testo alternativo) di ogni foto nelle 4 lingue, per URL */
+  alt?: Record<string, Partial<Record<'it' | 'de' | 'fr' | 'en', string>>>
+  /** parole chiave della galleria (meta keywords e tag della pagina) */
+  chiave?: string[]
 }
 
 let cache: Galleria[] | null = null

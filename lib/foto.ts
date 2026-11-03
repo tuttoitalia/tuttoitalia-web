@@ -212,6 +212,8 @@ export type PaginaGalleria = {
   fotografi: string[]
   /** stessa galleria nelle altre lingue: lingua -> percorso */
   lingue: Partial<Record<L4, string>>
+  /** titolo per Google e meta description scritti nel gestionale (solo gallerie senza articolo) */
+  seo?: { titolo: string | null; meta: string | null }
 }
 
 // L'evento fotografato: quello del box dell'articolo, altrimenti un evento del calendario il cui
@@ -274,7 +276,8 @@ function pagine(): Map<string, PaginaGalleria> {
       const t = galleriaInLingua(g, l)
       out.set(`${l}:${g.slug}`, {
         lang: l, slug: g.slug, titolo: t.titolo, sottotitolo: t.descrizione, foto: g.foto, data: g.data,
-        citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, l), tag: (g.parole || []).slice(0, 8).map(p => ({ name: p, slug: '' })),
+        citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, l), tag: (g.chiave?.length ? g.chiave : (g.parole || [])).slice(0, 8).map(p => ({ name: p, slug: '' })),
+        ...(g.seo?.[l] ? { seo: g.seo[l] } : {}),
         categoria: null, articolo: null, eventoId: g.eventoId, copertina: g.copertina, fotografo: g.fotografo || (g.fotografi || []).map(f => fotografoBySlug(f)?.nome).filter(Boolean).join(', ') || null, fotografi: (g.fotografi || []).filter(f => fotografoBySlug(f)), lingue,
       })
     }

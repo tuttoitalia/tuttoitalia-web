@@ -50,11 +50,12 @@ export function metadataGalleria(lang: Lang, slug: string): Metadata {
   const g = paginaGalleria(lang, slug)
   if (!g) return { robots: { index: false } }
   const t = T[lang]
-  const desc = t.desc(g.titolo, g.foto.length, g.citta.join(', '), dataL(g.data, lang))
+  // gallerie senza articolo: titolo e meta description scritti con «Genera» nel gestionale, se ci sono
+  const desc = g.seo?.meta || t.desc(g.titolo, g.foto.length, g.citta.join(', '), dataL(g.data, lang))
   const languages = Object.fromEntries(Object.entries(g.lingue).map(([l, p]) => [HL[l as Lang], `${B}${p}`]))
   if (g.lingue.it) languages['x-default'] = `${B}${g.lingue.it}`
   return {
-    title: t.titolo(g.titolo), description: desc, keywords: g.tag.map(x => x.name),
+    title: g.seo?.titolo ? `${g.seo.titolo} | TuttoItalia` : t.titolo(g.titolo), description: desc, keywords: g.tag.map(x => x.name),
     alternates: { canonical: `${B}${PREF[lang]}/foto/${g.slug}`, languages },
     openGraph: { title: g.titolo, description: desc, url: `${B}${PREF[lang]}/foto/${g.slug}`, type: 'article', locale: OG[lang], images: [{ url: imgW(g.foto[0], 1200) }] },
   }
