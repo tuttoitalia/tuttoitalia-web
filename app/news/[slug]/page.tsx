@@ -10,7 +10,6 @@ import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
 import InvitoArticolo from '@/components/membership/InvitoArticolo'
 import type { Lang } from '@/lib/i18n'
-import CaroselloCorrelati from '@/components/CaroselloCorrelati'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
 import MeinungConta from '@/components/MeinungConta'
@@ -500,7 +499,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Corpo: aside autore | testo | sidebar correlati ===== */}
       <div id="art-corpo" className="container-tt">
-        <div className="grid lg:grid-cols-[.5fr_1.15fr_.4fr] gap-x-[11px] items-start pt-10">
+        <div className="grid lg:grid-cols-[.25fr_1fr_.5fr] gap-x-[11px] items-start pt-10">
 
           {/* aside autore: alta quanto la riga (self-stretch) cosi' il box evento/prodotto
               qui sotto puo' restare agganciato mentre si legge, fino alla fine dell'articolo */}
@@ -546,8 +545,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 Articoli correlati. */}
             {(boxScelto || evAuto.length > 0) ? (
               <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] w-full lg:w-fit max-w-full">
-                {/* sui monitor larghi il box finisce dove finisce «Salva articolo» e sporge a sinistra
-                    nel margine della pagina; sotto i 1500px il margine non basta e resta allineato a sinistra */}
+                {/* sui monitor larghi il box e lo skyscraper finiscono dove finisce «Salva articolo» e
+                    sporgono a sinistra nel margine; sotto i 1500px il margine non basta e restano a sinistra */}
                 <SagomaSalva lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
                 <div className="w-0 min-w-full flex min-[1500px]:justify-end">
                 {evScelti.length > 1 ? <BoxEventiMulti eventi={evScelti} lang={a.lang} titolo={boxScelto?.titolo} />
@@ -556,15 +555,21 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   : evAuto.length === 1 ? <BoxCta box={{ tipo: 'evento', evento_id: evAuto[0].id }} lang={a.lang} />
                   : <BoxEventiMulti eventi={evAuto} lang={a.lang} />}
                 </div>
-                {/* skyscraper sotto il box, agganciato insieme a lui (il contenitore è già sticky) */}
-                <SkyscraperSinistra sticky={false} className="mt-6">
-                  <div className="w-[300px] max-w-full"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
+                {/* skyscraper 300x600 sotto il box: bordo destro allineato a «Salva articolo», si estende a sinistra */}
+                <SkyscraperSinistra sticky={false} className="mt-6 w-0 min-w-full flex min-[1500px]:justify-end">
+                  <div className="w-[300px] max-w-full min-[1500px]:max-w-none sky-sinistra"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
                 </SkyscraperSinistra>
               </div>
             ) : (
-              <SkyscraperSinistra className="mt-6">
-                <div className="w-[300px] max-w-full"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
-              </SkyscraperSinistra>
+              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] w-full lg:w-fit max-w-full">
+                {/* skyscraper 300x600: il bordo destro si allinea alla fine di «Salva articolo» (sagoma
+                    invisibile come riferimento) e poi si estende verso sinistra nel margine sui monitor
+                    larghi; sotto i 1500px resta allineato a sinistra (Cirano, 03.11.2026) */}
+                <SagomaSalva lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
+                <SkyscraperSinistra sticky={false} className="w-0 min-w-full flex min-[1500px]:justify-end">
+                  <div className="w-[300px] max-w-full min-[1500px]:max-w-none sky-sinistra"><BannerSlot slot="articolo-sidebar" variant="sidebar" lang={a.lang} label="top" nienteHouse /></div>
+                </SkyscraperSinistra>
+              </div>
             )}
           </aside>
 
@@ -673,7 +678,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                     </span>
                   </Link>
                 ))}
-                <CaroselloCorrelati>
+                <div>
                   {rel.slice(1).map(r0 => conFotoPosto(r0, 'mini')).map((r, k) => (
                     <Link key={r.id} href={`/news/${r.slug}`}
                       // foto piu' grandi del 15% (20.10.2026): da 64 a 74 px. La misura sta
@@ -696,7 +701,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       )}
                     </Link>
                   ))}
-                </CaroselloCorrelati>
+                </div>
               </>
             )}
           </aside>

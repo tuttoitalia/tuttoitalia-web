@@ -145,6 +145,11 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    anche dietro la scritta e attorno al creativo (Cirano, 23.10.2026), con un po' d'aria sopra */
 .banner-agganciato .ad-agganciato { background: rgb(var(--bg)); padding-top: calc(8px / var(--ad-s, 1)); }
 .banner-agganciato .ad-agganciato .ad-fondo, .banner-agganciato .ad-agganciato.ad-fondo { background: rgb(var(--bg)); }
+/* Skyscraper nella colonna sinistra dell'articolo: formato 300x600 (o 300x500). Il creativo
+   riempie la larghezza dello spazio (300px) con l'altezza in proporzione, fino a 600px
+   (Cirano, 03.11.2026). */
+.sky-sinistra .ad-creativo { width: 100%; height: auto; max-height: 600px; object-fit: contain; }
+
 /* bottone rosso pieno (newsletter, CTA) */
 .btn-red { border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }
 .btn-red:hover { background: #a50b0b; border-color: #a50b0b; }
