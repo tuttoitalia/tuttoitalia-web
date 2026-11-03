@@ -136,12 +136,14 @@ export default function PaginaFoto({ lang }: { lang: Lang }) {
           <span aria-hidden="true" className="w-px h-[18px] bg-line self-center translate-y-[5px]" />
           <h2 className="font-cooper font-bold text-[12.5px] tracking-[.14em] uppercase text-corpo">{t.elenco.gallerie}</h2>
         </div>
-        <dl className="flex flex-wrap gap-x-4 gap-y-1 font-barlow font-semibold uppercase tracking-[.04em] text-[15px] text-meta tabular-nums">
-          {[[num.gallerie, t.gallerie], [num.citta, t.citta], [num.foto, t.foto]].map(([x, l]) => (
-            <div key={String(l)} className="flex items-baseline gap-1.5">
-              <dt className="sr-only">{l}</dt>
-              <dd className="font-bold text-ink">{n(Number(x), lang)}</dd>
-              <dd>{l}</dd>
+        {/* numeri nello stesso carattere del vecchio «150 gallerie · 2984 foto» (Cirano, 03.11.2026):
+            testo semplice grigio, separati da un punto; l'etichetta e' il dt, cosi' non si ripete copiando */}
+        <dl className="flex flex-wrap gap-x-1.5 gap-y-1 font-sans text-[14px] text-meta tabular-nums">
+          {[[num.gallerie, t.gallerie], [num.citta, t.citta], [num.foto, t.foto]].map(([x, l], i) => (
+            <div key={String(l)} className="flex items-baseline gap-1">
+              {i > 0 && <span aria-hidden="true" className="mr-0.5">·</span>}
+              <dd className="order-1">{n(Number(x), lang)}</dd>
+              <dt className="order-2">{l}</dt>
             </div>
           ))}
         </dl>
