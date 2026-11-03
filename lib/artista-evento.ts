@@ -6,6 +6,7 @@ import { slugTag } from './tag-artista'
 import { chiaveData, normalizzaCitta } from './tour-chiave'
 import { nomeArtistaDaTitolo, eSpettacoloOmaggio, normNome, contieneFrase, nomeDiUnaParola } from './artista-nome'
 import { senzaTrattinoDeep } from './senza-trattino.mjs'
+import { galleriaNascosta } from './foto'
 
 // CONTRATTO dati della scheda evento "stile Base44" (artista, tappa, tour, articoli, gallerie).
 // Il tipo e' fisso: la pagina (app/eventi/[slug]/page.tsx + componenti) lo consuma, questo
@@ -618,6 +619,8 @@ function gallerieDi(articoli: ArticoloIx[], oggi: string, max: number): Galleria
     const foto = (x.a.gallery || []).filter(u => typeof u === 'string' && u)
     if (foto.length < 3 || (x.data && x.data > oggi) || !galleriaDiEvento(x, foto.length)) continue
     if ((artistiCitati.get(x.a.slug) || 0) >= 2) continue
+    // spunta «Non far comparire le foto nella galleria» del gestionale (lib/foto.ts)
+    if (galleriaNascosta(x.a.slug)) continue
     gallerie.push({ slug: x.a.slug, title: x.a.title, date: x.a.date || null, cover: foto[0], count: foto.length, images: foto })
   }
   return gallerie

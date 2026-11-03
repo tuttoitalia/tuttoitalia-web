@@ -48,6 +48,40 @@ function regoleTag(ht) {
   return out
 }
 
+// Pagine galleria /foto/<slug> (e /de /fr /en) che c'erano online e che la build non ha piu', per
+// esempio con la spunta «Non far comparire le foto nella galleria» del gestionale (03.11.2026):
+// 301 verso l'articolo /news/<slug>, se l'articolo c'e'. unzip.php non cancella, quindi il file
+// vecchio resta sul server: la regola sta nel blocco generato, prima della #3 che serve i .html.
+// Le pagine gia' rimandate viaggiano nel manifest (fotoRimandate), cosi' la regola resta anche nei
+// deploy dopo, quando il manifest online non elenca piu' la pagina; se la galleria torna nella
+// build la regola si toglie da sola.
+const FOTO = /^((?:de|fr|en)\/)?foto\/([^/]+)\.html$/
+async function regoleFoto() {
+  const man = path.join(ROOT, 'out', '_deploy-manifest.next.json')
+  let nuovo
+  try { nuovo = JSON.parse(fs.readFileSync(man, 'utf8')) } catch { return [] }
+  if (!nuovo?.file) return []
+  let online = null
+  try {
+    const r = await fetch('https://www.tuttoitalia.ch/deploy-manifest.json', { signal: AbortSignal.timeout(20000), headers: { 'Cache-Control': 'no-cache' } })
+    if (r.ok) online = await r.json()
+  } catch { /* niente manifest online */ }
+  if (!online?.file) { console.log('[redirect] manifest online assente: nessuna regola per le gallerie tolte'); return [] }
+  const candidati = new Set([...Object.keys(online.file), ...(Array.isArray(online.fotoRimandate) ? online.fotoRimandate : [])])
+  const rimandate = []
+  const righe = []
+  for (const p of [...candidati].sort()) {
+    const m = FOTO.exec(p)
+    if (!m || Object.hasOwn(nuovo.file, p)) continue
+    if (!/^[a-z0-9-]+$/i.test(m[2]) || !Object.hasOwn(nuovo.file, `news/${m[2]}.html`)) continue
+    rimandate.push(p)
+    righe.push(`RewriteRule ^${m[1] || ''}foto/${m[2]}/?$ /news/${m[2]} [L,R=301]`)
+  }
+  nuovo.fotoRimandate = rimandate
+  fs.writeFileSync(man, JSON.stringify(nuovo))
+  return righe
+}
+
 async function main() {
   if (!fs.existsSync(HT)) { console.log('[redirect] out/.htaccess assente, salto'); return }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -89,13 +123,15 @@ async function main() {
 
   let ht = fs.readFileSync(HT, 'utf8')
   const tag = regoleTag(ht)
+  const foto = await regoleFoto()
   const blocco = [START, `# ${righe.length} redirect attivi, generati il ${new Date().toISOString()}`, ...righe,
-    `# Tag gemelli uniti (content/tag-alias.json, tabella web_tag_alias): ${tag.length} regole`, ...tag, END].join('\n')
+    `# Tag gemelli uniti (content/tag-alias.json, tabella web_tag_alias): ${tag.length} regole`, ...tag,
+    `# Gallerie /foto/<slug> tolte dalla build, verso l'articolo: ${foto.length} regole`, ...foto, END].join('\n')
   const re = new RegExp(START.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\s\\S]*?' + END.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   if (re.test(ht)) ht = ht.replace(re, blocco)
   else ht = ht.replace(/(# 2\)[\s\S]*?\[L,R=301\]\n)/, `$1\n${blocco}\n`) // fallback: dopo la regola #2
   fs.writeFileSync(HT, ht)
-  console.log(`[redirect] scritte ${righe.length} regole articoli + ${tag.length} regole tag in out/.htaccess`)
+  console.log(`[redirect] scritte ${righe.length} regole articoli + ${tag.length} regole tag + ${foto.length} gallerie in out/.htaccess`)
 }
 
 main().catch(e => { console.error('[redirect] errore:', e); process.exit(0) }) // non bloccare il deploy

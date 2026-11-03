@@ -78,6 +78,8 @@ if (online && typeof online === 'object' && online.file) {
   pulisci(OUT)
 }
 const manifest = PARZIALE ? { ...online.file, ...nuovo } : nuovo
-fs.writeFileSync(path.join(OUT, '_deploy-manifest.next.json'), JSON.stringify({ creato: new Date().toISOString(), file: manifest, daTogliere: riprova }))
+// fotoRimandate (genera-redirect.mjs): nelle build parziali, che non rigenerano i redirect, si tiene quello online
+const fotoRimandate = PARZIALE && Array.isArray(online.fotoRimandate) ? online.fotoRimandate : []
+fs.writeFileSync(path.join(OUT, '_deploy-manifest.next.json'), JSON.stringify({ creato: new Date().toISOString(), file: manifest, daTogliere: riprova, fotoRimandate }))
 fs.writeFileSync(path.join(ROOT, 'da-eliminare.txt'), daEliminare.join('\n'))
 console.log(online ? `solo-cambiati: ${totale - tolti} file da caricare su ${totale} (${tolti} identici a quelli online), ${daEliminare.length} file di archivio rubriche o di concorsi da togliere` : `solo-cambiati: manifest online assente, deploy completo di ${totale} file`)

@@ -132,7 +132,8 @@ console.log('indice-404.json: elenco per la pagina 404')
     const lista = index.filter(v => v.l === l).sort((a, b) => (b.d || '').localeCompare(a.d || '')).map(v => {
       const a = perSlug.get(v.s) || {}
       const tagTxt = Array.isArray(a.tags) ? a.tags.map(t => (t && t.name) || t || '').join(' ') : ''
-      const g = (a.gallery || []).filter(u => typeof u === 'string' && u).length
+      // galleria nascosta nel gestionale (foto_meta.galleria_nascosta): l'articolo resta, senza il numero di foto
+      const g = a.galleria_nascosta ? 0 : (a.gallery || []).filter(u => typeof u === 'string' && u).length
       return { s: v.s, t: v.t, c: v.c, d: (v.d || '').slice(0, 10), i: v.i || '', ...(g >= 2 ? { g } : {}), k: testo([a.title, a.subtitle, tagTxt, a.category_name].join(' ')) }
     })
     fs.writeFileSync(path.join(root, 'public', `foto-articoli-${l}.json`), JSON.stringify(lista))

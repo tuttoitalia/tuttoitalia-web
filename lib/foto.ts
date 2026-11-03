@@ -99,6 +99,17 @@ function calcolaGruppi(): Articolo[][] {
   return [...m.values()]
 }
 
+// «Non far comparire le foto nella galleria» (gestionale, foto_meta.galleria_nascosta, 03.11.2026): la spunta
+// su una versione toglie la notizia intera dalla pagina /foto, dalle pagine /foto/<slug> in tutte le lingue
+// e dai fotografi. Le foto restano nell'articolo (galleriaArticolo non guarda la spunta).
+const nascosta = (l: Articolo[]) => l.some(x => x.galleria_nascosta)
+let _nascosti: Set<string> | null = null
+/** Slug degli articoli (tutte le lingue) la cui galleria non deve uscire nelle pagine Foto. */
+export function galleriaNascosta(slug: string): boolean {
+  _nascosti ??= new Set(gruppi().filter(nascosta).flat().map(x => x.slug))
+  return _nascosti.has(slug)
+}
+
 // la versione di riferimento di ogni notizia: l'italiana, altrimenti quella con piu' foto
 const riferimento = (l: Articolo[]) => l.find(x => x.lang === 'it') || [...l].sort((x, y) => fotoDi(y).length - fotoDi(x).length)[0]
 
@@ -139,7 +150,7 @@ const cache = new Map<string, VoceFoto[]>()
 /** Voci della pagina /foto nella lingua `lang`: una per notizia (la versione in quella lingua, se c'e'). */
 export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
   if (cache.has(lang)) return cache.get(lang)!
-  const articoli: VoceFoto[] = gruppi().map(l => {
+  const articoli: VoceFoto[] = gruppi().filter(l => !nascosta(l)).map(l => {
     const ref = riferimento(l)
     const a = l.find(x => x.lang === lang) || ref
     const foto = fotoDi(ref)
@@ -230,6 +241,7 @@ function pagine(): Map<string, PaginaGalleria> {
   if (_pagine) return _pagine
   const out = new Map<string, PaginaGalleria>()
   for (const g of gruppi()) {
+    if (nascosta(g)) continue
     const ref = riferimento(g)
     const foto = fotoDi(ref)
     if (foto.length < 2) continue

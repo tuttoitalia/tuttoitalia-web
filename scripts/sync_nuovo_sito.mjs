@@ -110,6 +110,8 @@ function convert(r) {
     // come mostrare la galleria (editor: «Come mostrare le foto», 28.10.2026): chiave solo se scelta
     ...(['mosaico', 'carosello'].includes(r.foto_meta?.galleria_vista) ? { galleria_vista: r.foto_meta.galleria_vista } : {}),
     ...(r.foto_meta?.galleria_sempre === true ? { galleria_sempre: true } : {}),
+    // «Non far comparire le foto nella galleria» (03.11.2026): fuori da /foto, /foto/<slug> e fotografi
+    ...(r.foto_meta?.galleria_nascosta === true ? { galleria_nascosta: true } : {}),
     // fotografi della galleria (gestionale, lib/fotografi.ts): chiave solo se ci sono
     ...(Array.isArray(r.foto_meta?.fotografi) && r.foto_meta.fotografi.length ? { fotografi: r.foto_meta.fotografi.filter(x => typeof x === 'string' && x) } : {}),
     featured: !!r.prima_pagina,

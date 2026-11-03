@@ -70,6 +70,8 @@ export type Articolo = {
   galleria_vista?: 'mosaico' | 'carosello'
   /** pagina /foto: la galleria esce anche con meno di 10 foto (spunta nel gestionale, 02.11.2026) */
   galleria_sempre?: boolean
+  /** pagina /foto: la galleria non esce mai (spunta nel gestionale, 03.11.2026); nell'articolo le foto restano */
+  galleria_nascosta?: boolean
   /** Regia > Video: 'settimana' | 'mese' | 'evidenza' (etichetta sulla card in home). */
   video_tipo?: 'settimana' | 'mese' | 'evidenza' | null
   /** Altezza hero scelta nel gestionale: px (schermo largo, su mobile in proporzione) o 'auto'. Vince su foto_size. */
