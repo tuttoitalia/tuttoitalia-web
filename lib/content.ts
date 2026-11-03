@@ -80,6 +80,9 @@ export type Articolo = {
   foto_altezza?: number | 'auto' | null
   /** Parte della foto da tenere quando la hero la taglia: 0 = alto, 50 = centro, 100 = basso. */
   foto_pos_y?: number | null
+  /** Foto grande ingrandita nel gestionale (1-3) e parte orizzontale da tenere (0 = sinistra). */
+  foto_zoom?: number | null
+  foto_pos_x?: number | null
   /** Copertina come articolo principale in prima pagina: formato e taglio scelti nel gestionale. */
   thumb_formato?: 'quadrata' | 'verticale' | 'orizzontale' | 'intera' | null
   thumb_pos_x?: number | null

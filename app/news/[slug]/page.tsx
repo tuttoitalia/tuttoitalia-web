@@ -5,7 +5,7 @@ import { titoloStretto } from '@/lib/impostazioni' // titoli brevi anche negli a
 import { type BoxCtaDati, tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
 import { eventiPathL } from '@/lib/eventi-i18n'
-import { stileFoto } from '@/lib/foto-focus'
+import { posizioneVerticale, stileFoto } from '@/lib/foto-focus'
 import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
 import InvitoArticolo from '@/components/membership/InvitoArticolo'
@@ -326,6 +326,14 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     ...(heroStandard ? { maxHeight: `calc(100vw / ${HERO_STANDARD_RATIO})` } : {}),
     ...(stileFoto(a.focus_image, heroPx ? 1440 / heroPx : HERO_STANDARD_RATIO, a.foto_pos_y) ?? {}),
   }
+  // Foto grande ingrandita con + e − nel gestionale (03.11.2026): stesso taglio dell'anteprima, cioe'
+  // object-position x y e scale(zoom) con lo stesso punto come origine; il riquadro sopra taglia il resto.
+  const heroZoom = (a.foto_zoom ?? 1) > 1 ? (a.foto_zoom as number) : null
+  if (heroZoom) {
+    const y = a.foto_pos_y ?? posizioneVerticale(a.focus_image, heroPx ? 1440 / heroPx : HERO_STANDARD_RATIO) ?? 50
+    const punto = `${a.foto_pos_x ?? 50}% ${y}%`
+    Object.assign(heroStile, { objectPosition: punto, transform: `scale(${heroZoom})`, transformOrigin: punto })
+  }
 
   // Dati strutturati NewsArticle: danno a Google titolo, data, autore, editore e
   // soprattutto l'ELENCO delle immagini (hero + galleria) associate all'articolo →
@@ -457,8 +465,15 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         </div>
       ) : a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
+          <div className={heroZoom ? 'overflow-hidden' : undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img {...imgProps(a.image, '(min-width: 1180px) 1100px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} {...dimHero} />
+          </div>
+        </div>
+      ) : heroZoom ? (
+        <div className="overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...imgProps(a.image, '(min-width: 1180px) 1100px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} {...dimHero} />
+          <img {...imgProps(a.image, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} {...dimHero} />
         </div>
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
