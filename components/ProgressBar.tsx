@@ -7,7 +7,8 @@ import { useEffect, useState } from 'react'
 // 100% (piena fino al bordo destro) quando il box autore "Scritto da …" arriva
 // IN BASSO allo schermo, non quando tocca il menu né a fine pagina. Arrivata al
 // 100% (autore letto) la linea SVANISCE con un fade; tornando su riappare. È fixed
-// e sopra a tutto.
+// e sopra a tutto. Con il menu a pillola (schermo largo e basso) sta in cima al browser:
+// --barra-top, impostata da Header.tsx.
 export default function ProgressBar() {
   const [pct, setPct] = useState(0)
 
@@ -49,7 +50,7 @@ export default function ProgressBar() {
   // rossa SVANISCE con un fade; se si torna su, riappare.
   const finita = pct >= 99.5
   return (
-    <div className="fixed left-0 right-0 z-[70] h-[4px] pointer-events-none" style={{ top: 'var(--hdr-h, 64px)' }}>
+    <div className="fixed left-0 right-0 z-[70] h-[4px] pointer-events-none" style={{ top: 'var(--barra-top, var(--hdr-h, 64px))' }}>
       <div
         className="h-full bg-primary ease-out"
         style={{ width: `${pct}%`, opacity: finita ? 0 : 1, transition: 'width .1s ease-out, opacity .6s ease' }}

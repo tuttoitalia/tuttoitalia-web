@@ -97,6 +97,13 @@ export default function Header() {
   }, [])
 
   const pillola = compact && schermoBasso
+  // Con la pillola la linea rossa di lettura (ProgressBar) va in cima al browser, sopra il menu,
+  // invece che sotto l'header (Cirano, 04.11.2026)
+  useEffect(() => {
+    const r = document.documentElement.style
+    if (pillola) r.setProperty('--barra-top', '0px'); else r.removeProperty('--barra-top')
+    return () => { r.removeProperty('--barra-top') }
+  }, [pillola])
   // Tendina «Altro» della pillola: si chiude cliccando fuori, con Esc o quando la pillola sparisce
   useEffect(() => {
     if (!altroOpen) return
