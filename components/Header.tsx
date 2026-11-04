@@ -51,7 +51,7 @@ export default function Header() {
   const [open, setOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
   const [compact, setCompact] = useState(false)
-  // Schermo largo ma basso (laptop): dopo lo scroll l'header diventa una pillola in vetro su una riga
+  // Schermo largo ma basso (laptop Full HD: ~945 px utili nel browser, quindi soglia 1000): dopo lo scroll l'header diventa una pillola in vetro su una riga
   // sola (variante D, Cirano 04.11.2026, simulazione https://claude.ai/artifact/RHAkgCACE3yiS7kgHeoD6W)
   const [schermoBasso, setSchermoBasso] = useState(false)
   const [altroOpen, setAltroOpen] = useState(false)
@@ -87,7 +87,7 @@ export default function Header() {
       if (el) document.documentElement.style.setProperty('--hdr-h', `${el.offsetHeight}px`)
     }
     const onScroll = () => setCompact(c => (c ? window.scrollY > 2 : window.scrollY > 10))
-    const onResize = () => setSchermoBasso(window.innerWidth >= 1200 && window.innerHeight < 900)
+    const onResize = () => setSchermoBasso(window.innerWidth >= 1200 && window.innerHeight < 1000)
     onScroll(); onResize(); misura()
     const ro = el ? new ResizeObserver(misura) : null
     ro?.observe(el as Element)
