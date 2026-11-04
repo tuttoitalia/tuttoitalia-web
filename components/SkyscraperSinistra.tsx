@@ -10,6 +10,7 @@ export const AltezzaBanner = createContext<number | undefined>(undefined)
 // Scritta "Pubblicita'" sopra il creativo (ad-label + mb-2.5) e margine dal fondo dello schermo
 const SCRITTA = 34
 const MARGINE_FONDO = 16
+const MINIMO = 200
 
 // Skyscraper nella colonna SINISTRA dell'articolo, sotto «Salva articolo»: compare con una
 // dissolvenza quando si è scesi dentro al corpo dell'articolo (Cirano, 03.11.2026), poi resta
@@ -57,6 +58,9 @@ export default function SkyscraperSinistra({ children, sticky = true, className 
       window.removeEventListener('resize', onResize)
     }
   }, [sticky])
+  // Sotto i 200 px liberi (box evento alto, schermo basso) il banner sarebbe un francobollo:
+  // lo spazio resta vuoto (Cirano, 04.11.2026: «i banner non vengano mai tagliati»)
+  const troppoBasso = altezza > 0 && altezza < MINIMO
   return (
     <div
       ref={ref}
@@ -64,7 +68,7 @@ export default function SkyscraperSinistra({ children, sticky = true, className 
       className={`${className} ${sticky ? 'lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)]' : ''} motion-safe:transition-opacity motion-safe:duration-500`}
       style={{ opacity: visibile ? 1 : 0, pointerEvents: visibile ? 'auto' : 'none' }}
     >
-      <AltezzaBanner.Provider value={altezza}>{children}</AltezzaBanner.Provider>
+      {!troppoBasso && <AltezzaBanner.Provider value={altezza}>{children}</AltezzaBanner.Provider>}
     </div>
   )
 }
