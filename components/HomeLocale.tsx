@@ -276,7 +276,9 @@ export function FullscreenHero({ a, label, lang, riquadro }: { a: Articolo; labe
             <div className={`max-w-3xl ${destra ? 'sm:ml-auto' : ''}`}>
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
               {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
-              <h2 className="font-cooper font-bold text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] text-white mt-2 mb-3">{a.title}</h2>
+              {/* nel riquadro delle rubriche il titolo sta su 2 righe a corpo normale: a 45 px andava su tre
+                  e copriva la foto (Cirano, 04.11.2026). In home a tutto schermo resta grande. */}
+              <h2 className={`font-cooper font-bold text-white mt-2 mb-3 ${riquadro ? 'text-[22px] leading-[1.25] sm:text-[30px] sm:leading-[1.2] line-clamp-2 [text-wrap:balance]' : 'text-[28px] leading-8 sm:text-[45px] sm:leading-[52px]'}`}>{a.title}</h2>
               <span className="inline-block font-cooper font-semibold text-[15px] text-white underline underline-offset-4 decoration-1">
                 {leggiDi(a)}
               </span>
