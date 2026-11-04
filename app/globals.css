@@ -148,7 +148,11 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 /* Skyscraper nella colonna sinistra dell'articolo: formato 300x600 (o 300x500). Il creativo
    riempie la larghezza dello spazio (300px) con l'altezza in proporzione, fino a 600px
    (Cirano, 03.11.2026). */
-.sky-sinistra .ad-creativo { width: 100%; height: auto; max-height: 600px; object-fit: contain; }
+/* --ad-hmax: spazio libero fino al fondo dello schermo, misurato da SkyscraperSinistra: il creativo
+   si rimpicciolisce in proporzione invece di essere tagliato (04.11.2026) */
+.sky-sinistra .ad-creativo { width: 100%; height: auto; max-height: min(600px, var(--ad-hmax, 600px)); object-fit: contain; }
+/* misurato: larghezza in proporzione, cosi' la cornice nera resta attaccata al creativo anche da rimpicciolito */
+.sky-sinistra [data-banner-slot][style*="--ad-hmax"] .ad-creativo { width: auto; max-width: 100%; }
 
 /* bottone rosso pieno (newsletter, CTA) */
 .btn-red { border: 2px solid rgb(var(--primary)); background: rgb(var(--primary)); color: #fff; text-align: center; padding: 15px 30px 13px; font-family: 'Cooper Hewitt', sans-serif; font-size: 14px; font-weight: 600; line-height: 24px; display: inline-block; }

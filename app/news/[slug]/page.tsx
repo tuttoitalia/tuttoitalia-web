@@ -578,8 +578,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 (quando c'è) e lo skyscraper 300x600, che compare in dissolvenza scendendo nel
                 corpo (Cirano, 03.11.2026). A destra restano il banner agganciato in cima e gli
                 Articoli correlati. */}
+            {/* Agganciati 16 px sotto l'header (prima 96): il box sta vicino al menu e lo skyscraper sotto
+                sale e si vede di piu'. Lo skyscraper misura lo spazio che resta fino al fondo dello schermo
+                e sceglie un formato che ci sta intero (components/SkyscraperSinistra.tsx, Cirano 04.11.2026) */}
             {(boxScelto || evAuto.length > 0) ? (
-              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] w-full lg:w-fit max-w-full">
+              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)] w-full lg:w-fit max-w-full">
                 {/* sui monitor larghi il box e lo skyscraper finiscono dove finisce «Salva articolo» e
                     sporgono a sinistra nel margine; sotto i 1500px il margine non basta e restano a sinistra */}
                 <SagomaSalva lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
@@ -596,7 +599,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </SkyscraperSinistra>
               </div>
             ) : (
-              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)] w-full lg:w-fit max-w-full">
+              <div className="mt-6 lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)] w-full lg:w-fit max-w-full">
                 {/* skyscraper 300x600: il bordo destro si allinea alla fine di «Salva articolo» (sagoma
                     invisibile come riferimento) e poi si estende verso sinistra nel margine sui monitor
                     larghi; sotto i 1500px resta allineato a sinistra (Cirano, 03.11.2026) */}

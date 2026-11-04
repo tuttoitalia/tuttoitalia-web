@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { HOME_HREF, PUBBLICITA_HREF, langFromPath, type Lang } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
@@ -14,6 +14,35 @@ import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import { ePagante } from '@/lib/pagante'
+import { AltezzaBanner } from '@/components/SkyscraperSinistra'
+
+// Misure naturali di un creativo (immagine o video), lette una volta per pagina: servono allo
+// skyscraper sinistro per scegliere una campagna che ci sta intera (Cirano, 04.11.2026).
+const misureMedia = new Map<string, Promise<{ w: number; h: number } | null>>()
+function misuraMedia(src: string): Promise<{ w: number; h: number } | null> {
+  if (!misureMedia.has(src)) misureMedia.set(src, new Promise(res => {
+    const fine = (w: number, h: number) => res(w > 0 && h > 0 ? { w, h } : null)
+    const scade = setTimeout(() => res(null), 2000)
+    if (/\.(mp4|webm)(\?|$)/i.test(src)) {
+      const v = document.createElement('video')
+      v.preload = 'metadata'; v.muted = true
+      v.onloadedmetadata = () => { clearTimeout(scade); fine(v.videoWidth, v.videoHeight) }
+      v.onerror = () => { clearTimeout(scade); res(null) }
+      v.src = src
+    } else {
+      const i = new Image()
+      i.onload = () => { clearTimeout(scade); fine(i.naturalWidth, i.naturalHeight) }
+      i.onerror = () => { clearTimeout(scade); res(null) }
+      i.src = src
+    }
+  }))
+  return misureMedia.get(src)!
+}
+// Ci sta intero? Nello skyscraper il creativo prende tutta la larghezza dello spazio (globals.css, .sky-sinistra)
+async function staIntero(src: string, largo: number, alto: number): Promise<boolean> {
+  const m = await misuraMedia(src)
+  return !!m && (m.h * largo) / m.w <= alto
+}
 
 // Video dei banner: devono partire da soli, senza che il lettore tocchi il tasto play
 // (Cirano, 23.10.2026). Su iPhone React non scrive l'attributo `muted` nell'HTML e Safari
@@ -292,6 +321,13 @@ export default function BannerSlot({
   const paginaFetch = useRef(pathname)
   // se non viene passata la lingua, la deriva dal percorso (componente montato una sola volta)
   const lang = langProp || langFromPath(pathname || '/')
+  // Dentro lo skyscraper sinistro: altezza disponibile per il creativo (0 = ancora da misurare).
+  // Si aspetta la misura prima di chiedere il banner, poi si sceglie una campagna che ci sta intera.
+  const altezzaMax = useContext(AltezzaBanner)
+  const altezzaRef = useRef(altezzaMax)
+  altezzaRef.current = altezzaMax
+  const pronto = altezzaMax === undefined || altezzaMax > 0
+  const [phAdatto, setPhAdatto] = useState<string | null>(null)
 
   // Segnaposto: finché non c'è una campagna vera dal gestionale, lo spazio mostra
   // un creativo reale (dai banner caricati). Scelta DETERMINISTICA dallo slot, così
@@ -315,7 +351,7 @@ export default function BannerSlot({
   }, [lazy, vicino])
 
   useEffect(() => {
-    if (!vicino) return
+    if (!vicino || !pronto) return
     if (ePagante()) return   // membership a pagamento: nessuna richiesta all'ad-server
     let alive = true
     const posizione = posizioneDi(slot)
@@ -327,7 +363,7 @@ export default function BannerSlot({
     fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}${fotoCampagna() ? `&foto=${fotoCampagna()}` : ''}`)
       .then(r => (r.ok ? r.json() : null))
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
-      .then((arr: Banner[] | null) => {
+      .then(async (arr: Banner[] | null) => {
         if (!alive) return
         setDeciso(true)
         if (!Array.isArray(arr) || arr.length === 0) return
@@ -352,6 +388,17 @@ export default function BannerSlot({
             liberi = tot > 0 ? diversi.map(x => ({ ...x, peso: (typeof x.peso === 'number' ? x.peso : 1) / tot })) : diversi
           }
         }
+        // Skyscraper sinistro: solo le campagne che stanno intere nello spazio sotto il box evento
+        // (un 300x600 se c'e' posto, altrimenti un quadrato o un rettangolo). Se non ce n'e' nessuna
+        // si tiene la scelta normale: il creativo si rimpicciolisce (--ad-hmax), mai tagliato.
+        const alto = altezzaRef.current
+        if (alto) {
+          const largo = ref.current?.offsetWidth || 300
+          const ok = await Promise.all(liberi.map(x => (x.tipo !== 'codice' && x.imageUrl ? staIntero(x.imageUrl, largo, alto) : Promise.resolve(false))))
+          if (!alive) return
+          const interi = liberi.filter((_, i) => ok[i])
+          if (interi.length) liberi = interi
+        }
         const b = pescaBanner(liberi)
         if (b) {
           segnaMostrato(b); setBanner(b)
@@ -360,7 +407,24 @@ export default function BannerSlot({
       })
       .catch(() => { if (alive) setDeciso(true) })
     return () => { alive = false; clearTimeout(scadenza) }
-  }, [slot, vicino, pathname])
+  }, [slot, vicino, pathname, pronto])
+
+  // Segnaposto nello skyscraper sinistro: se quello di base non ci sta intero se ne cerca uno che
+  // ci stia fra i verticali e i quadrati.
+  useEffect(() => {
+    if (!altezzaMax || banner || !placeholder) return
+    let vivo = true
+    const largo = ref.current?.offsetWidth || 300
+    ;(async () => {
+      if (await staIntero(placeholder, largo, altezzaMax)) { if (vivo) setPhAdatto(null); return }
+      const altri = [...new Set([...pool, ...(BANNER_SEGNAPOSTO.square || [])])].filter(src => src !== placeholder && !stessoArgomento(pathname, src))
+      for (const src of altri) {
+        if (await staIntero(src, largo, altezzaMax)) { if (vivo) setPhAdatto(src); return }
+      }
+    })()
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [altezzaMax, banner, placeholder, pathname])
 
   // impression quando entra in viewport (GET ?action=impression&id=)
   useEffect(() => {
@@ -418,15 +482,16 @@ export default function BannerSlot({
     if (banner.clickUrl) clic = { href: banner.clickUrl, esterno: true }
   } else if (placeholder) {
     // Segnaposto: creativo reale al posto del box "la tua pubblicità qui".
+    const ph = phAdatto || placeholder
     const phClass = mediaClass
     // Il riempimento porta alla landing page dell'evento (lib/banner-link.ts)
     const img = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={placeholder} alt={LABEL[lang] || LABEL.it} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={phClass} />
+      <img src={ph} alt={LABEL[lang] || LABEL.it} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={phClass} />
     )
-    const href = linkSegnaposto(placeholder)
+    const href = linkSegnaposto(ph)
     content = img
-    if (href) clic = { href, esterno: nuovaSchedaSegnaposto(placeholder) }
+    if (href) clic = { href, esterno: nuovaSchedaSegnaposto(ph) }
   } else if (nienteHouse) {
     // Niente house banner qui: lo spazio resta vuoto, così il verde "La tua pubblicità qui" non
     // copre gli "Articoli correlati" nella sidebar (Cirano, 03.11.2026).
@@ -513,7 +578,8 @@ export default function BannerSlot({
   }
 
   return (
-    <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}>
+    <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}
+      style={altezzaMax ? { ['--ad-hmax' as string]: `${altezzaMax}px` } as React.CSSProperties : undefined}>
       {/* in attesa dell'ad-server: lo spazio c'e' ma non si vede niente (niente lampo del segnaposto) */}
       {!banner && !deciso ? <div style={{ visibility: 'hidden' }} aria-hidden="true">{box}</div> : box}
     </div>
