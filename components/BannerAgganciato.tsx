@@ -157,6 +157,9 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     // Parte del banner che si VEDE (creativo, altrimenti cornice): il riquadro intero ha sotto una
     // fascia trasparente e la colonna correlati restava ~86 px piu' in basso (Cirano, 04.11.2026)
     const visibile = () => {
+      // cornice staccata dalla pagina (creativo arrivato dopo la misura): si riprende quella vera, se no
+      // misurava zero e il banner restava pieno sopra i correlati (Cirano, 04.11.2026, CaffeOnline)
+      if (!cornice?.isConnected) cornice = banner.querySelector<HTMLElement>('[data-banner-slot] > *')
       const m = cornice?.querySelector<HTMLElement>('img, video, iframe')
       const r = m?.getBoundingClientRect()
       if (r && r.height > 0) {
@@ -243,16 +246,31 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     ro.observe(document.body)
     const col0 = document.getElementById('correlati-col')
     if (col0) ro.observe(col0)
-    banner.querySelectorAll('img, video').forEach(m => {
+    const ascoltaMedia = () => banner.querySelectorAll('img, video').forEach(m => {
       m.addEventListener('load', misura, { once: true })
       m.addEventListener('loadeddata', misura, { once: true })
     })
+    ascoltaMedia()
+    // Il creativo della campagna arriva dall'ad-server anche dopo 2-3 secondi e prende il posto del
+    // segnaposto: si rimisura appena cambia (prima solo a 0,4 e 1,5 s, e un creativo arrivato dopo lasciava
+    // la misura vecchia: il banner agganciato copriva gli «Articoli correlati», Cirano 04.11.2026).
+    let mutRaf = 0
+    const conta = (n: Node) => n instanceof HTMLElement && (n.matches('img, video, iframe, [data-banner-slot], [data-banner-slot] > *') || !!n.querySelector('img, video, iframe'))
+    const mo = new MutationObserver(rec => {
+      // solo creativo o cornice nuovi: un banner HTML animato cambia il suo DOM di continuo
+      if (!rec.some(r => [...r.addedNodes].some(conta) || [...r.removedNodes].some(conta))) return
+      cancelAnimationFrame(mutRaf)
+      mutRaf = requestAnimationFrame(() => { ascoltaMedia(); misura() })
+    })
+    mo.observe(banner, { childList: true, subtree: true })
     const t1 = window.setTimeout(misura, 400)
     const t2 = window.setTimeout(misura, 1500)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', misura, { passive: true })
     return () => {
       cancelAnimationFrame(rafId)
+      cancelAnimationFrame(mutRaf)
+      mo.disconnect()
       if (colRef) colRef.style.paddingTop = ''
       window.clearTimeout(t1)
       window.clearTimeout(t2)
