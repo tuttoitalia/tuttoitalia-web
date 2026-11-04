@@ -38,6 +38,13 @@ function misuraMedia(src: string): Promise<{ w: number; h: number } | null> {
   }))
   return misureMedia.get(src)!
 }
+// Formati alternativi della stessa creativita': per i video verticali delle campagne il server crea
+// <nome>-1080x1080.mp4 (quadrato) e <nome>-1200x1000.mp4 (rettangolo), video intero con lo sfondo
+// sfocato ai lati (~/bin/banner-formati.sh su Hostpoint). Dal piu' alto al piu' basso.
+function formatiAlternativi(src: string): string[] {
+  const m = src.match(/^(https:\/\/media\.tuttoitalia\.ch\/video\/pub\/cv-[^/?#]+?)\.mp4$/i)
+  return m ? [`${m[1]}-1080x1080.mp4`, `${m[1]}-1200x1000.mp4`] : []
+}
 // Ci sta intero? Nello skyscraper il creativo prende tutta la larghezza dello spazio (globals.css, .sky-sinistra)
 async function staIntero(src: string, largo: number, alto: number): Promise<boolean> {
   const m = await misuraMedia(src)
@@ -394,9 +401,16 @@ export default function BannerSlot({
         const alto = altezzaRef.current
         if (alto) {
           const largo = ref.current?.offsetWidth || 300
-          const ok = await Promise.all(liberi.map(x => (x.tipo !== 'codice' && x.imageUrl ? staIntero(x.imageUrl, largo, alto) : Promise.resolve(false))))
+          // per ogni campagna la prima versione che ci sta intera: l'originale, poi quadrato e rettangolo
+          const adattate = await Promise.all(liberi.map(async x => {
+            if (x.tipo === 'codice' || !x.imageUrl) return null
+            for (const src of [x.imageUrl, ...formatiAlternativi(x.imageUrl)]) {
+              if (await staIntero(src, largo, alto)) return src === x.imageUrl ? x : { ...x, imageUrl: src }
+            }
+            return null
+          }))
           if (!alive) return
-          const interi = liberi.filter((_, i) => ok[i])
+          const interi = adattate.filter((x): x is Banner => !!x)
           if (interi.length) liberi = interi
         }
         const b = pescaBanner(liberi)
