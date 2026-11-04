@@ -273,6 +273,8 @@ function chiaviBanner(b: Banner): string[] {
   return k
 }
 const giaMostrato = (b: Banner) => chiaviBanner(b).some(k => mostrate.ids.has(k))
+// Stessa creativita' (id o immagine) gia' uscita nella pagina: mai due volte, nemmeno come ripiego.
+const stessaCreativita = (b: Banner) => mostrate.ids.has('id:' + b.id) || (!!b.imageUrl && mostrate.ids.has('img:' + b.imageUrl))
 const segnaMostrato = (b: Banner) => chiaviBanner(b).forEach(k => mostrate.ids.add(k))
 // Banner uscito nel primo inserto del testo: il secondo lo ripete (ripeti dall'ad-server, opzione
 // «Lo stesso banner del primo inserto») oppure lo evita (2 banner diversi nello stesso articolo).
@@ -386,6 +388,10 @@ export default function BannerSlot({
           setBanner(uguale); return
         }
         let liberi = adatti.filter(x => !giaMostrato(x))
+        // Ripiego (Cirano, 04.11.2026): se lo spazio ha solo campagne di inserzionisti gia' usciti nella
+        // pagina (es. CaffeOnline in testa all'articolo e nella fascia dopo i commenti), invece del
+        // segnaposto esce una loro creativita' diversa. La stessa immagine non si ripete mai.
+        if (liberi.length === 0) liberi = adatti.filter(x => !stessaCreativita(x))
         if (liberi.length === 0) return
         if (posizione === 'articolo_inline_2' && primo) {
           // altrimenti un banner diverso dal primo, se ce n'e' un altro
