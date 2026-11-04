@@ -167,25 +167,9 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // La scritta "Pubblicita'" non si rimpicciolisce: resta grande come negli altri banner.
       banner.style.setProperty('--ad-s', s.toFixed(4))
       banner.style.willChange = p > 0 && p < 1 ? 'transform' : 'auto'
-      // Svanisci (fade rapido) PRIMA di toccare la colonna correlati: si guarda il primo elemento
-      // della colonna che sta ancora sotto il bordo alto del banner (quelli gia' saliti oltre non
-      // contano). Con lo spazio riservato sopra la colonna (12 px) resta pieno; appena la distanza
-      // scende sotto i 10 px cala e a contatto e' sparito, cosi' non copre mai una notizia.
-      let op = 1
-      if (colItems.length && p > 0.15) {
-        const bb = banner.getBoundingClientRect()
-        let gap = Infinity
-        for (const el of colItems) {
-          const er = el.getBoundingClientRect()
-          if (er.height === 0 || er.bottom <= bb.top + 2) continue
-          gap = Math.min(gap, er.top - bb.bottom)
-        }
-        if (gap < 10) op = Math.max(0, Math.min(1, gap / 10))
-      }
-      banner.style.opacity = op.toFixed(3)
-      // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
-      // e copriva i banner e i link che ci scorrevano sotto.
-      banner.style.pointerEvents = op > 0.05 ? 'auto' : 'none'
+      // PRIMA si fa spazio alla colonna, POI si misura la distanza per lo svanire: al contrario per
+      // qualche frame la colonna risultava ancora sotto il banner e questo diventava semitrasparente
+      // (Cirano, 04.11.2026).
       // Spazio sopra gli "Articoli correlati": la colonna scende esattamente di quanto il banner
       // agganciato le entra sopra, così non li copre. Guardie: solo quando il banner è agganciato
       // (p alto) e la colonna è ancora in cima allo schermo (cr.top > -40), con un tetto, così la
@@ -196,6 +180,25 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         const riserva = p > 0.15 && cr.top > -40 && giu > 0 ? Math.min(giu + 12, 900) : 0
         colRef.style.paddingTop = riserva ? `${Math.round(riserva)}px` : ''
       }
+      // Svanisci (fade rapido) PRIMA di toccare la colonna correlati: si guarda il primo elemento
+      // della colonna che sta ancora sotto il bordo alto del banner (quelli gia' saliti oltre non
+      // contano). Con lo spazio riservato sopra la colonna (12 px) resta pieno; appena la distanza
+      // scende sotto i 4 px cala e appena entra sopra una notizia e' sparito, cosi' non la copre mai.
+      let op = 1
+      if (colItems.length && p > 0.15) {
+        const bb = banner.getBoundingClientRect()
+        let gap = Infinity
+        for (const el of colItems) {
+          const er = el.getBoundingClientRect()
+          if (er.height === 0 || er.bottom <= bb.top + 2) continue
+          gap = Math.min(gap, er.top - bb.bottom)
+        }
+        if (gap < 4) op = Math.max(0, Math.min(1, (gap + 4) / 8))
+      }
+      banner.style.opacity = op.toFixed(3)
+      // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
+      // e copriva i banner e i link che ci scorrevano sotto.
+      banner.style.pointerEvents = op > 0.05 ? 'auto' : 'none'
     }
 
     const onScroll = () => {
