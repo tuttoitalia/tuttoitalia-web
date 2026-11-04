@@ -205,7 +205,11 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // Mentre la colonna scende per fargli posto il banner resta SEMPRE pieno: misurare la distanza
       // anche li' lo faceva sbiadire per qualche frame (Cirano, 04.11.2026). Svanisce solo quando la
       // colonna non scende piu' e una notizia gli passerebbe davvero sotto.
-      if (colItems.length && p > 0.15 && !riservaAttiva) {
+      // In fondo all'articolo la colonna (sticky) non puo' piu' scendere: lo spazio sopra la spinge in su
+      // invece che giu' e le notizie restavano sotto il banner pieno (Cirano, 04.11.2026). Anche con lo
+      // spazio riservato si misura, ma con una soglia piu' larga (-8 px), cosi' mentre la colonna scende
+      // normalmente il banner non sbiadisce.
+      if (colItems.length && p > 0.15) {
         const bb = visibile()
         let gap = Infinity
         for (const el of colItems) {
@@ -213,7 +217,8 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
           if (er.height === 0 || er.bottom <= bb.top + 2) continue
           gap = Math.min(gap, er.top - bb.bottom)
         }
-        if (gap < 4) op = Math.max(0, Math.min(1, (gap + 4) / 8))
+        const soglia = riservaAttiva ? -8 : 4
+        if (gap < soglia) op = Math.max(0, Math.min(1, (gap - soglia + 8) / 8))
       }
       banner.style.opacity = op.toFixed(3)
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
