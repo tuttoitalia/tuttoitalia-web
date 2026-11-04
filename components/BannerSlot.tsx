@@ -407,17 +407,27 @@ export default function BannerSlot({
         const alto = altezzaRef.current
         if (alto) {
           const largo = ref.current?.offsetWidth || 300
-          // per ogni campagna la prima versione che ci sta intera: l'originale, poi quadrato e rettangolo
+          // per ogni campagna la prima versione che ci sta intera: l'originale, poi quadrato e rettangolo.
+          // Se nessuna ci sta, quella che rimpicciolita resta piu' grande: a 235 px liberi il rettangolo
+          // ridotto (282x235) si legge, il verticale ridotto (132x235) no.
           const adattate = await Promise.all(liberi.map(async x => {
             if (x.tipo === 'codice' || !x.imageUrl) return null
+            let meglio: { b: Banner; area: number } | null = null
             for (const src of [x.imageUrl, ...formatiAlternativi(x.imageUrl)]) {
-              if (await staIntero(src, largo, alto)) return src === x.imageUrl ? x : { ...x, imageUrl: src }
+              const m = await misuraMedia(src)
+              if (!m) continue
+              const b = src === x.imageUrl ? x : { ...x, imageUrl: src }
+              if ((m.h * largo) / m.w <= alto) return { b, intero: true }
+              const k = Math.min(largo / m.w, alto / m.h)
+              if (!meglio || m.w * m.h * k * k > meglio.area) meglio = { b, area: m.w * m.h * k * k }
             }
-            return null
+            return meglio ? { b: meglio.b, intero: false } : null
           }))
           if (!alive) return
-          const interi = adattate.filter((x): x is Banner => !!x)
+          const interi = adattate.filter(x => x?.intero).map(x => x!.b)
+          const ridotti = adattate.filter(x => x && !x.intero).map(x => x!.b)
           if (interi.length) liberi = interi
+          else if (ridotti.length) liberi = ridotti
         }
         const b = pescaBanner(liberi)
         if (b) {
