@@ -186,18 +186,23 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // agganciato le entra sopra, così non li copre. Guardie: solo quando il banner è agganciato
       // (p alto) e la colonna è ancora in cima allo schermo (cr.top > -40), con un tetto, così la
       // pagina non si allunga all'infinito scrollando (Cirano, 03.11.2026).
+      let riservaAttiva = false
       if (colRef) {
         const cr = colRef.getBoundingClientRect()
         const giu = visibile().bottom - cr.top
         const riserva = p > 0.15 && cr.top > -40 && giu > 0 ? Math.min(giu + 12, 900) : 0
         colRef.style.paddingTop = riserva ? `${Math.round(riserva)}px` : ''
+        riservaAttiva = riserva > 0
       }
       // Svanisci (fade rapido) PRIMA di toccare la colonna correlati: si guarda il primo elemento
       // della colonna che sta ancora sotto il bordo alto del banner (quelli gia' saliti oltre non
       // contano). Con lo spazio riservato sopra la colonna (12 px) resta pieno; appena la distanza
       // scende sotto i 4 px cala e appena entra sopra una notizia e' sparito, cosi' non la copre mai.
       let op = 1
-      if (colItems.length && p > 0.15) {
+      // Mentre la colonna scende per fargli posto il banner resta SEMPRE pieno: misurare la distanza
+      // anche li' lo faceva sbiadire per qualche frame (Cirano, 04.11.2026). Svanisce solo quando la
+      // colonna non scende piu' e una notizia gli passerebbe davvero sotto.
+      if (colItems.length && p > 0.15 && !riservaAttiva) {
         const bb = visibile()
         let gap = Infinity
         for (const el of colItems) {
