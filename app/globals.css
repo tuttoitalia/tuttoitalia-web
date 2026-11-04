@@ -150,7 +150,8 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    (Cirano, 03.11.2026). */
 /* --ad-hmax: spazio libero fino al fondo dello schermo, misurato da SkyscraperSinistra: il creativo
    si rimpicciolisce in proporzione invece di essere tagliato (04.11.2026) */
-.sky-sinistra .ad-creativo { width: 100%; height: auto; max-height: min(600px, var(--ad-hmax, 600px)); object-fit: contain; }
+/* fino a 700px: i creativi possono essere alti 300, 500 o 700 (Cirano, 04.11.2026) */
+.sky-sinistra .ad-creativo { width: 100%; height: auto; max-height: min(700px, var(--ad-hmax, 700px)); object-fit: contain; }
 /* misurato: larghezza in proporzione, cosi' la cornice nera resta attaccata al creativo anche da rimpicciolito */
 .sky-sinistra [data-banner-slot][style*="--ad-hmax"] .ad-creativo { width: auto; max-width: 100%; }
 

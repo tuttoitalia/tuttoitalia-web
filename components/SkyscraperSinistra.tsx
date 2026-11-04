@@ -37,18 +37,27 @@ export default function SkyscraperSinistra({ children, sticky = true, className 
       const el = ref.current
       if (!el) return
       const blocco = sticky ? el : el.parentElement || el
+      // la cima di base (header + 16) si legge senza la centratura messa qui sotto
+      if (!sticky) blocco.style.removeProperty('top')
       const cima = parseFloat(getComputedStyle(blocco).top) || 0
       const sopra = el.getBoundingClientRect().top - blocco.getBoundingClientRect().top
       const h = Math.floor(window.innerHeight - cima - sopra - SCRITTA - MARGINE_FONDO)
       setAltezza(a => (Math.abs(a - h) < 8 ? a : Math.max(120, h)))
+      // Da solo nella colonna (nessun box evento sopra, ne' altri box che verranno): agganciato a meta'
+      // dello schermo sotto l'header, qualunque sia l'altezza del creativo (Cirano, 04.11.2026)
+      if (!sticky && sopra <= 8 && el.offsetHeight > 0) {
+        const header = cima - 16
+        blocco.style.top = `${Math.max(cima, Math.round(header + (window.innerHeight - header - el.offsetHeight) / 2))}px`
+      }
     }
     const onScroll = () => { if (!ticking) { ticking = true; rafId = requestAnimationFrame(calc) } }
     const onResize = () => { calc(); misura() }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
-    // il box evento sopra cambia altezza (date, foto caricate): si rimisura
+    // il box evento sopra cambia altezza (date, foto caricate) o arriva il creativo: si rimisura
     const ro = new ResizeObserver(misura)
     if (ref.current?.parentElement) ro.observe(ref.current.parentElement)
+    if (ref.current) ro.observe(ref.current)
     calc()
     misura()
     return () => {
