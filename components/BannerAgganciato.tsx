@@ -154,6 +154,18 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       applica()
     }
 
+    // Parte del banner che si VEDE (creativo, altrimenti cornice): il riquadro intero ha sotto una
+    // fascia trasparente e la colonna correlati restava ~86 px piu' in basso (Cirano, 04.11.2026)
+    const visibile = () => {
+      const m = cornice?.querySelector<HTMLElement>('img, video, iframe')
+      const r = m?.getBoundingClientRect()
+      if (r && r.height > 0) {
+        const c = cornice!.getBoundingClientRect()
+        return { top: c.top, bottom: r.bottom }
+      }
+      return (cornice || banner).getBoundingClientRect()
+    }
+
     const applica = () => {
       ticking = false
       const p = Math.min(1, Math.max(0, (window.scrollY - inizio) / range))
@@ -176,7 +188,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // pagina non si allunga all'infinito scrollando (Cirano, 03.11.2026).
       if (colRef) {
         const cr = colRef.getBoundingClientRect()
-        const giu = banner.getBoundingClientRect().bottom - cr.top
+        const giu = visibile().bottom - cr.top
         const riserva = p > 0.15 && cr.top > -40 && giu > 0 ? Math.min(giu + 12, 900) : 0
         colRef.style.paddingTop = riserva ? `${Math.round(riserva)}px` : ''
       }
@@ -186,7 +198,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // scende sotto i 4 px cala e appena entra sopra una notizia e' sparito, cosi' non la copre mai.
       let op = 1
       if (colItems.length && p > 0.15) {
-        const bb = banner.getBoundingClientRect()
+        const bb = visibile()
         let gap = Infinity
         for (const el of colItems) {
           const er = el.getBoundingClientRect()
