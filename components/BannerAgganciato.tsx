@@ -68,7 +68,9 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // arriva al bordo basso del banner incollato, si sposta in fretta a destra sopra i
       // correlati: e' gia' agganciato prima che arrivi la quarta riga (circa 3 righe di scroll).
       const corpo = document.getElementById('art-corpo')
-      const primo = corpo?.querySelector<HTMLElement>('.article-body > *') || corpo
+      // Il primo blocco del corpo in ordine di pagina: il riquadro «In breve» se c'e', altrimenti la
+      // prima riga del testo (Cirano, 04.11.2026: il banner grande copriva «In breve» di Auto Zürich)
+      const primo = corpo?.querySelector<HTMLElement>('.in-breve, .article-body > *') || corpo
       if (primo) {
         const altezza = banner.getBoundingClientRect().height              // banner a piena misura
         const bordoBasso = hdr - ALZA + altezza                            // dove sta il suo bordo basso da incollato
