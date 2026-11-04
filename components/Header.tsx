@@ -37,6 +37,7 @@ const LANGS: { code: Lang; label: string; href: string; flag: string }[] = [
 
 // voce FOTO della testata (pagina /foto in 4 lingue)
 const FOTO_VOCE: Record<Lang, string> = { it: 'Foto', de: 'Fotos', fr: 'Photos', en: 'Photos' }
+const ALTRO: Record<Lang, string> = { it: 'Altro', de: 'Mehr', fr: 'Plus', en: 'More' }
 const EVENTI_VOCE: Record<Lang, string> = { it: 'Eventi', de: 'Events', fr: 'Événements', en: 'Events' }
 
 // icone dei servizi (16 px, seguono il colore del testo)
@@ -50,6 +51,11 @@ export default function Header() {
   const [open, setOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
   const [compact, setCompact] = useState(false)
+  // Schermo largo ma basso (laptop): dopo lo scroll l'header diventa una pillola in vetro su una riga
+  // sola (variante D, Cirano 04.11.2026, simulazione https://claude.ai/artifact/RHAkgCACE3yiS7kgHeoD6W)
+  const [schermoBasso, setSchermoBasso] = useState(false)
+  const [altroOpen, setAltroOpen] = useState(false)
+  const altroRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const langRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
@@ -81,12 +87,39 @@ export default function Header() {
       if (el) document.documentElement.style.setProperty('--hdr-h', `${el.offsetHeight}px`)
     }
     const onScroll = () => setCompact(c => (c ? window.scrollY > 2 : window.scrollY > 10))
-    onScroll(); misura()
+    const onResize = () => setSchermoBasso(window.innerWidth >= 1200 && window.innerHeight < 900)
+    onScroll(); onResize(); misura()
     const ro = el ? new ResizeObserver(misura) : null
     ro?.observe(el as Element)
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); ro?.disconnect() }
+    window.addEventListener('resize', onResize)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); ro?.disconnect() }
   }, [])
+
+  const pillola = compact && schermoBasso
+  // Tendina «Altro» della pillola: si chiude cliccando fuori, con Esc o quando la pillola sparisce
+  useEffect(() => {
+    if (!altroOpen) return
+    if (!pillola) { setAltroOpen(false); return }
+    const fuori = (e: PointerEvent) => {
+      if (altroRef.current && !altroRef.current.contains(e.target as Node)) setAltroOpen(false)
+    }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setAltroOpen(false) }
+    document.addEventListener('pointerdown', fuori)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', fuori); document.removeEventListener('keydown', esc) }
+  }, [altroOpen, pillola])
+
+  // Scorciatoie: Foto, Eventi, Concorsi (in 4 lingue dal 19.10), Lettere, Lavoro. Nomi, ordine e voci
+  // nuove si scelgono nella Regia del sito (Menu e pagine); senza scelte restano queste.
+  const servizi = personalizzaVoci([
+    { id: 'foto', href: `${HOME_HREF[lang]}foto`, testo: FOTO_VOCE[lang], ico: <IcoFoto /> },
+    { id: 'eventi', href: `${HOME_HREF[lang]}eventi`, testo: EVENTI_VOCE[lang], ico: <IcoEventi /> },
+    { id: 'concorsi', href: `/${BASE_CONC[lang]}`, testo: t.concorsi, ico: <IcoConcorsi /> },
+    { id: 'lettere', href: `/rubrica/${LETTERE[lang].slug}`, testo: LETTERE[lang].voce, ico: <IcoLettere /> },
+    ...(LAVORO_PUBBLICO ? [{ id: 'lavoro', href: `${HOME_HREF[lang]}lavoro`, testo: LAVORO[lang], ico: <IcoLavoro /> }] : []),
+  ], scorciatoieScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label, ico: null as React.ReactNode }))
+  const rubricaAttiva = (href: string) => !!pathname && (pathname === href || pathname.startsWith(href.replace(/\/$/, '') + '/'))
 
   // Menu a tutto schermo: la pagina sotto non scorre, Esc lo chiude
   useEffect(() => {
@@ -113,8 +146,79 @@ export default function Header() {
   }, [langOpen])
 
   return (
-    <header ref={headerRef} className={`sticky top-0 z-50 bg-[rgb(var(--bg))] transition-shadow duration-200 ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}>
-      <div className="container-tt">
+    <header ref={headerRef} className={`sticky top-0 z-50 transition-shadow duration-200 ${
+      pillola ? 'bg-transparent pointer-events-none' : `bg-[rgb(var(--bg))] ${compact ? 'shadow-[0_2px_14px_rgba(0,0,0,0.09)]' : ''}`}`}>
+      {/* Pillola in vetro (schermo largo e basso, dopo lo scroll): logo, rubriche, «Altro» con
+          servizi, lingua e tema, poi ricerca e accesso. L'header normale resta nella pagina,
+          nascosto: le briciole dell'articolo si agganciano li'. */}
+      {pillola && (
+        <div className="pointer-events-auto px-6 pt-2.5 pb-2">
+          <div className="mx-auto max-w-[1400px] h-[50px] flex items-center gap-4 pl-[18px] pr-[7px] rounded-full bg-card/[.86] backdrop-blur-xl backdrop-saturate-150 border border-white/70 dark:border-white/10 shadow-[0_8px_28px_rgba(0,0,0,.18)]">
+            <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex-none flex items-center select-none" aria-label="tuttoItalia.ch: home">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.svg" alt="tuttoItalia.ch" className="h-[23px] w-auto block dark:hidden" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-notte.png" alt="tuttoItalia.ch" className="h-[23px] w-auto hidden dark:block" />
+            </LinkCasa>
+            <nav className="flex-1 min-w-0 flex items-center justify-center gap-px font-cooper font-semibold text-[13.5px] whitespace-nowrap">
+              {nav.map(r => {
+                const href = r.href ?? `/rubrica/${r.slug}`
+                return (
+                  <LinkCasa esterno={isEventi} key={r.slug} href={href}
+                    className={`h-8 px-2.5 rounded-full inline-flex items-center transition-colors ${rubricaAttiva(href) ? 'bg-ink text-[rgb(var(--bg))]' : 'text-ink hover:bg-black/5 dark:hover:bg-white/10'}`}>
+                    {r.label}
+                  </LinkCasa>
+                )
+              })}
+              <div className="relative" ref={altroRef}>
+                <button type="button" onClick={() => setAltroOpen(v => !v)} aria-expanded={altroOpen}
+                  className={`h-8 px-2.5 rounded-full inline-flex items-center gap-1 text-ink transition-colors ${altroOpen ? 'bg-black/5 dark:bg-white/10' : 'hover:bg-black/5 dark:hover:bg-white/10'}`}>
+                  {ALTRO[lang]}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden className={`transition-transform ${altroOpen ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+                {altroOpen && (
+                  <div ref={dentroSchermo} className="absolute right-0 top-full mt-3 z-[60] w-[300px] rounded-2xl bg-card border border-line shadow-[0_18px_40px_rgba(0,0,0,.2)] p-3.5 flex flex-col gap-3 whitespace-normal">
+                    <div className="grid grid-cols-2 gap-2">
+                      {servizi.map(s => (
+                        <LinkCasa key={s.id} href={s.href} esterno={isEventi} onClick={() => setAltroOpen(false)} className={`voce-servizio servizio-${s.id}`}>
+                          {s.ico}{s.testo}
+                        </LinkCasa>
+                      ))}
+                    </div>
+                    <div className="h-px bg-line" />
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1">
+                        {LANGS.map(l => (
+                          <LinkCasa key={l.code} href={urlInLingua(pathname || '/', l.code)} esterno={false} aria-label={l.label} title={l.label}
+                            onClick={ev => {
+                              setAltroOpen(false)
+                              if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return
+                              ev.preventDefault()
+                              router.push(urlInLingua(pathname || '/', l.code) + window.location.search + window.location.hash, { scroll: false })
+                            }}
+                            className={`w-9 h-9 rounded-full grid place-items-center border ${l.code === lang ? 'border-ink' : 'border-transparent hover:border-line'}`}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={l.flag} alt="" className="w-5 h-5 rounded-full object-cover" />
+                          </LinkCasa>
+                        ))}
+                      </div>
+                      <ThemeToggle />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </nav>
+            <div className="flex-none flex items-center gap-1.5">
+              <LinkCasa esterno={isEventi} href={`${HOME_HREF[lang]}ricerca`} aria-label={t.cerca}
+                className="w-9 h-9 rounded-full grid place-items-center bg-black/5 dark:bg-white/10 text-ink hover:text-primary transition-colors">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+              </LinkCasa>
+              <AccountMenu lang={lang} />
+            </div>
+          </div>
+        </div>
+      )}
+      <div className={`container-tt ${pillola ? 'hidden' : ''}`}>
         {/* Riga logo + controlli (come il sito storico). Si compatta allo scroll. */}
         <div className={`flex items-center sm:items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
           <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex items-center select-none -translate-y-[3px] sm:translate-y-0" aria-label="tuttoItalia.ch: home">
@@ -204,7 +308,7 @@ export default function Header() {
             className={`voce-menu ${pathname === HOME_HREF[lang] || pathname === HOME_HREF[lang].replace(/\/$/, '') ? 'voce-menu-attiva' : ''}`}>{t.home}</LinkCasa>
           {nav.map(r => {
             const href = r.href ?? `/rubrica/${r.slug}`
-            const attiva = !!pathname && (pathname === href || pathname.startsWith(href.replace(/\/$/, '') + '/'))
+            const attiva = rubricaAttiva(href)
             return (
               <LinkCasa esterno={isEventi} key={r.slug} href={href} data-href={href} className={`voce-menu whitespace-nowrap ${attiva ? 'voce-menu-attiva' : ''}`}>
                 {r.label}
@@ -215,15 +319,8 @@ export default function Header() {
         {/* Servizi in questo ordine (Foto, Concorsi, Lettere, Lavoro): una riga sotto il menu, allineata sotto HOME
             (prima stavano in alto a destra accanto ad Accedi, 19.10.2026). Sul telefono sono nel menu. */}
         <div className={`hidden sm:flex items-center gap-x-2 gap-y-2 flex-wrap mt-1 ${compact ? 'pb-1' : 'pb-2'}`}>
-          {/* Scorciatoie: Foto, Eventi, Concorsi (in 4 lingue dal 19.10), Lettere, Lavoro. Nomi, ordine e voci
-              nuove si scelgono nella Regia del sito (Menu e pagine); senza scelte restano queste. */}
-          {personalizzaVoci([
-            { id: 'foto', href: `${HOME_HREF[lang]}foto`, testo: FOTO_VOCE[lang], ico: <IcoFoto /> },
-            { id: 'eventi', href: `${HOME_HREF[lang]}eventi`, testo: EVENTI_VOCE[lang], ico: <IcoEventi /> },
-            { id: 'concorsi', href: `/${BASE_CONC[lang]}`, testo: t.concorsi, ico: <IcoConcorsi /> },
-            { id: 'lettere', href: `/rubrica/${LETTERE[lang].slug}`, testo: LETTERE[lang].voce, ico: <IcoLettere /> },
-            ...(LAVORO_PUBBLICO ? [{ id: 'lavoro', href: `${HOME_HREF[lang]}lavoro`, testo: LAVORO[lang], ico: <IcoLavoro /> }] : []),
-          ], scorciatoieScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label, ico: null as React.ReactNode })).map(s => (
+          {/* Scorciatoie (lista servizi qui sopra, condivisa con la pillola) */}
+          {servizi.map(s => (
             <LinkCasa key={s.id} href={s.href} esterno={isEventi} className={`voce-servizio servizio-${s.id}`}>
               {s.ico}{s.testo}
             </LinkCasa>
