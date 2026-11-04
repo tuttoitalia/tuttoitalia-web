@@ -40,7 +40,10 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     let sFull = 0.5    // scala finale
     let dxFull = 0     // spostamento orizzontale finale (verso la colonna correlati)
     let dyFull = 0     // spostamento verticale finale (scende sotto il menu)
-    let skyEl: HTMLElement | null = null  // skyscraper: ultimo elemento della colonna correlati
+    // Elementi della colonna correlati che il banner non deve mai coprire: titolo «Articoli correlati»,
+    // notizia grande e ogni riga dell'elenco (prima si guardava solo l'ultimo blocco, l'elenco: il banner
+    // finiva sopra la notizia grande, Cirano 04.11.2026)
+    let colItems: HTMLElement[] = []
     let colRef: HTMLElement | null = null  // colonna "Articoli correlati": le si lascia spazio sopra quando il banner si aggancia
     // Cornice grigia del banner: da agganciato si STRINGE attorno al creativo (niente
     // fasce grigie ai lati), cosi' il creativo occupa quasi tutta la larghezza della
@@ -58,7 +61,8 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
       const y = window.scrollY
       const vh = window.innerHeight
-      skyEl = (document.getElementById('correlati-col')?.lastElementChild as HTMLElement) || null
+      const col0 = document.getElementById('correlati-col')
+      colItems = col0 ? Array.from(col0.querySelectorAll<HTMLElement>(':scope > *:not(:last-child), :scope > :last-child, :scope > :last-child > *')) : []
       // REGOLA (Cirano, 22.10.2026: «non mi piace che il banner copra il testo»): il banner resta
       // grande finche' il testo gli scorre sotto senza toccarlo. Appena la PRIMA riga del corpo
       // arriva al bordo basso del banner incollato, si sposta in fretta a destra sopra i
@@ -161,13 +165,20 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // La scritta "Pubblicita'" non si rimpicciolisce: resta grande come negli altri banner.
       banner.style.setProperty('--ad-s', s.toFixed(4))
       banner.style.willChange = p > 0 && p < 1 ? 'transform' : 'auto'
-      // Svanisci (fade rapido) PRIMA di toccare lo skyscraper: quando la base del
-      // banner si avvicina alla cima dello skyscraper, l'opacità cala a 0 negli
-      // ultimi ~26px, così non lo tocca mai.
+      // Svanisci (fade rapido) PRIMA di toccare la colonna correlati: si guarda il primo elemento
+      // della colonna che sta ancora sotto il bordo alto del banner (quelli gia' saliti oltre non
+      // contano). Con lo spazio riservato sopra la colonna (12 px) resta pieno; appena la distanza
+      // scende sotto i 10 px cala e a contatto e' sparito, cosi' non copre mai una notizia.
       let op = 1
-      if (skyEl) {
-        const gap = skyEl.getBoundingClientRect().top - banner.getBoundingClientRect().bottom
-        if (gap < 30) op = Math.max(0, Math.min(1, (gap - 4) / 26))
+      if (colItems.length && p > 0.15) {
+        const bb = banner.getBoundingClientRect()
+        let gap = Infinity
+        for (const el of colItems) {
+          const er = el.getBoundingClientRect()
+          if (er.height === 0 || er.bottom <= bb.top + 2) continue
+          gap = Math.min(gap, er.top - bb.bottom)
+        }
+        if (gap < 10) op = Math.max(0, Math.min(1, gap / 10))
       }
       banner.style.opacity = op.toFixed(3)
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
