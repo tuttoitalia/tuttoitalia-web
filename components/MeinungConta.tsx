@@ -21,8 +21,8 @@ type Agg = { su: number; giu: number } | null
 // gestionale espone l'aggregato (/api/pubblico/reazioni) mostriamo le
 // percentuali reali; finché non c'è, niente numeri inventati: solo il voto
 // e un ringraziamento.
-// colonna: la versione nella colonna a destra dei commenti (proposta B, 20.10.2026), con lo spunto
-// della redazione che arriva dai commenti (evento 'spunto-articolo').
+// colonna: la versione nella colonna a destra dei commenti (proposta B, 20.10.2026). Il riquadro
+// «Lo spunto della redazione» sotto il gradimento e' stato tolto (Cirano, 04.11.2026).
 export default function MeinungConta({ slug, lang: langProp, colonna }: { slug: string; lang?: string; colonna?: boolean }) {
   const pathname = usePathname()
   // gli articoli stanno su /news/<slug> senza prefisso: la lingua arriva dalla pagina
@@ -32,13 +32,6 @@ export default function MeinungConta({ slug, lang: langProp, colonna }: { slug: 
 
   const [voto, setVoto] = useState<Voto>(null)
   const [agg, setAgg] = useState<Agg>(null)
-  const [spunto, setSpunto] = useState<string | null>(null)
-  useEffect(() => {
-    const f = (e: Event) => setSpunto((e as CustomEvent<string | null>).detail || null)
-    window.addEventListener('spunto-articolo', f)
-    return () => window.removeEventListener('spunto-articolo', f)
-  }, [])
-
   useEffect(() => {
     try { const v = localStorage.getItem(key); if (v === 'su' || v === 'giu') setVoto(v) } catch {}
     let alive = true
@@ -84,10 +77,6 @@ export default function MeinungConta({ slug, lang: langProp, colonna }: { slug: 
           <p className="font-sans text-[12.5px] text-meta mt-1.5">{t.gradimento(pctSu, tot)}</p>
         </>
       ) : voto ? <p className="font-sans text-[12.5px] text-meta mt-3">{t.grazie}</p> : null}
-      <div className="mt-4 rounded-[14px] bg-[#f4f2ed] dark:bg-white/5 px-4 py-3.5">
-        <p className="font-sans font-bold text-[10.5px] tracking-[.12em] uppercase text-[#c8102e] dark:text-primary mb-1">{t.spunto}</p>
-        <p className="font-sans text-[14px] leading-[1.5] text-corpo">{spunto || t.invito}</p>
-      </div>
     </div>
   )
 
