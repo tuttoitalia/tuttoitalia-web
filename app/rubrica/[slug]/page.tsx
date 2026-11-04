@@ -1,5 +1,5 @@
 import Link from '@/components/Link'
-import { fotoPosto, posizioneAutomatica } from '@/lib/foto-card'
+import { fotoPosto, posizioneAutomatica, posManuale } from '@/lib/foto-card'
 import { Fragment } from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -138,7 +138,8 @@ function NotizieSenzaFoto({ articoli, lang }: { articoli: Articolo[]; lang: stri
 }
 
 
-// Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica.
+// Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica. Il taglio ha un punto suo
+// nel gestionale («Apertura della rubrica», foto_meta.posti.rubrica_ap, 04.11.2026), se no quello di «Rubrica».
 function Apertura({ a }: { a: Articolo }) {
   const img = fotoPosto(a, 'rubrica')
   // Foto arrivata piccola (le lettere dei lettori): mai ingrandita oltre la sua larghezza
@@ -174,7 +175,7 @@ function Apertura({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1024px) 900px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" style={{ objectPosition: a.rubrica_pos || posizioneAutomatica(a, img, 16 / 9) }} />
+          <img {...imgProps(img, '(min-width: 1024px) 900px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" style={{ objectPosition: posManuale(a, 'rubrica_ap') || a.rubrica_pos || posizioneAutomatica(a, img, 16 / 9) }} />
         )}
       </Link>
       <div className="mt-3">{testo}</div>

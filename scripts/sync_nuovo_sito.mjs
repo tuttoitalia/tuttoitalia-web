@@ -199,7 +199,7 @@ function convert(r) {
     ...(() => {
       const o = {}, n = v => Math.max(0, Math.min(100, Math.round(Number(v))))
       for (const [k, v] of Object.entries(r.foto_meta?.posti || {})) {
-        if (!['apertura', 'apertura_m', 'regione', 'riga', 'mini', 'card', 'un16', 'un1'].includes(k)) continue
+        if (!['apertura', 'apertura_m', 'regione', 'riga', 'mini', 'card', 'un16', 'un1', 'rubrica_ap'].includes(k)) continue
         if (v && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)) && v.x !== null && v.y !== null) o[k] = `${n(v.x)}% ${n(v.y)}%`
       }
       return Object.keys(o).length ? { foto_posti: o } : {}
