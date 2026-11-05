@@ -217,7 +217,8 @@ function convert(r) {
     // apertura della prima pagina 150 px piu' alta (foto_meta.apertura_alta, 05.11.2026)
     // da 1 a 150 px con la barra verde (05.11.2026); true dei primi articoli = 150
     ...(r.foto_meta?.apertura_alta === true ? { apertura_alta: 150 } : Number(r.foto_meta?.apertura_alta) > 0 ? { apertura_alta: Math.min(150, Math.round(Number(r.foto_meta.apertura_alta))) } : {}),
-    ...(Number(r.foto_meta?.piccola?.zoom_m) > 1 ? { apertura_zoom_m: Math.min(3, Number(r.foto_meta.piccola.zoom_m)) } : {}),
+    // anche sotto il 100%, fino all'80% (05.11.2026)
+    ...(Number(r.foto_meta?.piccola?.zoom_m) > 0 && Number(r.foto_meta.piccola.zoom_m) !== 1 ? { apertura_zoom_m: Math.max(0.8, Math.min(3, Number(r.foto_meta.piccola.zoom_m))) } : {}),
     ...(Number(r.foto_meta?.card?.alza_rel) ? { card_alza_rel: Math.max(-40, Math.min(40, Math.round(Number(r.foto_meta.card.alza_rel)))) } : {}),
   }
 }

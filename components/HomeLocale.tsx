@@ -171,7 +171,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const pos = (r: number) => man ?? posFoto(a, src, r)?.objectPosition ?? 'center 18%'
   const rM = aperturaMobile()
   const posM = posManuale(art, 'apertura_m') ?? pos(rM)
-  const zoomM = (art.apertura_zoom_m ?? 1) > 1 ? Math.min(3, art.apertura_zoom_m as number) : null
+  // da 80% a 300% (sotto il 100% dal 05.11.2026: l'inquadratura si rimpicciolisce e i bordi mostrano la foto sfocata)
+  const zoomM = art.apertura_zoom_m && art.apertura_zoom_m !== 1 ? Math.max(0.8, Math.min(3, art.apertura_zoom_m)) : null
   // da tablet in su: ingrandimento (foto_meta.zoom_posti.apertura) e riquadro 150 px piu' alto (05.11.2026)
   const zoomD = zoomPosto(art, 'apertura')
   // pixel in piu' da 1 a 150 (barra verde nel gestionale, 05.11.2026); true dei primi articoli = 150
@@ -184,13 +185,21 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
         {src ? (
           // zoom sul telefono: la cornice ingrandisce attorno al punto scelto (come la hero con zoom,
           // object-position piu' scale con lo stesso punto come origine); da tablet in su niente zoom
-          <span className="block [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none]"
+          <>
+          {/* zoom sotto il 100% (05.11.2026): dietro la foto rimpicciolita la stessa foto sfocata riempie i bordi */}
+          {zoomM && zoomM < 1 && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img {...imgProps(src, '100vw', [640])} alt="" aria-hidden loading="eager"
+              className="md:hidden absolute inset-0 w-full h-full object-cover scale-110 blur-[14px]" style={{ objectPosition: posM }} />
+          )}
+          <span className={`block relative [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none] ${zoomM && zoomM < 1 ? 'overflow-hidden rounded-[14px] md:rounded-none' : ''}`}
             style={{ '--pm': posM, ...(zoomM ? { '--zm': `scale(${zoomM})` } : {}) } as CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
               className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''}`}
               style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 700 / (525 + alta) : 4 / 3), objectPosition: 'var(--po)', ...(alta ? { '--alta': alta + 'px' } : {}), ...(zoomD ? { '--zd': String(zoomD) } : {}) } as CSSProperties} />
           </span>
+          </>
         ) : <span className="block w-full aspect-[var(--arm)] md:aspect-[4/3] bg-night" style={{ '--arm': rM.toFixed(4) } as CSSProperties} />}
         {/* Telefono: sfocatura e sfumatura dietro al titolo (27.10.2026), come prima */}
         <span className="md:hidden absolute inset-0 pointer-events-none backdrop-blur-[14px] backdrop-saturate-[.9] [mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)] [-webkit-mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)]" />
