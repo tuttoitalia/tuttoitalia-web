@@ -25,6 +25,7 @@ export function storieArtista(a: Articolo, max = 12): { nome: string; storie: St
   const storie: StoriaArtista[] = []
   for (const x of articoliByLang(a.lang)) {
     if (x.slug === a.slug || !x.title) continue
+    if (x.scaduto) continue // scaduta («Rilevante fino al» passato): resta nella rubrica, non nel carosello (06.11.2026)
     if (x.date && x.date.slice(0, 10) > oggi) continue
     const galleria = (x.gallery || []).filter(u => typeof u === 'string' && u)
     const cover = x.thumb || x.image || galleria[0]

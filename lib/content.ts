@@ -529,9 +529,11 @@ export function inEvidenza(lang: Lang): Articolo | undefined {
 }
 // Solo notizie con una foto: nella colonna dei correlati una notizia senza foto lasciava
 // un riquadro scuro vuoto (Cirano, 20.10.2026).
+// Niente notizie scadute («Rilevante fino al» passato o appuntamento gia' passato): restano
+// nella rubrica e alla loro pagina, ma non si propongono piu' come correlati (Cirano, 06.11.2026).
 export function correlati(a: Articolo, n = 4): Articolo[] {
   return tuttiArticoli()
-    .filter(x => x.slug !== a.slug && x.lang === a.lang && x.category_slug === a.category_slug && !!(x.thumb || x.image))
+    .filter(x => x.slug !== a.slug && x.lang === a.lang && x.category_slug === a.category_slug && !x.scaduto && !!(x.thumb || x.image))
     .slice(0, n)
 }
 

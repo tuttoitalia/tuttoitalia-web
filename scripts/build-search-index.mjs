@@ -6,6 +6,7 @@
 import fs from 'fs'
 import { senzaTrattinoDeep } from '../lib/senza-trattino.mjs'
 import path from 'path'
+import { articoloScaduto } from '../lib/scadenze.mjs'
 
 const root = path.join(process.cwd())
 // Stesso conto di fotoCard() in lib/foto-card.ts, per la cornice 4:5 (questo script non legge il TypeScript)
@@ -115,8 +116,12 @@ console.log(`search-index.json: ${index.length} voci (con testo cercabile nel co
 // z: ingrandimento scelto con + e − (foto_meta.zoom_posti.continua, 0,8-3, 05.11.2026)
 // foto scelta a mano per questo posto (foto_posto.continua, 06.11.2026): vince sulla foto grande
 const continuaMan = new Map(arts.filter(a => a.slug && (a.foto_posti?.continua || a.zoom_posti?.continua || a.foto_posto?.continua)).map(a => [a.slug, { p: a.foto_posti?.continua || null, z: a.zoom_posti?.continua || null, i: a.foto_posto?.continua || a.image || null }]))
+// Niente notizie scadute in Continua con la lettura («Rilevante fino al» passato o appuntamento
+// gia' passato, stessa regola della prima pagina): restano nella rubrica e alla loro pagina (06.11.2026)
+const scaduti = new Set(arts.filter(a => a.slug && articoloScaduto({ title: a.title || '', subtitle: a.subtitle, body: a.body, date: a.date || '', category_slug: a.category_slug, rilevante_fino: a.rilevante_fino })).map(a => a.slug))
+console.log(`continua: ${scaduti.size} notizie scadute escluse`)
 for (const l of ['it', 'de', 'fr', 'en']) {
-  const lista = index.filter(v => v.l === l).sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 400)
+  const lista = index.filter(v => v.l === l && !scaduti.has(v.s)).sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 400)
     .map(({ k, ...v }) => { const c = continuaMan.get(v.s); return c ? { ...v, ...(c.p ? { p: c.p } : {}), ...(c.z ? { z: c.z } : {}), ...(c.i ? { i: c.i, fr: undefined } : {}) } : v })
   fs.writeFileSync(path.join(root, 'public', `continua-${l}.json`), JSON.stringify(lista))
 }
