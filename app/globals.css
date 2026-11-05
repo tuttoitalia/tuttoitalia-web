@@ -777,3 +777,6 @@ html[data-pagante] :is(section, div):has(> .container-tt > [data-banner-slot]):n
 @media (prefers-reduced-motion: reduce) {
   :root :is(a, button):is(.btn-red, .conc-btn, .ev-btn, .rounded-full, .rounded-xl):hover { transform: none !important; }
 }
+
+/* Link aggiunti da iOS (indirizzi, date, numeri): stesso aspetto del testo intorno (05.11.2026) */
+a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; pointer-events: none; }

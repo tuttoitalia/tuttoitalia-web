@@ -42,6 +42,9 @@ const montserrat = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.tuttoitalia.ch'),
+  // iPhone/Safari: niente link automatici su indirizzi, numeri, date ed email (05.11.2026: nel titolo
+  // «Zürichsee-Challenge 104 km a» usciva sottolineato a puntini come se fosse un indirizzo)
+  formatDetection: { telephone: false, address: false, email: false, date: false },
   title: {
     default: 'tuttoItalia.ch | Il portale degli italiani in Svizzera',
     template: '%s | tuttoItalia.ch',
