@@ -280,8 +280,9 @@ export function FullscreenHero({ a, label, lang, riquadro }: { a: Articolo; labe
         <div className="scrim" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className={`${fascia} ${riquadro ? 'pb-7 sm:pb-9' : 'pb-8 sm:pb-14'}`}>
-            {/* A destra si sposta il BLOCCO (volto a sinistra), ma il testo resta allineato a sinistra: si legge meglio */}
-            <div className={`max-w-3xl ${destra ? 'sm:ml-auto' : ''}`}>
+            {/* A destra si sposta il BLOCCO (volto a sinistra), ma il testo resta allineato a sinistra: si legge meglio.
+                Nel riquadro delle rubriche il blocco sta sempre a sinistra, allineato all'etichetta gialla (Cirano, 05.11.2026). */}
+            <div className={`max-w-3xl ${destra && !riquadro ? 'sm:ml-auto' : ''}`}>
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
               {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
               {/* nel riquadro delle rubriche il titolo sta su 2 righe a corpo normale: a 45 px andava su tre
