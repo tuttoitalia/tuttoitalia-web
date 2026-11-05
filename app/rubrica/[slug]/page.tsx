@@ -300,7 +300,10 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
                 {/^(eventi|events?|veranstaltungen|evenements|événements)$/i.test(slug) && (
                   <AgendaEventi lang={lang} eventi={tuttiEventi().filter(e => e.country === 'Svizzera' || !e.country).map(e => ({ id: e.id, slug: e.slug, title: e.title, date: e.date, city: e.city, venue: e.venue, image: e.image, mediaPartner: e.mediaPartner }))} />
                 )}
-                <BannerSlot slot={`rubrica-top`} variant="sidebar" lang={lang} label="bottom" />
+                {/* fascia grigia attorno al banner, visibile anche sopra e sotto (Cirano, 06.11.2026) */}
+                <div className="[&_.ad-fondo]:py-6 sm:[&_.ad-fondo]:px-6 sm:[&_.ad-fondo]:py-8">
+                  <BannerSlot slot={`rubrica-top`} variant="sidebar" lang={lang} label="bottom" />
+                </div>
                 <NotizieSenzaFoto articoli={senzaFoto} lang={lang} />
               </aside>
             </div>
