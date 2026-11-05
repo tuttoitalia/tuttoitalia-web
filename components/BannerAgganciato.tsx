@@ -219,6 +219,11 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
         }
         const soglia = riservaAttiva ? -8 : 4
         if (gap < soglia) op = Math.max(0, Math.min(1, (gap - soglia + 8) / 8))
+        // Piu' giu' tutte le notizie della colonna sono gia' salite oltre il banner: il calcolo non
+        // trovava piu' niente sotto e il banner tornava pieno sopra «Continua con la lettura», i
+        // commenti e i banner a tutta larghezza (Cirano, 05.11.2026). Finita la colonna resta sparito;
+        // ricompare solo tornando su.
+        if (gap === Infinity && colRef && colRef.getBoundingClientRect().bottom < bb.bottom + 8) op = 0
       }
       banner.style.opacity = op.toFixed(3)
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
