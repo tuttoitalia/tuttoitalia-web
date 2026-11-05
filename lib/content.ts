@@ -545,10 +545,11 @@ export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
     const p = a.evidenza_pos
     if (p && p >= 1 && p <= n && !slot[p - 1]) { slot[p - 1] = a; usati.add(a.slug) }
   }
-  const pool = [
-    ...l.filter(a => a.featured && !usati.has(a.slug)),
-    ...l.filter(a => !a.featured && !usati.has(a.slug)),
-  ]
+  // Posti senza articolo scelto: le notizie piu' recenti, nient'altro (Cirano, 05.11.2026). Prima passavano
+  // davanti quelle con la stella «In prima pagina» (featured), anche vecchie di settimane: cosi' «Del Piero
+  // contro Ronaldinho» (28.10) tornava in apertura ogni volta che il posto 1 restava vuoto, per esempio quando
+  // l'articolo messo al posto 1 era programmato per una data futura e non era ancora uscito.
+  const pool = l.filter(a => !usati.has(a.slug))
   let k = 0
   for (let i = 0; i < n; i++) { if (!slot[i]) slot[i] = pool[k++] || null }
   return slot.filter(Boolean) as Articolo[]
