@@ -259,17 +259,21 @@ function SezioneRighe({ titolo, href, tutte, articoli, grande, lang }: { titolo:
 // basso sopra lo scrim, come su www.tuttoitalia.ch.
 // riquadro: largo quanto la griglia della pagina, angoli arrotondati (rubriche, «A tutto schermo»,
 // Cirano 03.11.2026, simulazione «Sport 2»); senza, da bordo a bordo come in home.
-export function FullscreenHero({ a, label, lang, riquadro }: { a: Articolo; label: string; lang: Lang; riquadro?: boolean }) {
+// suChiaro: la notizia sta su fondo chiaro (seconda «News in evidenza» della home); la prima resta sul nero
+// perche' continua nella fascia scura «Video della settimana» subito sotto
+export function FullscreenHero({ a, label, lang, riquadro, suChiaro }: { a: Articolo; label: string; lang: Lang; riquadro?: boolean; suChiaro?: boolean }) {
   const img = a.image || a.thumb
   if (!img) return null
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
   const destra = latoTesto(img === a.image ? a.focus_image : a.focus_thumb, 2.57) === 'destra'
   const fascia = riquadro ? 'px-5 sm:px-7' : 'container-tt'
   return (
-    <section className={riquadro ? 'container-tt' : 'bg-night pb-0'}>
-      <Link href={`/news/${a.slug}`} className={`block relative zoom-foto ${riquadro ? 'rounded-2xl overflow-hidden bg-night' : ''}`}>
+    // Su fondo chiaro niente nero dietro la foto: con gli angoli arrotondati restavano quattro spigoli neri e,
+    // sotto l'immagine, una riga nera sottile (Cirano, 05.11.2026). Niente anello grigio: la foto e' a tutta larghezza.
+    <section className={riquadro ? 'container-tt' : suChiaro ? 'pb-0' : 'bg-night pb-0'}>
+      <Link href={`/news/${a.slug}`} className={`block relative zoom-foto ${riquadro ? 'rounded-2xl overflow-hidden bg-night' : suChiaro ? '!shadow-none' : ''}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`w-full object-cover ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={posFoto(a, img, 2.57)} />
+        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`block w-full object-cover ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={posFoto(a, img, 2.57)} />
         {/* Etichetta sovrapposta in alto sulla foto: la foto arriva fino in cima, niente piu' barra
             grigio scura sopra (Cirano, 02.11.2026) */}
         <div className="absolute top-0 left-0 right-0 z-10">
@@ -282,12 +286,13 @@ export function FullscreenHero({ a, label, lang, riquadro }: { a: Articolo; labe
           <div className={`${fascia} ${riquadro ? 'pb-7 sm:pb-9' : 'pb-8 sm:pb-14'}`}>
             {/* A destra si sposta il BLOCCO (volto a sinistra), ma il testo resta allineato a sinistra: si legge meglio.
                 Nel riquadro delle rubriche il blocco sta sempre a sinistra, allineato all'etichetta gialla (Cirano, 05.11.2026). */}
-            <div className={`max-w-3xl ${destra && !riquadro ? 'sm:ml-auto' : ''}`}>
+            {/* in home col testo a sinistra il titolo si allarga e sta su due righe (Cirano, 05.11.2026); a destra resta stretto per non coprire il volto */}
+            <div className={`${!riquadro && !destra ? 'max-w-[1120px]' : 'max-w-3xl'} ${destra && !riquadro ? 'sm:ml-auto' : ''}`}>
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
               {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
               {/* nel riquadro delle rubriche il titolo sta su 2 righe a corpo normale: a 45 px andava su tre
                   e copriva la foto (Cirano, 04.11.2026). In home a tutto schermo resta grande. */}
-              <h2 className={`font-cooper font-bold text-white mt-2 mb-3 ${riquadro ? 'text-[22px] leading-[1.25] sm:text-[30px] sm:leading-[1.2] line-clamp-2 [text-wrap:balance]' : 'text-[28px] leading-8 sm:text-[45px] sm:leading-[52px]'}`}>{a.title}</h2>
+              <h2 className={`font-cooper font-bold text-white mt-2 mb-3 ${riquadro ? 'text-[22px] leading-[1.25] sm:text-[30px] sm:leading-[1.2] line-clamp-2 [text-wrap:balance]' : `text-[28px] leading-8 sm:text-[45px] sm:leading-[52px]${destra ? '' : ' [text-wrap:balance]'}`}`}>{a.title}</h2>
               <span className="inline-block font-cooper font-semibold text-[15px] text-white underline underline-offset-4 decoration-1">
                 {leggiDi(a)}
               </span>
@@ -649,7 +654,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       )}
 
       {/* ===== Hero a tutto schermo #2 ===== */}
-      {blocchi.heroEvidenza && hero2 && <FullscreenHero a={hero2} label={t.evidenza} lang={lang} />}
+      {blocchi.heroEvidenza && hero2 && <FullscreenHero a={hero2} label={t.evidenza} lang={lang} suChiaro />}
 
       {sezioni[2] && (
         <section className="container-tt mb-14">
