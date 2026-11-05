@@ -186,6 +186,8 @@ function convert(r) {
     ...(Number(r.foto_meta?.card?.alza) > 0 ? { card_alza: Math.min(40, Math.round(Number(r.foto_meta.card.alza))) } : {}),
     // foto della card grande di «Articoli correlati» alzata (+) o abbassata (-), -40..40 %: app/news/[slug]/page.tsx
     // fotogramma scelto nel gestionale per il nostro video (02.11.2026): poster nell'articolo e in «Video della settimana»
+    // fotogramma spostato su o giu' nella card «Video della settimana» (foto_meta.video_pos_y, 06.11.2026)
+    ...(Number.isFinite(Number(r.foto_meta?.video_pos_y)) && r.foto_meta?.video_pos_y !== null ? { video_pos_y: Math.max(0, Math.min(100, Math.round(Number(r.foto_meta.video_pos_y)))) } : {}),
     ...(typeof r.foto_meta?.video_poster === 'string' && /^https:\/\/media\.tuttoitalia\.ch\//.test(r.foto_meta.video_poster) ? { video_poster: r.foto_meta.video_poster } : {}),
     // dove esce il video nell'articolo, scelto nel gestionale (02.11.2026): lib/video-posto.ts
     ...(['alto', 'testo', 'apertura', 'nessuno'].includes(r.foto_meta?.video_dove) ? { video_dove: r.foto_meta.video_dove } : {}),

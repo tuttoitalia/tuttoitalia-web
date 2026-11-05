@@ -44,6 +44,8 @@ export type Articolo = {
   video: string | null      // URL embeddabile (youtube.com/embed/<id>) normalizzato al load
   /** fotogramma scelto nel gestionale per un nostro video (file su media.tuttoitalia.ch) */
   video_poster?: string | null
+  /** fotogramma nella card «Video della settimana»: object-position verticale 0-100 (06.11.2026) */
+  video_pos_y?: number | null
   video_dove?: 'alto' | 'testo' | 'apertura' | 'nessuno' // dove esce il video (lib/video-posto.ts)
   video_forma?: 'verticale' | 'orizzontale' | 'quadrato' | null // video di Facebook (lib/video-facebook.ts)
   video_credito?: string | null // riga sotto il video di Facebook

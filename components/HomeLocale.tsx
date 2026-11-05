@@ -586,8 +586,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {a.video_poster
                           // fotogramma scelto nel gestionale per il nostro video (02.11.2026)
-                          ? <img src={a.video_poster} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" />
-                          : <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 50vw, 100vw', [480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={posFoto(a, a.thumb || a.image, 1.67)} />}
+                          ? <img src={a.video_poster} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={a.video_pos_y != null ? { objectPosition: `50% ${a.video_pos_y}%` } : undefined} />
+                          : <img {...imgProps(a.thumb || a.image!, '(min-width: 1024px) 50vw, 100vw', [480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full max-h-[420px] object-cover" style={a.video_pos_y != null ? { objectPosition: `50% ${a.video_pos_y}%` } : posFoto(a, a.thumb || a.image, 1.67)} />}
                         <div className="scrim" />
                         {/* titolo e «Leggi l'articolo» sempre a sinistra, col tasto play (richiesta di Cirano) */}
                         {a.video_settimana && a.video_tipo && (
