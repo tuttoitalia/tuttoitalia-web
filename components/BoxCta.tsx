@@ -12,10 +12,10 @@ import { attrBiglietti } from '@/lib/biglietti-click'
 // Un evento gia' passato non mostra il box (non c'e' piu' niente da comprare).
 
 const T: Record<Lang, { evento: string; prodotto: string; prevendita: string; acquista: string; soldOut: string; dettagli: string; ore: string; date: string; biglietti: string }> = {
-  it: { evento: 'Prossimo appuntamento', prodotto: 'Da non perdere', prevendita: 'Prevendita biglietti', acquista: 'Acquista', soldOut: 'Sold out', dettagli: 'Dettagli evento', ore: 'ore', date: 'Le date', biglietti: 'Biglietti' },
-  de: { evento: 'Nächster Termin', prodotto: 'Nicht verpassen', prevendita: 'Tickets kaufen', acquista: 'Jetzt kaufen', soldOut: 'Ausverkauft', dettagli: 'Zum Event', ore: '', date: 'Die Termine', biglietti: 'Tickets' },
-  fr: { evento: 'Prochain rendez-vous', prodotto: 'À ne pas manquer', prevendita: 'Billetterie', acquista: 'Acheter', soldOut: 'Complet', dettagli: 'Détails de l’événement', ore: '', date: 'Les dates', biglietti: 'Billets' },
-  en: { evento: 'Next date', prodotto: 'Don’t miss it', prevendita: 'Buy tickets', acquista: 'Buy now', soldOut: 'Sold out', dettagli: 'Event details', ore: '', date: 'The dates', biglietti: 'Tickets' },
+  it: { evento: 'La data', prodotto: 'Da non perdere', prevendita: 'Prevendita biglietti', acquista: 'Acquista', soldOut: 'Sold out', dettagli: 'Dettagli evento', ore: 'ore', date: 'Le date', biglietti: 'Biglietti' },
+  de: { evento: 'Der Termin', prodotto: 'Nicht verpassen', prevendita: 'Tickets kaufen', acquista: 'Jetzt kaufen', soldOut: 'Ausverkauft', dettagli: 'Zum Event', ore: '', date: 'Die Termine', biglietti: 'Tickets' },
+  fr: { evento: 'La date', prodotto: 'À ne pas manquer', prevendita: 'Billetterie', acquista: 'Acheter', soldOut: 'Complet', dettagli: 'Détails de l’événement', ore: '', date: 'Les dates', biglietti: 'Billets' },
+  en: { evento: 'The date', prodotto: 'Don’t miss it', prevendita: 'Buy tickets', acquista: 'Buy now', soldOut: 'Sold out', dettagli: 'Event details', ore: '', date: 'The dates', biglietti: 'Tickets' },
 }
 const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
 
