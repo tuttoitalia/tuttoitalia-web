@@ -276,6 +276,25 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro }: { a: Arti
   if (!img) return null
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
   const destra = latoTesto(img === a.image ? a.focus_image : a.focus_thumb, 2.57) === 'destra'
+  // Nelle rubriche («A tutto schermo», riquadro) la scheda e' identica all'anteprima della Regia del
+  // sito nel gestionale (Cirano, 06.11.2026): foto centrata a copertura, sfumatura scura dal basso,
+  // etichetta piccola in maiuscolo in alto, titolo grande in basso. Niente targhetta gialla,
+  // rubrica, autore e «Leggi l'articolo».
+  if (riquadro) {
+    return (
+      <section className="container-tt">
+        <Link href={`/news/${a.slug}`} className="group block relative rounded-xl overflow-hidden bg-night min-h-[220px] p-5 zoom-foto">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...imgProps(img, '(min-width: 1320px) 1260px, 100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-center" />
+          <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(0deg,rgba(20,18,15,.85),rgba(20,18,15,.15))' }} />
+          <div className="relative z-10">
+            <span className="block font-sans text-[11px] font-bold uppercase tracking-wider text-white/85">{label}</span>
+            <h2 className="font-cooper font-bold text-[26px] lg:text-[32px] tracking-[-.02em] text-white mt-16 max-w-3xl leading-[1.1] [text-wrap:balance]">{a.title}</h2>
+          </div>
+        </Link>
+      </section>
+    )
+  }
   const fascia = riquadro ? 'px-5 sm:px-7' : 'container-tt'
   return (
     // Su fondo chiaro niente nero dietro la foto: con gli angoli arrotondati restavano quattro spigoli neri e,
