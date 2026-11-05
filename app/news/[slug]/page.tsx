@@ -723,7 +723,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       // in due posti, la colonna della griglia e il riquadro: vanno cambiate
                       // insieme, altrimenti resta una fessura vuota a destra.
                       // senza numeri, con una riga sottile fra un articolo e l'altro (Cirano, 28.10.2026)
-                      className={`group grid grid-cols-[minmax(0,1fr)_74px] gap-3 items-start py-3.5 border-line transition-colors ${k > 0 ? 'border-t' : ''}`}>
+                      // ancora +30% (05.11.2026): da 74 a 96 px
+                      className={`group grid grid-cols-[minmax(0,1fr)_96px] gap-3 items-start py-3.5 border-line transition-colors ${k > 0 ? 'border-t' : ''}`}>
                       <span className="block min-w-0">
                         {r.category_name && (
                           <span className="inline-block rounded-md bg-[#fdecef] dark:bg-primary/20 px-2 py-1 font-sans font-bold text-[10px] leading-none tracking-[.08em] uppercase text-primary">
@@ -734,7 +735,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                         <span className="block font-sans text-[12px] text-meta mt-1">{fmtData(r.date, r.lang)}</span>
                       </span>
                       {(r.image || r.thumb) && (
-                        <span role="img" aria-label={r.title} className="block w-[74px] h-[74px] rounded-lg bg-cover bg-center bg-line"
+                        <span role="img" aria-label={r.title} className="block w-[96px] h-[96px] rounded-lg bg-cover bg-center bg-line"
                           style={{ backgroundImage: `url("${imgW(fotoNitida(r, 1).src!, 320)}")`, backgroundPosition: posManuale(r, 'mini') || (r.card_pos_mini != null ? `${r.card_pos_mini}% ${r.card_pos_mini}%` : (fotoCard(r, 1).pos || 'center') )}} />
                       )}
                     </Link>
