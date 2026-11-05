@@ -85,6 +85,8 @@ async function main() {
     regioneEvidenza: valore('regione_evidenza') ?? attuale.regioneEvidenza ?? {},
     // Regia del sito > Rubriche > A tutto schermo: notizia a tutta larghezza per rubrica (lib/impostazioni.ts schermoRubrica)
     rubricaSchermo: valore('rubrica_schermo') ?? attuale.rubricaSchermo ?? {},
+    // Regia del sito > Eventi in prima pagina (06.11.2026): quanti e quali eventi sul telefono (lib/impostazioni.ts homeEventi)
+    homeEventi: valore('home_eventi') ?? attuale.homeEventi ?? {},
   }
 
   const voci = Object.values(nuovo.menu).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0)

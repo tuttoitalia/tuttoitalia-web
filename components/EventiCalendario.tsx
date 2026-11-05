@@ -792,7 +792,8 @@ const PROSSIMI_TESTI: Record<Lang, { titolo: string; tutti: string }> = {
 export function ProssimiEventi({ eventi, lang, href, quanti = 2 }: { eventi: Evento[]; lang: Lang; href: string; quanti?: number }) {
   const [oggi, setOggi] = useState('')
   useEffect(() => { setOggi(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })) }, [])
-  const lista = eventi.filter(e => !oggi || (e.date || '') >= oggi).slice(0, quanti)
+  // un evento di piu' giorni resta finche' non e' finito (fissati nella Regia, 06.11.2026)
+  const lista = eventi.filter(e => !oggi || ((e.endISO || '').slice(0, 10) || e.date || '') >= oggi).slice(0, quanti)
   if (!lista.length) return null
   const t = PROSSIMI_TESTI[lang]
   return (

@@ -17,7 +17,7 @@ import { stileFoto, latoTesto, posizioneVerticale, type Focus } from '@/lib/foto
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
-import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, esclusiRegione, schermoRubrica, aperturaMobile } from '@/lib/impostazioni'
+import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, esclusiRegione, schermoRubrica, aperturaMobile, homeEventi } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 import { conFotoPosto, posManuale, conZoom, zoomPosto } from '@/lib/foto-card'
@@ -423,11 +423,18 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Prossimi eventi in Svizzera per il riquadro sopra «Ultime News» (telefono): qualcuno in piu',
   // il browser toglie quelli gia' passati dopo la build. Senza descrizione: non serve alla riga.
   const oggiBuild = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
+  // Quanti e quali si sceglie nella Regia del sito > Eventi in prima pagina (06.11.2026): prima quelli
+  // fissati, nell'ordine scelto (qualsiasi paese e categoria), poi, se acceso, i prossimi automatici.
+  const HE = homeEventi()
   let prossimiEventi: ReturnType<typeof tuttiEventi> = []
   try {
-    // solo concerti e spettacoli comici (Cirano, 25.10.2026)
-    prossimiEventi = tuttiEventi().filter(e => e.country === 'Svizzera' && (e.category === 'Concerto' || e.category === 'Spettacolo comico') && (e.date || '') >= oggiBuild).slice(0, 8)
-      .map(e => ({ ...eventoInLingua(e, lang), description: null }))
+    const futuri = tuttiEventi().filter(e => ((e.endISO || '').slice(0, 10) || e.date || '') >= oggiBuild)
+    const fissati = HE.scelti.map(id => futuri.find(e => e.id === id)).filter(Boolean) as typeof futuri
+    const gia = new Set(fissati.map(e => e.id))
+    // automatici: solo concerti e spettacoli comici in Svizzera (Cirano, 25.10.2026)
+    const auto = HE.automatici ? futuri.filter(e => !gia.has(e.id) && e.country === 'Svizzera' && (e.category === 'Concerto' || e.category === 'Spettacolo comico') && (e.date || '') >= oggiBuild) : []
+    // qualcuno in piu' dei posti: il browser toglie quelli passati dopo la build
+    prossimiEventi = HE.quanti > 0 ? [...fissati, ...auto].slice(0, HE.quanti + 6).map(e => ({ ...eventoInLingua(e, lang), description: null })) : []
   } catch { prossimiEventi = [] }
   const slimCard = (a: Articolo): CardRegione => {
     const { src, pos, posM, arM, pos43 } = fotoCard45(a)
@@ -503,7 +510,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
               prima di «Ultime News», poi il link a tutti gli eventi */}
           {prossimiEventi.length > 0 && (
             <div className="md:hidden mt-6">
-              <ProssimiEventi eventi={prossimiEventi} lang={lang} href={eventiPathL(lang)} />
+              <ProssimiEventi eventi={prossimiEventi} lang={lang} href={eventiPathL(lang)} quanti={HE.quanti} />
             </div>
           )}
 

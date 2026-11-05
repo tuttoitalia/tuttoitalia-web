@@ -235,6 +235,22 @@ export function esclusiRegione(zona: string): string[] {
 /** Regia del sito > Rubriche > A tutto schermo (03.11.2026): per rubrica (slug italiano) la notizia a
  *  tutta larghezza dopo le prime notizie. slug = articolo italiano; dopo «fino» (ISO) non vale piu'
  *  (dalla ricostruzione successiva, al piu' tardi quella notturna). */
+/** Regia del sito > Eventi in prima pagina (Cirano, 06.11.2026): riquadro «Prossimi eventi» della home
+ *  sul telefono. quanti = righe mostrate (0 = riquadro spento); scelti = id degli eventi (tabella events)
+ *  fissati in quest'ordine; automatici = completa i posti liberi con i prossimi concerti e spettacoli
+ *  comici in Svizzera, come prima. Senza impostazione: 2 righe automatiche. */
+export type HomeEventi = { quanti: number; scelti: string[]; automatici: boolean }
+export const HOME_EVENTI_MAX = 6
+export function homeEventi(): HomeEventi {
+  const v = (I as { homeEventi?: Partial<HomeEventi> }).homeEventi ?? {}
+  const q = Number(v.quanti)
+  return {
+    quanti: Number.isFinite(q) ? Math.max(0, Math.min(HOME_EVENTI_MAX, Math.round(q))) : 2,
+    scelti: Array.isArray(v.scelti) ? v.scelti.filter(x => typeof x === 'string' && x) : [],
+    automatici: v.automatici !== false,
+  }
+}
+
 export type SchermoRubrica = { slug: string; fino?: string | null }
 export function schermoRubrica(rubricaIt: string): SchermoRubrica | null {
   const v = (I as { rubricaSchermo?: Record<string, SchermoRubrica> }).rubricaSchermo?.[rubricaIt]
