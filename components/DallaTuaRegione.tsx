@@ -87,7 +87,7 @@ function CaroselloMobile({ cards }: { cards: CardRegione[] }) {
       <div onScroll={e => { const t = e.currentTarget; const w = t.firstElementChild?.getBoundingClientRect().width || 1; setAttiva(Math.min(cards.length - 1, Math.round(t.scrollLeft / (w + 10)))) }}
         className="-mx-4 flex gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-pl-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {cards.map((a, i) => (
-          <Link key={a.id} href={`/news/${a.slug}`} className="group flex w-[58vw] max-w-[218px] flex-none snap-start flex-col rounded-2xl bg-[#f7f5f1] dark:bg-[#202226] p-1.5 pb-3">
+          <Link key={a.id} href={`/news/${a.slug}`} className="group flex w-[58vw] max-w-[218px] flex-none snap-start self-start flex-col rounded-2xl bg-[#f7f5f1] dark:bg-[#202226] p-1.5 pb-2.5">
             <span className="relative block aspect-[16/11] overflow-hidden rounded-[11px] bg-night">
               {a.thumb && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -100,7 +100,7 @@ function CaroselloMobile({ cards }: { cards: CardRegione[] }) {
               {a.category_name && (
                 <span className="mt-2.5 block font-sans text-[10px] font-bold uppercase tracking-[.13em] text-primary">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</span>
               )}
-              <h3 className="mt-0.5 min-h-[3.75em] font-cooper text-[15px] font-bold leading-[1.25] text-ink line-clamp-3 group-hover:text-primary">{a.title}</h3>
+              <h3 className="mt-0.5 font-cooper text-[15px] font-bold leading-[1.25] text-ink line-clamp-3 group-hover:text-primary">{a.title}</h3>
             </span>
           </Link>
         ))}
@@ -246,14 +246,14 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         const cards = [...fisse, ...ruota(resto, quante - fisse.length, rot && { ...rot, pool: Math.max(rot.pool, inRotazione.length + 2) })]
         if (!cards.length) return null
         return (
-          <section key={zona} data-z={zona} className="zona-band container-tt mb-6 sm:mb-3.5">
+          <section key={zona} data-z={zona} className="zona-band container-tt mb-2 sm:mb-3.5">
             {/* Stessa testata delle rubriche (22.10.2026): filetto rosso sopra il titolo grande,
                 una sola riga nera sotto, niente riga sopra (app/rubrica/[slug]/page.tsx). */}
             {/* Da tablet in su (versione D, Cirano 31.10.2026): niente riga nera sotto il titolo,
                 spazi stretti e card quadrate (simulazione https://claude.ai/artifact/L8JrraQR7k4KZEMbp1RVto). */}
             {/* Telefono (variante C, Cirano 28.10.2026): titolo più piccolo e riquadro della zona sulla
                 stessa riga, a destra; la regione diventa l'occhiello rosso sopra il titolo. */}
-            <div className="mt-0.5 mb-6 sm:mb-3 pb-3 sm:pb-0 border-b-[1.5px] sm:border-b-0 border-black flex items-end justify-between gap-x-2.5 sm:gap-x-5 gap-y-2.5 flex-nowrap sm:flex-wrap">
+            <div className="mt-0.5 mb-3 sm:mb-3 pb-3 sm:pb-0 border-b-[1.5px] sm:border-b-0 border-black flex items-end justify-between gap-x-2.5 sm:gap-x-5 gap-y-2.5 flex-nowrap sm:flex-wrap">
               <div className="min-w-0">
                 {zona !== 'italia' && <p className="sm:hidden mb-1.5 font-cooper font-bold text-[10.5px] tracking-[.14em] uppercase text-primary truncate">{ZONA_LABEL[zona][lang]}</p>}
                 <h2 className={`relative font-cooper font-bold text-ink text-[23px] sm:text-[30px] leading-none tracking-[-0.02em] whitespace-nowrap sm:whitespace-normal sm:pt-2.5 before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary ${zona === 'italia' ? 'pt-3' : 'max-sm:before:hidden'}`}>{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>

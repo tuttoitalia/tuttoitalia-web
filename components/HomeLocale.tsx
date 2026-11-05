@@ -446,7 +446,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   return (
     <div>
       {/* ===== Fascia «Dalla tua regione» (personalizzata lato browser) ===== */}
-      <div className="pt-3 sm:pt-1.5"><DallaTuaRegione lang={lang} perZona={perZona} quante={Q.regione} /></div>
+      <div className="pt-0 sm:pt-1.5">{/* telefono: niente spazio fra testata e fascia (Cirano, 05.11.2026) */}<DallaTuaRegione lang={lang} perZona={perZona} quante={Q.regione} /></div>
 
       {/* ===== Digest principale (disposizione «Orizzontale», Cirano 27.10.2026, simulazione
            https://claude.ai/artifact/1CBKrrL4nFPbV3gr8LQpzu). Da tablet in su: apertura a tutta
@@ -457,7 +457,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       {/* Home senza linee grigie (Cirano, 02.11.2026, variante B https://claude.ai/artifact/6f2nossfn6diNTGsks2PuU):
           via la riga sotto «Dalla tua regione» e sotto la notizia principale, spazi in altezza piu' stretti,
           «Ultime News» in un riquadro color carta senza righe fra le notizie */}
-      <div className="pt-1 sm:pt-0">
+      <div className="pt-0">
         <div className="container-tt">
           {featured && <LeadOrizzontale a={featured} />}
 
