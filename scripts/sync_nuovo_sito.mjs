@@ -338,7 +338,12 @@ await syncTabellaTag('impostazioni', 'valore&chiave=eq.fotografi', 'fotografi.js
 // PAGINAZIONE: PostgREST ritorna max 1000 righe per richiesta. Con tutti gli articoli
 // gestiti dal gestionale (>2000) un fetch singolo troncava a 1000 e gli altri non si
 // aggiornavano piu'. Qui si scorre a pagine finche' non arrivano tutti.
-const FILTRO = 'pubblica_nuovo_sito=eq.true&stato=eq.pubblicato'
+// Data futura = non ancora online (05.11.2026): un articolo programmato per il 25.11 era gia' in prima
+// pagina perche' lo stato era «pubblicato». Qualunque stato abbia, un articolo (e ogni sua traduzione,
+// che ha la stessa data) resta fuori dalla build finche' la sua data non arriva. All'ora giusta il cron
+// pubblica-programmati del gestionale mette in coda la ricostruzione che lo porta online.
+const ORA_BUILD = new Date().toISOString()
+const FILTRO = `pubblica_nuovo_sito=eq.true&stato=eq.pubblicato&or=(data.is.null,data.lte.${encodeURIComponent(ORA_BUILD)})`
 async function getJson(q) {
   const res = await fetch(`${url}/rest/v1/${q}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })
   if (!res.ok) { console.error('Supabase', res.status, await res.text()); process.exit(1) }
