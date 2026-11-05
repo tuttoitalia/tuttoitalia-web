@@ -111,7 +111,7 @@ export type Articolo = {
   /** ingrandimento scelto per ogni posto nella finestra «Foto e video» (1-3, 05.11.2026): lib/foto-card.ts zoomPosto */
   zoom_posti?: Partial<Record<'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag', number>>
   /** apertura della prima pagina 150 px piu' alta da tablet in su (foto_meta.apertura_alta, 05.11.2026) */
-  apertura_alta?: boolean
+  apertura_alta?: boolean | number
   /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
   focus_image?: Focus | null
   focus_thumb?: Focus | null

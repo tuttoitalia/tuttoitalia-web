@@ -174,7 +174,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const zoomM = (art.apertura_zoom_m ?? 1) > 1 ? Math.min(3, art.apertura_zoom_m as number) : null
   // da tablet in su: ingrandimento (foto_meta.zoom_posti.apertura) e riquadro 150 px piu' alto (05.11.2026)
   const zoomD = zoomPosto(art, 'apertura')
-  const alta = !!art.apertura_alta
+  // pixel in piu' da 1 a 150 (barra verde nel gestionale, 05.11.2026); true dei primi articoli = 150
+  const alta = art.apertura_alta === true ? 150 : Math.max(0, Math.min(150, Number(art.apertura_alta) || 0))
   return (
     // data-no-zona: la notizia d'apertura la sceglie la redazione e si vede a tutti, anche se e'
     // «Solo per una zona» (components/ZoneNotizie.tsx la nascondeva a chi e' fuori zona, 27.10.2026)
@@ -187,8 +188,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
             style={{ '--pm': posM, ...(zoomM ? { '--zm': `scale(${zoomM})` } : {}) } as CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+150px)]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''}`}
-              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 1.05 : 4 / 3), objectPosition: 'var(--po)', ...(zoomD ? { '--zd': String(zoomD) } : {}) } as CSSProperties} />
+              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''}`}
+              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 700 / (525 + alta) : 4 / 3), objectPosition: 'var(--po)', ...(alta ? { '--alta': alta + 'px' } : {}), ...(zoomD ? { '--zd': String(zoomD) } : {}) } as CSSProperties} />
           </span>
         ) : <span className="block w-full aspect-[var(--arm)] md:aspect-[4/3] bg-night" style={{ '--arm': rM.toFixed(4) } as CSSProperties} />}
         {/* Telefono: sfocatura e sfumatura dietro al titolo (27.10.2026), come prima */}
