@@ -5,6 +5,8 @@ import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
 import { leggiMembro, type Membro } from '@/lib/membro'
 import Piani from '@/components/membership/Piani'
+import Edizioni from '@/components/membership/Edizioni'
+import Tessera from '@/components/membership/Tessera'
 import { TM } from '@/components/membership/testi'
 
 // Pagina informativa /membri: cosa si ottiene registrandosi e i piani della membership (Piani).
@@ -226,7 +228,8 @@ export default function Membri({ lang }: { lang: Lang }) {
   return (
     <div className="container-tt py-10 max-w-5xl">
       {/* hero */}
-      <section className="rounded-2xl bg-night text-white px-6 py-10 sm:px-10 sm:py-14">
+      <section className="rounded-2xl bg-night text-white px-6 py-10 sm:px-10 sm:py-14 flex flex-wrap items-center gap-10">
+        <div className="flex-[1_1_380px]">
         <div className="font-cooper font-bold text-[12px] uppercase tracking-[.14em] text-white/60 mb-3">{t.kicker}</div>
         <h1 className="font-cooper font-bold text-[30px] sm:text-[40px] leading-[1.1] max-w-2xl">{t.titolo}</h1>
         <p className="font-sans text-[16px] sm:text-[17px] leading-7 text-white/80 mt-4 max-w-2xl">{t.intro}</p>
@@ -238,10 +241,16 @@ export default function Membri({ lang }: { lang: Lang }) {
           <span className="font-cooper font-bold text-[28px] text-white">{t.statN}</span>
           <span className="font-sans text-[14px] text-white/60">{t.statL}</span>
         </div>
+        </div>
+        {/* la tessera in apertura, come il telefono con l'app nella pagina abbonati di QN (05.11.2026) */}
+        <a href="#piani" aria-label={t.ctaPiani} className="flex-[0_1_380px] w-full flex justify-center"><Tessera lang={lang} inclinata /></a>
       </section>
 
       {/* piani, tessera e regalo (components/membership) */}
       <Piani lang={lang} />
+
+      {/* la tua edizione regionale */}
+      <Edizioni lang={lang} />
 
       {/* servizi per gruppo */}
       {GRUPPI.map(g => (
@@ -281,6 +290,14 @@ export default function Membri({ lang }: { lang: Lang }) {
               <p className="font-sans text-[15px] leading-6 text-corpo mt-2 max-w-3xl">{a}</p>
             </details>
           ))}
+        </div>
+        {/* assistenza con un indirizzo vero */}
+        <div className="mt-6 rounded-2xl border border-line bg-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="font-cooper font-bold text-ink text-[17px]">{TM[lang].aiuto.titolo}</div>
+            <p className="font-sans text-[14px] text-corpo mt-0.5">{TM[lang].aiuto.testo}</p>
+          </div>
+          <a href="mailto:info@tuttoitalia.ch" className="font-sans font-semibold text-[15px] ev-link">info@tuttoitalia.ch</a>
         </div>
       </section>
 

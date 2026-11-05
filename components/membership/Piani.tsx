@@ -33,6 +33,64 @@ function Spunta() {
   )
 }
 
+const INCLUSI = ['pubblicita', 'alimentazione', 'tessera', 'famiglia'] as const
+type Incluso = typeof INCLUSI[number]
+
+// Disegni delle card «Tutto incluso»: solo forme e colori del tema, nessuna foto (valgono anche in tema scuro).
+function Illustrazione({ k, giorni }: { k: Incluso; giorni: string[] }) {
+  const verde = 'rgb(var(--ev-verde))'
+  if (k === 'pubblicita') return (
+    // pagina d'articolo: righe di testo, il riquadro del banner sbarrato
+    <svg width="150" height="104" viewBox="0 0 150 104">
+      <rect x="1" y="1" width="148" height="102" rx="10" fill="rgb(var(--card))" stroke="rgb(var(--line))" />
+      <rect x="14" y="14" width="78" height="9" rx="4.5" fill="rgb(var(--ink) / .85)" />
+      <rect x="14" y="31" width="122" height="5" rx="2.5" fill="rgb(var(--meta) / .45)" />
+      <rect x="14" y="41" width="104" height="5" rx="2.5" fill="rgb(var(--meta) / .45)" />
+      <rect x="14" y="56" width="122" height="34" rx="6" fill="none" stroke="rgb(var(--meta) / .55)" strokeDasharray="4 4" />
+      <path d="M58 64l34 18M92 64L58 82" stroke="rgb(var(--meta) / .7)" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="136" cy="14" r="11" fill={verde} />
+      <path d="M131 14l3.5 3.5 6.5-7" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+  if (k === 'alimentazione') return (
+    // la settimana del piano: un giorno per riquadro
+    <div className="grid grid-cols-7 gap-1.5 px-3">
+      {giorni.map((g, i) => (
+        <div key={i} className="w-[26px] h-[58px] rounded-lg bg-card border border-line flex flex-col items-center justify-between py-1.5">
+          <span className="font-cooper font-bold text-[11px] text-ink">{g}</span>
+          <span className="flex flex-col gap-[3px]">
+            {[0, 1, 2].map(j => <span key={j} className="block w-[12px] h-[4px] rounded-full" style={{ background: j === (i % 3) ? verde : 'rgb(var(--meta) / .35)' }} />)}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+  if (k === 'tessera') return (
+    // telefono con la tessera
+    <svg width="120" height="112" viewBox="0 0 120 112">
+      <rect x="30" y="2" width="60" height="108" rx="12" fill="rgb(var(--card))" stroke="rgb(var(--ink) / .7)" strokeWidth="2" />
+      <rect x="50" y="8" width="20" height="4" rx="2" fill="rgb(var(--ink) / .4)" />
+      <rect x="37" y="30" width="46" height="30" rx="5" fill="rgb(11 122 75)" />
+      <rect x="41" y="34" width="14" height="5" rx="1.5" fill="#fff" />
+      <rect x="41" y="49" width="26" height="4" rx="2" fill="rgb(255 255 255 / .85)" />
+      <rect x="41" y="55" width="18" height="2.5" rx="1.25" fill="rgb(255 255 255 / .6)" />
+      <rect x="37" y="68" width="46" height="4" rx="2" fill="rgb(var(--meta) / .4)" />
+      <rect x="37" y="76" width="32" height="4" rx="2" fill="rgb(var(--meta) / .4)" />
+    </svg>
+  )
+  return (
+    // famiglia: quattro persone, una per account
+    <div className="flex -space-x-3">
+      {[0, 1, 2, 3].map(i => (
+        <span key={i} className="w-[52px] h-[52px] rounded-full border-[3px] border-card flex items-center justify-center"
+          style={{ background: i === 0 ? verde : 'rgb(var(--ev-verde) / .22)', color: i === 0 ? '#fff' : verde }}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 21c0-3.87 3.13-7 7-7s7 3.13 7 7" /></svg>
+        </span>
+      ))}
+    </div>
+  )
+}
+
 export default function Piani({ lang }: { lang: Lang }) {
   const t = TM[lang] || TM.it
   const home = HOME_HREF[lang]
@@ -101,7 +159,7 @@ export default function Piani({ lang }: { lang: Lang }) {
                 {top && <span className="absolute -top-3 left-6 h-6 px-3 rounded-full bg-[rgb(var(--ev-verde-btn))] text-white font-cooper font-bold text-[11px] uppercase tracking-[.06em] inline-flex items-center">{t.badge}</span>}
                 <h3 className="font-cooper font-bold text-ink text-[20px]">{p.nome}</h3>
                 <p className="font-sans text-[14px] text-meta mt-0.5">{p.desc}</p>
-                <div className="mt-4 min-h-[76px]">
+                <div className="mt-4 min-h-[94px]">
                   {!prezzo ? (
                     <><div className="font-cooper font-bold text-ink text-[34px] leading-none">CHF 0</div><div className="font-sans text-[13px] text-meta mt-2">{t.perSempre}</div></>
                   ) : periodo === 'mese' ? (
@@ -109,7 +167,9 @@ export default function Piani({ lang }: { lang: Lang }) {
                       <div className="font-sans text-[13px] text-corpo mt-2">{t.poi(chf(prezzo.mese))}</div></>
                   ) : (
                     <><div className="flex items-baseline gap-1.5"><span className="font-cooper font-bold text-ink text-[34px] leading-none">CHF {chf(prezzo.anno)}</span><span className="font-sans text-[13px] text-meta">{t.allAnno}</span></div>
-                      <div className="font-sans text-[13px] text-corpo mt-2">{t.pariA(chf(Math.round(prezzo.anno / 12 * 100) / 100))}</div></>
+                      <div className="font-sans text-[13px] text-corpo mt-2">{t.pariA(chf(Math.round(prezzo.anno / 12 * 100) / 100))}</div>
+                      {/* risparmio in franchi rispetto a 12 mesi pagati mese per mese */}
+                      <div className="font-sans font-semibold text-[13px] text-[rgb(var(--ev-verde-testo))] mt-0.5">{t.risparmi(chf(Math.round((prezzo.mese * 12 - prezzo.anno) * 100) / 100))}</div></>
                   )}
                 </div>
                 <ul className="mt-5 space-y-2.5 flex-1">
@@ -132,13 +192,26 @@ export default function Piani({ lang }: { lang: Lang }) {
         </div>
         {err && <p className="font-sans text-[14px] text-primary text-center mt-4">{err}</p>}
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12 border-t border-line pt-8">
-          {t.vantaggi.map(([titolo, testo], i) => (
-            <div key={titolo} className="flex gap-3">
-              <span className="ev-cerchio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={ICONE[i]} /></svg></span>
-              <div><div className="font-cooper font-bold text-ink text-[16px]">{titolo}</div><p className="font-sans text-[14px] leading-[21px] text-corpo mt-0.5">{testo}</p></div>
-            </div>
-          ))}
+        {/* Tutto incluso: una card illustrata per vantaggio (idea dalla pagina abbonati di QN, 05.11.2026) */}
+        <div className="mt-14 border-t border-line pt-10">
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px] leading-[1.15]">{t.inclusiH}</h2>
+            <p className="font-sans text-[15px] leading-6 text-corpo mt-2">{t.inclusiSub}</p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-7">
+            {INCLUSI.map(k => {
+              const [titolo, testo] = t.inclusi[k]
+              return (
+                <div key={k} className="rounded-[20px] border border-line bg-card p-4 flex flex-col">
+                  <div aria-hidden className="h-[132px] rounded-[14px] bg-[rgb(var(--ev-verde)/.08)] flex items-center justify-center overflow-hidden">
+                    <Illustrazione k={k} giorni={t.giorni} />
+                  </div>
+                  <h3 className="font-cooper font-bold text-ink text-[17px] mt-4 px-1">{titolo}</h3>
+                  <p className="font-sans text-[14px] leading-[21px] text-corpo mt-1 px-1">{testo}</p>
+                </div>
+              )
+            })}
+          </div>
         </div>
         <p className="font-sans text-[13px] leading-5 text-meta mt-8 max-w-3xl">{t.nota}</p>
       </section>
