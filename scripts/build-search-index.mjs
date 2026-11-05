@@ -108,9 +108,14 @@ console.log(`search-index.json: ${index.length} voci (con testo cercabile nel co
 // Elenco leggero per "Continua con la lettura" sotto gli articoli: una per lingua, senza il
 // testo del corpo (il campo k pesa quasi tutto l'indice: 1,4 MB scaricati da OGNI articolo
 // rallentavano molto i telefoni). Le 400 piu' recenti bastano: si mostrano 24 alla volta.
+// Ritaglio scelto a mano per «Continua con la lettura» (foto_meta.posti.continua -> foto_posti.continua,
+// riquadro 4:3 nel gestionale PostiFoto.tsx): vince sul taglio automatico, così la foto non taglia le facce.
+// Col punto manuale si usa la foto grande, la stessa mostrata nell'anteprima del gestionale, così il
+// ritaglio scelto combacia con quello che esce sul sito.
+const continuaMan = new Map(arts.filter(a => a.slug && a.foto_posti?.continua).map(a => [a.slug, { p: a.foto_posti.continua, i: a.image || null }]))
 for (const l of ['it', 'de', 'fr', 'en']) {
   const lista = index.filter(v => v.l === l).sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 400)
-    .map(({ k, ...v }) => v)
+    .map(({ k, ...v }) => { const c = continuaMan.get(v.s); return c ? { ...v, p: c.p, ...(c.i ? { i: c.i, fr: undefined } : {}) } : v })
   fs.writeFileSync(path.join(root, 'public', `continua-${l}.json`), JSON.stringify(lista))
 }
 console.log('continua-<lingua>.json: elenco leggero per Continua con la lettura')
