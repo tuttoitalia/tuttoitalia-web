@@ -665,10 +665,11 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
         </section>
       )}
 
-      {/* ===== Banner prima della newsletter ===== */}
-      <section className="bg-[rgb(var(--adfill))] py-10 my-10">
+      {/* ===== Banner prima della newsletter =====
+          il grigio arriva fino alla newsletter: prima restava una striscia bianca in mezzo (Cirano, 05.11.2026) */}
+      <section className={`bg-[rgb(var(--adfill))] mt-10 pt-10 ${blocchi.newsletter ? 'pb-20' : 'pb-10 mb-10'}`}>
         <div className="container-tt">
-          <BannerSlot slot="home-bottom" variant="square" lang={lang} label="top" ridotto />
+          <BannerSlot slot="home-bottom" variant="square" lang={lang} label="top" piccolo />
         </div>
       </section>
 

@@ -292,6 +292,7 @@ export default function BannerSlot({
   unico = false,
   mezzaAltezza = false,
   ridotto = false,
+  piccolo = false,
   nienteHouse = false,
 }: {
   slot: string
@@ -312,6 +313,9 @@ export default function BannerSlot({
   /** da tablet in su il creativo e' piu' piccolo del 30% (larghezza al 70%, altezza 56% dello schermo
    *  invece dell'80%): i quadrati grandi della home occupavano tutta la schermata (Cirano, 27.10.2026) */
   ridotto?: boolean
+  /** ancora del 20% piu' piccolo di «ridotto», anche sul telefono: quadrato prima della newsletter
+   *  in home (Cirano, 05.11.2026). Altezza 45% dello schermo e larghezza 56% da tablet in su. */
+  piccolo?: boolean
   /** niente house banner "La tua pubblicità qui": se non c'è campagna né segnaposto lo spazio resta
    *  vuoto. Si usa nella sidebar dell'articolo, così il verde non copre gli "Articoli correlati" (Cirano, 03.11.2026) */
   nienteHouse?: boolean
@@ -487,7 +491,8 @@ export default function BannerSlot({
   // Destinazione del clic per i banner immagine: la porta TUTTA la cornice
   // (bordo, fondo grigio e scritta "Pubblicità"), non solo l'immagine.
   let clic: { href: string; esterno: boolean } | null = null
-  const mediaClass = mezzaAltezza ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[40vh]')
+  const mediaClass = piccolo ? MEDIA_CLASS[variant].replace('max-w-full max-h-[80vh]', 'max-w-[80%] max-h-[64vh] md:max-h-[45vh] md:max-w-[56%]')
+    : mezzaAltezza ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[40vh]')
     : ridotto ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[56vh] md:max-w-[70%]')
     : MEDIA_CLASS[variant]
   if (banner && banner.tipo === 'codice' && banner.codice) {
