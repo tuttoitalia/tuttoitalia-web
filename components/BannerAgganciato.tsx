@@ -209,22 +209,26 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
       // invece che giu' e le notizie restavano sotto il banner pieno (Cirano, 04.11.2026). Anche con lo
       // spazio riservato si misura, ma con una soglia piu' larga (-8 px), cosi' mentre la colonna scende
       // normalmente il banner non sbiadisce.
-      if (colItems.length && p > 0.15) {
+      const colOra = window.innerWidth >= 1024 ? document.getElementById('correlati-col') : null
+      // notizie della colonna lette ora: l'elenco preso alla misura puo' essere vecchio (vedi sotto)
+      const items = colOra ? Array.from(colOra.querySelectorAll<HTMLElement>(':scope > *:not(:last-child), :scope > :last-child, :scope > :last-child > *')) : colItems
+      if (items.length && p > 0.15) {
         const bb = visibile()
         let gap = Infinity
-        for (const el of colItems) {
+        for (const el of items) {
           const er = el.getBoundingClientRect()
           if (er.height === 0 || er.bottom <= bb.top + 2) continue
           gap = Math.min(gap, er.top - bb.bottom)
         }
         const soglia = riservaAttiva ? -8 : 4
         if (gap < soglia) op = Math.max(0, Math.min(1, (gap - soglia + 8) / 8))
-        // Piu' giu' tutte le notizie della colonna sono gia' salite oltre il banner: il calcolo non
-        // trovava piu' niente sotto e il banner tornava pieno sopra «Continua con la lettura», i
-        // commenti e i banner a tutta larghezza (Cirano, 05.11.2026). Finita la colonna resta sparito;
-        // ricompare solo tornando su.
-        if (gap === Infinity && colRef && colRef.getBoundingClientRect().bottom < bb.bottom + 8) op = 0
       }
+      // Piu' giu' tutte le notizie della colonna sono gia' salite oltre il banner: il calcolo qui sopra non
+      // trovava piu' niente sotto e il banner tornava pieno sopra «Continua con la lettura», i commenti e
+      // i banner a tutta larghezza (Cirano, 05.11.2026). Finita la colonna resta sparito; ricompare solo
+      // tornando su. La colonna si cerca ogni volta: React puo' averla sostituita dopo la misura (creativo arrivato
+      // in ritardo) e l'elemento vecchio, staccato, non dice piu' dove sta (05.11.2026).
+      if (colOra && p > 0.15 && colOra.getBoundingClientRect().bottom < visibile().bottom + 8) op = 0
       banner.style.opacity = op.toFixed(3)
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
       // e copriva i banner e i link che ci scorrevano sotto.
