@@ -20,7 +20,7 @@ import NewsletterForm from '@/components/NewsletterForm'
 import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, schermoRubrica, aperturaMobile } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
-import { conFotoPosto, posManuale } from '@/lib/foto-card'
+import { conFotoPosto, posManuale, conZoom, zoomPosto } from '@/lib/foto-card'
 
 // Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
 function sezioneDaSlug(slug: string, lang: Lang) {
@@ -134,7 +134,12 @@ function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string 
 }
 // Foto e taglio delle miniature in prima pagina (Ultime News 1:1, colonna notizie 4:3):
 // il punto scelto nel gestionale se c'e', altrimenti la copertina col taglio automatico.
-function fotoMini(art: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
+function fotoMini(art: Articolo, ratio: number): { src: string; pos?: CSSProperties } | null {
+  const r = fotoMini0(art, ratio)
+  // ingrandimento scelto con + e − nella finestra Foto e video (05.11.2026)
+  return r ? { ...r, pos: conZoom(art, ratio === 1 ? 'mini' : 'riga', r.pos) } : null
+}
+function fotoMini0(art: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
   const a = conFotoPosto(art, ratio === 1 ? 'mini' : 'riga') // foto scelta nel gestionale per la miniatura o la riga
   // punto scelto a mano nella finestra Foto e video (02.11.2026): vince su tutto
   const man = posManuale(art, ratio === 1 ? 'mini' : 'riga')
@@ -167,11 +172,14 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const rM = aperturaMobile()
   const posM = posManuale(art, 'apertura_m') ?? pos(rM)
   const zoomM = (art.apertura_zoom_m ?? 1) > 1 ? Math.min(3, art.apertura_zoom_m as number) : null
+  // da tablet in su: ingrandimento (foto_meta.zoom_posti.apertura) e riquadro 150 px piu' alto (05.11.2026)
+  const zoomD = zoomPosto(art, 'apertura')
+  const alta = !!art.apertura_alta
   return (
     // data-no-zona: la notizia d'apertura la sceglie la redazione e si vede a tutti, anche se e'
     // «Solo per una zona» (components/ZoneNotizie.tsx la nascondeva a chi e' fuori zona, 27.10.2026)
     <Link data-no-zona href={`/news/${a.slug}`} className="group relative block md:grid md:grid-cols-[1.25fr_1fr] md:gap-8 lg:gap-10 md:items-center">
-      <span className="relative block zoom-foto !rounded-[20px] md:!rounded-[18px]">
+      <span className={`relative block zoom-foto !rounded-[20px] md:!rounded-[18px] ${alta ? '[container-type:inline-size]' : ''}`}>
         {src ? (
           // zoom sul telefono: la cornice ingrandisce attorno al punto scelto (come la hero con zoom,
           // object-position piu' scale con lo stesso punto come origine); da tablet in su niente zoom
@@ -179,8 +187,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
             style={{ '--pm': posM, ...(zoomM ? { '--zm': `scale(${zoomM})` } : {}) } as CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-              className="w-full aspect-[var(--arm)] md:aspect-[4/3] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)]"
-              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': pos(4 / 3), objectPosition: 'var(--po)' } as CSSProperties} />
+              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+150px)]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''}`}
+              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 1.05 : 4 / 3), objectPosition: 'var(--po)', ...(zoomD ? { '--zd': String(zoomD) } : {}) } as CSSProperties} />
           </span>
         ) : <span className="block w-full aspect-[var(--arm)] md:aspect-[4/3] bg-night" style={{ '--arm': rM.toFixed(4) } as CSSProperties} />}
         {/* Telefono: sfocatura e sfumatura dietro al titolo (27.10.2026), come prima */}
@@ -309,7 +317,7 @@ const CONSIGLIO: Record<Lang, { eti: string; nota: string; leggi: string; locale
 }
 function ConsiglioHome({ a, lang }: { a: Articolo; lang: Lang }) {
   const c = CONSIGLIO[lang] || CONSIGLIO.it
-  const m = fotoMini(a, 16 / 10)
+  const m = fotoMini0(a, 16 / 10)
   // Nel blocco Special le teste stanno in alto: non far scendere il ritaglio oltre il 45% della
   // foto, altrimenti taglia le facce (Cirano, 03.11.2026). Si limita solo la Y dell'object-position.
   const posSpeciale = m?.pos ? (() => { const p = m.pos.objectPosition.split(/\s+/); if (p[1]) { const y = parseFloat(p[1]); if (!isNaN(y) && y > 45) p[1] = '45%' } return { objectPosition: p.join(' ') } })() : undefined
@@ -389,7 +397,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const slimCard = (a: Articolo): CardRegione => {
     const { src, pos, posM, arM, pos43 } = fotoCard45(a)
     const f = src === a.image ? a.focus_image : a.focus_thumb
-    return { id: a.id, slug: a.slug, title: titoloStretto(a), thumb: src, category_name: a.category_name, pos, posM, arM, pos43, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
+    return { id: a.id, slug: a.slug, title: titoloStretto(a), thumb: src, zoom: zoomPosto(a, 'regione'), category_name: a.category_name, pos, posM, arM, pos43, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
       // per il carosello su telefono: data e luogo citato (sulla foto)
       data: a.date ? dataEv(a.date, lang) : null, luogo: (() => { const l = luogoArticolo(a.title, a.subtitle); return l ? nomeCittaFiltro(l, lang) : null })(), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
   }

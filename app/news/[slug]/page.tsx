@@ -19,7 +19,7 @@ import { storieArtista } from '@/lib/storie-artista'
 import Galleria from '@/components/Galleria'
 import BannerAgganciato from '@/components/BannerAgganciato'
 import ContinuaLettura from '@/components/ContinuaLettura'
-import { fotoNitida, fotoCard, conFotoPosto, posManuale } from '@/lib/foto-card'
+import { fotoNitida, fotoCard, conFotoPosto, posManuale, conZoom } from '@/lib/foto-card'
 import SalvaArticolo, { SagomaSalva } from '@/components/SalvaArticolo'
 import SkyscraperSinistra from '@/components/SkyscraperSinistra'
 import AvvisaSimili from '@/components/AvvisaSimili'
@@ -695,7 +695,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       // gestionale, non dal taglio automatico sui volti: online si vede quello che si e' visto li'
                       // (MindSwiss, 30.10.2026). Il punto scelto a mano (card_focus) vale comunque, anche li'.
                       const pos = posManuale(r, 'card') || (r.card_alza_rel && !r.card_focus ? 'center' : fotoCard(r, 4 / 3).pos || 'center')
-                      const sfondo = { backgroundImage: `image-set(url("${imgW(fotoNitida(r, 4 / 3).src!, 640)}") 1x, url("${imgW(fotoNitida(r, 4 / 3).src!, 1200)}") 2x)`, backgroundPosition: pos }
+                      const sfondo = conZoom(r, 'card', { backgroundImage: `image-set(url("${imgW(fotoNitida(r, 4 / 3).src!, 640)}") 1x, url("${imgW(fotoNitida(r, 4 / 3).src!, 1200)}") 2x)`, backgroundPosition: pos }, pos)
                       // foto alzata (+) o abbassata (-) dal gestionale (foto_meta.card.alza_rel): nello spazio che resta, il bordo specchiato e sfocato
                       return r.card_alza_rel ? (
                         <span className="absolute inset-0 block transition-transform duration-500 ease-out group-hover:scale-105">

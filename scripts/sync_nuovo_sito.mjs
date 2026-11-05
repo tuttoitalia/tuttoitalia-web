@@ -205,6 +205,17 @@ function convert(r) {
       return Object.keys(o).length ? { foto_posti: o } : {}
     })(),
     // notizia d'apertura sul telefono ingrandita con + e − nel gestionale (foto_meta.piccola.zoom_m, 1-3, 03.11.2026)
+    // ingrandimento di ogni posto (foto_meta.zoom_posti { <posto>: 1-3 }, 05.11.2026): lib/foto-card.ts zoomPosto
+    ...(() => {
+      const o = {}
+      for (const [k, v] of Object.entries(r.foto_meta?.zoom_posti || {})) {
+        if (!['apertura', 'regione', 'riga', 'mini', 'card', 'un16', 'un1', 'rubrica_ap', 'rubrica', 'tag'].includes(k)) continue
+        if (Number(v) > 1) o[k] = Math.round(Math.min(3, Number(v)) * 100) / 100
+      }
+      return Object.keys(o).length ? { zoom_posti: o } : {}
+    })(),
+    // apertura della prima pagina 150 px piu' alta (foto_meta.apertura_alta, 05.11.2026)
+    ...(r.foto_meta?.apertura_alta === true ? { apertura_alta: true } : {}),
     ...(Number(r.foto_meta?.piccola?.zoom_m) > 1 ? { apertura_zoom_m: Math.min(3, Number(r.foto_meta.piccola.zoom_m)) } : {}),
     ...(Number(r.foto_meta?.card?.alza_rel) ? { card_alza_rel: Math.max(-40, Math.min(40, Math.round(Number(r.foto_meta.card.alza_rel)))) } : {}),
   }

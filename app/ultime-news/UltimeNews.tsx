@@ -8,7 +8,7 @@ import { eventoPathL, LOCALE } from '@/lib/eventi-i18n'
 import { alternatesLingue } from '@/lib/seo'
 import { stileFotoNonIngrandita } from '@/lib/foto-focus'
 import { imgProps } from '@/lib/img'
-import { conFotoPosto, fotoCard, posManuale, type PostoFoto, type PostoManuale } from '@/lib/foto-card'
+import { conFotoPosto, conZoom, fotoCard, posManuale, type PostoFoto, type PostoManuale } from '@/lib/foto-card'
 import BannerSlot from '@/components/BannerSlot'
 import '@/lib/primo-del-mese'
 
@@ -75,7 +75,7 @@ function Foto({ a, sizes, larghezze, className, eager, ratio, posto = 'card', ma
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img {...imgProps(src, sizes, larghezze)} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'}
-      className={className} style={stileFotoNonIngrandita(src === x.thumb ? x.focus_thumb : x.focus_image, { objectPosition: pos || '50% 50%' })} />
+      className={className} style={conZoom(a, manuale === 'un16' || manuale === 'un1' ? manuale : 'card', stileFotoNonIngrandita(src === x.thumb ? x.focus_thumb : x.focus_image, { objectPosition: pos || '50% 50%' }))} />
   )
 }
 

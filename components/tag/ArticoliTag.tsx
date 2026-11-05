@@ -6,7 +6,7 @@
 //     raggruppati per mese lungo una linea verticale, con miniature piccole.
 // Stessi testi, stessi link e stessi dati strutturati nelle due varianti: cambia solo l'aspetto.
 import '@/lib/primo-del-mese'
-import { fotoPosto, posizioneAutomatica } from '@/lib/foto-card'
+import { conZoom, fotoPosto, posizioneAutomatica } from '@/lib/foto-card'
 import Link from '@/components/Link'
 import { fmtData, type Articolo, type Lang } from '@/lib/content'
 import { stileFotoNonIngrandita } from '@/lib/foto-focus'
@@ -15,7 +15,7 @@ import { imgProps } from '@/lib/img'
 type Tag = { slug: string; name: string }
 const rub = (a: Articolo) => (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim()
 const fotoDi = (a: Articolo) => fotoPosto(a, 'tag')
-const stileFoto = (a: Articolo, img: string) => stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.tag_pos || posizioneAutomatica(a, img, 617 / 350) })
+const stileFoto = (a: Articolo, img: string) => conZoom(a, 'tag', stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.tag_pos || posizioneAutomatica(a, img, 617 / 350) }))
 
 const T: Record<Lang, { argomento: string; articoli: (n: number) => string; aggiornato: string; collegati: string }> = {
   it: { argomento: 'Argomento', articoli: n => (n === 1 ? '1 articolo' : `${n} articoli`), aggiornato: 'aggiornato il', collegati: 'Argomenti collegati' },

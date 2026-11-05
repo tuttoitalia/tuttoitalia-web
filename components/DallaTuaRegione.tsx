@@ -16,7 +16,7 @@ import { comuneUfficiale } from '@/lib/nomi-comuni'
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
 // pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
 // evidenza: scelta nella Regia del sito, 'fissa' (sempre visibile, in testa) o 'rotazione' (sempre fra quelle che girano).
-export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
+export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; zoom?: number | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -92,7 +92,7 @@ function CaroselloMobile({ cards }: { cards: CardRegione[] }) {
               {a.thumb && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img {...imgProps(a.thumb, '58vw', [240, 320, 480])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.pos43 || '50% 22%' }} />
+                  className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: a.pos43 || '50% 22%', ...(a.zoom ? { scale: String(a.zoom), transformOrigin: a.pos43 || '50% 22%' } : {}) }} />
               )}
               {a.luogo && <span className="absolute bottom-1.5 right-1.5 rounded-[7px] bg-[rgba(17,17,17,.78)] px-[7px] py-0.5 font-sans text-[10.5px] font-semibold text-white">{a.luogo}</span>}
             </span>
@@ -317,8 +317,8 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                       <div className="absolute inset-0" style={{ transform: `translateY(-${a.alza}%)` }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img {...imgProps(a.thumb, sizesCover(a.fr, 1, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} decoding="async"
-                          className="absolute inset-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)]"
-                          style={{ '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
+                          className="absolute inset-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)] [transform-origin:var(--pm)] sm:[transform-origin:var(--pd)]"
+                          style={{ '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%', ...(a.zoom ? { scale: String(a.zoom) } : {}) } as CSSProperties} />
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img {...imgProps(a.thumb, '400px', [320, 480])} alt="" aria-hidden="true" loading="lazy" decoding="async"
                           className="absolute left-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)]"
@@ -331,8 +331,8 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                     // varianti la cornice piu' bassa taglierebbe i volti.
                     // eslint-disable-next-line @next/next/no-img-element
                     <img {...imgProps(a.thumb, sizesCover(a.fr, 1, [['(min-width: 1320px)', Math.round((1260 - 22 * (quante - 1)) / quante), 'px'], ['(min-width: 1024px)', Math.round(100 / quante), 'vw'], ['(min-width: 640px)', 50, 'vw'], [null, 100, 'vw']]), [320, 480, 640, 800, 960, 1200, 1600])} alt="" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding="async"
-                      className="absolute inset-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)] transition-transform duration-500 ease-out group-hover:scale-105"
-                      style={{ '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
+                      className="absolute inset-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)] [transform-origin:var(--pm)] sm:[transform-origin:var(--pd)] transition-transform duration-500 ease-out group-hover:scale-105"
+                      style={{ '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%', ...(a.zoom ? { scale: String(a.zoom) } : {}) } as CSSProperties} />
                   )}
                   <div className="absolute left-2.5 right-2.5 bottom-2.5 rounded-xl border border-white/10 bg-[rgba(15,15,15,.58)] px-3.5 py-3 text-white backdrop-blur-md">
                     {a.category_name && (

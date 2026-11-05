@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { Articolo } from './content'
 import { posizioneVerticale, type Focus } from './foto-focus'
 
@@ -15,6 +16,20 @@ type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'>
 export type PostoManuale = 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'un16' | 'un1' | 'rubrica_ap'
 /** object-position scelto a mano per quel posto, se c'e': vince sul taglio automatico. */
 export const posManuale = (a: Partial<Pick<Articolo, 'foto_posti'>>, k: PostoManuale): string | null => a.foto_posti?.[k] || null
+
+/** Ingrandimento scelto con + e − nella finestra «Foto e video» (foto_meta.zoom_posti, 05.11.2026). */
+export type PostoZoom = 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag'
+export const zoomPosto = (a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom): number | null => {
+  const z = Number(a.zoom_posti?.[k])
+  return z > 1 ? Math.min(3, z) : null
+}
+/** Aggiunge l'ingrandimento allo stile della foto: proprieta' CSS `scale` (si somma al transform del
+ *  passaggio del mouse) con origine nel punto della foto, come l'anteprima del gestionale (Quadro in PostiFoto.tsx). */
+export function conZoom<T extends CSSProperties | undefined>(a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom, stile: T, pos?: string | null): T {
+  const z = zoomPosto(a, k)
+  if (!z) return stile
+  return { ...(stile || {}), scale: String(z), transformOrigin: pos || ((stile as CSSProperties | undefined)?.objectPosition as string) || '50% 50%' } as T
+}
 
 export type PostoFoto = 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati'
 
