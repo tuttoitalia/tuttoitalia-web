@@ -224,6 +224,13 @@ export function evidenzaRegione(zona: string): EvidenzaRegione[] {
   const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
   return v.filter(x => x && typeof x.slug === 'string' && (x.modo === 'fissa' || x.modo === 'rotazione') && (!x.fino || x.fino >= oggi))
 }
+/** «Togli dalla fascia» (Cirano, 06.11.2026): slug italiani da non mostrare mai nella fascia di quella
+ *  zona, nemmeno se il sito ce li metterebbe da solo (citta' nel titolo). Stesso elenco, modo 'esclusa'. */
+export function esclusiRegione(zona: string): string[] {
+  const v = (I as { regioneEvidenza?: Record<string, { slug?: unknown; modo?: unknown }[]> }).regioneEvidenza?.[zona]
+  if (!Array.isArray(v)) return []
+  return v.filter(x => x && typeof x.slug === 'string' && x.modo === 'esclusa').map(x => x.slug as string)
+}
 
 /** Regia del sito > Rubriche > A tutto schermo (03.11.2026): per rubrica (slug italiano) la notizia a
  *  tutta larghezza dopo le prime notizie. slug = articolo italiano; dopo «fino» (ISO) non vale piu'

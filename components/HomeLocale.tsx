@@ -17,7 +17,7 @@ import { stileFoto, latoTesto, posizioneVerticale, type Focus } from '@/lib/foto
 import BannerSlot from '@/components/BannerSlot'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import NewsletterForm from '@/components/NewsletterForm'
-import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, schermoRubrica, aperturaMobile } from '@/lib/impostazioni'
+import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, esclusiRegione, schermoRubrica, aperturaMobile } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 import { conFotoPosto, posManuale, conZoom, zoomPosto } from '@/lib/foto-card'
@@ -421,7 +421,10 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
   // altrimenti la fascia sparirebbe del tutto per chi abita in quella zona.
   const locali = (z: ZonaFascia) => {
+    // tolte a mano nella Regia («Togli dalla fascia», 06.11.2026): slug italiano, qui nella lingua della pagina
+    const tolte = new Set(z === 'italia' ? [] : esclusiRegione(z).flatMap(s => [s, lang === 'it' ? null : traduzioniDi(s)?.[lang]]).filter(Boolean) as string[])
     const scegli = (giorni: number) => (z === 'italia' ? articoliItalia(lang, 60, giorni) : articoliPerZona(lang, z, 60, giorni))
+      .filter(a => !tolte.has(a.slug))
       // una notizia con la zona scelta nel gestionale c'e' sempre, anche se e' gia' in prima pagina (27.10.2026)
       .filter(a => !inPrimaPagina.has(a.slug) || a.zona_esplicita)
     const recenti = scegli(120)
