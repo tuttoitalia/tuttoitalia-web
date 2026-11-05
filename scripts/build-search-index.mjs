@@ -113,7 +113,8 @@ console.log(`search-index.json: ${index.length} voci (con testo cercabile nel co
 // Col punto manuale si usa la foto grande, la stessa mostrata nell'anteprima del gestionale, così il
 // ritaglio scelto combacia con quello che esce sul sito.
 // z: ingrandimento scelto con + e − (foto_meta.zoom_posti.continua, 0,8-3, 05.11.2026)
-const continuaMan = new Map(arts.filter(a => a.slug && (a.foto_posti?.continua || a.zoom_posti?.continua)).map(a => [a.slug, { p: a.foto_posti?.continua || null, z: a.zoom_posti?.continua || null, i: a.image || null }]))
+// foto scelta a mano per questo posto (foto_posto.continua, 06.11.2026): vince sulla foto grande
+const continuaMan = new Map(arts.filter(a => a.slug && (a.foto_posti?.continua || a.zoom_posti?.continua || a.foto_posto?.continua)).map(a => [a.slug, { p: a.foto_posti?.continua || null, z: a.zoom_posti?.continua || null, i: a.foto_posto?.continua || a.image || null }]))
 for (const l of ['it', 'de', 'fr', 'en']) {
   const lista = index.filter(v => v.l === l).sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 400)
     .map(({ k, ...v }) => { const c = continuaMan.get(v.s); return c ? { ...v, ...(c.p ? { p: c.p } : {}), ...(c.z ? { z: c.z } : {}), ...(c.i ? { i: c.i, fr: undefined } : {}) } : v })

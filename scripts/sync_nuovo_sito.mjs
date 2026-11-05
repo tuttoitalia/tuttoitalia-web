@@ -152,7 +152,9 @@ function convert(r) {
     ...(() => {
       const s = {}, f = {}
       const scelte = [['apertura', r.foto_meta?.piccola?.foto], ['card', r.foto_meta?.card?.foto], ['rubrica', r.foto_meta?.rubrica?.foto], ['tag', r.foto_meta?.tag?.foto],
-        ['mini', r.foto_meta?.card?.foto_mini], ['riga', r.foto_meta?.card?.foto_riga], ['correlati', r.foto_meta?.card?.foto_rel]]
+        ['mini', r.foto_meta?.card?.foto_mini], ['riga', r.foto_meta?.card?.foto_riga], ['correlati', r.foto_meta?.card?.foto_rel],
+        // «Continua con la lettura»: foto scelta a mano (foto_meta.card.foto_continua, 06.11.2026)
+        ['continua', r.foto_meta?.card?.foto_continua]]
       for (const [k, v] of scelte) {
         const u = v === 'grande' ? r.foto_grande : (typeof v === 'string' && /^https:\/\//.test(v) ? v : null)
         if (!u) continue
