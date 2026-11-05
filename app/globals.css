@@ -178,10 +178,14 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
 .article-body h4, .article-body [data-stile="h4"], .article-body [data-stile="h5"], .article-body [data-stile="h6"] { font-family: 'Cooper Hewitt', sans-serif; font-size: 18px; font-weight: 600; margin: 1.3rem 0 .5rem; color: rgb(var(--ink)); }
 .article-body a { color: rgb(var(--primary)); text-decoration: underline; }
 .article-body img { max-width: 100%; height: auto; margin: 1.2rem auto; display: block; }
-/* Immagini a misura fissa (es. loghi, classe foto-misura dall'editor): allineate a
-   sinistra col testo, non centrate. Le foto a tutta larghezza non ne risentono. */
-.article-body img.foto-misura, .article-body .foto-misura img { margin-left: 0; margin-right: auto; }
+/* Immagini ridotte (classe foto-misura dall'editor): centrate nella colonna (05.11.2026).
+   La figure si stringe alla larghezza della foto e la didascalia non la supera:
+   contain:inline-size toglie la didascalia dal calcolo della larghezza, quindi va a capo
+   alla base della foto. Le foto a tutta larghezza non ne risentono. */
+.article-body img.foto-misura, .article-body .foto-misura img { margin-left: auto; margin-right: auto; }
 .article-body figure { margin: 1.2rem 0; }
+.article-body figure.foto-misura { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+.article-body figure.foto-misura figcaption { contain: inline-size; }
 .article-body figcaption { font-size: 13px; color: rgb(var(--meta)); text-align: center; margin-top: .4rem; }
 .article-body ul, .article-body ol { margin: 0 0 1.1rem 1.3rem; }
 .article-body ul { list-style: disc; }
@@ -234,10 +238,11 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
     border-radius: 0 !important;
   }
   .article-body figure:not(.foto-misura) img:not(.foto-misura) { width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
-  /* Immagini a misura fissa (es. loghi): restano della loro dimensione, allineate a
-     sinistra, anche su mobile (niente edge-to-edge forzato). La misura è nello stile inline. */
-  .article-body .foto-misura { margin-left: 0 !important; margin-right: auto !important; max-width: 100% !important; }
-  .article-body .foto-misura img { margin-left: 0 !important; margin-right: auto !important; }
+  /* Immagini ridotte (es. loghi): restano della loro dimensione, centrate, anche su
+     mobile (niente edge-to-edge forzato). La misura è nello stile inline. */
+  .article-body .foto-misura { margin-left: auto !important; margin-right: auto !important; max-width: 100% !important; }
+  .article-body .foto-misura img { margin-left: auto !important; margin-right: auto !important; }
+  .article-body figure.foto-misura figcaption { padding: 0; }
   .article-body figcaption { padding: 0 16px; }
   /* Foto con cornice (classe foto-cornice dall'editor): restano larghe quanto la colonna,
      a tutto schermo i bordi laterali finirebbero sul filo del telefono. */
