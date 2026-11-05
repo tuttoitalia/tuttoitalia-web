@@ -209,8 +209,9 @@ function convert(r) {
     ...(() => {
       const o = {}
       for (const [k, v] of Object.entries(r.foto_meta?.zoom_posti || {})) {
-        if (!['apertura', 'regione', 'riga', 'mini', 'card', 'un16', 'un1', 'rubrica_ap', 'rubrica', 'tag'].includes(k)) continue
-        if (Number(v) > 1) o[k] = Math.round(Math.min(3, Number(v)) * 100) / 100
+        if (!['apertura', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'rubrica', 'tag'].includes(k)) continue
+        // anche sotto il 100% fino all'80% (Continua con la lettura, 05.11.2026)
+        if (Number(v) > 0 && Number(v) !== 1) o[k] = Math.round(Math.max(0.8, Math.min(3, Number(v))) * 100) / 100
       }
       return Object.keys(o).length ? { zoom_posti: o } : {}
     })(),

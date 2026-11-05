@@ -18,10 +18,11 @@ export type PostoManuale = 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'min
 export const posManuale = (a: Partial<Pick<Articolo, 'foto_posti'>>, k: PostoManuale): string | null => a.foto_posti?.[k] || null
 
 /** Ingrandimento scelto con + e − nella finestra «Foto e video» (foto_meta.zoom_posti, 05.11.2026). */
-export type PostoZoom = 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag'
+export type PostoZoom = 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag'
 export const zoomPosto = (a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom): number | null => {
   const z = Number(a.zoom_posti?.[k])
-  return z > 1 ? Math.min(3, z) : null
+  // da 0,8 a 3: sotto 1 solo dove il gestionale lo permette (Continua con la lettura, 05.11.2026)
+  return z > 0 && z !== 1 ? Math.max(0.8, Math.min(3, z)) : null
 }
 /** Aggiunge l'ingrandimento allo stile della foto: proprieta' CSS `scale` (si somma al transform del
  *  passaggio del mouse) con origine nel punto della foto, come l'anteprima del gestionale (Quadro in PostiFoto.tsx). */

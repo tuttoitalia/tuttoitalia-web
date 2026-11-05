@@ -112,10 +112,11 @@ console.log(`search-index.json: ${index.length} voci (con testo cercabile nel co
 // riquadro 4:3 nel gestionale PostiFoto.tsx): vince sul taglio automatico, così la foto non taglia le facce.
 // Col punto manuale si usa la foto grande, la stessa mostrata nell'anteprima del gestionale, così il
 // ritaglio scelto combacia con quello che esce sul sito.
-const continuaMan = new Map(arts.filter(a => a.slug && a.foto_posti?.continua).map(a => [a.slug, { p: a.foto_posti.continua, i: a.image || null }]))
+// z: ingrandimento scelto con + e − (foto_meta.zoom_posti.continua, 0,8-3, 05.11.2026)
+const continuaMan = new Map(arts.filter(a => a.slug && (a.foto_posti?.continua || a.zoom_posti?.continua)).map(a => [a.slug, { p: a.foto_posti?.continua || null, z: a.zoom_posti?.continua || null, i: a.image || null }]))
 for (const l of ['it', 'de', 'fr', 'en']) {
   const lista = index.filter(v => v.l === l).sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 400)
-    .map(({ k, ...v }) => { const c = continuaMan.get(v.s); return c ? { ...v, p: c.p, ...(c.i ? { i: c.i, fr: undefined } : {}) } : v })
+    .map(({ k, ...v }) => { const c = continuaMan.get(v.s); return c ? { ...v, ...(c.p ? { p: c.p } : {}), ...(c.z ? { z: c.z } : {}), ...(c.i ? { i: c.i, fr: undefined } : {}) } : v })
   fs.writeFileSync(path.join(root, 'public', `continua-${l}.json`), JSON.stringify(lista))
 }
 console.log('continua-<lingua>.json: elenco leggero per Continua con la lettura')

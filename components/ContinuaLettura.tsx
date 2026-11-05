@@ -10,7 +10,7 @@ import { fmtData, type Lang } from '@/lib/i18n'
 // altre 12, poi un bottone "Continua" che carica altre notizie a pagine di 24,
 // con una pubblicità in mezzo a ogni pagina. Legge l'elenco articoli dal
 // public/continua-<lingua>.json (generato al build da build-search-index.mjs).
-type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; w?: number; r?: string; p?: string; fr?: number }
+type Voce = { s: string; t: string; c: string; d: string; l: string; i: string; w?: number; r?: string; p?: string; z?: number; fr?: number }
 
 const PAGINA = 24
 const META = 12 // dopo quante notizie mettere la pubblicità (metà pagina)
@@ -79,11 +79,22 @@ export default function ContinuaLettura({ lang, escludi, titolo, leggi }: {
               {blocco.map(v => (
                 <Link key={v.s} href={`/news/${v.s}`} className="group flex flex-col min-w-0 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                   <span className="block relative aspect-[4/3] overflow-hidden rounded-xl bg-line">
-                    {v.i && (
+                    {/* zoom scelto nel gestionale (v.z, 0,8-3, 05.11.2026): sotto il 100% la foto si rimpicciolisce
+                        attorno al punto scelto e dietro la stessa foto sfocata riempie i bordi, come nell'anteprima */}
+                    {v.i && v.z && v.z < 1 && (
                       // eslint-disable-next-line @next/next/no-img-element
+                      <img {...imgProps(v.i, '160px', [320])} alt="" aria-hidden loading="lazy" decoding="async"
+                        style={{ objectPosition: v.p || '50% 50%' }}
+                        className="absolute inset-0 w-full h-full object-cover scale-110 blur-[14px]" />
+                    )}
+                    {v.i && (
+                      <span className={`absolute inset-0 block ${v.z && v.z < 1 ? 'overflow-hidden rounded-lg' : ''}`}
+                        style={v.z ? { scale: String(v.z), transformOrigin: v.p || '50% 50%' } : undefined}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img {...imgProps(v.i, sizesCover(v.fr, 4 / 3, [['(min-width: 1024px)', 300, 'px'], [null, 50, 'vw']]), [320, 480, 640, 800, 960])} alt="" loading="lazy" decoding="async"
                         style={v.p ? { objectPosition: v.p } : undefined}
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105" />
+                      </span>
                     )}
                   </span>
                   {v.c && <span className="block mt-2.5 font-sans font-bold text-[10.5px] sm:text-[11px] leading-none tracking-[.1em] uppercase text-primary truncate">{v.c.replace(/\s*\([^)]*\)\s*$/, '')}</span>}
