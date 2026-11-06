@@ -5,7 +5,8 @@ import { titoloStretto, avvisaSimili } from '@/lib/impostazioni' // titoli brevi
 import { type BoxCtaDati, tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
 import { eventiPathL } from '@/lib/eventi-i18n'
-import { posizioneVerticale, stileFoto } from '@/lib/foto-focus'
+import { posizioneVerticale, stileFoto, stileFotoCentrata } from '@/lib/foto-focus'
+import PulsantiApertura from '@/components/articolo/PulsantiApertura'
 import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
 import InvitoArticolo from '@/components/membership/InvitoArticolo'
@@ -322,6 +323,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const heroContenuta = a.foto_size === 'contenuta' && a.foto_altezza == null
   // il video esce una volta sola, nel posto scelto (lib/video-posto.ts, 02.11.2026)
   const doveVideo = a.video ? postoVideo(a.video_dove, a.video, a.body) : 'nessuno'
+  // Apertura sul telefono (Cirano, 06.11.2026, simulazione «Articolo premium» versione B): foto alta e scura
+  // con rubrica, titolo, sottotitolo e i bottoni Leggi / Foto / Video; sotto, l'articolo su fondo bianco
+  // (di notte resta il tema scuro del sito). Da 640 px in su la pagina resta quella di sempre.
+  // Non per le lettere dei lettori, gli articoli senza foto grande e quelli che aprono con il video.
+  const heroMobile = !!a.image && doveVideo !== 'apertura' && !lettera
+  const minutiLettura = Math.max(1, Math.round((a.body || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200))
   // Altezza scelta nel gestionale (vince sul file foto-layout.json):
   //  - numero: altezza fissa su schermo largo (1440 px), su schermi piu' stretti in proporzione;
   //  - 'auto': la hero prende l'altezza della foto (niente tagli), massimo 850 px.
@@ -435,6 +442,27 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ldFinale) }} />
       {ldVideo && <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ldVideo)} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ldBriciole)} />
+      {heroMobile && (
+        <section className="sm:hidden relative overflow-hidden bg-[#0e0d0c] text-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...imgProps(a.image!, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={stileFotoCentrata(a.focus_image, 0.62)} />
+          <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg,rgba(14,13,12,.12) 0%,rgba(14,13,12,0) 28%,rgba(14,13,12,.62) 60%,#0e0d0c 100%)' }} />
+          <div className="relative z-10 flex min-h-[min(80svh,640px)] flex-col justify-end px-5 pb-5 pt-40">
+            {a.category_name && a.category_slug && (
+              <Link href={`/rubrica/${a.category_slug}`} className="self-start font-sans text-[12px] font-extrabold uppercase tracking-[.16em] text-[#ff8a9a]">{a.category_name.replace(/\s*\([^)]*\)\s*$/, '')}</Link>
+            )}
+            {collaborazione && (
+              <div className="mt-2 font-sans text-[11.5px] font-semibold uppercase tracking-[.08em] text-white/80">{IN_COLLABORAZIONE[a.lang] || IN_COLLABORAZIONE.it} {collaborazione}</div>
+            )}
+            {/* il titolo vero (h1) e' quello della testata di sempre, nascosta sul telefono */}
+            <div role="heading" aria-level={1} className={`mt-2.5 font-cooper font-bold tracking-[-.03em] [text-wrap:balance] ${a.title.length > 80 ? 'text-[26px] leading-[1.1]' : a.title.length > 55 ? 'text-[30px] leading-[1.06]' : 'text-[36px] leading-[1.02]'}`}>{a.title}</div>
+            {a.subtitle && <p className="mt-3 font-sans text-[16px] leading-[1.45] text-white/85">{a.subtitle}</p>}
+            <PulsantiApertura lang={a.lang} minuti={minutiLettura} nFoto={galleria.length} video={!!a.video && doveVideo !== 'nessuno'} />
+          </div>
+        </section>
+      )}
+      {/* sul telefono con l'apertura nuova: testata, foto grande e sottotitolo di sempre solo da 640 px in su */}
+      <div className={heroMobile ? 'hidden sm:block' : undefined}>
       {/* ===== Testata articolo: categoria + titolo centrato + sottotitolo ===== */}
       <div className="border-t border-line">
         {/* Il titolo resta nella colonna stretta di sempre; il sottotitolo puo'
@@ -506,6 +534,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           <p className="font-sans text-[18px] leading-[25px] sm:text-[21px] sm:leading-[29px] text-corpo">{a.subtitle}</p>
         </div>
       )}
+      </div>
       {/* ===== In breve: chi, cosa, dove, quando (gestionale, lib/in-breve.ts). La riga che Google
               e gli assistenti AI citano; mai sulle lettere dei lettori (28.10.2026) ===== */}
 
@@ -518,7 +547,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Video (se presente) ===== */}
       {a.video && doveVideo === 'alto' && (
-        <div className="max-w-[900px] mx-auto px-4 mt-6">
+        <div id="art-video" className="max-w-[900px] mx-auto px-4 mt-6">
           {/* un nostro video caricato nel gestionale (file su media.tuttoitalia.ch, 02.11.2026): lettore del browser */}
           {isFacebook(a.video)
             ? <VideoFacebook url={a.video} forma={a.video_forma} credito={a.video_credito} lang={a.lang} title={a.title} />
@@ -624,6 +653,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               )}
               {a.body && corpoConBanner(a.body, a.lang)}
 
+              {galleria.length > 0 && (
+                <div id="art-foto" />
+              )}
               {galleria.length > 0 && (
                 <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} alts={galleria.map(u => altFoto(u, a.lang))} lang={a.lang}
                   vista={a.galleria_vista || (a.lang !== 'it' && traduzioniDi(a.slug)?.it ? articoloBySlug(traduzioniDi(a.slug)!.it!)?.galleria_vista : undefined) || 'griglia'} />
