@@ -313,8 +313,8 @@ export default function RicercaClient() {
           <span className="sr-only">{t.titolo}</span>
           <svg aria-hidden viewBox="0 0 24 24" className="absolute left-[18px] top-1/2 -translate-y-1/2 w-[22px] h-[22px] text-[#0b7a3b]" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input ref={campo} type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.ph} enterKeyHint="search" autoComplete="off"
-            className="w-full rounded-full border-2 border-line bg-white pl-[52px] pr-[54px] py-4 font-sans text-[17px] sm:text-[18px] text-[#131313] placeholder:text-[#62666d] shadow-[0_6px_20px_rgba(0,0,0,.06)] focus:outline-none focus:border-[#0b7a3b] [&::-webkit-search-cancel-button]:hidden" />
-          {q && <button type="button" onClick={() => setQ('')} aria-label={t.cancella} className="absolute right-2.5 top-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-full bg-[#e6e6e6] text-[#131313] text-[22px] leading-none grid place-items-center">×</button>}
+            className="w-full rounded-full border-2 border-line bg-white dark:bg-card pl-[52px] pr-[54px] py-4 font-sans text-[17px] sm:text-[18px] text-[#131313] dark:text-ink placeholder:text-[#62666d] dark:placeholder:text-meta shadow-[0_6px_20px_rgba(0,0,0,.06)] focus:outline-none focus:border-[#0b7a3b] [&::-webkit-search-cancel-button]:hidden" />
+          {q && <button type="button" onClick={() => setQ('')} aria-label={t.cancella} className="absolute right-2.5 top-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-full bg-[#e6e6e6] dark:bg-line text-[#131313] dark:text-ink text-[22px] leading-none grid place-items-center">×</button>}
         </label>
         {conta && (
           <div role="group" aria-label={t.tipi} className="flex gap-2 mt-4 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-0.5">

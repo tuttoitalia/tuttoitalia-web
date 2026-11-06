@@ -421,7 +421,7 @@ export default function RistorantiCitta({ lang, citta, slug, titolo }: { lang: L
       <BarraGuida lang={lang} p={p} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
 
       {p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
-        <p className="rounded-xl bg-[#FFF4D6] px-4 py-3 font-sans text-[15px] leading-[1.5] text-[#17140F]">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
+        <p className="rounded-xl bg-[#FFF4D6] dark:bg-[#e5c07b]/10 px-4 py-3 font-sans text-[15px] leading-[1.5] text-[#17140F] dark:text-ink">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
       )}
 
       {tipo !== 'pizzerie' && <ListaLocali titolo={t.ristoranti} sotto={t.vicini(Math.min(quanti, r.length))} locali={r.slice(0, quanti)} lang={lang} />}

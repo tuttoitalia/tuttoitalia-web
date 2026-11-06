@@ -164,7 +164,7 @@ export default function AvvisaSimili({ slug, lang: l, argomenti }: { slug: strin
 
   if (!argomenti.length) return null
   return (
-    <div id="avvisami" ref={boxRef} className="mt-10 rounded-2xl border border-line bg-[#f3f8f5] px-5 py-5 sm:px-6 scroll-mt-28">
+    <div id="avvisami" ref={boxRef} className="notte-auto mt-10 rounded-2xl border border-line bg-[#f3f8f5] px-5 py-5 sm:px-6 scroll-mt-28">
       <div className="font-cooper font-semibold text-[19px] leading-snug text-ink">{t.domanda}</div>
 
       <div className="flex flex-wrap gap-2 mt-3.5">

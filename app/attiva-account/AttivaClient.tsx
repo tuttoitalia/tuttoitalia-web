@@ -22,7 +22,7 @@ export default function AttivaClient() {
 
   return (
     <main className="container-tt py-10 sm:py-16 min-h-[60vh] flex justify-center">
-      <div className="w-full max-w-[560px] rounded-3xl overflow-hidden shadow-xl border border-line bg-white">
+      <div className="notte-auto w-full max-w-[560px] rounded-3xl overflow-hidden shadow-xl border border-line bg-white">
         <div className="px-6 pt-7 pb-6 text-center" style={{ background: 'linear-gradient(135deg, #0b5e30 0%, #007a3d 100%)' }}>
           <span className="inline-block bg-white rounded-2xl shadow-md px-6 py-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -780,3 +780,24 @@ html[data-pagante] :is(section, div):has(> .container-tt > [data-banner-slot]):n
 
 /* Link aggiunti da iOS (indirizzi, date, numeri): stesso aspetto del testo intorno (05.11.2026) */
 a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; pointer-events: none; }
+
+/* ── Notte automatica per le schede scritte a colori fissi (Cirano, 06.11.2026) ─────────────
+   Popup di accesso, reimposta password, attiva account, box «Avvisami», caselle di ricerca, tendine:
+   sono nate bianche con colori scritti a mano. Con la classe .notte-auto sul contenitore, nel tema
+   scuro i colori fissi diventano i token del tema. Il riquadro bianco del logo resta bianco
+   (un bg-white che contiene direttamente un'immagine). */
+:root[data-theme="dark"] :is(.notte-auto.bg-white, .notte-auto .bg-white:not(:has(> img)), .notte-auto .bg-white\/95, .notte-auto .bg-white\/90) { background-color: rgb(var(--card)); }
+:root[data-theme="dark"] .notte-auto :is(.text-\[\#131313\], .text-\[\#141414\], .text-\[\#121212\], .text-\[\#15110F\], .text-\[\#17140F\], .hover\:text-\[\#131313\]:hover) { color: rgb(var(--ink)); }
+:root[data-theme="dark"] .notte-auto .text-\[\#2b2b2b\] { color: rgb(var(--corpo)); }
+:root[data-theme="dark"] .notte-auto :is(.text-\[\#62666d\], .text-\[\#8a9099\], .text-gray-500) { color: rgb(var(--meta)); }
+:root[data-theme="dark"] .notte-auto :is(.placeholder\:text-\[\#8a9099\], .placeholder\:text-\[\#62666d\])::placeholder { color: rgb(var(--meta)); }
+:root[data-theme="dark"] .notte-auto :is(.text-\[\#007a3d\], .text-\[\#0b5e30\], .text-\[\#0b5a33\], .text-\[\#0b7a3b\]) { color: rgb(var(--ev-verde-testo)); }
+:root[data-theme="dark"] .notte-auto :is(.text-\[\#c30d0d\], .text-\[\#a40d0d\]) { color: rgb(var(--primary)); }
+:root[data-theme="dark"] :is(.notte-auto.bg-\[\#f3f8f5\], .notte-auto :is(.bg-\[\#e8f4ec\], .bg-\[\#e9f6ee\], .bg-\[\#e3f1e8\], .hover\:bg-\[\#e8f4ec\]:hover)) { background-color: rgb(84 205 150 / .12); }
+:root[data-theme="dark"] .notte-auto :is(.bg-\[\#fdecec\], .bg-\[\#fbe6e9\]) { background-color: rgb(255 90 90 / .12); }
+:root[data-theme="dark"] .notte-auto :is(.bg-\[\#eef1ef\], .bg-\[\#f3f5f4\], .bg-\[\#e6e6e6\], .bg-gray-100) { background-color: #24272d; }
+:root[data-theme="dark"] .notte-auto .bg-\[\#e3e5e8\] { background-color: rgb(var(--line)); }
+:root[data-theme="dark"] .notte-auto :is(.hover\:bg-\[\#f5f6f7\], .hover\:bg-gray-100):hover { background-color: rgb(255 255 255 / .06); }
+:root[data-theme="dark"] .notte-auto :is(.border-\[\#d9dde3\], .border-\[\#eceef0\], .border-black\/10) { border-color: rgb(var(--line)); }
+/* scheda attiva delle due linguette (Accedi / Registrati) */
+:root[data-theme="dark"] .notte-auto [role="tab"][aria-selected="true"].bg-white { background-color: #3a3e46; }

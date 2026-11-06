@@ -173,7 +173,7 @@ export default function ChiediChat({ lang = 'it', onActiveChange }: { lang?: Lan
           {turns.map((turn, i) => (
             <div key={i} className="space-y-2">
               <div className="text-right">
-                <span className="inline-block bg-gray-100 rounded-2xl px-4 py-2 text-[15px] text-ink text-left max-w-[85%]">{turn.q}</span>
+                <span className="inline-block bg-gray-100 dark:bg-line rounded-2xl px-4 py-2 text-[15px] text-ink text-left max-w-[85%]">{turn.q}</span>
               </div>
               <div className="border border-line rounded-2xl bg-card p-5">
                 <div className="text-ink">{renderRisposta(turn.answer, turn.sources)}</div>
@@ -185,10 +185,10 @@ export default function ChiediChat({ lang = 'it', onActiveChange }: { lang?: Lan
           {/* Domanda in corso + stato */}
           {pending && (
             <div className="text-right">
-              <span className="inline-block bg-gray-100 rounded-2xl px-4 py-2 text-[15px] text-ink text-left max-w-[85%]">{pending}</span>
+              <span className="inline-block bg-gray-100 dark:bg-line rounded-2xl px-4 py-2 text-[15px] text-ink text-left max-w-[85%]">{pending}</span>
             </div>
           )}
-          {loading && <p className="text-sm text-gray-500 animate-pulse">{t.pensando}</p>}
+          {loading && <p className="text-sm text-gray-500 dark:text-meta animate-pulse">{t.pensando}</p>}
           {error && <p className="text-sm text-primary bg-primary/5 border border-primary/20 rounded-xl px-3 py-2">{error}</p>}
 
           {/* Box per continuare a dialogare, in fondo */}

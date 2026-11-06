@@ -195,7 +195,7 @@ export function Avvisi({ lang, filtri }: { lang: Lang; filtri?: Partial<Filtri> 
       <p className="font-cooper font-bold text-ink text-[20px] leading-tight">{t.avvisiTitolo}</p>
       <p className="font-sans text-[15px] text-corpo mt-1.5">{t.avvisiSub}{riassunto && <> <b className="text-ink">{riassunto}</b></>}</p>
       {stato === 'ok' ? (
-        <p role="status" className="mt-3 font-sans text-[15px] text-green-700">{t.avvisiOk}</p>
+        <p role="status" className="mt-3 font-sans text-[15px] text-green-700 dark:text-[rgb(var(--ev-verde-testo))]">{t.avvisiOk}</p>
       ) : (
         <form onSubmit={invia} className="mt-3 flex flex-col sm:flex-row lg:flex-col gap-2">
           <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder={t.avvisiEmail} autoComplete="email" inputMode="email"

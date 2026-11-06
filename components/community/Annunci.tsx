@@ -611,7 +611,7 @@ function Dettaglio({ id, lang, t, v, membro, onIndietro, onApri }: { id: string;
                 )}
                 <div className={etichettaCampo}>{a.autore ? `${v.scriviA} ${a.autore}` : t.contatta}</div>
                 {esito.ok ? (
-                  <div className="font-sans text-[14px] text-green-700">{t.inviato} <a href={`${HOME_HREF[lang]}account?tab=messaggi`} className="underline">{t.vaiMessaggi}</a></div>
+                  <div className="font-sans text-[14px] text-green-700 dark:text-[rgb(var(--ev-verde-testo))]">{t.inviato} <a href={`${HOME_HREF[lang]}account?tab=messaggi`} className="underline">{t.vaiMessaggi}</a></div>
                 ) : membro ? (
                   <>
                     <textarea value={testo} onChange={e => setTesto(e.target.value)} rows={5} placeholder={a.tipo === 'casa_vacanza' ? v.msgPh : t.scriviMessaggio} className={`${campo} !rounded-2xl`} maxLength={2000} />
@@ -724,7 +724,7 @@ export function Segnala({ tipo, id, t }: { tipo: 'annuncio' | 'profilo' | 'messa
     const r = await api('segnala', { method: 'POST', body: JSON.stringify({ tipo, id, motivo }) }).catch(() => null)
     if (r?.ok) setOk(true); else setErr(r?.dati?.error || t.errGen)
   }
-  if (ok) return <p className="font-sans text-[13px] text-green-700">{t.segnalato}</p>
+  if (ok) return <p className="font-sans text-[13px] text-green-700 dark:text-[rgb(var(--ev-verde-testo))]">{t.segnalato}</p>
   if (!aperto) return <button type="button" onClick={() => setAperto(true)} className="font-sans text-[13px] text-meta hover:text-primary">⚑ {t.segnala}</button>
   return (
     <div className="rounded-xl border border-line bg-card p-3">
@@ -866,7 +866,7 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
             </div>
             {/* chi vive in Svizzera tende a scegliere il proprio paese: la casa vacanza di solito e' in Italia */}
             {tipo === 'casa_vacanza' && paese === 'CH' && (
-              <p className="rounded-xl border border-[#f0d78a] bg-[#fff7e0] px-3 py-2 font-sans text-[14px] leading-5 text-[#5a4300]">{t.avvisoCasaCH}</p>
+              <p className="rounded-xl border border-[#f0d78a] bg-[#fff7e0] px-3 py-2 font-sans text-[14px] leading-5 text-[#5a4300] dark:border-[#e5c07b]/40 dark:bg-[#e5c07b]/10 dark:text-[#e5c07b]">{t.avvisoCasaCH}</p>
             )}
 
             <div>

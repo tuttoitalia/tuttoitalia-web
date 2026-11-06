@@ -317,7 +317,7 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
             placeholder={t.paesePh} className={`${campoBase} rounded-xl`}
           />
           {paeseOpen && suggerimenti.length > 0 && (
-            <ul className="absolute z-20 left-0 right-0 mt-1 bg-white border border-black/10 rounded-lg shadow-lg overflow-hidden max-h-[240px] overflow-y-auto">
+            <ul className="notte-auto absolute z-20 left-0 right-0 mt-1 bg-white border border-black/10 dark:border-line rounded-lg shadow-lg overflow-hidden max-h-[240px] overflow-y-auto">
               {suggerimenti.map(s => (
                 <li key={s.nome}>
                   <button type="button"

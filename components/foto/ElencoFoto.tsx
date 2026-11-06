@@ -174,10 +174,10 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
           <span className="sr-only">{t.cercaLabel}</span>
           <svg aria-hidden viewBox="0 0 24 24" className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#0b7a3b]" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder={t.cerca} enterKeyHint="search" autoComplete="off"
-            className="w-full rounded-full border-2 border-line bg-white pl-11 pr-11 py-2 font-sans text-[16px] sm:text-[17px] text-[#131313] placeholder:text-[#62666d] focus:outline-none focus:border-[#0b7a3b] [&::-webkit-search-cancel-button]:hidden" />
+            className="w-full rounded-full border-2 border-line bg-white dark:bg-card pl-11 pr-11 py-2 font-sans text-[16px] sm:text-[17px] text-[#131313] dark:text-ink placeholder:text-[#62666d] dark:placeholder:text-meta focus:outline-none focus:border-[#0b7a3b] [&::-webkit-search-cancel-button]:hidden" />
           {q && (
             <button type="button" onClick={() => setQ('')} aria-label={t.cancella}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#e6e6e6] text-[#131313] text-[22px] leading-none grid place-items-center">×</button>
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#e6e6e6] dark:bg-line text-[#131313] dark:text-ink text-[22px] leading-none grid place-items-center">×</button>
           )}
         </label>
         {anni.length > 1 && (
@@ -243,7 +243,7 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
       ) : (
         <>
           <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-6 mb-3 font-barlow font-bold text-ink text-[24px] leading-none">
-            <span className="w-[34px] h-[34px] rounded-lg grid place-items-center bg-[#e3f1e8] text-[#0b7a3b]"><Cam c="w-[19px] h-[19px]" /></span>
+            <span className="w-[34px] h-[34px] rounded-lg grid place-items-center bg-[#e3f1e8] text-[#0b7a3b] dark:bg-[rgb(84_205_150/.12)] dark:text-[rgb(var(--ev-verde-testo))]"><Cam c="w-[19px] h-[19px]" /></span>
             {t.gallerie}
             <span className="font-semibold text-meta text-[16px]" aria-live="polite">{fmt(lista.length)} · {fmt(fotoTrovate)} {t.foto}</span>
           </h2>
@@ -262,7 +262,7 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
           {artVisti.length > 0 && (
             <>
               <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-10 mb-3 font-barlow font-bold text-ink text-[24px] leading-none">
-                <span className="w-[34px] h-[34px] rounded-lg grid place-items-center bg-[#fbe6e9] text-[#c30d0d]"><Doc c="w-[19px] h-[19px]" /></span>
+                <span className="w-[34px] h-[34px] rounded-lg grid place-items-center bg-[#fbe6e9] text-[#c30d0d] dark:bg-primary/15 dark:text-primary"><Doc c="w-[19px] h-[19px]" /></span>
                 {t.articoli}
                 <span className="font-semibold text-meta text-[16px]">{fmt(artVisti.length)}</span>
               </h2>

@@ -142,7 +142,7 @@ export function IntestazioneAnnunci({ lang, attiva, luogo, titolo, conteggio, az
 /** Bottone a pillola verde «Salva ricerca» (porta agli avvisi via email). */
 export function BottoneSalvaRicerca({ lang, href }: { lang: Lang; href: string }) {
   return (
-    <a href={href} className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-green-700 bg-card px-3.5 py-2 font-cooper font-bold text-[14px] text-green-700 hover:bg-green-700 hover:text-white transition-colors">
+    <a href={href} className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-green-700 dark:border-[rgb(var(--ev-verde))] bg-card px-3.5 py-2 font-cooper font-bold text-[14px] text-green-700 dark:text-[rgb(var(--ev-verde-testo))] hover:bg-green-700 dark:hover:bg-green-700 hover:text-white transition-colors">
       <svg aria-hidden viewBox="0 0 24 24" className="w-[15px] h-[15px]" fill="none" stroke="currentColor" strokeWidth="2.3"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" /></svg>
       {TLL[lang].salvaRicerca}
     </a>
@@ -234,7 +234,7 @@ export function SchedaAnnuncio({ titolo, href, onApri, figura, fondo, etichetta,
         <h2 className="font-cooper font-bold text-ink text-[17px] leading-snug group-hover:text-primary transition-colors">
           {href ? <a href={href} className={estendi}>{titolo}</a> : <button type="button" onClick={onApri} className={`text-left ${estendi}`}>{titolo}</button>}
         </h2>
-        {riga && <p className="font-cooper font-bold text-[15.5px] text-green-700">{riga}</p>}
+        {riga && <p className="font-cooper font-bold text-[15.5px] text-green-700 dark:text-[rgb(var(--ev-verde-testo))]">{riga}</p>}
         {chi && <p className="font-sans text-[14px] text-corpo truncate">{chi}</p>}
         <p className="mt-auto pt-2.5 flex items-center justify-between gap-3 font-sans text-[13px] text-meta">
           <span className="truncate">{luogo}</span><span className="flex-none">{quando}</span>

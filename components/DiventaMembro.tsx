@@ -163,7 +163,7 @@ export default function DiventaMembro({ invito, email, lang, variante = 'scuro',
           <div className="flex flex-wrap justify-center gap-2">
             {social.filter(p => SOCIAL_NOMI[p]).map(p => (
               <a key={p} href={`${ADMIN}/api/pubblico/auth/oauth/${p}?ritorno=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href.split('#')[0] : '')}`}
-                className="rounded-full bg-white border border-[#d9dde3] px-5 py-2.5 font-sans font-medium text-[14px] text-[#131313] hover:bg-[#f5f6f7]">
+                className="rounded-full bg-white dark:bg-card border border-[#d9dde3] dark:border-line px-5 py-2.5 font-sans font-medium text-[14px] text-[#131313] dark:text-ink hover:bg-[#f5f6f7] dark:hover:bg-white/5">
                 {t.con(SOCIAL_NOMI[p])}
               </a>
             ))}

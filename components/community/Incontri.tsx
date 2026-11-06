@@ -156,7 +156,7 @@ function SchedaProfilo({ p, lang, t, mioApprovato, onChiudi, onBloccato }: { p: 
 
           <div className="mt-6 border-t border-line pt-5">
             {esito.ok ? (
-              <p className="font-sans text-[14px] text-green-700">{t.inviato} <a href={`${HOME_HREF[lang]}account?tab=messaggi`} className="underline">{t.vaiMessaggi}</a></p>
+              <p className="font-sans text-[14px] text-green-700 dark:text-[rgb(var(--ev-verde-testo))]">{t.inviato} <a href={`${HOME_HREF[lang]}account?tab=messaggi`} className="underline">{t.vaiMessaggi}</a></p>
             ) : !mioApprovato ? (
               <p className="font-sans text-[14px] text-corpo">{i.serveProfilo}</p>
             ) : (

@@ -314,7 +314,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
     <div className="fixed inset-0 z-[90] bg-black/60 overflow-y-auto">
       <div className="min-h-full flex items-start sm:items-center justify-center px-4 py-6 sm:py-10">
         <div role="dialog" aria-modal="true" aria-label={t.area}
-          className="w-full max-w-[440px] rounded-3xl overflow-hidden shadow-2xl bg-white" onClick={e => e.stopPropagation()}>
+          className="notte-auto w-full max-w-[440px] rounded-3xl overflow-hidden shadow-2xl bg-white" onClick={e => e.stopPropagation()}>
           <div className="relative px-6 pt-7 pb-6 text-center" style={{ background: 'linear-gradient(135deg, #0b5e30 0%, #007a3d 100%)' }}>
             <button type="button" onClick={onChiudi} aria-label="×"
               className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10">

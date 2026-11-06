@@ -179,7 +179,7 @@ export default function Topscroll() {
         {/* bottone Continua, in basso al centro */}
         <div className="absolute inset-x-0 bottom-6 sm:bottom-8 flex justify-center px-4">
           <button type="button" onClick={continua}
-            className="inline-flex items-center gap-2 rounded-full bg-white/95 text-ink shadow-lg px-5 py-3 font-cooper font-semibold text-[14px] sm:text-[15px] hover:bg-white transition-colors">
+            className="inline-flex items-center gap-2 rounded-full bg-white/95 dark:bg-card text-ink shadow-lg px-5 py-3 font-cooper font-semibold text-[14px] sm:text-[15px] hover:bg-white dark:hover:bg-[#24272d] transition-colors">
             {CONTINUA[lang] || CONTINUA.it}
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 5v14M6 13l6 6 6-6" />
