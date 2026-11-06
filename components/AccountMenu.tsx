@@ -42,6 +42,8 @@ function UserIcon() {
   )
 }
 
+const VOCE_AVVISI: Record<Lang, string> = { it: 'Newsletter e avvisi elezioni', de: 'Newsletter & Wahlhinweise', fr: 'Newsletter & alertes élections', en: 'Newsletter & election alerts' }
+
 export default function AccountMenu({ lang }: { lang: string }) {
   const L = (['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang
   const t = T[L]
@@ -146,6 +148,9 @@ export default function AccountMenu({ lang }: { lang: string }) {
               </div>
               <a href={`${HOME_HREF[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]}account`} onClick={() => setMenu(false)}
                 className="block px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{t.area}</a>
+              {/* Newsletter e avvisi elezioni in due clic: nome in alto a destra, poi questa voce (Cirano, 06.11.2026) */}
+              <a href={`${HOME_HREF[L]}account?tab=newsletter`} onClick={() => setMenu(false)}
+                className="block px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{VOCE_AVVISI[L]}</a>
               {(['annunci', 'messaggi'] as const).map(k => (
                 <a key={k} href={`${HOME_HREF[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]}account?tab=${k}`} onClick={() => setMenu(false)}
                   className="block px-4 py-2.5 font-sans text-[14px] text-ink hover:bg-gray-50 hover:text-primary">{TC[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang].acc[k]}</a>

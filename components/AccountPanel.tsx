@@ -30,7 +30,47 @@ const TABS: Tab[] = ['panoramica', 'profilo', 'salvati', 'eventi', 'concorsi', '
 
 type Salvato = { slug: string; titolo: string | null; url: string | null; foto: string | null; lang: string | null; salvato_at: string }
 type Partecipazione = { concorso: string; evento: string | null; esito: string; premio: string | null; data: string; foto?: string | null }
-type Prefs = { newsletter: boolean; avvisi_politici: boolean; comune: string; lingua: string; cap?: string; cantone?: string }
+type Prefs = { newsletter: boolean; avvisi_politici: boolean; avvisi_tipi?: TipoAvviso[]; regione?: string; comune: string; lingua: string; cap?: string; cantone?: string }
+
+// Avvisi elezioni per tipo (Cirano, 06.11.2026): il membro sceglie per quali elezioni essere avvisato
+// e la regione d'origine. Stessa lista nel gestionale (tuttoitalia-platform, src/lib/avvisi-elezioni.ts).
+const TIPI_AVVISO = ['politiche', 'referendum', 'europee', 'regionali', 'comunali', 'comites'] as const
+type TipoAvviso = typeof TIPI_AVVISO[number]
+// all'accensione: le elezioni che si votano dalla Svizzera per corrispondenza
+const TIPI_PREDEFINITI: TipoAvviso[] = ['politiche', 'referendum', 'europee']
+const REGIONI_IT = ['Abruzzo', 'Basilicata', 'Calabria', 'Campania', 'Emilia-Romagna', 'Friuli-Venezia Giulia', 'Lazio',
+  'Liguria', 'Lombardia', 'Marche', 'Molise', 'Piemonte', 'Puglia', 'Sardegna', 'Sicilia', 'Toscana',
+  'Trentino-Alto Adige', 'Umbria', "Valle d'Aosta", 'Veneto']
+const AVV: Record<Lang, { scegli: string; tipi: Record<TipoAvviso, string>; regione: string; regioneNo: string; nota: string; nessuno: string }> = {
+  it: {
+    scegli: 'Per quali elezioni vuoi essere avvisato?',
+    tipi: { politiche: 'Elezioni politiche (Camera e Senato)', referendum: 'Referendum nazionali', europee: 'Elezioni europee', regionali: 'Elezioni regionali', comunali: 'Elezioni comunali', comites: 'Elezioni Comites' },
+    regione: 'Regione di origine', regioneNo: 'Scegli la regione',
+    nota: 'Politiche, europee e referendum si votano dalla Svizzera per corrispondenza. Per regionali e comunali bisogna rientrare a votare nel comune di iscrizione elettorale.',
+    nessuno: 'Scegli almeno un tipo di elezione.',
+  },
+  de: {
+    scegli: 'Für welche Wahlen möchtest du benachrichtigt werden?',
+    tipi: { politiche: 'Parlamentswahlen (Abgeordnetenkammer und Senat)', referendum: 'Nationale Referenden', europee: 'Europawahlen', regionali: 'Regionalwahlen', comunali: 'Gemeindewahlen', comites: 'Comites-Wahlen' },
+    regione: 'Herkunftsregion', regioneNo: 'Region wählen',
+    nota: 'Parlaments- und Europawahlen sowie Referenden werden aus der Schweiz brieflich gewählt. Für Regional- und Gemeindewahlen muss man in der Wahlgemeinde in Italien wählen.',
+    nessuno: 'Wähle mindestens eine Art von Wahl.',
+  },
+  fr: {
+    scegli: 'Pour quelles élections voulez-vous être averti ?',
+    tipi: { politiche: 'Élections législatives (Chambre et Sénat)', referendum: 'Référendums nationaux', europee: 'Élections européennes', regionali: 'Élections régionales', comunali: 'Élections municipales', comites: 'Élections Comites' },
+    regione: "Région d'origine", regioneNo: 'Choisir la région',
+    nota: 'Législatives, européennes et référendums se votent depuis la Suisse par correspondance. Pour les régionales et municipales, il faut voter dans sa commune en Italie.',
+    nessuno: "Choisissez au moins un type d'élection.",
+  },
+  en: {
+    scegli: 'Which elections do you want to be alerted about?',
+    tipi: { politiche: 'General elections (Chamber and Senate)', referendum: 'National referendums', europee: 'European elections', regionali: 'Regional elections', comunali: 'Municipal elections', comites: 'Comites elections' },
+    regione: 'Region of origin', regioneNo: 'Choose the region',
+    nota: 'General and European elections and referendums are voted by post from Switzerland. Regional and municipal elections require voting in person in your Italian municipality.',
+    nessuno: 'Choose at least one type of election.',
+  },
+}
 type Profilo = { email: string; nome: string; dal: string; origine: string | null; contatori: { salvati: number; partecipazioni: number } }
 type EvMio = { evento_id: string; titolo: string; data: string | null; citta: string | null; venue: string | null; link: string }
 
@@ -55,7 +95,7 @@ const T: Record<Lang, Record<string, string>> = {
     esitoIncorso: 'In corso', esitoVinto: 'Hai vinto!', esitoNonVinto: 'Non premiato', premio: 'Premio',
     nlDesc: 'Scegli cosa vuoi ricevere. Puoi cambiare idea quando vuoi.',
     nlGenerale: 'Newsletter di Tuttoitalia', nlGeneraleSub: 'Le notizie e gli eventi della settimana per gli italiani in Svizzera.',
-    nlPolitica: 'Avvisi elezioni e votazioni', nlPoliticaSub: 'Ti avvisiamo quando si vota (comunali, regionali, referendum) per il tuo comune di origine.',
+    nlPolitica: 'Avvisi elezioni e votazioni', nlPoliticaSub: 'Ti avvisiamo per email quando si vota in Italia: scegli tu per quali elezioni.',
     comune: 'Comune di origine (facoltativo)', prefOk: 'Preferenze salvate.', errGen: 'Qualcosa non ha funzionato, riprova.',
   },
   de: {
@@ -73,7 +113,7 @@ const T: Record<Lang, Record<string, string>> = {
     esitoIncorso: 'Läuft', esitoVinto: 'Gewonnen!', esitoNonVinto: 'Nicht gewonnen', premio: 'Preis',
     nlDesc: 'Wähle, was du erhalten möchtest. Jederzeit änderbar.',
     nlGenerale: 'Tuttoitalia-Newsletter', nlGeneraleSub: 'Nachrichten und Events der Woche für Italiener in der Schweiz.',
-    nlPolitica: 'Wahl- und Abstimmungshinweise', nlPoliticaSub: 'Wir benachrichtigen dich bei Wahlen und Abstimmungen für deine Herkunftsgemeinde.',
+    nlPolitica: 'Wahl- und Abstimmungshinweise', nlPoliticaSub: 'Wir benachrichtigen dich per E-Mail, wenn in Italien gewählt wird: du entscheidest, für welche Wahlen.',
     comune: 'Herkunftsgemeinde (optional)', prefOk: 'Einstellungen gespeichert.', errGen: 'Etwas ist schiefgelaufen, versuch es erneut.',
   },
   fr: {
@@ -91,7 +131,7 @@ const T: Record<Lang, Record<string, string>> = {
     esitoIncorso: 'En cours', esitoVinto: 'Gagné !', esitoNonVinto: 'Non gagné', premio: 'Prix',
     nlDesc: 'Choisissez ce que vous voulez recevoir. Modifiable à tout moment.',
     nlGenerale: 'Newsletter Tuttoitalia', nlGeneraleSub: 'Les actualités et événements de la semaine pour les Italiens en Suisse.',
-    nlPolitica: 'Alertes élections et votations', nlPoliticaSub: 'Nous vous avertissons lors des votes pour votre commune d\'origine.',
+    nlPolitica: 'Alertes élections et votations', nlPoliticaSub: 'Nous vous avertissons par email quand on vote en Italie : vous choisissez pour quelles élections.',
     comune: 'Commune d\'origine (facultatif)', prefOk: 'Préférences enregistrées.', errGen: 'Une erreur s\'est produite, réessayez.',
   },
   en: {
@@ -109,7 +149,7 @@ const T: Record<Lang, Record<string, string>> = {
     esitoIncorso: 'Ongoing', esitoVinto: 'You won!', esitoNonVinto: 'Not selected', premio: 'Prize',
     nlDesc: 'Choose what you want to receive. Change your mind anytime.',
     nlGenerale: 'Tuttoitalia newsletter', nlGeneraleSub: 'The week\'s news and events for Italians in Switzerland.',
-    nlPolitica: 'Election and vote alerts', nlPoliticaSub: 'We notify you when there are votes for your town of origin.',
+    nlPolitica: 'Election and vote alerts', nlPoliticaSub: 'We email you when Italy goes to the polls: you choose which elections.',
     comune: 'Town of origin (optional)', prefOk: 'Preferences saved.', errGen: 'Something went wrong, please try again.',
   },
 }
@@ -699,6 +739,7 @@ function Newsletter({ t, n, lang, auth }: { t: Tt; n: Tt; lang: Lang; auth: Auth
   useEffect(() => { auth('preferenze').then(r => r.json()).then((d: Prefs) => setP({ ...d })).catch(() => setP({ newsletter: false, avvisi_politici: false, comune: '', lingua: lang })) }, [auth, lang])
   async function salva() {
     if (!p) return
+    if (p.avvisi_politici && !(p.avvisi_tipi || []).length) { setMsg({ err: (AVV[lang] || AVV.it).nessuno }); return }
     setBusy(true); setMsg({})
     try {
       const r = await auth('preferenze', { method: 'PATCH', body: JSON.stringify({ ...p, lingua: lang }) })
@@ -726,14 +767,41 @@ function Newsletter({ t, n, lang, auth }: { t: Tt; n: Tt; lang: Lang; auth: Auth
         </div>
         <div className={riga}>
           <div><div className="font-sans font-semibold text-ink text-[15px]">{t.nlPolitica}</div><div className="font-sans text-[13px] text-corpo mt-0.5">{t.nlPoliticaSub}</div></div>
-          <Toggle on={p.avvisi_politici} label={t.nlPolitica} onClick={() => setP({ ...p, avvisi_politici: !p.avvisi_politici })} />
+          <Toggle on={p.avvisi_politici} label={t.nlPolitica} onClick={() => setP({
+            ...p, avvisi_politici: !p.avvisi_politici,
+            avvisi_tipi: !p.avvisi_politici && !(p.avvisi_tipi || []).length ? TIPI_PREDEFINITI : p.avvisi_tipi,
+          })} />
         </div>
-        {p.avvisi_politici && (
-          <div className="px-5 sm:px-6 py-4 border-t border-line">
-            <label className="block"><span className="block font-sans text-[14px] text-meta mb-1.5">{t.comune}</span>
-              <input value={p.comune} onChange={e => setP({ ...p, comune: e.target.value })} className={campo} /></label>
-          </div>
-        )}
+        {p.avvisi_politici && (() => {
+          const A = AVV[lang] || AVV.it
+          const tipi = p.avvisi_tipi || []
+          const cambia = (k: TipoAvviso) => setP({ ...p, avvisi_tipi: tipi.includes(k) ? tipi.filter(x => x !== k) : TIPI_AVVISO.filter(x => x === k || tipi.includes(x)) })
+          return (
+            <div className="px-5 sm:px-6 py-4 border-t border-line space-y-4">
+              <fieldset>
+                <legend className="font-sans font-semibold text-ink text-[14.5px] mb-2">{A.scegli}</legend>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  {TIPI_AVVISO.map(k => (
+                    <label key={k} className={`flex items-center gap-3 rounded-xl border px-3.5 py-3 cursor-pointer transition-colors ${tipi.includes(k) ? 'border-[rgb(var(--ev-verde-btn))] bg-[rgb(var(--ev-verde-btn))]/5' : 'border-line hover:border-ink'}`}>
+                      <input type="checkbox" checked={tipi.includes(k)} onChange={() => cambia(k)} className="w-5 h-5 flex-none accent-[rgb(var(--ev-verde-btn))]" />
+                      <span className="font-sans text-[14.5px] text-ink">{A.tipi[k]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <label className="block"><span className="block font-sans text-[14px] text-meta mb-1.5">{A.regione}</span>
+                  <select value={p.regione || ''} onChange={e => setP({ ...p, regione: e.target.value })} className={campo}>
+                    <option value="">{A.regioneNo}</option>
+                    {REGIONI_IT.map(r => <option key={r} value={r}>{r}</option>)}
+                  </select></label>
+                <label className="block"><span className="block font-sans text-[14px] text-meta mb-1.5">{t.comune}</span>
+                  <input value={p.comune} onChange={e => setP({ ...p, comune: e.target.value })} className={campo} /></label>
+              </div>
+              <p className="font-sans text-[13px] text-corpo">{A.nota}</p>
+            </div>
+          )
+        })()}
       </section>
 
       <section className={`${scheda} overflow-hidden`}>
