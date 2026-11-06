@@ -291,7 +291,7 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
       <section className="container-tt">
         <Link href={`/news/${a.slug}`} className={`group block relative rounded-xl overflow-hidden bg-night min-h-[220px] p-5 zoom-foto ${pos ? 'sm:h-[220px]' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...imgProps(foto, '(min-width: 1320px) 1260px, 100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-center" />
+          <img {...imgProps(foto, '(min-width: 1320px) 1260px, 100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: 'center' }} />
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(0deg,rgba(20,18,15,.85),rgba(20,18,15,.15))' }} />
           <div className="relative z-10 sm:static">
             <span className="relative block font-sans text-[11px] font-bold uppercase tracking-wider text-white/85">{label}</span>
