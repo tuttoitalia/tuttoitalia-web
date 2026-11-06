@@ -3,6 +3,7 @@
 // Bottoni Leggi / Foto / Video sulla foto d'apertura dell'articolo sul telefono (Cirano, 06.11.2026,
 // simulazione «Articolo premium», versione B). Portano al testo, alla galleria o al video della pagina;
 // quello toccato diventa bianco. Sono gli unici: niente seconda barra sotto la foto.
+// Senza «Leggi» (Cirano, 06.11.2026): restano Foto e Video, se l'articolo li ha; senza nessuno dei due niente bottoni.
 import { useState } from 'react'
 
 type Lingua = 'it' | 'de' | 'fr' | 'en'
@@ -22,7 +23,7 @@ const BERSAGLI = {
 
 export default function PulsantiApertura({ lang, minuti, nFoto, video }: { lang: string; minuti: number; nFoto: number; video: boolean }) {
   const t = T[(lang as Lingua)] || T.it
-  const [attivo, setAttivo] = useState<keyof typeof BERSAGLI>('leggi')
+  const [attivo, setAttivo] = useState<keyof typeof BERSAGLI>(nFoto > 0 ? 'foto' : 'video')
   const vai = (k: keyof typeof BERSAGLI) => {
     setAttivo(k)
     const el = BERSAGLI[k].map(s => document.querySelector<HTMLElement>(s)).find(Boolean)
@@ -31,10 +32,10 @@ export default function PulsantiApertura({ lang, minuti, nFoto, video }: { lang:
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - hdr - 12, behavior: 'smooth' })
   }
   const voci: { k: keyof typeof BERSAGLI; nome: string; sotto: string }[] = [
-    { k: 'leggi', nome: t.leggi, sotto: `${minuti} ${t.min}` },
     ...(nFoto > 0 ? [{ k: 'foto' as const, nome: t.foto, sotto: t.scatti(nFoto) }] : []),
     ...(video ? [{ k: 'video' as const, nome: t.video, sotto: t.guarda }] : []),
   ]
+  if (!voci.length) return null
   return (
     <div className="mt-4 flex gap-2">
       {voci.map(v => (
