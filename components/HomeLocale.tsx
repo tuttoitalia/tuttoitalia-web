@@ -428,7 +428,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const HE = homeEventi()
   let prossimiEventi: ReturnType<typeof tuttiEventi> = []
   try {
-    const futuri = tuttiEventi().filter(e => ((e.endISO || '').slice(0, 10) || e.date || '') >= oggiBuild)
+    // il browser toglie poi quelli gia' iniziati (orario dello spettacolo, ProssimiEventi)
+    const futuri = tuttiEventi().filter(e => (e.date || '') >= oggiBuild)
     const fissati = HE.scelti.map(id => futuri.find(e => e.id === id)).filter(Boolean) as typeof futuri
     const gia = new Set(fissati.map(e => e.id))
     // automatici: solo concerti e spettacoli comici in Svizzera (Cirano, 25.10.2026)

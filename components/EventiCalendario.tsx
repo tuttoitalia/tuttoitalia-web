@@ -790,10 +790,16 @@ const PROSSIMI_TESTI: Record<Lang, { titolo: string; tutti: string }> = {
   en: { titolo: 'Upcoming events', tutti: 'Discover all upcoming events' },
 }
 export function ProssimiEventi({ eventi, lang, href, quanti = 2 }: { eventi: Evento[]; lang: Lang; href: string; quanti?: number }) {
-  const [oggi, setOggi] = useState('')
-  useEffect(() => { setOggi(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })) }, [])
-  // un evento di piu' giorni resta finche' non e' finito (fissati nella Regia, 06.11.2026)
-  const lista = eventi.filter(e => !oggi || ((e.endISO || '').slice(0, 10) || e.date || '') >= oggi).slice(0, quanti)
+  // Ora di Zurigo «AAAA-MM-GG HH:MM», riletta ogni minuto: l'evento sparisce all'orario d'inizio dello
+  // spettacolo e sale il successivo (Cirano, 06.11.2026). Senza orario resta fino a fine giornata.
+  const [adesso, setAdesso] = useState('')
+  useEffect(() => {
+    const leggi = () => setAdesso(new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Zurich' }).slice(0, 16))
+    leggi()
+    const t = setInterval(leggi, 60_000)
+    return () => clearInterval(t)
+  }, [])
+  const lista = eventi.filter(e => !adesso || (e.date ? `${e.date} ${e.time || '23:59'}` : '') > adesso).slice(0, quanti)
   if (!lista.length) return null
   const t = PROSSIMI_TESTI[lang]
   return (
