@@ -465,7 +465,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       .filter(a => !inPrimaPagina.has(a.slug))
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
-    const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
+    const vecchie = scegli(365).filter(a => !visti.has(a.slug))
+    const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...vecchie]
     // Il triplo delle notizie da mostrare: con una posizione scelta dal lettore il componente
     // mette prima le piu' vicine (si vedono comunque solo Q.regione).
     // almeno 15: la fascia ruota a ogni visita pescando fra le ultime 15 (schermo largo) o 7 (telefono)
@@ -478,9 +479,14 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     }).filter(Boolean) as { a: Articolo; modo: 'fissa' | 'rotazione' }[]
     const gia = new Set(scelte.map(x => x.a.slug))
     const auto = tutte.filter(a => !gia.has(a.slug)).slice(0, Math.max(15, Q.regione * 3))
+    // Riserva: il browser toglie dalla fascia le notizie gia' presenti piu' sotto (rubriche, video...);
+    // queste meno recenti riempiono i posti rimasti vuoti, solo se servono (DallaTuaRegione).
+    const inLista = new Set([...gia, ...auto.map(a => a.slug)])
+    const riserva = vecchie.filter(a => !inLista.has(a.slug)).slice(0, Q.regione * 2)
     return [
       ...scelte.map(x => ({ ...slimCard(x.a), evidenza: x.modo })),
       ...auto.map(slimCard),
+      ...riserva.map(a => ({ ...slimCard(a), riserva: true })),
     ]
   }
   // Chi si collega dall'Italia non vede mai una zona svizzera: solo notizie sull'Italia, o niente.

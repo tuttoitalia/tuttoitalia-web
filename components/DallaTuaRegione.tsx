@@ -16,7 +16,7 @@ import { comuneUfficiale } from '@/lib/nomi-comuni'
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
 // pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
 // evidenza: scelta nella Regia del sito, 'fissa' (sempre visibile, in testa) o 'rotazione' (sempre fra quelle che girano).
-export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; zoom?: number | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
+export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; riserva?: boolean; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; zoom?: number | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -253,7 +253,11 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
     <>
       {[...ZONE, 'italia' as const].map(zona => {
         // mai una notizia che la pagina mostra gia' altrove, sopra o sotto (Cirano, 06.11.2026)
-        const lista = (perZona[zona] || []).filter(c => !altrove.has(c.slug))
+        const tutte = (perZona[zona] || []).filter(c => !altrove.has(c.slug))
+        // Riserva (06.11.2026): notizie locali meno recenti che entrano solo se, tolte quelle gia' in pagina,
+        // le recenti non bastano a riempire la fascia (prima ne restavano 2 su 4).
+        const base = tutte.filter(c => !c.riserva)
+        const lista = base.length >= quante ? base : [...base, ...tutte.filter(c => c.riserva).slice(0, quante - base.length)]
         const fisse = lista.filter(c => c.evidenza === 'fissa').slice(0, quante)
         const inRotazione = lista.filter(c => c.evidenza === 'rotazione')
         // le scelte in rotazione stanno in testa al gruppo da cui si pesca, cosi' girano sempre
