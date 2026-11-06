@@ -128,6 +128,10 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
       <p className="font-sans text-[16px] sm:text-[17px] text-corpo mt-2">
         {[dataL(g.data, lang), g.citta.join(', '), `${g.foto.length} ${t.foto}`, g.fotografo ? `${t.fotoDi} ${g.fotografo}` : null].filter(Boolean).join(' · ')}
       </p>
+      {/* gallerie senza articolo (create nel gestionale): il testo di accompagnamento, tradotto nella lingua della pagina */}
+      {!g.articolo && g.sottotitolo && (
+        <p className="font-sans text-[17px] leading-7 text-corpo mt-4 max-w-[760px] whitespace-pre-line">{g.sottotitolo}</p>
+      )}
       {/* riquadri riassuntivi: l'articolo (sommario + link) e l'evento fotografato (data, luogo, scheda) */}
       {(g.articolo || ev) && (
         <div className={`grid gap-4 mt-6 ${g.articolo && ev ? 'md:grid-cols-2' : 'max-w-[760px]'}`}>
