@@ -141,7 +141,7 @@ function NotizieSenzaFoto({ articoli, lang }: { articoli: Articolo[]; lang: stri
 // Notizia di apertura: colonna sinistra in alto, accanto al banner della rubrica. Il taglio ha un punto suo
 // nel gestionale («Apertura della rubrica», foto_meta.posti.rubrica_ap, 04.11.2026), se no quello di «Rubrica».
 function Apertura({ a }: { a: Articolo }) {
-  const img = fotoPosto(a, 'rubrica')
+  const img = fotoPosto(a, 'rubrica_ap') // foto sua se scelta nel gestionale, se no quella di «Rubrica»
   // Foto arrivata piccola (le lettere dei lettori): mai ingrandita oltre la sua larghezza
   // reale. Sta accanto al testo invece di occupare tutta la colonna.
   const piccola = img ? larghezzaFotoPiccola(img === a.image ? a.focus_image : a.focus_thumb) : null

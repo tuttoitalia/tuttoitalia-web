@@ -141,7 +141,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
 
                 {primo && (
                   <Link href={`/news/${primo.slug}`} className="group grid md:grid-cols-[1.1fr_1fr] bg-card rounded-[10px] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,.06)]">
-                    <Foto a={primo} eager ratio={1.2} manuale="un16" sizes="(min-width: 1024px) 480px, 100vw" larghezze={[480, 640, 960, 1200]} className="w-full h-full min-h-[240px] md:min-h-[340px] max-h-[460px] object-cover" />
+                    <Foto a={primo} eager ratio={1.2} posto="un16" manuale="un16" sizes="(min-width: 1024px) 480px, 100vw" larghezze={[480, 640, 960, 1200]} className="w-full h-full min-h-[240px] md:min-h-[340px] max-h-[460px] object-cover" />
                     <span className="flex flex-col justify-center gap-3 p-6 sm:p-9">
                       <Etichetta a={primo} lettera={eLettera(primo) ? t.lettera : undefined} />
                       <span className={`${titoloCard} text-[26px] leading-[1.12] sm:text-[34px]`}>{primo.title}</span>
@@ -153,7 +153,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
 
                 {resto.length === 1 && (() => { const a = resto[0]; const l = eLettera(a); return (
                   <Link href={`/news/${a.slug}`} className={`group grid ${a.thumb || a.image ? 'grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[200px_minmax(0,1fr)]' : 'grid-cols-1'} gap-4 sm:gap-6 items-center rounded-[10px] p-3 sm:p-4 ${l ? `${cardLettera} ultime-lettera` : 'bg-card'}`}>
-                    <Foto a={a} ratio={1} posto="mini" manuale="un1" sizes="(min-width: 640px) 200px, 96px" larghezze={[200, 400]} className="w-full aspect-square object-cover rounded-md" />
+                    <Foto a={a} ratio={1} posto="un1" manuale="un1" sizes="(min-width: 640px) 200px, 96px" larghezze={[200, 400]} className="w-full aspect-square object-cover rounded-md" />
                     <span className="flex flex-col gap-2 min-w-0">
                       <Etichetta a={a} lettera={l ? t.lettera : undefined} />
                       <span className={`${titoloCard} text-[18px] leading-[1.2] sm:text-[24px]`}>{a.title}</span>
@@ -179,7 +179,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
                       </Link>
                     ) : (
                       <Link key={a.id} href={`/news/${a.slug}`} className="group flex flex-col bg-card rounded-[10px] overflow-hidden">
-                        <Foto a={a} ratio={16 / 9} manuale="un16" sizes="(min-width: 640px) 400px, 100vw" larghezze={[400, 640, 800]} className="w-full aspect-video object-cover" />
+                        <Foto a={a} ratio={16 / 9} posto="un16" manuale="un16" sizes="(min-width: 640px) 400px, 100vw" larghezze={[400, 640, 800]} className="w-full aspect-video object-cover" />
                         <span className="flex flex-col gap-2 p-5">
                           <Etichetta a={a} />
                           <span className={`${titoloCard} text-[19px] leading-[1.22]`}>{a.title}</span>

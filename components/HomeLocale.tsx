@@ -99,7 +99,7 @@ function ratioMobile(f: Focus | null | undefined): number {
 
 // pos43: taglio per la foto 4:3 del carosello sul telefono (28.10.2026: usava quello del 4:5 e tagliava le teste)
 function fotoCard45(art: Articolo): { src: string | null; pos: string | null; posM: string | null; arM: string; pos43: string | null } {
-  const a = conFotoPosto(art, 'card') // copertina o hero, scelta nel gestionale
+  const a = conFotoPosto(art, 'regione') // foto di «Dalla tua regione» scelta nel gestionale (se no quella delle card)
   // punto scelto a mano per «Dalla tua regione» nella finestra Foto e video (02.11.2026): vale per tutte le cornici
   const man = posManuale(art, 'regione')
   // La foto si sceglie una volta sola, sul 4:5 che e' il ritaglio piu' esigente in

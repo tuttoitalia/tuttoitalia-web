@@ -32,14 +32,18 @@ export function conZoom<T extends CSSProperties | undefined>(a: Partial<Pick<Art
   return { ...(stile || {}), scale: String(z), transformOrigin: pos || ((stile as CSSProperties | undefined)?.objectPosition as string) || '50% 50%' } as T
 }
 
-export type PostoFoto = 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati'
+export type PostoFoto = 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'regione' | 'rubrica_ap' | 'un16' | 'un1'
 
 // Foto scelta per ogni formato (gestionale, Foto e video): copertina di serie, oppure la hero o una foto
 // qualsiasi dell'articolo (02.11.2026). Miniatura, riga notizie e correlati seguono la foto delle card
 // se per loro non e' stata scelta un'altra foto.
-const SEGUONO_CARD: PostoFoto[] = ['mini', 'riga', 'correlati']
+// Dal 06.11.2026 ogni posto puo' avere la sua foto (gestionale foto_meta.foto_posti, Cirano: «cambio la foto
+// di Dalla tua regione, viene cambiata solo la'»): senza una sua, segue quella del posto indicato qui.
+// La stessa catena e' nel gestionale (ArticoloEditor, sceltaSito): se cambia qui, va cambiata anche li'.
+const RIPIEGO: Partial<Record<PostoFoto, PostoFoto>> = { mini: 'card', riga: 'card', correlati: 'card', regione: 'card', un16: 'card', un1: 'mini', rubrica_ap: 'rubrica' }
 function sceltaPosto(a: ConFoto, posto: PostoFoto): string | undefined {
-  return a.foto_posto?.[posto] || (SEGUONO_CARD.includes(posto) ? a.foto_posto?.card : undefined)
+  const r = RIPIEGO[posto]
+  return a.foto_posto?.[posto] || (r ? sceltaPosto(a, r) : undefined)
 }
 
 /** La foto di un formato: quella scelta nel gestionale, se no la copertina; la hero solo se la copertina manca. */
