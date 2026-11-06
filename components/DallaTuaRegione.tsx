@@ -253,7 +253,9 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                 spazi stretti e card quadrate (simulazione https://claude.ai/artifact/L8JrraQR7k4KZEMbp1RVto). */}
             {/* Telefono (variante C, Cirano 28.10.2026): titolo più piccolo e riquadro della zona sulla
                 stessa riga, a destra; la regione diventa l'occhiello rosso sopra il titolo. */}
-            <div className="mt-0.5 mb-3 sm:mb-3 pb-3 sm:pb-0 border-b-[1.5px] sm:border-b-0 border-black flex items-end justify-between gap-x-2.5 sm:gap-x-5 gap-y-2.5 flex-nowrap sm:flex-wrap">
+            {/* telefono: niente linea nera e niente bianco sotto, le card partono 12 px sotto il titolo
+                (Cirano, 06.11.2026, simulazione https://claude.ai/artifact/GC5Sokn5ai473ton6AGxaK, versione 3) */}
+            <div className="mt-0.5 mb-0 sm:mb-3 pb-3 sm:pb-0 flex items-end justify-between gap-x-2.5 sm:gap-x-5 gap-y-2.5 flex-nowrap sm:flex-wrap">
               <div className="min-w-0">
                 {zona !== 'italia' && <p className="sm:hidden mb-1.5 font-cooper font-bold text-[10.5px] tracking-[.14em] uppercase text-primary truncate">{ZONA_LABEL[zona][lang]}</p>}
                 <h2 className={`relative font-cooper font-bold text-ink text-[23px] sm:text-[30px] leading-none tracking-[-0.02em] whitespace-nowrap sm:whitespace-normal sm:pt-2.5 before:content-[''] before:absolute before:left-0 before:top-0 before:w-7 before:h-[3px] before:rounded-sm before:bg-primary ${zona === 'italia' ? 'pt-3' : 'max-sm:before:hidden'}`}>{zona === 'italia' ? DALL_ITALIA[lang] : DALLA_TUA_REGIONE[lang]}</h2>
