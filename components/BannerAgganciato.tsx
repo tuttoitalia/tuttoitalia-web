@@ -12,7 +12,7 @@ import { useEffect, useRef } from 'react'
 // l'aggancio, e non altera il flusso: il testo sotto non si sposta.
 const ALZA = 15     // da grande: incollato 15px sotto il bordo del menu (com'era prima)
 
-export default function BannerAgganciato({ children }: { children: React.ReactNode }) {
+export default function BannerAgganciato({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const outerRef = useRef<HTMLDivElement>(null)
   const bannerRef = useRef<HTMLDivElement>(null)
 
@@ -304,7 +304,7 @@ export default function BannerAgganciato({ children }: { children: React.ReactNo
     // pagina, rimpicciolito) usciva oltre il bordo destro dello schermo e allargava
     // tutta la pagina (scorrimento orizzontale, linea rossa piu' lunga dell'header).
     // clip, a differenza di hidden, non rompe lo sticky.
-    <div ref={outerRef} className="banner-agg-wrap pointer-events-none lg:sticky lg:top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6 overflow-x-clip">
+    <div ref={outerRef} className={`banner-agg-wrap ${className} pointer-events-none lg:sticky lg:top-[calc(var(--hdr-h,64px)-15px)] z-40 mt-6 overflow-x-clip`}>
       {/* Senza sfondo (21.10.2026): la cornice ora e' larga quanto il banner e uno sfondo pieno
           copriva la foto dell'articolo accanto. Clic solo sulla cornice, non sull'area vuota.
           origin alto-sinistra per ancorare l'angolo durante la morph. */}

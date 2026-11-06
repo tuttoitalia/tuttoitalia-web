@@ -543,8 +543,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {/* ===== Banner leaderboard sotto la foto: si AGGANCIA sotto al menu fisso,
               alzato di 15px, e si rimpicciolisce fino al 50% verso il centro
               seguendo lo scroll (vedi BannerAgganciato) ===== */}
-      <BannerAgganciato>
-        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed />
+      {/* Sul telefono questo banner scende sotto il riquadro «In breve» (Cirano, 06.11.2026): qui resta solo da
+          1024 px in su. lazy: lo spazio nascosto non chiede nulla all'ad-server e non conta impressioni. */}
+      <BannerAgganciato className="hidden lg:block">
+        <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed lazy />
       </BannerAgganciato>
 
       {/* ===== Video (se presente) ===== */}
@@ -667,6 +669,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   <p className="m-0 font-sans font-medium text-[17px] leading-[1.55] sm:text-[18.5px] text-[#10291c] dark:text-ink">{inBreve}</p>
                 </div>
               )}
+              {/* telefono e tablet: il banner di testa dell'articolo arriva qui, dopo «In breve» (06.11.2026) */}
+              <div className="lg:hidden mb-8 w-full">
+                <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed lazy />
+              </div>
               {a.body && corpoConBanner(a.body, a.lang)}
 
               {galleria.length > 0 && (
