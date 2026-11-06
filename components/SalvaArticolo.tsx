@@ -7,11 +7,11 @@ import { apriAccesso } from '@/lib/community'
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 type Lang = 'it' | 'de' | 'fr' | 'en'
 
-const T: Record<Lang, { salva: string; salvato: string }> = {
-  it: { salva: 'Salva articolo', salvato: 'Salvato' },
-  de: { salva: 'Artikel speichern', salvato: 'Gespeichert' },
-  fr: { salva: 'Enregistrer l\'article', salvato: 'Enregistré' },
-  en: { salva: 'Save article', salvato: 'Saved' },
+const T: Record<Lang, { salva: string; salvato: string; breve: string }> = {
+  it: { salva: 'Salva articolo', salvato: 'Salvato', breve: 'Salva' },
+  de: { salva: 'Artikel speichern', salvato: 'Gespeichert', breve: 'Speichern' },
+  fr: { salva: 'Enregistrer l\'article', salvato: 'Enregistré', breve: 'Enregistrer' },
+  en: { salva: 'Save article', salvato: 'Saved', breve: 'Save' },
 }
 
 // Chi tocca «Salva» senza account: si apre il popup Area membri (components/AccessoModale.tsx)
@@ -37,7 +37,8 @@ function Bookmark({ filled }: { filled: boolean }) {
 }
 
 // `etichetta`: testo del pulsante al posto di "Salva articolo" (le lettere dei lettori non sono articoli)
-export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta }: { slug: string; titolo?: string; url?: string; foto?: string; lang: string; etichetta?: string }) {
+// `compatto`: quarto bottone della barra Condividi / WhatsApp / Copia link / Salva (components/articolo/AzioniArticolo.tsx)
+export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta, compatto }: { slug: string; titolo?: string; url?: string; foto?: string; lang: string; etichetta?: string; compatto?: boolean }) {
   const t = T[(['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang]
   const [loggato, setLoggato] = useState(false)
   const [salvato, setSalvato] = useState(false)
@@ -95,6 +96,16 @@ export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta
     } catch { setSalvato(prima) } finally { setBusy(false) }
   }
 
+  if (compatto) {
+    const on = salvato && loggato
+    return (
+      <button type="button" onClick={toggle} disabled={busy} aria-pressed={on} aria-label={on ? t.salvato : (etichetta || t.salva)}
+        className={`flex flex-col items-center justify-center gap-1.5 rounded-[14px] border px-1 pb-2 pt-2.5 font-sans text-[12px] font-semibold leading-tight transition-colors ${on ? 'border-ink bg-ink text-page' : 'border-line bg-card text-ink'}`}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+        {on ? t.salvato : t.breve}
+      </button>
+    )
+  }
   return (
     <div className="inline-flex flex-col items-start gap-1">
       <button type="button" onClick={toggle} disabled={busy} aria-pressed={salvato}

@@ -7,6 +7,7 @@ import { tagVisibili } from '@/lib/tag'
 import { eventiPathL } from '@/lib/eventi-i18n'
 import { posizioneVerticale, stileFoto, stileFotoCentrata } from '@/lib/foto-focus'
 import PulsantiApertura from '@/components/articolo/PulsantiApertura'
+import AzioniArticolo from '@/components/articolo/AzioniArticolo'
 import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
 import InvitoArticolo from '@/components/membership/InvitoArticolo'
@@ -235,6 +236,7 @@ const CONTINUA: Record<string, string> = {
   it: 'Continua con la lettura', de: 'Weiterlesen', fr: 'Continuez la lecture', en: 'Continue reading',
 }
 // "In collaborazione con <cliente>" sugli articoli a pagamento (campo del gestionale)
+const MIN_LETTURA: Record<string, string> = { it: 'min di lettura', de: 'Min. Lesezeit', fr: 'min de lecture', en: 'min read' }
 const IN_COLLABORAZIONE: Record<string, string> = { it: 'In collaborazione con', de: 'In Zusammenarbeit mit', fr: 'En collaboration avec', en: 'In collaboration with' }
 const TAG_T: Record<string, string> = { it: 'Argomenti', de: 'Themen', fr: 'Sujets', en: 'Topics' }
 
@@ -568,7 +570,21 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           {/* aside autore: alta quanto la riga (self-stretch) cosi' il box evento/prodotto
               qui sotto puo' restare agganciato mentre si legge, fino alla fine dell'articolo */}
           <aside className="mb-8 lg:mb-0 lg:self-stretch">
-            <div className="flex lg:flex-col items-center lg:items-start gap-4">
+            {/* Telefono e tablet (Cirano, 06.11.2026, simulazione «Autore e azioni» versione 1): autore piccolo su
+                una riga e quattro bottoni uguali. Da 1024 px in su resta la colonna di sempre qui sotto. */}
+            <div className="lg:hidden">
+              <div className="flex items-center gap-3">
+                {avatar(44, 'text-[15px]')}
+                <div className="min-w-0 font-sans">
+                  {autoreUrl
+                    ? <Link href={autoreUrl} className="block text-[15px] font-bold text-ink">{autore}</Link>
+                    : <div className="text-[15px] font-bold text-ink">{autore}</div>}
+                  <div className="mt-0.5 text-[13px] text-meta">{fmtData(a.date, a.lang)}{lettera ? '' : ` · ${minutiLettura} ${MIN_LETTURA[a.lang] || MIN_LETTURA.it}`}</div>
+                </div>
+              </div>
+              <AzioniArticolo lang={a.lang} titolo={a.title} link={linkBreveSito('n', a.id)} slug={a.slug} url={shareUrl} foto={a.image || undefined} etichettaSalva={lettera ? tl.salva : undefined} />
+            </div>
+            <div className="hidden lg:flex lg:flex-col items-center lg:items-start gap-4">
               {avatar(65, 'text-[20px]')}
               <div>
                 <div className="meta-text">{lettera ? tl.inviataDa : SCRITTO_DA[a.lang]}</div>
@@ -581,7 +597,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               </div>
             </div>
             {/* share */}
-            <div className="flex gap-2 mt-5">
+            <div className="hidden lg:flex gap-2 mt-5">
               <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" aria-label="Condividi su LinkedIn"
                 className="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink hover:border-ink">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z" /></svg>
@@ -596,9 +612,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               </a>
             </div>
             {/* link breve, da copiare e mandare su WhatsApp */}
-            <LinkBreve url={linkBreveSito('n', a.id)} lang={a.lang} className="mt-5" />
+            <div className="hidden lg:block"><LinkBreve url={linkBreveSito('n', a.id)} lang={a.lang} className="mt-5" /></div>
             {/* salva articolo nell'area membri */}
-            <div className="mt-5">
+            <div className="mt-5 hidden lg:block">
               <SalvaArticolo slug={a.slug} titolo={a.title} url={shareUrl} foto={a.image || undefined} lang={a.lang} etichetta={lettera ? tl.salva : undefined} />
             </div>
             {/* box evento (prevendita) o prodotto (acquista), scelto nel gestionale:

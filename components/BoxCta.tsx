@@ -64,7 +64,33 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
   return (
     <>
     {mobile && <BigliettiMobile eventi={[mobile]} lang={lang} titolo={titolo || ''} mp={!!ev?.mediaPartner} etichetta={t.evento} />}
-    <div className={`${mobile ? 'hidden lg:block ' : ''}${ev?.mediaPartner ? 'w-fit' : 'w-[240px]'} shrink-0 rounded-xl border border-line bg-card p-4 font-sans`}>
+    {/* Telefono e tablet, senza data (prodotto, servizio): card larga con la fascia rossa a sinistra
+        (Cirano, 06.11.2026, simulazione «Autore e azioni» versione 1) */}
+    {!mobile && (
+      <div className="lg:hidden flex w-full overflow-hidden rounded-[18px] border border-line bg-card font-sans">
+        <div className="flex w-[84px] flex-none items-center justify-center bg-primary text-white">
+          {box.tipo === 'evento'
+            ? <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z" /><path d="M13 6v2M13 11v2M13 16v2" /></svg>
+            : <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="9" cy="20" r="1.4" /><circle cx="18" cy="20" r="1.4" /><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 2-1.5L21 8H6" /></svg>}
+        </div>
+        <div className="min-w-0 flex-1 px-3.5 py-3">
+          <div className="text-[10.5px] font-extrabold uppercase tracking-[.14em] text-primary">{box.tipo === 'evento' ? t.evento : t.prodotto}</div>
+          {titolo && <div className="mt-1 font-cooper text-[17px] font-bold leading-[1.2] text-ink">{titolo}</div>}
+          {box.testo && <p className="mt-0.5 text-[13.5px] leading-snug text-corpo">{box.testo}</p>}
+          <div className="mt-2.5 flex items-center justify-between gap-2">
+            {prezzo ? <span className="text-[15px] font-extrabold text-ink">{prezzo}</span> : <span />}
+            {soldOut ? (
+              <span className="rounded-xl border border-line px-3 py-1.5 text-[13px] font-semibold text-adlabel">{t.soldOut}</span>
+            ) : (scheda || url) && (
+              <a {...vaiA(scheda, url)} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-[13.5px] font-bold text-white hover:opacity-90">
+                {box.tipo === 'evento' ? <IcoBiglietto /> : <IcoCarrello />}{etichetta}
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
+    <div className={`hidden lg:block ${ev?.mediaPartner ? 'w-fit' : 'w-[240px]'} shrink-0 rounded-xl border border-line bg-card p-4 font-sans`}>
       <div className={ev?.mediaPartner ? 'w-0 min-w-full' : undefined}>
       <div className="uppercase-cat !no-underline text-adlabel text-[11px]">{box.tipo === 'evento' ? t.evento : t.prodotto}</div>
       {titolo && <div className="font-cooper font-bold text-[17px] leading-[21px] text-ink mt-2">{titolo}</div>}
