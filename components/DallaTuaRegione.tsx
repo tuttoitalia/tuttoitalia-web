@@ -196,6 +196,20 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
     return () => { annulla = true }
   }, [lang])
 
+  // Notizie che la pagina mostra gia' fuori dalla fascia (apertura, Ultime News, rubriche in fondo...):
+  // la fascia le salta, cosi' nessuna notizia esce due volte (Cirano, 06.11.2026). Le card della fascia
+  // ruotano nel browser, quindi il controllo si fa qui, sui link presenti nella pagina.
+  const [altrove, setAltrove] = useState<Set<string>>(() => new Set())
+  useEffect(() => {
+    const s = new Set<string>()
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="/news/"]').forEach(a => {
+      if (a.closest('.zona-band')) return
+      const m = a.getAttribute('href')?.match(/\/news\/([^/?#]+)/)
+      if (m) s.add(decodeURIComponent(m[1]))
+    })
+    if (s.size) setAltrove(s)
+  }, [])
+
   // Pannello del selettore: si chiude con un clic fuori o con Esc.
   useEffect(() => {
     if (!apri) return
@@ -238,7 +252,8 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
   return (
     <>
       {[...ZONE, 'italia' as const].map(zona => {
-        const lista = perZona[zona] || []
+        // mai una notizia che la pagina mostra gia' altrove, sopra o sotto (Cirano, 06.11.2026)
+        const lista = (perZona[zona] || []).filter(c => !altrove.has(c.slug))
         const fisse = lista.filter(c => c.evidenza === 'fissa').slice(0, quante)
         const inRotazione = lista.filter(c => c.evidenza === 'rotazione')
         // le scelte in rotazione stanno in testa al gruppo da cui si pesca, cosi' girano sempre
