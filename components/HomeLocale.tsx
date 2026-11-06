@@ -363,7 +363,6 @@ function ConsiglioHome({ a, lang }: { a: Articolo; lang: Lang }) {
   // Nel blocco Special le teste stanno in alto: non far scendere il ritaglio oltre il 45% della
   // foto, altrimenti taglia le facce (Cirano, 03.11.2026). Si limita solo la Y dell'object-position.
   const posSpeciale = m?.pos ? (() => { const p = m.pos.objectPosition.split(/\s+/); if (p[1]) { const y = parseFloat(p[1]); if (!isNaN(y) && y > 45) p[1] = '45%' } return { objectPosition: p.join(' ') } })() : undefined
-  const data = a.date ? new Date(`${a.date.slice(0, 10)}T12:00:00`).toLocaleDateString(c.locale, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
   const rub = a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')
   return (
     <section aria-label={c.eti} className="mt-10">
@@ -373,7 +372,7 @@ function ConsiglioHome({ a, lang }: { a: Articolo; lang: Lang }) {
           ? /* eslint-disable-next-line @next/next/no-img-element */ <img {...imgProps(m.src, '(min-width: 640px) 260px, 92vw', [320, 640])} alt="" loading="lazy" className="w-full aspect-[4/3] sm:aspect-auto sm:w-[260px] sm:h-[160px] rounded-[14px] object-cover bg-line/50 flex-none" style={posSpeciale} />
           : <span className="w-full aspect-[4/3] sm:aspect-auto sm:w-[260px] sm:h-[160px] rounded-[14px] bg-line/50 flex-none" />}
         <span className="flex-[1_1_320px] min-w-0">
-          <span className="block font-sans text-[12px] font-bold uppercase tracking-[.08em] text-primary">{[rub, data].filter(Boolean).join(' · ')}</span>
+          <span className="block font-sans text-[12px] font-bold uppercase tracking-[.08em] text-primary">{rub /* senza data (Cirano, 06.11.2026) */}</span>
           <span className="block mt-2 font-cooper font-bold text-ink text-[21px] sm:text-[27px] leading-tight group-hover:underline decoration-line underline-offset-4">{a.title}</span>
           <span className="mt-3.5 flex flex-wrap items-center gap-3.5">
             <span className="inline-flex items-center rounded-full bg-[#0a7343] text-white font-sans font-semibold text-[15px] px-5 py-2.5">{c.leggi} →</span>
