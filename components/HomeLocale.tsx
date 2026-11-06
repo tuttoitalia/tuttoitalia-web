@@ -271,7 +271,7 @@ function SezioneRighe({ titolo, href, tutte, articoli, grande, lang }: { titolo:
 // Cirano 03.11.2026, simulazione «Sport 2»); senza, da bordo a bordo come in home.
 // suChiaro: la notizia sta su fondo chiaro (seconda «News in evidenza» della home); la prima resta sul nero
 // perche' continua nella fascia scura «Video della settimana» subito sotto
-export function FullscreenHero({ a, label, lang, riquadro, suChiaro }: { a: Articolo; label: string; lang: Lang; riquadro?: boolean; suChiaro?: boolean }) {
+export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }: { a: Articolo; label: string; lang: Lang; riquadro?: boolean; suChiaro?: boolean; posTitolo?: { x: number; y: number } }) {
   const img = a.image || a.thumb
   if (!img) return null
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
@@ -280,16 +280,23 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro }: { a: Arti
   // sito nel gestionale (Cirano, 06.11.2026): foto centrata a copertura, sfumatura scura dal basso,
   // etichetta piccola in maiuscolo in alto, titolo grande in basso. Niente targhetta gialla,
   // rubrica, autore e «Leggi l'articolo».
+  // Dal 06.11.2026 (Cirano, simulazione «A tutto schermo»): la COPERTINA dell'articolo come nell'anteprima
+  // della Regia (prima la foto grande, con loghi e scritte), scritta «In evidenza» tradotta, titolo in Inter.
+  // posTitolo: il titolo spostato col mouse nella Regia, in % della scheda (da 640 px in su; sul telefono
+  // resta in basso, dove si legge).
   if (riquadro) {
+    const foto = a.thumb || a.image!
+    const pos = posTitolo ? { x: Math.max(0, Math.min(60, posTitolo.x)), y: Math.max(0, Math.min(85, posTitolo.y)) } : null
     return (
       <section className="container-tt">
-        <Link href={`/news/${a.slug}`} className="group block relative rounded-xl overflow-hidden bg-night min-h-[220px] p-5 zoom-foto">
+        <Link href={`/news/${a.slug}`} className={`group block relative rounded-xl overflow-hidden bg-night min-h-[220px] p-5 zoom-foto ${pos ? 'sm:h-[220px]' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...imgProps(img, '(min-width: 1320px) 1260px, 100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-center" />
+          <img {...imgProps(foto, '(min-width: 1320px) 1260px, 100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover object-center" />
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(0deg,rgba(20,18,15,.85),rgba(20,18,15,.15))' }} />
-          <div className="relative z-10">
-            <span className="block font-sans text-[11px] font-bold uppercase tracking-wider text-white/85">{label}</span>
-            <h2 className="font-cooper font-bold text-[26px] lg:text-[32px] tracking-[-.02em] text-white mt-16 max-w-3xl leading-[1.1] [text-wrap:balance]">{a.title}</h2>
+          <div className="relative z-10 sm:static">
+            <span className="relative block font-sans text-[11px] font-bold uppercase tracking-wider text-white/85">{label}</span>
+            <h2 className={`font-extrabold text-[26px] lg:text-[32px] tracking-[-.02em] text-white mt-16 max-w-3xl leading-[1.1] ${pos ? 'sm:absolute sm:mt-0 sm:max-w-[61%] sm:left-[var(--tx)] sm:top-[var(--ty)]' : 'relative'}`}
+              style={{ fontFamily: 'Inter, var(--font-roboto), Roboto, Arial, sans-serif', ...(pos ? { ['--tx' as string]: `${pos.x}%`, ['--ty' as string]: `${pos.y}%` } : {}) } as React.CSSProperties}>{a.title}</h2>
           </div>
         </Link>
       </section>

@@ -251,7 +251,8 @@ export function homeEventi(): HomeEventi {
   }
 }
 
-export type SchermoRubrica = { slug: string; fino?: string | null }
+// tx, ty: posizione del titolo sulla foto, in % della scheda (spostato col mouse nella Regia, 06.11.2026)
+export type SchermoRubrica = { slug: string; fino?: string | null; tx?: number | null; ty?: number | null }
 export function schermoRubrica(rubricaIt: string): SchermoRubrica | null {
   const v = (I as { rubricaSchermo?: Record<string, SchermoRubrica> }).rubricaSchermo?.[rubricaIt]
   if (!v || typeof v.slug !== 'string' || !v.slug) return null
