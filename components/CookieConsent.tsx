@@ -100,6 +100,23 @@ function avviaStatistiche(pubblicitaOk: boolean) {
   if (document.readyState === 'complete') dopoIlCarico(); else window.addEventListener('load', dopoIlCarico, { once: true })
   // piu' codici separati da virgola: sul vecchio Webflow erano due, si tengono entrambi
   for (const id of codiciGA) gtag('config', id)
+  misuraClicInterni(gtag)
+}
+
+// Clic sui link interni (06.11.2026): evento «clic_interno» con link_url e link_text (dimensioni di
+// serie di GA4) e zona = data-zona del contenitore più vicino, altrimenti testata/menu/piede/colonna/pagina.
+// Il gestionale li mostra in /admin/statistiche. I link esterni li conta già Google (outbound).
+function misuraClicInterni(gtag: Gtag) {
+  document.addEventListener('click', ev => {
+    const a = (ev.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+    if (!a || a.origin !== location.origin) return
+    const zonaEl = a.closest('[data-zona]') as HTMLElement | null
+    const primaPagina = /^\/((de|fr|en)\/?)?$/.test(location.pathname)
+    const zona = zonaEl?.dataset.zona
+      || (a.closest('header') ? 'testata' : a.closest('nav') ? 'menu' : a.closest('footer') ? 'piede' : a.closest('aside') ? 'colonna' : primaPagina ? 'prima-pagina' : 'pagina')
+    const testo = (a.getAttribute('aria-label') || a.textContent || (a.querySelector('img') as HTMLImageElement | null)?.alt || '').replace(/\s+/g, ' ').trim().slice(0, 100)
+    gtag('event', 'clic_interno', { link_url: a.pathname, link_text: testo, zona })
+  }, { capture: true, passive: true })
 }
 
 // Dopo "Accetta": pubblicita' personalizzata + AdSense.
