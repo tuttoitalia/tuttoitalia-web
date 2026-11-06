@@ -63,14 +63,24 @@ Regole:
 - Mai la virgola prima di e, ed, und, and, et.
 - seo_titolo (titolo per Google) resta sotto i 60 caratteri, meta (meta description) sotto i 155 e finisce col punto.
 - Un campo assente nell'input non va nell'output.
-Rispondi SOLO con un oggetto JSON: {${verso.map(l => `"${l}":{...}`).join(',')}}, con gli stessi nomi di campo dell'input.`
+Rispondi con un oggetto JSON, una voce per lingua, con gli stessi nomi di campo dell'input.`
+
+// Le traduzioni arrivano in JSON vincolato a uno schema (structured output, 06.11.2026): sempre valido anche con
+// descrizioni lunghe piene di virgolette e caporali, che nel testo libero rompevano JSON.parse.
+const schemaLingua = {
+  type: 'object',
+  properties: { titolo: { type: 'string' }, descrizione: { type: 'string' }, seo_titolo: { type: 'string' }, meta: { type: 'string' } },
+  required: ['titolo'],
+  additionalProperties: false,
+}
 
 async function traduci(g, verso) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': E.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: MODELLO, max_tokens: 4000, system: istruzioni(verso),
+      model: MODELLO, max_tokens: 8000, system: istruzioni(verso),
+      output_config: { format: { type: 'json_schema', schema: { type: 'object', properties: Object.fromEntries(verso.map(l => [l, schemaLingua])), required: verso, additionalProperties: false } } },
       messages: [{ role: 'user', content: JSON.stringify(campi(g)) }],
     }),
   })
@@ -78,7 +88,7 @@ async function traduci(g, verso) {
   const d = await r.json()
   const testo = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('')
   const m = testo.match(/\{[\s\S]*\}/)
-  if (!m) throw new Error('risposta senza JSON')
+  if (!m) throw new Error(`risposta senza JSON (${d.stop_reason || '?'})`)
   return JSON.parse(m[0])
 }
 
