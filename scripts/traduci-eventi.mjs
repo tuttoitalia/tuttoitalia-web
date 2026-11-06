@@ -116,7 +116,8 @@ async function traduci(campi) {
       model: MODELLO,
       max_tokens: 16000,
       thinking: { type: 'between_tools' },
-      system: ISTRUZIONI,
+      // prompt caching: le istruzioni sono uguali per ogni elemento del ciclo, dal secondo in poi si rileggono dalla cache (0,1x)
+      system: [{ type: 'text', text: ISTRUZIONI, cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: JSON.stringify(campi) }],
     }),
   })

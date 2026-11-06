@@ -107,7 +107,8 @@ async function traduci(campi, da) {
       model: MODELLO,
       max_tokens: 16000,
       thinking: { type: 'between_tools' },
-      system: istruzioni(da, verso),
+      // prompt caching: con la stessa lingua di partenza (quasi sempre it) le istruzioni sono identiche a ogni offerta del ciclo
+      system: [{ type: 'text', text: istruzioni(da, verso), cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: JSON.stringify(campi) }],
     }),
   })

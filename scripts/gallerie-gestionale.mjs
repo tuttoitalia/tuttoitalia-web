@@ -80,7 +80,9 @@ async function traduci(g, verso) {
     method: 'POST',
     headers: { 'x-api-key': E.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
-      model: MODELLO, max_tokens: 8000, system: istruzioni(verso),
+      model: MODELLO, max_tokens: 8000,
+      // prompt caching: con le stesse lingue mancanti (di solito tutte e tre) le istruzioni sono identiche a ogni galleria del ciclo
+      system: [{ type: 'text', text: istruzioni(verso), cache_control: { type: 'ephemeral' } }],
       output_config: { format: { type: 'json_schema', schema: { type: 'object', properties: Object.fromEntries(verso.map(l => [l, schemaLingua])), required: verso, additionalProperties: false } } },
       messages: [{ role: 'user', content: JSON.stringify(campi(g)) }],
     }),
