@@ -16,7 +16,7 @@ import { comuneUfficiale } from '@/lib/nomi-comuni'
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
 // pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
 // evidenza: scelta nella Regia del sito, 'fissa' (sempre visibile, in testa) o 'rotazione' (sempre fra quelle che girano).
-export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; riserva?: boolean; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; zoom?: number | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
+export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; zoom?: number | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -196,20 +196,6 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
     return () => { annulla = true }
   }, [lang])
 
-  // Notizie che la pagina mostra gia' fuori dalla fascia (apertura, Ultime News, rubriche in fondo...):
-  // la fascia le salta, cosi' nessuna notizia esce due volte (Cirano, 06.11.2026). Le card della fascia
-  // ruotano nel browser, quindi il controllo si fa qui, sui link presenti nella pagina.
-  const [altrove, setAltrove] = useState<Set<string>>(() => new Set())
-  useEffect(() => {
-    const s = new Set<string>()
-    document.querySelectorAll<HTMLAnchorElement>('a[href*="/news/"]').forEach(a => {
-      if (a.closest('.zona-band')) return
-      const m = a.getAttribute('href')?.match(/\/news\/([^/?#]+)/)
-      if (m) s.add(decodeURIComponent(m[1]))
-    })
-    if (s.size) setAltrove(s)
-  }, [])
-
   // Pannello del selettore: si chiude con un clic fuori o con Esc.
   useEffect(() => {
     if (!apri) return
@@ -252,12 +238,9 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
   return (
     <>
       {[...ZONE, 'italia' as const].map(zona => {
-        // mai una notizia che la pagina mostra gia' altrove, sopra o sotto (Cirano, 06.11.2026)
-        const tutte = (perZona[zona] || []).filter(c => !altrove.has(c.slug))
-        // Riserva (06.11.2026): notizie locali meno recenti che entrano solo se, tolte quelle gia' in pagina,
-        // le recenti non bastano a riempire la fascia (prima ne restavano 2 su 4).
-        const base = tutte.filter(c => !c.riserva)
-        const lista = base.length >= quante ? base : [...base, ...tutte.filter(c => c.riserva).slice(0, quante - base.length)]
+        // Mai le notizie della prima pagina: le toglie gia' HomeLocale (inPrimaPagina). Il resto della home
+        // (video, rubriche in fondo) puo' ripetere le notizie della fascia (Cirano, 06.11.2026).
+        const lista = perZona[zona] || []
         const fisse = lista.filter(c => c.evidenza === 'fissa').slice(0, quante)
         const inRotazione = lista.filter(c => c.evidenza === 'rotazione')
         // le scelte in rotazione stanno in testa al gruppo da cui si pesca, cosi' girano sempre

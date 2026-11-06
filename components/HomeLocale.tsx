@@ -425,8 +425,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Fascia «Dalla tua regione»: notizie della macrozona del visitatore (risolta nel browser).
   // Mai le stesse della prima pagina (featured, Ultime News, sidebar, hero in evidenza):
   // si prendono le successive notizie locali non ancora mostrate.
-  // Una notizia esce UNA volta sola nella pagina, su telefono e computer (Cirano, 06.11.2026): vale anche per
-  // quelle con la zona scelta nel gestionale e per quelle fissate nella Regia, che prima passavano lo stesso.
+  // Regola (Cirano, 06.11.2026): una notizia non sta MAI insieme in prima pagina e nella fascia, su telefono e
+  // computer, nemmeno con la zona scelta nel gestionale o fissata nella Regia. Il resto della home (video,
+  // cinema, rubriche in fondo) invece puo' ripetere le notizie gia' uscite sopra.
   const inPrimaPagina = new Set<string>([featured, hero1, hero2, consiglio, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
   // Prossimi eventi in Svizzera per il riquadro sopra «Ultime News» (telefono): qualcuno in piu',
   // il browser toglie quelli gia' passati dopo la build. Senza descrizione: non serve alla riga.
@@ -464,8 +465,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       .filter(a => !inPrimaPagina.has(a.slug))
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
-    const vecchie = scegli(365).filter(a => !visti.has(a.slug))
-    const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...vecchie]
+    const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
     // Il triplo delle notizie da mostrare: con una posizione scelta dal lettore il componente
     // mette prima le piu' vicine (si vedono comunque solo Q.regione).
     // almeno 15: la fascia ruota a ogni visita pescando fra le ultime 15 (schermo largo) o 7 (telefono)
@@ -478,38 +478,25 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     }).filter(Boolean) as { a: Articolo; modo: 'fissa' | 'rotazione' }[]
     const gia = new Set(scelte.map(x => x.a.slug))
     const auto = tutte.filter(a => !gia.has(a.slug)).slice(0, Math.max(15, Q.regione * 3))
-    // Riserva: il browser toglie dalla fascia le notizie gia' presenti piu' sotto (rubriche, video...);
-    // queste meno recenti riempiono i posti rimasti vuoti, solo se servono (DallaTuaRegione).
-    const inLista = new Set([...gia, ...auto.map(a => a.slug)])
-    const riserva = vecchie.filter(a => !inLista.has(a.slug)).slice(0, Q.regione * 2)
     return [
       ...scelte.map(x => ({ ...slimCard(x.a), evidenza: x.modo })),
       ...auto.map(slimCard),
-      ...riserva.map(a => ({ ...slimCard(a), riserva: true })),
     ]
   }
   // Chi si collega dall'Italia non vede mai una zona svizzera: solo notizie sull'Italia, o niente.
   const perZona = { italiana: locali('italiana'), francese: locali('francese'), tedesca: locali('tedesca'), italia: locali('italia') } as Record<ZonaFascia, CardRegione[]>
 
-  const video = videoHome(lang, { settimana: Q.videoSettimana, mese: Q.videoMese, altri: Q.video }).filter(a => !inPrimaPagina.has(a.slug))
+  const video = videoHome(lang, { settimana: Q.videoSettimana, mese: Q.videoMese, altri: Q.video })
   // Rubriche in home: quelle scelte nel gestionale (in quell'ordine); se non
   // ne e' stata scelta nessuna, restano le tre con piu' articoli.
   const blocchi = blocchiHome()
   const scelte = rubricheHome(lang)
   const automatiche = categoriePrincipali(lang, 3)
-  const sezioniTutte = (scelte.length
+  const sezioni = (scelte.length
     ? scelte.map(slug => automatiche.find(x => x.cat.slug === slug) ?? sezioneDaSlug(slug, lang)).filter(Boolean) as typeof automatiche
     : automatiche
-  )
-  const cinemaArts = arts.filter(a => a.category_slug === CINEMA_SLUG[lang] && !inPrimaPagina.has(a.slug) && !video.some(v => v.slug === a.slug)).slice(0, Q.cinema)
-  // Rubriche in fondo: niente appuntamenti gia' passati e niente notizie gia' uscite piu' su (prima pagina,
-  // video, cinema) o in una rubrica precedente
-  const giaUsciti = new Set<string>([...inPrimaPagina, ...video.map(a => a.slug), ...cinemaArts.map(a => a.slug)])
-  const sezioni = sezioniTutte.map(x => {
-    const articoli = x.articoli.filter(a => !a.scaduto && !giaUsciti.has(a.slug))
-    articoli.slice(0, Q.rubrica).forEach(a => giaUsciti.add(a.slug))
-    return { ...x, articoli }
-  })
+  ).map(x => ({ ...x, articoli: x.articoli.filter(a => !a.scaduto) })) // niente appuntamenti gia' passati in home
+  const cinemaArts = arts.filter(a => a.category_slug === CINEMA_SLUG[lang]).slice(0, Q.cinema)
 
   return (
     <div>
