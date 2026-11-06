@@ -329,7 +329,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   // con rubrica, titolo, sottotitolo e i bottoni Leggi / Foto / Video; sotto, l'articolo su fondo bianco
   // (di notte resta il tema scuro del sito). Da 640 px in su la pagina resta quella di sempre.
   // Non per le lettere dei lettori, gli articoli senza foto grande e quelli che aprono con il video.
-  const heroMobile = !!a.image && doveVideo !== 'apertura' && !lettera
+  // Foto dell'apertura sul telefono (Cirano, 06.11.2026): la copertina, non piu' la foto grande; nel gestionale
+  // («Sul cellulare» > «Articolo sul telefono») le si puo' dare una foto sua, un punto e un ingrandimento.
+  const fotoMob = conFotoPosto(a, 'articolo_m')
+  const srcMob = fotoMob.thumb || a.image
+  const posMob = posManuale(a, 'articolo_m') || stileFotoCentrata(fotoMob.thumb ? fotoMob.focus_thumb : a.focus_image, 0.69)?.objectPosition || '50% 50%'
+  const heroMobile = !!srcMob && doveVideo !== 'apertura' && !lettera
   const minutiLettura = Math.max(1, Math.round((a.body || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200))
   // Altezza scelta nel gestionale (vince sul file foto-layout.json):
   //  - numero: altezza fissa su schermo largo (1440 px), su schermi piu' stretti in proporzione;
@@ -447,7 +452,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       {heroMobile && (
         <section className="sm:hidden relative overflow-hidden bg-[#0e0d0c] text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...imgProps(a.image!, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={stileFotoCentrata(a.focus_image, 0.62)} />
+          <img {...imgProps(srcMob!, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={conZoom(a, 'articolo_m', { objectPosition: posMob }, posMob)} />
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg,rgba(14,13,12,.12) 0%,rgba(14,13,12,0) 28%,rgba(14,13,12,.62) 60%,#0e0d0c 100%)' }} />
           <div className="relative z-10 flex min-h-[min(80svh,640px)] flex-col justify-end px-5 pb-5 pt-40">
             {a.category_name && a.category_slug && (

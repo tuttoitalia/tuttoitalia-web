@@ -13,12 +13,12 @@ const pixelUtili = (f: Focus | null | undefined, ratio: number) => (f && f.w && 
 type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'> & Partial<Pick<Articolo, 'card_focus' | 'foto_pos_y' | 'foto_posto' | 'foto_posto_focus' | 'foto_posti'>>
 
 /** Posti con il punto scelto a mano nella finestra «Foto e video» (foto_meta.posti, 02.11.2026). */
-export type PostoManuale = 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap'
+export type PostoManuale = 'articolo_m' | 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap'
 /** object-position scelto a mano per quel posto, se c'e': vince sul taglio automatico. */
 export const posManuale = (a: Partial<Pick<Articolo, 'foto_posti'>>, k: PostoManuale): string | null => a.foto_posti?.[k] || null
 
 /** Ingrandimento scelto con + e − nella finestra «Foto e video» (foto_meta.zoom_posti, 05.11.2026). */
-export type PostoZoom = 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag'
+export type PostoZoom = 'articolo_m' | 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag'
 export const zoomPosto = (a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom): number | null => {
   const z = Number(a.zoom_posti?.[k])
   // da 0,8 a 3: sotto 1 solo dove il gestionale lo permette (Continua con la lettura, 05.11.2026)
@@ -32,7 +32,8 @@ export function conZoom<T extends CSSProperties | undefined>(a: Partial<Pick<Art
   return { ...(stile || {}), scale: String(z), transformOrigin: pos || ((stile as CSSProperties | undefined)?.objectPosition as string) || '50% 50%' } as T
 }
 
-export type PostoFoto = 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'regione' | 'rubrica_ap' | 'un16' | 'un1'
+// articolo_m: la foto in cima alla notizia sul telefono (06.11.2026), di serie la copertina
+export type PostoFoto = 'articolo_m' | 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'regione' | 'rubrica_ap' | 'un16' | 'un1'
 
 // Foto scelta per ogni formato (gestionale, Foto e video): copertina di serie, oppure la hero o una foto
 // qualsiasi dell'articolo (02.11.2026). Miniatura, riga notizie e correlati seguono la foto delle card

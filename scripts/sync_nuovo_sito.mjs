@@ -157,7 +157,7 @@ function convert(r) {
         ['continua', r.foto_meta?.card?.foto_continua]]
       // Foto di un solo posto (foto_meta.foto_posti, 06.11.2026): vince sulle scelte di prima. Posto del
       // gestionale -> chiave del sito (lib/foto-card.ts sceltaPosto)
-      const SITO_DI = { apertura: 'apertura', regione: 'regione', riga: 'riga', mini: 'mini', card: 'correlati', continua: 'continua', rubrica: 'rubrica', rubrica_ap: 'rubrica_ap', tag: 'tag', un16: 'un16', un1: 'un1' }
+      const SITO_DI = { articolo_m: 'articolo_m', apertura: 'apertura', regione: 'regione', riga: 'riga', mini: 'mini', card: 'correlati', continua: 'continua', rubrica: 'rubrica', rubrica_ap: 'rubrica_ap', tag: 'tag', un16: 'un16', un1: 'un1' }
       for (const [k, v] of Object.entries(r.foto_meta?.foto_posti || {})) if (SITO_DI[k] && v) scelte.push([SITO_DI[k], v])
       for (const [k, v] of scelte) {
         const u = v === 'grande' ? r.foto_grande : (typeof v === 'string' && /^https:\/\//.test(v) ? v : null)
@@ -207,7 +207,7 @@ function convert(r) {
     ...(() => {
       const o = {}, n = v => Math.max(0, Math.min(100, Math.round(Number(v))))
       for (const [k, v] of Object.entries(r.foto_meta?.posti || {})) {
-        if (!['apertura', 'apertura_m', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap'].includes(k)) continue
+        if (!['articolo_m', 'apertura', 'apertura_m', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap'].includes(k)) continue
         if (v && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)) && v.x !== null && v.y !== null) o[k] = `${n(v.x)}% ${n(v.y)}%`
       }
       return Object.keys(o).length ? { foto_posti: o } : {}
@@ -217,7 +217,7 @@ function convert(r) {
     ...(() => {
       const o = {}
       for (const [k, v] of Object.entries(r.foto_meta?.zoom_posti || {})) {
-        if (!['apertura', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'rubrica', 'tag'].includes(k)) continue
+        if (!['articolo_m', 'apertura', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'rubrica', 'tag'].includes(k)) continue
         // anche sotto il 100% fino all'80% (Continua con la lettura, 05.11.2026)
         if (Number(v) > 0 && Number(v) !== 1) o[k] = Math.round(Math.max(0.8, Math.min(3, Number(v))) * 100) / 100
       }
