@@ -576,7 +576,9 @@ export function articoliConVideo(lang: Lang, n = 2): Articolo[] {
 export function videoHome(lang: Lang, q: { settimana: number; mese: number; altri: number }): Articolo[] {
   const conVideo = articoliByLang(lang).filter(a => a.video && (a.image || a.thumb))
   const di = (t: 'settimana' | 'mese' | 'evidenza') => conVideo.filter(a => a.video_settimana && (a.video_tipo || 'settimana') === t)
-  const resto = [...di('evidenza'), ...conVideo.filter(a => !a.video_settimana && !a.scaduto)]
+  // Solo i video scelti nell'editor (Video della settimana, del mese, In evidenza): un video segnato «No»
+  // non esce mai in home, nemmeno per riempire i posti liberi (Cirano, 08.11.2026)
+  const resto = di('evidenza')
   return [...di('settimana').slice(0, q.settimana), ...di('mese').slice(0, q.mese), ...resto].slice(0, q.settimana + q.mese + q.altri)
 }
 
