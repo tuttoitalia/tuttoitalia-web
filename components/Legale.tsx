@@ -141,7 +141,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
       <li><strong>Hosting e infrastruttura</strong>: Hostpoint (CH), Vercel (USA), Supabase, Oracle Cloud (Zurigo).</li>
       <li><strong>Invio e-mail e newsletter</strong>: Amazon SES (Francoforte, UE), Listmonk.</li>
       <li><strong>Produttività e comunicazione</strong>: Google Workspace.</li>
-      <li><strong>Statistiche</strong>: Google Analytics.</li>
+      <li><strong>Statistiche</strong>: Google Analytics; con il consenso anche Microsoft Clarity (mappe dei clic).</li>
       <li><strong>Pagamenti</strong> (dove previsti): Stripe.</li>
     </ul>
     <p>Non vendiamo i dati personali a terzi.</p>
@@ -155,6 +155,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Puoi chiedere in ogni momento accesso, rettifica, cancellazione o limitazione dei tuoi dati, opporti a un trattamento e revocare il consenso, scrivendo a <strong>administration@tuttoitalia.ch</strong>. Puoi inoltre rivolgerti all&apos;Incaricato federale della protezione dei dati e della trasparenza (IFPDT).</p>
     <h3>9. Cookie e Google Analytics</h3>
     <p>Il sito usa cookie tecnici necessari al funzionamento e Google Analytics per misurare in forma statistica l&apos;uso del sito. Google Analytics installa cookie e può trasferire dati a Google (anche negli USA); l&apos;indirizzo IP è trattato in forma abbreviata dove possibile. Puoi rifiutare questi cookie dal banner e disattivarli in ogni momento; per il funzionamento di base del sito non sono necessari.</p>
+    <p>Solo se clicchi «Accetta» usiamo anche Microsoft Clarity: registra in forma anonima clic, scorrimento e movimenti sulle pagine per capire come migliorare il sito. I testi che scrivi nei campi non vengono registrati. Clarity installa cookie e può trasferire dati a Microsoft (anche negli USA).</p>
     <h3>10. Modifiche</h3>
     <p>Possiamo aggiornare questa informativa; fa fede la versione pubblicata sul sito.</p>
   </>),
@@ -181,7 +182,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
       <li><strong>Hosting und Infrastruktur</strong>: Hostpoint (CH), Vercel (USA), Supabase, Oracle Cloud (Zürich).</li>
       <li><strong>E-Mail- und Newsletter-Versand</strong>: Amazon SES (Frankfurt, EU), Listmonk.</li>
       <li><strong>Produktivität und Kommunikation</strong>: Google Workspace.</li>
-      <li><strong>Statistik</strong>: Google Analytics.</li>
+      <li><strong>Statistik</strong>: Google Analytics; mit Einwilligung auch Microsoft Clarity (Klick-Heatmaps).</li>
       <li><strong>Zahlungen</strong> (sofern vorgesehen): Stripe.</li>
     </ul>
     <p>Wir verkaufen keine Personendaten an Dritte.</p>
@@ -195,6 +196,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Sie können jederzeit Auskunft, Berichtigung, Löschung oder Einschränkung verlangen, einer Bearbeitung widersprechen und Ihre Einwilligung widerrufen: <strong>administration@tuttoitalia.ch</strong>. Zudem können Sie sich an den Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) wenden.</p>
     <h3>9. Cookies und Google Analytics</h3>
     <p>Die Website verwendet technisch notwendige Cookies sowie Google Analytics zur statistischen Messung der Nutzung. Google Analytics setzt Cookies und kann Daten an Google (auch in die USA) übermitteln; die IP-Adresse wird wo möglich gekürzt verarbeitet. Sie können diese Cookies über den Banner ablehnen und jederzeit deaktivieren; für den Grundbetrieb der Website sind sie nicht erforderlich.</p>
+    <p>Nur wenn Sie auf «Akzeptieren» klicken, verwenden wir zusätzlich Microsoft Clarity: Es zeichnet Klicks, Scrollen und Bewegungen auf den Seiten anonym auf, damit wir die Website verbessern können. Texte, die Sie in Felder eingeben, werden nicht aufgezeichnet. Clarity setzt Cookies und kann Daten an Microsoft (auch in die USA) übermitteln.</p>
     <h3>10. Änderungen</h3>
     <p>Wir können diese Erklärung anpassen; massgebend ist die auf der Website veröffentlichte Fassung.</p>
   </>),
@@ -221,7 +223,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
       <li><strong>Hébergement et infrastructure</strong> : Hostpoint (CH), Vercel (USA), Supabase, Oracle Cloud (Zurich).</li>
       <li><strong>Envoi d&apos;e-mails et de newsletters</strong> : Amazon SES (Francfort, UE), Listmonk.</li>
       <li><strong>Productivité et communication</strong> : Google Workspace.</li>
-      <li><strong>Statistiques</strong> : Google Analytics.</li>
+      <li><strong>Statistiques</strong> : Google Analytics ; avec votre consentement aussi Microsoft Clarity (cartes des clics).</li>
       <li><strong>Paiements</strong> (le cas échéant) : Stripe.</li>
     </ul>
     <p>Nous ne vendons pas de données personnelles à des tiers.</p>
@@ -235,6 +237,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Vous pouvez à tout moment demander l&apos;accès, la rectification, l&apos;effacement ou la limitation, vous opposer à un traitement et révoquer votre consentement : <strong>administration@tuttoitalia.ch</strong>. Vous pouvez également vous adresser au Préposé fédéral à la protection des données et à la transparence (PFPDT).</p>
     <h3>9. Cookies et Google Analytics</h3>
     <p>Le site utilise des cookies techniques nécessaires ainsi que Google Analytics pour mesurer l&apos;utilisation du site de manière statistique. Google Analytics dépose des cookies et peut transférer des données à Google (y compris aux USA) ; l&apos;adresse IP est traitée sous forme abrégée lorsque c&apos;est possible. Vous pouvez refuser ces cookies via la bannière et les désactiver à tout moment ; ils ne sont pas nécessaires au fonctionnement de base du site.</p>
+    <p>Seulement si vous cliquez sur «Accepter», nous utilisons aussi Microsoft Clarity : il enregistre de façon anonyme les clics, le défilement et les mouvements sur les pages pour nous aider à améliorer le site. Les textes saisis dans les champs ne sont pas enregistrés. Clarity dépose des cookies et peut transférer des données à Microsoft (y compris aux USA).</p>
     <h3>10. Modifications</h3>
     <p>Nous pouvons mettre à jour cette déclaration ; la version publiée sur le site fait foi.</p>
   </>),
@@ -261,7 +264,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
       <li><strong>Hosting and infrastructure</strong>: Hostpoint (CH), Vercel (USA), Supabase, Oracle Cloud (Zurich).</li>
       <li><strong>Email and newsletter delivery</strong>: Amazon SES (Frankfurt, EU), Listmonk.</li>
       <li><strong>Productivity and communication</strong>: Google Workspace.</li>
-      <li><strong>Statistics</strong>: Google Analytics.</li>
+      <li><strong>Statistics</strong>: Google Analytics; with your consent also Microsoft Clarity (click heatmaps).</li>
       <li><strong>Payments</strong> (where applicable): Stripe.</li>
     </ul>
     <p>We do not sell personal data to third parties.</p>
@@ -275,6 +278,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>You may at any time request access, correction, deletion or restriction, object to processing and withdraw consent: <strong>administration@tuttoitalia.ch</strong>. You may also contact the Federal Data Protection and Information Commissioner (FDPIC).</p>
     <h3>9. Cookies and Google Analytics</h3>
     <p>The website uses technically necessary cookies as well as Google Analytics to measure site usage statistically. Google Analytics sets cookies and may transfer data to Google (including in the USA); the IP address is processed in truncated form where possible. You can refuse these cookies via the banner and disable them at any time; they are not required for the basic operation of the site.</p>
+    <p>Only if you click «Accept» do we also use Microsoft Clarity: it records clicks, scrolling and movements on the pages anonymously to help us improve the site. Text you type into fields is not recorded. Clarity sets cookies and may transfer data to Microsoft (including in the USA).</p>
     <h3>10. Changes</h3>
     <p>We may update this statement; the version published on the website prevails.</p>
   </>),

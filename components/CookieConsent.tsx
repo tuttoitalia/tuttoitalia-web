@@ -13,6 +13,9 @@ import { langFromPath, type Lang } from '@/lib/i18n'
 // Gli ID sono env-gated: senza ID non carica nulla.
 const GA = process.env.NEXT_PUBLIC_GA_ID
 const ADS = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
+// Microsoft Clarity (mappe dei clic e registrazioni anonime, 08.11.2026): parte SOLO dopo «Accetta».
+// L'ID del progetto e' pubblico (finisce nel sorgente di ogni pagina): vuoto = Clarity spento.
+const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID || ''
 
 type Testi = {
   titolo: string; intro: string; leggeTitolo: string; legge: string
@@ -24,7 +27,7 @@ const T: Record<Lang, Testi> = {
     titolo: 'Rispettiamo la tua privacy',
     intro: 'Su tuttoItalia.ch misuriamo in forma statistica quante persone leggono il sito e quali storie interessano di più: ci serve per migliorare il giornale e per presentarlo agli inserzionisti. I cookie pubblicitari, che servono a mostrarti inserzioni pertinenti e a sostenere la redazione, si attivano solo se dici di sì.',
     leggeTitolo: 'Cosa succede se accetti o no',
-    legge: 'Le statistiche di visita sono aggregate, con indirizzo IP abbreviato, e non servono a profilarti: la Legge federale svizzera sulla protezione dei dati (nLPD) le consente per interesse legittimo. La pubblicità personalizzata invece parte solo con il tuo consenso: con «Solo necessari» non attiviamo cookie pubblicitari e non condividiamo i tuoi dati con terze parti a fini di marketing.',
+    legge: 'Le statistiche di visita sono aggregate, con indirizzo IP abbreviato, e non servono a profilarti: la Legge federale svizzera sulla protezione dei dati (nLPD) le consente per interesse legittimo. La pubblicità personalizzata e le mappe anonime dei clic (Microsoft Clarity) partono invece solo con il tuo consenso: con «Solo necessari» non attiviamo cookie pubblicitari e non condividiamo i tuoi dati con terze parti a fini di marketing.',
     revocaTitolo: 'Puoi cambiare idea',
     revoca: 'Il consenso è facoltativo e revocabile in qualsiasi momento cancellando i cookie dal tuo browser. Puoi anche opporti alle statistiche con le impostazioni del browser. Rifiutare non limita in alcun modo la lettura degli articoli.',
     privacy: 'Leggi l’informativa completa sulla privacy',
@@ -34,7 +37,7 @@ const T: Record<Lang, Testi> = {
     titolo: 'Wir respektieren deine Privatsphäre',
     intro: 'Auf tuttoItalia.ch messen wir statistisch, wie viele Menschen die Seite lesen und welche Geschichten am meisten interessieren: So verbessern wir das Magazin und können es Werbekunden vorstellen. Werbe-Cookies, die dir passende Anzeigen zeigen und die Redaktion finanzieren, werden nur aktiviert, wenn du zustimmst.',
     leggeTitolo: 'Was passiert, wenn du zustimmst oder nicht',
-    legge: 'Die Besuchsstatistik ist zusammengefasst, mit gekürzter IP-Adresse, und dient nicht dazu, ein Profil von dir zu erstellen: Das Schweizer Datenschutzgesetz (revDSG) erlaubt sie aus berechtigtem Interesse. Personalisierte Werbung startet dagegen nur mit deiner Zustimmung: Mit «Nur notwendige» aktivieren wir keine Werbe-Cookies und geben deine Daten nicht zu Marketingzwecken an Dritte weiter.',
+    legge: 'Die Besuchsstatistik ist zusammengefasst, mit gekürzter IP-Adresse, und dient nicht dazu, ein Profil von dir zu erstellen: Das Schweizer Datenschutzgesetz (revDSG) erlaubt sie aus berechtigtem Interesse. Personalisierte Werbung und anonyme Klick-Heatmaps (Microsoft Clarity) starten dagegen nur mit deiner Zustimmung: Mit «Nur notwendige» aktivieren wir keine Werbe-Cookies und geben deine Daten nicht zu Marketingzwecken an Dritte weiter.',
     revocaTitolo: 'Du kannst es dir anders überlegen',
     revoca: 'Die Zustimmung ist freiwillig und jederzeit widerrufbar, indem du die Cookies in deinem Browser löschst. Der Statistik kannst du über die Browser-Einstellungen widersprechen. Eine Ablehnung schränkt das Lesen der Artikel in keiner Weise ein.',
     privacy: 'Vollständige Datenschutzerklärung lesen',
@@ -44,7 +47,7 @@ const T: Record<Lang, Testi> = {
     titolo: 'Nous respectons votre vie privée',
     intro: 'Sur tuttoItalia.ch, nous mesurons de façon statistique combien de personnes lisent le site et quelles histoires intéressent le plus: cela nous aide à améliorer le journal et à le présenter aux annonceurs. Les cookies publicitaires, qui servent à vous montrer des annonces pertinentes et à soutenir la rédaction, ne s’activent que si vous acceptez.',
     leggeTitolo: 'Ce qui se passe si vous acceptez ou non',
-    legge: 'Les statistiques de visite sont agrégées, avec une adresse IP raccourcie, et ne servent pas à vous profiler: la loi fédérale suisse sur la protection des données (nLPD) les permet au titre de l’intérêt légitime. La publicité personnalisée, elle, ne démarre qu’avec votre consentement: avec «Seulement nécessaires», nous n’activons aucun cookie publicitaire et ne partageons pas vos données avec des tiers à des fins de marketing.',
+    legge: 'Les statistiques de visite sont agrégées, avec une adresse IP raccourcie, et ne servent pas à vous profiler: la loi fédérale suisse sur la protection des données (nLPD) les permet au titre de l’intérêt légitime. La publicité personnalisée et les cartes anonymes des clics (Microsoft Clarity), elles, ne démarrent qu’avec votre consentement: avec «Seulement nécessaires», nous n’activons aucun cookie publicitaire et ne partageons pas vos données avec des tiers à des fins de marketing.',
     revocaTitolo: 'Vous pouvez changer d’avis',
     revoca: 'Le consentement est facultatif et révocable à tout moment en supprimant les cookies de votre navigateur. Vous pouvez aussi vous opposer aux statistiques via les réglages du navigateur. Le refus ne limite en rien la lecture des articles.',
     privacy: 'Lire la politique de confidentialité complète',
@@ -54,7 +57,7 @@ const T: Record<Lang, Testi> = {
     titolo: 'We respect your privacy',
     intro: 'On tuttoItalia.ch we measure, in statistical form, how many people read the site and which stories interest them most: it helps us improve the magazine and present it to advertisers. Advertising cookies, which show you relevant ads and support the newsroom, are activated only if you say yes.',
     leggeTitolo: 'What happens if you accept or not',
-    legge: 'Visit statistics are aggregated, with a shortened IP address, and are not used to profile you: Switzerland’s Federal Act on Data Protection (revFADP) allows them on the basis of legitimate interest. Personalised advertising, on the other hand, starts only with your consent: with «Necessary only» we activate no advertising cookies and do not share your data with third parties for marketing.',
+    legge: 'Visit statistics are aggregated, with a shortened IP address, and are not used to profile you: Switzerland’s Federal Act on Data Protection (revFADP) allows them on the basis of legitimate interest. Personalised advertising and anonymous click heatmaps (Microsoft Clarity), on the other hand, start only with your consent: with «Necessary only» we activate no advertising cookies and do not share your data with third parties for marketing.',
     revocaTitolo: 'You can change your mind',
     revoca: 'Consent is optional and can be withdrawn at any time by clearing the cookies in your browser. You can also object to statistics through your browser settings. Declining does not limit your reading of the articles in any way.',
     privacy: 'Read the full privacy policy',
@@ -128,6 +131,18 @@ function attivaPubblicita() {
     s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS}`
     document.head.appendChild(s)
   }
+  attivaClarity()
+}
+
+// Clarity con il consenso dato (consentv2): dove si clicca, fin dove si scorre, registrazioni anonime.
+function attivaClarity() {
+  if (!CLARITY || document.getElementById('clarity-src')) return
+  const w = window as unknown as { clarity?: ((...a: unknown[]) => void) & { q?: unknown[] } }
+  if (!w.clarity) { const f = ((...a: unknown[]) => { (f.q = f.q || []).push(a) }) as ((...a: unknown[]) => void) & { q?: unknown[] }; w.clarity = f }
+  const s = document.createElement('script'); s.id = 'clarity-src'; s.async = true
+  s.src = `https://www.clarity.ms/tag/${CLARITY}`
+  document.head.appendChild(s)
+  w.clarity('consentv2', { ad_Storage: 'granted', analytics_Storage: 'granted' })
 }
 
 export default function CookieConsent() {
