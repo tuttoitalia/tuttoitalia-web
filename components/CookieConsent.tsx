@@ -14,8 +14,8 @@ import { langFromPath, type Lang } from '@/lib/i18n'
 const GA = process.env.NEXT_PUBLIC_GA_ID
 const ADS = process.env.NEXT_PUBLIC_ADSENSE_CLIENT
 // Microsoft Clarity (mappe dei clic e registrazioni anonime, 08.11.2026): parte SOLO dopo «Accetta».
-// L'ID del progetto e' pubblico (finisce nel sorgente di ogni pagina): vuoto = Clarity spento.
-const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID || ''
+// L'ID del progetto e' pubblico (finisce nel sorgente di ogni pagina), progetto «tuttoitalia.ch» su clarity.microsoft.com.
+const CLARITY = process.env.NEXT_PUBLIC_CLARITY_ID || 'zaf2dfuwn0'
 
 type Testi = {
   titolo: string; intro: string; leggeTitolo: string; legge: string
