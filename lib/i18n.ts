@@ -14,8 +14,16 @@ export function youtubeEmbed(raw: unknown): string | null {
   if (!raw) return null
   const url = typeof raw === 'string' ? raw : (raw as { url?: string }).url
   if (!url || typeof url !== 'string') return null
-  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/)
+  // YouTube anche Shorts e dirette; Vimeo, Instagram e TikTok nel loro lettore (Cirano, 08.11.2026):
+  // la pagina normale di questi siti non si puo' incorporare. Facebook e i nostri file restano com'erano.
+  const m = url.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/)
   if (m) return `https://www.youtube.com/embed/${m[1]}`
+  const vm = url.match(/^https?:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d+)/)
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}`
+  const ig = url.match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/)
+  if (ig) return `https://www.instagram.com/${ig[1] === 'reels' ? 'reel' : ig[1]}/${ig[2]}/embed`
+  const tt = url.match(/tiktok\.com\/(?:@[\w.-]+\/video\/|embed\/(?:v2\/)?|v\/)(\d{8,})/)
+  if (tt) return `https://www.tiktok.com/embed/v2/${tt[1]}`
   if (/^https?:\/\//.test(url)) return url
   return null
 }

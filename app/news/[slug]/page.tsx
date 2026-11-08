@@ -42,6 +42,7 @@ import { galleriaArticolo } from '@/lib/foto'
 import { altFoto } from '@/lib/foto-meta'
 import { linkBreveSito } from '@/lib/link-breve-sito'
 import VideoFacebook from '@/components/VideoFacebook'
+import VideoIncorporato from '@/components/VideoIncorporato'
 import { isFacebook } from '@/lib/video-facebook'
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -516,7 +517,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             ? <div className="px-4 sm:px-0"><VideoFacebook url={a.video} forma={a.video_forma} credito={a.video_credito} lang={a.lang} title={a.title} tondo /></div>
             : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
             ? <video controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black sm:rounded-md" title={a.title}>{fontiVideo(a.video)}</video>
-            : <iframe src={a.video} className="w-full aspect-video border-0 sm:rounded-md" allowFullScreen title={a.title} />}
+            : <VideoIncorporato src={a.video} title={a.title} tondo />}
         </div>
       ) : a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
@@ -562,7 +563,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             ? <VideoFacebook url={a.video} forma={a.video_forma} credito={a.video_credito} lang={a.lang} title={a.title} />
             : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(a.video)
             ? <video controls playsInline preload="metadata" poster={a.video_poster || a.image || a.thumb || undefined} className="w-full aspect-video bg-black" title={a.title}>{fontiVideo(a.video)}</video>
-            : <iframe src={a.video} className="w-full aspect-video border-0" allowFullScreen title={a.title} />}
+            : <VideoIncorporato src={a.video} title={a.title} />}
         </div>
       )}
 
