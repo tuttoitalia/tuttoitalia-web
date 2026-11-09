@@ -138,6 +138,15 @@ const TESTI_AVVISA: Record<Lang, { titolo: string; reg: string; login: string }>
   en: { titolo: 'Notify me about similar articles', reg: 'Create your free account: you stay on this article and the alert switches on by itself. We only write when we publish on these topics.', login: 'Sign in: you stay on this article and the alert switches on by itself.' },
 }
 
+// Spiegazione nel riquadro verde (Cirano, 09.11.2026): per salvare bisogna essere membri; chi non lo e' si
+// registra (gratis), chi lo e' gia' accede. I due link portano alla scheda giusta.
+const SPIEGA_SALVA: Record<Lang, { art: string; let: string; nuovo: string; registrati: string; gia: string; accedi: string }> = {
+  it: { art: 'Per salvare l’articolo devi essere membro di tuttoItalia. L’iscrizione è gratuita.', let: 'Per salvare la lettera devi essere membro di tuttoItalia. L’iscrizione è gratuita.', nuovo: 'Non sei ancora membro?', registrati: 'Iscriviti qui', gia: 'Sei già membro?', accedi: 'Accedi' },
+  de: { art: 'Um den Artikel zu speichern, musst du Mitglied von tuttoItalia sein. Die Anmeldung ist kostenlos.', let: 'Um den Brief zu speichern, musst du Mitglied von tuttoItalia sein. Die Anmeldung ist kostenlos.', nuovo: 'Noch kein Mitglied?', registrati: 'Hier registrieren', gia: 'Schon Mitglied?', accedi: 'Anmelden' },
+  fr: { art: 'Pour enregistrer l’article, vous devez être membre de tuttoItalia. L’inscription est gratuite.', let: 'Pour enregistrer la lettre, vous devez être membre de tuttoItalia. L’inscription est gratuite.', nuovo: 'Pas encore membre ?', registrati: 'Inscrivez-vous ici', gia: 'Déjà membre ?', accedi: 'Connectez-vous' },
+  en: { art: 'To save the article you need to be a tuttoItalia member. Joining is free.', let: 'To save the letter you need to be a tuttoItalia member. Joining is free.', nuovo: 'Not a member yet?', registrati: 'Sign up here', gia: 'Already a member?', accedi: 'Sign in' },
+}
+
 const TESTI_SALVA: Record<Lang, { art: string; let: string; regArt: string; regLet: string; loginArt: string; loginLet: string }> = {
   it: {
     art: 'Salva questo articolo', let: 'Salva questa lettera',
@@ -366,6 +375,17 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     <div className="min-w-0 pt-0.5">
                       <div className="font-sans font-semibold text-[15px] text-[#0b5e30]">{motivo.lettera ? ts.let : ts.art}</div>
                       {motivo.titolo && <div className="font-sans text-[14px] leading-5 text-[#2b2b2b] mt-0.5 line-clamp-2">{motivo.titolo}</div>}
+                      <p className="font-sans text-[14px] leading-5 text-[#1f3b2a] mt-2.5 pt-2.5 border-t border-[#cfe5d7]">
+                        <b className="font-semibold">{motivo.lettera ? SPIEGA_SALVA[lang].let : SPIEGA_SALVA[lang].art}</b>
+                        <span className="block mt-1.5">
+                          {SPIEGA_SALVA[lang].nuovo}{' '}
+                          <button type="button" onClick={() => vaiA('registra')} className="font-semibold text-[#007a3d] underline underline-offset-2">{SPIEGA_SALVA[lang].registrati}</button>.
+                        </span>
+                        <span className="block mt-0.5">
+                          {SPIEGA_SALVA[lang].gia}{' '}
+                          <button type="button" onClick={() => vaiA('login')} className="font-semibold text-[#007a3d] underline underline-offset-2">{SPIEGA_SALVA[lang].accedi}</button>.
+                        </span>
+                      </p>
                     </div>
                   </div>
                 )}
