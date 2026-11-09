@@ -15,6 +15,17 @@ import ThemeToggle from './ThemeToggle'
 const LAVORO: Record<Lang, string> = { it: 'Cerco/offro lavoro', de: 'Jobs suchen/anbieten', fr: 'Offres/demandes d’emploi', en: 'Find/offer jobs' }
 const MERCATINO: Record<Lang, string> = { it: 'Mercatino', de: 'Marktplatz', fr: 'Petites annonces', en: 'Marketplace' }
 const IMMOBILIARE: Record<Lang, string> = { it: 'Immobiliare', de: 'Immobilien', fr: 'Immobilier', en: 'Property' }
+// Altri special community in fase di test, con l'etichetta Beta (Cirano, 09.11.2026)
+const SPECIALI_BETA: { id: string; nomi: Record<Lang, string> }[] = [
+  { id: 'case-vacanza', nomi: { it: 'Case vacanza', de: 'Ferienhäuser', fr: 'Locations de vacances', en: 'Holiday homes' } },
+  { id: 'incontri', nomi: { it: 'Incontri', de: 'Begegnungen', fr: 'Rencontres', en: 'Meet-ups' } },
+  { id: 'biglietti', nomi: { it: 'Biglietti', de: 'Tickets', fr: 'Billets', en: 'Tickets' } },
+  { id: 'sport-coni', nomi: { it: 'Club sportivi', de: 'Sportvereine', fr: 'Clubs sportifs', en: 'Sports clubs' } },
+  { id: 'benessere', nomi: { it: 'Benessere', de: 'Wellness', fr: 'Bien-être', en: 'Wellness' } },
+  { id: 'alimentazione', nomi: { it: 'Alimentazione', de: 'Ernährung', fr: 'Alimentation', en: 'Nutrition' } },
+  { id: 'beauty', nomi: { it: 'Beauty', de: 'Beauty', fr: 'Beauté', en: 'Beauty' } },
+]
+const BETA: Record<Lang, string> = { it: 'Beta', de: 'Beta', fr: 'Bêta', en: 'Beta' }
 // Bottoni dei servizi nel menu mobile: pieni e arrotondati, cosi' non si confondono con le rubriche.
 const BTN_SERVIZIO = 'flex items-center justify-center text-center rounded-full bg-primary text-white font-cooper font-bold text-[14px] leading-tight px-3 py-3 hover:opacity-90'
 const TIT_BLOCCO = 'font-sans text-[11px] font-bold uppercase tracking-[.12em] text-adlabel mb-1'
@@ -131,10 +142,12 @@ export default function Header() {
     { id: 'eventi', href: `${HOME_HREF[lang]}eventi`, testo: EVENTI_VOCE[lang], ico: <IcoEventi /> },
     { id: 'concorsi', href: `/${BASE_CONC[lang]}`, testo: t.concorsi, ico: <IcoConcorsi /> },
     { id: 'lettere', href: `/rubrica/${LETTERE[lang].slug}`, testo: LETTERE[lang].voce, ico: <IcoLettere /> },
-    { id: 'lavoro', href: `${HOME_HREF[lang]}lavoro`, testo: LAVORO[lang], ico: <IcoLavoro /> },
-    { id: 'mercatino', href: `${HOME_HREF[lang]}mercatino`, testo: MERCATINO[lang], ico: <IcoMercatino /> },
-    { id: 'immobiliare', href: `${HOME_HREF[lang]}immobiliare`, testo: IMMOBILIARE[lang], ico: <IcoImmobiliare /> },
-  ], scorciatoieScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label, ico: null as React.ReactNode }), { nuoveDiSerie: true })
+    { id: 'lavoro', href: `${HOME_HREF[lang]}lavoro`, testo: LAVORO[lang], ico: <IcoLavoro />, beta: true },
+    { id: 'mercatino', href: `${HOME_HREF[lang]}mercatino`, testo: MERCATINO[lang], ico: <IcoMercatino />, beta: true },
+    { id: 'immobiliare', href: `${HOME_HREF[lang]}immobiliare`, testo: IMMOBILIARE[lang], ico: <IcoImmobiliare />, beta: true },
+    ...SPECIALI_BETA.map(x => ({ id: x.id, href: `${HOME_HREF[lang]}${x.id}`, testo: x.nomi[lang], ico: null as React.ReactNode, beta: true })),
+  ], scorciatoieScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label, ico: null as React.ReactNode, beta: false }), { nuoveDiSerie: true })
+  const beta = (s: { beta?: boolean }) => s.beta ? <span className="etichetta-beta">{BETA[lang]}</span> : null
   const lettere = scorciatoie.find(s => s.id === 'lettere')
   const serviziSinistra = scorciatoie.filter(s => s.id !== 'lettere')
   const servizi = lettere ? [...serviziSinistra, lettere] : serviziSinistra
@@ -200,7 +213,7 @@ export default function Header() {
                     <div className="grid grid-cols-2 gap-2">
                       {servizi.map(s => (
                         <LinkCasa key={s.id} href={s.href} esterno={isEventi} onClick={() => setAltroOpen(false)} className={`voce-servizio servizio-${s.id}`}>
-                          {s.ico}{s.testo}
+                          {s.ico}{s.testo}{beta(s)}
                         </LinkCasa>
                       ))}
                     </div>
@@ -341,7 +354,7 @@ export default function Header() {
           {/* Scorciatoie (lista servizi qui sopra, condivisa con la pillola) */}
           {serviziSinistra.map(s => (
             <LinkCasa key={s.id} href={s.href} esterno={isEventi} className={`voce-servizio servizio-${s.id}`}>
-              {s.ico}{s.testo}
+              {s.ico}{s.testo}{beta(s)}
             </LinkCasa>
           ))}
           {/* qui l'articolo mette «Home › Rubrica» (components/BricioleRubrica.tsx, 02.11.2026) */}

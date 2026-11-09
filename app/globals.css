@@ -348,6 +348,12 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 .servizio-lavoro { background: #fdf3e2; color: #8a5a00; }
 .servizio-mercatino { background: #f3ecfb; color: #6b2fa3; }
 .servizio-immobiliare { background: #e7f1fb; color: #1d5a96; }
+/* etichetta Beta dei servizi in fase di test (09.11.2026) */
+.etichetta-beta {
+  font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  line-height: 1; padding: 2px 4px; border-radius: 5px; margin-left: 5px;
+  border: 1px solid currentColor; opacity: .75;
+}
 :root[data-theme="dark"] .voce-servizio { background: #24272d; color: rgb(var(--ink)); }
 
 /* Righe di filtri scorrevoli in orizzontale (bacheca Lavoro): niente barra visibile. */
