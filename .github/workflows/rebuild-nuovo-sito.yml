@@ -8,6 +8,11 @@ name: Rebuild nuovo sito
 
 on:
   workflow_dispatch:
+    inputs:
+      subito:
+        description: "1 = parte anche se un'altra ricostruzione e' girata da meno di 30 minuti (bottone Pubblica ora)"
+        required: false
+        default: ''
   repository_dispatch:
     types: [pubblica-nuovo-sito]
   schedule:
@@ -17,11 +22,40 @@ concurrency:
   group: rebuild-nuovo-sito
   cancel-in-progress: false  # MAI annullare a metà: un deploy interrotto lasciava il sito mezzo aggiornato (pagine senza stile). La nuova pubblicazione aspetta in coda (GitHub tiene solo l'ultima in attesa) e riparte con tutto.
 
+permissions:
+  actions: write   # il freno qui sotto annulla la propria esecuzione
+  contents: read
+
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 25   # se qualcosa si appende, fallisce in fretta invece di restare ore
     steps:
+      # FRENO (09.11.2026): a novembre 149 ricostruzioni in 9 giorni, 93 a meno di 30 minuti dalla
+      # precedente (sessioni di lavoro e pulsanti), e i 2'000 minuti gratis di GitHub finiti in 9 giorni.
+      # Avviata a mano senza subito=1 e con una ricostruzione vera partita da meno di 30 minuti: si mette
+      # in coda la richiesta (impostazioni.rebuild_richiesto, la avvia il cron del server allo scadere dei
+      # 30 minuti, lib/pubblica-ora.ts del gestionale) e questa esecuzione si annulla da sola. Annullata e
+      # non riuscita: il gestionale ignora le esecuzioni annullate, quindi la richiesta non risulta coperta.
+      # Costo: 1 minuto invece di 12. Pubblica ora passa subito=1; la notturna non e' frenata.
+      - name: Freno (una ricostruzione ogni 30 minuti)
+        if: github.event_name == 'workflow_dispatch' && inputs.subito != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SB_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SB_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          ultimo=$(gh api "repos/${{ github.repository }}/actions/workflows/rebuild-nuovo-sito.yml/runs?per_page=10"             -q "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .conclusion != \"cancelled\")][0].run_started_at // empty")
+          [ -z "$ultimo" ] && { echo "Nessuna ricostruzione precedente: si parte."; exit 0; }
+          passati=$(( $(date -u +%s) - $(date -u -d "$ultimo" +%s) ))
+          echo "Ultima ricostruzione partita alle $ultimo ($((passati / 60)) minuti fa)."
+          [ "$passati" -ge 1800 ] && exit 0
+          ora=$(date -u +%Y-%m-%dT%H:%M:%S.000Z)
+          curl -sf -X POST "$SB_URL/rest/v1/impostazioni?on_conflict=chiave"             -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" -H "Content-Type: application/json"             -H "Prefer: resolution=merge-duplicates,return=minimal"             -d "{\"chiave\":\"rebuild_richiesto\",\"valore\":{\"sito\":\"nuovo_sito\",\"at\":\"$ora\",\"da\":\"freno-github\"}}"             || { echo "::warning::coda non scritta: si ricostruisce adesso per non perdere la modifica"; exit 0; }
+          echo "::notice::Ricostruzione rinviata: ne e' partita una $((passati / 60)) minuti fa. La richiesta e' in coda, la avvia il server allo scadere dei 30 minuti."
+          gh run cancel ${{ github.run_id }} -R ${{ github.repository }}
+          sleep 60   # l'annullamento ferma il job qui: i passi seguenti non partono
+
       # Sempre l'ULTIMO master al momento in cui il job parte, non il commit di quando e'
       # stato avviato: una ricostruzione rimasta in coda pubblica anche i commit arrivati
       # nel frattempo, cosi' nessuna modifica resta fuori (10.10.2026).
