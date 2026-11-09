@@ -191,10 +191,18 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       // pagina non si allunga all'infinito scrollando (Cirano, 03.11.2026).
       let riservaAttiva = false
       if (colRef) {
+        // Colonna che vibrava scorrendo (Cirano, 09.11.2026): lo spazio si misurava dalla cima della colonna, che
+        // pero' si sposta proprio per colpa di quello spazio quando la colonna (sticky) arriva in fondo e viene
+        // spinta su: a ogni fotogramma spazio e posizione si correggevano a vicenda. Ora la cima non sale mai sopra
+        // il punto in cui la colonna si aggancia (il suo top sticky), cosi' il conto non dipende piu' dallo
+        // spazio stesso; e lo spazio si riscrive solo se cambia di almeno 2 px.
         const cr = colRef.getBoundingClientRect()
-        const giu = visibile().bottom - cr.top
-        const riserva = p > 0.15 && cr.top > -40 && giu > 0 ? Math.min(giu + 12, 900) : 0
-        colRef.style.paddingTop = riserva ? `${Math.round(riserva)}px` : ''
+        const agganciata = parseFloat(getComputedStyle(colRef).top) || 0
+        const cima = Math.max(cr.top, agganciata)
+        const giu = visibile().bottom - cima
+        const riserva = p > 0.15 && giu > 0 ? Math.round(Math.min(giu + 12, 900)) : 0
+        const prima = parseFloat(colRef.style.paddingTop) || 0
+        if (Math.abs(riserva - prima) >= 2 || (riserva === 0) !== (prima === 0)) colRef.style.paddingTop = riserva ? `${riserva}px` : ''
         riservaAttiva = riserva > 0
       }
       // Svanisci (fade rapido) PRIMA di toccare la colonna correlati: si guarda il primo elemento
