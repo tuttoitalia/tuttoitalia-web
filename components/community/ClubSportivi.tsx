@@ -25,7 +25,7 @@ export default function ClubSportivi({ lang }: { lang: Lang }) {
   useEffect(() => { carica() }, [carica, membro?.token])
 
   async function iscrizione(club: Club) {
-    if (!membro) { apriAccesso('registra'); return }
+    if (!membro) { apriAccesso('registra', { tipo: 'servizio', s: 'club' }); return }
     const azione = club.iscritto ? 'lascia' : 'unisciti'
     const r = await api('club', { method: 'POST', body: JSON.stringify({ azione, id: club.id }) }).catch(() => null)
     if (r?.ok) setLista(l => (l || []).map(x => x.id === club.id ? { ...x, iscritto: !club.iscritto, iscritti: x.iscritti + (club.iscritto ? -1 : 1) } : x))
@@ -40,7 +40,7 @@ export default function ClubSportivi({ lang }: { lang: Lang }) {
           <h1 className="font-cooper font-bold text-ink text-[30px] sm:text-[36px] leading-tight">{c.titolo}</h1>
           <p className="font-sans text-[16px] leading-7 text-corpo mt-2">{c.intro}</p>
         </div>
-        <button type="button" onClick={() => (membro ? setProponi(true) : apriAccesso('registra'))} className={btnPieno}>+ {c.proponi}</button>
+        <button type="button" onClick={() => (membro ? setProponi(true) : apriAccesso('registra', { tipo: 'servizio', s: 'club' }))} className={btnPieno}>+ {c.proponi}</button>
       </div>
 
       <div className="rounded-2xl border border-line bg-card p-4 grid gap-3 sm:grid-cols-2 mb-6 max-w-2xl">

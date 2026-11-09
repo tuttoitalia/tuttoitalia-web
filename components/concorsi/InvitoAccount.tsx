@@ -37,7 +37,7 @@ export function AzioniTestata({ lang, haInCorso }: { lang: LangConc; haInCorso: 
   }
   return (
     <div className="mt-6 flex flex-wrap items-center gap-3">
-      <button type="button" onClick={() => apriAccesso('registra')}
+      <button type="button" onClick={() => apriAccesso('registra', { tipo: 'servizio', s: 'concorso' })}
         className="rounded-full bg-primary px-6 py-3 font-cooper text-[16px] font-bold text-white hover:opacity-90">
         {t.creaAccount}
       </button>
@@ -46,7 +46,7 @@ export function AzioniTestata({ lang, haInCorso }: { lang: LangConc; haInCorso: 
       )}
       <p className="w-full font-sans text-[14px] text-[#3a3a3a] dark:text-white/75">
         {t.haiAccount}{' '}
-        <button type="button" onClick={() => apriAccesso('login')} className="font-semibold text-[#131313] underline underline-offset-2 dark:text-white">{t.accedi}</button>
+        <button type="button" onClick={() => apriAccesso('login', { tipo: 'servizio', s: 'concorso' })} className="font-semibold text-[#131313] underline underline-offset-2 dark:text-white">{t.accedi}</button>
       </p>
     </div>
   )
@@ -71,13 +71,13 @@ export function RiquadroInvito({ lang }: { lang: LangConc }) {
         </ul>
       </div>
       <div className="flex flex-col items-start gap-2 sm:items-end">
-        <button type="button" onClick={() => apriAccesso('registra')}
+        <button type="button" onClick={() => apriAccesso('registra', { tipo: 'servizio', s: 'concorso' })}
           className="rounded-full bg-primary px-7 py-3 font-cooper text-[16px] font-bold text-white hover:opacity-90">
           {t.creaAccount}
         </button>
         <p className="font-sans text-[14px] text-corpo">
           {t.haiAccount}{' '}
-          <button type="button" onClick={() => apriAccesso('login')} className="font-semibold text-ink underline underline-offset-2">{t.accedi}</button>
+          <button type="button" onClick={() => apriAccesso('login', { tipo: 'servizio', s: 'concorso' })} className="font-semibold text-ink underline underline-offset-2">{t.accedi}</button>
         </p>
       </div>
     </section>
@@ -113,13 +113,13 @@ export function IstruzioniConcorsi({ lang }: { lang: LangConc }) {
         </ol>
         {!m && (
           <div className="flex flex-none flex-col items-start gap-1.5 pt-2 md:items-center md:justify-center md:pl-4 md:pt-0">
-            <button type="button" onClick={() => apriAccesso('registra')}
+            <button type="button" onClick={() => apriAccesso('registra', { tipo: 'servizio', s: 'concorso' })}
               className="whitespace-nowrap rounded-full bg-primary px-6 py-3 font-cooper text-[16px] font-bold text-white hover:opacity-90">
               {t.creaAccount}
             </button>
             <p className="font-sans text-[13.5px] text-corpo">
               {t.haiAccount}{' '}
-              <button type="button" onClick={() => apriAccesso('login')} className="font-semibold text-ink underline underline-offset-2">{t.accedi}</button>
+              <button type="button" onClick={() => apriAccesso('login', { tipo: 'servizio', s: 'concorso' })} className="font-semibold text-ink underline underline-offset-2">{t.accedi}</button>
             </p>
           </div>
         )}

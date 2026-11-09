@@ -113,7 +113,7 @@ export default function AvvisoArtista({ modo, artista: artistaFisso = '', lang: 
     const m = leggiMembro()
     if (m) { invia(a, m.token); return }
     try { sessionStorage.setItem(IN_ATTESA, JSON.stringify({ artista: a, at: Date.now() })) } catch { /* */ }
-    apriAccesso('registra')
+    apriAccesso('registra', { tipo: 'servizio', s: 'artista' })
   }
 
   const linkAccount = `${HOME[lang]}account?tab=eventi`

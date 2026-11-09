@@ -53,7 +53,7 @@ export default function PianoAlimentare({ lang }: { lang: Lang }) {
           <p className="font-sans text-[16px] text-white/85">{t.bloccato}</p>
           {membro
             ? <a href={`${HOME_HREF[lang]}account?tab=membership`} className={btnPieno}>{t.diventa}</a>
-            : <button type="button" onClick={() => apriAccesso('registra')} className={btnPieno}>{t.registrati}</button>}
+            : <button type="button" onClick={() => apriAccesso('registra', { tipo: 'servizio', s: 'piano' })} className={btnPieno}>{t.registrati}</button>}
         </div>
       )}
       <p className="font-sans text-[13px] text-meta mt-4">{t.nota}</p>

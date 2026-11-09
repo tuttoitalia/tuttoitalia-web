@@ -69,7 +69,7 @@ export default function BachecaBiglietti({ lang, eventi: tutti }: { lang: Lang; 
   }, [membro])
   useEffect(() => { caricaMiei() }, [caricaMiei])
 
-  const apriForm = (v: 'vendo' | 'cerco') => { if (!membro) apriAccesso('registra'); else setForm(v) }
+  const apriForm = (v: 'vendo' | 'cerco') => { if (!membro) apriAccesso('registra', { tipo: 'servizio', s: 'biglietti' }); else setForm(v) }
 
   // eventi che hanno annunci, per il filtro (più quello scelto dalla scheda evento)
   const conAnnunci = useMemo(() => {
@@ -232,7 +232,7 @@ function Card({ a, t, tc, lang, membro }: { a: Annuncio; t: TestiBacheca; tc: ty
       {a.mio ? null : esito.ok ? (
         <p className="font-sans text-[14px] text-green-700 dark:text-[rgb(var(--ev-verde-testo))] m-0">{t.inviato} <a href={`${HOME_HREF[lang]}account?tab=messaggi`} className="underline">{t.vaiMessaggi}</a></p>
       ) : !aperto ? (
-        <button type="button" onClick={() => membro ? setAperto(true) : apriAccesso('registra')} className={`${btnPieno} w-full`}>{t.scrivi}</button>
+        <button type="button" onClick={() => membro ? setAperto(true) : apriAccesso('registra', { tipo: 'servizio', s: 'messaggio' })} className={`${btnPieno} w-full`}>{t.scrivi}</button>
       ) : (
         <div className="grid gap-2">
           <textarea value={testo} onChange={e => setTesto(e.target.value)} rows={3} maxLength={2000} placeholder={t.scriviPh} className={`${campo} !rounded-2xl`} />

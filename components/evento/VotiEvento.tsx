@@ -115,7 +115,7 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
 
   // tabella non ancora creata o servizio giu': il riquadro non compare
   if (!dati || !dati.attivo) return null
-  const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
+  const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: { modo, motivo: { tipo: 'servizio', s: 'voto' } } }))
   const conCommento = dati.voti.filter(v => v.commento)
   const mostra = sopra || scelta
 

@@ -155,7 +155,7 @@ export default function AvvisoTour({ artista, lang: l, cittaTour = [] }: {
     if (m) { invia(s, m.token); return }
     scrivi(IN_ATTESA, { ...s, artista, at: Date.now() }, 'session')
     if (s.luogo) { scrivi(CITTA_SALVATA, s.luogo, 'local') }
-    apriAccesso('registra')
+    apriAccesso('registra', { tipo: 'servizio', s: 'tour' })
   }
 
   const spegni = async (a: Attivo) => {

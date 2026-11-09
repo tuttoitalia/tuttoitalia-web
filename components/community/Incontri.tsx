@@ -43,8 +43,8 @@ export default function Incontri({ lang }: { lang: Lang }) {
         <div className="rounded-2xl bg-night text-white p-8 sm:p-10 text-center">
           <p className="font-sans text-[17px] leading-7 text-white/85 max-w-xl mx-auto">{i.accedi}</p>
           <div className="flex flex-wrap justify-center gap-3 mt-6">
-            <button type="button" onClick={() => apriAccesso('registra')} className={btnPieno}>{t.registratiGratis}</button>
-            <button type="button" onClick={() => apriAccesso('login')} className="inline-flex items-center rounded-full border border-white/30 text-white font-cooper font-semibold text-[14px] px-5 py-2.5 hover:bg-white/10">{t.accedi}</button>
+            <button type="button" onClick={() => apriAccesso('registra', { tipo: 'servizio', s: 'incontri' })} className={btnPieno}>{t.registratiGratis}</button>
+            <button type="button" onClick={() => apriAccesso('login', { tipo: 'servizio', s: 'incontri' })} className="inline-flex items-center rounded-full border border-white/30 text-white font-cooper font-semibold text-[14px] px-5 py-2.5 hover:bg-white/10">{t.accedi}</button>
           </div>
           <p className="font-sans text-[13px] text-white/50 mt-6">{i.regole}</p>
         </div>

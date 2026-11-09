@@ -47,7 +47,7 @@ export default function InvitoArticolo({ lang }: { lang: Lang }) {
       {ospite && (
         <div className="mt-5 pt-4 border-t border-[rgb(var(--ev-verde)/.2)] flex flex-wrap items-center justify-between gap-3">
           <span className="font-sans text-[14px] text-corpo"><strong className="text-ink">{t.gia}</strong> {t.giaSub}</span>
-          <button type="button" onClick={() => apriAccesso('login')} className="font-sans font-semibold text-[14px] text-[rgb(var(--ev-verde-testo))] underline underline-offset-2">{t.accedi}</button>
+          <button type="button" onClick={() => apriAccesso('login', { tipo: 'servizio', s: 'riservati' })} className="font-sans font-semibold text-[14px] text-[rgb(var(--ev-verde-testo))] underline underline-offset-2">{t.accedi}</button>
         </div>
       )}
     </aside>

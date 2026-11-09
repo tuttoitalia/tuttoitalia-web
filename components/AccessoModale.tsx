@@ -130,6 +130,55 @@ const PROVIDER: { id: string; nome: string; icona: React.ReactNode }[] = [
 export type MotivoAccesso = { tipo: 'salva'; titolo?: string; lettera?: boolean }
   // «Avvisami per articoli simili» (components/AvvisaSimili.tsx): l'avviso si attiva da solo dopo l'accesso
   | { tipo: 'avvisa'; argomenti: string[] }
+  // Ogni servizio riservato ai membri (Cirano, 09.11.2026): il riquadro dice cosa si voleva fare, che e' riservato
+  // ai membri e come entrare (iscriversi o accedere). Le chiavi sono in SERVIZI qui sotto.
+  | { tipo: 'servizio'; s: ServizioMembri }
+
+export type ServizioMembri = 'lavoro' | 'mercatino' | 'immobiliare' | 'casa_vacanza' | 'messaggio' | 'biglietti' | 'club' | 'incontri'
+  | 'piano' | 'tour' | 'artista' | 'membership' | 'riservati' | 'concorso' | 'commento' | 'voto' | 'segnala'
+
+const SERVIZI: Record<Lang, Record<ServizioMembri, string>> = {
+  it: {
+    lavoro: 'Pubblicare un’offerta di lavoro o un servizio', mercatino: 'Pubblicare un annuncio nel mercatino', immobiliare: 'Pubblicare un annuncio immobiliare',
+    casa_vacanza: 'Pubblicare una casa vacanza', messaggio: 'Scrivere a chi ha pubblicato l’annuncio', biglietti: 'Vendere o cercare biglietti',
+    club: 'Proporre un club sportivo', incontri: 'Partecipare agli incontri', piano: 'Usare il piano alimentare', tour: 'Ricevere le nuove date del tour',
+    artista: 'Ricevere gli avvisi su questo artista', membership: 'Attivare la membership', riservati: 'Leggere i contenuti riservati ai membri',
+    concorso: 'Partecipare ai concorsi', commento: 'Commentare gli articoli', voto: 'Votare e recensire l’evento', segnala: 'Segnalare un evento',
+  },
+  de: {
+    lavoro: 'Ein Stellenangebot oder eine Dienstleistung veröffentlichen', mercatino: 'Eine Anzeige auf dem Marktplatz veröffentlichen', immobiliare: 'Eine Immobilienanzeige veröffentlichen',
+    casa_vacanza: 'Eine Ferienwohnung veröffentlichen', messaggio: 'Der Person schreiben, die die Anzeige veröffentlicht hat', biglietti: 'Tickets verkaufen oder suchen',
+    club: 'Einen Sportclub vorschlagen', incontri: 'An den Treffen teilnehmen', piano: 'Den Ernährungsplan nutzen', tour: 'Neue Tourdaten erhalten',
+    artista: 'Hinweise zu diesem Künstler erhalten', membership: 'Die Mitgliedschaft aktivieren', riservati: 'Inhalte für Mitglieder lesen',
+    concorso: 'An Wettbewerben teilnehmen', commento: 'Artikel kommentieren', voto: 'Das Event bewerten', segnala: 'Ein Event melden',
+  },
+  fr: {
+    lavoro: 'Publier une offre d’emploi ou un service', mercatino: 'Publier une annonce sur le marché', immobiliare: 'Publier une annonce immobilière',
+    casa_vacanza: 'Publier une maison de vacances', messaggio: 'Écrire à l’auteur de l’annonce', biglietti: 'Vendre ou chercher des billets',
+    club: 'Proposer un club sportif', incontri: 'Participer aux rencontres', piano: 'Utiliser le plan alimentaire', tour: 'Recevoir les nouvelles dates de la tournée',
+    artista: 'Recevoir les alertes sur cet artiste', membership: 'Activer l’abonnement membre', riservati: 'Lire les contenus réservés aux membres',
+    concorso: 'Participer aux concours', commento: 'Commenter les articles', voto: 'Noter l’événement', segnala: 'Signaler un événement',
+  },
+  en: {
+    lavoro: 'Post a job offer or a service', mercatino: 'Post a listing in the marketplace', immobiliare: 'Post a property listing',
+    casa_vacanza: 'Post a holiday home', messaggio: 'Write to the person who posted the listing', biglietti: 'Sell or look for tickets',
+    club: 'Suggest a sports club', incontri: 'Join the meet-ups', piano: 'Use the meal plan', tour: 'Get the new tour dates',
+    artista: 'Get alerts about this artist', membership: 'Activate the membership', riservati: 'Read members-only content',
+    concorso: 'Enter the competitions', commento: 'Comment on articles', voto: 'Rate the event', segnala: 'Report an event',
+  },
+}
+const RISERVATO: Record<Lang, string> = {
+  it: 'È riservato ai membri di tuttoItalia. L’iscrizione è gratuita.',
+  de: 'Das ist Mitgliedern von tuttoItalia vorbehalten. Die Anmeldung ist kostenlos.',
+  fr: 'C’est réservé aux membres de tuttoItalia. L’inscription est gratuite.',
+  en: 'This is for tuttoItalia members only. Joining is free.',
+}
+const RISERVATO_MEMBERSHIP: Record<Lang, string> = {
+  it: 'Prima serve un account gratuito di tuttoItalia, poi scegli il piano.',
+  de: 'Zuerst brauchst du ein kostenloses tuttoItalia-Konto, dann wählst du den Plan.',
+  fr: 'Il faut d’abord un compte gratuit tuttoItalia, puis vous choisissez la formule.',
+  en: 'First you need a free tuttoItalia account, then you choose the plan.',
+}
 
 const TESTI_AVVISA: Record<Lang, { titolo: string; reg: string; login: string }> = {
   it: { titolo: 'Avvisami per articoli simili', reg: "Crea il tuo account gratuito: resti su questo articolo e l'avviso si attiva da solo. Ti scriviamo solo quando pubblichiamo su questi argomenti.", login: "Accedi: resti su questo articolo e l'avviso si attiva da solo." },
@@ -364,6 +413,27 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     <div className="min-w-0 pt-0.5">
                       <div className="font-sans font-semibold text-[15px] text-[#0b5e30]">{TESTI_AVVISA[lang].titolo}</div>
                       {motivo.argomenti.length > 0 && <div className="font-sans text-[14px] leading-5 text-[#2b2b2b] mt-0.5">{motivo.argomenti.join(' · ')}</div>}
+                    </div>
+                  </div>
+                )}
+                {motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] && (
+                  <div className="mb-5 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
+                    <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+                    </span>
+                    <div className="min-w-0 pt-0.5">
+                      <div className="font-sans font-semibold text-[15px] text-[#0b5e30]">{SERVIZI[lang][motivo.s]}</div>
+                      <p className="font-sans text-[14px] leading-5 text-[#1f3b2a] mt-1">
+                        <b className="font-semibold">{motivo.s === 'membership' ? RISERVATO_MEMBERSHIP[lang] : RISERVATO[lang]}</b>
+                        <span className="block mt-1.5">
+                          {SPIEGA_SALVA[lang].nuovo}{' '}
+                          <button type="button" onClick={() => vaiA('registra')} className="font-semibold text-[#007a3d] underline underline-offset-2">{SPIEGA_SALVA[lang].registrati}</button>.
+                        </span>
+                        <span className="block mt-0.5">
+                          {SPIEGA_SALVA[lang].gia}{' '}
+                          <button type="button" onClick={() => vaiA('login')} className="font-semibold text-[#007a3d] underline underline-offset-2">{SPIEGA_SALVA[lang].accedi}</button>.
+                        </span>
+                      </p>
                     </div>
                   </div>
                 )}

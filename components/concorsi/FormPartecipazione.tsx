@@ -286,7 +286,7 @@ export default function FormPartecipazione(p: Props) {
 // ── invito all'accesso ────────────────────────────────────────────────────────
 
 function apriAccesso(modo: 'login' | 'registra') {
-  try { window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo })) } catch { /* ambiente senza window */ }
+  try { window.dispatchEvent(new CustomEvent('apri-accesso', { detail: { modo, motivo: { tipo: 'servizio', s: 'concorso' } } })) } catch { /* ambiente senza window */ }
 }
 
 function Invito({ T, scaduta, onClic }: { T: TestiForm; scaduta: boolean; onClic: () => void }) {

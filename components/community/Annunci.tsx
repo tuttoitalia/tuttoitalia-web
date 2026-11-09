@@ -91,7 +91,7 @@ export default function Annunci({ lang, tipi }: { lang: Lang; tipi: TipoAnnuncio
     window.scrollTo({ top: 0 })
   }
 
-  const pubblica = () => { if (!membro) apriAccesso('registra'); else setForm(true) }
+  const pubblica = () => { if (!membro) apriAccesso('registra', { tipo: 'servizio', s: tipo }); else setForm(true) }
   const tt = t.tipi[tipo]
   // le case vacanza hanno la vetrina completa: apertura con foto, come funziona, invito ai proprietari
   const vetrina = tipo === 'casa_vacanza' && !id
@@ -464,7 +464,7 @@ function Dettaglio({ id, lang, t, v, membro, onIndietro, onApri }: { id: string;
   const coord = useCoordinate(a?.localita, a?.regione, conCartina)
 
   async function invia() {
-    if (!membro) { apriAccesso('registra'); return }
+    if (!membro) { apriAccesso('registra', { tipo: 'servizio', s: 'messaggio' }); return }
     setInvio(true); setEsito({})
     try {
       const r = await api('messaggi', { method: 'POST', body: JSON.stringify({ annuncio_id: id, testo, lang }) })
@@ -621,8 +621,8 @@ function Dettaglio({ id, lang, t, v, membro, onIndietro, onApri }: { id: string;
                 ) : (
                   <>
                     <p className="font-sans text-[14px] text-corpo m-0">{t.accediPer}</p>
-                    <button type="button" onClick={() => apriAccesso('registra')} className={`${btnPieno} w-full`}>{t.registratiGratis}</button>
-                    <button type="button" onClick={() => apriAccesso('login')} className="w-full font-sans text-[14px] text-meta hover:text-primary">{t.accedi}</button>
+                    <button type="button" onClick={() => apriAccesso('registra', { tipo: 'servizio', s: 'messaggio' })} className={`${btnPieno} w-full`}>{t.registratiGratis}</button>
+                    <button type="button" onClick={() => apriAccesso('login', { tipo: 'servizio', s: 'messaggio' })} className="w-full font-sans text-[14px] text-meta hover:text-primary">{t.accedi}</button>
                   </>
                 )}
                 <Segnala tipo="annuncio" id={a.id} t={t} />

@@ -123,7 +123,7 @@ export default function Piani({ lang }: { lang: Lang }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const registrati = () => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: 'registra' }))
+  const registrati = () => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: { modo: 'registra', motivo: { tipo: 'servizio', s: 'membership' } } }))
 
   return (
     <>

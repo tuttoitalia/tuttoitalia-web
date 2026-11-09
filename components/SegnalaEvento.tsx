@@ -169,7 +169,7 @@ type Segnalazione = { id: string; nome_evento: string; data_evento: string | nul
 
 const oggi = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Zurich' }).format(new Date())
 const dataLocale = (d: string | null | undefined, lang: Lang) => d ? new Date(d.length <= 10 ? d + 'T12:00:00' : d).toLocaleDateString(lang === 'en' ? 'en-GB' : `${lang}-CH`, { day: '2-digit', month: 'short', year: 'numeric' }) : ''
-const accedi = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
+const accedi = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: { modo, motivo: { tipo: 'servizio', s: 'segnala' } } }))
 const campo = 'w-full rounded-xl border border-line bg-card px-3 py-2.5 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-primary'
 const etichetta = 'block font-sans text-[14px] font-semibold text-ink mb-1'
 const bottone = 'rounded-full bg-primary text-white font-cooper font-semibold text-[15px] px-5 py-2.5 disabled:opacity-50'

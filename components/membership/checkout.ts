@@ -13,7 +13,7 @@ const CHIAVE = 'membership-scelta'
 export async function paga(s: Scelta, lang: Lang): Promise<string> {
   if (!leggiMembro()) {
     try { sessionStorage.setItem(CHIAVE, JSON.stringify(s)) } catch { /* storage */ }
-    apriAccesso('registra')
+    apriAccesso('registra', { tipo: 'servizio', s: 'membership' })
     return ''
   }
   const r = await api('membership', { method: 'POST', body: JSON.stringify({ ...s, lang }) }).catch(() => null)

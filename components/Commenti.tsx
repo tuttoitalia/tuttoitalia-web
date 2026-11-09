@@ -135,7 +135,7 @@ export default function Commenti({ slug, lang: langProp, card }: { slug: string;
   const figli = (id: string) => lista.filter(c => c.parent_id === id)
 
   if (card) {
-    const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
+    const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: { modo, motivo: { tipo: 'servizio', s: 'commento' } } }))
     return (
       <div className="rounded-[18px] border border-line bg-card px-5 sm:px-6 py-5">
         <p className="font-sans font-bold text-[11.5px] tracking-[.14em] uppercase text-[#c8102e] dark:text-primary">{t.lab}</p>
@@ -334,7 +334,7 @@ export function Composer({ slug, membro, t, parentId, compatto, onNuovo, onEsci,
 // Al login salvaMembro emette 'membro' e Commenti/DomandeEvento si aggiornano da soli.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function AuthGate({ t, lang, onEntra }: { t: Record<string, string>; lang: string; onEntra?: (m: { token: string; nome: string }) => void }) {
-  const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
+  const apri = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: { modo, motivo: { tipo: 'servizio', s: 'commento' } } }))
   return (
     <div className="rounded-xl border border-line bg-page px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-center sm:text-left">
       <p className="font-sans text-[15px] text-corpo">{t.soloMembri}</p>
