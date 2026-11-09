@@ -21,6 +21,35 @@ import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
 import { conFotoPosto, posManuale, conZoom, zoomPosto } from '@/lib/foto-card'
+import { dateNelTesto } from '@/lib/scadenze'
+
+// «Dalla tua regione», annunci di eventi (Cirano, 09.11.2026): la rubrica Eventi nelle 4 lingue.
+const RUBRICHE_EVENTI = new Set(['eventi', 'events', 'evenements', 'veranstaltungen'])
+const EVENTO_GIORNI = 30
+const eEvento = (a: Articolo) => RUBRICHE_EVENTI.has(a.category_slug || '')
+// Un annuncio e' ancora attuale se e' recente o se cita una data non ancora passata (titolo, sottotitolo
+// (solo titolo e sottotitolo: il corpo di un resoconto cita spesso il tour dell'anno dopo): «Canto delle Creature» del 13.03 per il concerto del 26.03 a novembre non lo e' piu'.
+function eventoAttuale(a: Articolo, oggi = Date.now()): boolean {
+  if (!a.date) return false
+  if (new Date(a.date).getTime() >= oggi - EVENTO_GIORNI * 86400000) return true
+  const oggi0 = new Date(oggi); const g = Date.UTC(oggi0.getUTCFullYear(), oggi0.getUTCMonth(), oggi0.getUTCDate())
+  const testo = `${a.title}\n${a.subtitle || ''}`
+  return dateNelTesto(testo, a.date).some(t => t >= g)
+}
+// Notizie ed eventi alternati per data, con al massimo 2 eventi in ogni gruppo di 5 (un giro della fascia).
+// Se le notizie finiscono si completa con gli eventi rimasti, e viceversa.
+function mixRegione(notizie: Articolo[], eventi: Articolo[], n: number): Articolo[] {
+  const out: Articolo[] = []
+  let i = 0, j = 0
+  while (out.length < n && (i < notizie.length || j < eventi.length)) {
+    const gruppo = out.slice(out.length - (out.length % 5))
+    const eventiNelGruppo = gruppo.filter(eEvento).length
+    const ev = eventi[j], nt = notizie[i]
+    const prendiEvento = ev && (!nt || (eventiNelGruppo < 2 && (ev.date || '') > (nt.date || '')))
+    out.push(prendiEvento ? eventi[j++] : notizie[i++])
+  }
+  return out
+}
 
 // Una fascia di home costruita su una rubrica scelta a mano nel gestionale.
 function sezioneDaSlug(slug: string, lang: Lang) {
@@ -285,6 +314,20 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
   // 560 px su tutta la larghezza, quindi su uno schermo largo si taglia diversamente. Posizione e origine dello
   // zoom passano da variabili CSS, cosi' la media query le puo' cambiare (lo stile in linea vincerebbe sempre).
   const manL = posManuale(a, 'evidenza_l')
+  // Un punto per ogni larghezza dello schermo (Cirano, 09.11.2026): 1440 = evidenza, 1920 = evidenza_l,
+  // evidenza_<px> le altre. Ogni finestra usa la larghezza salvata piu' vicina: il confine e' a meta' strada.
+  // Regole in un <style> con la classe dell'articolo (img.evw-…, piu' specifica delle variabili --pd/--pl).
+  // !important (09.11.2026): globals.css ha `.zoom-foto img { object-position: center 18% }`, piu' specifica
+  // delle classi della foto, e la foto usciva sempre al 18% dall'alto qualunque punto si scegliesse.
+  const puntiW = Object.entries(a.foto_posti || {})
+    .map(([k, v]) => [k === 'evidenza' ? 1440 : k === 'evidenza_l' ? 1920 : /^evidenza_\d{3,4}$/.test(k) ? Number(k.slice(9)) : 0, v] as const)
+    .filter((x): x is readonly [number, string] => x[0] > 0 && typeof x[1] === 'string' && /^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(x[1]))
+    .sort((x, y) => x[0] - y[0])
+  const classeW = puntiW.length > 1 ? `evw-${String(a.id || a.slug).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}` : ''
+  const cssW = classeW ? puntiW.map(([w, p], i) => {
+    const r = `img.${classeW}{object-position:${p}!important;transform-origin:${p}}`
+    return i === 0 ? r : `@media (min-width:${Math.round((puntiW[i - 1][0] + w) / 2)}px){${r}}`
+  }).join('') : ''
   const { objectPosition: posD, transformOrigin: origD, ...restoEv } = (stileEv || {}) as React.CSSProperties
   const stileEvVar = { ...restoEv, '--pd': posD || '50% 50%', '--od': origD || posD || '50% 50%', ...(manL ? { '--pl': manL } : {}) } as React.CSSProperties
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
@@ -322,7 +365,8 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
     <section className={riquadro ? 'container-tt' : suChiaro ? 'pb-0' : 'bg-night pb-0'}>
       <Link href={`/news/${a.slug}`} className={`block relative zoom-foto ${riquadro ? 'rounded-2xl overflow-hidden bg-night' : suChiaro ? '!shadow-none' : ''}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`block w-full object-cover [object-position:var(--pd)] [transform-origin:var(--od)] ${manL ? 'min-[1680px]:[object-position:var(--pl)] min-[1680px]:[transform-origin:var(--pl)]' : ''} ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={stileEvVar} />
+        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`block w-full object-cover ![object-position:var(--pd)] [transform-origin:var(--od)] ${classeW} ${manL && !classeW ? 'min-[1680px]:![object-position:var(--pl)] min-[1680px]:[transform-origin:var(--pl)]' : ''} ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={stileEvVar} />
+        {cssW && <style dangerouslySetInnerHTML={{ __html: cssW }} />}
         {/* Etichetta sovrapposta in alto sulla foto: la foto arriva fino in cima, niente piu' barra
             grigio scura sopra (Cirano, 02.11.2026) */}
         <div className="absolute top-0 left-0 right-0 z-10">
@@ -478,8 +522,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       .filter(a => !inPrimaPagina.has(a.slug))
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
-    // servono almeno 15 notizie per i tre giri della fascia (09.11.2026): se mancano si va indietro fino a un anno
-    const tutte = recenti.length >= Math.max(30, Q.regione * 6) ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
+    // servono almeno 15 notizie per i tre giri della fascia (09.11.2026): se mancano si va indietro fino a sei
+    // mesi (prima un anno: uscivano notizie di gennaio a novembre, Cirano 09.11.2026)
+    const tutte = recenti.length >= Math.max(30, Q.regione * 6) ? recenti : [...recenti, ...scegli(180).filter(a => !visti.has(a.slug))]
     // Il triplo delle notizie da mostrare: con una posizione scelta dal lettore il componente
     // mette prima le piu' vicine (si vedono comunque solo Q.regione).
     // almeno 15: la fascia ruota a ogni visita pescando fra le ultime 15 (schermo largo) o 7 (telefono)
@@ -491,7 +536,23 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       return a && a.lang === lang && !a.scaduto && !inPrimaPagina.has(a.slug) ? { a, modo: e.modo } : null
     }).filter(Boolean) as { a: Articolo; modo: 'fissa' | 'rotazione' }[]
     const gia = new Set(scelte.map(x => x.a.slug))
-    const auto = tutte.filter(a => !gia.has(a.slug)).slice(0, Math.max(15, Q.regione * 3))
+    // Mix di notizie, non solo eventi (Cirano, 09.11.2026): un annuncio di evento entra solo se e' ancora
+    // attuale (pubblicato da meno di EVENTO_GIORNI o con una data futura nel testo) e ogni gruppo di 5
+    // della rotazione ha al massimo 2 eventi; il resto sono notizie delle altre rubriche, per data.
+    const candidate = tutte.filter(a => !gia.has(a.slug) && (!eEvento(a) || eventoAttuale(a)))
+    const quanteAuto = Math.max(15, Q.regione * 3)
+    // Zona con poche notizie proprie (Svizzera francese, italiana): si completa con le notizie recenti di
+    // tutto il sito (ultimi 2 mesi), stesse regole, cosi' la fascia non resta vuota ne' ferma.
+    // Prima sempre quelle della zona, poi le generali.
+    const auto = mixRegione(candidate.filter(a => !eEvento(a)), candidate.filter(eEvento), quanteAuto)
+    if (auto.length < quanteAuto && z !== 'italia') {
+      const giaIn = new Set([...gia, ...auto.map(a => a.slug)])
+      const limite = Date.now() - 60 * 86400000
+      const generali = articoliHome(lang).filter(a => !giaIn.has(a.slug) && !tolte.has(a.slug) && !inPrimaPagina.has(a.slug)
+        && !!a.date && new Date(a.date).getTime() >= limite && !/lettere|leserbriefe|courrier|readers/.test(a.category_slug || '')
+        && (!eEvento(a) || eventoAttuale(a)))
+      auto.push(...mixRegione(generali.filter(a => !eEvento(a)), generali.filter(eEvento), quanteAuto - auto.length))
+    }
     return [
       ...scelte.map(x => ({ ...slimCard(x.a), evidenza: x.modo })),
       ...auto.map(slimCard),
