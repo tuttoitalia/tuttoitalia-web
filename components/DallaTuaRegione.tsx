@@ -120,18 +120,24 @@ function perVicinanza(cards: CardRegione[], p: Posizione | null): CardRegione[] 
   return cards.map((c, i) => ({ c, i, d: dist(c) })).sort((a, b) => a.d - b.d || a.i - b.i).map(x => x.c)
 }
 
-// Rotazione (Cirano, 21.10.2026): a ogni visita le notizie cambiano. Si pesca a caso dalle piu'
-// recenti della zona: le ultime 7 sul telefono, le ultime 15 su schermo largo. L'HTML statico
-// mostra le piu' recenti; il mescolamento avviene nel browser dopo il caricamento.
-const POOL_TELEFONO = 7
-const POOL_SCHERMO = 15
-function ruota(cards: CardRegione[], quante: number, rot: { pool: number; seme: number } | null): CardRegione[] {
-  if (!rot) return cards.slice(0, quante)
-  const pool = cards.slice(0, Math.max(quante, rot.pool))
-  let x = rot.seme
-  const caso = () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296 }
-  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(caso() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
-  return pool.slice(0, quante)
+// Rotazione a giri (Cirano, 09.11.2026): 15 notizie in tre gruppi da 5. A ogni caricamento si passa al
+// gruppo seguente, cosi' chi aggiorna tre volte vede tre volte 5 notizie diverse. Prima le scelte «In rotazione»
+// della Regia, poi le automatiche della zona fino a 15. Le «Fisse» restano in testa a ogni giro e il gruppo
+// si accorcia di conseguenza. Con piu' scelte in rotazione i giri aumentano. Il giro si conta in localStorage
+// (LS_GIRO); l'HTML statico mostra il primo gruppo.
+const GIRI = 3
+const LS_GIRO = 'regione-giro'
+function ruota(cards: CardRegione[], posti: number, inRotazione: number, giro: number | null): CardRegione[] {
+  if (posti <= 0) return []
+  const giri = Math.max(GIRI, Math.ceil(inRotazione / posti))
+  const pool = cards.slice(0, posti * giri)
+  if (pool.length <= posti) return pool
+  const n = Math.min(giri, Math.ceil(pool.length / posti))
+  const g = (giro ?? 0) % n
+  const gruppo = pool.slice(g * posti, g * posti + posti)
+  // ultimo gruppo incompleto: si riempie con le prime, senza doppioni
+  for (const c of pool) { if (gruppo.length >= posti) break; if (!gruppo.includes(c)) gruppo.push(c) }
+  return gruppo
 }
 
 // Zona decisa (menu, profilo o posizione scelta): da qui in poi il geo IP ancora in volo non la tocca piu'.
@@ -153,10 +159,12 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
   // Posizione scritta dal lettore e stato del modulo «Modifica posizione».
   const [posizione, setPosizione] = useState<Posizione | null>(null)
   const [apri, setApri] = useState(false)
-  const [rot, setRot] = useState<{ pool: number; seme: number } | null>(null)
+  const [giro, setGiro] = useState<number | null>(null)
   useEffect(() => {
-    const telefono = window.matchMedia('(max-width: 639px)').matches
-    setRot({ pool: telefono ? POOL_TELEFONO : POOL_SCHERMO, seme: Math.floor(Math.random() * 4294967296) })
+    let n = 0
+    try { const v = Number(localStorage.getItem(LS_GIRO)); n = Number.isFinite(v) && v >= 0 ? (v + 1) % 1000 : 0; localStorage.setItem(LS_GIRO, String(n)) }
+    catch { n = Math.floor(Math.random() * GIRI) }
+    setGiro(n)
   }, [])
 
   // Il profilo dell'utente loggato (CAP/cantone) vale piu' del geo IP, ma meno di
@@ -245,7 +253,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         const inRotazione = lista.filter(c => c.evidenza === 'rotazione')
         // le scelte in rotazione stanno in testa al gruppo da cui si pesca, cosi' girano sempre
         const resto = [...inRotazione, ...perVicinanza(lista.filter(c => !c.evidenza), posizione)]
-        const cards = [...fisse, ...ruota(resto, quante - fisse.length, rot && { ...rot, pool: Math.max(rot.pool, inRotazione.length + 2) })]
+        const cards = [...fisse, ...ruota(resto, quante - fisse.length, inRotazione.length, giro)]
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-2 sm:mb-3.5">

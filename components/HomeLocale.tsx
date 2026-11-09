@@ -478,7 +478,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       .filter(a => !inPrimaPagina.has(a.slug))
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
-    const tutte = recenti.length >= Q.regione ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
+    // servono almeno 15 notizie per i tre giri della fascia (09.11.2026): se mancano si va indietro fino a un anno
+    const tutte = recenti.length >= Math.max(30, Q.regione * 6) ? recenti : [...recenti, ...scegli(365).filter(a => !visti.has(a.slug))]
     // Il triplo delle notizie da mostrare: con una posizione scelta dal lettore il componente
     // mette prima le piu' vicine (si vedono comunque solo Q.regione).
     // almeno 15: la fascia ruota a ogni visita pescando fra le ultime 15 (schermo largo) o 7 (telefono)
