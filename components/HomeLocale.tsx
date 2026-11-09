@@ -281,6 +281,12 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
   const focusImg = img === a.image ? a.focus_image : img === a.thumb ? a.focus_thumb : (a.foto_posto_focus?.[img] ?? null)
   const manEv = posManuale(a, 'evidenza')
   const stileEv = conZoom(a, 'evidenza', manEv ? { objectPosition: manEv } : (posFoto(a, img, 2.57) || stileFoto(focusImg, 2.57)), manEv)
+  // Schermi larghi (da 1680 px) col punto loro (foto_meta.posti.evidenza_l, Cirano 09.11.2026): la foto e' alta
+  // 560 px su tutta la larghezza, quindi su uno schermo largo si taglia diversamente. Posizione e origine dello
+  // zoom passano da variabili CSS, cosi' la media query le puo' cambiare (lo stile in linea vincerebbe sempre).
+  const manL = posManuale(a, 'evidenza_l')
+  const { objectPosition: posD, transformOrigin: origD, ...restoEv } = (stileEv || {}) as React.CSSProperties
+  const stileEvVar = { ...restoEv, '--pd': posD || '50% 50%', '--od': origD || posD || '50% 50%', ...(manL ? { '--pl': manL } : {}) } as React.CSSProperties
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
   const destra = latoTesto(focusImg, 2.57) === 'destra'
   // Nelle rubriche («A tutto schermo», riquadro) la scheda e' identica all'anteprima della Regia del
@@ -316,7 +322,7 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
     <section className={riquadro ? 'container-tt' : suChiaro ? 'pb-0' : 'bg-night pb-0'}>
       <Link href={`/news/${a.slug}`} className={`block relative zoom-foto ${riquadro ? 'rounded-2xl overflow-hidden bg-night' : suChiaro ? '!shadow-none' : ''}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`block w-full object-cover ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={stileEv} />
+        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`block w-full object-cover [object-position:var(--pd)] [transform-origin:var(--od)] ${manL ? 'min-[1680px]:[object-position:var(--pl)] min-[1680px]:[transform-origin:var(--pl)]' : ''} ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={stileEvVar} />
         {/* Etichetta sovrapposta in alto sulla foto: la foto arriva fino in cima, niente piu' barra
             grigio scura sopra (Cirano, 02.11.2026) */}
         <div className="absolute top-0 left-0 right-0 z-10">
