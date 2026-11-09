@@ -125,6 +125,11 @@ function perVicinanza(cards: CardRegione[], p: Posizione | null): CardRegione[] 
 // della Regia, poi le automatiche della zona fino a 15. Le «Fisse» restano in testa a ogni giro e il gruppo
 // si accorcia di conseguenza. Con piu' scelte in rotazione i giri aumentano. Il giro si conta in localStorage
 // (LS_GIRO); l'HTML statico mostra il primo gruppo.
+function alterna<T>(a: T[], b: T[]): T[] {
+  const out: T[] = []
+  for (let i = 0; i < Math.max(a.length, b.length); i++) { if (i < a.length) out.push(a[i]); if (i < b.length) out.push(b[i]) }
+  return out
+}
 const GIRI = 3
 const LS_GIRO = 'regione-giro'
 function ruota(cards: CardRegione[], posti: number, inRotazione: number, giro: number | null): CardRegione[] {
@@ -251,9 +256,11 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         const lista = perZona[zona] || []
         const fisse = lista.filter(c => c.evidenza === 'fissa').slice(0, quante)
         const inRotazione = lista.filter(c => c.evidenza === 'rotazione')
-        // le scelte in rotazione stanno in testa al gruppo da cui si pesca, cosi' girano sempre
-        const resto = [...inRotazione, ...perVicinanza(lista.filter(c => !c.evidenza), posizione)]
-        const cards = [...fisse, ...ruota(resto, quante - fisse.length, inRotazione.length, giro)]
+        // Scelte in rotazione e notizie suggerite per la zona ALTERNATE (Cirano, 09.11.2026): prima stavano
+        // tutte in testa, cosi' un giro mostrava solo le scelte e un altro solo le automatiche. Ora ogni
+        // giro e' un mix: scelta, suggerita, scelta, suggerita... finche' le scelte non finiscono.
+        const resto = alterna(inRotazione, perVicinanza(lista.filter(c => !c.evidenza), posizione))
+        const cards = [...fisse, ...ruota(resto, quante - fisse.length, inRotazione.length * 2, giro)]
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-2 sm:mb-3.5">
