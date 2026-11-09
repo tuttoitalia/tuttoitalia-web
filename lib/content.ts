@@ -60,6 +60,9 @@ export type Articolo = {
   /** Ordine manuale in prima pagina (digest home): numero piccolo = più in alto.
    *  null = automatico per data (dopo quelli fissati). Impostato dal pannello «Anteprima Home». */
   home_pos: number | null
+  /** Piu' posti insieme in prima pagina (editor, 09.11.2026): tutti i posti di evidenza (1..3) e della home (2..). */
+  ev_multi?: number[] | null
+  home_multi?: number[] | null
   /** Posto fissato nella rubrica (1..10, Regia del sito o editor; colonna rubrica_pos del gestionale); null = per data. */
   rubrica_posto?: number | null
   cinema_cover: string | null
@@ -284,7 +287,7 @@ export function tuttiArticoli(): Articolo[] {
         const regione: Zona | null = zone[0] ?? null
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, category_name: (category_slug && NOME_RUBRICA[category_slug]) || a.category_name, zona_esplicita: isZona(rawReg), body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
+        return { ...a, category_name: (category_slug && NOME_RUBRICA[category_slug]) || a.category_name, zona_esplicita: isZona(rawReg), body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, ...postiMulti((a as { posti_home?: { ev?: number[]; home?: number[] } }).posti_home, homeValida ? pos : NaN, homeValida ? hp : NaN), rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -340,6 +343,15 @@ export function articoliHome(lang: Lang): Articolo[] {
  * riempie i posti rimasti con gli altri, nell'ordine dato (per data). Due articoli sullo stesso
  * posto: vince il piu' recente, l'altro torna tra i liberi.
  */
+// Piu' posti insieme (09.11.2026): l'elenco vale solo se il primo posto coincide con evidenza_pos/home_pos
+// (se la Regia ha poi spostato la notizia, l'elenco vecchio si ignora) e se la posizione non e' scaduta.
+function postiMulti(ph: { ev?: number[]; home?: number[] } | undefined, pos: number, hp: number): { ev_multi?: number[]; home_multi?: number[] } {
+  if (!ph) return {}
+  const ok = (l: number[] | undefined, primo: number) => Array.isArray(l) && l.length > 0 && Number.isFinite(primo) && Math.min(...l) === primo ? l : null
+  const ev = ok(ph.ev, pos), home = ok(ph.home, hp)
+  return { ...(ev ? { ev_multi: ev } : {}), ...(home ? { home_multi: home } : {}) }
+}
+
 export function disponiPosti(lista: Articolo[], posto: (a: Articolo) => number | null, n = lista.length): Articolo[] {
   const out: (Articolo | null)[] = new Array(Math.min(n, lista.length)).fill(null)
   const fissati = new Set<string>()
@@ -550,6 +562,10 @@ export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
   for (const a of l) {
     const p = a.evidenza_pos
     if (p && p >= 1 && p <= n && !slot[p - 1]) { slot[p - 1] = a; usati.add(a.slug) }
+  }
+  // posti in piu' della stessa notizia (editor, 09.11.2026): dopo i posti principali, sui posti rimasti liberi
+  for (const a of l) for (const p of a.ev_multi || []) {
+    if (p !== a.evidenza_pos && p >= 1 && p <= n && !slot[p - 1]) { slot[p - 1] = a; usati.add(a.slug) }
   }
   // Posti senza articolo scelto: le notizie piu' recenti, nient'altro (Cirano, 05.11.2026). Prima passavano
   // davanti quelle con la stella «In prima pagina» (featured), anche vecchie di settimane: cosi' «Del Piero

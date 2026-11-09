@@ -452,7 +452,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const hero2 = evid[2]
 
   const usati = new Set<string>([featured?.slug, hero1?.slug, hero2?.slug].filter(Boolean) as string[])
-  const resto = arts.filter(a => !usati.has(a.slug))
+  // una notizia in apertura o in una fascia resta anche nelle colonne se ci e' stata messa (posti multipli, 09.11.2026)
+  const resto = arts.filter(a => !usati.has(a.slug) || !!a.home_multi?.length)
   // Quante notizie per sezione: si decide nella Regia del sito (lib/impostazioni.ts)
   const Q = quantitaHome()
   // Scheda consigliata scelta nella Regia: la versione nella lingua della pagina, con foto
@@ -463,13 +464,19 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Posti della prima pagina: 1 = apertura (evidenza_pos 1); 2..1+Q.ultime = colonna «Ultime News»;
   // i successivi = colonna destra con foto. home_pos = numero del posto, fissato nella Regia o
   // dall'editor; gli altri posti si riempiono per data.
-  const ordinati = disponiPosti(resto, a => (a.home_pos && a.home_pos >= 2 ? a.home_pos - 2 : null), Q.ultime)
+  // posto nelle Ultime News e, a parte, posto nella colonna destra (Altre notizie): con piu' posti la stessa
+  // notizia puo' stare in tutte e due
+  const postoUltime = (a: Articolo) => { const h = (a.home_multi || (a.home_pos ? [a.home_pos] : [])).find(x => x >= 2 && x < 2 + Q.ultime); return h ? h - 2 : null }
+  const postoColonna = (a: Articolo) => (a.home_multi || (a.home_pos ? [a.home_pos] : [])).find(x => x >= 2 + Q.ultime) ?? null
+  const ordinati = disponiPosti(resto, postoUltime, Q.ultime)
   const ultime = ordinati.slice(0, Q.ultime)                     // colonna "Ultime News" accanto alla notizia principale
   // mini-articoli colonna destra: posti fissati + solo notizie con una foto (righe tutte uguali, titolo + miniatura)
-  const fissoColonna = (a: Articolo) => !!a.home_pos && a.home_pos >= 2 + Q.ultime
+  const fissoColonna = (a: Articolo) => postoColonna(a) != null
+  const giaInUltime = new Set(ordinati.slice(0, Q.ultime).map(a => a.slug))
   const sidebarMini = disponiPosti(
-    ordinati.slice(Q.ultime).filter(a => fissoColonna(a) || a.thumb || a.image),
-    a => (fissoColonna(a) ? a.home_pos! - 2 - Q.ultime : null), Q.colonna,
+    [...ordinati.slice(Q.ultime), ...ordinati.slice(0, Q.ultime).filter(a => giaInUltime.has(a.slug) && fissoColonna(a))]
+      .filter(a => fissoColonna(a) || a.thumb || a.image),
+    a => (fissoColonna(a) ? postoColonna(a)! - 2 - Q.ultime : null), Q.colonna,
   ).slice(0, Q.colonna)
 
   // Disposizione «Orizzontale» (27.10.2026): due colonne, quindi numeri pari. Se le Ultime News
@@ -533,7 +540,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     const scelte = z === 'italia' ? [] : evidenzaRegione(z).map(e => {
       const slug = lang === 'it' ? e.slug : traduzioniDi(e.slug)?.[lang]
       const a = slug ? articoloBySlug(slug) : undefined
-      return a && a.lang === lang && !a.scaduto && !inPrimaPagina.has(a.slug) ? { a, modo: e.modo } : null
+      // scelta a mano (Regia o editor): esce nella fascia anche se e' gia' in prima pagina (Cirano, 09.11.2026)
+      return a && a.lang === lang && !a.scaduto ? { a, modo: e.modo } : null
     }).filter(Boolean) as { a: Articolo; modo: 'fissa' | 'rotazione' }[]
     const gia = new Set(scelte.map(x => x.a.slug))
     // Mix di notizie, non solo eventi (Cirano, 09.11.2026): un annuncio di evento entra solo se e' ancora

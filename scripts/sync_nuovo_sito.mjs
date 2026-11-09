@@ -122,6 +122,14 @@ function convert(r) {
     featured_mobile: !!r.prima_pagina_mobile,
     evidenza_pos: Number.isFinite(Number(r.evidenza_pos)) && Number(r.evidenza_pos) > 0 ? Number(r.evidenza_pos) : null,
     home_pos: Number.isFinite(Number(r.home_pos)) && Number(r.home_pos) > 0 ? Number(r.home_pos) : null,
+    // piu' posti insieme in prima pagina (editor, 09.11.2026): foto_meta.posti_home = { ev: [1..3], home: [2..30] }
+    ...(() => {
+      const ph = r.foto_meta?.posti_home
+      if (!ph) return {}
+      const l = (x, a, b) => Array.isArray(x) ? [...new Set(x.map(Number).filter(n => Number.isInteger(n) && n >= a && n <= b))].sort((p, q) => p - q) : []
+      const ev = l(ph.ev, 1, 3), home = l(ph.home, 2, 30)
+      return ev.length + home.length > 1 ? { posti_home: { ev, home } } : {}
+    })(),
     // Regia del sito: scadenza della posizione in home e posto nella rubrica (chiavi solo se ci sono)
     ...(r.posizione_fino ? { posizione_fino: r.posizione_fino } : {}),
     ...(Number(r.rubrica_pos) >= 1 && Number(r.rubrica_pos) <= 10 ? { rubrica_posto: Number(r.rubrica_pos) } : {}),
