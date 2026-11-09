@@ -272,10 +272,17 @@ function SezioneRighe({ titolo, href, tutte, articoli, grande, lang }: { titolo:
 // suChiaro: la notizia sta su fondo chiaro (seconda «News in evidenza» della home); la prima resta sul nero
 // perche' continua nella fascia scura «Video della settimana» subito sotto
 export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }: { a: Articolo; label: string; lang: Lang; riquadro?: boolean; suChiaro?: boolean; posTitolo?: { x: number; y: number } }) {
-  const img = a.image || a.thumb
+  // «News in evidenza» nella finestra Foto e video del gestionale (Cirano, 09.11.2026): foto sua
+  // (foto_meta.foto_posti.evidenza), punto (foto_meta.posti.evidenza) e ingrandimento (zoom_posti.evidenza).
+  // Senza scelte resta la foto grande col taglio automatico sui volti.
+  const fotoEv = a.foto_posto?.evidenza
+  const img = fotoEv || a.image || a.thumb
   if (!img) return null
+  const focusImg = img === a.image ? a.focus_image : img === a.thumb ? a.focus_thumb : (a.foto_posto_focus?.[img] ?? null)
+  const manEv = posManuale(a, 'evidenza')
+  const stileEv = conZoom(a, 'evidenza', manEv ? { objectPosition: manEv } : (posFoto(a, img, 2.57) || stileFoto(focusImg, 2.57)), manEv)
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
-  const destra = latoTesto(img === a.image ? a.focus_image : a.focus_thumb, 2.57) === 'destra'
+  const destra = latoTesto(focusImg, 2.57) === 'destra'
   // Nelle rubriche («A tutto schermo», riquadro) la scheda e' identica all'anteprima della Regia del
   // sito nel gestionale (Cirano, 06.11.2026): foto centrata a copertura, sfumatura scura dal basso,
   // etichetta piccola in maiuscolo in alto, titolo grande in basso. Niente targhetta gialla,
@@ -309,7 +316,7 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
     <section className={riquadro ? 'container-tt' : suChiaro ? 'pb-0' : 'bg-night pb-0'}>
       <Link href={`/news/${a.slug}`} className={`block relative zoom-foto ${riquadro ? 'rounded-2xl overflow-hidden bg-night' : suChiaro ? '!shadow-none' : ''}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`block w-full object-cover ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={posFoto(a, img, 2.57)} />
+        <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`block w-full object-cover ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={stileEv} />
         {/* Etichetta sovrapposta in alto sulla foto: la foto arriva fino in cima, niente piu' barra
             grigio scura sopra (Cirano, 02.11.2026) */}
         <div className="absolute top-0 left-0 right-0 z-10">
