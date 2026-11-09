@@ -5,6 +5,8 @@ import { IcBiglietto, IcEsterno } from './Icone'
 import { TS } from './testi-scheda'
 import { attrBiglietti } from '@/lib/biglietti-click'
 import { RigaDataEvento } from './InBreve'
+import { HOME_HREF } from '@/lib/i18n'
+import { TB } from '@/lib/biglietti-bacheca-testi'
 
 // Sezione «Biglietti» del corpo della scheda: stato della vendita, prezzo, biglietterie
 // (ufficiale e seconda rivendita), note del gestionale, consiglio sui canali ufficiali.
@@ -68,6 +70,16 @@ export default function SezioneBiglietti({ e, lang, annullata, dataLunga, childr
             {e.ticketInfo && <p className="mt-4 font-sans text-[15px] leading-[23px] text-corpo">{e.ticketInfo}</p>}
             {(acquisto || secondo) && (
               <p className="mt-4 pt-4 border-t border-line font-sans text-[14px] leading-[21px] text-corpo">{s.consiglio}</p>
+            )}
+            {/* bacheca dei lettori per cedere o cercare biglietti (09.11.2026): niente gratis, niente annullati */}
+            {!e.freeEntry && (
+              <a href={`${HOME_HREF[lang]}biglietti?evento=${e.slug}`}
+                className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border border-line px-4 py-3 hover:border-primary group">
+                <span className="font-sans text-[14px] leading-[21px] text-corpo">
+                  <strong className="text-ink">{TB[lang].box.titolo}</strong> {TB[lang].box.testo}
+                </span>
+                <span className="font-sans font-bold text-[14px] text-primary whitespace-nowrap group-hover:underline">{TB[lang].box.bottone} →</span>
+              </a>
             )}
           </>
         )}

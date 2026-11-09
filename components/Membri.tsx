@@ -15,7 +15,7 @@ type Servizio = { k: string; icona: string; presto?: boolean }
 // pagina del servizio (relativa alla home della lingua); account = area membri
 const LINK: Record<string, string> = {
   profilo: 'account', salvati: 'account', commenti: 'ultime-news', concorsi: 'account?tab=concorsi', newsletter: 'account?tab=newsletter', votazioni: 'account?tab=newsletter',
-  incontri: 'incontri', lavoro: 'lavoro', mercatino: 'mercatino', immobiliare: 'immobiliare', sport: 'sport-coni',
+  incontri: 'incontri', lavoro: 'lavoro', mercatino: 'mercatino', biglietti: 'biglietti', immobiliare: 'immobiliare', sport: 'sport-coni',
   benessere: 'benessere', alimentazione: 'alimentazione', beauty: 'beauty',
 }
 const GRUPPI: { k: 'account' | 'community' | 'stile'; servizi: Servizio[] }[] = [
@@ -31,6 +31,7 @@ const GRUPPI: { k: 'account' | 'community' | 'stile'; servizi: Servizio[] }[] = 
     { k: 'incontri', icona: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z' },
     { k: 'lavoro', icona: 'M4 7h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zM16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16' },
     { k: 'mercatino', icona: 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01' },
+    { k: 'biglietti', icona: 'M2 9a3 3 0 0 0 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 0 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2zM13 5v2M13 17v2M13 11v2' },
     { k: 'immobiliare', icona: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10' },
     { k: 'sport', icona: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10zM2 12h20' },
   ] },
@@ -71,6 +72,7 @@ const T: Record<Lang, Testi> = {
       incontri: ['Incontri', 'Conosci italiane e italiani che vivono in Svizzera. Stessa lingua, stessa cultura, stesso cuore.'],
       lavoro: ['Lavoro', 'Offerte di lavoro per chi parla italiano. Le aziende pubblicano gli annunci: tu ti candidi in pochi clic.'],
       mercatino: ['Mercatino', 'Compra e vendi tra italiani in Svizzera: dalla Vespa alla macchina del caffè.'],
+      biglietti: ['Biglietti cercati e offerti', 'Non puoi più andare a un concerto o a una partita? Cedi i biglietti agli altri lettori, mai sopra il prezzo originale.'],
       immobiliare: ['Immobiliare e case vacanza', 'Hai una casa in Italia? Affittala, vendila o proponila come casa vacanza alla community.'],
       sport: ['Sport e CONI', 'Trova la squadra, il club o il gruppo sportivo italofono vicino a te, insieme al CONI Svizzera.'],
       benessere: ['Benessere e salute', 'Medici e specialisti italiani in Svizzera, prevenzione e consigli per vivere meglio.'],
@@ -106,6 +108,7 @@ const T: Record<Lang, Testi> = {
       incontri: ['Kontakte', 'Lerne Italienerinnen und Italiener kennen, die in der Schweiz leben. Gleiche Sprache, gleiche Kultur.'],
       lavoro: ['Jobs', 'Stellenangebote für Italienischsprachige. Unternehmen veröffentlichen Inserate: du bewirbst dich mit wenigen Klicks.'],
       mercatino: ['Marktplatz', 'Kaufen und verkaufen unter Italienern in der Schweiz: von der Vespa bis zur Kaffeemaschine.'],
+      biglietti: ['Tickets gesucht und angeboten', 'Du kannst nicht an ein Konzert oder Spiel? Gib deine Tickets anderen Lesern weiter, nie über dem Originalpreis.'],
       immobiliare: ['Immobilien und Ferienhäuser', 'Du hast ein Haus in Italien? Vermiete es, verkaufe es oder biete es der Community als Ferienhaus an.'],
       sport: ['Sport und CONI', 'Finde die italienischsprachige Mannschaft, den Club oder die Sportgruppe in deiner Nähe, zusammen mit CONI Schweiz.'],
       benessere: ['Wellness und Gesundheit', 'Italienische Ärzte und Fachleute in der Schweiz, Prävention und Tipps für ein besseres Leben.'],
@@ -141,6 +144,7 @@ const T: Record<Lang, Testi> = {
       incontri: ['Rencontres', 'Rencontrez des Italiennes et des Italiens qui vivent en Suisse. Même langue, même culture.'],
       lavoro: ['Emploi', 'Offres d\'emploi pour les italophones. Les entreprises publient leurs annonces : vous postulez en quelques clics.'],
       mercatino: ['Petites annonces', 'Achetez et vendez entre Italiens en Suisse : de la Vespa à la machine à café.'],
+      biglietti: ['Billets cherchés et proposés', 'Vous ne pouvez plus aller à un concert ou à un match ? Cédez vos billets aux autres lecteurs, jamais au-dessus du prix d’origine.'],
       immobiliare: ['Immobilier et locations de vacances', 'Vous avez une maison en Italie ? Louez-la, vendez-la ou proposez-la comme location de vacances à la communauté.'],
       sport: ['Sport et CONI', 'Trouvez l\'équipe, le club ou le groupe sportif italophone près de chez vous, avec le CONI Suisse.'],
       benessere: ['Bien-être et santé', 'Médecins et spécialistes italiens en Suisse, prévention et conseils pour mieux vivre.'],
@@ -176,6 +180,7 @@ const T: Record<Lang, Testi> = {
       incontri: ['Dating', 'Meet Italian women and men living in Switzerland. Same language, same culture.'],
       lavoro: ['Jobs', 'Job offers for Italian speakers. Companies post their listings: you apply in a few clicks.'],
       mercatino: ['Marketplace', 'Buy and sell among Italians in Switzerland: from a Vespa to a coffee machine.'],
+      biglietti: ['Tickets wanted and offered', 'Can’t make it to a concert or a match? Pass your tickets on to other readers, never above the original price.'],
       immobiliare: ['Property and holiday homes', 'Own a home in Italy? Rent it, sell it or offer it to the community as a holiday home.'],
       sport: ['Sport and CONI', 'Find an Italian-speaking team, club or sports group near you, together with CONI Switzerland.'],
       benessere: ['Wellbeing and health', 'Italian doctors and specialists in Switzerland, prevention and tips for living better.'],
