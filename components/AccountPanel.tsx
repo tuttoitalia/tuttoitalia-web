@@ -692,7 +692,7 @@ function Salvati({ t, lang, auth }: { t: Tt; lang: Lang; auth: Auth }) {
         const href = s.url || `${HOME_HREF[lang] === '/' ? '' : HOME_HREF[lang].replace(/\/$/, '')}/news/${s.slug}`
         return (
           <div key={s.slug} className={`${box} flex items-center gap-4`}>
-            {s.foto && /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.foto} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />}
+            {s.foto && /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.foto} alt="" onError={e => { e.currentTarget.style.display = 'none' }} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />}
             <div className="min-w-0 flex-1">
               <a href={href} className="font-cooper font-semibold text-ink text-[16px] leading-snug hover:text-primary line-clamp-2">{s.titolo || s.slug}</a>
               <div className="mt-1 flex gap-3 text-[13px]">

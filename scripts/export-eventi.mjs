@@ -439,6 +439,9 @@ function normalizzaImmagine(url) {
   if (!url) return url
   const m = url.match(/^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\/(\d+)px-/)
   if (m) return `https://commons.wikimedia.org/wiki/Special:FilePath/${m[1]}?width=${m[2]}`
+  // originale intero (09.11.2026): Wikimedia risponde 429 se lo si chiede spesso, meglio la miniatura
+  const o = url.match(/^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)$/)
+  if (o) return `https://commons.wikimedia.org/wiki/Special:FilePath/${o[1]}?width=1280`
   return url
 }
 

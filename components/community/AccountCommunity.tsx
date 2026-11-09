@@ -55,7 +55,7 @@ export function MieiAnnunci({ lang }: { lang: Lang }) {
         const colore = stato === 'pubblicato' ? 'bg-green-100 text-green-700' : stato === 'rifiutato' || stato === 'scaduto' ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-meta'
         return (
           <div key={a.id} className={`${box} flex gap-4`}>
-            {a.foto?.[0] && /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.foto[0]} alt="" className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />}
+            {a.foto?.[0] && /* eslint-disable-next-line @next/next/no-img-element */ <img src={a.foto[0]} alt="" onError={e => { e.currentTarget.style.display = 'none' }} className="w-20 h-20 rounded-lg object-cover flex-shrink-0" />}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`text-[12px] font-cooper font-semibold px-2.5 py-1 rounded-full ${colore}`}>{t.stati[stato]}</span>
