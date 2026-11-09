@@ -190,13 +190,27 @@ export function bannerTopVisibile(pathname: string): boolean {
  */
 export function personalizzaVoci<T extends { id: string; testo: string; href: string }>(
   base: T[], scelte: VoceLink[] | undefined, nuova: (v: VoceLink & { href: string; label: string }) => T,
+  opzioni?: { nuoveDiSerie?: boolean },
 ): T[] {
   if (!Array.isArray(scelte) || !scelte.length) return base
   const out: T[] = []
   // voci di serie arrivate dopo l'ultimo salvataggio (es. una pagina nuova): in coda
   const scelteIds = new Set(scelte.map(v => v.id))
-  const tutte = [...scelte, ...base.filter(b => b.id.startsWith('pagina:') && !scelteIds.has(b.id)).map(b => ({ id: b.id }))]
-  for (const v of tutte as VoceLink[]) {
+  let tutte: VoceLink[] = [...scelte, ...base.filter(b => b.id.startsWith('pagina:') && !scelteIds.has(b.id)).map(b => ({ id: b.id }))]
+  // nuoveDiSerie (scorciatoie, 09.11.2026): una voce di serie aggiunta nel codice dopo l'ultimo salvataggio
+  // entra subito dopo la voce di serie che la precede (o in testa se e' la prima)
+  if (opzioni?.nuoveDiSerie) {
+    base.forEach((b, i) => {
+      if (scelteIds.has(b.id) || b.id.startsWith('pagina:')) return
+      let pos = 0
+      for (let k = i - 1; k >= 0; k--) {
+        const j = tutte.findIndex(v => v.id === base[k].id)
+        if (j >= 0) { pos = j + 1; break }
+      }
+      tutte = [...tutte.slice(0, pos), { id: b.id }, ...tutte.slice(pos)]
+    })
+  }
+  for (const v of tutte) {
     if (v.visibile === false) continue
     const b = base.find(x => x.id === v.id)
     if (b) out.push(v.label?.trim() ? { ...b, testo: v.label.trim() } : b)

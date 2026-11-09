@@ -8,10 +8,13 @@ import { usePageLang } from '@/lib/usePageLang'
 import { urlInLingua } from '@/lib/urlLingua'
 import ThemeToggle from './ThemeToggle'
 
-// Voce «Lavoro» in testata (bacheca www.tuttoitalia.ch/lavoro). Etichetta qui e non da
-// lib/lavoro: la testata è in ogni pagina e deve restare leggera.
-import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
-const LAVORO: Record<Lang, string> = { it: 'Lavoro', de: 'Jobs', fr: 'Emploi', en: 'Jobs' }
+// Scorciatoie «Cerco/offro lavoro», «Mercatino» e «Immobiliare» (bacheche di community_annunci:
+// /lavoro, /mercatino, /immobiliare). Etichette qui e non da lib/community-testi: la testata è in
+// ogni pagina e deve restare leggera. Visibili da sole, anche con la bacheca Lavoro ancora fuori
+// da Google e dalla sitemap (lib/lavoro-lancio.ts) (Cirano, 09.11.2026).
+const LAVORO: Record<Lang, string> = { it: 'Cerco/offro lavoro', de: 'Jobs suchen/anbieten', fr: 'Offres/demandes d’emploi', en: 'Find/offer jobs' }
+const MERCATINO: Record<Lang, string> = { it: 'Mercatino', de: 'Marktplatz', fr: 'Petites annonces', en: 'Marketplace' }
+const IMMOBILIARE: Record<Lang, string> = { it: 'Immobiliare', de: 'Immobilien', fr: 'Immobilier', en: 'Property' }
 // Bottoni dei servizi nel menu mobile: pieni e arrotondati, cosi' non si confondono con le rubriche.
 const BTN_SERVIZIO = 'flex items-center justify-center text-center rounded-full bg-primary text-white font-cooper font-bold text-[14px] leading-tight px-3 py-3 hover:opacity-90'
 const TIT_BLOCCO = 'font-sans text-[11px] font-bold uppercase tracking-[.12em] text-adlabel mb-1'
@@ -47,6 +50,8 @@ const IcoConcorsi = () => <svg {...ICO}><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3
 const IcoEventi = () => <svg {...ICO}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
 const IcoLettere = () => <svg {...ICO}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
 const IcoLavoro = () => <svg {...ICO}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></svg>
+const IcoMercatino = () => <svg {...ICO}><path d="M3 12V4h8l10 10-8 8z" /><circle cx="7.5" cy="8.5" r="1.5" /></svg>
+const IcoImmobiliare = () => <svg {...ICO}><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-5h4v5" /></svg>
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
@@ -117,15 +122,22 @@ export default function Header() {
     return () => { document.removeEventListener('pointerdown', fuori); document.removeEventListener('keydown', esc) }
   }, [altroOpen, pillola])
 
-  // Scorciatoie: Foto, Eventi, Concorsi (in 4 lingue dal 19.10), Lettere, Lavoro. Nomi, ordine e voci
-  // nuove si scelgono nella Regia del sito (Menu e pagine); senza scelte restano queste.
-  const servizi = personalizzaVoci([
+  // Scorciatoie: Foto, Eventi, Concorsi (in 4 lingue dal 19.10), Cerco/offro lavoro, Mercatino, Immobiliare
+  // (09.11.2026), Lettere. Nomi, ordine e voci nuove si scelgono nella Regia del sito (Menu e pagine);
+  // senza scelte restano queste. Una voce di serie che manca nelle scelte salvate entra dopo quella che
+  // la precede qui. Lettere sta sempre in fondo, allineata a destra (Cirano, 09.11.2026).
+  const scorciatoie = personalizzaVoci([
     { id: 'foto', href: `${HOME_HREF[lang]}foto`, testo: FOTO_VOCE[lang], ico: <IcoFoto /> },
     { id: 'eventi', href: `${HOME_HREF[lang]}eventi`, testo: EVENTI_VOCE[lang], ico: <IcoEventi /> },
     { id: 'concorsi', href: `/${BASE_CONC[lang]}`, testo: t.concorsi, ico: <IcoConcorsi /> },
     { id: 'lettere', href: `/rubrica/${LETTERE[lang].slug}`, testo: LETTERE[lang].voce, ico: <IcoLettere /> },
-    ...(LAVORO_PUBBLICO ? [{ id: 'lavoro', href: `${HOME_HREF[lang]}lavoro`, testo: LAVORO[lang], ico: <IcoLavoro /> }] : []),
-  ], scorciatoieScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label, ico: null as React.ReactNode }))
+    { id: 'lavoro', href: `${HOME_HREF[lang]}lavoro`, testo: LAVORO[lang], ico: <IcoLavoro /> },
+    { id: 'mercatino', href: `${HOME_HREF[lang]}mercatino`, testo: MERCATINO[lang], ico: <IcoMercatino /> },
+    { id: 'immobiliare', href: `${HOME_HREF[lang]}immobiliare`, testo: IMMOBILIARE[lang], ico: <IcoImmobiliare /> },
+  ], scorciatoieScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label, ico: null as React.ReactNode }), { nuoveDiSerie: true })
+  const lettere = scorciatoie.find(s => s.id === 'lettere')
+  const serviziSinistra = scorciatoie.filter(s => s.id !== 'lettere')
+  const servizi = lettere ? [...serviziSinistra, lettere] : serviziSinistra
   const rubricaAttiva = (href: string) => !!pathname && (pathname === href || pathname.startsWith(href.replace(/\/$/, '') + '/'))
 
   // Menu a tutto schermo: la pagina sotto non scorre, Esc lo chiude
@@ -327,13 +339,19 @@ export default function Header() {
             (prima stavano in alto a destra accanto ad Accedi, 19.10.2026). Sul telefono sono nel menu. */}
         <div className={`hidden sm:flex items-center gap-x-2 gap-y-2 flex-wrap mt-1 ${compact ? 'pb-1' : 'pb-2'}`}>
           {/* Scorciatoie (lista servizi qui sopra, condivisa con la pillola) */}
-          {servizi.map(s => (
+          {serviziSinistra.map(s => (
             <LinkCasa key={s.id} href={s.href} esterno={isEventi} className={`voce-servizio servizio-${s.id}`}>
               {s.ico}{s.testo}
             </LinkCasa>
           ))}
           {/* qui l'articolo mette «Home › Rubrica» (components/BricioleRubrica.tsx, 02.11.2026) */}
           <span id="briciole-rubrica" className="ml-auto" />
+          {/* Lettere in fondo a destra (Cirano, 09.11.2026) */}
+          {lettere && (
+            <LinkCasa href={lettere.href} esterno={isEventi} className="voce-servizio servizio-lettere">
+              {lettere.ico}{lettere.testo}
+            </LinkCasa>
+          )}
         </div>
       </div>
 

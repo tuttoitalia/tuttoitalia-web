@@ -346,6 +346,8 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 .servizio-concorsi { background: #e6f4ec; color: #0a7343; }
 .servizio-lettere { background: #eef0f5; color: #2b3a55; }
 .servizio-lavoro { background: #fdf3e2; color: #8a5a00; }
+.servizio-mercatino { background: #f3ecfb; color: #6b2fa3; }
+.servizio-immobiliare { background: #e7f1fb; color: #1d5a96; }
 :root[data-theme="dark"] .voce-servizio { background: #24272d; color: rgb(var(--ink)); }
 
 /* Righe di filtri scorrevoli in orizzontale (bacheca Lavoro): niente barra visibile. */
