@@ -336,6 +336,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   const srcMob = fotoMob.thumb || a.image
   const posMob = posManuale(a, 'articolo_m') || stileFotoCentrata(fotoMob.thumb ? fotoMob.focus_thumb : a.focus_image, 0.69)?.objectPosition || '50% 50%'
   const heroMobile = !!srcMob && doveVideo !== 'apertura' && !lettera
+  const alzaMob = Math.max(0, Math.min(40, Number(a.alza_posti?.articolo_m) || 0))
   const minutiLettura = Math.max(1, Math.round((a.body || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 200))
   // Altezza scelta nel gestionale (vince sul file foto-layout.json):
   //  - numero: altezza fissa su schermo largo (1440 px), su schermi piu' stretti in proporzione;
@@ -452,8 +453,17 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ldBriciole)} />
       {heroMobile && (
         <section className="sm:hidden relative overflow-hidden bg-[#0e0d0c] text-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...imgProps(srcMob!, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={conZoom(a, 'articolo_m', { objectPosition: posMob }, posMob)} />
+          {/* foto alzata dal gestionale (foto_meta.alza_posti.articolo_m, 09.11.2026): sale fino al 40% e sotto
+              il suo bordo inferiore specchiato e sfocato riempie lo spazio, come «Dalla tua regione» */}
+          <div className="absolute inset-0" style={alzaMob ? { transform: `translateY(-${alzaMob}%)` } : undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img {...imgProps(srcMob!, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={conZoom(a, 'articolo_m', { objectPosition: posMob }, posMob)} />
+            {alzaMob > 0 && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img {...imgProps(srcMob!, '100vw', [480, 640])} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute left-0 h-full w-full object-cover"
+                style={{ ...conZoom(a, 'articolo_m', { objectPosition: posMob }, posMob), top: '100%', transform: 'scaleY(-1)', filter: 'blur(6px)' }} />
+            )}
+          </div>
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg,rgba(14,13,12,.12) 0%,rgba(14,13,12,0) 28%,rgba(14,13,12,.62) 60%,#0e0d0c 100%)' }} />
           <div className="relative z-10 flex min-h-[min(80svh,640px)] flex-col justify-end px-5 pb-5 pt-40">
             {a.category_name && a.category_slug && (

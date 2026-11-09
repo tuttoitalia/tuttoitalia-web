@@ -223,6 +223,8 @@ function convert(r) {
       }
       return Object.keys(o).length ? { zoom_posti: o } : {}
     })(),
+    // foto alzata (foto_meta.alza_posti { articolo_m: 0-40 }, 09.11.2026): app/news/[slug]/page.tsx
+    ...(Number(r.foto_meta?.alza_posti?.articolo_m) > 0 ? { alza_posti: { articolo_m: Math.min(40, Math.round(Number(r.foto_meta.alza_posti.articolo_m))) } } : {}),
     // apertura della prima pagina 150 px piu' alta (foto_meta.apertura_alta, 05.11.2026)
     // da 1 a 150 px con la barra verde (05.11.2026); true dei primi articoli = 150
     ...(r.foto_meta?.apertura_alta === true ? { apertura_alta: 150 } : Number(r.foto_meta?.apertura_alta) > 0 ? { apertura_alta: Math.min(150, Math.round(Number(r.foto_meta.apertura_alta))) } : {}),

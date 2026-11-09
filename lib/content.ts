@@ -111,6 +111,8 @@ export type Articolo = {
   /** notizia d'apertura sul telefono ingrandita nel gestionale (1-3, 03.11.2026): components/HomeLocale.tsx */
   apertura_zoom_m?: number | null
   /** ingrandimento scelto per ogni posto nella finestra «Foto e video» (1-3, 05.11.2026): lib/foto-card.ts zoomPosto */
+  /** foto alzata (0-40 % dell'altezza), sotto il bordo specchiato e sfocato: per ora solo articolo_m (09.11.2026) */
+  alza_posti?: Partial<Record<'articolo_m', number>>
   zoom_posti?: Partial<Record<'articolo_m' | 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag', number>>
   /** apertura della prima pagina 150 px piu' alta da tablet in su (foto_meta.apertura_alta, 05.11.2026) */
   apertura_alta?: boolean | number
