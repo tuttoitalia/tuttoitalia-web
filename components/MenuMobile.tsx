@@ -10,6 +10,7 @@ import { ACCESSO_MEMBRI } from '@/lib/flags'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { BASE_CONC } from '@/components/concorsi/lingua'
 import { personalizzaVoci, scorciatoieScelte } from '@/lib/impostazioni'
+import { SERVIZI_BETA, ID_BETA, NOVITA_PROVA } from '@/lib/servizi-beta'
 
 // Menu del telefono a tutto schermo, disegno «premium» approvato da Cirano (22.10.2026):
 // barra con logo e X, ricerca, scorciatoie a tessere colorate, rubriche a righe, account,
@@ -37,6 +38,7 @@ export default function MenuMobile({ lang, pathname, isEventi, onClose }: { lang
   const router = useRouter()
   const [membro, setMembro] = useState<Membro>(null)
   const [scuro, setScuro] = useState(false)
+  const [betaAperta, setBetaAperta] = useState(false)
 
   useEffect(() => {
     setMembro(leggiMembro())
@@ -71,6 +73,11 @@ export default function MenuMobile({ lang, pathname, isEventi, onClose }: { lang
   ]
   const tessere = personalizzaVoci(tessereBase, scorciatoieScelte(lang),
     v => ({ id: v.id, href: v.href, testo: v.label, c: 'bg-[#efeae2] text-[#3d3a33] dark:bg-[#2d2a26] dark:text-[#e6e0d6]', ico: <><path d="M9 6l6 6-6 6" /></> }))
+  // Servizi Beta in una riga «Novità in prova» che si apre a fisarmonica (versione 1, Cirano 10.11.2026);
+  // nomi e visibilita' dalla Regia come le tessere
+  const beta = personalizzaVoci(SERVIZI_BETA.map(x => ({ id: x.id, href: `${casa}${x.id}`, testo: x.nomi[lang], b: x })), scorciatoieScelte(lang),
+    v => ({ id: v.id, href: v.href, testo: v.label, b: undefined as (typeof SERVIZI_BETA)[number] | undefined }), { nuoveDiSerie: true })
+    .filter(x => ID_BETA.has(x.id) && !tessere.some(t2 => t2.id === x.id))
   const ETI = 'font-sans text-[11.5px] font-bold uppercase tracking-[.14em] text-meta mb-2'
 
   return (
@@ -111,6 +118,31 @@ export default function MenuMobile({ lang, pathname, isEventi, onClose }: { lang
             </LinkCasa>
           ))}
         </div>
+
+        {beta.length > 0 && (
+          <div className="-mt-[clamp(6px,2vw,12px)]">
+            <button type="button" onClick={() => setBetaAperta(v => !v)} aria-expanded={betaAperta}
+              className="flex w-full min-h-[50px] items-center gap-2.5 rounded-2xl bg-[#1f3b2a] dark:bg-[#2f5a41] px-4 py-2.5 font-sans text-[15px] font-bold text-white">
+              <svg {...I} width="20" height="20"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3" /><path d="M7 15h10" /></svg>
+              <span className="flex-1 text-left">{NOVITA_PROVA[lang]}</span>
+              <span className="rounded-full bg-white px-2 py-0.5 text-[12px] font-bold text-[#1f3b2a]">{beta.length}</span>
+              <svg {...I} width="18" height="18" strokeWidth={2.4} className={`transition-transform ${betaAperta ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            {betaAperta && (
+              <div className="mt-2 grid grid-cols-1 min-[360px]:grid-cols-2 gap-0.5 rounded-2xl border border-line bg-card p-1.5">
+                {beta.map(x => (
+                  <LinkCasa key={x.id} href={x.href} esterno={isEventi} onClick={onClose}
+                    className="flex min-h-[48px] items-center gap-2.5 rounded-xl px-2.5 py-1.5 font-sans text-[14px] font-semibold leading-tight text-ink active:bg-black/[.05] dark:active:bg-white/[.08]">
+                    <span className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-[9px] ${x.b?.c || 'bg-[#efeae2] text-[#3d3a33]'}`}>
+                      <svg {...I} width="16" height="16">{x.b?.ico}</svg>
+                    </span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{x.testo}</span>
+                  </LinkCasa>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* rubriche */}
         <div>
