@@ -122,10 +122,10 @@ export default function MenuMobile({ lang, pathname, isEventi, onClose }: { lang
         {beta.length > 0 && (
           <div className="-mt-[clamp(6px,2vw,12px)]">
             <button type="button" onClick={() => setBetaAperta(v => !v)} aria-expanded={betaAperta}
-              className="flex w-full min-h-[50px] items-center gap-2.5 rounded-2xl bg-[#1f3b2a] dark:bg-[#2f5a41] px-4 py-2.5 font-sans text-[15px] font-bold text-white">
+              className="flex w-full min-h-[50px] items-center gap-2.5 rounded-2xl bg-[#e8e8ea] dark:bg-[#2e3138] px-4 py-2.5 font-sans text-[15px] font-bold text-[#2b2d31] dark:text-ink">
               <svg {...I} width="20" height="20"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3" /><path d="M7 15h10" /></svg>
               <span className="flex-1 text-left">{NOVITA_PROVA[lang]}</span>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[12px] font-bold text-[#1f3b2a]">{beta.length}</span>
+              <span className="rounded-full bg-[#4a4d55] dark:bg-[#c9ccd2] px-2 py-0.5 text-[12px] font-bold text-white dark:text-[#1d1f23]">{beta.length}</span>
               <svg {...I} width="18" height="18" strokeWidth={2.4} className={`transition-transform ${betaAperta ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
             </button>
             {betaAperta && (

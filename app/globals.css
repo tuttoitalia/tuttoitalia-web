@@ -356,10 +356,11 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 }
 :root[data-theme="dark"] .voce-servizio { background: #24272d; color: rgb(var(--ink)); }
 /* bottone «Novità in prova» con i servizi Beta nella tendina (10.11.2026) */
-.servizio-novita { background: #1f3b2a; color: #fff; cursor: pointer; }
-.conta-novita { background: #fff; color: #1f3b2a; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 3px 7px; line-height: 1; }
-:root[data-theme="dark"] .servizio-novita { background: #2f5a41; color: #fff; }
-:root[data-theme="dark"] .conta-novita { background: #fff; color: #1f3b2a; }
+/* grigio dal 10.11.2026 (Cirano) */
+.servizio-novita { background: #e8e8ea; color: #2b2d31; cursor: pointer; }
+.conta-novita { background: #4a4d55; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 3px 7px; line-height: 1; }
+:root[data-theme="dark"] .servizio-novita { background: #2e3138; color: rgb(var(--ink)); }
+:root[data-theme="dark"] .conta-novita { background: #c9ccd2; color: #1d1f23; }
 
 /* Righe di filtri scorrevoli in orizzontale (bacheca Lavoro): niente barra visibile. */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }

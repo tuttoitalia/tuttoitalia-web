@@ -363,6 +363,12 @@ export default function Header() {
               {s.ico}{s.testo}{beta(s)}
             </LinkCasa>
           ))}
+          {/* Lettere subito dopo Concorsi, prima di «Novità in prova» (Cirano, 10.11.2026; prima stava in fondo a destra) */}
+          {lettere && (
+            <LinkCasa href={lettere.href} esterno={isEventi} className="voce-servizio servizio-lettere">
+              {lettere.ico}{lettere.testo}
+            </LinkCasa>
+          )}
           {/* Tutti i servizi Beta in un solo bottone con la tendina (versione A, Cirano 10.11.2026) */}
           {serviziBeta.length > 0 && (
             <div className="relative" ref={betaRef}>
@@ -382,12 +388,6 @@ export default function Header() {
           )}
           {/* qui l'articolo mette «Home › Rubrica» (components/BricioleRubrica.tsx, 02.11.2026) */}
           <span id="briciole-rubrica" className="ml-auto" />
-          {/* Lettere in fondo a destra (Cirano, 09.11.2026) */}
-          {lettere && (
-            <LinkCasa href={lettere.href} esterno={isEventi} className="voce-servizio servizio-lettere">
-              {lettere.ico}{lettere.testo}
-            </LinkCasa>
-          )}
         </div>
       </div>
 
