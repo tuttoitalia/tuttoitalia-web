@@ -520,6 +520,8 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Prima le notizie locali degli ultimi 4 mesi; se non bastano a riempire la fascia
   // (zone con poche notizie, es. Svizzera italiana) si completa con quelle dell'ultimo anno,
   // altrimenti la fascia sparirebbe del tutto per chi abita in quella zona.
+  // Mai notizie senza foto nella fascia (Cirano, 10.11.2026): la card restava un riquadro nero
+  const haFoto = (a: Articolo) => !!fotoCard45(a).src
   const locali = (z: ZonaFascia) => {
     // tolte a mano nella Regia («Togli dalla fascia», 06.11.2026): slug italiano, qui nella lingua della pagina
     const tolte = new Set(z === 'italia' ? [] : esclusiRegione(z).flatMap(s => [s, lang === 'it' ? null : traduzioniDi(s)?.[lang]]).filter(Boolean) as string[])
@@ -527,6 +529,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       .filter(a => !tolte.has(a.slug))
       // mai una notizia gia' in prima pagina, nemmeno con la zona scelta nel gestionale (06.11.2026)
       .filter(a => !inPrimaPagina.has(a.slug))
+      .filter(haFoto)
     const recenti = scegli(120)
     const visti = new Set(recenti.map(a => a.slug))
     // servono almeno 15 notizie per i tre giri della fascia (09.11.2026): se mancano si va indietro fino a sei
@@ -541,7 +544,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       const slug = lang === 'it' ? e.slug : traduzioniDi(e.slug)?.[lang]
       const a = slug ? articoloBySlug(slug) : undefined
       // scelta a mano (Regia o editor): esce nella fascia anche se e' gia' in prima pagina (Cirano, 09.11.2026)
-      return a && a.lang === lang && !a.scaduto ? { a, modo: e.modo } : null
+      return a && a.lang === lang && !a.scaduto && haFoto(a) ? { a, modo: e.modo } : null
     }).filter(Boolean) as { a: Articolo; modo: 'fissa' | 'rotazione' }[]
     const gia = new Set(scelte.map(x => x.a.slug))
     // Mix di notizie, non solo eventi (Cirano, 09.11.2026): un annuncio di evento entra solo se e' ancora
@@ -556,7 +559,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     if (auto.length < quanteAuto && z !== 'italia') {
       const giaIn = new Set([...gia, ...auto.map(a => a.slug)])
       const limite = Date.now() - 60 * 86400000
-      const generali = articoliHome(lang).filter(a => !giaIn.has(a.slug) && !tolte.has(a.slug) && !inPrimaPagina.has(a.slug)
+      const generali = articoliHome(lang).filter(a => haFoto(a) && !giaIn.has(a.slug) && !tolte.has(a.slug) && !inPrimaPagina.has(a.slug)
         && !!a.date && new Date(a.date).getTime() >= limite && !/lettere|leserbriefe|courrier|readers/.test(a.category_slug || '')
         && (!eEvento(a) || eventoAttuale(a)))
       auto.push(...mixRegione(generali.filter(a => !eEvento(a)), generali.filter(eEvento), quanteAuto - auto.length))
