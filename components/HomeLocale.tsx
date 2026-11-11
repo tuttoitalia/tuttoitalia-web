@@ -206,6 +206,9 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const zoomD = zoomPosto(art, 'apertura')
   // pixel in piu' da 1 a 150 (barra verde nel gestionale, 05.11.2026); true dei primi articoli = 150
   const alta = art.apertura_alta === true ? 150 : Math.max(0, Math.min(150, Number(art.apertura_alta) || 0))
+  // foto alzata sul telefono (foto_meta.alza_posti.apertura_m, Cirano 11.11.2026): sale fino al 40% e sotto il suo
+  // bordo inferiore specchiato e sfocato riempie lo spazio, come «Articolo sul telefono»; da tablet in su niente
+  const alzaM = Math.max(0, Math.min(40, Number(art.alza_posti?.apertura_m) || 0))
   return (
     // data-no-zona: la notizia d'apertura la sceglie la redazione e si vede a tutti, anche se e'
     // «Solo per una zona» (components/ZoneNotizie.tsx la nascondeva a chi e' fuori zona, 27.10.2026)
@@ -221,8 +224,13 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
             <img {...imgProps(src, '100vw', [640])} alt="" aria-hidden loading="eager"
               className="md:hidden absolute inset-0 w-full h-full object-cover scale-110 blur-[14px]" style={{ objectPosition: posM }} />
           )}
-          <span className={`block relative [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none] ${zoomM && zoomM < 1 ? 'overflow-hidden rounded-[14px] md:rounded-none' : ''}`}
-            style={{ '--pm': posM, ...(zoomM ? { '--zm': `scale(${zoomM})` } : {}) } as CSSProperties}>
+          <span className={`block relative [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none] ${zoomM && zoomM < 1 ? 'overflow-hidden rounded-[14px] md:rounded-none' : ''} ${alzaM ? 'max-md:[translate:0_var(--alzam)]' : ''}`}
+            style={{ '--pm': posM, ...(zoomM ? { '--zm': `scale(${zoomM})` } : {}), ...(alzaM ? { '--alzam': `-${alzaM}%` } : {}) } as CSSProperties}>
+            {alzaM > 0 && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img {...imgProps(src, '100vw', [480, 640])} alt="" aria-hidden="true" loading="lazy" decoding="async"
+                className="md:hidden absolute left-0 top-full w-full h-full object-cover" style={{ objectPosition: posM, transform: 'scaleY(-1)', filter: 'blur(6px)' }} />
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
               className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''}`}

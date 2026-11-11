@@ -115,7 +115,7 @@ export type Articolo = {
   apertura_zoom_m?: number | null
   /** ingrandimento scelto per ogni posto nella finestra «Foto e video» (1-3, 05.11.2026): lib/foto-card.ts zoomPosto */
   /** foto alzata (0-40 % dell'altezza), sotto il bordo specchiato e sfocato: per ora solo articolo_m (09.11.2026) */
-  alza_posti?: Partial<Record<'articolo_m', number>>
+  alza_posti?: Partial<Record<'articolo_m' | 'apertura_m', number>>
   /** altezza in px della scheda «In evidenza» nella rubrica, computer e telefono (foto_meta.altezza_posti, 11.11.2026) */
   altezza_posti?: Partial<Record<'rubrica_ev' | 'rubrica_ev_m', number>>
   zoom_posti?: Partial<Record<'articolo_m' | 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag' | 'evidenza' | 'rubrica_ev' | 'rubrica_ev_m', number>>

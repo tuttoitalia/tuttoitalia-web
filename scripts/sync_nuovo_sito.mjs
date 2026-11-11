@@ -233,7 +233,12 @@ function convert(r) {
       return Object.keys(o).length ? { zoom_posti: o } : {}
     })(),
     // foto alzata (foto_meta.alza_posti { articolo_m: 0-40 }, 09.11.2026): app/news/[slug]/page.tsx
-    ...(Number(r.foto_meta?.alza_posti?.articolo_m) > 0 ? { alza_posti: { articolo_m: Math.min(40, Math.round(Number(r.foto_meta.alza_posti.articolo_m))) } } : {}),
+    // anche la prima pagina sul telefono (alza_posti.apertura_m, 11.11.2026): components/HomeLocale.tsx LeadOrizzontale
+    ...(() => {
+      const o = {}
+      for (const k of ['articolo_m', 'apertura_m']) { const v = Number(r.foto_meta?.alza_posti?.[k]); if (v > 0) o[k] = Math.min(40, Math.round(v)) }
+      return Object.keys(o).length ? { alza_posti: o } : {}
+    })(),
     // altezza della scheda «In evidenza» nella rubrica (foto_meta.altezza_posti, 11.11.2026): computer 220-560, telefono 220-480
     ...(() => {
       const o = {}, lim = { rubrica_ev: 560, rubrica_ev_m: 480 }
