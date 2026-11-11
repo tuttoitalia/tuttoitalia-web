@@ -6,7 +6,7 @@ import { CAT_LANG, NAV_DI_PARTENZA, rubricheSorelle, youtubeEmbed, type Lang } f
 // la parte tra parentesi, mostrava solo "Wellness" invece di "Wellness & Salute" (Cirano, 30.10.2026).
 const NOME_RUBRICA: Record<string, string> = Object.fromEntries(
   Object.values(NAV_DI_PARTENZA).flat().map(v => [v.slug, v.label]))
-import { type Zona, isZona, zoneDaArticolo, parlaDiItalia } from './regioni'
+import { type Zona, isZona, zoneDaArticolo, zoneCitate, parlaDiItalia } from './regioni'
 import { articoloScaduto } from './scadenze'
 import type { Focus } from './foto-focus'
 import { tagArtistaCitta, parlaDi } from './tag-artista'
@@ -130,6 +130,8 @@ export type Articolo = {
   regione: Zona | null
   /** Tutte le edizioni regionali dell'articolo (es. "a Lugano e Zurigo" = italiana + tedesca). */
   zone: Zona[]
+  /** Zone citate in tutto l'articolo, testo compreso (lib/regioni.ts zoneCitate): per la fascia «Dalla tua regione». */
+  zone_citate?: Zona[]
   /** Zona scelta nel gestionale (campo «Zona (edizione regionale)»), anche ereditata dalla versione italiana. */
   zona_esplicita?: boolean
   /** Annunciava un appuntamento ormai passato (evento, scadenza): fuori dalla prima pagina. */
@@ -287,9 +289,10 @@ export function tuttiArticoli(): Articolo[] {
         const zone: Zona[] = isZona(rawReg) ? [rawReg]
           : zoneDaArticolo(a.title, a.subtitle)
         const regione: Zona | null = zone[0] ?? null
+        const zone_citate = Array.from(new Set([...zone, ...zoneCitate(a.title, a.subtitle, a.body)]))
         const rawPortata = (a as { portata?: unknown }).portata
         const portata = (typeof rawPortata === 'string' && rawPortata.trim()) ? rawPortata.trim() : null
-        return { ...a, category_name: (category_slug && NOME_RUBRICA[category_slug]) || a.category_name, zona_esplicita: isZona(rawReg), body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, ...postiMulti((a as { posti_home?: { ev?: number[]; home?: number[] } }).posti_home, homeValida ? pos : NaN, homeValida ? hp : NaN), rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
+        return { ...a, category_name: (category_slug && NOME_RUBRICA[category_slug]) || a.category_name, zona_esplicita: isZona(rawReg), zone_citate, body: a.body ? senzaCongiunzioniEvidenziate(riscriviLinkBase44(a.body)) : a.body, tags: rimappaTag(a.tags), lang, category_slug, regione, zone, scaduto: articoloScaduto({ title: a.title, subtitle: a.subtitle, body: a.body, date: a.date || "", category_slug, rilevante_fino: (a as { rilevante_fino?: string }).rilevante_fino }), portata, video: youtubeEmbed(a.video), foto_size: fl[a.slug] || 'piena', evidenza_pos: Number.isFinite(pos) && pos > 0 ? pos : null, home_pos: Number.isFinite(hp) && hp > 0 ? hp : null, ...postiMulti((a as { posti_home?: { ev?: number[]; home?: number[] } }).posti_home, homeValida ? pos : NaN, homeValida ? hp : NaN), rubrica_posto: Number.isFinite(rp) && rp >= 1 && rp <= 10 ? rp : null }
       })
       // Più recenti prima (data ISO decrescente): così home, rubriche, evidenza e
       // correlati mostrano sempre gli articoli nuovi in cima, a prescindere
@@ -322,6 +325,14 @@ export function articoliPerZona(lang: Lang, zona: Zona, n = 6, giorni = 120): Ar
   const limite = Date.now() - giorni * 86400000
   return articoliByLang(lang)
     .filter(a => a.zone.includes(zona) && !a.scaduto && !!a.date && new Date(a.date).getTime() >= limite)
+    .slice(0, n)
+}
+// Notizie che CITANO la zona nel testo senza averla nel titolo (Cirano, 11.11.2026): vengono subito dopo
+// quelle di articoliPerZona, prima delle notizie generali di riempimento.
+export function articoliCitanoZona(lang: Lang, zona: Zona, n = 60, giorni = 120): Articolo[] {
+  const limite = Date.now() - giorni * 86400000
+  return articoliByLang(lang)
+    .filter(a => !a.zone.includes(zona) && !!a.zone_citate?.includes(zona) && !a.scaduto && !!a.date && new Date(a.date).getTime() >= limite)
     .slice(0, n)
 }
 // Notizie che parlano DELL'Italia (luoghi, politica, cultura) per chi visita il sito

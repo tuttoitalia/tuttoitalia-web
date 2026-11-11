@@ -16,7 +16,7 @@ import { comuneUfficiale } from '@/lib/nomi-comuni'
 // geo = coordinate dei luoghi citati nel titolo (lib/luoghi-coord.ts), per l'ordine per vicinanza.
 // pos = ritaglio per la card 4:5 (da tablet in su), posM = per la 16:13 del telefono.
 // evidenza: scelta nella Regia del sito, 'fissa' (sempre visibile, in testa) o 'rotazione' (sempre fra quelle che girano).
-export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; zoom?: number | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null }
+export type CardRegione = { evidenza?: 'fissa' | 'rotazione'; id: string; slug: string; title: string; thumb: string | null; category_name: string | null; pos?: string | null; posM?: string | null; pos43?: string | null; arM?: string | null; zoom?: number | null; alza?: number | null; geo?: Coord[]; fr?: number | null; data?: string | null; luogo?: string | null; locale?: boolean }
 
 // Posizione scritta dal lettore (CAP o localita), salvata in localStorage (LS_POS).
 type Posizione = { z: ZonaFascia; lat: number; lon: number; label: string }
@@ -259,8 +259,16 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
         // Scelte in rotazione e notizie suggerite per la zona ALTERNATE (Cirano, 09.11.2026): prima stavano
         // tutte in testa, cosi' un giro mostrava solo le scelte e un altro solo le automatiche. Ora ogni
         // giro e' un mix: scelta, suggerita, scelta, suggerita... finche' le scelte non finiscono.
-        const resto = alterna(inRotazione, perVicinanza(lista.filter(c => !c.evidenza), posizione))
-        const cards = [...fisse, ...ruota(resto, quante - fisse.length, inRotazione.length * 2, giro)]
+        // Notizie della zona sempre davanti (Cirano, 11.11.2026): se bastano a riempire la fascia girano solo
+        // loro; se sono poche restano TUTTE ferme in testa e le generali riempiono solo i posti vuoti.
+        const auto = lista.filter(c => !c.evidenza)
+        const locali = perVicinanza(auto.filter(c => c.locale), posizione)
+        const generali = perVicinanza(auto.filter(c => !c.locale), posizione)
+        const posti = quante - fisse.length
+        const resto = alterna(inRotazione, locali.length >= posti ? locali : [...locali, ...generali])
+        const cards = locali.length + inRotazione.length >= posti || !generali.length
+          ? [...fisse, ...ruota(resto, posti, inRotazione.length * 2, giro)]
+          : [...fisse, ...resto.slice(0, posti)]
         if (!cards.length) return null
         return (
           <section key={zona} data-z={zona} className="zona-band container-tt mb-2 sm:mb-3.5">

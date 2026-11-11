@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import Link from '@/components/Link'
 import {
   articoliByLang, articoliHome, disponiPosti, leggiDi, diAutore, articoliInEvidenza, videoHome,
-  categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
+  categoriePrincipali, categoriaBySlug, articoliByCategoriaLang, articoliPerZona, articoliCitanoZona, articoliItalia, CINEMA_SLUG, type Lang, type Articolo,
   traduzioniDi, articoloBySlug,
 } from '@/lib/content'
 import type { ZonaFascia } from '@/lib/regioni'
@@ -555,6 +555,9 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
       .filter(a => !inPrimaPagina.has(a.slug))
       .filter(haFoto)
     const recenti = scegli(120)
+    // poi le notizie che citano la zona solo nel testo (es. un tour con una data a Lugano), 11.11.2026
+    const citate = (giorni: number) => z === 'italia' ? [] : articoliCitanoZona(lang, z, 60, giorni)
+      .filter(a => !tolte.has(a.slug)).filter(a => !inPrimaPagina.has(a.slug)).filter(haFoto)
     const visti = new Set(recenti.map(a => a.slug))
     // servono almeno 15 notizie per i tre giri della fascia (09.11.2026): se mancano si va indietro fino a sei
     // mesi (prima un anno: uscivano notizie di gennaio a novembre, Cirano 09.11.2026)
@@ -581,6 +584,13 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     // Prima sempre quelle della zona, poi le generali.
     const auto = mixRegione(candidate.filter(a => !eEvento(a)), candidate.filter(eEvento), quanteAuto)
     if (auto.length < quanteAuto && z !== 'italia') {
+      const giaC = new Set([...gia, ...auto.map(a => a.slug)])
+      const cand2 = citate(180).filter(a => !giaC.has(a.slug) && (!eEvento(a) || eventoAttuale(a)))
+      auto.push(...mixRegione(cand2.filter(a => !eEvento(a)), cand2.filter(eEvento), quanteAuto - auto.length))
+    }
+    // fin qui sono tutte notizie della zona: le generali di riempimento non girano mai al loro posto
+    const nLocali = auto.length
+    if (auto.length < quanteAuto && z !== 'italia') {
       const giaIn = new Set([...gia, ...auto.map(a => a.slug)])
       const limite = Date.now() - 60 * 86400000
       const generali = articoliHome(lang).filter(a => haFoto(a) && !giaIn.has(a.slug) && !tolte.has(a.slug) && !inPrimaPagina.has(a.slug)
@@ -590,7 +600,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     }
     return [
       ...scelte.map(x => ({ ...slimCard(x.a), evidenza: x.modo })),
-      ...auto.map(slimCard),
+      ...auto.map((a, i) => ({ ...slimCard(a), ...(i < nLocali ? { locale: true } : {}) })),
     ]
   }
   // Chi si collega dall'Italia non vede mai una zona svizzera: solo notizie sull'Italia, o niente.

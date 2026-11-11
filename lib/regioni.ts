@@ -115,6 +115,22 @@ export function zoneDaArticolo(titolo?: string | null, sottotitolo?: string | nu
   return zoneIn(titolo || '', false)
 }
 
+// Zone CITATE in tutto l'articolo, testo compreso (Cirano, 11.11.2026): con Lugano come zona la fascia
+// «Dalla tua regione» mostra tutte le notizie che parlano di Lugano o del Ticino, non solo quelle con la
+// citta' nel titolo. Indizio piu' debole di zoneDaArticolo: queste vengono dopo quelle col luogo nel titolo.
+// Una sola espressione per tutte le citta' (la build legge migliaia di articoli).
+let _reCitta: RegExp | null = null
+export function zoneCitate(titolo?: string | null, sottotitolo?: string | null, corpo?: string | null): Zona[] {
+  if (NAZIONALE.test(titolo || '')) return []
+  if (!_reCitta) _reCitta = new RegExp(`(?:^|[^\\p{L}])(${Object.keys(CITTA_ZONA).sort((a, b) => b.length - a.length).map(esc).join('|')})(?=[^\\p{L}]|$)`, 'giu')
+  const testo = [titolo, sottotitolo, (corpo || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ')]
+    .filter(Boolean).join('  ').toLowerCase().replace(/\bpro ticino\b/g, ' ')
+  const out = new Set<Zona>()
+  _reCitta.lastIndex = 0
+  for (const m of testo.matchAll(_reCitta)) { const z = CITTA_ZONA[m[1]]; if (z) out.add(z); if (out.size === 3) break }
+  return Array.from(out)
+}
+
 export function isZona(v: unknown): v is Zona {
   return v === 'italiana' || v === 'francese' || v === 'tedesca'
 }
