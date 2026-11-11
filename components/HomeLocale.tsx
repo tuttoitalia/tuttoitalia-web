@@ -352,7 +352,12 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
     const cls = pD || pM || zD || zM || hD || hM ? `rev-${String(a.id || a.slug).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}` : ''
     // regole in un <style>: !important perche' globals.css ha `.zoom-foto img { object-position: center 18% }`
     const foto_ = (p: string | null, z: number | null) => `.${cls} img.rev-f{object-position:${p || 'center'}!important;transform-origin:${p || 'center'};scale:${z || 1}}`
-    const css = cls ? `${foto_(pM, zM)}${hM ? `.${cls}{height:${hM}px!important}` : ''}@media (min-width:640px){${foto_(pD, zD)}.${cls}{height:${hD ? `${hD}px` : pos ? '220px' : 'auto'}!important}}` : ''
+    // riquadro alzato (Cirano, 11.11.2026): il titolo scende in fondo alla scheda; senza altezza scelta resta 64 px sotto l'etichetta
+    // col titolo spostato nella Regia (pos) il titolo e' assoluto da 640 px: li' margine 0
+    const basso = (si: boolean) => si
+      ? `.${cls}{display:flex!important;flex-direction:column}.${cls} .rev-t{flex:1;display:flex;flex-direction:column}.${cls} .rev-t h2{margin-top:auto!important;padding-top:40px}`
+      : `.${cls}{display:block!important}.${cls} .rev-t{display:block}.${cls} .rev-t h2{margin-top:${pos ? '0' : '4rem'}!important;padding-top:0}`
+    const css = cls ? `${foto_(pM, zM)}${hM ? `.${cls}{height:${hM}px!important}${basso(true)}` : ''}@media (min-width:640px){${foto_(pD, zD)}.${cls}{height:${hD ? `${hD}px` : pos ? '220px' : 'auto'}!important}${basso(!!hD && !pos)}}` : ''
     return (
       <section className="container-tt">
         <Link href={`/news/${a.slug}`} className={`group block relative rounded-xl overflow-hidden bg-night min-h-[220px] p-5 zoom-foto ${pos ? 'sm:h-[220px]' : ''} ${cls}`}>
@@ -360,7 +365,7 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img {...imgProps(foto, '(min-width: 1320px) 1260px, 100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="rev-f absolute inset-0 w-full h-full object-cover" style={{ objectPosition: 'center' }} />
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(0deg,rgba(20,18,15,.85),rgba(20,18,15,.15))' }} />
-          <div className="relative z-10 sm:static">
+          <div className="rev-t relative z-10 sm:static">
             <span className="relative block font-sans text-[11px] font-bold uppercase tracking-wider text-white/85">{label}</span>
             <h2 className={`font-extrabold text-[26px] lg:text-[32px] tracking-[-.02em] text-white mt-16 max-w-3xl leading-[1.1] ${pos ? 'sm:absolute sm:mt-0 sm:max-w-[61%] sm:left-[var(--tx)] sm:top-[var(--ty)]' : 'relative'}`}
               style={{ fontFamily: 'Inter, var(--font-roboto), Roboto, Arial, sans-serif', ...(pos ? { ['--tx' as string]: `${pos.x}%`, ['--ty' as string]: `${pos.y}%` } : {}) } as React.CSSProperties}>{a.title}</h2>
