@@ -561,8 +561,11 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
     const tolte = new Set(z === 'italia' ? [] : esclusiRegione(z).flatMap(s => [s, lang === 'it' ? null : traduzioniDi(s)?.[lang]]).filter(Boolean) as string[])
     const scegli = (giorni: number) => (z === 'italia' ? articoliItalia(lang, 60, giorni) : articoliPerZona(lang, z, 60, giorni))
       .filter(a => !tolte.has(a.slug))
-      // mai una notizia gia' in prima pagina, nemmeno con la zona scelta nel gestionale (06.11.2026)
-      .filter(a => !inPrimaPagina.has(a.slug))
+      // Eccezione per la zona (Cirano, 11.11.2026): le notizie col luogo della zona nel titolo (o la zona scelta nel
+      // gestionale) escono nella fascia anche se sono gia' in prima pagina. Per le altre resta la regola del 06.11.2026:
+      // mai una notizia gia' in prima pagina (vale per «Dall'Italia», per quelle che citano la zona solo nel testo e per
+      // le generali di riempimento).
+      .filter(a => z !== 'italia' || !inPrimaPagina.has(a.slug))
       .filter(haFoto)
     const recenti = scegli(120)
     // poi le notizie che citano la zona solo nel testo (es. un tour con una data a Lugano), 11.11.2026
