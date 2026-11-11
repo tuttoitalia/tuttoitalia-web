@@ -815,3 +815,10 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 :root[data-theme="dark"] .notte-auto :is(.border-\[\#d9dde3\], .border-\[\#eceef0\], .border-black\/10) { border-color: rgb(var(--line)); }
 /* scheda attiva delle due linguette (Accedi / Registrati) */
 :root[data-theme="dark"] .notte-auto [role="tab"][aria-selected="true"].bg-white { background-color: #3a3e46; }
+/* Banner agganciato (11.11.2026): prende i clic SOLO il creativo che si vede (immagine, segnaposto, codice),
+   mai la fascia larga quanto la pagina attorno; svanito (data-spento) non prende niente. Prima la fascia
+   copriva le notizie correlate e il clic portava a /pubblicita. */
+.banner-agganciato [data-banner-slot],
+.banner-agganciato [data-banner-slot] * { pointer-events: none; }
+.banner-agganciato:not([data-spento]) [data-banner-slot] :is(.ad-creativo, .ven, iframe),
+.banner-agganciato:not([data-spento]) [data-banner-tipo="codice"] :is(a, img, iframe) { pointer-events: auto; }

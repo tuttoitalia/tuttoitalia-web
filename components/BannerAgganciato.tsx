@@ -240,8 +240,11 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       op *= opMul
       banner.style.opacity = op.toFixed(3)
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
-      // e copriva i banner e i link che ci scorrevano sotto.
-      banner.style.pointerEvents = op > 0.05 ? 'auto' : 'none'
+      // e copriva i banner e i link che ci scorrevano sotto. Prima qui si metteva pointer-events:auto
+      // sull'intero contenitore (largo quanto la pagina): i clic sulle notizie correlate finivano sul
+      // link del banner e portavano a /pubblicita (Cirano, 11.11.2026). Ora il contenitore resta sempre
+      // senza clic e li prende solo il creativo visibile (globals.css, .banner-agganciato).
+      banner.toggleAttribute('data-spento', op <= 0.05)
     }
 
     // Soluzione B (Cirano, 11.11.2026, simulazione «Sale e risale»): niente piu' rimpicciolimento graduale,
@@ -361,7 +364,7 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       {/* Senza sfondo (21.10.2026): la cornice ora e' larga quanto il banner e uno sfondo pieno
           copriva la foto dell'articolo accanto. Clic solo sulla cornice, non sull'area vuota.
           origin alto-sinistra per ancorare l'angolo durante la morph. */}
-      <div ref={bannerRef} className="banner-agganciato pointer-events-none [&_[data-banner-slot]>*]:pointer-events-auto container-tt py-2 origin-top-left">
+      <div ref={bannerRef} className="banner-agganciato pointer-events-none container-tt py-2 origin-top-left">
         {children}
       </div>
     </div>
