@@ -165,7 +165,7 @@ function convert(r) {
         ['continua', r.foto_meta?.card?.foto_continua]]
       // Foto di un solo posto (foto_meta.foto_posti, 06.11.2026): vince sulle scelte di prima. Posto del
       // gestionale -> chiave del sito (lib/foto-card.ts sceltaPosto)
-      const SITO_DI = { articolo_m: 'articolo_m', apertura: 'apertura', regione: 'regione', riga: 'riga', mini: 'mini', card: 'correlati', continua: 'continua', rubrica: 'rubrica', rubrica_ap: 'rubrica_ap', tag: 'tag', un16: 'un16', un1: 'un1', evidenza: 'evidenza' }
+      const SITO_DI = { articolo_m: 'articolo_m', apertura: 'apertura', regione: 'regione', riga: 'riga', mini: 'mini', card: 'correlati', continua: 'continua', rubrica: 'rubrica', rubrica_ap: 'rubrica_ap', tag: 'tag', un16: 'un16', un1: 'un1', evidenza: 'evidenza', rubrica_ev: 'rubrica_ev' }
       for (const [k, v] of Object.entries(r.foto_meta?.foto_posti || {})) if (SITO_DI[k] && v) scelte.push([SITO_DI[k], v])
       for (const [k, v] of scelte) {
         const u = v === 'grande' ? r.foto_grande : (typeof v === 'string' && /^https:\/\//.test(v) ? v : null)
@@ -216,7 +216,7 @@ function convert(r) {
       const o = {}, n = v => Math.max(0, Math.min(100, Math.round(Number(v))))
       for (const [k, v] of Object.entries(r.foto_meta?.posti || {})) {
         // evidenza_<px>: «News in evidenza» con un punto per larghezza dello schermo (09.11.2026)
-        if (!['articolo_m', 'apertura', 'apertura_m', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'evidenza', 'evidenza_l'].includes(k) && !/^evidenza_\d{3,4}$/.test(k)) continue
+        if (!['articolo_m', 'apertura', 'apertura_m', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'evidenza', 'evidenza_l', 'rubrica_ev', 'rubrica_ev_m'].includes(k) && !/^evidenza_\d{3,4}$/.test(k)) continue
         if (v && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)) && v.x !== null && v.y !== null) o[k] = `${n(v.x)}% ${n(v.y)}%`
       }
       return Object.keys(o).length ? { foto_posti: o } : {}
@@ -226,7 +226,7 @@ function convert(r) {
     ...(() => {
       const o = {}
       for (const [k, v] of Object.entries(r.foto_meta?.zoom_posti || {})) {
-        if (!['articolo_m', 'apertura', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'rubrica', 'tag', 'evidenza'].includes(k)) continue
+        if (!['articolo_m', 'apertura', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'rubrica', 'tag', 'evidenza', 'rubrica_ev', 'rubrica_ev_m'].includes(k)) continue
         // anche sotto il 100% fino all'80% (Continua con la lettura, 05.11.2026)
         if (Number(v) > 0 && Number(v) !== 1) o[k] = Math.round(Math.max(0.8, Math.min(3, Number(v))) * 100) / 100
       }
@@ -234,6 +234,12 @@ function convert(r) {
     })(),
     // foto alzata (foto_meta.alza_posti { articolo_m: 0-40 }, 09.11.2026): app/news/[slug]/page.tsx
     ...(Number(r.foto_meta?.alza_posti?.articolo_m) > 0 ? { alza_posti: { articolo_m: Math.min(40, Math.round(Number(r.foto_meta.alza_posti.articolo_m))) } } : {}),
+    // altezza della scheda «In evidenza» nella rubrica (foto_meta.altezza_posti, 11.11.2026): computer 220-560, telefono 220-480
+    ...(() => {
+      const o = {}, lim = { rubrica_ev: 560, rubrica_ev_m: 480 }
+      for (const [k, max] of Object.entries(lim)) { const v = Number(r.foto_meta?.altezza_posti?.[k]); if (v > 220) o[k] = Math.min(max, Math.round(v)) }
+      return Object.keys(o).length ? { altezza_posti: o } : {}
+    })(),
     // apertura della prima pagina 150 px piu' alta (foto_meta.apertura_alta, 05.11.2026)
     // da 1 a 150 px con la barra verde (05.11.2026); true dei primi articoli = 150
     ...(r.foto_meta?.apertura_alta === true ? { apertura_alta: 150 } : Number(r.foto_meta?.apertura_alta) > 0 ? { apertura_alta: Math.min(150, Math.round(Number(r.foto_meta.apertura_alta))) } : {}),

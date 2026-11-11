@@ -14,12 +14,12 @@ type ConFoto = Pick<Articolo, 'image' | 'thumb' | 'focus_image' | 'focus_thumb'>
 
 /** Posti con il punto scelto a mano nella finestra «Foto e video» (foto_meta.posti, 02.11.2026). */
 // evidenza: la notizia a tutto schermo «News in evidenza» della home (09.11.2026)
-export type PostoManuale = 'articolo_m' | 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'evidenza' | 'evidenza_l'
+export type PostoManuale = 'articolo_m' | 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'evidenza' | 'evidenza_l' | 'rubrica_ev' | 'rubrica_ev_m'
 /** object-position scelto a mano per quel posto, se c'e': vince sul taglio automatico. */
 export const posManuale = (a: Partial<Pick<Articolo, 'foto_posti'>>, k: PostoManuale): string | null => a.foto_posti?.[k] || null
 
 /** Ingrandimento scelto con + e − nella finestra «Foto e video» (foto_meta.zoom_posti, 05.11.2026). */
-export type PostoZoom = 'articolo_m' | 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag' | 'evidenza'
+export type PostoZoom = 'articolo_m' | 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag' | 'evidenza' | 'rubrica_ev' | 'rubrica_ev_m'
 export const zoomPosto = (a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom): number | null => {
   const z = Number(a.zoom_posti?.[k])
   // da 0,8 a 3: sotto 1 solo dove il gestionale lo permette (Continua con la lettura, 05.11.2026)

@@ -341,13 +341,24 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
   // posTitolo: il titolo spostato col mouse nella Regia, in % della scheda (da 640 px in su; sul telefono
   // resta in basso, dove si legge).
   if (riquadro) {
-    const foto = a.thumb || a.image!
+    // «In evidenza nella rubrica» nella finestra Foto e video del gestionale (Cirano, 11.11.2026): foto sua
+    // (foto_posto.rubrica_ev), punto e ingrandimento per computer (rubrica_ev) e telefono (rubrica_ev_m, senza
+    // segue il computer), altezza (altezza_posti). Senza scelte resta tutto come prima: copertina centrata, 220 px.
+    const foto = a.foto_posto?.rubrica_ev || a.thumb || a.image!
     const pos = posTitolo ? { x: Math.max(0, Math.min(60, posTitolo.x)), y: Math.max(0, Math.min(85, posTitolo.y)) } : null
+    const pD = posManuale(a, 'rubrica_ev'), pM = posManuale(a, 'rubrica_ev_m') || pD
+    const zD = zoomPosto(a, 'rubrica_ev'), zM = zoomPosto(a, 'rubrica_ev_m')
+    const hD = a.altezza_posti?.rubrica_ev, hM = a.altezza_posti?.rubrica_ev_m
+    const cls = pD || pM || zD || zM || hD || hM ? `rev-${String(a.id || a.slug).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}` : ''
+    // regole in un <style>: !important perche' globals.css ha `.zoom-foto img { object-position: center 18% }`
+    const foto_ = (p: string | null, z: number | null) => `.${cls} img.rev-f{object-position:${p || 'center'}!important;transform-origin:${p || 'center'};scale:${z || 1}}`
+    const css = cls ? `${foto_(pM, zM)}${hM ? `.${cls}{height:${hM}px!important}` : ''}@media (min-width:640px){${foto_(pD, zD)}.${cls}{height:${hD ? `${hD}px` : pos ? '220px' : 'auto'}!important}}` : ''
     return (
       <section className="container-tt">
-        <Link href={`/news/${a.slug}`} className={`group block relative rounded-xl overflow-hidden bg-night min-h-[220px] p-5 zoom-foto ${pos ? 'sm:h-[220px]' : ''}`}>
+        <Link href={`/news/${a.slug}`} className={`group block relative rounded-xl overflow-hidden bg-night min-h-[220px] p-5 zoom-foto ${pos ? 'sm:h-[220px]' : ''} ${cls}`}>
+          {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img {...imgProps(foto, '(min-width: 1320px) 1260px, 100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover" style={{ objectPosition: 'center' }} />
+          <img {...imgProps(foto, '(min-width: 1320px) 1260px, 100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className="rev-f absolute inset-0 w-full h-full object-cover" style={{ objectPosition: 'center' }} />
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(0deg,rgba(20,18,15,.85),rgba(20,18,15,.15))' }} />
           <div className="relative z-10 sm:static">
             <span className="relative block font-sans text-[11px] font-bold uppercase tracking-wider text-white/85">{label}</span>

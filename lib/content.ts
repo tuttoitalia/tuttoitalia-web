@@ -26,7 +26,7 @@ export type Articolo = {
   lang: Lang
   title: string
   /** posti dove usare la foto hero al posto della copertina (gestionale, foto_meta.<posto>.foto) */
-  foto_posto?: Partial<Record<'articolo_m' | 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'continua' | 'regione' | 'rubrica_ap' | 'un16' | 'un1' | 'evidenza', string>>
+  foto_posto?: Partial<Record<'articolo_m' | 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'continua' | 'regione' | 'rubrica_ap' | 'un16' | 'un1' | 'evidenza' | 'rubrica_ev', string>>
   /** volti delle foto scelte per un formato che non sono ne' hero ne' copertina (indirizzo -> focus) */
   foto_posto_focus?: Record<string, Focus>
   /** titolo breve per i posti stretti della prima pagina (gestionale, foto_meta.titolo_breve) */
@@ -110,13 +110,15 @@ export type Articolo = {
   card_pos_mini?: number | null
   card_pos_riga?: number | null
   /** punto scelto per ogni posto nella finestra «Foto e video» del gestionale (object-position, 02.11.2026): lib/foto-card.ts posManuale */
-  foto_posti?: Partial<Record<'articolo_m' | 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'evidenza' | 'evidenza_l', string>> & { [k: `evidenza_${number}`]: string | undefined }
+  foto_posti?: Partial<Record<'articolo_m' | 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'evidenza' | 'evidenza_l' | 'rubrica_ev' | 'rubrica_ev_m', string>> & { [k: `evidenza_${number}`]: string | undefined }
   /** notizia d'apertura sul telefono ingrandita nel gestionale (1-3, 03.11.2026): components/HomeLocale.tsx */
   apertura_zoom_m?: number | null
   /** ingrandimento scelto per ogni posto nella finestra «Foto e video» (1-3, 05.11.2026): lib/foto-card.ts zoomPosto */
   /** foto alzata (0-40 % dell'altezza), sotto il bordo specchiato e sfocato: per ora solo articolo_m (09.11.2026) */
   alza_posti?: Partial<Record<'articolo_m', number>>
-  zoom_posti?: Partial<Record<'articolo_m' | 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag' | 'evidenza', number>>
+  /** altezza in px della scheda «In evidenza» nella rubrica, computer e telefono (foto_meta.altezza_posti, 11.11.2026) */
+  altezza_posti?: Partial<Record<'rubrica_ev' | 'rubrica_ev_m', number>>
+  zoom_posti?: Partial<Record<'articolo_m' | 'apertura' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'rubrica' | 'tag' | 'evidenza' | 'rubrica_ev' | 'rubrica_ev_m', number>>
   /** apertura della prima pagina 150 px piu' alta da tablet in su (foto_meta.apertura_alta, 05.11.2026) */
   apertura_alta?: boolean | number
   /** Punto focale (volti) della foto grande e della copertina: scripts/foto-focus.mjs */
