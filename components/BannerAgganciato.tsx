@@ -169,16 +169,16 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       return (cornice || banner).getBoundingClientRect()
     }
 
-    const applica = () => {
-      ticking = false
-      const p = Math.min(1, Math.max(0, (window.scrollY - inizio) / range))
+    // Disegna il banner nello stato p (0 = grande, 1 = agganciato sopra i correlati). offY e opMul servono
+    // all'animazione «sale e risale»; riservaOk = si possono misurare spazio sopra la colonna e dissolvenza.
+    const disegna = (p: number, offY: number, opMul: number, riservaOk: boolean) => {
       const s = 1 - p * (1 - sFull)
       if (cornice && corniceW1 < corniceW0) cornice.style.width = p > 0 ? `${(corniceW0 + p * (corniceW1 - corniceW0)).toFixed(1)}px` : ''
       // Appena parte il rimpicciolimento la cornice (scritta compresa) prende il fondo grigio dei
       // banner: agganciato sopra i correlati, sotto la scritta "Pubblicita'" si vedeva la foto o il
       // bianco della pagina (Cirano, 22.10.2026). Da grande resta come gli altri banner.
       cornice?.classList.toggle('ad-agganciato', p > 0)
-      banner.style.transform = `translate(${(p * dxFull).toFixed(1)}px, ${(p * dyFull).toFixed(1)}px) scale(${s.toFixed(4)})`
+      banner.style.transform = `translate(${(p * dxFull).toFixed(1)}px, ${(p * dyFull + offY).toFixed(1)}px) scale(${(s * (offY < 0 ? 0.97 : 1)).toFixed(4)})`
       // La scritta "Pubblicita'" non si rimpicciolisce: resta grande come negli altri banner.
       banner.style.setProperty('--ad-s', s.toFixed(4))
       banner.style.willChange = p > 0 && p < 1 ? 'transform' : 'auto'
@@ -189,8 +189,8 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       // agganciato le entra sopra, così non li copre. Guardie: solo quando il banner è agganciato
       // (p alto) e la colonna è ancora in cima allo schermo (cr.top > -40), con un tetto, così la
       // pagina non si allunga all'infinito scrollando (Cirano, 03.11.2026).
-      let riservaAttiva = false
-      if (colRef) {
+      let riservaAttiva = !!(colRef && parseFloat(colRef.style.paddingTop))
+      if (colRef && riservaOk) {
         // Colonna che vibrava scorrendo (Cirano, 09.11.2026): lo spazio si misurava dalla cima della colonna, che
         // pero' si sposta proprio per colpa di quello spazio quando la colonna (sticky) arriva in fondo e viene
         // spinta su: a ogni fotogramma spazio e posizione si correggevano a vicenda. Ora la cima non sale mai sopra
@@ -220,7 +220,7 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       const colOra = window.innerWidth >= 1024 ? document.getElementById('correlati-col') : null
       // notizie della colonna lette ora: l'elenco preso alla misura puo' essere vecchio (vedi sotto)
       const items = colOra ? Array.from(colOra.querySelectorAll<HTMLElement>(':scope > *:not(:last-child), :scope > :last-child, :scope > :last-child > *')) : colItems
-      if (items.length && p > 0.15) {
+      if (items.length && p > 0.15 && riservaOk) {
         const bb = visibile()
         let gap = Infinity
         for (const el of items) {
@@ -236,11 +236,54 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       // i banner a tutta larghezza (Cirano, 05.11.2026). Finita la colonna resta sparito; ricompare solo
       // tornando su. La colonna si cerca ogni volta: React puo' averla sostituita dopo la misura (creativo arrivato
       // in ritardo) e l'elemento vecchio, staccato, non dice piu' dove sta (05.11.2026).
-      if (colOra && p > 0.15 && colOra.getBoundingClientRect().bottom < visibile().bottom + 8) op = 0
+      if (colOra && p > 0.15 && riservaOk && colOra.getBoundingClientRect().bottom < visibile().bottom + 8) op = 0
+      op *= opMul
       banner.style.opacity = op.toFixed(3)
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
       // e copriva i banner e i link che ci scorrevano sotto.
       banner.style.pointerEvents = op > 0.05 ? 'auto' : 'none'
+    }
+
+    // Soluzione B (Cirano, 11.11.2026, simulazione «Sale e risale»): niente piu' rimpicciolimento graduale,
+    // che a meta' strada passava sopra il testo. Appena la prima riga del corpo arriva al bordo basso del
+    // banner, il banner grande sale di poco e svanisce (0,2 s); poi ricompare gia' piccolo sopra i correlati,
+    // salendo dal basso (0,38 s). Tornando su fa il contrario. La colonna scende per fargli posto prima che
+    // compaia, cosi' non copre mai niente. Su mobile (sFull = 1, dx = dy = 0) cambia solo per un attimo.
+    let stato = 0                 // stato disegnato: 0 grande, 1 agganciato
+    let fase: 'ferma' | 'esce' | 'entra' = 'ferma'
+    let tEsce = 0, tFine = 0
+    const OUT = 200, IN = 380
+    const ridotto = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const bersaglio = () => (window.scrollY > inizio + 2 ? 1 : 0)
+    const entra = () => {
+      stato = bersaglio()
+      fase = 'entra'
+      banner.style.transition = 'none'
+      if (colRef) colRef.style.transition = 'padding-top .32s cubic-bezier(.2,.7,.2,1)'
+      // posizione finale, invisibile: si misura e si fa spazio nella colonna prima di farlo comparire
+      disegna(stato, 0, 0, true)
+      disegna(stato, stato === 1 ? 18 : -24, 0, false)
+      void banner.offsetWidth
+      banner.style.transition = `opacity ${IN - 100}ms ease, transform ${IN}ms cubic-bezier(.2,.7,.2,1)`
+      disegna(stato, 0, 1, false)
+      tFine = window.setTimeout(() => {
+        fase = 'ferma'
+        banner.style.transition = 'opacity .18s ease'
+        applica()
+      }, IN + 20)
+    }
+    const applica = () => {
+      ticking = false
+      const t = bersaglio()
+      if (fase === 'ferma' && t !== stato) {
+        if (ridotto) { stato = t; disegna(stato, 0, 1, true); return }
+        fase = 'esce'
+        banner.style.transition = `opacity ${OUT}ms ease, transform ${OUT}ms ease`
+        disegna(stato, stato === 0 ? -24 : 18, 0, false)
+        tEsce = window.setTimeout(entra, OUT)
+        return
+      }
+      if (fase === 'ferma') disegna(stato, 0, 1, true)
     }
 
     const onScroll = () => {
@@ -292,8 +335,10 @@ export default function BannerAgganciato({ children, className = '' }: { childre
     return () => {
       cancelAnimationFrame(rafId)
       cancelAnimationFrame(mutRaf)
+      window.clearTimeout(tEsce)
+      window.clearTimeout(tFine)
       mo.disconnect()
-      if (colRef) colRef.style.paddingTop = ''
+      if (colRef) { colRef.style.paddingTop = ''; colRef.style.transition = '' }
       window.clearTimeout(t1)
       window.clearTimeout(t2)
       ro.disconnect()
