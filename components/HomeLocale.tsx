@@ -470,10 +470,14 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // Digest di prima pagina nell'ordine deciso dal pannello «Anteprima Home»
   // (home_pos a mano, poi per data). Gli hero in evidenza restano su evidenza_pos.
   const arts = articoliHome(lang)
-  const evid = articoliInEvidenza(lang, 3)
+  const evid = articoliInEvidenza(lang, 3) as Articolo[]
   const featured = evid[0] ?? arts[0]
-  const hero1 = evid[1]
-  const hero2 = evid[2]
+  // «News in evidenza» non scelte a mano (Cirano, 11.11.2026): prima prendevano le notizie piu' recenti e le
+  // toglievano dalle Ultime News (Bizzarri, penultima pubblicata, spariva da sotto l'apertura). Ora le Ultime
+  // News si compongono prima, per data; i posti in evidenza vuoti prendono le notizie seguenti non ancora in pagina.
+  const scelti = articoliInEvidenza(lang, 3, true)
+  let hero1: Articolo | undefined = scelti[1] ?? undefined
+  let hero2: Articolo | undefined = scelti[2] ?? undefined
 
   const usati = new Set<string>([featured?.slug, hero1?.slug, hero2?.slug].filter(Boolean) as string[])
   // una notizia in apertura o in una fascia resta anche nelle colonne se ci e' stata messa (posti multipli, 09.11.2026)
@@ -492,7 +496,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   // notizia puo' stare in tutte e due
   const postoUltime = (a: Articolo) => { const h = (a.home_multi || (a.home_pos ? [a.home_pos] : [])).find(x => x >= 2 && x < 2 + Q.ultime); return h ? h - 2 : null }
   const postoColonna = (a: Articolo) => (a.home_multi || (a.home_pos ? [a.home_pos] : [])).find(x => x >= 2 + Q.ultime) ?? null
-  const ordinati = disponiPosti(resto, postoUltime, Q.ultime)
+  const ordinati = disponiPosti(resto, postoUltime, Q.ultime, true)
   const ultime = ordinati.slice(0, Q.ultime)                     // colonna "Ultime News" accanto alla notizia principale
   // mini-articoli colonna destra: posti fissati + solo notizie con una foto (righe tutte uguali, titolo + miniatura)
   const fissoColonna = (a: Articolo) => postoColonna(a) != null
@@ -505,6 +509,12 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
 
   // Disposizione «Orizzontale» (27.10.2026): due colonne, quindi numeri pari. Se le Ultime News
   // sono dispari l'ultima scende in «Altre notizie»; se poi Altre e' dispari, l'ultima resta fuori.
+  {
+    const gia = new Set([featured, hero1, hero2, ...ultime, ...sidebarMini].filter(Boolean).map(a => a!.slug))
+    const liberi = arts.filter(a => (a.image || a.thumb) && !gia.has(a.slug))
+    if (!hero1) hero1 = liberi.shift()
+    if (!hero2) hero2 = liberi.shift()
+  }
   const ultimeD = ultime.length % 2 ? ultime.slice(0, -1) : ultime
   const altreTutte = [...ultime.slice(ultimeD.length), ...sidebarMini]
   const altreD = altreTutte.length % 2 ? altreTutte.slice(0, -1) : altreTutte

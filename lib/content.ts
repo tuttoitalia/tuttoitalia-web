@@ -365,11 +365,17 @@ function postiMulti(ph: { ev?: number[]; home?: number[] } | undefined, pos: num
   return { ...(ev ? { ev_multi: ev } : {}), ...(home ? { home_multi: home } : {}) }
 }
 
-export function disponiPosti(lista: Articolo[], posto: (a: Articolo) => number | null, n = lista.length): Articolo[] {
+// cedeAiNuovi (prima pagina, Cirano 11.11.2026): una notizia pubblicata DOPO quella fissata le passa davanti.
+// Il posto fissato scende di uno per ogni notizia libera piu' recente, cosi' l'ordine resta quello di
+// pubblicazione e una nuova notizia non resta mai sotto quelle fissate nei giorni prima.
+export function disponiPosti(lista: Articolo[], posto: (a: Articolo) => number | null, n = lista.length, cedeAiNuovi = false): Articolo[] {
   const out: (Articolo | null)[] = new Array(Math.min(n, lista.length)).fill(null)
   const fissati = new Set<string>()
+  const ms = (a: Articolo) => Date.parse(a.date || '') || 0
+  const libereMs = cedeAiNuovi ? lista.filter(a => posto(a) == null).map(ms) : []
   for (const a of lista) {
-    const p = posto(a)
+    const p0 = posto(a)
+    const p = p0 == null || !cedeAiNuovi ? p0 : p0 + libereMs.filter(t => t > ms(a)).length
     if (p == null || p < 0 || p >= out.length || out[p]) continue
     out[p] = a; fissati.add(a.slug)
   }
@@ -568,7 +574,7 @@ export function correlati(a: Articolo, n = 4): Articolo[] {
 // POSIZIONE fissata a mano dal gestionale (evidenza_pos 1..n: 1 = grande in cima),
 // poi si riempiono gli slot liberi coi featured più recenti e, se non bastano, con
 // gli altri articoli. Sempre solo articoli con immagine.
-export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
+export function articoliInEvidenza(lang: Lang, n = 3, soloScelti = false): (Articolo | null)[] {
   const l = articoliByLang(lang).filter(a => (a.image || a.thumb) && !a.scaduto)
   const slot: (Articolo | null)[] = new Array(n).fill(null)
   const usati = new Set<string>()
@@ -584,6 +590,9 @@ export function articoliInEvidenza(lang: Lang, n = 3): Articolo[] {
   // davanti quelle con la stella «In prima pagina» (featured), anche vecchie di settimane: cosi' «Del Piero
   // contro Ronaldinho» (28.10) tornava in apertura ogni volta che il posto 1 restava vuoto, per esempio quando
   // l'articolo messo al posto 1 era programmato per una data futura e non era ancora uscito.
+  // soloScelti (prima pagina, 11.11.2026): i posti vuoti restano null e li riempie HomeLocale con le notizie
+  // NON gia' nelle Ultime News, cosi' la notizia appena pubblicata resta sotto l'apertura.
+  if (soloScelti) return slot
   const pool = l.filter(a => !usati.has(a.slug))
   let k = 0
   for (let i = 0; i < n; i++) { if (!slot[i]) slot[i] = pool[k++] || null }
