@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { langFromPath, type Lang } from '@/lib/i18n'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { caricaFoto } from '@/lib/community'
+import RecensioneGoogle from '@/components/RecensioneGoogle'
 import { eventoPathL, nomeCitta, elencoNomiCitta } from '@/lib/eventi-i18n'
 import { nomiSimili, type EventoControllo } from '@/lib/segnalazioni-simili'
 
@@ -306,6 +307,8 @@ export default function SegnalaEvento({ eventi = [] }: { eventi?: EventoControll
                 <h2 className="font-sans font-black text-ink text-[21px] sm:text-[23px] tracking-[-.02em] leading-tight">{es.tit}</h2>
                 <p className="font-sans text-[15.5px] leading-[1.5] text-corpo">{es.txt}</p>
                 {inviataAlle && <p className="font-sans text-[13.5px] text-meta">{t.inviataIl} {dataOra(inviataAlle, lang, t.ore)}</p>}
+                {/* recensione su Google dopo la prima segnalazione di un evento (Cirano, 11.11.2026) */}
+                {esito === 'primo' && <RecensioneGoogle lang={lang} className="mt-1" />}
                 <div className="mt-1.5"><button type="button" className="rounded-full border-[1.5px] border-ink text-ink font-sans font-bold text-[14.5px] px-5 h-[42px]" onClick={nuova}>{t.altra}</button></div>
               </div>
             )}

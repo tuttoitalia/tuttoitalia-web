@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { LangConc } from './formato'
 import { imgW } from '@/lib/img'
+import RecensioneGoogle from '@/components/RecensioneGoogle'
 
 export type InfoConcorso = { titolo: string; premio: string; luogo: string; immagine: string | null; elenco: string; url: string }
 
@@ -80,6 +81,8 @@ export default function ConfermaPremium({ lang, info, estrazione, giorno, ora, t
           <a href={wa} target="_blank" rel="noopener" className="inline-flex items-center rounded-full bg-[#25D366] px-3.5 py-2 font-cooper text-[15px] font-bold text-[#073b1d]">{t.wa}</a>
           <button type="button" onClick={copia} className="inline-flex items-center rounded-full border-2 border-ink px-3.5 py-1.5 font-cooper text-[15px] font-bold text-ink">{copiato ? t.copiato : t.copia}</button>
         </div>
+        {/* recensione su Google dopo l'iscrizione al concorso (Cirano, 11.11.2026) */}
+        {!gia && <RecensioneGoogle lang={lang} className="relative" />}
       </div>
       <div className="conc-matrice relative flex flex-col justify-center gap-3 bg-[linear-gradient(160deg,#1b1915,#2b2414)] px-5 py-6 text-center text-[#f2e6c4]">
         {/* eslint-disable-next-line @next/next/no-img-element */}

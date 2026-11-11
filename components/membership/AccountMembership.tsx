@@ -7,6 +7,7 @@ import { segnaPagante } from '@/lib/pagante'
 import Tessera from './Tessera'
 import { PREZZI, REGALO_CHF, chf } from './testi'
 import { paga } from './checkout'
+import RecensioneGoogle from '@/components/RecensioneGoogle'
 
 // Scheda Membership dell'account: tessera, rinnovo, familiari del piano Famiglia, regali
 // comprati e codice regalo da attivare (API /api/pubblico/community/membership).
@@ -158,6 +159,8 @@ export default function AccountMembership({ lang }: { lang: Lang }) {
   return (
     <div className="space-y-5">
       {appena && <p className="rounded-2xl bg-[rgb(var(--ev-verde)/.1)] text-[rgb(var(--ev-verde-testo))] font-cooper font-semibold text-[16px] p-4">{t.attivata}</p>}
+      {/* recensione su Google subito dopo l'attivazione (Cirano, 11.11.2026) */}
+      {appena && <RecensioneGoogle lang={lang} />}
       {s.regaloAppena && (
         <div className="rounded-2xl bg-[rgb(var(--ev-verde)/.1)] p-4">
           <p className="font-cooper font-semibold text-[16px] text-[rgb(var(--ev-verde-testo))]">{t.regaloAppena}</p>

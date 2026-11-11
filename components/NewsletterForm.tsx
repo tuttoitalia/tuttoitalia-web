@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import DiventaMembro, { TESTI_MEMBRO } from '@/components/DiventaMembro'
 import { leggiMembro } from '@/lib/membro'
+import RecensioneGoogle from '@/components/RecensioneGoogle'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 // Antispam: verifica Cloudflare Turnstile (stessa chiave di Contatti e del popup di accesso)
@@ -234,6 +235,8 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
     return (
       <div className="mx-auto max-w-[560px] rounded-2xl border-2 border-[#22b455] bg-[#22b455]/10 px-6 py-7 text-center">
         <p className="font-cooper font-bold text-[#2fce6a] text-[26px] sm:text-[32px] leading-tight">{t.ok}</p>
+        {/* recensione su Google dopo l'iscrizione (Cirano, 11.11.2026): la sezione e' scura */}
+        <RecensioneGoogle lang={L} scuro className="mt-5 text-left" />
       </div>
     )
   }
