@@ -375,7 +375,7 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(0deg,rgba(20,18,15,.85),rgba(20,18,15,.15))' }} />
           <div className="rev-t relative z-10 sm:static">
             <span className="relative block font-sans text-[11px] font-bold uppercase tracking-wider text-white/85">{label}</span>
-            <h2 className={`font-extrabold text-[26px] lg:text-[32px] tracking-[-.02em] text-white mt-16 max-w-3xl leading-[1.1] ${pos ? 'sm:absolute sm:mt-0 sm:max-w-[61%] sm:left-[var(--tx)] sm:top-[var(--ty)]' : 'relative'}`}
+            <h2 className={`font-extrabold text-[26px] lg:text-[32px] tracking-[-.02em] text-white mt-16 max-w-3xl leading-[1.1] sm:line-clamp-2 [text-wrap:balance] ${pos ? 'sm:absolute sm:mt-0 sm:max-w-[61%] sm:left-[var(--tx)] sm:top-[var(--ty)]' : 'relative'}`}
               style={{ fontFamily: 'Inter, var(--font-roboto), Roboto, Arial, sans-serif', ...(pos ? { ['--tx' as string]: `${pos.x}%`, ['--ty' as string]: `${pos.y}%` } : {}) } as React.CSSProperties}>{a.title}</h2>
           </div>
         </Link>
