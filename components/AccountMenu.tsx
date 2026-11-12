@@ -11,6 +11,7 @@ import Avatar from './Avatar'
 import { avviaPresenza, dimenticaProfilo, profiloSalvato, salvaProfilo, type ProfiloMembro } from '@/lib/presenza'
 import { dentroSchermo } from '@/lib/dentro-schermo'
 import { daControllare, segnaPagante } from '@/lib/pagante'
+import { tracciaIscrizione } from '@/lib/origine-iscrizione'
 
 // Foto profilo e stato online nel menu (Cirano, 25.10.2026, lib/presenza.ts)
 const TP: Record<Lang, { online: string; nascosto: string; foto: string; mostra: string }> = {
@@ -107,7 +108,11 @@ export default function AccountMenu({ lang }: { lang: string }) {
     const pulisci = () => history.replaceState(null, '', window.location.pathname + window.location.search)
     const ok = q.get('accesso'), ko = q.get('accesso-errore')
     if (ok) {
-      try { const d = JSON.parse(ok); if (d?.token) salvaMembro({ token: d.token, nome: d.nome || '' }) } catch { /* hash rovinato */ }
+      try {
+        const d = JSON.parse(ok)
+        if (d?.token) salvaMembro({ token: d.token, nome: d.nome || '' })
+        if (d?.nuovo) tracciaIscrizione('account', 'social', 'social')   // account appena creato col login social
+      } catch { /* hash rovinato */ }
       pulisci()
     } else if (ko) {
       pulisci()

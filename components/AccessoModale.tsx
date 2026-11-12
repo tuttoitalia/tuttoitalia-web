@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { origineIscrizione, tracciaIscrizione } from '@/lib/origine-iscrizione'
 import { createPortal } from 'react-dom'
 import { salvaMembro } from '@/lib/membro'
 
@@ -343,7 +344,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/auth`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: modo === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined }),
+        body: JSON.stringify({ action: modo === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined, ...(modo === 'registra' ? { origine: origineIscrizione(motivoOrigine) } : {}) }),
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d?.token) {
@@ -352,12 +353,15 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
         try { if (tsId.current && window.turnstile) { window.turnstile.reset(tsId.current); setCaptcha('') } } catch { /* ignora */ }
         return
       }
+      if (modo === 'registra') tracciaIscrizione('account', motivoOrigine)
       salvaMembro({ token: d.token, nome: d.nome || nome.trim() || email.trim() })
       onChiudi()
     } catch { setErr(t.errGen) } finally { setInvio(false) }
   }
 
   const ritorno = typeof window !== 'undefined' ? window.location.href.split('#')[0] : ''
+  // perché si è aperto il popup, per le statistiche delle iscrizioni (lib/origine-iscrizione.ts)
+  const motivoOrigine = motivo?.tipo === 'servizio' ? motivo.s : motivo?.tipo === 'salva' ? (motivo.lettera ? 'salva_lettera' : 'salva') : motivo?.tipo === 'avvisa' ? 'avvisa' : 'menu'
   const campo = 'w-full rounded-xl border border-[#d9dde3] bg-white px-4 py-3 font-sans text-[16px] text-[#131313] placeholder:text-[#8a9099] focus:outline-none focus:border-[#007a3d] focus:ring-2 focus:ring-[#007a3d]/15'
   const etichetta = 'block font-sans text-[14px] font-medium text-[#131313] mb-1.5'
   const bottone = 'w-full rounded-xl bg-[#007a3d] text-white font-sans font-semibold text-[16px] py-3.5 hover:bg-[#006532] disabled:opacity-50 transition-colors'
@@ -482,7 +486,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                   <>
                     <div className="mt-5 space-y-2.5">
                       {PROVIDER.filter(p => social.includes(p.id)).map(p => (
-                        <a key={p.id} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}`}
+                        <a key={p.id} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}`}
                           className="flex items-center justify-center gap-3 w-full rounded-xl border border-[#d9dde3] bg-white py-3 font-sans font-medium text-[15px] text-[#131313] hover:bg-[#f5f6f7] transition-colors">
                           {p.icona}{t.con(p.nome)}
                         </a>

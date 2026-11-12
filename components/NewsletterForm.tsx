@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { origineIscrizione, tracciaIscrizione } from '@/lib/origine-iscrizione'
 import DiventaMembro, { TESTI_MEMBRO } from '@/components/DiventaMembro'
 import { leggiMembro } from '@/lib/membro'
 import RecensioneGoogle from '@/components/RecensioneGoogle'
@@ -100,7 +101,8 @@ const PAESI: { nome: string; alias: string[]; cap: string }[] = [
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
 
-export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
+// posizione: dove sta il modulo, per le statistiche delle iscrizioni (lib/origine-iscrizione.ts)
+export default function NewsletterForm({ lang = 'it', posizione = 'nl_sezione' }: { lang?: string; posizione?: 'nl_sezione' | 'nl_home' | 'nl_piede' }) {
   const L = (['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lang
   const t = T[L]
 
@@ -195,7 +197,7 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          tipo: 'newsletter', lang: L, replyTo: email, pagina: 'Newsletter (footer sito)',
+          tipo: 'newsletter', lang: L, replyTo: email, pagina: 'Newsletter (footer sito)', origine: origineIscrizione(posizione),
           captcha, ms: Date.now() - aperto.current, hp,
           campi: [
             { label: 'Email', value: email },
@@ -208,6 +210,7 @@ export default function NewsletterForm({ lang = 'it' }: { lang?: string }) {
       const d = await r.json().catch(() => ({}))
       if (r.ok && typeof d?.invito === 'string' && !leggiMembro()) setInvito(d.invito)
       setFase(r.ok ? 'ok' : 'err')
+      if (r.ok) tracciaIscrizione('newsletter', posizione)
       // il token Turnstile vale una volta sola: rigenerarlo per un nuovo tentativo
       if (!r.ok) { try { const w = window as any; if (tsId.current && w.turnstile) { w.turnstile.reset(tsId.current); setCaptcha('') } } catch { /* ignora */ } }
     } catch {
