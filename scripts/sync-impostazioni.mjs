@@ -79,6 +79,8 @@ async function main() {
     bannerSegnaposto: valore('banner_segnaposto') ?? attuale.bannerSegnaposto ?? null,
     // link di ogni segnaposto e nuova scheda si' o no (lib/banner-link.ts)
     bannerSegnapostoLink: valore('banner_segnaposto_link') ?? attuale.bannerSegnapostoLink ?? {},
+    // banner verde Tuttoitalia «La tua pubblicita' qui» in pausa (Campagne > Banner segnaposto, 12.11.2026)
+    bannerHousePausa: valore('banner_house_pausa') ?? attuale.bannerHousePausa ?? false,
     // Regia del sito > Box pagine: riquadri nascosti su telefono o computer (lib/impostazioni.ts classiBox)
     boxPagine: valore('box_pagine') ?? attuale.boxPagine ?? {},
     // Regia del sito > Dalla tua regione: notizie fisse o in rotazione per zona (lib/impostazioni.ts evidenzaRegione)

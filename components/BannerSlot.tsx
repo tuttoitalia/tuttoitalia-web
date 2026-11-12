@@ -3,7 +3,7 @@
 import { useContext, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { HOME_HREF, PUBBLICITA_HREF, langFromPath, type Lang } from '@/lib/i18n'
-import { BANNER_SEGNAPOSTO } from '@/lib/banner-placeholder'
+import { BANNER_SEGNAPOSTO, HOUSE_IN_PAUSA } from '@/lib/banner-placeholder'
 import AdCode from '@/components/AdCode'
 import BannerVeneziana from '@/components/BannerVeneziana'
 import Link from '@/components/Link'
@@ -527,7 +527,7 @@ export default function BannerSlot({
     const href = linkSegnaposto(ph)
     content = img
     if (href) clic = { href, esterno: nuovaSchedaSegnaposto(ph) }
-  } else if (nienteHouse) {
+  } else if (nienteHouse || HOUSE_IN_PAUSA) {
     // Niente house banner qui: lo spazio resta vuoto, così il verde "La tua pubblicità qui" non
     // copre gli "Articoli correlati" nella sidebar (Cirano, 03.11.2026).
     niente = true

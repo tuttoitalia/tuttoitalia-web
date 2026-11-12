@@ -33,3 +33,7 @@ const STATICO: Record<string, string[]> = {
 // ricostruzione in content/impostazioni.json); se manca, resta quello qui sopra.
 const dalGestionale = (impostazioni as { bannerSegnaposto?: Record<string, string[]> | null }).bannerSegnaposto
 export const BANNER_SEGNAPOSTO: Record<string, string[]> = dalGestionale && typeof dalGestionale === 'object' ? dalGestionale : STATICO
+
+// Banner verde Tuttoitalia «La tua pubblicita' qui» (BannerVeneziana) messo in pausa dal gestionale
+// (Campagne > Banner segnaposto, 12.11.2026): senza campagna ne' segnaposto lo spazio resta vuoto.
+export const HOUSE_IN_PAUSA = (impostazioni as { bannerHousePausa?: unknown }).bannerHousePausa === true
