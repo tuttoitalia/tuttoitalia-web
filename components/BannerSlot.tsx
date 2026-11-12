@@ -163,19 +163,19 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   // impastato. Ora vale anche sul telefono la regola di tutti gli altri formati: mai
   // oltre i propri pixel, al massimo rimpicciolito per stare nella cornice.
   // sul telefono riempie la cornice in larghezza (richiesta di Cirano, 21.10.2026); da sm come prima
-  leaderboard: 'ad-creativo block w-full sm:w-auto max-w-full h-auto max-h-full object-contain mx-auto',
-  square: 'ad-creativo block w-auto h-auto max-w-full max-h-[80vh] mx-auto',
+  leaderboard: 'ad-creativo block w-full sm:w-auto max-w-[calc(100%*min(1,var(--ad-sw,1)))] h-auto max-h-full object-contain mx-auto',
+  square: 'ad-creativo block w-auto h-auto max-w-[calc(100%*min(1,var(--ad-sw,1)))] max-h-[calc(80vh*var(--ad-sh,1))] mx-auto',
   // Banner SOTTO l'articolo (slot "articolo-banner", l'unico che usa "vertical"): rimpicciolito
   // su richiesta di Cirano (02.11.2026). La creativita' verticale (es. caffeonline) riempiva
   // quasi tutto lo schermo (80vh). Prima ridotto del 50% (40vh / 50% larghezza), poi ingrandito
   // del 10%: ora al massimo 44vh di altezza e, per le creativita' orizzontali, il 55% della
   // larghezza. Le verticali restano legate all'altezza, quindi la larghezza cala da sola
   // mantenendo la proporzione.
-  vertical: 'ad-creativo block w-auto h-auto max-w-[55%] max-h-[44vh] mx-auto',
+  vertical: 'ad-creativo block w-auto h-auto max-w-[min(100%,calc(55%*var(--ad-sw,1)))] max-h-[calc(44vh*var(--ad-sh,1))] mx-auto',
   // Colonna laterale: il banner si adatta alla colonna ma non supera la sua misura
   // originale (ingrandito si sfocava); i formati "story" molto alti non superano il
   // 70% dell'altezza dello schermo.
-  sidebar: 'ad-creativo block w-auto max-w-full h-auto max-h-[70vh] object-contain mx-auto',
+  sidebar: 'ad-creativo block w-auto max-w-[calc(100%*min(1,var(--ad-sw,1)))] h-auto max-h-[calc(70vh*var(--ad-sh,1))] object-contain mx-auto',
 }
 
 // Spazio FISSO del banner in testata. Prima l'altezza dipendeva dal creativo: il segnaposto
@@ -256,6 +256,24 @@ function posizioneDi(slot: string): string {
   if (slot === 'articolo-inline-1') return 'articolo_inline'
   if (/^articolo-inline-\d+$/.test(slot)) return 'articolo_inline_2'
   return POSIZIONE_GESTIONALE[slot] ?? slot
+}
+
+// Base e altezza scelte nella Mappa banner per ogni spazio (Cirano, 12.11.2026): percentuali rispetto
+// alla misura di partenza, applicate come --ad-sw / --ad-sh ai limiti del creativo (che resta in proporzione).
+type Misura = { l: number; a: number }
+let misurePromessa: Promise<Record<string, Misura>> | null = null
+function leggiMisure(): Promise<Record<string, Misura>> {
+  if (!misurePromessa) misurePromessa = Promise.race([
+    fetch(`${ADMIN}/api/pubblico/banner?action=misure`).then(r => (r.ok ? r.json() : null)).then(d => (d?.misure && typeof d.misure === 'object' ? d.misure : {})).catch(() => ({})),
+    new Promise<Record<string, Misura>>(res => setTimeout(() => res({}), 2000)),
+  ])
+  return misurePromessa
+}
+// Chiave dello spazio nella Mappa banner: gli inserti nel testo dal secondo in poi sono un solo spazio
+function chiaveMisura(slot: string): string {
+  if (slot === 'articolo-inline-1') return 'articolo-inline'
+  if (/^articolo-inline-\d+$/.test(slot)) return 'articolo-inline-2'
+  return slot
 }
 
 // Campagne gia' mostrate nella pagina corrente (si azzera cambiando pagina). Dal 02.11.2026 vale per
@@ -341,6 +359,15 @@ export default function BannerSlot({
   altezzaRef.current = altezzaMax
   const pronto = altezzaMax === undefined || altezzaMax > 0
   const [phAdatto, setPhAdatto] = useState<string | null>(null)
+  // misura scelta nella Mappa banner (undefined = non ancora letta)
+  const [misura, setMisura] = useState<Misura | null | undefined>(undefined)
+  useEffect(() => {
+    let vivo = true
+    leggiMisure().then(t => { if (vivo) setMisura(t[chiaveMisura(slot)] || null) })
+    return () => { vivo = false }
+  }, [slot])
+  const sw = misura ? Math.max(0.3, Math.min(3, (Number(misura.l) || 100) / 100)) : 1
+  const sh = misura ? Math.max(0.3, Math.min(3, (Number(misura.a) || 100) / 100)) : 1
 
   // Segnaposto: finché non c'è una campagna vera dal gestionale, lo spazio mostra
   // un creativo reale (dai banner caricati). Scelta DETERMINISTICA dallo slot, così
@@ -491,9 +518,9 @@ export default function BannerSlot({
   // Destinazione del clic per i banner immagine: la porta TUTTA la cornice
   // (bordo, fondo grigio e scritta "Pubblicità"), non solo l'immagine.
   let clic: { href: string; esterno: boolean } | null = null
-  const mediaClass = piccolo ? MEDIA_CLASS[variant].replace('max-w-full max-h-[80vh]', 'max-w-[80%] max-h-[64vh] md:max-h-[45vh] md:max-w-[56%]')
-    : mezzaAltezza ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[40vh]')
-    : ridotto ? MEDIA_CLASS[variant].replace('max-h-[80vh]', 'max-h-[80vh] md:max-h-[56vh] md:max-w-[70%]')
+  const mediaClass = piccolo ? MEDIA_CLASS[variant].replace('max-w-[calc(100%*min(1,var(--ad-sw,1)))] max-h-[calc(80vh*var(--ad-sh,1))]', 'max-w-[min(100%,calc(80%*var(--ad-sw,1)))] max-h-[calc(64vh*var(--ad-sh,1))] md:max-h-[calc(45vh*var(--ad-sh,1))] md:max-w-[min(100%,calc(56%*var(--ad-sw,1)))]')
+    : mezzaAltezza ? MEDIA_CLASS[variant].replace('max-h-[calc(80vh*var(--ad-sh,1))]', 'max-h-[calc(80vh*var(--ad-sh,1))] md:max-h-[calc(40vh*var(--ad-sh,1))]')
+    : ridotto ? MEDIA_CLASS[variant].replace('max-h-[calc(80vh*var(--ad-sh,1))]', 'max-h-[calc(80vh*var(--ad-sh,1))] md:max-h-[calc(56vh*var(--ad-sh,1))] md:max-w-[min(100%,calc(70%*var(--ad-sw,1)))]')
     : MEDIA_CLASS[variant]
   if (banner && banner.tipo === 'codice' && banner.codice) {
     // Rete esterna (Google Ads/AdSense, TradeDoubler, Google Ad Manager, affiliati):
@@ -572,7 +599,7 @@ export default function BannerSlot({
       // 970x250 = 3,9; i 1000x220 (4,5) restano a 160. Mai piu' alta del banner stesso: un Leaderboard
       // 728x90 sta in una fascia alta 90, non 160 con il grigio sopra e sotto (Cirano, 23.10.2026)
       const tetto = w && h && w / h < 4.2 ? 250 : 160
-      const alto = `${h && h < tetto ? h : tetto}px`
+      const alto = `${Math.round((h && h < tetto ? h : tetto) * sh)}px`
       // larghezza del creativo a quell'altezza: la cornice si stringe attorno al banner (21.10.2026)
       const largo = w && h ? `${Math.round(parseInt(alto) * w / h)}px` : '100%'
       leaderStyle = { ['--lb-ar' as string]: ar, ['--lb-h' as string]: alto, ['--lb-w' as string]: largo } as React.CSSProperties
@@ -614,9 +641,12 @@ export default function BannerSlot({
 
   return (
     <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}
-      style={altezzaMax ? { ['--ad-hmax' as string]: `${altezzaMax}px` } as React.CSSProperties : undefined}>
-      {/* in attesa dell'ad-server: lo spazio c'e' ma non si vede niente (niente lampo del segnaposto) */}
-      {!banner && !deciso ? <div style={{ visibility: 'hidden' }} aria-hidden="true">{box}</div> : box}
+      style={altezzaMax || misura ? {
+        ...(altezzaMax ? { ['--ad-hmax' as string]: `${altezzaMax}px` } : {}),
+        ...(misura ? { ['--ad-sw' as string]: String(sw), ['--ad-sh' as string]: String(sh) } : {}),
+      } as React.CSSProperties : undefined}>
+      {/* in attesa dell'ad-server (e della misura dello spazio): lo spazio c'e' ma non si vede niente */}
+      {(!banner && !deciso) || misura === undefined ? <div style={{ visibility: 'hidden' }} aria-hidden="true">{box}</div> : box}
     </div>
   )
 }
