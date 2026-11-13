@@ -839,3 +839,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .article-body .cal-info { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 15px; line-height: 1.45; color: rgb(var(--meta)); }
 .article-body .cal-info span:first-child { color: rgb(var(--corpo)); font-weight: 600; }
 @media (max-width: 479px) { .article-body .cal-riga { grid-template-columns: 70px minmax(0, 1fr); gap: 14px; } .article-body .cal-citta { font-size: 26px; } }
+
+/* Descrizione delle gallerie scritta nel gestionale (13.11.2026): evidenziato sempre leggibile, colori schiariti col tema scuro */
+.desc-galleria span[style*="background"] { color: #1b1b1b !important; padding: 0 2px; border-radius: 3px; }
+.desc-galleria u { text-underline-offset: 2px; }
+:root[data-theme="dark"] .desc-galleria span[style*="color"]:not([style*="background"]) { filter: brightness(1.9) saturate(.9); }
