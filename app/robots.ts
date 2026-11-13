@@ -14,7 +14,7 @@ const AI = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-Sear
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/lavoro/aziende', '/lavoro/offerta'] },
+      { userAgent: '*', allow: '/' }, // /lavoro/aziende e /lavoro/offerta hanno gia' noindex: bloccarle qui impediva a Google di leggerlo (13.11.2026)
       { userAgent: AI, allow: '/' },
     ],
     sitemap: ['https://www.tuttoitalia.ch/sitemap.xml', 'https://www.tuttoitalia.ch/news-sitemap.xml'],
