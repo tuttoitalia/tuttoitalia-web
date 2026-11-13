@@ -63,6 +63,7 @@ Regole:
 - Mai il trattino lungo (em dash): usa virgola, due punti o punto.
 - Mai la virgola prima di e, ed, und, and, et.
 - seo_titolo (titolo per Google) resta sotto i 60 caratteri, meta (meta description) sotto i 155 e finisce col punto.
+- La descrizione può contenere HTML (<p>, <br>, <strong>, <em>, <a href>, <ul><li>): traduci solo il testo, lascia tag e indirizzi dei link identici.
 - Un campo assente nell'input non va nell'output.
 Rispondi con un oggetto JSON, una voce per lingua, con gli stessi nomi di campo dell'input.`
 
