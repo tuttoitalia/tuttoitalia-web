@@ -291,8 +291,10 @@ function chiaviBanner(b: Banner): string[] {
   return k
 }
 const giaMostrato = (b: Banner) => chiaviBanner(b).some(k => mostrate.ids.has(k))
-// Stessa creativita' (id o immagine) gia' uscita nella pagina: mai due volte, nemmeno come ripiego.
-const stessaCreativita = (b: Banner) => mostrate.ids.has('id:' + b.id) || (!!b.imageUrl && mostrate.ids.has('img:' + b.imageUrl))
+// Stessa creativita' gia' uscita nella pagina: mai due volte, nemmeno come ripiego. Si guarda l'immagine:
+// tutte le grafiche di una campagna in rotazione hanno lo stesso id, e prima bastava una sua grafica in
+// un altro spazio per scartarle tutte, lasciando vuoto il banner TOP (13.11.2026). L'id vale solo senza immagine.
+const stessaCreativita = (b: Banner) => b.imageUrl ? mostrate.ids.has('img:' + b.imageUrl) : mostrate.ids.has('id:' + b.id)
 const segnaMostrato = (b: Banner) => chiaviBanner(b).forEach(k => mostrate.ids.add(k))
 // Banner uscito nel primo inserto del testo: il secondo lo ripete (ripeti dall'ad-server, opzione
 // «Lo stesso banner del primo inserto») oppure lo evita (2 banner diversi nello stesso articolo).
