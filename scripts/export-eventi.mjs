@@ -236,6 +236,15 @@ function slugify(s) {
 }
 const bool = (v) => v === true || v === 'True' || v === 'true' || v === 't'
 const clean = (v) => (v == null ? null : String(v).trim() || null)
+// Sala dei vecchi import: «Casinò di Campione . >> Acquista ora i tuoi biglietti << Concerto segnalato da:».
+// Toglie i richiami ai biglietti e la firma della segnalazione, poi la punteggiatura rimasta in coda (13.11.2026).
+const pulisciSala = (v) => clean(String(v ?? '')
+  .replace(/>>[^<]*<</g, ' ')
+  .replace(/\b(concerto|evento)?\s*segnalato(\s+da)?\b.*$/i, ' ')
+  .replace(/acquista ora[^.]*$/i, ' ')
+  .replace(/\s+/g, ' ')
+  .replace(/[\s.,;:\-–]+$/, '')
+  .trim())
 
 // Il campo `paese` di Supabase è inaffidabile (alcuni eventi esteri sono marcati
 // "Svizzera"). Ricaviamo il paese REALE dalle coordinate, con bounding box.
@@ -371,7 +380,7 @@ function toEvento(r) {
     doors: orarioPorte(r.orario_apertura_porte),
     orariSeguono: bool(r.orari_seguono) || undefined, // orari non ancora noti: in scheda "Orario: seguono"
     city: clean(r.location),
-    venue: clean(r.venue),
+    venue: pulisciSala(r.venue),
     address: clean(r.indirizzo_venue),
     lat,
     lng,

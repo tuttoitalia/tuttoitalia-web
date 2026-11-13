@@ -82,6 +82,72 @@ async function regoleFoto() {
   return righe
 }
 
+// Schede evento che cambiano indirizzo (13.11.2026). Lo slug nasce da titolo, citta' e data: quando la citta'
+// viene corretta nel gestionale (zurigo -> zurich, vienna -> wien) la scheda cambia slug e il vecchio indirizzo,
+// gia' noto a Google, finiva in 404 (Search Console: 1.043 pagine «Non trovata»). Qui, per ogni scheda online
+// che la build non ha piu', si cerca nella stessa lingua la scheda con la stessa data e lo stesso soggetto
+// (almeno meta' delle parole in comune) e si scrive un 301. Le coppie viaggiano nel manifest (eventiRimandati)
+// come per le gallerie, perche' dal deploy dopo la pagina vecchia non e' piu' nel manifest online.
+// In piu' content/redirect-manuali.json: coppie trovate a mano dai rapporti di Search Console (anche articoli).
+// Mai una regola da una pagina che esiste o verso una che non esiste.
+const EVENTO = /^((?:de|fr|en)\/)?eventi\/([a-z0-9-]+)\.html$/
+const DATA_SLUG = /-(\d{2}-[a-z]+-\d{4})$/
+const parole = s => s.replace(DATA_SLUG, '').split('-').filter(w => w.length > 2)
+function abbinaEvento(slug, candidati) {
+  const d = slug.match(DATA_SLUG)?.[1]
+  if (!d) return null
+  const t = new Set(parole(slug))
+  let best = null, bs = 0
+  for (const c of candidati) {
+    if (!c.endsWith('-' + d) || c === slug) continue
+    const tt = parole(c)
+    const s = tt.filter(w => t.has(w)).length / Math.max(t.size, tt.length, 1)
+    if (s > bs) { bs = s; best = c }
+  }
+  return bs >= 0.5 ? best : null
+}
+async function regoleEventi() {
+  const man = path.join(ROOT, 'out', '_deploy-manifest.next.json')
+  let nuovo
+  try { nuovo = JSON.parse(fs.readFileSync(man, 'utf8')) } catch { return [] }
+  if (!nuovo?.file) return []
+  const esiste = rel => Object.hasOwn(nuovo.file, rel)
+  const perLingua = new Map()
+  for (const p of Object.keys(nuovo.file)) {
+    const m = EVENTO.exec(p)
+    if (m) (perLingua.get(m[1] || '') || perLingua.set(m[1] || '', []).get(m[1] || '')).push(m[2])
+  }
+  if (!perLingua.get('')?.length) { console.log('[redirect] build senza schede evento: nessuna regola eventi'); return [] }
+  let online = null
+  try {
+    const r = await fetch('https://www.tuttoitalia.ch/deploy-manifest.json', { signal: AbortSignal.timeout(20000), headers: { 'Cache-Control': 'no-cache' } })
+    if (r.ok) online = await r.json()
+  } catch { /* niente manifest online */ }
+  const coppie = new Map() // percorso vecchio (senza / iniziale, senza .html) -> percorso nuovo
+  for (const x of Array.isArray(online?.eventiRimandati) ? online.eventiRimandati : []) if (x?.da && x?.a) coppie.set(x.da, x.a)
+  for (const p of Object.keys(online?.file || {})) {
+    const m = EVENTO.exec(p)
+    if (!m || esiste(p) || coppie.has(p.replace(/\.html$/, ''))) continue
+    const a = abbinaEvento(m[2], perLingua.get(m[1] || '') || [])
+    if (a) coppie.set(p.replace(/\.html$/, ''), `${m[1] || ''}eventi/${a}`)
+  }
+  let manuali = []
+  try { manuali = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'redirect-manuali.json'), 'utf8')).redirect || [] } catch {}
+  for (const x of manuali) if (x?.da && x?.a) coppie.set(String(x.da).replace(/^\/+/, ''), String(x.a).replace(/^\/+/, ''))
+  const ok = s => /^[a-z0-9/-]+$/.test(s)
+  const righe = [], tenute = []
+  for (const [da, a] of [...coppie].sort()) {
+    if (!ok(da) || !ok(a) || esiste(`${da}.html`) || !esiste(`${a}.html`)) continue
+    tenute.push({ da, a })
+    righe.push(`RewriteRule ^${da}/?$ /${a} [L,R=301]`)
+  }
+  // link relativi rimasti nei testi: /eventi/www.tuttoitalia.ch/news/<slug> -> /news/<slug>
+  righe.push('RewriteRule ^(?:(?:de|fr|en)/)?eventi/www\\.tuttoitalia\\.ch/(news/[a-z0-9-]+)/?$ /$1 [L,R=301]')
+  nuovo.eventiRimandati = tenute.filter(x => !manuali.some(m => String(m.da).replace(/^\/+/, '') === x.da))
+  fs.writeFileSync(man, JSON.stringify(nuovo))
+  return righe
+}
+
 async function main() {
   if (!fs.existsSync(HT)) { console.log('[redirect] out/.htaccess assente, salto'); return }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -124,12 +190,15 @@ async function main() {
   let ht = fs.readFileSync(HT, 'utf8')
   const tag = regoleTag(ht)
   const foto = await regoleFoto()
+  const eventi = await regoleEventi()
   const blocco = [START, `# ${righe.length} redirect attivi, generati il ${new Date().toISOString()}`, ...righe,
     `# Tag gemelli uniti (content/tag-alias.json, tabella web_tag_alias): ${tag.length} regole`, ...tag,
-    `# Gallerie /foto/<slug> tolte dalla build, verso l'articolo: ${foto.length} regole`, ...foto, END].join('\n')
+    `# Gallerie /foto/<slug> tolte dalla build, verso l'articolo: ${foto.length} regole`, ...foto,
+    `# Schede evento che hanno cambiato indirizzo e redirect manuali: ${eventi.length} regole`, ...eventi, END].join('\n')
   const re = new RegExp(START.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[\\s\\S]*?' + END.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  if (re.test(ht)) ht = ht.replace(re, blocco)
-  else ht = ht.replace(/(# 2\)[\s\S]*?\[L,R=301\]\n)/, `$1\n${blocco}\n`) // fallback: dopo la regola #2
+  // con una funzione: il blocco contiene «$1» delle RewriteRule, che come stringa di sostituzione verrebbe interpretato
+  if (re.test(ht)) ht = ht.replace(re, () => blocco)
+  else ht = ht.replace(/(# 2\)[\s\S]*?\[L,R=301\]\n)/, (_, g1) => `${g1}\n${blocco}\n`) // fallback: dopo la regola #2
   fs.writeFileSync(HT, ht)
   console.log(`[redirect] scritte ${righe.length} regole articoli + ${tag.length} regole tag + ${foto.length} gallerie in out/.htaccess`)
 }

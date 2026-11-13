@@ -1,0 +1,153 @@
+{
+ "_nota": "Indirizzi segnalati 404 da Search Console il 13.11.2026 con la pagina attuale corrispondente (stessa data e stesso artista, o stesso articolo). Li legge scripts/genera-redirect.mjs: la regola salta se la pagina vecchia esiste ancora o se la nuova non esiste.",
+ "redirect": [
+  {
+   "da": "/eventi/pippo-pollina-zugo-28-maggio-2010",
+   "a": "/eventi/pippo-pollina-zug-28-maggio-2010"
+  },
+  {
+   "da": "/eventi/umberto-tozzi-zermatt-09-aprile-2013",
+   "a": "/eventi/umberto-tozzi-09-aprile-2013"
+  },
+  {
+   "da": "/eventi/toto-cutugno-bienne-09-dicembre-2012",
+   "a": "/eventi/toto-cutugno-bienna-09-dicembre-2012"
+  },
+  {
+   "da": "/eventi/ludovico-einaudi-solo-piano-salisburgo-28-febbraio-2026",
+   "a": "/eventi/ludovico-einaudi-solo-piano-salzburg-28-febbraio-2026"
+  },
+  {
+   "da": "/eventi/moon-stars-marco-mengoni-locarno-08-luglio-2016",
+   "a": "/eventi/moon-stars-marco-mengoni-locarno-pooh-moda-08-luglio-2016"
+  },
+  {
+   "da": "/eventi/j-ax-mendrisio-19-ottobre-2012",
+   "a": "/eventi/j-ax-arena-di-mendrisio-19-ottobre-2012"
+  },
+  {
+   "da": "/eventi/mr-rain-nei-teatri-lugano-17-dicembre-2026",
+   "a": "/eventi/mr-rain-lugano-17-dicembre-2026"
+  },
+  {
+   "da": "/eventi/carmine-faraco-dietlikon-12-dicembre-2015",
+   "a": "/eventi/carmine-faraco-dietlikon-zh-12-dicembre-2015"
+  },
+  {
+   "da": "/eventi/franco-battiato-zurigo-28-settembre-2014",
+   "a": "/eventi/franco-battiato-zurich-28-settembre-2014"
+  },
+  {
+   "da": "/eventi/gianna-nannini-giannagold-the-50-years-album-celebration-berlin-berlino-19-settembre-2026",
+   "a": "/eventi/gianna-nannini-giannagold-the-50-years-album-celebration-berlin-berlin-19-settembre-2026"
+  },
+  {
+   "da": "/eventi/dynasty-party-zurigo-07-maggio-2010",
+   "a": "/eventi/dynasty-party-zurigo-presenta-07-maggio-2010"
+  },
+  {
+   "da": "/de/eventi/dicht-ergreifend-wien-07-novembre-2026",
+   "a": "/de/eventi/dicht-ergreifend-vienna-07-novembre-2026"
+  },
+  {
+   "da": "/eventi/carlo-verdone-dietlikon-16-settembre-2018",
+   "a": "/eventi/carlo-verdone-dietlikon-zh-16-settembre-2018"
+  },
+  {
+   "da": "/eventi/gianna-nannini-zurigo-03-luglio-2015",
+   "a": "/eventi/gianna-nannini-zurich-03-luglio-2015"
+  },
+  {
+   "da": "/eventi/luca-napolitano-schlieren-20-marzo-2010",
+   "a": "/eventi/luca-napolitano-schlieren-zh-20-marzo-2010"
+  },
+  {
+   "da": "/eventi/ricchi-e-poveri-lugano-27-aprile-2012",
+   "a": "/eventi/ricchi-e-poveri-lugano-mappa-27-aprile-2012"
+  },
+  {
+   "da": "/eventi/michele-zarrillo-dietlikon-10-marzo-2018",
+   "a": "/eventi/michele-zarrillo-dietlikon-zh-10-marzo-2018"
+  },
+  {
+   "da": "/eventi/gianni-celeste-glattbrugg-10-marzo-2017",
+   "a": "/eventi/gianni-celeste-glattbrugg-zh-10-marzo-2017"
+  },
+  {
+   "da": "/eventi/the-best-of-ennio-morricone-vienna-10-febbraio-2027",
+   "a": "/eventi/the-best-of-ennio-morricone-wien-10-febbraio-2027"
+  },
+  {
+   "da": "/eventi/gruezi-italia-briga-05-marzo-2027",
+   "a": "/eventi/gruezi-italia-brig-05-marzo-2027"
+  },
+  {
+   "da": "/eventi/pippo-pollina-liestal-16-settembre-2011",
+   "a": "/eventi/pippo-pollina-ore-20-00-16-settembre-2011"
+  },
+  {
+   "da": "/eventi/ludovico-einaudi-solo-piano-salisburgo-01-marzo-2026",
+   "a": "/eventi/ludovico-einaudi-solo-piano-salzburg-01-marzo-2026"
+  },
+  {
+   "da": "/eventi/gianluca-grignani-dietikon-15-novembre-2008",
+   "a": "/eventi/gianluca-grignani-15-novembre-2008"
+  },
+  {
+   "da": "/eventi/the-best-of-ennio-morricone-norimberga-23-febbraio-2027",
+   "a": "/eventi/the-best-of-ennio-morricone-nurnberg-23-febbraio-2027"
+  },
+  {
+   "da": "/fr/eventi/nino-dangelo-i-miei-meravigliosi-anni-80-bis-lausanne-17-ottobre-2026",
+   "a": "/fr/eventi/nino-dangelo-i-miei-meravigliosi-anni-80-bis-losanna-17-ottobre-2026"
+  },
+  {
+   "da": "/eventi/zucchero-murten-09-luglio-2011",
+   "a": "/eventi/zucchero-strandboden-murten-09-luglio-2011"
+  },
+  {
+   "da": "/news/jazz-paolo-fresu-omar-sosa-in",
+   "a": "/news/jazz-paolo-fresu-omar-sosa-en-concert-a-l-alhambra-de-geneve"
+  },
+  {
+   "da": "/eventi/eros-ramazzotti-ginevra-21-febbraio-2010",
+   "a": "/eventi/eros-ramazzotti-arena-di-ginevra-21-febbraio-2010"
+  },
+  {
+   "da": "/eventi/pippo-pollina-zurigo-13-gennaio-2017",
+   "a": "/eventi/pippo-pollina-zurich-13-gennaio-2017"
+  },
+  {
+   "da": "/eventi/voices-on-top-presenta-pontresina-11-ottobre-2014",
+   "a": "/eventi/voices-on-top-presenta-11-ottobre-2014"
+  },
+  {
+   "da": "/eventi/viva-verdi-zurigo-13-dicembre-2012",
+   "a": "/eventi/viva-verdi-ore-19-30-13-dicembre-2012"
+  },
+  {
+   "da": "/eventi/orlandino-greco-e-i-calabresi-in-svizzera-lachen-07-marzo-2026",
+   "a": "/eventi/orlandino-greco-e-i-calabresi-in-svizzera-lachen-sz-07-marzo-2026"
+  },
+  {
+   "da": "/eventi/andrea-bocelli-romanza-30th-anniversary-world-tour-vienna-22-agosto-2026",
+   "a": "/eventi/andrea-bocelli-romanza-30th-anniversary-world-tour-wien-22-agosto-2026"
+  },
+  {
+   "da": "/eventi/pepenero-zurigo-05-febbraio-2011",
+   "a": "/eventi/pepenero-zurigo-presenta-05-febbraio-2011"
+  },
+  {
+   "da": "/eventi/ludovico-einaudi-zurigo-12-aprile-2017",
+   "a": "/eventi/ludovico-einaudi-zurich-12-aprile-2017"
+  },
+  {
+   "da": "/eventi/eros-ramazzotti-monaco-di-baviera-16-aprile-2027",
+   "a": "/eventi/eros-ramazzotti-monaco-17-marzo-2028"
+  },
+  {
+   "da": "/news/mario-biondi-rimanda-il-concerto-di-zurigo-a-marzo-2026-e-annuncia-il-tour-per-il-ventennale-di-this-is-what-you-are",
+   "a": "/news/mario-biondi-festeggia-20-anni-di-this-is-what-you-are-nuove-date-per-zurigo-e-berna"
+  }
+ ]
+}

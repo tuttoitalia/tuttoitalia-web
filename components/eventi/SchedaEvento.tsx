@@ -157,7 +157,8 @@ export function metadataSchedaEvento(slug: string, lang: Lang = 'it'): Metadata 
     alternates: schedaTradotta(e) ? alternatesEventi(lang, `/${e.slug}`) : { canonical: eventoUrlL(e.slug, 'it') },
     // schede d'archivio brevi (solo titolo, data, locandina): utili a chi legge,
     // ma mille pagine quasi uguali in Google farebbero danno a tutto il sito
-    robots: e.breve ? { index: false, follow: true } : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+    // 13.11.2026: anche le schede d'archivio brevi sono indicizzabili (prima noindex), con la sala ripulita in export-eventi.mjs
+    robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
     openGraph: {
       title, description, url: eventoUrlL(e.slug, lang), type: 'website', siteName: 'tuttoItalia.ch', locale: OG_LOCALE[lang],
       images: fotoSocial ? [fotoSocial] : [{ url: eventoOgImage(e.slug), width: 1200, height: 630 }],
@@ -477,7 +478,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
                   ? <div className="article-body" dangerouslySetInnerHTML={{ __html: declassaH1(e.description) }} />
                   : <p className="font-sans text-[17px] leading-[28px] text-corpo">
                       {[e.title, e.venue, citta].filter(Boolean).join(', ')}
-                      {e.date ? `, ${dataLunga}.` : '.'} {t.fallback}
+                      {e.date ? `, ${dataLunga}.` : '.'} {!e.passato && t.fallback}
                     </p>}
                 {/* link breve, da copiare e mandare su WhatsApp */}
                 <LinkBreve url={linkBreveSito('e', e.id)} lang={lang} className="mt-6" />

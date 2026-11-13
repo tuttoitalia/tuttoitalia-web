@@ -24,7 +24,8 @@ import { RUMORE } from './tag-norm'
 // Vale per il <meta robots> (app/tags/[slug]), la sitemap (app/sitemap.ts) e l'elenco
 // letto dal gestionale (app/tag-elenco.json): tutti passano da tagIndicizzabile() in
 // lib/content.ts, cosi' dicono la stessa identica cosa.
-export const SOGLIA_TAG_INDEX = 3
+// 13.11.2026: da 3 a 2 (Cirano): un tag con due articoli e' gia' una pagina che collega piu' pezzi; sotto resta noindex
+export const SOGLIA_TAG_INDEX = 2
 
 // ─── Tag visibili sotto l'articolo ────────────────────────────────────────────
 // Sotto l'articolo se ne mostrano pochi (4-6), quelli che portano a pagine utili:

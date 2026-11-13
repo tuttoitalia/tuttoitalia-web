@@ -211,7 +211,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(e.locandina && /^https?:\/\//i.test(e.locandina) ? { images: [e.locandina] } : {}),
     })),
     ...(eventiArch.length ? [{ url: `${BASE}/eventi/archivio`, changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
-    ...eventiArch.filter(e => !e.breve).map(e => ({ url: eventoUrl(e.slug), ...(dataValida(e.creato) ? { lastModified: dataValida(e.creato)! } : {}), changeFrequency: 'yearly' as const, priority: 0.4 })),
+    ...eventiArch.map(e => ({ url: eventoUrl(e.slug), ...(dataValida(e.creato) ? { lastModified: dataValida(e.creato)! } : {}), changeFrequency: 'yearly' as const, priority: 0.4 })),
   ]
   // Le stesse pagine in tedesco, francese e inglese (/de/eventi/...), ognuna con le sue sorelle
   // nelle altre lingue (hreflang anche nella sitemap, oltre che nell'HTML).

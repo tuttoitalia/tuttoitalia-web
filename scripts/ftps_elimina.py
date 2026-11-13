@@ -47,8 +47,19 @@ def main():
             print("tolto", p)
         except ftplib.error_perm:
             assenti += 1
+    # Cartelle rimaste vuote (eventi/<slug>/ senza piu' file): Apache, senza indice, risponde 403
+    # e Search Console la segnala come «accesso non autorizzato» (13.11.2026). RMD toglie solo le vuote.
+    cartelle = sorted({p.rsplit("/", 1)[0] for p in percorsi if "/" in p and not p.startswith("/") and ".." not in p.split("/")},
+                      key=lambda c: -c.count("/"))
+    vuote = 0
+    for c in cartelle:
+        try:
+            ftp.rmd(c)
+            vuote += 1
+        except ftplib.error_perm:
+            pass
     ftp.quit()
-    print(f"Pulizia: {tolti} file tolti, {assenti} gia' assenti o non eliminabili.")
+    print(f"Pulizia: {tolti} file tolti, {assenti} gia' assenti o non eliminabili, {vuote} cartelle vuote tolte.")
 
 
 if __name__ == "__main__":
