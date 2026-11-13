@@ -7,7 +7,7 @@ import { NAV, UI, HOME_HREF, LETTERE, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
 import { urlInLingua } from '@/lib/urlLingua'
 import ThemeToggle from './ThemeToggle'
-import { SERVIZI_BETA, ID_BETA, NOVITA_PROVA } from '@/lib/servizi-beta'
+import { SERVIZI_BETA, ID_BETA, NOVITA_PROVA, BollinoBeta } from '@/lib/servizi-beta'
 
 // Scorciatoie «Cerco/offro lavoro», «Mercatino» e «Immobiliare» (bacheche di community_annunci:
 // /lavoro, /mercatino, /immobiliare). Etichette qui e non da lib/community-testi: la testata è in
@@ -217,7 +217,7 @@ export default function Header() {
                     {serviziBeta.length > 0 && (
                       <>
                         <div className="h-px bg-line" />
-                        <div className="font-sans text-[11px] font-bold uppercase tracking-[.12em] text-meta">{NOVITA_PROVA[lang]}</div>
+                        <div className="font-sans text-[11px] font-bold uppercase tracking-[.12em] text-meta flex items-center gap-1.5">{NOVITA_PROVA[lang]} <BollinoBeta /></div>
                         <div className="grid grid-cols-2 gap-0.5 -mx-1">
                           {serviziBeta.map(s => <VoceBeta key={s.id} id={s.id} href={s.href} testo={s.testo} esterno={isEventi} onClick={() => setAltroOpen(false)} />)}
                         </div>
@@ -374,8 +374,8 @@ export default function Header() {
             <div className="relative" ref={betaRef}>
               <button type="button" onClick={() => setBetaOpen(v => !v)} aria-expanded={betaOpen} aria-haspopup="true"
                 className="voce-servizio servizio-novita">
-                <svg {...ICO}><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3" /><path d="M7 15h10" /></svg>
                 {NOVITA_PROVA[lang]}
+                <BollinoBeta />
                 <span className="conta-novita">{serviziBeta.length}</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden className={`transition-transform ${betaOpen ? 'rotate-180' : ''}`}><path d="m6 9 6 6 6-6" /></svg>
               </button>
@@ -406,7 +406,8 @@ function VoceBeta({ id, href, testo, esterno, onClick }: { id: string; href: str
       <span className={`w-[30px] h-[30px] shrink-0 rounded-[9px] grid place-items-center ${b?.c || 'bg-[#efeae2] text-[#3d3a33]'}`}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{b?.ico}</svg>
       </span>
-      <span className="min-w-0 leading-tight">{testo}</span>
+      <span className="flex-1 min-w-0 leading-tight">{testo}</span>
+      <BollinoBeta />
     </LinkCasa>
   )
 }

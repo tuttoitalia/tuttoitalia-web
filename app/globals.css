@@ -361,6 +361,9 @@ html[data-zona-provvisoria] .zona-band { visibility: hidden; }
 .conta-novita { background: #4a4d55; color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 3px 7px; line-height: 1; }
 :root[data-theme="dark"] .servizio-novita { background: #2e3138; color: rgb(var(--ink)); }
 :root[data-theme="dark"] .conta-novita { background: #c9ccd2; color: #1d1f23; }
+/* etichetta BETA ambra (Cirano, 13.11.2026): nel bottone Novità e a destra di ogni voce della tendina */
+.bollino-beta { flex: none; display: inline-block; font-family: var(--font-sans, Inter, Arial, sans-serif); font-size: 10px; font-weight: 800; letter-spacing: .08em; line-height: 1; padding: 4px 6px 3px; border-radius: 5px; background: #fdf0d3; color: #8a4600; border: 1px solid #f2d79c; }
+:root[data-theme="dark"] .bollino-beta { background: #3a2a12; color: #f4c27a; border-color: #5c4420; }
 
 /* Righe di filtri scorrevoli in orizzontale (bacheca Lavoro): niente barra visibile. */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }

@@ -30,4 +30,8 @@ export const SERVIZI_BETA: ServizioBeta[] = [
     c: 'bg-[#fbeef6] text-[#8a2a6c] dark:bg-[#3a1c30] dark:text-[#f2a3d8]', ico: <><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></> },
 ]
 export const ID_BETA = new Set(SERVIZI_BETA.map(s => s.id))
-export const NOVITA_PROVA: Record<Lang, string> = { it: 'Novità in prova', de: 'Neu im Test', fr: 'Nouveautés en test', en: 'New, in beta' }
+// Bottone «Novità BETA»: la parola e poi l'etichetta BETA, la stessa che sta a destra di ogni voce (Cirano, 13.11.2026)
+export const NOVITA_PROVA: Record<Lang, string> = { it: 'Novità', de: 'Neu', fr: 'Nouveautés', en: 'New' }
+export function BollinoBeta() {
+  return <span className="bollino-beta">BETA</span>
+}
