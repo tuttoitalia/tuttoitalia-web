@@ -25,12 +25,13 @@ $p = v_verify_ticket($_GET['t'] ?? '', 'stream');
 if (!$p) sfail(401);
 
 $rel = $p['p'];
-if (strpos($rel, 'prot/') !== 0) sfail(401);         // lo streamer serve SOLO i protetti
+$area = strpos($rel, 'audio/') === 0 ? 'audio' : 'prot';   // audio = registrazioni da trascrivere
+if (strpos($rel, $area . '/') !== 0) sfail(401);     // lo streamer serve SOLO le aree protette
 $path = $VIDEO_BASE_DIR . '/' . $rel;
 
-// Difesa extra contro traversal: il realpath deve stare dentro video/prot.
+// Difesa extra contro traversal: il realpath deve stare dentro la cartella dell'area.
 $real = realpath($path);
-$protReal = realpath($VIDEO_BASE_DIR . '/prot');
+$protReal = realpath($VIDEO_BASE_DIR . '/' . $area);
 if ($real === false || $protReal === false || strpos($real, $protReal . DIRECTORY_SEPARATOR) !== 0 || !is_file($real)) sfail(404);
 
 $ext  = strtolower(pathinfo($real, PATHINFO_EXTENSION));

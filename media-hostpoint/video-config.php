@@ -11,7 +11,7 @@
 
 // La chiave DEVE combaciare con l'env VIDEO_SIGN_SECRET del gestionale su Vercel.
 // NON è committata: vive in video-secret.php (caricato via FTPS, mai nel repo) oppure
-// nell'env del server. Se manca, si FALLISCE CHIUSO (nessun ticket è valido), mai un
+// nell'env del server. Se manca, si FALLISCE CHIUSO (nessun ticket è valido): mai un
 // fallback hardcoded, che finirebbe nel controllo di versione e diventerebbe la master key.
 @include __DIR__ . '/video-secret.php';   // definisce, se presente, la costante VIDEO_SIGN_SECRET
 $VIDEO_SIGN_SECRET = getenv('VIDEO_SIGN_SECRET') ?: (defined('VIDEO_SIGN_SECRET') ? VIDEO_SIGN_SECRET : '');
@@ -28,16 +28,35 @@ function v_ctype($ext) {
     case 'webm': return 'video/webm';
     case 'mov':  return 'video/quicktime';
     case 'm4v':  return 'video/x-m4v';
+    // audio delle interviste (area 'audio', 13.11.2026)
+    case 'm4a':  return 'audio/mp4';
+    case 'mp3':  return 'audio/mpeg';
+    case 'wav':  return 'audio/wav';
+    case 'aac':  return 'audio/aac';
+    case 'ogg': case 'oga': case 'opus': return 'audio/ogg';
+    case 'flac': return 'audio/flac';
+    case 'weba': return 'audio/webm';
+    case 'amr':  return 'audio/amr';
+    case 'aif': case 'aiff': return 'audio/aiff';
+    case 'caf':  return 'audio/x-caf';
+    case 'wma':  return 'audio/x-ms-wma';
+    case '3gp':  return 'video/3gpp';
+    case 'mkv':  return 'video/x-matroska';
+    case 'avi':  return 'video/x-msvideo';
+    case 'mpg': case 'mpeg': return 'video/mpeg';
     default:     return 'video/mp4';
   }
 }
 
-// Path relativo valido: SOLO  (pub|prot)/<nome>.<ext ammessa>. Il nome NON può contenere
+// Path relativo valido: SOLO  (pub|prot|audio)/<nome>.<ext ammessa>. Il nome NON può contenere
 // altri punti (niente doppie estensioni tipo evil.php.mp4) né '..' né sottocartelle: solo
 // [A-Za-z0-9_-] (i nostri file sono uuid). L'estensione finale è nell'allowlist video.
 function v_path_ok($rel) {
   if (!is_string($rel) || $rel === '' || strpos($rel, '..') !== false) return false;
-  return (bool) preg_match('#^(pub|prot)/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.(mp4|webm|mov|m4v)$#', $rel);
+  if (preg_match('#^(pub|prot)/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.(mp4|webm|mov|m4v|avi|mkv|wmv|mpg|mpeg|3gp|ogv|flv)$#', $rel)) return true;
+  // Area 'audio' (13.11.2026): registrazioni delle interviste da trascrivere. Protetta come
+  // 'prot' (mai servita da Apache, solo via stream.php con ticket), estensioni audio e video.
+  return (bool) preg_match('#^audio/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.(m4a|mp3|wav|aac|ogg|oga|opus|flac|weba|amr|aif|aiff|caf|wma|mp4|webm|mov|m4v|3gp|mkv|avi|mpg|mpeg)$#', $rel);
 }
 
 function b64url_decode($s) {
