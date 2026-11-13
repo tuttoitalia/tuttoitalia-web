@@ -18,7 +18,8 @@ export function slugTag(s: string): string {
 }
 
 /** Tetto di tag per articolo: oltre e' keyword stuffing (prima l'AI ne metteva fino a 40). */
-export const MAX_TAG_ARTICOLO = 10
+// 13.11.2026: da 10 a 13 (Cirano), per lasciare posto ai tre tag contenitore
+export const MAX_TAG_ARTICOLO = 13
 
 // Etichette SEO generiche o composte ("Biglietti X", "concerti italiani Zurigo, Losanna"):
 // sul sito non sono mai tra le visibili sotto l'articolo (lib/tag.ts). Vedi sotto
