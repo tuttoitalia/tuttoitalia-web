@@ -44,6 +44,7 @@ import { linkBreveSito } from '@/lib/link-breve-sito'
 import VideoFacebook from '@/components/VideoFacebook'
 import VideoIncorporato from '@/components/VideoIncorporato'
 import { isFacebook } from '@/lib/video-facebook'
+import { dateACalendario } from '@/lib/date-calendario' // specchietto date a calendario (Cirano, 13.11.2026)
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
 // (come 20min). Conta il TESTO letto, non solo i paragrafi (un titoletto + un
@@ -113,7 +114,7 @@ function fontiVideo(url: string) {
 
 function corpoConBanner(htmlOriginale: string, lang: string) {
   // foto del testo ridimensionate per lo schermo (lib/img.ts)
-  const html = movConMp4(imgCorpo(ordinaTitoli(htmlOriginale)))
+  const html = dateACalendario(movConMp4(imgCorpo(ordinaTitoli(htmlOriginale))), lang)
   const pezzi = html.split('</p>')
   if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />

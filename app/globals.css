@@ -825,3 +825,17 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .banner-agganciato [data-banner-slot] * { pointer-events: none; }
 .banner-agganciato:not([data-spento]) [data-banner-slot] :is(.ad-creativo, .ven, iframe),
 .banner-agganciato:not([data-spento]) [data-banner-tipo="codice"] :is(a, img, iframe) { pointer-events: auto; }
+
+/* Informazioni pratiche: date a calendario, variante C (Cirano, 13.11.2026). L'HTML lo prepara lib/date-calendario.ts */
+.article-body .cal-tour { margin: 0 0 12px; }
+.article-body .info-calendario { border-top: 1px solid rgb(var(--line)); margin: 0 0 28px; }
+.article-body .cal-riga { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid rgb(var(--line)); }
+.article-body .cal-foglio { display: flex; flex-direction: column; text-align: center; border: 1px solid rgb(var(--line)); border-radius: 10px; overflow: hidden; background: rgb(var(--card)); font-family: var(--font-sans, Inter, Arial, sans-serif); }
+.article-body .cal-m { background: rgb(var(--primary)); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; line-height: 1; padding: 5px 0 4px; }
+:root[data-theme="dark"] .article-body .cal-m { background: #c30d0d; }
+.article-body .cal-n { font-family: 'Cooper Hewitt', sans-serif; font-size: 32px; font-weight: 800; color: rgb(var(--ink)); line-height: 1.1; padding-top: 4px; }
+.article-body .cal-g { font-size: 11px; font-weight: 700; color: rgb(var(--meta)); text-transform: uppercase; letter-spacing: .08em; line-height: 1; padding: 2px 0 7px; }
+.article-body .cal-citta { font-family: 'Cooper Hewitt', sans-serif; font-size: 30px; font-weight: 800; color: rgb(var(--ink)); line-height: 1.1; }
+.article-body .cal-info { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 15px; line-height: 1.45; color: rgb(var(--meta)); }
+.article-body .cal-info span:first-child { color: rgb(var(--corpo)); font-weight: 600; }
+@media (max-width: 479px) { .article-body .cal-riga { grid-template-columns: 70px minmax(0, 1fr); gap: 14px; } .article-body .cal-citta { font-size: 26px; } }
