@@ -460,7 +460,13 @@ export default function BannerSlot({
           if (interi.length) liberi = interi
           else if (ridotti.length) liberi = ridotti
         }
-        const b = pescaBanner(liberi)
+        // La quota libera (pesi sotto 1) serve al segnaposto. Se lo spazio non ne ha (es. banner TOP con le
+        // campagne di Afterhours a 0,25 dopo che Brignano e' uscito in un altro spazio) si sceglie sempre fra
+        // le campagne rimaste, in proporzione: prima una volta su due la fascia in alto restava vuota (13.11.2026).
+        const totPesi = liberi.reduce((t, x) => t + (typeof x.peso === 'number' ? Math.max(0, x.peso) : 1), 0)
+        const b = pescaBanner(liberi) ?? (!placeholder && totPesi > 0
+          ? pescaBanner(liberi.map(x => ({ ...x, peso: (typeof x.peso === 'number' ? Math.max(0, x.peso) : 1) / totPesi })))
+          : null)
         if (b) {
           segnaMostrato(b); setBanner(b)
           if (slot === 'articolo-inline-1') { primoInline.pagina = pathname || ''; primoInline.banner = b }
