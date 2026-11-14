@@ -48,6 +48,19 @@ function pulisciOrario(s: string, lang: Lingua): string {
 
 type Data = { d: Date; luogo: string; citta: string; info: string[] }
 
+// Bottone «Biglietti» a destra della città (variante G, Cirano 15.11.2026): il link del paragrafo dei
+// biglietti subito dopo le date. Se il paragrafo e' solo «Biglietti: su <link>» sparisce, altrimenti resta.
+const ETICHETTA: Record<Lingua, string> = { it: 'Biglietti', de: 'Tickets', fr: 'Billets', en: 'Tickets' }
+const SOLO_LINK = /^<p[^>]*>\s*(?:<(?:strong|b)>)?\s*(?:biglietti|prevendita|tickets?|vorverkauf|billets?|billetterie|pr[ée]vente)\s*:?\s*(?:<\/(?:strong|b)>)?\s*:?\s*(?:su|auf|bei|sur|on|at)?\s*<a\s[^>]*>[\s\S]*?<\/a>\s*\.?\s*<\/p>$/i
+const hrefDi = (tag: string) => tag.match(/href\s*=\s*"([^"]*)"/i)?.[1]?.replace(/&amp;/g, '&') || ''
+// mese corto nel foglio del calendario: «NOVEMBRE» non ci stava e andava a capo
+const MESI_CORTI: Record<Lingua, string[]> = {
+  it: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+  de: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+  fr: ['Janv', 'Févr', 'Mars', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+}
+
 export function dateACalendario(html: string, lang: string): string {
   const l: Lingua = (['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lingua
   const t = html.match(TITOLI)
@@ -59,8 +72,15 @@ export function dateACalendario(html: string, lang: string): string {
   let fine = inizio
   const righe: string[] = []
   let m: RegExpExecArray | null
+  let link = '', fineBiglietti = -1
   while ((m = re.exec(html))) {
-    if (eBiglietti(m[0].trim())) break
+    if (eBiglietti(m[0].trim())) {
+      const p = m[0].trim()
+      const a = p.match(/<a\s[^>]*>/i)
+      const href = a ? hrefDi(a[0]) : ''
+      if (/^https?:\/\//i.test(href)) { link = href; if (SOLO_LINK.test(p)) fineBiglietti = re.lastIndex }
+      break
+    }
     for (const r of m[1].split(/<br\s*\/?>/i)) {
       const pulita = testo(r)
       if (pulita) righe.push(pulita)
@@ -90,9 +110,9 @@ export function dateACalendario(html: string, lang: string): string {
 
   const righeHtml = date.map(x => {
     const info = [x.luogo, ...x.info].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('')
-    return `<div class="cal-riga"><div class="cal-foglio"><span class="cal-m">${esc(MESI[l][x.d.getUTCMonth()])}</span><span class="cal-n">${x.d.getUTCDate()}</span><span class="cal-g">${esc(GIORNI[l][x.d.getUTCDay()])} ${x.d.getUTCFullYear()}</span></div>`
-      + `<div class="cal-testo"><div class="cal-citta">${esc(x.citta)}</div>${info ? `<div class="cal-info">${info}</div>` : ''}</div></div>`
+    return `<div class="cal-riga"><div class="cal-foglio"><span class="cal-m">${esc(MESI_CORTI[l][x.d.getUTCMonth()])}</span><span class="cal-n">${x.d.getUTCDate()}</span><span class="cal-g">${esc(GIORNI[l][x.d.getUTCDay()])} ${x.d.getUTCFullYear()}</span></div>`
+      + `<div class="cal-testo"><div class="cal-top"><div class="cal-citta">${esc(x.citta)}</div>${link ? `<a class="cal-bigl" href="${esc(link).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${ETICHETTA[l]} <span aria-hidden="true">→</span></a>` : ''}</div>${info ? `<div class="cal-info">${info}</div>` : ''}</div></div>`
   }).join('')
   const blocco = (tour ? `<p class="cal-tour"><strong>${esc(tour)}</strong></p>` : '') + `<div class="info-calendario">${righeHtml}</div>`
-  return html.slice(0, inizio) + blocco + html.slice(fine)
+  return html.slice(0, inizio) + blocco + html.slice(fineBiglietti > 0 ? fineBiglietti : fine)
 }

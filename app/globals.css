@@ -839,6 +839,21 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .article-body .cal-info { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 15px; line-height: 1.45; color: rgb(var(--meta)); }
 .article-body .cal-info span:first-child { color: rgb(var(--corpo)); font-weight: 600; }
 @media (max-width: 479px) { .article-body .cal-riga { grid-template-columns: 70px minmax(0, 1fr); gap: 14px; } .article-body .cal-citta { font-size: 26px; } }
+/* Variante G compatta (Cirano, 15.11.2026): foglio piu' piccolo, mese corto, bottone «Biglietti» sulla riga della citta' */
+.article-body .cal-riga { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 12px 0; }
+.article-body .cal-foglio { border-radius: 11px; box-shadow: 0 6px 14px -10px rgba(0,0,0,.45); }
+.article-body .cal-m { font-size: 10.5px; letter-spacing: .16em; padding: 4px 0 3px; }
+.article-body .cal-n { font-size: 29px; padding-top: 2px; }
+.article-body .cal-g { font-size: 10px; padding: 1px 0 6px; }
+.article-body .cal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.article-body .cal-citta { font-size: 26px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.article-body .cal-info { font-size: 14px; gap: 0 8px; margin-top: 2px; }
+.article-body .cal-info span + span::before { content: "·"; margin-right: 8px; color: rgb(var(--meta)); font-weight: 400; }
+.article-body .cal-bigl { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid rgb(var(--primary)); color: rgb(var(--primary)); background: transparent; border-radius: 999px; padding: 6px 13px; font-family: var(--font-sans, Inter, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1.2; text-decoration: none !important; white-space: nowrap; transition: background .15s, color .15s; }
+.article-body .cal-bigl:hover { background: rgb(var(--primary)); color: #fff; }
+:root[data-theme="dark"] .article-body .cal-bigl { border-color: #e5334e; color: #ff7a8c; }
+:root[data-theme="dark"] .article-body .cal-bigl:hover { background: #e5334e; color: #fff; }
+@media (max-width: 479px) { .article-body .cal-riga { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; } .article-body .cal-n { font-size: 27px; } .article-body .cal-citta { font-size: 23px; } .article-body .cal-info { font-size: 13.5px; } .article-body .cal-bigl { font-size: 13.5px; padding: 6px 11px; } }
 
 /* Descrizione delle gallerie scritta nel gestionale (13.11.2026): evidenziato sempre leggibile, colori schiariti col tema scuro */
 .desc-galleria span[style*="background"] { color: #1b1b1b !important; padding: 0 2px; border-radius: 3px; }
