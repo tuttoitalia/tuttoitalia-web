@@ -161,7 +161,6 @@ export default function Commenti({ slug, lang: langProp, card }: { slug: string;
               </div>
             )}
             <div className={radici.length ? 'mt-2 divide-y divide-line' : 'mt-4'}>
-              {radici.length === 0 && <p className="font-sans text-[14.5px] text-corpo">{t.nessuno}</p>}
               {radici.map(c => (
                 <div key={c.id} className="py-4 first:pt-3"><CommentoRiga c={c} figli={figli(c.id)} t={t} slug={slug} membro={membro} onCambia={carica} /></div>
               ))}
@@ -204,7 +203,6 @@ export default function Commenti({ slug, lang: langProp, card }: { slug: string;
 
               {/* Lista commenti */}
               <div className={radici.length ? 'mt-6 space-y-6' : 'mt-2'}>
-                {radici.length === 0 && <p className="meta-text">{t.nessuno}</p>}
                 {radici.map(c => (
                   <CommentoRiga key={c.id} c={c} figli={figli(c.id)} t={t} slug={slug} membro={membro} onCambia={carica} />
                 ))}
