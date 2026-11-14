@@ -148,6 +148,8 @@ async function main() {
       eventoId: g.evento_id || null, copertina: g.foto[0], foto: g.foto, parole,
       gestionale: true, fotografi: Array.isArray(g.fotografi) ? g.fotografi : [], visibilita: g.visibilita || 'auto', traduzioni, seo, alt,
       chiave: (g.foto_meta?.seo?.parole || []).slice(0, 8),
+      // articolo collegato nel gestionale (14.11.2026): le foto escono anche nell'articolo
+      articoloId: g.foto_meta?.articolo?.id || null,
     }
   })
   scriviFile(out)

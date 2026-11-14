@@ -33,6 +33,8 @@ export type Galleria = {
   alt?: Record<string, Partial<Record<'it' | 'de' | 'fr' | 'en', string>>>
   /** parole chiave della galleria (meta keywords e tag della pagina) */
   chiave?: string[]
+  /** id dell'articolo collegato nel gestionale (italiano): le foto escono anche nell'articolo, in tutte le sue lingue */
+  articoloId?: string | null
 }
 
 let cache: Galleria[] | null = null

@@ -6,7 +6,7 @@
 // tenere uguali): collegamenti fra traduzioni, stessa firma della galleria, oppure lingue diverse con
 // almeno meta' delle foto in comune e date entro 60 giorni (mai due articoli della stessa lingua).
 import { tuttiArticoli, traduzioniDi, type Articolo } from '@/lib/content'
-import { tutteGallerie, galleriaInLingua } from '@/lib/gallerie'
+import { tutteGallerie, galleriaInLingua, type Galleria } from '@/lib/gallerie'
 import { cittaSvizzere } from '@/lib/tag-norm'
 import { eventiConArchivio, type Evento } from '@/lib/eventi'
 import { paroleFoto } from '@/lib/foto-meta'
@@ -120,7 +120,42 @@ export function galleriaArticolo(a: Articolo): string[] {
     perSlug = new Map()
     for (const g of gruppi()) { const foto = fotoDi(riferimento(g)); for (const x of g) perSlug.set(x.slug, foto) }
   }
-  return perSlug.get(a.slug) || fotoDi(a)
+  const proprie = perSlug.get(a.slug) || fotoDi(a)
+  // senza foto sue: quelle della galleria del gestionale collegata all'articolo (Cirano, 14.11.2026)
+  return proprie.length ? proprie : (galleriaCollegata(a)?.foto || [])
+}
+
+// Galleria del gestionale collegata a un articolo (web_gallerie.foto_meta.articolo, sempre l'articolo italiano):
+// vale per l'articolo e per tutte le sue traduzioni.
+let _collegate: Map<string, Galleria> | null = null
+const idDi = new Map<string, string>()
+export function galleriaCollegata(a: Articolo): Galleria | undefined {
+  if (!_collegate) {
+    _collegate = new Map()
+    for (const g of tutteGallerie()) if (g.articoloId && g.foto.length) _collegate.set(g.articoloId, g)
+    if (_collegate.size) for (const x of tuttiArticoli()) if (x.id) idDi.set(x.slug, String(x.id))
+  }
+  if (!_collegate.size) return undefined
+  const it = a.lang === 'it' ? a.slug : traduzioniDi(a.slug)?.it
+  const ids = [a.id, it ? idDi.get(it) : undefined].filter(Boolean).map(String)
+  for (const id of ids) { const g = _collegate.get(id); if (g) return g }
+  return undefined
+}
+
+/** Tag di una foto della galleria collegata, nella lingua dell'articolo. */
+export function altGalleriaCollegata(a: Articolo, url: string): string | null {
+  const m = galleriaCollegata(a)?.alt?.[url]
+  return m ? (m[a.lang as L4] || m.it || null) : null
+}
+
+/** Articolo collegato a una galleria del gestionale, nella lingua chiesta (se tradotto). */
+function articoloDellaGalleria(g: Galleria, lang: L4): string | null {
+  if (!g.articoloId) return null
+  const it = tuttiArticoli().find(x => String(x.id) === g.articoloId)
+  if (!it) return null
+  if (lang === it.lang) return `/news/${it.slug}`
+  const s = traduzioniDi(it.slug)?.[lang]
+  return s ? `/news/${s}` : null
 }
 
 // Citta' svizzere: le 15 di lib/tag-norm.ts piu' qualche localita' dove si fanno spesso eventi italiani
@@ -278,7 +313,7 @@ function pagine(): Map<string, PaginaGalleria> {
         lang: l, slug: g.slug, titolo: t.titolo, sottotitolo: t.descrizione, foto: g.foto, data: g.data,
         citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, l), tag: (g.chiave?.length ? g.chiave : (g.parole || [])).slice(0, 8).map(p => ({ name: p, slug: '' })),
         ...(g.seo?.[l] ? { seo: g.seo[l] } : {}),
-        categoria: null, articolo: null, eventoId: g.eventoId, copertina: g.copertina, fotografo: g.fotografo || (g.fotografi || []).map(f => fotografoBySlug(f)?.nome).filter(Boolean).join(', ') || null, fotografi: (g.fotografi || []).filter(f => fotografoBySlug(f)), lingue,
+        categoria: null, articolo: articoloDellaGalleria(g, l), eventoId: g.eventoId, copertina: g.copertina, fotografo: g.fotografo || (g.fotografi || []).map(f => fotografoBySlug(f)?.nome).filter(Boolean).join(', ') || null, fotografi: (g.fotografi || []).filter(f => fotografoBySlug(f)), lingue,
       })
     }
   }
