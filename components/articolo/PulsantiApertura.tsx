@@ -37,7 +37,7 @@ export default function PulsantiApertura({ lang, nFoto, video }: { lang: string;
   // Soluzione B (Cirano, 14.11.2026): un solo bottone di vetro diviso in due, «18 foto | Guarda il video»
   const bottone = 'inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2 font-sans text-[13px] font-bold leading-tight text-white transition-colors hover:bg-white/10'
   return (
-    <div className="mt-4 inline-flex divide-x divide-white/30 overflow-hidden rounded-[12px] border border-white/30 bg-black/35 backdrop-blur-md">
+    <div className="mt-4 inline-flex w-fit self-start divide-x divide-white/30 overflow-hidden rounded-[12px] border border-white/30 bg-black/35 backdrop-blur-md">
       {nFoto > 0 && (
         <button type="button" onClick={() => vai('foto')} aria-label={`${t.foto}, ${t.scatti(nFoto)}`} className={bottone}>
           <IcoFoto />{t.nFoto(nFoto)}
