@@ -710,7 +710,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}
               {/* telefono (Cirano, 14.11.2026, soluzione C): titoletto col filetto rosso e argomenti come link sottolineati */}
               {tagMostrati.length > 0 && (
-                <div className="sm:hidden mt-10 pt-6 border-t border-line">
+                <div className="sm:hidden mt-10">
                   <div className="mb-3 border-l-[3px] border-primary pl-2.5 font-sans text-[12px] font-bold uppercase tracking-[.14em] text-ink">{TAG_T[a.lang]}</div>
                   <p className="m-0 font-sans text-[15px] leading-[2]">
                     {tagMostrati.map((tg, i) => (
@@ -757,7 +757,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
               {/* box autore in fondo: fine articolo (100% barra lettura) */}
               {/* telefono (Cirano, 14.11.2026, soluzione B): scheda dell'autore con la freccia verso la sua pagina */}
-              <div className="sm:hidden mt-8 border-t border-line pt-5">
+              <div className="sm:hidden mt-8 border-b border-line pb-8">{/* telefono: una sola linea, dopo la firma (Cirano, 14.11.2026) */}
                 {(() => {
                   const dentro = (<>
                     {avatar(48, 'text-[16px]')}
