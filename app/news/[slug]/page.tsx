@@ -791,7 +791,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
           <aside id="correlati-col" className="lg:pl-[30px] lg:sticky lg:top-[calc(var(--hdr-h,64px)+96px)]">
             {rel.length > 0 && (
               <>
-                <div className="mb-4">{/* senza la riga grigia sopra (Cirano, 03.11.2026) */}
+                <div className="mb-4 mt-10 lg:mt-0">{/* senza la riga grigia sopra (Cirano, 03.11.2026); sul telefono staccato dalla scheda autore */}
                   {/* telefono: titolo nero e grande (Cirano, 14.11.2026, soluzione B) */}
                   <span className="sm:hidden font-sans text-[21px] font-black tracking-[-.01em] text-ink">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
                   <span className="hidden sm:inline uppercase-cat !no-underline text-adlabel">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
