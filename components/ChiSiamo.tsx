@@ -170,11 +170,11 @@ export default function ChiSiamo({ lang }: { lang: Lang }) {
       </div>
 
       {/* I nostri fotografi (gestionale: Articoli > Fotografi): foto, bio breve, link e pagina con tutte le foto */}
-      {fotografi().length > 0 && (
+      {fotografi().some(f => !f.esterno) && (
         <div className="mt-10">
           <h2 className="font-cooper font-bold text-ink text-[22px] mb-4">{FOTOGRAFI_H[lang]}</h2>
           <div className="grid sm:grid-cols-2 gap-4">
-            {fotografi().map(f => {
+            {fotografi().filter(f => !f.esterno).map(f => {
               const bio = bioFotografo(f, lang)
               return (
                 <div key={f.slug} className="rounded-xl border border-line bg-card p-5 flex gap-4">

@@ -15,6 +15,8 @@ export type FotografoProfilo = {
   paese?: string | null
   comune?: string | null
   comune_l?: Partial<Record<L4, string>>
+  /** fotografo esterno: ha la sua pagina e la firma negli articoli, non sta in Chi siamo */
+  esterno?: boolean
   sito: string | null
   instagram: string | null
   facebook: string | null

@@ -39,6 +39,7 @@ import { competenzeAutore } from '@/lib/autori-competenze'
 import type { ReactNode } from 'react'
 import LinkBreve from '@/components/LinkBreve'
 import { galleriaArticolo } from '@/lib/foto'
+import FirmaFotografi from '@/components/fotografi/FirmaFotografi'
 import { altFoto } from '@/lib/foto-meta'
 import { linkBreveSito } from '@/lib/link-breve-sito'
 import VideoFacebook from '@/components/VideoFacebook'
@@ -699,6 +700,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} alts={galleria.map(u => altFoto(u, a.lang))} lang={a.lang}
                   vista={a.galleria_vista || (a.lang !== 'it' && traduzioniDi(a.slug)?.it ? articoloBySlug(traduzioniDi(a.slug)!.it!)?.galleria_vista : undefined) || 'griglia'} />
               )}
+
+              {/* fotografi dell'articolo (gestionale, editor > Fotografi): foto, nome, luogo e pagina con tutte le foto */}
+              {!lettera && <FirmaFotografi slugs={a.fotografi || []} lang={a.lang} />}
 
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}
               {tagMostrati.length > 0 && (
