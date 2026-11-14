@@ -18,11 +18,11 @@ const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
 const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
 const HL: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en' }
 
-const T: Record<Lang, { chi: string; fotografo: string; foto: string; gallerie: (n: number) => string; nessuna: string; titolo: (n: string) => string; desc: (n: string, g: number, f: number) => string; sito: string; tutte: string; vai: string; home: string }> = {
-  it: { chi: 'Chi siamo', fotografo: 'Fotografo di tuttoItalia', foto: 'foto', gallerie: n => `${n} ${n === 1 ? 'galleria' : 'gallerie'}`, nessuna: 'Le gallerie arriveranno presto.', titolo: n => `${n}, fotografo: tutte le foto | TuttoItalia`, desc: (n, g, f) => `Tutte le foto di ${n} per TuttoItalia: ${f} foto in ${g} ${g === 1 ? 'galleria' : 'gallerie'} di concerti ed eventi italiani in Svizzera.`, sito: 'Sito', tutte: 'Tutte le foto', vai: 'Vai alla galleria', home: 'Home' },
-  de: { chi: 'Über uns', fotografo: 'Fotograf von tuttoItalia', foto: 'Fotos', gallerie: n => `${n} ${n === 1 ? 'Galerie' : 'Galerien'}`, nessuna: 'Die Galerien folgen bald.', titolo: n => `${n}, Fotograf: alle Fotos | TuttoItalia`, desc: (n, g, f) => `Alle Fotos von ${n} für TuttoItalia: ${f} Fotos in ${g} ${g === 1 ? 'Galerie' : 'Galerien'} von italienischen Konzerten und Events in der Schweiz.`, sito: 'Website', tutte: 'Alle Fotos', vai: 'Zur Galerie', home: 'Home' },
-  fr: { chi: 'Qui sommes-nous', fotografo: 'Photographe de tuttoItalia', foto: 'photos', gallerie: n => `${n} ${n === 1 ? 'galerie' : 'galeries'}`, nessuna: 'Les galeries arrivent bientôt.', titolo: n => `${n}, photographe : toutes les photos | TuttoItalia`, desc: (n, g, f) => `Toutes les photos de ${n} pour TuttoItalia : ${f} photos dans ${g} ${g === 1 ? 'galerie' : 'galeries'} de concerts et d’événements italiens en Suisse.`, sito: 'Site', tutte: 'Toutes les photos', vai: 'Voir la galerie', home: 'Accueil' },
-  en: { chi: 'About us', fotografo: 'tuttoItalia photographer', foto: 'photos', gallerie: n => `${n} ${n === 1 ? 'gallery' : 'galleries'}`, nessuna: 'Galleries coming soon.', titolo: n => `${n}, photographer: all photos | TuttoItalia`, desc: (n, g, f) => `All photos by ${n} for TuttoItalia: ${f} photos in ${g} ${g === 1 ? 'gallery' : 'galleries'} of Italian concerts and events in Switzerland.`, sito: 'Website', tutte: 'All photos', vai: 'Go to the gallery', home: 'Home' },
+const T: Record<Lang, { chi: string; fotografo: string; foto: string; gallerie: (n: number) => string; nessuna: string; titolo: (n: string) => string; desc: (n: string, g: number, f: number) => string; sito: string; eventi: string; tutte: string; vai: string; home: string }> = {
+  it: { chi: 'Chi siamo', fotografo: 'Fotografo di tuttoItalia', foto: 'foto', gallerie: n => `${n} ${n === 1 ? 'galleria' : 'gallerie'}`, nessuna: 'Le gallerie arriveranno presto.', titolo: n => `${n}, fotografo: tutte le foto | TuttoItalia`, desc: (n, g, f) => `Tutte le foto di ${n} per TuttoItalia: ${f} foto in ${g} ${g === 1 ? 'galleria' : 'gallerie'} di concerti ed eventi italiani in Svizzera.`, sito: 'Sito', eventi: 'Eventi fotografati', tutte: 'Tutte le foto', vai: 'Vai alla galleria', home: 'Home' },
+  de: { chi: 'Über uns', fotografo: 'Fotograf von tuttoItalia', foto: 'Fotos', gallerie: n => `${n} ${n === 1 ? 'Galerie' : 'Galerien'}`, nessuna: 'Die Galerien folgen bald.', titolo: n => `${n}, Fotograf: alle Fotos | TuttoItalia`, desc: (n, g, f) => `Alle Fotos von ${n} für TuttoItalia: ${f} Fotos in ${g} ${g === 1 ? 'Galerie' : 'Galerien'} von italienischen Konzerten und Events in der Schweiz.`, sito: 'Website', eventi: 'Fotografierte Events', tutte: 'Alle Fotos', vai: 'Zur Galerie', home: 'Home' },
+  fr: { chi: 'Qui sommes-nous', fotografo: 'Photographe de tuttoItalia', foto: 'photos', gallerie: n => `${n} ${n === 1 ? 'galerie' : 'galeries'}`, nessuna: 'Les galeries arrivent bientôt.', titolo: n => `${n}, photographe : toutes les photos | TuttoItalia`, desc: (n, g, f) => `Toutes les photos de ${n} pour TuttoItalia : ${f} photos dans ${g} ${g === 1 ? 'galerie' : 'galeries'} de concerts et d’événements italiens en Suisse.`, sito: 'Site', eventi: 'Événements photographiés', tutte: 'Toutes les photos', vai: 'Voir la galerie', home: 'Accueil' },
+  en: { chi: 'About us', fotografo: 'tuttoItalia photographer', foto: 'photos', gallerie: n => `${n} ${n === 1 ? 'gallery' : 'galleries'}`, nessuna: 'Galleries coming soon.', titolo: n => `${n}, photographer: all photos | TuttoItalia`, desc: (n, g, f) => `All photos by ${n} for TuttoItalia: ${f} photos in ${g} ${g === 1 ? 'gallery' : 'galleries'} of Italian concerts and events in Switzerland.`, sito: 'Website', eventi: 'Events photographed', tutte: 'All photos', vai: 'Go to the gallery', home: 'Home' },
 }
 
 const dataL = (d: string | null, lang: Lang) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric' }) : '')
@@ -110,10 +110,25 @@ export default function PaginaFotografo({ lang, slug }: { lang: Lang; slug: stri
       </header>
       {bio && <p className="font-sans text-[17px] leading-7 text-corpo mt-5 max-w-[760px] whitespace-pre-line">{bio}</p>}
 
+      {/* elenco degli eventi fotografati: un clic porta alle foto di quell'evento, piu' sotto */}
+      {gal.length > 1 && (
+        <>
+          <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px] mt-10">{t.eventi}</h2>
+          <ul className="mt-3 max-w-[860px] divide-y divide-line border-y border-line">
+            {gal.map(g => (
+              <li key={g.slug} className="py-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                <a href={`#${g.slug}`} className="font-sans text-[16px] text-ink hover:text-primary">{g.titolo}</a>
+                <span className="font-sans text-[14px] text-meta">{[dataL(g.data, lang), `${g.foto.length} ${t.foto}`].filter(Boolean).join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px] mt-10">{t.tutte}</h2>
       {!gal.length && <p className="font-sans text-[16px] text-corpo mt-3">{t.nessuna}</p>}
       {gal.map(g => (
-        <section key={g.slug} className="mt-8">
+        <section key={g.slug} id={g.slug} className="mt-8 scroll-mt-40">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h3 className="font-cooper font-semibold text-ink text-[19px] sm:text-[21px] leading-snug">
               <Link href={`${PREF[lang]}/foto/${g.slug}`} className="hover:text-primary">{g.titolo}</Link>
