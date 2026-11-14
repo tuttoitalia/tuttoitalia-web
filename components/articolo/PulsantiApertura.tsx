@@ -6,11 +6,11 @@
 // Senza «Leggi» (Cirano, 06.11.2026): restano Foto e Video, se l'articolo li ha; senza nessuno dei due niente bottoni.
 
 type Lingua = 'it' | 'de' | 'fr' | 'en'
-const T: Record<Lingua, { leggi: string; min: string; foto: string; scatti: (n: number) => string; video: string; guarda: string }> = {
-  it: { leggi: 'Leggi', min: 'min', foto: 'Foto', scatti: n => (n === 1 ? '1 scatto' : `${n} scatti`), video: 'Video', guarda: 'Guarda' },
-  de: { leggi: 'Lesen', min: 'Min.', foto: 'Fotos', scatti: n => (n === 1 ? '1 Bild' : `${n} Bilder`), video: 'Video', guarda: 'Ansehen' },
-  fr: { leggi: 'Lire', min: 'min', foto: 'Photos', scatti: n => (n === 1 ? '1 photo' : `${n} photos`), video: 'Vidéo', guarda: 'Regarder' },
-  en: { leggi: 'Read', min: 'min', foto: 'Photos', scatti: n => (n === 1 ? '1 photo' : `${n} photos`), video: 'Video', guarda: 'Watch' },
+const T: Record<Lingua, { leggi: string; min: string; foto: string; scatti: (n: number) => string; video: string; guarda: string; nFoto: (n: number) => string; guardaVideo: string }> = {
+  it: { leggi: 'Leggi', min: 'min', foto: 'Foto', scatti: n => (n === 1 ? '1 scatto' : `${n} scatti`), video: 'Video', guarda: 'Guarda', nFoto: n => `${n} foto`, guardaVideo: 'Guarda il video' },
+  de: { leggi: 'Lesen', min: 'Min.', foto: 'Fotos', scatti: n => (n === 1 ? '1 Bild' : `${n} Bilder`), video: 'Video', guarda: 'Ansehen', nFoto: n => (n === 1 ? '1 Foto' : `${n} Fotos`), guardaVideo: 'Video ansehen' },
+  fr: { leggi: 'Lire', min: 'min', foto: 'Photos', scatti: n => (n === 1 ? '1 photo' : `${n} photos`), video: 'Vidéo', guarda: 'Regarder', nFoto: n => (n === 1 ? '1 photo' : `${n} photos`), guardaVideo: 'Voir la vidéo' },
+  en: { leggi: 'Read', min: 'min', foto: 'Photos', scatti: n => (n === 1 ? '1 photo' : `${n} photos`), video: 'Video', guarda: 'Watch', nFoto: n => (n === 1 ? '1 photo' : `${n} photos`), guardaVideo: 'Watch the video' },
 }
 
 // dove portano: il testo, la galleria, il primo video della pagina (in alto o dentro il testo)
@@ -34,17 +34,18 @@ export default function PulsantiApertura({ lang, nFoto, video }: { lang: string;
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - hdr - 12, behavior: 'smooth' })
   }
   if (nFoto <= 0 && !video) return null
-  const bottone = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-white/35 bg-transparent px-[11px] py-1.5 font-sans text-[12.5px] font-semibold leading-tight text-white transition-colors hover:bg-white/10'
+  // Soluzione B (Cirano, 14.11.2026): un solo bottone di vetro diviso in due, «18 foto | Guarda il video»
+  const bottone = 'inline-flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2 font-sans text-[13px] font-bold leading-tight text-white transition-colors hover:bg-white/10'
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2">
+    <div className="mt-4 inline-flex divide-x divide-white/30 overflow-hidden rounded-[12px] border border-white/30 bg-black/35 backdrop-blur-md">
       {nFoto > 0 && (
         <button type="button" onClick={() => vai('foto')} aria-label={`${t.foto}, ${t.scatti(nFoto)}`} className={bottone}>
-          <IcoFoto />{t.foto} · {nFoto}
+          <IcoFoto />{t.nFoto(nFoto)}
         </button>
       )}
       {video && (
         <button type="button" onClick={() => vai('video')} className={bottone}>
-          <IcoVideo />{t.video}
+          <IcoVideo />{t.guardaVideo}
         </button>
       )}
     </div>

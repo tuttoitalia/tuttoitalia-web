@@ -242,6 +242,8 @@ const CONTINUA: Record<string, string> = {
 const MIN_LETTURA: Record<string, string> = { it: 'min di lettura', de: 'Min. Lesezeit', fr: 'min de lecture', en: 'min read' }
 const IN_COLLABORAZIONE: Record<string, string> = { it: 'In collaborazione con', de: 'In Zusammenarbeit mit', fr: 'En collaboration avec', en: 'In collaboration with' }
 const TAG_T: Record<string, string> = { it: 'Argomenti', de: 'Themen', fr: 'Sujets', en: 'Topics' }
+// sopra il nome dell'autore sul telefono (Cirano, 14.11.2026), non per la redazione ne' per le lettere dei lettori
+const INVIATO: Record<string, string> = { it: 'Il nostro inviato', de: 'Unser Reporter', fr: 'Notre envoyé', en: 'Our correspondent' }
 
 function iniziali(nome: string): string {
   return nome.split(/\s+/).map(p => p[0]).filter(Boolean).slice(0, 2).join('').toUpperCase()
@@ -596,6 +598,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               <div className="flex items-center gap-3">
                 {avatar(44, 'text-[15px]')}
                 <div className="min-w-0 font-sans">
+                  {!lettera && !/redazione|redaktion|rédaction|editorial/i.test(autore) && <div className="mb-0.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-meta">{INVIATO[a.lang] || INVIATO.it}</div>}
                   {autoreUrl
                     ? <Link href={autoreUrl} className="block text-[15px] font-bold text-ink">{autore}</Link>
                     : <div className="text-[15px] font-bold text-ink">{autore}</div>}
@@ -705,8 +708,24 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {!lettera && <FirmaFotografi slugs={a.fotografi || []} lang={a.lang} />}
 
               {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}
+              {/* telefono (Cirano, 14.11.2026, soluzione C): titoletto col filetto rosso e argomenti come link sottolineati */}
               {tagMostrati.length > 0 && (
-                <div className="mt-10 pt-7 border-t border-line">
+                <div className="sm:hidden mt-10 pt-6 border-t border-line">
+                  <div className="mb-3 border-l-[3px] border-primary pl-2.5 font-sans text-[12px] font-bold uppercase tracking-[.14em] text-ink">{TAG_T[a.lang]}</div>
+                  <p className="m-0 font-sans text-[15px] leading-[2]">
+                    {tagMostrati.map((tg, i) => (
+                      <span key={tg.slug}>
+                        {i > 0 && <span className="mx-1.5 text-meta" aria-hidden>·</span>}
+                        {conPagina.has(tg.slug)
+                          ? <Link href={`/tags/${tg.slug}`} className="font-bold text-ink underline decoration-primary decoration-2 underline-offset-[5px]">{tg.name}</Link>
+                          : <span className="font-bold text-ink">{tg.name}</span>}
+                      </span>
+                    ))}
+                  </p>
+                </div>
+              )}
+              {tagMostrati.length > 0 && (
+                <div className="hidden sm:block mt-10 pt-7 border-t border-line">
                   <div className="meta-text mb-3">{TAG_T[a.lang]}</div>
                   <div className="flex flex-wrap gap-2">
                     {tagMostrati.map(tg => conPagina.has(tg.slug) ? (
@@ -737,7 +756,23 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               )}
 
               {/* box autore in fondo: fine articolo (100% barra lettura) */}
-              <div id="art-fine" className="border-t border-line mt-8 pt-4 pb-2 flex items-center gap-3.5">
+              {/* telefono (Cirano, 14.11.2026, soluzione B): scheda dell'autore con la freccia verso la sua pagina */}
+              <div className="sm:hidden mt-8 border-t border-line pt-5">
+                {(() => {
+                  const dentro = (<>
+                    {avatar(48, 'text-[16px]')}
+                    <div className="min-w-0 flex-1 font-sans">
+                      <div className="text-[12.5px] text-meta">{lettera ? tl.inviataDa : SCRITTO_DA[a.lang]}</div>
+                      <div className="text-[16px] font-bold text-ink">{autore}</div>
+                    </div>
+                    {autoreUrl && <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[rgb(var(--line))]/60 text-ink" aria-hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m9 5 7 7-7 7" /></svg></span>}
+                  </>)
+                  return autoreUrl
+                    ? <Link href={autoreUrl} className="flex items-center gap-3 rounded-2xl border border-line p-3.5">{dentro}</Link>
+                    : <div className="flex items-center gap-3 rounded-2xl border border-line p-3.5">{dentro}</div>
+                })()}
+              </div>
+              <div id="art-fine" className="hidden sm:flex border-t border-line mt-8 pt-4 pb-2 items-center gap-3.5">
                 {avatar(52, 'text-[18px]')}
                 <div>
                   <div className="meta-text">{lettera ? tl.inviataDa : SCRITTO_DA[a.lang]}</div>
@@ -757,7 +792,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             {rel.length > 0 && (
               <>
                 <div className="mb-4">{/* senza la riga grigia sopra (Cirano, 03.11.2026) */}
-                  <span className="uppercase-cat !no-underline text-adlabel">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
+                  {/* telefono: titolo nero e grande (Cirano, 14.11.2026, soluzione B) */}
+                  <span className="sm:hidden font-sans text-[21px] font-black tracking-[-.01em] text-ink">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
+                  <span className="hidden sm:inline uppercase-cat !no-underline text-adlabel">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
                 </div>
                 {/* Prima notizia in grande con pannello «vetro», poi elenco numerato con la rubrica in una
                     pastiglia rosa e sfondo morbido al passaggio del mouse (scelta di Cirano, 19.10.2026).

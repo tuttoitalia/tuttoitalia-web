@@ -107,24 +107,26 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
     const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || el.clientWidth
     setCur(Math.max(0, Math.min(images.length - 1, Math.round(el.scrollLeft / (w + 10)))))
   }
-  const scorri = (d: number) => {
+  const scorri = (d: number) => vaiSuPista(cur + d)
+  const vaiSuPista = (i: number) => {
     const el = pista.current
     if (!el) return
     const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth || el.clientWidth
-    el.scrollTo({ left: Math.max(0, Math.min(images.length - 1, cur + d)) * (w + 10), behavior: 'smooth' })
+    el.scrollTo({ left: Math.max(0, Math.min(images.length - 1, i)) * (w + 10), behavior: 'smooth' })
   }
 
   // carosello computer (Cirano, 03.11.2026, sul modello di radiolombardia.it): la striscia delle
   // miniature gira da sola e tiene al centro quella attiva, cosi' andando a destra arrivano le foto
   // successive; la stessa cosa nella striscia della lightbox
   const striscia = useRef<HTMLDivElement>(null)
+  const strisciaTel = useRef<HTMLDivElement>(null)
   const strisciaLb = useRef<HTMLDivElement>(null)
   const centra = (el: HTMLDivElement | null, i: number) => {
     const t = el?.children[i] as HTMLElement | undefined
     if (!el || !t) return
     el.scrollTo({ left: t.offsetLeft - el.clientWidth / 2 + t.offsetWidth / 2, behavior: 'smooth' })
   }
-  useEffect(() => { centra(striscia.current, cur) }, [cur])
+  useEffect(() => { centra(striscia.current, cur); centra(strisciaTel.current, cur) }, [cur])
   useEffect(() => { if (aperta !== null) centra(strisciaLb.current, aperta) }, [aperta])
   useEffect(() => {
     if (vista !== 'carosello' || images.length < 2) return
@@ -198,13 +200,16 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
               </button>
             ))}
           </div>
+          {/* miniature al posto di frecce e puntini (Cirano, 14.11.2026, soluzione B): quella in vista col bordo rosso */}
           {images.length > 1 && (
-            <div className="mt-3.5 flex items-center justify-center gap-3.5">
-              {freccia(-1, 'tel')}
-              <div className="flex max-w-[60vw] flex-wrap justify-center gap-1.5" aria-hidden>
-                {images.map((_, i) => <span key={i} className={`block h-[7px] rounded-full transition-all ${i === cur ? 'w-[18px] bg-primary' : 'w-[7px] bg-line'}`} />)}
-              </div>
-              {freccia(1, 'tel', true)}
+            <div ref={strisciaTel} className="-mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {images.map((g, i) => (
+                <button key={i} type="button" onClick={() => vaiSuPista(i)} aria-label={`${titolo} ${i + 1}`} aria-current={i === cur}
+                  className={`h-[46px] w-[46px] flex-none overflow-hidden rounded-[10px] transition-opacity ${i === cur ? 'opacity-100 outline outline-[2.5px] outline-offset-2 outline-primary' : 'opacity-55'}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img {...imgProps(g, '46px', [120])} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </button>
+              ))}
             </div>
           )}
         </div>

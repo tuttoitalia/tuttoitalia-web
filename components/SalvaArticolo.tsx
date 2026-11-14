@@ -100,7 +100,7 @@ export default function SalvaArticolo({ slug, titolo, url, foto, lang, etichetta
     const on = salvato && loggato
     return (
       <button type="button" onClick={toggle} disabled={busy} aria-pressed={on} aria-label={on ? t.salvato : (etichetta || t.salva)}
-        className={`flex flex-col items-center justify-center gap-1.5 rounded-[14px] border px-1 pb-2 pt-2.5 font-sans text-[12px] font-semibold leading-tight transition-colors ${on ? 'border-ink bg-ink text-page' : 'border-line bg-card text-ink'}`}>
+        className={`flex flex-col items-center justify-center gap-1 px-1 pb-2.5 pt-3 font-sans text-[11.5px] font-semibold leading-tight transition-colors ${on ? 'bg-ink text-page' : 'text-corpo'}`}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
         {on ? t.salvato : t.breve}
       </button>
