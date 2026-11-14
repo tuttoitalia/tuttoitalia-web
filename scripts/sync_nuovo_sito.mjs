@@ -367,7 +367,7 @@ await syncTabellaTag('autori_pubblici', 'slug,nome,genere,mostra_email,mostra_li
 await syncTabellaTag('impostazioni', 'valore&chiave=eq.fotografi', 'fotografi.json',
   d => (Array.isArray(d?.[0]?.valore?.lista) ? d[0].valore.lista : [])
     .filter(f => f && f.slug && f.nome && f.attivo !== false)
-    .map(f => ({ slug: f.slug, nome: f.nome, foto: f.foto || null, bio: f.bio || {}, sito: f.sito || null, instagram: f.instagram || null, facebook: f.facebook || null, altro: f.altro || null })))
+    .map(f => ({ slug: f.slug, nome: f.nome, foto: f.foto || null, bio: f.bio || {}, paese: f.paese || null, comune: f.comune || null, comune_l: f.comune_l || {}, sito: f.sito || null, instagram: f.instagram || null, facebook: f.facebook || null, altro: f.altro || null })))
 // PAGINAZIONE: PostgREST ritorna max 1000 righe per richiesta. Con tutti gli articoli
 // gestiti dal gestionale (>2000) un fetch singolo troncava a 1000 e gli altri non si
 // aggiornavano piu'. Qui si scorre a pagine finche' non arrivano tutti.

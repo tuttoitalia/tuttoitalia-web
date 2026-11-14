@@ -2,7 +2,7 @@ import Link from '@/components/Link'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF, PUBBLICITA_HREF } from '@/lib/i18n'
 import { autoreSlug, autoreBySlug } from '@/lib/content'
-import { fotografi, fotografoPath, bioFotografo } from '@/lib/fotografi'
+import { fotografi, fotografoPath, bioFotografo, luogoFotografo } from '@/lib/fotografi'
 import { imgProps } from '@/lib/img'
 import { linkFotografo } from '@/components/fotografi/PaginaFotografo'
 import BoxDiventaMP from '@/components/media-partner/BoxDiventaMP'
@@ -182,7 +182,8 @@ export default function ChiSiamo({ lang }: { lang: Lang }) {
                     <img {...imgProps(f.foto, '72px', [144])} alt={f.nome} loading="lazy" className="w-[72px] h-[72px] rounded-full object-cover flex-none bg-line/50" />}
                   <div className="min-w-0">
                     <Link href={fotografoPath(f.slug, lang)} className="font-cooper font-semibold text-ink text-[17px] hover:text-primary">{f.nome}</Link>
-                    {bio && <p className="font-sans text-[14px] leading-5 text-corpo mt-1 line-clamp-4">{bio}</p>}
+                    {luogoFotografo(f, lang) && <p className="font-sans text-[13px] text-meta">{luogoFotografo(f, lang)}</p>}
+                    {bio &&<p className="font-sans text-[14px] leading-5 text-corpo mt-1 line-clamp-4">{bio}</p>}
                     <p className="font-sans text-[13px] mt-2 flex flex-wrap gap-x-3 gap-y-1">
                       <Link href={fotografoPath(f.slug, lang)} className="text-primary font-semibold hover:underline">{FOTOGRAFI_TUTTE[lang]} ›</Link>
                       {linkFotografo(f, lang).map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener" className="text-meta hover:text-primary">{l.label} ↗</a>)}

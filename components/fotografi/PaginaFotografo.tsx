@@ -7,7 +7,7 @@ import type { Metadata } from 'next'
 import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Lang } from '@/lib/i18n'
-import { fotografi, fotografoBySlug, fotografoPath, bioFotografo } from '@/lib/fotografi'
+import { fotografi, fotografoBySlug, fotografoPath, bioFotografo, luogoFotografo, comuneFotografo } from '@/lib/fotografi'
 import { gallerieDelFotografo } from '@/lib/foto'
 import { imgW, imgProps } from '@/lib/img'
 import GrigliaFoto from '@/components/gallerie/GrigliaFoto'
@@ -64,7 +64,8 @@ export default function PaginaFotografo({ lang, slug }: { lang: Lang; slug: stri
   const totale = gal.reduce((n, g) => n + g.foto.length, 0)
   const bio = bioFotografo(f, lang)
   const link = linkFotografo(f, lang)
-  const url = `${B}${fotografoPath(slug, lang)}`
+  const luogo = luogoFotografo(f, lang)
+  const url =`${B}${fotografoPath(slug, lang)}`
   const ld = [
     {
       '@context': 'https://schema.org', '@type': 'ProfilePage', url, inLanguage: LOCALE[lang],
@@ -72,6 +73,7 @@ export default function PaginaFotografo({ lang, slug }: { lang: Lang; slug: stri
         '@type': 'Person', name: f.nome, jobTitle: t.fotografo, url,
         ...(f.foto ? { image: f.foto } : {}), ...(bio ? { description: bio } : {}),
         ...(link.length ? { sameAs: link.map(l => l.href) } : {}),
+        ...(luogo ? { workLocation: { '@type': 'Place', name: luogo, address: { '@type': 'PostalAddress', ...(comuneFotografo(f, lang) ? { addressLocality: comuneFotografo(f, lang) } : {}), ...(f.paese ? { addressCountry: f.paese } : {}) } } } : {}),
         worksFor: { '@type': 'NewsMediaOrganization', '@id': 'https://www.tuttoitalia.ch/#organization', name: 'tuttoItalia.ch', url: B },
       },
     },
@@ -95,6 +97,7 @@ export default function PaginaFotografo({ lang, slug }: { lang: Lang; slug: stri
         <div className="min-w-0">
           <p className="font-sans text-[12px] font-semibold uppercase tracking-[.08em] text-primary">{t.fotografo}</p>
           <h1 className="font-cooper font-bold text-ink text-[30px] leading-9 sm:text-[40px] sm:leading-[48px] mt-1">{f.nome}</h1>
+          {luogo && <p className="font-sans text-[16px] text-corpo mt-1">{luogo}</p>}
           {gal.length > 0 && <p className="font-sans text-[16px] text-corpo mt-1">{t.gallerie(gal.length)} · {totale} {t.foto}</p>}
           {link.length > 0 && (
             <ul className="flex flex-wrap gap-2 mt-3">
