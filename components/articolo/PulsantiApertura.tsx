@@ -30,8 +30,29 @@ export default function PulsantiApertura({ lang, nFoto, video }: { lang: string;
   const vai = (k: keyof typeof BERSAGLI) => {
     const el = BERSAGLI[k].map(s => document.querySelector<HTMLElement>(s)).find(Boolean)
     if (!el) return
-    const hdr = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - hdr - 12, behavior: 'smooth' })
+    const scarto = () => el.getBoundingClientRect().top - ((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr-h')) || 64) + 12)
+    window.scrollTo({ top: window.scrollY + scarto(), behavior: 'smooth' })
+    // Sul telefono, mentre la pagina scorre, pubblicità e immagini si caricano e spingono giù la galleria
+    // (Cirano, 15.11.2026: il bottone si fermava sopra le foto). Si ricontrolla finché la meta è ferma,
+    // a meno che il lettore non tocchi lo schermo nel frattempo.
+    let fermo = false
+    const stop = () => { fermo = true }
+    window.addEventListener('touchstart', stop, { once: true, passive: true })
+    window.addEventListener('wheel', stop, { once: true, passive: true })
+    let giri = 0, ultimaY = -1
+    const controlla = () => {
+      if (fermo || ++giri > 12) return pulisci()
+      const y = window.scrollY
+      if (y === ultimaY) {
+        const d = scarto()
+        if (Math.abs(d) <= 4) return pulisci()
+        window.scrollTo({ top: y + d, behavior: 'smooth' })
+      }
+      ultimaY = y
+      setTimeout(controlla, 350)
+    }
+    const pulisci = () => { window.removeEventListener('touchstart', stop); window.removeEventListener('wheel', stop) }
+    setTimeout(controlla, 450)
   }
   if (nFoto <= 0 && !video) return null
   // Soluzione B (Cirano, 14.11.2026): un solo bottone di vetro diviso in due, «18 foto | Guarda il video»
