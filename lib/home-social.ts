@@ -14,7 +14,8 @@ export function socialHome(lang: Lang): Pick<Metadata, 'openGraph' | 'twitter'> 
   const art = evid[0] ?? articoliHome(lang)[0]
   if (!art) return {}
   // la foto che la notizia ha in apertura (copertina o foto scelta per quel posto), poi copertina e foto grande
-  const foto = conFotoPosto(art, 'apertura').image || art.thumb || art.image
+  // conFotoPosto mette la foto scelta per il posto in thumb (15.11.2026: prendeva image, la hero, e su WhatsApp usciva il collage)
+  const foto = conFotoPosto(art, 'apertura').thumb || art.thumb || art.image
   const titolo = art.title
   const desc = (art.subtitle || art.seo_description || '').replace(/\s+/g, ' ').trim().slice(0, 200)
   const immagini = foto ? [{ url: foto, alt: titolo }] : [{ url: '/og/tuttoitalia.png', width: 1200, height: 630, alt: 'tuttoItalia.ch' }]
