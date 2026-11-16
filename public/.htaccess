@@ -279,9 +279,12 @@ RewriteRule ^tags/zucchero-konzert-zuerich/?$ /tags/zucchero-konzert-zurich [L,R
 #     trasferisce il posizionamento alla pagina nuova.
 # intervista a Rosaria Genovese, versione tedesca (Search Console 404, 10.10.2026)
 RewriteRule ^news/chancen-und-herausforderungen-der-italienischen-sprache-in-der-schweiz-interview-mit-der-schulleiterin-rosaria-genovese/?$ /news/was-sind-die-kurse-fuer-italienische-sprache-und-kultur [L,R=301]
-# autori: su Webflow una pagina per lingua (-ita/-eng/-fra/-ger), qui una sola per autore
+# link senza https:// letti come relativi (/eventi/www.tuttoitalia.ch/news/...) e vecchio feed /rubrica/rss.xml (Search Console, 16.11.2026)
+RewriteRule ^(?:(?:de|fr|en)/)?[a-z-]+/www\.tuttoitalia\.ch/(.+)$ /$1 [L,R=301,NE]
+RewriteRule ^rubrica/rss\.xml$ /rss.xml [L,R=301]
 # /team da sola era una cartella senza pagina: 403 (Search Console, 16.11.2026)
 RewriteRule ^team/?$ /team/la-redazione [L,R=301]
+# autori: su Webflow una pagina per lingua (-ita/-eng/-fra/-ger), qui una sola per autore
 RewriteRule ^team/(les-redacteurs|die-redaktion|the-editors)/?$ /team/la-redazione [L,R=301]
 RewriteRule ^team/(.+?)-(ita|eng|fra|ger|ted|iger)/?$ /team/$1 [L,R=301]
 # pagine istituzionali tradotte

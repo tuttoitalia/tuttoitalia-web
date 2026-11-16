@@ -343,6 +343,9 @@ const declassaH1 = (html: string) => html
   .replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2')
   .replace(/<p[^>]*>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, '')
   .replace(/(?:<br\s*\/?>\s*){2,}/gi, '<br>')
+  // link scritti senza https:// («www.tuttoitalia.ch/news/...»): il browser li leggeva come indirizzi relativi,
+  // /eventi/www.tuttoitalia.ch/news/..., e Google li trovava in 404 (Search Console, 16.11.2026)
+  .replace(/href=(["'])www\./gi, 'href=$1https://www.')
 
 const TITOLO_GALLERIA: Record<Lang, string> = { it: 'Galleria fotografica', de: 'Fotogalerie', fr: 'Galerie photos', en: 'Photo gallery' }
 const FOTO: Record<Lang, string> = { it: 'foto', de: 'Fotos', fr: 'photos', en: 'photos' }
