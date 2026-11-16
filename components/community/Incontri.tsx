@@ -58,9 +58,8 @@ export default function Incontri({ lang }: { lang: Lang }) {
             </div>
           )}
           {mio === null && (
-            <div className="rounded-2xl border border-line bg-card p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
-              <p className="font-sans text-[15px] text-corpo max-w-xl">{i.regole}</p>
-              <button type="button" onClick={() => setModifica(true)} className={btnPieno}>+ {i.creaProfilo}</button>
+            <div className="rounded-2xl border border-line bg-card p-6 mb-6">
+              <p className="font-sans text-[15px] text-corpo">{i.regole}</p>
             </div>
           )}
           <Profili lang={lang} t={t} mioApprovato={mio?.stato === 'approvato'} />
