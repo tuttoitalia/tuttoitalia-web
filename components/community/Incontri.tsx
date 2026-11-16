@@ -107,7 +107,7 @@ function Profili({ lang, t, mioApprovato }: { lang: Lang; t: TestiCommunity; mio
           <>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
               {righe.map(p => (
-                <button key={p.membro_id} type="button" onClick={() => setAperto(p)} className="text-left rounded-2xl border border-line bg-card overflow-hidden hover:border-primary transition-colors">
+                <button key={p.membro_id} type="button" onClick={() => { setAperto(p); api('profili/statistiche', { method: 'POST', body: JSON.stringify({ id: p.membro_id }) }).catch(() => {}) }} className="text-left rounded-2xl border border-line bg-card overflow-hidden hover:border-primary transition-colors">
                   {p.foto
                     ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.foto} alt="" loading="lazy" className="w-full aspect-square object-cover bg-line" />
                     : <div className="w-full aspect-square bg-primary/10 flex items-center justify-center font-cooper font-bold text-primary text-[40px]">{p.nome.slice(0, 1).toUpperCase()}</div>}

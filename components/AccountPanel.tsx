@@ -17,7 +17,7 @@ import { langFromPath, HOME_HREF } from '@/lib/i18n'
 import { salvaResidenza } from '@/lib/residenza'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { TC } from '@/lib/community-testi'
-import { MieiAnnunci, Messaggi } from '@/components/community/AccountCommunity'
+import { MieiAnnunci, Messaggi, StatisticheProfilo } from '@/components/community/AccountCommunity'
 import Membership from '@/components/membership/AccountMembership'
 import { MieSegnalazioni } from '@/components/SegnalaEvento'
 import { TESTI_ACCESSO } from '@/components/AccessoModale'
@@ -25,8 +25,8 @@ import { apriAccesso, api } from '@/lib/community'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 type Lang = 'it' | 'de' | 'fr' | 'en'
-type Tab = 'panoramica' | 'profilo' | 'salvati' | 'eventi' | 'concorsi' | 'segnalazioni' | 'newsletter' | 'annunci' | 'messaggi' | 'membership'
-const TABS: Tab[] = ['panoramica', 'profilo', 'salvati', 'eventi', 'concorsi', 'segnalazioni', 'newsletter', 'annunci', 'messaggi', 'membership']
+type Tab = 'panoramica' | 'profilo' | 'salvati' | 'eventi' | 'concorsi' | 'segnalazioni' | 'newsletter' | 'annunci' | 'messaggi' | 'statistiche' | 'membership'
+const TABS: Tab[] = ['panoramica', 'profilo', 'salvati', 'eventi', 'concorsi', 'segnalazioni', 'newsletter', 'annunci', 'messaggi', 'statistiche', 'membership']
 
 type Salvato = { slug: string; titolo: string | null; url: string | null; foto: string | null; lang: string | null; salvato_at: string }
 type Partecipazione = { concorso: string; evento: string | null; esito: string; premio: string | null; data: string; foto?: string | null }
@@ -300,6 +300,7 @@ export default function AccountPanel() {
     ] },
     { titolo: n.gCommunity, voci: [
       { id: 'annunci', label: TC[lang].acc.annunci }, { id: 'messaggi', label: TC[lang].acc.messaggi, badge: nonLetti },
+      { id: 'statistiche', label: TC[lang].acc.statistiche },
     ] },
     { titolo: n.gAccount, voci: [
       { id: 'profilo', label: t.profilo }, { id: 'newsletter', label: t.newsletter }, { id: 'membership', label: TC[lang].acc.membership },
@@ -364,6 +365,7 @@ export default function AccountPanel() {
           {tab === 'newsletter' && <Newsletter t={t} n={n} lang={lang} auth={auth} />}
           {tab === 'annunci' && <MieiAnnunci lang={lang} />}
           {tab === 'messaggi' && <Messaggi lang={lang} />}
+          {tab === 'statistiche' && <StatisticheProfilo lang={lang} />}
           {tab === 'membership' && <Membership lang={lang} />}
         </main>
       </div>

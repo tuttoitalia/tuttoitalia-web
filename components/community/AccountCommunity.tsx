@@ -184,3 +184,101 @@ function Conversazione({ con, lang, onIndietro }: { con: string; lang: Lang; onI
     </div>
   )
 }
+
+// ── Statistiche del profilo incontri: chi l'ha visto, da dove, ultime visite ──
+type StatProfilo = {
+  profilo?: boolean; visto?: number; aperto?: number; scritto?: number
+  giorni?: { giorno: string; n: number }[]; cantoni?: { cantone: string; n: number }[]
+  ultime?: { genere: string | null; eta: number | null; citta: string | null; regione: string | null; quando: string; scheda: boolean }[]
+}
+const LOCALE_STAT: Record<string, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
+
+export function StatisticheProfilo({ lang }: { lang: Lang }) {
+  const t = TC[lang] || TC.it
+  const a = t.acc
+  const i = t.inc
+  const [s, setS] = useState<StatProfilo | null>(null)
+  useEffect(() => { api('profili/statistiche').then(r => setS(r.dati || {})).catch(() => setS({})) }, [])
+
+  if (!s) return <div className="text-meta">…</div>
+  if (!s.profilo) return (
+    <div className={box}>
+      <p className="text-corpo">{a.stSenzaProfilo}</p>
+      <a href={`${HOME_HREF[lang]}incontri`} className={`${btnPieno} mt-4`}>+ {i.creaProfilo}</a>
+    </div>
+  )
+  const giorni = s.giorni || [], cantoni = s.cantoni || [], ultime = s.ultime || []
+  const max = Math.max(1, ...giorni.map(g => g.n))
+  const maxC = Math.max(1, ...cantoni.map(c => c.n))
+  const giorno = (g?: string) => g ? new Date(`${g}T12:00:00`).toLocaleDateString(LOCALE_STAT[lang] || 'it-CH', { day: 'numeric', month: 'long' }) : ''
+  const etichetta = 'meta-text block mb-3'
+  return (
+    <div className={`${box} space-y-8`}>
+      <div className="font-sans text-[13px] text-meta">{a.stPeriodo}</div>
+      <div className="grid grid-cols-2 sm:grid-cols-[1.3fr_1fr_1fr] gap-6 items-end">
+        <div className="col-span-2 sm:col-span-1">
+          <div className="font-cooper font-bold text-primary text-[64px] sm:text-[84px] leading-[0.9] tabular-nums">{s.visto || 0}</div>
+          <p className="font-sans text-[15px] text-corpo mt-2">{a.stVisto}</p>
+        </div>
+        <div>
+          <div className="font-cooper font-bold text-ink text-[36px] leading-none tabular-nums">{s.aperto || 0}</div>
+          <p className="font-sans text-[15px] text-corpo mt-2">{a.stAperto}</p>
+        </div>
+        <div>
+          <div className="font-cooper font-bold text-ink text-[36px] leading-none tabular-nums">{s.scritto || 0}</div>
+          <p className="font-sans text-[15px] text-corpo mt-2">{a.stScritto}</p>
+        </div>
+      </div>
+
+      <div>
+        <span className={etichetta}>{a.stGiorni}</span>
+        <div className="flex items-end gap-[3px] h-[120px] border-b border-line">
+          {giorni.map(g => (
+            <div key={g.giorno} title={`${giorno(g.giorno)}: ${g.n}`} className={`flex-1 min-w-0 rounded-t-[3px] ${g.n ? 'bg-primary' : 'bg-line'}`} style={{ height: g.n ? `${(g.n / max) * 100}%` : 2 }} />
+          ))}
+        </div>
+        <div className="flex justify-between font-sans text-[12px] text-meta mt-1.5"><span>{giorno(giorni[0]?.giorno)}</span><span>{giorno(giorni[giorni.length - 1]?.giorno)}</span></div>
+      </div>
+
+      {cantoni.length > 0 && (
+        <div>
+          <span className={etichetta}>{a.stDove}</span>
+          <div className="grid gap-2.5">
+            {cantoni.map(c => (
+              <div key={c.cantone} className="grid grid-cols-[minmax(70px,150px)_1fr_32px] gap-3 items-center font-sans text-[14px] text-ink">
+                <span className="truncate">{c.cantone}</span>
+                <div className="h-2.5 rounded-full bg-line/60 overflow-hidden"><div className="h-full rounded-full bg-green-600" style={{ width: `${(c.n / maxC) * 100}%` }} /></div>
+                <span className="text-right font-semibold tabular-nums">{c.n}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <span className={etichetta}>{a.stUltime}</span>
+        {ultime.length === 0 ? <p className="font-sans text-[15px] text-corpo">{a.stNessuna}</p> : (
+          <div className="divide-y divide-line">
+            {ultime.map((u, k) => {
+              const dove = [u.citta, u.regione].filter(Boolean).join(', ')
+              const chi = [u.genere && i.generi[u.genere], u.eta && `${u.eta} ${i.anni}`].filter(Boolean).join(', ')
+              return (
+                <div key={k} className="flex items-center gap-3.5 py-3">
+                  <div className="w-10 h-10 rounded-full bg-line/60 flex-none flex items-center justify-center font-cooper font-bold text-[12px] text-corpo">{u.regione || '·'}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-sans font-semibold text-[15px] text-ink">
+                      {dove || a.stIgnota}
+                      {u.scheda && <span className="ml-2 inline-block rounded-full bg-green-600/10 text-green-700 dark:text-[rgb(var(--ev-verde-testo))] font-sans font-semibold text-[12px] px-2.5 py-0.5">{a.stScheda}</span>}
+                    </div>
+                    {chi && <div className="font-sans text-[13px] text-meta">{chi}</div>}
+                  </div>
+                  <span className="meta-text !text-[12px] flex-none">{dataBreve(u.quando, lang)}</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -40,7 +40,7 @@ export type TestiCommunity = {
     iscritti: string; unisciti: string; lascia: string; propostoOk: string; nessuno: string; sport: Opz; coni: string
   }
   // account
-  acc: { annunci: string; messaggi: string; membership: string; nessunAnnuncio: string; nuovoAnnuncio: string; nota: string
+  acc: { annunci: string; messaggi: string; membership: string; statistiche: string; stPeriodo: string; stVisto: string; stAperto: string; stScritto: string; stGiorni: string; stDove: string; stUltime: string; stScheda: string; stNessuna: string; stIgnota: string; stSenzaProfilo: string; nessunAnnuncio: string; nuovoAnnuncio: string; nota: string
     pianoGratis: string; pianoMembro: string; diventa: string; gestisci: string; nonDisponibile: string; attivato: string; vantaggi: string; membroDesc: string; gratisDesc: string }
 }
 
@@ -98,6 +98,7 @@ const it: TestiCommunity = {
   },
   acc: {
     annunci: 'I miei annunci', messaggi: 'Messaggi', membership: 'Membership', nessunAnnuncio: 'Non hai ancora pubblicato annunci.', nuovoAnnuncio: 'Pubblica un annuncio', nota: 'Nota della redazione',
+    statistiche: 'Statistiche incontri', stPeriodo: 'Ultimi 30 giorni', stVisto: 'persone hanno visto il tuo profilo', stAperto: 'hanno aperto la scheda', stScritto: 'ti hanno scritto', stGiorni: 'Giorno per giorno', stDove: 'Da dove', stUltime: 'Ultime visite', stScheda: 'scheda aperta', stNessuna: 'Ancora nessuna visita.', stIgnota: 'Provenienza non indicata', stSenzaProfilo: 'Non hai ancora un profilo incontri.',
     pianoGratis: 'Piano gratuito', pianoMembro: 'Sei Membro', diventa: 'Diventa Membro: primo mese a CHF 1', gestisci: 'Gestisci l\'abbonamento', nonDisponibile: 'Il piano Membro sarà disponibile a breve.', attivato: 'Benvenuto tra i Membri!',
     vantaggi: 'Vedi tutti i vantaggi', membroDesc: 'Nessuna pubblicità, piano alimentare completo e tessera Membro digitale.', gratisDesc: 'Hai accesso a tutti i servizi gratuiti della community.',
   },
@@ -157,6 +158,7 @@ const de: TestiCommunity = {
   },
   acc: {
     annunci: 'Meine Inserate', messaggi: 'Nachrichten', membership: 'Mitgliedschaft', nessunAnnuncio: 'Du hast noch keine Inserate aufgegeben.', nuovoAnnuncio: 'Inserat aufgeben', nota: 'Hinweis der Redaktion',
+    statistiche: 'Kontakte: Statistik', stPeriodo: 'Letzte 30 Tage', stVisto: 'Personen haben dein Profil gesehen', stAperto: 'haben das Profil geöffnet', stScritto: 'haben dir geschrieben', stGiorni: 'Tag für Tag', stDove: 'Woher', stUltime: 'Letzte Besuche', stScheda: 'Profil geöffnet', stNessuna: 'Noch keine Besuche.', stIgnota: 'Herkunft nicht angegeben', stSenzaProfilo: 'Du hast noch kein Kontaktprofil.',
     pianoGratis: 'Kostenloser Plan', pianoMembro: 'Du bist Mitglied', diventa: 'Mitglied werden: erster Monat für CHF 1', gestisci: 'Abo verwalten', nonDisponibile: 'Die Mitgliedschaft ist bald verfügbar.', attivato: 'Willkommen als Mitglied!',
     vantaggi: 'Alle Vorteile ansehen', membroDesc: 'Keine Werbung, vollständiger Ernährungsplan und digitale Mitgliederkarte.', gratisDesc: 'Du hast Zugang zu allen kostenlosen Diensten der Community.',
   },
@@ -216,6 +218,7 @@ const fr: TestiCommunity = {
   },
   acc: {
     annunci: 'Mes annonces', messaggi: 'Messages', membership: 'Adhésion', nessunAnnuncio: 'Vous n\'avez encore publié aucune annonce.', nuovoAnnuncio: 'Publier une annonce', nota: 'Note de la rédaction',
+    statistiche: 'Statistiques rencontres', stPeriodo: '30 derniers jours', stVisto: 'personnes ont vu votre profil', stAperto: 'ont ouvert la fiche', stScritto: 'vous ont écrit', stGiorni: 'Jour après jour', stDove: 'Provenance', stUltime: 'Dernières visites', stScheda: 'fiche ouverte', stNessuna: 'Aucune visite pour le moment.', stIgnota: 'Provenance non indiquée', stSenzaProfilo: 'Vous n\'avez pas encore de profil rencontres.',
     pianoGratis: 'Offre gratuite', pianoMembro: 'Vous êtes Membre', diventa: 'Devenir Membre: premier mois à CHF 1', gestisci: 'Gérer l\'abonnement', nonDisponibile: 'L\'adhésion Membre sera bientôt disponible.', attivato: 'Bienvenue parmi les Membres !',
     vantaggi: 'Voir tous les avantages', membroDesc: 'Aucune publicité, plan alimentaire complet et carte de Membre numérique.', gratisDesc: 'Vous avez accès à tous les services gratuits de la communauté.',
   },
@@ -275,6 +278,7 @@ const en: TestiCommunity = {
   },
   acc: {
     annunci: 'My listings', messaggi: 'Messages', membership: 'Membership', nessunAnnuncio: 'You have not posted any listings yet.', nuovoAnnuncio: 'Post a listing', nota: 'Note from the editors',
+    statistiche: 'Dating statistics', stPeriodo: 'Last 30 days', stVisto: 'people have seen your profile', stAperto: 'opened your profile', stScritto: 'wrote to you', stGiorni: 'Day by day', stDove: 'Where from', stUltime: 'Latest visits', stScheda: 'profile opened', stNessuna: 'No visits yet.', stIgnota: 'Location not given', stSenzaProfilo: 'You do not have a dating profile yet.',
     pianoGratis: 'Free plan', pianoMembro: 'You are a Member', diventa: 'Become a Member: first month for CHF 1', gestisci: 'Manage subscription', nonDisponibile: 'Membership will be available soon.', attivato: 'Welcome to the Members!',
     vantaggi: 'See all benefits', membroDesc: 'No ads, full meal plan and digital membership card.', gratisDesc: 'You have access to all the free community services.',
   },
