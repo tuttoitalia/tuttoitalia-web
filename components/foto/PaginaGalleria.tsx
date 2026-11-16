@@ -27,6 +27,7 @@ function descrizioneHtml(s: string): string {
 
 const B = 'https://www.tuttoitalia.ch'
 const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
+const ARGOMENTI: Record<Lang, string> = { it: 'Argomenti', de: 'Themen', fr: 'Sujets', en: 'Topics' }
 const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
 const OG: Record<Lang, string> = { it: 'it_CH', de: 'de_CH', fr: 'fr_CH', en: 'en_GB' }
 const HL: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en' }
@@ -171,14 +172,19 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
         </div>
       )}
       {g.tag.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5 mt-4">
-          {g.tag.map(x => (
-            <li key={x.name}>
-              <Link href={x.slug && conPagina.has(x.slug) ? `/tags/${x.slug}` : `${PREF[lang]}/foto?q=${encodeURIComponent(x.name)}`}
-                className="inline-block rounded-full border border-line bg-card px-3 py-1.5 font-sans text-[14px] text-corpo hover:border-ink hover:text-ink">{x.name}</Link>
-            </li>
-          ))}
-        </ul>
+        // come gli argomenti degli articoli sul telefono (Cirano, 16.11.2026): titoletto col filetto rosso, link sottolineati in rosso
+        <div className="mt-7 max-w-[900px]">
+          <div className="mb-3 border-l-[3px] border-primary pl-2.5 font-sans text-[12px] font-bold uppercase tracking-[.14em] text-ink">{ARGOMENTI[lang]}</div>
+          <p className="m-0 font-sans text-[15px] leading-[2]">
+            {g.tag.map((x, i) => (
+              <span key={x.name}>
+                {i > 0 && <span className="mx-1.5 text-meta" aria-hidden>·</span>}
+                <Link href={x.slug && conPagina.has(x.slug) ? `/tags/${x.slug}` : `${PREF[lang]}/foto?q=${encodeURIComponent(x.name)}`}
+                  className="font-bold text-ink underline decoration-primary decoration-2 underline-offset-[5px] hover:text-primary">{x.name}</Link>
+              </span>
+            ))}
+          </p>
+        </div>
       )}
       <div className="mt-6"><GrigliaFoto foto={g.foto} titolo={g.titolo} alts={alts} fuochi={g.foto.map(fuocoFoto)} /></div>
       {/* chi ha scattato le foto: firma sotto la griglia + riquadro con le altre foto del fotografo */}
