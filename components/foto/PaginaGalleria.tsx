@@ -19,6 +19,12 @@ import { fotografoBySlug, fotografoPath } from '@/lib/fotografi'
 import { htmlPulito } from '@/lib/concorsi'
 import { FUOCO_BASE } from '@/lib/fuoco'
 
+/** Descrizione della galleria: HTML ripulito; il testo semplice protetto, con gli a capo come <br>. */
+function descrizioneHtml(s: string): string {
+  if (/<\/?[a-z][^>]*>/i.test(s)) return htmlPulito(s)
+  return s.replace(/&(?![a-z]+;|#\d+;)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, '<br>')
+}
+
 const B = 'https://www.tuttoitalia.ch'
 const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
 const LOCALE: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
@@ -131,12 +137,10 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
         {[dataL(g.data, lang), g.citta.join(', '), `${g.foto.length} ${t.foto}`, g.fotografo ? `${t.fotoDi} ${g.fotografo}` : null].filter(Boolean).join(' · ')}
       </p>
       {/* gallerie senza articolo (create nel gestionale): il testo di accompagnamento, tradotto nella lingua della pagina */}
+      {/* dal 16.11.2026 passa sempre da descrizioneHtml, anche il testo semplice (i tag uscivano scritti) */}
       {!g.articolo && g.sottotitolo && (
-        /<(p|br|a|strong|b|em|i|ul|ol|li|h[2-4])/i.test(g.sottotitolo)
-          // dal 13.11.2026 la descrizione arriva in HTML (link, grassetto, paragrafi incollati nel gestionale)
-          ? <div className="desc-galleria font-sans text-[17px] leading-7 text-corpo mt-4 max-w-[760px] [&_p]:mt-3 [&_p:first-child]:mt-0 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mt-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mt-3 [&_h2]:font-bold [&_h2]:text-ink [&_h2]:mt-4 [&_h3]:font-bold [&_h3]:text-ink [&_h3]:mt-4 [&_strong]:text-ink [&_a]:text-[#0a7343] dark:[&_a]:text-[rgb(var(--ev-verde))] [&_a]:underline [&_a]:underline-offset-2"
-              dangerouslySetInnerHTML={{ __html: htmlPulito(g.sottotitolo) }} />
-          : <p className="font-sans text-[17px] leading-7 text-corpo mt-4 max-w-[760px] whitespace-pre-line">{g.sottotitolo}</p>
+        <div className="desc-galleria font-sans text-[17px] leading-7 text-corpo mt-4 max-w-[760px] [&_p]:mt-3 [&_p:first-child]:mt-0 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mt-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mt-3 [&_h2]:font-bold [&_h2]:text-ink [&_h2]:mt-4 [&_h3]:font-bold [&_h3]:text-ink [&_h3]:mt-4 [&_strong]:text-ink [&_a]:text-[#0a7343] dark:[&_a]:text-[rgb(var(--ev-verde))] [&_a]:underline [&_a]:underline-offset-2"
+          dangerouslySetInnerHTML={{ __html: descrizioneHtml(g.sottotitolo) }} />
       )}
       {/* riquadri riassuntivi: l'articolo (sommario + link) e l'evento fotografato (data, luogo, scheda) */}
       {(g.articolo || ev) && (
