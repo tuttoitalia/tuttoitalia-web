@@ -9,7 +9,7 @@ import { tuttiArticoli, traduzioniDi, type Articolo } from '@/lib/content'
 import { tutteGallerie, galleriaInLingua, type Galleria } from '@/lib/gallerie'
 import { cittaSvizzere } from '@/lib/tag-norm'
 import { eventiConArchivio, type Evento } from '@/lib/eventi'
-import { paroleFoto } from '@/lib/foto-meta'
+import { paroleFoto, fuocoFoto } from '@/lib/foto-meta'
 import { fotografoBySlug } from '@/lib/fotografi'
 
 export type VoceFoto = {
@@ -17,6 +17,8 @@ export type VoceFoto = {
   titolo: string
   href: string
   copertina: string | null
+  /** punto di ritaglio della copertina scelto nel gestionale (object-position), se c'e' */
+  fuoco?: string
   numero: number
   /** AAAA-MM-GG */
   data: string | null
@@ -202,6 +204,7 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
     return {
       chiave: `a:${ref.slug}`, titolo: a.title, href: percorsoGalleria(a),
       copertina: foto[0] || a.image || a.thumb || null, numero: foto.length,
+      ...(foto[0] && fuocoFoto(foto[0]) ? { fuoco: fuocoFoto(foto[0])! } : {}),
       data, anno: data ? data.slice(0, 4) : null,
       categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
       tag, citta: cittaDi(`${a.title} ${a.subtitle || ''} ${tag.map(t => t.name).join(' ')}`, lang),
@@ -213,6 +216,7 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
   // gallerie senza articolo: le 5 del vecchio sito (solo italiano) e quelle create nel gestionale (4 lingue)
   const vecchie: VoceFoto[] = tutteGallerie().map(g => ({
     chiave: `g:${g.slug}`, titolo: galleriaInLingua(g, lang).titolo, href: galleriaInLingua(g, lang).href, copertina: g.copertina, numero: g.foto.length,
+    ...(g.copertina && fuocoFoto(g.copertina) ? { fuoco: fuocoFoto(g.copertina)! } : {}),
     data: g.data, anno: g.data ? g.data.slice(0, 4) : null, categoria: null,
     tag: (g.parole || []).slice(0, 6).map(p => ({ name: p, slug: '' })),
     citta: cittaDi(`${g.titolo} ${g.luogo || ''}`, lang),

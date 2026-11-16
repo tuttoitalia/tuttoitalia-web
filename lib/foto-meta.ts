@@ -26,5 +26,23 @@ export function altFoto(url: string, lang: string): string | null {
   return (m as Record<string, string | undefined>)[lang] || m.it || m.de || m.fr || m.en || null
 }
 
+// Punto di ritaglio scelto nel gestionale per le foto di galleria («Posiziona la foto», 16.11.2026):
+// content/foto-fuoco.json { <url>: "x% y%" } da scripts/sync_nuovo_sito.mjs (foto_meta.fuoco degli articoli)
+// piu' il campo fuoco delle gallerie senza articolo (content/gallerie-gestionale.json).
+let fuochi: Record<string, string> | null = null
+/** object-position scelto a mano per la foto, o null (allora vale FUOCO_BASE di lib/fuoco.ts). */
+export function fuocoFoto(url: string): string | null {
+  if (!fuochi) {
+    try { fuochi = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'foto-fuoco.json'), 'utf-8')) } catch { fuochi = {} }
+    try {
+      for (const g of JSON.parse(fs.readFileSync(path.join(process.cwd(), 'content', 'gallerie-gestionale.json'), 'utf-8')) as { fuoco?: Record<string, string> }[]) {
+        for (const [u, p] of Object.entries(g.fuoco || {})) if (!fuochi![u]) fuochi![u] = p
+      }
+    } catch { /* file assente */ }
+  }
+  const p = fuochi![url]
+  return typeof p === 'string' && /^\d{1,3}% \d{1,3}%$/.test(p) ? p : null
+}
+
 /** Parole chiave della foto (lingua dell'articolo di partenza). */
 export const paroleFoto = (url: string): string[] => tutte()[url]?.p || []

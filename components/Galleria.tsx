@@ -6,6 +6,7 @@ import { pescaBanner } from '@/lib/pesca-banner'
 import { stessoArgomento } from '@/lib/banner-link'
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
+import { FUOCO_BASE } from '@/lib/fuoco'
 
 // Pubblicita' nella galleria a tutto schermo (Cirano, 28.10.2026): dopo N clic sulle frecce (o sui tasti
 // freccia) esce un banner al posto della foto; mai nel carosello delle miniature ne'
@@ -30,7 +31,7 @@ const PRECEDENTE: Record<string, string> = { it: 'Foto precedente', de: 'Vorheri
 const DI: Record<string, string> = { it: 'di', de: 'von', fr: 'sur', en: 'of' }
 const INGRANDISCI: Record<string, string> = { it: 'Schermo intero', de: 'Vollbild', fr: 'Plein écran', en: 'Full screen' }
 
-export default function Galleria({ images, titolo, soggetto, alts, vista = 'griglia', lang = 'it' }: { images: string[]; titolo: string; soggetto?: string; alts?: (string | null)[]; vista?: VistaGalleria; lang?: string }) {
+export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista = 'griglia', lang = 'it' }: { images: string[]; titolo: string; soggetto?: string; alts?: (string | null)[]; fuochi?: (string | null)[]; vista?: VistaGalleria; lang?: string }) {
   // Per l'alt (SEO immagini) usa il titolo dell'articolo, non l'etichetta "Galleria".
   const base = soggetto || titolo
   // descrizione della singola foto (lib/foto-meta.ts) se c'e', altrimenti titolo + numero
@@ -183,7 +184,7 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
                 <button key={i} type="button" onClick={() => setCur(i)} aria-label={`${titolo} ${i + 1}`}
                   className={`h-[64px] w-[96px] flex-none overflow-hidden rounded-md border-2 transition-opacity ${i === cur ? 'border-white opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps(g, '100px', [160, 240])} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img {...imgProps(g, '100px', [160, 240])} alt="" loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -207,7 +208,7 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
                 <button key={i} type="button" onClick={() => vaiSuPista(i)} aria-label={`${titolo} ${i + 1}`} aria-current={i === cur}
                   className={`h-[46px] w-[46px] flex-none overflow-hidden rounded-[10px] transition-opacity ${i === cur ? 'opacity-100 outline outline-[2.5px] outline-offset-2 outline-primary' : 'opacity-55'}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps(g, '46px', [120])} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img {...imgProps(g, '46px', [120])} alt="" loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -231,7 +232,7 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
             className="block zoom-foto cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label={`${titolo} ${i + 1}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...imgProps(g, '(min-width: 768px) 240px, 33vw', [240, 320, 480])} alt={altDi(i)} loading="lazy" className="w-full h-40 object-cover" />
+            <img {...imgProps(g, '(min-width: 768px) 240px, 33vw', [240, 320, 480])} alt={altDi(i)} loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="w-full h-40 object-cover" />
           </button>
         ))}
       </div>
@@ -285,7 +286,7 @@ export default function Galleria({ images, titolo, soggetto, alts, vista = 'grig
                   <button key={i} type="button" onClick={() => { setAd(null); vaiA(i) }} aria-label={`Foto ${i + 1}`}
                     className={`flex-none w-[74px] h-[54px] overflow-hidden rounded-sm transition-opacity ${i === aperta ? 'ring-2 ring-white opacity-100' : 'opacity-50 hover:opacity-90'}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img {...imgProps(g, '120px', [160, 240])} alt={altDi(i)} loading="lazy" className="w-full h-full object-cover" />
+                    <img {...imgProps(g, '120px', [160, 240])} alt={altDi(i)} loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>

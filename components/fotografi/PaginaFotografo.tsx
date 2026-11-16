@@ -12,7 +12,7 @@ import { gallerieDelFotografo, galleriaArticolo } from '@/lib/foto'
 import { tuttiArticoli } from '@/lib/content'
 import { imgW, imgProps } from '@/lib/img'
 import GrigliaFoto from '@/components/gallerie/GrigliaFoto'
-import { altFoto } from '@/lib/foto-meta'
+import { altFoto, fuocoFoto } from '@/lib/foto-meta'
 
 const B = 'https://www.tuttoitalia.ch'
 const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
@@ -154,7 +154,7 @@ export default function PaginaFotografo({ lang, slug }: { lang: Lang; slug: stri
             </h3>
             <p className="font-sans text-[14px] text-meta">{[dataL(g.data, lang), `${g.foto.length} ${t.foto}`].filter(Boolean).join(' · ')}</p>
           </div>
-          <div className="mt-3"><GrigliaFoto foto={g.foto} titolo={g.titolo} alts={g.foto.map(u => altFoto(u, lang))} /></div>
+          <div className="mt-3"><GrigliaFoto foto={g.foto} titolo={g.titolo} alts={g.foto.map(u => altFoto(u, lang))} fuochi={g.foto.map(fuocoFoto)} /></div>
           <Link href={`${PREF[lang]}/foto/${g.slug}`} className="inline-block font-sans text-[15px] font-semibold text-[#0a7343] dark:text-[rgb(var(--ev-verde))] mt-2 hover:underline">{t.vai} ›</Link>
         </section>
       ))}

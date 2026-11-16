@@ -581,6 +581,19 @@ for (const r of righe) {
 }
 fs.writeFileSync(path.join(CONTENT, 'foto-meta.json'), JSON.stringify(senzaTrattinoDeep(fotoMeta)) + '\n')
 console.log(`Descrizioni foto: ${Object.keys(fotoMeta).length}`)
+// Punto di ritaglio delle foto di galleria scelto nel gestionale («Posiziona la foto», foto_meta.fuoco, 16.11.2026):
+// { <url>: "x% y%" } per copertine e miniature delle pagine Foto (lib/foto-meta.ts fuocoFoto). Vale la versione italiana.
+const fotoFuoco = {}
+{
+  const n = v => Math.max(0, Math.min(100, Math.round(Number(v))))
+  for (const r of [...righe].sort((a, b) => (a.lang === 'it' ? 0 : 1) - (b.lang === 'it' ? 0 : 1))) {
+    for (const [u, p] of Object.entries(r.foto_meta?.fuoco || {})) {
+      if (fotoFuoco[u] || !p || typeof p !== 'object' || !Number.isFinite(Number(p.x)) || !Number.isFinite(Number(p.y))) continue
+      fotoFuoco[u] = `${n(p.x)}% ${n(p.y)}%`
+    }
+  }
+}
+fs.writeFileSync(path.join(CONTENT, 'foto-fuoco.json'), JSON.stringify(fotoFuoco) + '\n')
 // Notizie locali («Solo per una zona», foto_meta.zona del gestionale): { <slug>: [numeri UST dei comuni] }.
 // components/ZoneNotizie.tsx nasconde le loro card a chi non è nella zona; la pagina resta aperta a tutti.
 const zoneNotizie = {}

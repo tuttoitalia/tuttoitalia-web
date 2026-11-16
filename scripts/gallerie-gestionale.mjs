@@ -141,6 +141,13 @@ async function main() {
       for (const [l, t] of Object.entries(m.alt_i18n || {})) if (typeof t === 'string' && t.trim() && !v[l]) v[l] = t.trim()
       alt[u] = v
     }
+    // punto di ritaglio di ogni foto («Posiziona la foto», 16.11.2026): { <url>: "x% y%" }, lib/foto-meta.ts fuocoFoto
+    const fuoco = {}
+    for (const [u, p] of Object.entries(g.foto_meta?.fuoco || {})) {
+      if (!p || !Number.isFinite(Number(p.x)) || !Number.isFinite(Number(p.y)) || !g.foto.includes(u)) continue
+      const n = v => Math.max(0, Math.min(100, Math.round(Number(v))))
+      fuoco[u] = `${n(p.x)}% ${n(p.y)}%`
+    }
     // parole per la ricerca nella pagina Foto: prima le parole chiave di «Genera», poi quelle dei tag delle foto
     const parole = [...new Set([...(g.foto_meta?.seo?.parole || []), ...Object.values(g.foto_meta?.galleria || {}).flatMap(m => String(m?.alt || '').toLowerCase().split(/[^\p{L}\p{N}]+/u)).filter(p => p.length > 3)])].slice(0, 40)
     return {
@@ -150,6 +157,7 @@ async function main() {
       chiave: (g.foto_meta?.seo?.parole || []).slice(0, 8),
       // articolo collegato nel gestionale (14.11.2026): le foto escono anche nell'articolo
       articoloId: g.foto_meta?.articolo?.id || null,
+      ...(Object.keys(fuoco).length ? { fuoco } : {}),
     }
   })
   scriviFile(out)

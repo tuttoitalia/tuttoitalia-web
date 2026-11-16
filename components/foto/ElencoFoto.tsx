@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { imgW } from '@/lib/img'
 import type { VoceFoto } from '@/lib/foto'
 import { galleriaVera } from '@/lib/foto-regole'
+import { FUOCO_BASE } from '@/lib/fuoco'
 
 // Elenco delle gallerie a provini (simulazione approvata da Cirano il 22.10.2026): miniature quadrate
 // fitte, raggruppate per anno, 2 colonne sul telefono e fino a 6 sul computer. Ogni galleria e' un
@@ -131,7 +132,7 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
               <img src={imgW(v.copertina, 480)} srcSet={`${imgW(v.copertina, 320)} 320w, ${imgW(v.copertina, 480)} 480w, ${imgW(v.copertina, 640)} 640w`}
                 sizes="(min-width:1080px) 210px, (min-width:768px) 25vw, (min-width:520px) 33vw, 50vw"
                 alt={[v.titolo, v.citta.join(', '), v.anno].filter(Boolean).join(', ')}
-                loading={i < 12 ? 'eager' : 'lazy'} decoding="async" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.05]" />}
+                loading={i < 12 ? 'eager' : 'lazy'} decoding="async" style={{ objectPosition: v.fuoco || FUOCO_BASE }} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.05]" />}
           </div>
           <span className="foto-badge"><Cam />{fmt(v.numero)}<span className="sr-only"> {t.foto}</span></span>
           {v.extra?.length > 0 && (
@@ -147,17 +148,17 @@ export default function ElencoFoto({ voci, anni, t, lang }: { voci: VoceFoto[]; 
     </li>
   )
 
-  const img = (u: string, w: number, cls: string, alt = '', presto = false) => (
+  const img = (u: string, w: number, cls: string, alt = '', presto = false, fuoco?: string) => (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img src={imgW(u, w)} srcSet={`${imgW(u, Math.round(w / 2))} ${Math.round(w / 2)}w, ${imgW(u, w)} ${w}w`} sizes={`${Math.round(w / 2)}px`}
-      alt={alt} loading={presto ? 'eager' : 'lazy'} decoding="async" className={cls} />
+      alt={alt} loading={presto ? 'eager' : 'lazy'} decoding="async" style={{ objectPosition: fuoco || FUOCO_BASE }} className={cls} />
   )
   // una galleria nella griglia dell'anno: copertina 16:10, numero di foto in rosso, titolo, citta' e data
   const copertina = (v: VoceFoto, i: number) => (
     <li key={v.chiave} className="min-w-0">
       <a href={v.href} className="group block">
         <div className="relative aspect-[16/10] overflow-hidden rounded bg-line">
-          {v.copertina && img(v.copertina, 640, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]', [v.titolo, v.citta.join(', '), v.anno].filter(Boolean).join(', '), i < 4)}
+          {v.copertina && img(v.copertina, 640, 'w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]', [v.titolo, v.citta.join(', '), v.anno].filter(Boolean).join(', '), i < 4, v.fuoco)}
           <span className="absolute left-2.5 top-2.5 rounded-[3px] bg-[#c30d0d] px-2 py-[5px] font-barlow font-bold text-[14px] leading-none tracking-[.06em] uppercase text-white tabular-nums">{fmt(v.numero)} {t.foto}</span>
         </div>
         <h3 className="font-barlow font-bold text-ink text-[19px] leading-[1.15] mt-2.5 line-clamp-3 [text-wrap:balance] group-hover:text-primary">{v.titolo}</h3>

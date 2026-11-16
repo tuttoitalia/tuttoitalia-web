@@ -14,9 +14,10 @@ import { eventoPathL } from '@/lib/eventi-i18n'
 import { imgW, imgProps } from '@/lib/img'
 import { nomeCitta } from '@/lib/eventi-i18n'
 import GrigliaFoto from '@/components/gallerie/GrigliaFoto'
-import { altFoto, paroleFoto } from '@/lib/foto-meta'
+import { altFoto, paroleFoto, fuocoFoto } from '@/lib/foto-meta'
 import { fotografoBySlug, fotografoPath } from '@/lib/fotografi'
 import { htmlPulito } from '@/lib/concorsi'
+import { FUOCO_BASE } from '@/lib/fuoco'
 
 const B = 'https://www.tuttoitalia.ch'
 const PREF: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
@@ -175,7 +176,7 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
           ))}
         </ul>
       )}
-      <div className="mt-6"><GrigliaFoto foto={g.foto} titolo={g.titolo} alts={alts} /></div>
+      <div className="mt-6"><GrigliaFoto foto={g.foto} titolo={g.titolo} alts={alts} fuochi={g.foto.map(fuocoFoto)} /></div>
       {/* chi ha scattato le foto: firma sotto la griglia + riquadro con le altre foto del fotografo */}
       {g.fotografi.length > 0 && (
         <div className="mt-6">
@@ -204,7 +205,7 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
                   </div>
                   <div className="grid grid-cols-6 gap-1.5 mt-3">
                     {miniature.map((u, i) => /* eslint-disable-next-line @next/next/no-img-element */
-                      <img key={`${u}-${i}`} {...imgProps(u, '80px', [160])} alt="" loading="lazy" className="aspect-square w-full rounded-md object-cover bg-line/50" />)}
+                      <img key={`${u}-${i}`} {...imgProps(u, '80px', [160])} alt="" loading="lazy" style={{ objectPosition: fuocoFoto(u) || FUOCO_BASE }} className="aspect-square w-full rounded-md object-cover bg-line/50" />)}
                   </div>
                   <p className="font-sans text-[15px] font-semibold text-[#0a7343] dark:text-[rgb(var(--ev-verde))] mt-3 group-hover:underline">
                     {F[lang].quante(altre.length + 1, totale)} ›

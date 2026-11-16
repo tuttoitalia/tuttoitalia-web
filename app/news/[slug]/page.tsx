@@ -40,7 +40,7 @@ import type { ReactNode } from 'react'
 import LinkBreve from '@/components/LinkBreve'
 import { galleriaArticolo, altGalleriaCollegata } from '@/lib/foto'
 import FirmaFotografi from '@/components/fotografi/FirmaFotografi'
-import { altFoto } from '@/lib/foto-meta'
+import { altFoto, fuocoFoto } from '@/lib/foto-meta'
 import { linkBreveSito } from '@/lib/link-breve-sito'
 import VideoFacebook from '@/components/VideoFacebook'
 import VideoIncorporato from '@/components/VideoIncorporato'
@@ -708,7 +708,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 <div id="art-foto" />
               )}
               {galleria.length > 0 && (
-                <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} alts={galleria.map(u => altFoto(u, a.lang) || altGalleriaCollegata(a, u))} lang={a.lang}
+                <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} alts={galleria.map(u => altFoto(u, a.lang) || altGalleriaCollegata(a, u))} fuochi={galleria.map(fuocoFoto)} lang={a.lang}
                   vista={a.galleria_vista || (a.lang !== 'it' && traduzioniDi(a.slug)?.it ? articoloBySlug(traduzioniDi(a.slug)!.it!)?.galleria_vista : undefined) || 'griglia'} />
               )}
 
