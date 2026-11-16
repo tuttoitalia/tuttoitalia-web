@@ -99,6 +99,7 @@ export type TestiPagina = {
   seoAperto: (t: string, premio: string, estr: string) => string
   /** Termini e condizioni sono scritti solo in italiano: nota per chi legge in un'altra lingua. */
   terminiSoloIt: string
+  leggiTermini: string
   // pagina elenco, versione invogliante (ottobre 2026)
   kicker: string
   heroTitolo: string
@@ -197,6 +198,7 @@ const IT: TestiPagina = {
   ultimiVincitori: 'Gli ultimi vincitori',
   ultimiVincitoriSub: 'Persone vere, biglietti veri: ecco chi ha vinto negli ultimi concorsi.',
   terminiSoloIt: '',
+  leggiTermini: '',
 }
 
 const DE: TestiPagina = {
@@ -269,6 +271,7 @@ const DE: TestiPagina = {
   ultimiVincitori: 'Die letzten Gewinner',
   ultimiVincitoriSub: 'Echte Menschen, echte Tickets: Das sind die Gewinner der letzten Wettbewerbe.',
   terminiSoloIt: 'Die Teilnahmebedingungen sind auf Italienisch verfasst.',
+  leggiTermini: 'Auf Italienisch lesen',
 }
 
 const FR: TestiPagina = {
@@ -341,6 +344,7 @@ const FR: TestiPagina = {
   ultimiVincitori: 'Les derniers gagnants',
   ultimiVincitoriSub: 'De vraies personnes, de vrais billets : voici les gagnants des derniers concours.',
   terminiSoloIt: 'Les conditions de participation sont rédigées en italien.',
+  leggiTermini: 'Les lire en italien',
 }
 
 const EN: TestiPagina = {
@@ -414,6 +418,7 @@ const EN: TestiPagina = {
   ultimiVincitori: 'The latest winners',
   ultimiVincitoriSub: 'Real people, real tickets: these are the winners of the latest contests.',
   terminiSoloIt: 'The terms and conditions are written in Italian.',
+  leggiTermini: 'Read them in Italian',
 }
 
 export const TP: Record<LangConc, TestiPagina> = { it: IT, de: DE, fr: FR, en: EN }

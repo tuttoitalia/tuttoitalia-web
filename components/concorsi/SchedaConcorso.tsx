@@ -348,12 +348,24 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
 
       {/* ===== Termini e condizioni (anche senza JavaScript); un concorso datato non ha iscrizioni, quindi niente termini ===== */}
       {termini && !c.datato && (
-        <section aria-label={t.terminiCondizioni} className="mt-4">
-          <details className="rounded-[14px] border border-line bg-card">
-            <summary className="cursor-pointer px-5 py-4 font-cooper text-[17px] font-bold leading-6 text-ink">{lang === 'it' ? termini.titolo : t.terminiCondizioni}</summary>
-            {t.terminiSoloIt && <p className="px-5 font-sans text-[14px] leading-5 text-meta">{t.terminiSoloIt}</p>}
-            <div className="article-body px-5 pb-5" lang="it" dangerouslySetInnerHTML={{ __html: termini.contenuto }} />
-          </details>
+        <section id="termini" aria-label={t.terminiCondizioni} className="mt-4 scroll-mt-24">
+          {lang === 'it' ? (
+            <details className="rounded-[14px] border border-line bg-card">
+              <summary className="cursor-pointer px-5 py-4 font-cooper text-[17px] font-bold leading-6 text-ink">{termini.titolo}</summary>
+              <div className="article-body px-5 pb-5" dangerouslySetInnerHTML={{ __html: termini.contenuto }} />
+            </details>
+          ) : (
+            // Nelle altre lingue il regolamento (solo italiano, uguale per tutti i concorsi) non si ripete nella pagina:
+            // con 4.400 caratteri italiani contro poche righe tradotte, Google prendeva /contests, /concours e
+            // /wettbewerbe per copie della pagina italiana (Search Console, 16.11.2026). Si legge nella pagina italiana.
+            <div className="rounded-[14px] border border-line bg-card px-5 py-4">
+              <p className="font-cooper text-[17px] font-bold leading-6 text-ink">{t.terminiCondizioni}</p>
+              <p className="mt-1 font-sans text-[14px] leading-5 text-ink">
+                {t.terminiSoloIt}{' '}
+                <Link href={`${percorsoConc('it', c.slug)}#termini`} hrefLang="it" className="font-semibold text-ink underline underline-offset-2">{t.leggiTermini} ›</Link>
+              </p>
+            </div>
+          )}
         </section>
       )}
 

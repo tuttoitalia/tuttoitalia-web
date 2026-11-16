@@ -280,6 +280,8 @@ RewriteRule ^tags/zucchero-konzert-zuerich/?$ /tags/zucchero-konzert-zurich [L,R
 # intervista a Rosaria Genovese, versione tedesca (Search Console 404, 10.10.2026)
 RewriteRule ^news/chancen-und-herausforderungen-der-italienischen-sprache-in-der-schweiz-interview-mit-der-schulleiterin-rosaria-genovese/?$ /news/was-sind-die-kurse-fuer-italienische-sprache-und-kultur [L,R=301]
 # autori: su Webflow una pagina per lingua (-ita/-eng/-fra/-ger), qui una sola per autore
+# /team da sola era una cartella senza pagina: 403 (Search Console, 16.11.2026)
+RewriteRule ^team/?$ /team/la-redazione [L,R=301]
 RewriteRule ^team/(les-redacteurs|die-redaktion|the-editors)/?$ /team/la-redazione [L,R=301]
 RewriteRule ^team/(.+?)-(ita|eng|fra|ger|ted|iger)/?$ /team/$1 [L,R=301]
 # pagine istituzionali tradotte
