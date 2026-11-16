@@ -587,11 +587,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
       {/* ===== Corpo: aside autore | testo | sidebar correlati ===== */}
       <div id="art-corpo" className="container-tt">
-        <div className="grid lg:grid-cols-[.25fr_1fr_.5fr] gap-x-[11px] items-start pt-10">
+        <div className="grid lg:grid-cols-[.25fr_1fr_.5fr] gap-x-[11px] items-start pt-[18px] lg:pt-10">
 
           {/* aside autore: alta quanto la riga (self-stretch) cosi' il box evento/prodotto
               qui sotto puo' restare agganciato mentre si legge, fino alla fine dell'articolo */}
-          <aside className="mb-8 lg:mb-0 lg:self-stretch">
+          <aside className="mb-[18px] lg:mb-0 lg:self-stretch">
             {/* Telefono e tablet (Cirano, 06.11.2026, simulazione «Autore e azioni» versione 1): autore piccolo su
                 una riga e quattro bottoni uguali. Da 1024 px in su resta la colonna di sempre qui sotto. */}
             <div className="lg:hidden">
@@ -605,6 +605,14 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   <div className="mt-0.5 text-[13px] text-meta">{fmtData(a.date, a.lang)}{lettera ? '' : ` · ${minutiLettura} ${MIN_LETTURA[a.lang] || MIN_LETTURA.it}`}</div>
                 </div>
               </div>
+              {/* telefono e tablet: «In breve» subito sotto l'autore, i bottoni sotto «In breve» (Cirano, 16.11.2026,
+                  simulazione https://claude.ai/artifact/Bo6ZX2547sWb9hWRCFDhR6). Classe diversa da .in-breve: BannerAgganciato cerca quella. */}
+              {inBreveVisibile && (
+                <div className="in-breve-tel mt-[14px] rounded-[4px_14px_14px_4px] border-l-[5px] border-[#0a7343] dark:border-[rgb(var(--ev-verde))] bg-[#e9f5ee] dark:bg-[#12291c] px-5 py-4">
+                  <div className="mb-1.5 font-sans font-extrabold uppercase tracking-[.12em] text-[13px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))]">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</div>
+                  <p className="m-0 font-sans font-medium text-[17px] leading-[1.55] text-[#10291c] dark:text-ink">{inBreve}</p>
+                </div>
+              )}
               <AzioniArticolo lang={a.lang} titolo={a.title} link={linkBreveSito('n', a.id)} slug={a.slug} url={shareUrl} foto={a.image || undefined} etichettaSalva={lettera ? tl.salva : undefined} />
             </div>
             <div className="hidden lg:flex lg:flex-col items-center lg:items-start gap-4">
@@ -685,13 +693,13 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {/* «In breve» in cima al testo, stessa larghezza, verde chiaro con filetto (Cirano, 03.11.2026,
                   variante A https://claude.ai/artifact/Kc3bF9w7o4zGgXk698H6rZ). Prima era sotto il banner, centrato sulla pagina. */}
               {inBreveVisibile && (
-                <div className="in-breve mb-8 rounded-[4px_14px_14px_4px] border-l-[5px] border-[#0a7343] dark:border-[rgb(var(--ev-verde))] bg-[#e9f5ee] dark:bg-[#12291c] px-5 py-4 sm:px-[22px] sm:py-[18px]">
+                <div className="in-breve hidden lg:block mb-8 rounded-[4px_14px_14px_4px] border-l-[5px] border-[#0a7343] dark:border-[rgb(var(--ev-verde))] bg-[#e9f5ee] dark:bg-[#12291c] px-5 py-4 sm:px-[22px] sm:py-[18px]">
                   <div className="mb-1.5 font-sans font-extrabold uppercase tracking-[.12em] text-[13px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))]">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</div>
                   <p className="m-0 font-sans font-medium text-[17px] leading-[1.55] sm:text-[18.5px] text-[#10291c] dark:text-ink">{inBreve}</p>
                 </div>
               )}
               {/* telefono e tablet: il banner di testa dell'articolo arriva qui, dopo «In breve» (06.11.2026) */}
-              <div className="lg:hidden mb-8 w-full">
+              <div className="lg:hidden mb-[18px] w-full">
                 <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed lazy />
               </div>
               {a.body && corpoConBanner(a.body, a.lang)}
