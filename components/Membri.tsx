@@ -8,6 +8,7 @@ import Piani from '@/components/membership/Piani'
 import Edizioni from '@/components/membership/Edizioni'
 import Tessera from '@/components/membership/Tessera'
 import { TM } from '@/components/membership/testi'
+import { ID_BETA, BollinoBeta } from '@/lib/servizi-beta'
 
 // Pagina informativa /membri: cosa si ottiene registrandosi e i piani della membership (Piani).
 // Un servizio non ancora pronto si segna con `presto: true` (etichetta "In arrivo").
@@ -269,9 +270,12 @@ export default function Membri({ lang }: { lang: Lang }) {
                 <a key={s.k} href={`${home}${LINK[s.k] || ''}`} className="rounded-xl border border-line bg-card p-5 flex flex-col hover:border-primary transition-colors">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <span className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center flex-none"><Icona d={s.icona} /></span>
-                    <span className={`font-cooper font-semibold text-[11px] uppercase tracking-[.08em] rounded-full px-2.5 py-1 ${s.presto ? 'bg-line/60 text-meta' : 'bg-brand-green/10 text-brand-green'}`}>
-                      {s.presto ? t.presto : t.attivo}
-                    </span>
+                    {/* i servizi ancora in prova portano la stessa etichetta BETA del menu Novità (Cirano, 16.11.2026) */}
+                    {!s.presto && ID_BETA.has(LINK[s.k]) ? <BollinoBeta /> : (
+                      <span className={`font-cooper font-semibold text-[11px] uppercase tracking-[.08em] rounded-full px-2.5 py-1 ${s.presto ? 'bg-line/60 text-meta' : 'bg-brand-green/10 text-brand-green'}`}>
+                        {s.presto ? t.presto : t.attivo}
+                      </span>
+                    )}
                   </div>
                   <h3 className="card-title">{titolo}</h3>
                   <p className="font-sans text-[14px] leading-[22px] text-corpo mt-1.5">{testo}</p>
