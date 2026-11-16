@@ -279,6 +279,8 @@ RewriteRule ^tags/zucchero-konzert-zuerich/?$ /tags/zucchero-konzert-zurich [L,R
 #     trasferisce il posizionamento alla pagina nuova.
 # intervista a Rosaria Genovese, versione tedesca (Search Console 404, 10.10.2026)
 RewriteRule ^news/chancen-und-herausforderungen-der-italienischen-sprache-in-der-schweiz-interview-mit-der-schulleiterin-rosaria-genovese/?$ /news/was-sind-die-kurse-fuer-italienische-sprache-und-kultur [L,R=301]
+# evento tolto dal calendario, ancora cercato da Google: va agli eventi della citta' (16.11.2026)
+RewriteRule ^((?:de|fr|en)/)?eventi/the-best-of-ennio-morricone-stoccarda-29-marzo-2027/?$ /$1eventi/citta/stoccarda [L,R=301]
 # link senza https:// letti come relativi (/eventi/www.tuttoitalia.ch/news/...) e vecchio feed /rubrica/rss.xml (Search Console, 16.11.2026)
 RewriteRule ^(?:(?:de|fr|en)/)?[a-z-]+/www\.tuttoitalia\.ch/(.+)$ /$1 [L,R=301,NE]
 RewriteRule ^rubrica/rss\.xml$ /rss.xml [L,R=301]
