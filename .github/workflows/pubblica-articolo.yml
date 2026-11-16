@@ -74,7 +74,7 @@ jobs:
           node scripts/build-traduzioni.mjs
           node scripts/build-search-index.mjs || echo "::warning::indice di ricerca non rigenerato, proseguo"
           node scripts/link-brevi.mjs
-          npx next build --debug-build-paths "app/page.tsx,app/de/page.tsx,app/fr/page.tsx,app/en/page.tsx,app/news/[slug]/page.tsx,app/ultime-news/page.tsx,app/rubrica/[slug]/page.tsx,app/rss.xml/route.ts,app/de/rss.xml/route.ts,app/fr/rss.xml/route.ts,app/en/rss.xml/route.ts,app/news-sitemap.xml/route.ts"
+          npx next build --debug-build-paths "app/page.tsx,app/de/page.tsx,app/fr/page.tsx,app/en/page.tsx,app/news/[slug]/page.tsx,app/ultime-news/page.tsx,app/rubrica/[slug]/page.tsx,app/foto/page.tsx,app/de/foto/page.tsx,app/fr/foto/page.tsx,app/en/foto/page.tsx,app/rss.xml/route.ts,app/de/rss.xml/route.ts,app/fr/rss.xml/route.ts,app/en/rss.xml/route.ts,app/news-sitemap.xml/route.ts"
           node scripts/lang-html.mjs
           # controllo: l'articolo deve esserci, altrimenti non si carica niente
           for s in $(echo "$SOLO_ARTICOLI" | tr ',' ' '); do

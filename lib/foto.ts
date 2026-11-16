@@ -112,6 +112,14 @@ export function galleriaNascosta(slug: string): boolean {
 
 // la versione di riferimento di ogni notizia: l'italiana, altrimenti quella con piu' foto
 const riferimento = (l: Articolo[]) => l.find(x => x.lang === 'it') || [...l].sort((x, y) => fotoDi(y).length - fotoDi(x).length)[0]
+// La versione di una notizia in una lingua. Con due traduzioni nella stessa lingua (doppioni di
+// «Traduci + collega», 16.11.2026) vale quella collegata alla versione di riferimento.
+function inLingua(l: Articolo[], lang: string): Articolo | undefined {
+  const ref = riferimento(l)
+  if (ref.lang === lang) return ref
+  const s = (traduzioniDi(ref.slug) as Record<string, string | undefined> | null)?.[lang]
+  return (s ? l.find(x => x.slug === s && x.lang === lang) : undefined) || l.find(x => x.lang === lang)
+}
 
 let perSlug: Map<string, string[]> | null = null
 /** Foto della galleria da mostrare nell'articolo: quelle della versione italiana se esiste. */
@@ -187,12 +195,12 @@ export function tutteLeFoto(lang: L4 = 'it'): VoceFoto[] {
   if (cache.has(lang)) return cache.get(lang)!
   const articoli: VoceFoto[] = gruppi().filter(l => !nascosta(l)).map(l => {
     const ref = riferimento(l)
-    const a = l.find(x => x.lang === lang) || ref
+    const a = inLingua(l, lang) || ref
     const foto = fotoDi(ref)
     const tag = (a.tags || []).filter(t => t?.name && t?.slug).slice(0, 8)
     const data = (a.date || '').slice(0, 10) || null
     return {
-      chiave: `a:${ref.slug}`, titolo: a.title, href: percorsoGalleria(l.find(x => x.lang === lang) ? a : ref),
+      chiave: `a:${ref.slug}`, titolo: a.title, href: percorsoGalleria(a),
       copertina: foto[0] || a.image || a.thumb || null, numero: foto.length,
       data, anno: data ? data.slice(0, 4) : null,
       categoria: (a.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim() || null,
@@ -285,12 +293,14 @@ function pagine(): Map<string, PaginaGalleria> {
     const foto = fotoDi(ref)
     if (foto.length < 2) continue
     const perLingua = new Map<string, Articolo>()
+    for (const lg of ['it', 'de', 'fr', 'en']) { const x = inLingua(g, lg); if (x) perLingua.set(lg, x) }
     for (const x of g) if (!perLingua.has(x.lang)) perLingua.set(x.lang, x)
     const lingue = Object.fromEntries([...perLingua.values()].map(x => [x.lang, percorsoGalleria(x)])) as Partial<Record<L4, string>>
     // fotografi: quelli del registro (un fotografo tolto dal registro non compare piu')
     const fotografi = [...new Set(g.flatMap(x => x.fotografi || []))].filter(s => fotografoBySlug(s))
     const nomiFotografi = fotografi.map(s => fotografoBySlug(s)!.nome).join(', ') || null
-    for (const a of perLingua.values()) {
+    // una pagina per ogni articolo del gruppo: anche un doppione di lingua tiene la sua /foto/<slug>
+    for (const a of g) {
       const lang = a.lang as L4
       const tag = (a.tags || []).filter(t => t?.name && t?.slug).slice(0, 10)
       out.set(`${lang}:${a.slug}`, {

@@ -543,7 +543,21 @@ for (const r of perId.values()) {
 const collegamenti = {}
 for (const g of gruppiGest.values()) {
   if (g.length < 2) continue
-  if (new Set(g.map(r => r.lang)).size !== g.length) continue          // due versioni nella stessa lingua: ambiguo
+  if (new Set(g.map(r => r.lang)).size !== g.length) {
+    // Due versioni nella stessa lingua («Traduci + collega» lanciato due volte, 16.11.2026): vale la serie
+    // che la versione italiana indica. Anche i doppioni rimandano a quella serie, cosi' restano la stessa
+    // notizia (una voce sola in /foto, la scelta «Mai» vale per tutti) invece di fare gruppo a parte.
+    const it = g.filter(r => r.lang === 'it')
+    if (it.length !== 1) continue
+    const serie = { it: it[0] }
+    for (const l of ['de', 'fr', 'en']) {
+      const diLingua = g.filter(r => r.lang === l)
+      const v = diLingua.find(r => r.id === it[0]['versione_' + l]) || (diLingua.length === 1 ? diLingua[0] : null)
+      if (v) serie[l] = v
+    }
+    for (const a of g) collegamenti[a.slug] = Object.fromEntries(Object.entries(serie).filter(([l]) => l !== a.lang).map(([l, b]) => [l, b.slug]))
+    continue
+  }
   for (const a of g) collegamenti[a.slug] = Object.fromEntries(g.filter(b => b.slug !== a.slug).map(b => [b.lang, b.slug]))
 }
 console.log(`Collegamenti fra lingue dal gestionale: ${Object.keys(collegamenti).length} articoli`)
