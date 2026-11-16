@@ -67,7 +67,7 @@ export default function AccountMenu({ lang }: { lang: string }) {
     return () => { ferma(); window.removeEventListener('profilo-membro', su) }
   }, [membro?.token])
 
-  // membership a pagamento (niente pubblicità): riletta dal gestionale al massimo ogni 6 ore
+  // membership a pagamento (niente pubblicità): riletta dal gestionale al massimo ogni 10 minuti
   useEffect(() => {
     if (!membro?.token || !daControllare()) return
     fetch(`${ADMIN}/api/pubblico/community/membership?leggero=1`, { headers: { Authorization: `Bearer ${membro.token}` } })

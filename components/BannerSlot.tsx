@@ -13,7 +13,7 @@ import { linkSegnaposto, nuovaSchedaSegnaposto, stessoArgomento } from '@/lib/ba
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
-import { senzaPubblicita } from '@/lib/pagante'
+import { senzaPubblicita, useCambioPagante } from '@/lib/pagante'
 import { AltezzaBanner } from '@/components/SkyscraperSinistra'
 
 // Misure naturali di un creativo (immagine o video), lette una volta per pagina: servono allo
@@ -345,6 +345,7 @@ export default function BannerSlot({
   // vedeva per un attimo il segnaposto (es. Afterhours) e poi la campagna vera (Cirano, 23.10.2026).
   // Se l'ad-server non risponde entro 2,5 secondi esce il segnaposto.
   const [deciso, setDeciso] = useState(false)
+  const cambioPagante = useCambioPagante()
   // proporzione misurata sull'immagine caricata (solo leaderboard, quando il nome del file non la dice)
   const [misurata, setMisurata] = useState<{ src: string; ar: string } | null>(null)
   const [vicino, setVicino] = useState(!lazy)
@@ -476,7 +477,7 @@ export default function BannerSlot({
       })
       .catch(() => { if (alive) setDeciso(true) })
     return () => { alive = false; clearTimeout(scadenza) }
-  }, [slot, vicino, pathname, pronto])
+  }, [slot, vicino, pathname, pronto, cambioPagante])
 
   // Segnaposto nello skyscraper sinistro: se quello di base non ci sta intero se ne cerca uno che
   // ci stia fra i verticali e i quadrati.

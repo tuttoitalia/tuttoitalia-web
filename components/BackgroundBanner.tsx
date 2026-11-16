@@ -11,7 +11,7 @@ import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import AdCode from '@/components/AdCode'
-import { senzaPubblicita } from '@/lib/pagante'
+import { senzaPubblicita, useCambioPagante } from '@/lib/pagante'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 const LABEL: Record<string, string> = { it: 'Pubblicità', de: 'Werbung', fr: 'Publicité', en: 'Advertising' }
@@ -53,6 +53,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
     ? pool[Math.abs([...slot].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % pool.length]
     : null
 
+  const cambioPagante = useCambioPagante()
   useEffect(() => {
     if (senzaPubblicita()) return   // membership a pagamento: niente pubblicità
     let alive = true
@@ -65,7 +66,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
       })
       .catch(() => {})
     return () => { alive = false }
-  }, [slot])
+  }, [slot, cambioPagante])
 
   useEffect(() => {
     if (!banner || !ref.current) return

@@ -1,12 +1,15 @@
 // Membership a pagamento attiva in questo browser: niente pubblicità e niente invito
 // alla membership negli articoli (Cirano, 03.11.2026). Il sito è statico: lo stato arriva da
-// /api/pubblico/community/membership?leggero=1 (AccountMenu, al massimo ogni 6 ore) e resta nel
+// /api/pubblico/community/membership?leggero=1 (AccountMenu, al massimo ogni 10 minuti) e resta nel
 // localStorage 'membro-pagante' = { fino, controllo, pub }. Lo script nel <head> (lib/membro-head.ts)
 // mette <html data-pagante> prima che la pagina si disegni; le regole sono in app/globals.css.
 // pub = la redazione ha spuntato «Vede la pubblicità» per questo account (gestionale, Membri del
 // sito, 16.11.2026): resta membro pagante ma i banner escono. data-pagante vale allora "pub" e non "1".
+import { useEffect, useState } from 'react'
+
 const CHIAVE = 'membro-pagante'
-const OGNI_MS = 6 * 3600e3
+// 10 minuti e non 6 ore (16.11.2026): la spunta «Vede la pubblicità» del gestionale deve arrivare presto
+const OGNI_MS = 10 * 60e3
 
 type Stato = { fino: number; controllo: number; pub?: boolean }
 
@@ -28,10 +31,22 @@ export function senzaPubblicita(): boolean {
   return !!s && s.fino > Date.now() && !s.pub
 }
 
-/** Va riletto dal gestionale? (mai controllato o controllo più vecchio di 6 ore) */
+/** Cambia quando il gestionale aggiorna lo stato in questa pagina: gli spazi banner lo mettono tra le
+ *  dipendenze e ricaricano subito, senza aspettare la pagina successiva. */
+export function useCambioPagante(): number {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const su = () => setN(x => x + 1)
+    window.addEventListener('membro-pagante', su)
+    return () => window.removeEventListener('membro-pagante', su)
+  }, [])
+  return n
+}
+
+/** Va riletto dal gestionale? (mai controllato o controllo più vecchio di 10 minuti, o stato salvato prima della spunta pubblicità) */
 export function daControllare(): boolean {
   const s = leggi()
-  return !s || Date.now() - s.controllo > OGNI_MS
+  return !s || typeof s.pub !== 'boolean' || Date.now() - s.controllo > OGNI_MS
 }
 
 export function segnaPagante(attivo: boolean, fino?: string | null, pubblicita?: boolean) {
@@ -43,7 +58,7 @@ export function segnaPagante(attivo: boolean, fino?: string | null, pubblicita?:
       localStorage.setItem(CHIAVE, JSON.stringify({ fino: f, controllo: Date.now(), pub: !!pubblicita }))
       d.setAttribute('data-pagante', pubblicita ? 'pub' : '1')
     } else {
-      localStorage.setItem(CHIAVE, JSON.stringify({ fino: 0, controllo: Date.now() }))
+      localStorage.setItem(CHIAVE, JSON.stringify({ fino: 0, controllo: Date.now(), pub: false }))
       d.removeAttribute('data-pagante')
     }
     window.dispatchEvent(new Event('membro-pagante'))
