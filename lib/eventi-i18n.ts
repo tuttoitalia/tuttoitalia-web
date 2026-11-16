@@ -192,6 +192,7 @@ const PAESI: Record<string, Nome & { inDe: string; inFr: string; inEn: string }>
 
 const CATEGORIE: Record<string, Nome> = {
   Concerto: n('Concerto', 'Konzert', 'Concert', 'Concert'),
+  Tributo: n('Tributo', 'Tribute', 'Hommage', 'Tribute'),
   'Spettacolo comico': n('Spettacolo comico', 'Comedy-Show', 'Spectacle comique', 'Comedy show'),
   'Opera lirica': n('Opera lirica', 'Oper', 'Opéra', 'Opera'),
   'Musica classica': n('Musica classica', 'Klassische Musik', 'Musique classique', 'Classical music'),
