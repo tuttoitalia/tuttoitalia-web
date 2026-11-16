@@ -13,7 +13,7 @@ import { linkSegnaposto, nuovaSchedaSegnaposto, stessoArgomento } from '@/lib/ba
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
-import { ePagante } from '@/lib/pagante'
+import { senzaPubblicita } from '@/lib/pagante'
 import { AltezzaBanner } from '@/components/SkyscraperSinistra'
 
 // Misure naturali di un creativo (immagine o video), lette una volta per pagina: servono allo
@@ -394,7 +394,7 @@ export default function BannerSlot({
 
   useEffect(() => {
     if (!vicino || !pronto) return
-    if (ePagante()) return   // membership a pagamento: nessuna richiesta all'ad-server
+    if (senzaPubblicita()) return   // membership a pagamento: nessuna richiesta all'ad-server
     let alive = true
     const posizione = posizioneDi(slot)
     // Cambiando pagina (spazi del layout come la testata, che restano montati) il banner

@@ -685,13 +685,14 @@ html[data-membro][style*="--membro-foto"] .membro-segnaposto-av::before { conten
 @media (prefers-reduced-motion: reduce) { .ven *, .ven-in::before { animation: none !important; } }
 
 /* Membership a pagamento (lib/pagante.ts, 03.11.2026): niente pubblicita' e niente invito alla
-   membership. Spariscono gli spazi dei banner e le fasce grigie che contengono solo un banner. */
-html[data-pagante] [data-banner-slot],
-html[data-pagante] [data-topscroll],
-html[data-pagante] [data-pubblicita],
+   membership. Spariscono gli spazi dei banner e le fasce grigie che contengono solo un banner.
+   data-pagante="pub" = membro a cui la redazione lascia la pubblicita': sparisce solo l'invito. */
+html[data-pagante="1"] [data-banner-slot],
+html[data-pagante="1"] [data-topscroll],
+html[data-pagante="1"] [data-pubblicita],
 html[data-pagante] [data-invito-membro],
-html[data-pagante] :is(section, div):has(> [data-banner-slot]):not(:has(> :not([data-banner-slot]))),
-html[data-pagante] :is(section, div):has(> .container-tt > [data-banner-slot]):not(:has(> :not(.container-tt))):not(:has(> .container-tt > :not([data-banner-slot]))) {
+html[data-pagante="1"] :is(section, div):has(> [data-banner-slot]):not(:has(> :not([data-banner-slot]))),
+html[data-pagante="1"] :is(section, div):has(> .container-tt > [data-banner-slot]):not(:has(> :not(.container-tt))):not(:has(> .container-tt > :not([data-banner-slot]))) {
   display: none !important;
 }
 

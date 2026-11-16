@@ -103,7 +103,7 @@ export default function AccountMembership({ lang }: { lang: Lang }) {
     setEmails([...(d.famiglia || []).map(f => f.email), '', '', ''].slice(0, d.posti || 3))
     // stato «senza pubblicità» di questo browser: subito, senza aspettare il controllo della testata
     const fino = d.rinnovo ? new Date(new Date(d.rinnovo).getTime() + 3 * 864e5).toISOString() : null
-    segnaPagante(d.attivo, fino)
+    segnaPagante(d.attivo, fino, !!(d as { pubblicita?: boolean }).pubblicita)
     return d
   }
 

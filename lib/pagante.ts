@@ -1,12 +1,14 @@
 // Membership a pagamento attiva in questo browser: niente pubblicità e niente invito
 // alla membership negli articoli (Cirano, 03.11.2026). Il sito è statico: lo stato arriva da
 // /api/pubblico/community/membership?leggero=1 (AccountMenu, al massimo ogni 6 ore) e resta nel
-// localStorage 'membro-pagante' = { fino, controllo }. Lo script nel <head> (lib/membro-head.ts)
+// localStorage 'membro-pagante' = { fino, controllo, pub }. Lo script nel <head> (lib/membro-head.ts)
 // mette <html data-pagante> prima che la pagina si disegni; le regole sono in app/globals.css.
+// pub = la redazione ha spuntato «Vede la pubblicità» per questo account (gestionale, Membri del
+// sito, 16.11.2026): resta membro pagante ma i banner escono. data-pagante vale allora "pub" e non "1".
 const CHIAVE = 'membro-pagante'
 const OGNI_MS = 6 * 3600e3
 
-type Stato = { fino: number; controllo: number }
+type Stato = { fino: number; controllo: number; pub?: boolean }
 
 function leggi(): Stato | null {
   try {
@@ -20,20 +22,26 @@ export function ePagante(): boolean {
   return !!s && s.fino > Date.now()
 }
 
+/** Membro pagante che naviga senza pubblicità (il caso normale; false se la redazione gliela lascia). */
+export function senzaPubblicita(): boolean {
+  const s = leggi()
+  return !!s && s.fino > Date.now() && !s.pub
+}
+
 /** Va riletto dal gestionale? (mai controllato o controllo più vecchio di 6 ore) */
 export function daControllare(): boolean {
   const s = leggi()
   return !s || Date.now() - s.controllo > OGNI_MS
 }
 
-export function segnaPagante(attivo: boolean, fino?: string | null) {
+export function segnaPagante(attivo: boolean, fino?: string | null, pubblicita?: boolean) {
   try {
     const d = document.documentElement
     if (attivo) {
       // senza scadenza (attivata a mano): vale fino al prossimo controllo, con margine
       const f = fino ? new Date(fino).getTime() : Date.now() + 7 * 864e5
-      localStorage.setItem(CHIAVE, JSON.stringify({ fino: f, controllo: Date.now() }))
-      d.setAttribute('data-pagante', '1')
+      localStorage.setItem(CHIAVE, JSON.stringify({ fino: f, controllo: Date.now(), pub: !!pubblicita }))
+      d.setAttribute('data-pagante', pubblicita ? 'pub' : '1')
     } else {
       localStorage.setItem(CHIAVE, JSON.stringify({ fino: 0, controllo: Date.now() }))
       d.removeAttribute('data-pagante')

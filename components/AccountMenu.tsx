@@ -72,7 +72,7 @@ export default function AccountMenu({ lang }: { lang: string }) {
     if (!membro?.token || !daControllare()) return
     fetch(`${ADMIN}/api/pubblico/community/membership?leggero=1`, { headers: { Authorization: `Bearer ${membro.token}` } })
       .then(r => (r.ok ? r.json() : null))
-      .then(d => { if (d) segnaPagante(!!d.attivo, d.fino) })
+      .then(d => { if (d) segnaPagante(!!d.attivo, d.fino, !!d.pubblicita) })
       .catch(() => {})
   }, [membro?.token])
 

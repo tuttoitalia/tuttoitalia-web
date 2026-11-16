@@ -14,5 +14,5 @@ export const MEMBRO_HEAD_SCRIPT =
   "if(p&&p.foto&&/^https:\\/\\//.test(p.foto))d.style.setProperty('--membro-foto','url(\"'+String(p.foto).replace(/[\"\\\\\\n]/g,'')+'\")');" +
   // membership a pagamento ancora valida: niente pubblicita' fin dal primo istante (lib/pagante.ts)
   "var g=null;try{g=JSON.parse(localStorage.getItem('membro-pagante')||'null')}catch(e){}" +
-  "if(g&&g.fino>Date.now())d.setAttribute('data-pagante','1');" +
+  "if(g&&g.fino>Date.now())d.setAttribute('data-pagante',g.pub?'pub':'1');" +
   "}catch(e){}})();"
