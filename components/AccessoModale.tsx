@@ -344,7 +344,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/auth`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: modo === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined, ...(modo === 'registra' ? { origine: origineIscrizione(motivoOrigine) } : {}) }),
+        body: JSON.stringify({ action: modo === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined, ...(modo === 'registra' ? { origine: origineIscrizione(motivoOrigine), lang } : {}) }),
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d?.token) {
