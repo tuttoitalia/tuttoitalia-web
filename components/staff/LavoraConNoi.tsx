@@ -24,7 +24,11 @@ type Ev = { id: string; title: string; date: string | null; orario: string | nul
 type Profilo = { nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]; esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string; foto?: string[]; stato?: string }
 type Cand = { id: string; event_id: string; ruolo: string; compenso: 'denaro' | 'biglietto'; biglietto_event_id: string | null; stato: string; ore: number; pagato: boolean; evento: Ev | null }
 type Progresso = { biglietto_event_id: string; svolti: number; prenotati: number; richiesti: number | null; consegnato: boolean; evento: { title: string; date: string | null } | null }
-type Dati = { oreTurno: number; ruoli: string[]; eventi: Ev[]; biglietti: Ev[]; profilo?: Profilo | null; candidature?: Cand[]; progressi?: Progresso[] }
+type Dati = { oreTurno: number; ruoli: string[]; eventi: Ev[]; biglietti: Ev[]; profilo?: Profilo | null; candidature?: Cand[]; progressi?: Progresso[]; timbrature?: Timbro[] }
+// scheda di lavoro: entrata e uscita timbrate il giorno dell'evento, poi approvate dal team manager (18.11.2026)
+type Timbro = { candidatura_id: string; entrata_at: string | null; uscita_at: string | null; stato: 'aperta' | 'da_approvare' | 'approvata' | 'respinta'; ore_approvate?: number | null }
+const oraZurigo = (iso?: string | null) => iso ? new Date(iso).toLocaleTimeString('it-CH', { timeZone: 'Europe/Zurich', hour: '2-digit', minute: '2-digit' }) : ''
+const oggiZurigo = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' })
 
 const LINGUE = ['Italiano', 'Tedesco', 'Francese', 'Inglese', 'Spagnolo']
 const vuoto: Profilo = { nome: '', cognome: '', telefono: '', citta: '', data_nascita: '', ruoli: [], lingue: [], esperienza: '', portfolio_url: '', pagamento: '', iban: '', twint: '', foto: [] }
@@ -71,7 +75,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
     return () => window.removeEventListener('membro', carica)
   }, [carica])
 
-  async function chiama(metodo: 'PUT' | 'POST' | 'DELETE', body?: unknown, qs = '') {
+  async function chiama(metodo: 'PUT' | 'POST' | 'PATCH' | 'DELETE', body?: unknown, qs = '') {
     const m = leggiMembro()
     if (!m) { accedi('login'); throw new Error(t.accedi) }
     const r = await fetch(`${ADMIN}/api/pubblico/staff${qs}`, {
@@ -101,6 +105,30 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
   const ore = dati?.oreTurno ?? 2
   const profilo = dati?.profilo
   const candidature = dati?.candidature ?? []
+  const timbro = (id: string) => dati?.timbrature?.find(x => x.candidatura_id === id)
+  const [timbrando, setTimbrando] = useState<string | null>(null)
+  const timbra = (id: string, azione: 'entrata' | 'uscita') => {
+    setTimbrando(id)
+    chiama('PATCH', { candidatura_id: id, azione }).catch(e => alert(e.message)).finally(() => setTimbrando(null))
+  }
+  // timbratura sotto la candidatura: entrata il giorno dell'evento, uscita anche il giorno dopo (turni oltre mezzanotte)
+  function rigaTimbro(c: Cand) {
+    const s = timbro(c.id)
+    if (s?.entrata_at && s.uscita_at) {
+      const esito = s.stato === 'approvata' ? t.schedaApprovata + (s.ore_approvate ? ` (${s.ore_approvate} ${t.oreLavoro})` : '')
+        : s.stato === 'respinta' ? t.schedaRespinta : t.attesaApprovazione
+      return <span className="basis-full text-[14px] text-corpo tabular-nums">{oraZurigo(s.entrata_at)} - {oraZurigo(s.uscita_at)} · {esito}</span>
+    }
+    if (c.stato !== 'accettata') return null
+    if (s?.entrata_at) return (
+      <span className="basis-full flex flex-wrap items-center gap-3">
+        <span className="text-[14px] text-corpo tabular-nums">{t.iniziatoAlle} {oraZurigo(s.entrata_at)}</span>
+        <button type="button" className={bottone} disabled={timbrando === c.id} onClick={() => timbra(c.id, 'uscita')}>{t.timbraUscita}</button>
+      </span>
+    )
+    if (c.evento?.date?.slice(0, 10) !== oggiZurigo()) return null
+    return <span className="basis-full"><button type="button" className={bottone} disabled={timbrando === c.id} onClick={() => timbra(c.id, 'entrata')}>{t.timbraEntrata}</button></span>
+  }
 
   return (
     <div className="container-tt py-8 sm:py-10 max-w-[1080px]">
@@ -204,6 +232,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
                       <button type="button" className="text-[13px] underline text-corpo"
                         onClick={() => { if (confirm(t.confermaRitira)) chiama('DELETE', undefined, `?id=${c.id}`).catch(e => alert(e.message)) }}>{t.ritira}</button>
                     )}
+                    {rigaTimbro(c)}
                   </div>
                 ))}
               </div>
