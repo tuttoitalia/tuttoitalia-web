@@ -24,23 +24,33 @@ const TF: Record<Lang, { frase: string }> = {
 // paesi che compaiono nel filtro «Dove» oltre alle zone svizzere e italiane
 const PAESI_FILTRO = ['DE', 'FR', 'AT', 'LI', 'ES', 'GB', 'BE', 'NL', 'US', 'CA', 'AU', 'BR', 'AR']
 
-// Chi non è collegato vede solo sagome molto sfocate (Cirano, 17.11.2026): nessuna foto vera lascia
-// il gestionale senza login, sono disegni generici con colori diversi.
+// Chi non è collegato vede i profili veri solo come sagome molto sfocate (Cirano, 17.11.2026).
+// Le foto non arrivano mai al browser: il gestionale manda miniature di 10x10 pixel
+// (/api/pubblico/community/profili/anteprima), qui ingrandite e sfocate. Niente nome, solo età e zona.
 const SAGOME = ['#e8c4b0', '#b9cfe0', '#d9c2e3', '#c7dcc0', '#f0d3a8', '#c4c9e6', '#e3b9bf', '#bcd9d6']
-function Sagome() {
+type Anteprima = { img: string | null; eta: number | null; zona: string | null }
+function Sagome({ lang }: { lang: Lang }) {
+  const [veri, setVeri] = useState<Anteprima[]>([])
+  useEffect(() => { api('profili/anteprima').then(r => { if (r.ok) setVeri(r.dati.profili || []) }).catch(() => {}) }, [])
+  // sempre 8 caselle: prima i profili veri, poi sagome generiche
+  const caselle: Anteprima[] = [...veri, ...SAGOME.map(() => ({ img: null, eta: null, zona: null }))].slice(0, 8)
   return (
     <div aria-hidden="true" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 select-none pointer-events-none">
-      {SAGOME.map((c, n) => (
+      {caselle.map((c, n) => (
         <div key={n} className="rounded-2xl border border-line bg-card overflow-hidden">
-          <div className="w-full aspect-square overflow-hidden" style={{ background: c }}>
-            <svg viewBox="0 0 100 100" className="w-full h-full" style={{ filter: 'blur(9px)', transform: 'scale(1.15)' }}>
-              <circle cx="50" cy="38" r="17" fill="rgba(60,45,40,.55)" />
-              <path d="M18 100 C18 70 34 60 50 60 C66 60 82 70 82 100 Z" fill="rgba(60,45,40,.55)" />
-            </svg>
+          <div className="w-full aspect-square overflow-hidden" style={{ background: SAGOME[n % SAGOME.length] }}>
+            {c.img
+              ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.img} alt="" className="w-full h-full object-cover" style={{ filter: 'blur(14px)', transform: 'scale(1.25)' }} />
+              : <svg viewBox="0 0 100 100" className="w-full h-full" style={{ filter: 'blur(9px)', transform: 'scale(1.15)' }}>
+                  <circle cx="50" cy="38" r="17" fill="rgba(60,45,40,.55)" />
+                  <path d="M18 100 C18 70 34 60 50 60 C66 60 82 70 82 100 Z" fill="rgba(60,45,40,.55)" />
+                </svg>}
           </div>
-          <div className="p-3" style={{ filter: 'blur(5px)' }}>
-            <div className="h-4 w-2/3 rounded bg-ink/30" />
-            <div className="h-3 w-1/2 rounded bg-ink/15 mt-2" />
+          <div className="p-3">
+            <div className="h-4 w-2/3 rounded bg-ink/30" style={{ filter: 'blur(4px)' }} />
+            {c.eta || c.zona
+              ? <div className="font-sans text-[13px] text-meta mt-1.5">{[c.eta, luogoBreve(null, c.zona, lang)].filter(Boolean).join(' · ')}</div>
+              : <div className="h-3 w-1/2 rounded bg-ink/15 mt-2" style={{ filter: 'blur(4px)' }} />}
           </div>
         </div>
       ))}
@@ -75,7 +85,7 @@ export default function Incontri({ lang }: { lang: Lang }) {
 
       {!membro ? (
         <div className="relative">
-          <Sagome />
+          <Sagome lang={lang} />
           <div className="absolute inset-x-0 top-6 sm:top-16 flex justify-center px-2">
         <div className="rounded-2xl bg-night text-white p-8 sm:p-10 text-center shadow-2xl max-w-2xl w-full">
           <p className="font-sans text-[17px] leading-7 text-white/85 max-w-xl mx-auto">{i.accedi}</p>
