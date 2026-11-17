@@ -225,6 +225,9 @@ export function prezzoOfferta(e: Evento): number | null {
 // statoData: lo stato della data scritto nel gestionale delle date dell'artista (annullata,
 // rinviata), che puo' essere piu' aggiornato del calendario del sito.
 function jsonLd(e: Evento, statoData: StatoDataTour | null, lang: Lang): string {
+  // Search Console: "Campo mancante location" (Cosmai Caffe' 2019, 16.11.2026). Senza sala ne'
+  // citta' lo schema Event non e' valido e un luogo inventato sarebbe un dato falso: niente schema.
+  if (!e.venue && !e.city) return ''
   const start = e.dateISO || e.date
   const annullato = e.stato === 'Annullato' || statoData === 'annullata'
   const status = e.stato === 'Rimandato' || statoData === 'rinviata' ? 'https://schema.org/EventPostponed'
@@ -434,7 +437,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
 
   return (
     <div data-evento-pagina={e.id} className={`ev-scheda ${barra ? 'pb-[88px] lg:pb-0' : ''}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(e, d?.statoCorrente ?? null, lang) }} />
+      {e.venue || e.city ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(e, d?.statoCorrente ?? null, lang) }} /> : null}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbLd(e, lang) }} />
 
       {/* ===== Breadcrumb ===== */}
