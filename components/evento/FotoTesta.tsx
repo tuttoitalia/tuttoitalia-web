@@ -32,8 +32,9 @@ export default function FotoTesta({ titolo, data, citta, foto, lang = 'it' }: {
         <img {...imgProps(h.src, '(min-width: 1320px) 1290px, 100vw', [480, 640, 960, 1200, 1600])}
           alt={titolo} fetchPriority="high"
           // Senza dati sui volti la parte alta della foto: li' stanno le teste.
-          style={h.pos ? { objectPosition: `${h.pos.x}% ${h.pos.y}%` } : (stileFotoCentrata(h.focus, 2) ?? { objectPosition: '50% 22%' })}
-          className="absolute inset-0 w-full h-full object-cover" />
+          // posizione scelta nel gestionale: telefono (mx, my) sotto i 640 px, computer (x, y) sopra (17.11.2026)
+          style={h.pos ? ({ '--pd': `${h.pos.x}% ${h.pos.y}%`, '--pm': `${h.pos.mx ?? h.pos.x}% ${h.pos.my ?? h.pos.y}%` } as React.CSSProperties) : (stileFotoCentrata(h.focus, 2) ?? { objectPosition: '50% 22%' })}
+          className={`absolute inset-0 w-full h-full object-cover ${h.pos ? '[object-position:var(--pm)] sm:[object-position:var(--pd)]' : ''}`} />
       </div>
     )
   }

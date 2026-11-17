@@ -12,7 +12,7 @@ export type FotoHeader = {
   src: string
   focus: Focus | null
   /** posizione scelta a mano nel gestionale (x, y in %): vince sul punto focale automatico */
-  pos?: { x: number; y: number } | null
+  pos?: { x: number; y: number; mx?: number; my?: number } | null
   /** piena = ritaglio 2:1 a tutta larghezza; contenuta = foto piccola, mostrata intera su sfondo sfocato. */
   modo: 'piena' | 'contenuta'
 }

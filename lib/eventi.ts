@@ -64,7 +64,7 @@ export type Evento = {
   passato?: boolean              // true solo per le schede d'archivio
   breve?: boolean                // archivio senza testo vero: pagina viva ma noindex, fuori dal sitemap
   focus?: Focus | null           // volti nella foto (scripts/foto-focus.mjs): per centrare il ritaglio
-  headerPos?: { x: number; y: number } | null  // posizione della foto di testa scelta a mano nel gestionale (object-position in %)
+  headerPos?: { x: number; y: number; mx?: number; my?: number } | null  // posizione della foto di testa scelta a mano nel gestionale (object-position in %)
   headerFocus?: Focus | null     // idem per headerImage (la foto d'artista in testa alla scheda, ritaglio 2:1)
 }
 
