@@ -16,17 +16,29 @@ import { TESTI_LAVORA, STATO_L, LINGUE_L, RUOLI_L, type TestiLavora } from './te
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
 type Ev = { id: string; title: string; date: string | null; orario: string | null; location: string | null; venue: string | null; poster_url: string | null; staff_tipi: string[] | null; staff_biglietto_turni: number | null; staff_biglietto_valore: number | null }
-type Profilo = { nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]; esperienza: string; portfolio_url: string; pagamento: string; stato?: string }
+type Profilo = { nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]; esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string; stato?: string }
 type Cand = { id: string; event_id: string; ruolo: string; compenso: 'denaro' | 'biglietto'; biglietto_event_id: string | null; stato: string; ore: number; pagato: boolean; evento: Ev | null }
 type Progresso = { biglietto_event_id: string; svolti: number; prenotati: number; richiesti: number | null; consegnato: boolean; evento: { title: string; date: string | null } | null }
 type Dati = { oreTurno: number; ruoli: string[]; eventi: Ev[]; biglietti: Ev[]; profilo?: Profilo | null; candidature?: Cand[]; progressi?: Progresso[] }
 
 const LINGUE = ['Italiano', 'Tedesco', 'Francese', 'Inglese', 'Spagnolo']
-const vuoto: Profilo = { nome: '', cognome: '', telefono: '', citta: '', data_nascita: '', ruoli: [], lingue: [], esperienza: '', portfolio_url: '', pagamento: '' }
+const vuoto: Profilo = { nome: '', cognome: '', telefono: '', citta: '', data_nascita: '', ruoli: [], lingue: [], esperienza: '', portfolio_url: '', pagamento: '', iban: '', twint: '' }
 const dataIt = (d?: string | null) => d ? d.slice(0, 10).split('-').reverse().join('.') : ''
 const quando = (e: Ev) => [dataIt(e.date), e.orario?.slice(0, 5)].filter(Boolean).join(', ')
 const dove = (e: Ev) => [e.location, e.venue].filter(Boolean).join(' · ')
 const accedi = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
+// IBAN e TWINT in due campi (17.11.2026): con un solo campo «IBAN o TWINT» c'era chi metteva il
+// telefono credendo di aver dato l'IBAN. L'IBAN si controlla qui (modulo 97) e di nuovo nell'API.
+const ibanPulito = (v: string) => v.replace(/[\s.-]+/g, '').toUpperCase()
+function ibanValido(v: string) {
+  const s = ibanPulito(v)
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false
+  if ((s.startsWith('CH') || s.startsWith('LI')) && s.length !== 21) return false
+  let resto = 0
+  for (const c of (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, x => String(x.charCodeAt(0) - 55))) resto = (resto * 10 + Number(c)) % 97
+  return resto === 1
+}
+const ibanAGruppi = (v: string) => ibanPulito(v).replace(/(.{4})/g, '$1 ').trim()
 const campo = 'w-full h-11 border border-line rounded-[12px] px-3.5 bg-[#f4f2ed] dark:bg-white/5 text-ink text-[16px] focus:outline-none focus:border-ink focus:bg-card'
 const etichetta = 'block text-[11.5px] font-bold uppercase tracking-[.08em] text-meta mb-1.5'
 const bottone = 'inline-flex items-center justify-center h-[42px] rounded-full bg-primary text-white font-sans font-bold text-[14.5px] px-5 disabled:opacity-50 hover:brightness-95'
@@ -151,6 +163,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
           <div>
             <div className="font-semibold text-ink">{profilo.nome} {profilo.cognome}</div>
             <div className="text-corpo text-[14px]">{[profilo.telefono, profilo.citta, profilo.ruoli?.map(ruoloL).join(', ')].filter(Boolean).join(' · ')}</div>
+            {!profilo.iban && <button type="button" onClick={() => setModificaProfilo(true)} className="text-primary text-[14px] font-semibold underline mt-1">{t.ibanManca}</button>}
           </div>
           <button type="button" className="text-[14px] underline text-ink" onClick={() => setModificaProfilo(true)}>{t.modificaProfilo}</button>
         </div>
@@ -254,7 +267,9 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
   const set = <K extends keyof Profilo>(k: K, v: Profilo[K]) => setP(x => ({ ...x, [k]: v }))
   const alterna = (k: 'ruoli' | 'lingue', v: string) => set(k, p[k].includes(v) ? p[k].filter(x => x !== v) : [...p[k], v])
   async function invia(e: FormEvent) {
-    e.preventDefault(); setErr(''); setInvio(true)
+    e.preventDefault(); setErr('')
+    if (p.iban.trim() && !ibanValido(p.iban)) { setErr(t.ibanNonValido); return }
+    setInvio(true)
     try { await onSalva(p) } catch (x) { setErr((x as Error).message) } finally { setInvio(false) }
   }
   return (
@@ -269,7 +284,12 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
         <label><span className={etichetta}>{t.telefono}</span><input required type="tel" value={p.telefono} onChange={e => set('telefono', e.target.value)} className={campo} /></label>
         <label><span className={etichetta}>{t.dove}</span><input value={p.citta} onChange={e => set('citta', e.target.value)} placeholder={t.dovePh} className={campo} /></label>
         <label><span className={etichetta}>{t.nascita}</span><input type="date" value={p.data_nascita} onChange={e => set('data_nascita', e.target.value)} className={campo} /></label>
-        <label><span className={etichetta}>{t.pagamento}</span><input value={p.pagamento} onChange={e => set('pagamento', e.target.value)} className={campo} /></label>
+        <label><span className={etichetta}>{t.twint}</span><input type="tel" value={p.twint} onChange={e => set('twint', e.target.value)} placeholder="079 123 45 67" className={campo} /></label>
+        <label className="sm:col-span-2"><span className={etichetta}>{t.iban}</span>
+          <input value={p.iban} onChange={e => set('iban', e.target.value)} onBlur={e => ibanValido(e.target.value) && set('iban', ibanAGruppi(e.target.value))}
+            placeholder="CH00 0000 0000 0000 0000 0" autoComplete="off" spellCheck={false} className={`${campo} font-mono`} />
+          <span className="block text-corpo text-[13px] mt-1">{t.ibanAiuto}</span>
+        </label>
       </div>
       <div>
         <span className={etichetta}>{t.cosaFare}</span>

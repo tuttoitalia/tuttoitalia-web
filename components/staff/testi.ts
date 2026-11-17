@@ -91,7 +91,7 @@ export type TestiLavora = {
   eventiStaff: string; nessunEvento: string
   // modulo profilo
   profiloNuovo: string; unaVolta: string; nome: string; cognome: string; telefono: string
-  dove: string; dovePh: string; nascita: string; pagamento: string; cosaFare: string; lingue: string
+  dove: string; dovePh: string; nascita: string; pagamento: string; iban: string; ibanAiuto: string; ibanNonValido: string; ibanManca: string; twint: string; cosaFare: string; lingue: string
   esperienza: string; esperienzaPh: string; portfolio: string; salvataggio: string; salva: string; annulla: string
   // evento aperto
   cerchiamo: string; bigliettoEvento: (n: number) => string; turni: (n: number) => string; giaCandidato: string
@@ -142,6 +142,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     nome: 'Nome *', cognome: 'Cognome *', telefono: 'Telefono *',
     dove: 'Dove abiti', dovePh: 'es. Zurigo', nascita: 'Data di nascita',
     pagamento: 'IBAN o numero TWINT (per il compenso)',
+    iban: 'IBAN (per il compenso)', ibanAiuto: 'Il numero del tuo conto: in Svizzera inizia con CH e ha 21 caratteri. Non il numero di telefono.', ibanNonValido: 'IBAN non valido: controlla di averlo copiato per intero (in Svizzera inizia con CH e ha 21 caratteri).', ibanManca: 'Manca il tuo IBAN: aggiungilo per ricevere il compenso', twint: 'Numero TWINT (facoltativo)',
     cosaFare: 'Cosa ti piacerebbe fare', lingue: 'Lingue che parli',
     esperienza: 'Esperienza', esperienzaPh: 'Eventi, fiere, fotografia, social…',
     portfolio: 'Portfolio o profilo Instagram (link)',
@@ -200,6 +201,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     nome: 'Vorname *', cognome: 'Nachname *', telefono: 'Telefon *',
     dove: 'Wohnort', dovePh: 'z. B. Zürich', nascita: 'Geburtsdatum',
     pagamento: 'IBAN oder TWINT-Nummer (für die Bezahlung)',
+    iban: 'IBAN (für die Bezahlung)', ibanAiuto: 'Deine Kontonummer: In der Schweiz beginnt sie mit CH und hat 21 Zeichen. Nicht die Telefonnummer.', ibanNonValido: 'Ungültige IBAN: Bitte prüfe, ob du sie vollständig kopiert hast (in der Schweiz CH und 21 Zeichen).', ibanManca: 'Deine IBAN fehlt: Ergänze sie, damit wir dich bezahlen können', twint: 'TWINT-Nummer (optional)',
     cosaFare: 'Was möchtest du machen?', lingue: 'Sprachen, die du sprichst',
     esperienza: 'Erfahrung', esperienzaPh: 'Events, Messen, Fotografie, Social Media…',
     portfolio: 'Portfolio oder Instagram-Profil (Link)',
@@ -258,6 +260,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     nome: 'Prénom *', cognome: 'Nom *', telefono: 'Téléphone *',
     dove: 'Lieu de résidence', dovePh: 'p. ex. Lausanne', nascita: 'Date de naissance',
     pagamento: 'IBAN ou numéro TWINT (pour la rémunération)',
+    iban: 'IBAN (pour la rémunération)', ibanAiuto: 'Le numéro de votre compte : en Suisse il commence par CH et compte 21 caractères. Pas le numéro de téléphone.', ibanNonValido: 'IBAN non valable : vérifiez de l’avoir copié en entier (en Suisse CH et 21 caractères).', ibanManca: 'Il manque votre IBAN : ajoutez-le pour recevoir la rémunération', twint: 'Numéro TWINT (facultatif)',
     cosaFare: 'Ce que vous aimeriez faire', lingue: 'Langues parlées',
     esperienza: 'Expérience', esperienzaPh: 'Événements, salons, photographie, réseaux sociaux…',
     portfolio: 'Portfolio ou profil Instagram (lien)',
@@ -316,6 +319,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     nome: 'First name *', cognome: 'Last name *', telefono: 'Phone *',
     dove: 'Where you live', dovePh: 'e.g. Zurich', nascita: 'Date of birth',
     pagamento: 'IBAN or TWINT number (for payment)',
+    iban: 'IBAN (for payment)', ibanAiuto: 'Your bank account number: in Switzerland it starts with CH and has 21 characters. Not your phone number.', ibanNonValido: 'Invalid IBAN: please check you copied all of it (in Switzerland CH and 21 characters).', ibanManca: 'Your IBAN is missing: add it so we can pay you', twint: 'TWINT number (optional)',
     cosaFare: 'What you would like to do', lingue: 'Languages you speak',
     esperienza: 'Experience', esperienzaPh: 'Events, trade fairs, photography, social media…',
     portfolio: 'Portfolio or Instagram profile (link)',
