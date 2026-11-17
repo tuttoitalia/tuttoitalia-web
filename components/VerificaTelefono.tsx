@@ -5,6 +5,7 @@
 // api() manda l'evento 'verifica-telefono' e, a numero confermato, ripete la richiesta.
 // Montata una volta in AccountMenu, presente su ogni pagina.
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Lang } from '@/lib/i18n'
 import { ADMIN } from '@/lib/community'
 import { leggiMembro } from '@/lib/membro'
@@ -136,8 +137,9 @@ export default function VerificaTelefono({ lang }: { lang: Lang }) {
   }
 
   if (!aperta) return null
-  return (
-    <div className="fixed inset-0 z-[100] bg-black/50 flex items-start justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label={t.titolo}>
+  // portale su <body>: dentro l'intestazione restava sotto le finestre dei moduli community
+  return createPortal(
+    <div className="fixed inset-0 z-[200] bg-black/50 flex items-start justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-label={t.titolo}>
       <div className="bg-card rounded-2xl border border-line shadow-xl w-full max-w-[420px] my-16 p-6 relative">
         <button type="button" onClick={() => chiudi(false)} aria-label={t.annulla} className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center text-meta hover:text-ink hover:bg-gray-100">×</button>
         <h2 className="font-cooper font-bold text-ink text-[22px] mb-5 pr-8">{t.titolo}</h2>
@@ -168,6 +170,7 @@ export default function VerificaTelefono({ lang }: { lang: Lang }) {
           </form>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
