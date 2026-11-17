@@ -258,11 +258,19 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
     fetch(`${ADMIN}/api/pubblico/auth/oauth`).then(r => r.ok ? r.json() : null).then(d => setSocial(d?.provider ?? [])).catch(() => {})
   }, [])
 
-  // Niente scroll della pagina sotto il popup; si chiude solo con la X
+  // Niente scroll della pagina sotto il popup; si chiude con la X o con il tasto ESC
   useEffect(() => {
     const prima = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = prima }
+  }, [])
+
+  const chiudiRef = useRef(onChiudi)
+  chiudiRef.current = onChiudi
+  useEffect(() => {
+    function tasto(e: KeyboardEvent) { if (e.key === 'Escape') chiudiRef.current() }
+    document.addEventListener('keydown', tasto)
+    return () => document.removeEventListener('keydown', tasto)
   }, [])
 
   // Cloudflare Turnstile sotto il modulo di accesso/registrazione, nella lingua scelta.
