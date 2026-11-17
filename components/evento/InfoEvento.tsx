@@ -10,6 +10,12 @@ import { IcCalendario, IcPin, IcOrologio, IcTag, IcFreccia } from './Icone'
 // Orario, Categoria. Ogni riga compare solo se il dato c'e'.
 // Dentro il <dl> il gruppo e' un <div> con solo dt e dd come figli diretti (HTML valido): il
 // cerchio con l'icona sta dentro il dt, posizionato nel margine sinistro del gruppo.
+// «Segnalato in seguito da» (Cirano, 17.11.2026): membri che l'hanno segnalato quando era già in calendario.
+const SEGNALATO_DOPO: Record<Lang, string> = { it: 'Segnalato in seguito da', de: 'Nachträglich gemeldet von', fr: 'Signalé ensuite par', en: 'Later reported by' }
+const IcBandierina = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 21V4h11l-2 4 2 4H5" /></svg>
+)
+
 function Riga({ icona, tinta = '', etichetta, children }: {
   icona: React.ReactNode; tinta?: string; etichetta: string; children: React.ReactNode
 }) {
@@ -80,6 +86,9 @@ export default function InfoEvento({ e, mappa, cittaHref, categoriaHref, lang = 
               ? <Link href={categoriaHref} className="ev-link">{nomeCategoria(e.category, lang)}</Link>
               : nomeCategoria(e.category, lang)}
           </Riga>
+        )}
+        {e.segnalatiDopo && e.segnalatiDopo.length > 0 && (
+          <Riga icona={<IcBandierina />} etichetta={SEGNALATO_DOPO[lang] || SEGNALATO_DOPO.it}>{e.segnalatiDopo.join(', ')}</Riga>
         )}
       </dl>
       {cittaHref && e.city && (

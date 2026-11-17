@@ -570,11 +570,19 @@ try {
     const r = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'}/api/pubblico/eventi-visibilita`, { signal: AbortSignal.timeout(15000) })
     if (r.ok) visib = await r.json()
   } catch { /* solo la categoria */ }
+  // Membri che hanno segnalato l'evento quando era già in calendario (Cirano, 17.11.2026):
+  // { <evento_id>: ["nome", ...] }, in scheda «Segnalato in seguito da». Se il gestionale non risponde, niente riga.
+  let segnDopo = {}
+  try {
+    const r = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'}/api/pubblico/eventi-segnalatori`, { signal: AbortSignal.timeout(15000) })
+    if (r.ok) segnDopo = await r.json()
+  } catch { /* senza segnalatori */ }
   const grezzi = [...rawFuturi, ...rawPassati]
     .filter(r => r.title && r.date)          // servono almeno titolo e data
     .map(r => toEvento(r))
     .map(e => ({ ...e, breve: lunghezzaTesto(e.description) < SOGLIA_ARCHIVIO, ...(posFoto[e.id] ? { headerPos: posFoto[e.id] } : {}),
       ...(visib[e.id]?.sempre ? { sempreVisibile: true } : {}),
+      ...(Array.isArray(segnDopo[e.id]) && segnDopo[e.id].length ? { segnalatiDopo: segnDopo[e.id] } : {}),
       ...(Array.isArray(visib[e.id]?.categorie) && visib[e.id].categorie.length ? { categorieExtra: visib[e.id].categorie } : {}) }))
 
   // 1) via i pacchetti biglietti: non sono eventi
