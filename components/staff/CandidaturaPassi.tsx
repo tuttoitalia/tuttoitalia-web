@@ -20,6 +20,8 @@ export type ProfiloPassi = {
   esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string
   // foto della persona (17.11.2026): almeno una, al massimo MAX_FOTO; vanno in community/staff/<id>
   foto: string[]
+  // come arriva agli eventi (18.11.2026): auto, treno o entrambi; abbonamento dei treni
+  mezzo: string; abbonamento: string
 }
 export type InvioPassi = {
   profilo: ProfiloPassi
@@ -29,7 +31,7 @@ export type InvioPassi = {
 const LINGUE = ['Italiano', 'Tedesco', 'Francese', 'Inglese', 'Spagnolo']
 const DATA_L: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
 const MAX_FOTO = 6
-type Passo = 'intro' | 'ruolo' | 'contatti' | 'foto' | 'lingue' | 'compenso' | 'pagamento' | 'te' | 'riepilogo' | 'fatto'
+type Passo = 'intro' | 'ruolo' | 'contatti' | 'foto' | 'viaggio' | 'lingue' | 'compenso' | 'pagamento' | 'te' | 'riepilogo' | 'fatto'
 
 export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, nomeAccount, ore, onInvia, onChiudi }: {
   lang: Lang; ev: EvPassi; ruoli: string[]; biglietti: EvPassi[]; profilo: ProfiloPassi | null; nomeAccount: string; ore: number
@@ -45,6 +47,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     esperienza: profilo?.esperienza || '', portfolio_url: profilo?.portfolio_url || '', pagamento: profilo?.pagamento || '',
     iban: profilo?.iban ? ibanAGruppi(profilo.iban) : '', twint: profilo?.twint || '',
     foto: profilo?.foto || [],
+    mezzo: profilo?.mezzo || '', abbonamento: profilo?.abbonamento || '',
   }))
   const set = <K extends keyof ProfiloPassi>(k: K, v: ProfiloPassi[K]) => setP(x => ({ ...x, [k]: v }))
   const [ruolo, setRuolo] = useState(ruoli.length === 1 ? ruoli[0] : '')
@@ -69,7 +72,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     }
   }
 
-  const passi = useMemo<Passo[]>(() => ['intro', 'ruolo', 'contatti', 'foto', 'lingue', 'compenso', ...(compenso === 'denaro' ? ['pagamento' as Passo] : []), 'te', 'riepilogo', 'fatto'], [compenso])
+  const passi = useMemo<Passo[]>(() => ['intro', 'ruolo', 'contatti', 'foto', 'viaggio', 'lingue', 'compenso', ...(compenso === 'denaro' ? ['pagamento' as Passo] : []), 'te', 'riepilogo', 'fatto'], [compenso])
   const numerati = passi.filter(x => !['intro', 'riepilogo', 'fatto'].includes(x))
   const passo = passi[i]
   const nPasso = numerati.indexOf(passo) + 1
@@ -89,6 +92,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     if (passo === 'ruolo') return !!ruolo
     if (passo === 'contatti') return !!p.nome.trim() && !!p.cognome.trim() && telCompleto(p.telefono)
     if (passo === 'foto') return p.foto.length > 0 && !caricoFoto
+    if (passo === 'viaggio') return !!p.mezzo && (p.mezzo === 'auto' || !!p.abbonamento)
     if (passo === 'lingue') return p.lingue.length > 0
     if (passo === 'compenso') return compenso === 'denaro' || !!biglietto
     if (passo === 'pagamento') return ibanOk
@@ -220,6 +224,26 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
             {err && <p className="text-primary text-[14px]" role="alert">{err}</p>}
           </>}
 
+          {passo === 'viaggio' && <>
+            <span className={occhiello}>{t.passo(nPasso, numerati.length)}</span>
+            <h2 className={titolo}>{t.qViaggio}</h2>
+            <div className="grid gap-2.5">
+              {(['treno', 'auto', 'entrambi'] as const).map(m => (
+                <button key={m} type="button" aria-pressed={p.mezzo === m} onClick={() => set('mezzo', m)} className={scelta(p.mezzo === m)}>
+                  <b className="text-[16px] text-ink">{t.mezzi[m]}</b>
+                </button>
+              ))}
+            </div>
+            {p.mezzo && p.mezzo !== 'auto' && <>
+              <span className={`${etichetta} mt-2`}>{t.qAbbonamento}</span>
+              <div className="flex flex-wrap gap-2">
+                {(['ga', 'meta', 'nessuno'] as const).map(a => (
+                  <button key={a} type="button" aria-pressed={p.abbonamento === a} className={chip(p.abbonamento === a)} onClick={() => set('abbonamento', a)}>{t.abbonamenti[a]}</button>
+                ))}
+              </div>
+            </>}
+          </>}
+
           {passo === 'lingue' && <>
             <span className={occhiello}>{t.passo(nPasso, numerati.length)}</span>
             <h2 className={titolo}>{t.qLingue}</h2>
@@ -292,6 +316,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 [t.rNome, `${p.nome} ${p.cognome}`.trim(), 'contatti'],
                 [t.rTelefono, formattaTel(p.telefono), 'contatti'],
                 [t.rFoto, String(p.foto.length), 'foto'],
+                [t.rViaggio, [t.mezzi[p.mezzo as 'treno'], p.mezzo !== 'auto' ? t.abbonamenti[p.abbonamento as 'ga'] : ''].filter(Boolean).join(' · '), 'viaggio'],
                 [t.rLingue, p.lingue.map(l => LINGUE_L[lang][l] ?? l).join(', '), 'lingue'],
                 [t.rCompenso, compenso === 'denaro' ? t.denaro : `${t.biglietto}${nomeBig ? `: ${nomeBig}` : ''}`, 'compenso'],
                 ...(compenso === 'denaro' ? [[t.iban, ibanAGruppi(p.iban), 'pagamento'] as [string, string, Passo]] : []),
