@@ -5,7 +5,7 @@ import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
 import { leggiMembro, type Membro } from '@/lib/membro'
 import { api, apriAccesso, caricaFoto, formatPrezzo, dataBreve, CANTONI, REGIONI_IT } from '@/lib/community'
-import { ConfermaIdentita } from './CampiProfilo'
+import VerificaInline, { useIdentita, identitaPronta } from './VerificaInline'
 import { TC, type TipoAnnuncio, type TestiCommunity } from '@/lib/community-testi'
 import { TV, type TestiVetrina } from '@/lib/annunci-vetrina-testi'
 import CercoLavoro from '@/components/lavoro/CercoLavoro'
@@ -758,6 +758,7 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
   const [mostraEmail, setMostraEmail] = useState(!!esistente?.mostra_email)
   const [telefono, setTelefono] = useState(esistente?.telefono || '')
   const [caricando, setCaricando] = useState(false); const [invio, setInvio] = useState(false)
+  const identita = useIdentita()
   const [err, setErr] = useState(''); const [ok, setOk] = useState(false)
   const conPaese = tipo === 'immobiliare' || tipo === 'casa_vacanza'
   const regioni = paese === 'IT' ? REGIONI_IT : CANTONI
@@ -898,10 +899,10 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
               </label>
             </div>
 
-            <ConfermaIdentita lang={lang} />
+            <VerificaInline lang={lang} stato={identita.stato} onCambio={identita.leggi} />
             {err && <p className="text-[14px] text-primary">{err}</p>}
             <div className="flex flex-wrap gap-2 pt-2">
-              <button type="button" onClick={invia} disabled={invio || caricando || !categoria || titolo.trim().length < 5 || descrizione.trim().length < 20} className={btnPieno}>{t.inviaModerazione}</button>
+              <button type="button" onClick={invia} disabled={invio || caricando || (!esistente && !identitaPronta(identita.stato)) || !categoria || titolo.trim().length < 5 || descrizione.trim().length < 20} className={btnPieno}>{t.inviaModerazione}</button>
               <button type="button" onClick={onChiudi} className={btnVuoto}>{t.annulla}</button>
             </div>
           </div>

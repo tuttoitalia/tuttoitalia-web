@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
 import { api, apriAccesso, dataBreve } from '@/lib/community'
-import { ConfermaIdentita } from './CampiProfilo'
+import VerificaInline, { useIdentita, identitaPronta } from './VerificaInline'
 import { TC } from '@/lib/community-testi'
 import { TB, type TestiBacheca } from '@/lib/biglietti-bacheca-testi'
 import { useMembro, Segnala, campo, btnPieno, btnVuoto } from '@/components/community/Annunci'
@@ -289,6 +289,7 @@ function FormBiglietti({ verso: versoIniziale, eventi, preferito, lang, t, onChi
   const [nota, setNota] = useState('')
   const [conferma, setConferma] = useState(false)
   const [invio, setInvio] = useState(false); const [err, setErr] = useState(''); const [ok, setOk] = useState(false)
+  const identita = useIdentita()
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onChiudi() }
@@ -404,10 +405,10 @@ function FormBiglietti({ verso: versoIniziale, eventi, preferito, lang, t, onChi
               </label>
             )}
 
-            <ConfermaIdentita lang={lang} />
+            <VerificaInline lang={lang} stato={identita.stato} onCambio={identita.leggi} />
             {err && <p className="font-sans text-[14px] text-primary m-0">{err}</p>}
             <div className="flex flex-wrap gap-2.5">
-              <button type="button" onClick={invia} disabled={!pronto || invio} className={btnPieno}>{f.invia}</button>
+              <button type="button" onClick={invia} disabled={!pronto || invio || !identitaPronta(identita.stato)} className={btnPieno}>{f.invia}</button>
               <button type="button" onClick={onChiudi} className={btnVuoto}>{f.annulla}</button>
             </div>
             <p className="font-sans text-[12.5px] leading-5 text-meta m-0">{t.avvertenza}</p>
