@@ -1,0 +1,105 @@
+import type { Lang } from '@/lib/i18n'
+
+// Testi della candidatura a passi (components/staff/CandidaturaPassi.tsx), 17.11.2026.
+// Una domanda per schermata; Indietro stretto a sinistra, Continua largo a destra.
+
+export type TestiPassi = {
+  chiudi: string; indietro: string; continua: string; inizia: string; invia: string; invio: string; fine: string
+  passo: (n: number, tot: number) => string
+  lavora: string; turno: (ore: number) => string; ciao: (nome: string) => string; ciaoAnonimo: string
+  qRuolo: string
+  qContatti: string; nome: string; cognome: string; cellulare: string; telAiuto: string; telNonValido: string; dove: string; dovePh: string; nascita: string
+  qLingue: string; hLingue: string
+  qCompenso: string; denaro: string; denaroSotto: string; biglietto: string; bigliettoSotto: string; qualeEvento: string
+  qPagamento: string; iban: string; ibanAiuto: string; ibanOk: string; ibanTel: string; ibanKo: string; twint: string
+  qTe: string; hTe: string; esperienza: string; esperienzaPh: string; portfolio: string; messaggio: string; messaggioPh: string
+  controlla: string; tutto: string; rEvento: string; rRuolo: string; rNome: string; rTelefono: string; rLingue: string; rCompenso: string; modifica: string
+  inviata: string; inviataTesto: string; facoltativo: string
+}
+
+export const TESTI_PASSI: Record<Lang, TestiPassi> = {
+  it: {
+    chiudi: 'Chiudi', indietro: 'Indietro', continua: 'Continua', inizia: 'Inizia', invia: 'Invia candidatura', invio: 'Invio…', fine: 'Fatto',
+    passo: (n, tot) => `Passo ${n} di ${tot}`,
+    lavora: 'Lavora a questo evento', turno: ore => `Turno di circa ${ore} ore`,
+    ciao: nome => `Ciao ${nome}, ci vogliono circa due minuti.`, ciaoAnonimo: 'Ci vogliono circa due minuti.',
+    qRuolo: 'Cosa ti piacerebbe fare?',
+    qContatti: 'Come ti contattiamo il giorno dell’evento?', nome: 'Nome', cognome: 'Cognome', cellulare: 'Cellulare',
+    telAiuto: 'Il prefisso +41 c’è già: scrivi il resto del numero.', telNonValido: 'Controlla il numero: in Svizzera sono 9 cifre dopo il prefisso.',
+    dove: 'Dove abiti', dovePh: 'es. Zurigo', nascita: 'Data di nascita',
+    qLingue: 'Che lingue parli?', hLingue: 'Tocca tutte quelle che usi senza problemi con il pubblico.',
+    qCompenso: 'Come preferisci essere ricompensato?', denaro: 'Compenso in denaro', denaroSotto: 'Pagato dopo l’evento sul tuo conto. Le condizioni arrivano per email alla conferma.',
+    biglietto: 'Biglietto omaggio', bigliettoSotto: 'Per un concerto a scelta, dopo alcuni turni di lavoro.', qualeEvento: 'Per quale concerto vuoi il biglietto?',
+    qPagamento: 'Dove ti versiamo il compenso?', iban: 'IBAN', ibanAiuto: 'Lo trovi nell’app della tua banca, alla voce Conto. In Svizzera inizia con CH e ha 21 caratteri.',
+    ibanOk: 'IBAN corretto', ibanTel: 'Questo sembra un numero di telefono: per TWINT c’è il campo qui sotto.', ibanKo: 'Le cifre non tornano: controlla di averlo copiato per intero.',
+    twint: 'TWINT',
+    qTe: 'Raccontaci qualcosa di te', hTe: 'Tutto facoltativo, ma ci aiuta a scegliere.', esperienza: 'Esperienza', esperienzaPh: 'Eventi, fiere, fotografia, social…',
+    portfolio: 'Portfolio o Instagram (link)', messaggio: 'Messaggio per noi', messaggioPh: 'Perché ti piacerebbe esserci?',
+    controlla: 'Controlla prima di inviare', tutto: 'È tutto giusto?', rEvento: 'Evento', rRuolo: 'Ruolo', rNome: 'Nome', rTelefono: 'Cellulare', rLingue: 'Lingue', rCompenso: 'Compenso', modifica: 'Modifica',
+    inviata: 'Candidatura inviata', inviataTesto: 'Lo stato della candidatura lo trovi sempre su questa pagina. Se vieni confermato ti scriviamo per email con orario, ritrovo e dresscode.',
+    facoltativo: 'facoltativo',
+  },
+  de: {
+    chiudi: 'Schliessen', indietro: 'Zurück', continua: 'Weiter', inizia: 'Los geht’s', invia: 'Bewerbung senden', invio: 'Wird gesendet…', fine: 'Fertig',
+    passo: (n, tot) => `Schritt ${n} von ${tot}`,
+    lavora: 'Arbeite an diesem Event', turno: ore => `Schicht von etwa ${ore} Stunden`,
+    ciao: nome => `Hallo ${nome}, das dauert etwa zwei Minuten.`, ciaoAnonimo: 'Das dauert etwa zwei Minuten.',
+    qRuolo: 'Was möchtest du machen?',
+    qContatti: 'Wie erreichen wir dich am Eventtag?', nome: 'Vorname', cognome: 'Nachname', cellulare: 'Handy',
+    telAiuto: 'Die Vorwahl +41 ist schon da: Gib den Rest der Nummer ein.', telNonValido: 'Prüfe die Nummer: In der Schweiz sind es 9 Ziffern nach der Vorwahl.',
+    dove: 'Wohnort', dovePh: 'z. B. Zürich', nascita: 'Geburtsdatum',
+    qLingue: 'Welche Sprachen sprichst du?', hLingue: 'Tippe alle an, die du mit dem Publikum problemlos sprichst.',
+    qCompenso: 'Wie möchtest du entschädigt werden?', denaro: 'Bezahlung', denaroSotto: 'Nach dem Event auf dein Konto. Die Bedingungen erhältst du per E-Mail mit der Bestätigung.',
+    biglietto: 'Gratisticket', bigliettoSotto: 'Für ein Konzert deiner Wahl, nach einigen Schichten.', qualeEvento: 'Für welches Konzert möchtest du das Ticket?',
+    qPagamento: 'Wohin dürfen wir dir die Bezahlung überweisen?', iban: 'IBAN', ibanAiuto: 'Du findest sie in der App deiner Bank unter Konto. In der Schweiz beginnt sie mit CH und hat 21 Zeichen.',
+    ibanOk: 'IBAN korrekt', ibanTel: 'Das sieht nach einer Telefonnummer aus: Für TWINT gibt es das Feld unten.', ibanKo: 'Die Ziffern stimmen nicht: Prüfe, ob du sie vollständig kopiert hast.',
+    twint: 'TWINT',
+    qTe: 'Erzähl uns etwas über dich', hTe: 'Alles freiwillig, aber es hilft uns bei der Auswahl.', esperienza: 'Erfahrung', esperienzaPh: 'Events, Messen, Fotografie, Social Media…',
+    portfolio: 'Portfolio oder Instagram (Link)', messaggio: 'Nachricht an uns', messaggioPh: 'Warum möchtest du dabei sein?',
+    controlla: 'Vor dem Senden prüfen', tutto: 'Stimmt alles?', rEvento: 'Event', rRuolo: 'Rolle', rNome: 'Name', rTelefono: 'Handy', rLingue: 'Sprachen', rCompenso: 'Entschädigung', modifica: 'Ändern',
+    inviata: 'Bewerbung gesendet', inviataTesto: 'Den Stand deiner Bewerbung siehst du immer auf dieser Seite. Wenn du dabei bist, schreiben wir dir per E-Mail mit Zeit, Treffpunkt und Dresscode.',
+    facoltativo: 'optional',
+  },
+  fr: {
+    chiudi: 'Fermer', indietro: 'Retour', continua: 'Continuer', inizia: 'Commencer', invia: 'Envoyer la candidature', invio: 'Envoi…', fine: 'Terminé',
+    passo: (n, tot) => `Étape ${n} sur ${tot}`,
+    lavora: 'Travaillez à cet événement', turno: ore => `Service d’environ ${ore} heures`,
+    ciao: nome => `Bonjour ${nome}, cela prend environ deux minutes.`, ciaoAnonimo: 'Cela prend environ deux minutes.',
+    qRuolo: 'Qu’aimeriez-vous faire ?',
+    qContatti: 'Comment vous joindre le jour de l’événement ?', nome: 'Prénom', cognome: 'Nom', cellulare: 'Portable',
+    telAiuto: 'L’indicatif +41 est déjà là : tapez la suite du numéro.', telNonValido: 'Vérifiez le numéro : en Suisse il y a 9 chiffres après l’indicatif.',
+    dove: 'Lieu de résidence', dovePh: 'p. ex. Lausanne', nascita: 'Date de naissance',
+    qLingue: 'Quelles langues parlez-vous ?', hLingue: 'Touchez toutes celles que vous parlez sans difficulté avec le public.',
+    qCompenso: 'Quelle rémunération préférez-vous ?', denaro: 'Rémunération', denaroSotto: 'Versée sur votre compte après l’événement. Les conditions arrivent par e-mail avec la confirmation.',
+    biglietto: 'Billet offert', bigliettoSotto: 'Pour un concert au choix, après quelques services.', qualeEvento: 'Pour quel concert voulez-vous le billet ?',
+    qPagamento: 'Où vous verser la rémunération ?', iban: 'IBAN', ibanAiuto: 'Vous le trouvez dans l’app de votre banque, sous Compte. En Suisse il commence par CH et compte 21 caractères.',
+    ibanOk: 'IBAN correct', ibanTel: 'Cela ressemble à un numéro de téléphone : pour TWINT il y a le champ ci-dessous.', ibanKo: 'Les chiffres ne correspondent pas : vérifiez de l’avoir copié en entier.',
+    twint: 'TWINT',
+    qTe: 'Parlez-nous un peu de vous', hTe: 'Tout est facultatif, mais cela nous aide à choisir.', esperienza: 'Expérience', esperienzaPh: 'Événements, salons, photographie, réseaux sociaux…',
+    portfolio: 'Portfolio ou Instagram (lien)', messaggio: 'Message pour nous', messaggioPh: 'Pourquoi aimeriez-vous être de la partie ?',
+    controlla: 'Vérifiez avant d’envoyer', tutto: 'Tout est correct ?', rEvento: 'Événement', rRuolo: 'Rôle', rNome: 'Nom', rTelefono: 'Portable', rLingue: 'Langues', rCompenso: 'Rémunération', modifica: 'Modifier',
+    inviata: 'Candidature envoyée', inviataTesto: 'Vous trouvez toujours l’état de votre candidature sur cette page. Si vous êtes retenu, nous vous écrivons par e-mail avec horaire, point de rendez-vous et dresscode.',
+    facoltativo: 'facultatif',
+  },
+  en: {
+    chiudi: 'Close', indietro: 'Back', continua: 'Continue', inizia: 'Start', invia: 'Send application', invio: 'Sending…', fine: 'Done',
+    passo: (n, tot) => `Step ${n} of ${tot}`,
+    lavora: 'Work at this event', turno: ore => `Shift of about ${ore} hours`,
+    ciao: nome => `Hi ${nome}, this takes about two minutes.`, ciaoAnonimo: 'This takes about two minutes.',
+    qRuolo: 'What would you like to do?',
+    qContatti: 'How do we reach you on the day?', nome: 'First name', cognome: 'Last name', cellulare: 'Mobile',
+    telAiuto: 'The +41 prefix is already there: type the rest of the number.', telNonValido: 'Check the number: in Switzerland there are 9 digits after the prefix.',
+    dove: 'Where you live', dovePh: 'e.g. Zurich', nascita: 'Date of birth',
+    qLingue: 'Which languages do you speak?', hLingue: 'Tap every language you can use with the public.',
+    qCompenso: 'How would you like to be rewarded?', denaro: 'Paid shift', denaroSotto: 'Paid to your account after the event. You get the terms by email with the confirmation.',
+    biglietto: 'Free ticket', bigliettoSotto: 'For a concert of your choice, after a few shifts.', qualeEvento: 'Which concert would you like the ticket for?',
+    qPagamento: 'Where should we pay you?', iban: 'IBAN', ibanAiuto: 'You find it in your banking app, under Account. In Switzerland it starts with CH and has 21 characters.',
+    ibanOk: 'IBAN correct', ibanTel: 'This looks like a phone number: TWINT has its own field below.', ibanKo: 'The digits don’t add up: check you copied all of it.',
+    twint: 'TWINT',
+    qTe: 'Tell us a bit about yourself', hTe: 'All optional, but it helps us choose.', esperienza: 'Experience', esperienzaPh: 'Events, trade fairs, photography, social media…',
+    portfolio: 'Portfolio or Instagram (link)', messaggio: 'Message for us', messaggioPh: 'Why would you like to be there?',
+    controlla: 'Check before sending', tutto: 'Is everything right?', rEvento: 'Event', rRuolo: 'Role', rNome: 'Name', rTelefono: 'Mobile', rLingue: 'Languages', rCompenso: 'Reward', modifica: 'Edit',
+    inviata: 'Application sent', inviataTesto: 'You can always see the status of your application on this page. If you are picked, we email you with time, meeting point and dress code.',
+    facoltativo: 'optional',
+  },
+}

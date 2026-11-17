@@ -5,6 +5,8 @@ import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { imgW } from '@/lib/img'
 import type { Lang } from '@/lib/i18n'
 import { TESTI_LAVORA, STATO_L, LINGUE_L, RUOLI_L, type TestiLavora } from './testi'
+import { ibanValido, ibanAGruppi, ibanCoperto, formattaTel, suInputTel, telVuoto } from './dati-contatto'
+import CandidaturaPassi, { type InvioPassi } from './CandidaturaPassi'
 
 // «Lavora con noi agli eventi»: stand, flyer, foto, interviste. Il membro del sito compila
 // una volta il profilo e si candida ai singoli eventi, scegliendo il compenso in denaro
@@ -27,21 +29,7 @@ const dataIt = (d?: string | null) => d ? d.slice(0, 10).split('-').reverse().jo
 const quando = (e: Ev) => [dataIt(e.date), e.orario?.slice(0, 5)].filter(Boolean).join(', ')
 const dove = (e: Ev) => [e.location, e.venue].filter(Boolean).join(' · ')
 const accedi = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
-// IBAN e TWINT in due campi (17.11.2026): con un solo campo «IBAN o TWINT» c'era chi metteva il
-// telefono credendo di aver dato l'IBAN. L'IBAN si controlla qui (modulo 97) e di nuovo nell'API.
-// solo lettere e cifre: anche gli spazi invisibili copiati dall'app della banca e «IBAN» davanti
-const ibanPulito = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^IBAN/, '')
-// nel riepilogo: paese, controllo e ultime 4 cifre (CH23 •••• 8664)
-const ibanCoperto = (v: string) => { const s = ibanPulito(v); return `${s.slice(0, 4)} •••• ${s.slice(-4)}` }
-function ibanValido(v: string) {
-  const s = ibanPulito(v)
-  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false
-  if ((s.startsWith('CH') || s.startsWith('LI')) && s.length !== 21) return false
-  let resto = 0
-  for (const c of (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, x => String(x.charCodeAt(0) - 55))) resto = (resto * 10 + Number(c)) % 97
-  return resto === 1
-}
-const ibanAGruppi = (v: string) => ibanPulito(v).replace(/(.{4})/g, '$1 ').trim()
+// IBAN e telefono: regole comuni in ./dati-contatto.ts (anche per la candidatura a passi)
 const campo = 'w-full h-11 border border-line rounded-[12px] px-3.5 bg-[#f4f2ed] dark:bg-white/5 text-ink text-[16px] focus:outline-none focus:border-ink focus:bg-card'
 const etichetta = 'block text-[11.5px] font-bold uppercase tracking-[.08em] text-meta mb-1.5'
 const bottone = 'inline-flex items-center justify-center h-[42px] rounded-full bg-primary text-white font-sans font-bold text-[14.5px] px-5 disabled:opacity-50 hover:brightness-95'
@@ -54,6 +42,10 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
   const [dati, setDati] = useState<Dati | null>(null)
   const [errore, setErrore] = useState('')
   const [modificaProfilo, setModificaProfilo] = useState(false)
+  // candidatura a passi (17.11.2026): evento aperto; e quello scelto prima di accedere,
+  // che si apre da solo appena la persona ha creato l'account o ha fatto l'accesso
+  const [aperto, setAperto] = useState<string | null>(null)
+  const [inAttesa, setInAttesa] = useState<string | null>(null)
 
   const carica = useCallback(async () => {
     const m = leggiMembro()
@@ -85,6 +77,18 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
     if (!r.ok) throw new Error(j.error || t.nonRiuscita)
     await carica()
     return j
+  }
+
+  useEffect(() => {
+    if (membro && inAttesa && dati) { setAperto(inAttesa); setInAttesa(null) }
+  }, [membro, inAttesa, dati])
+  function candidati(id: string) {
+    if (leggiMembro()) setAperto(id)
+    else { setInAttesa(id); accedi('registra') }
+  }
+  async function inviaPassi(id: string, d: InvioPassi) {
+    await chiama('PUT', d.profilo)
+    await chiama('POST', { event_id: id, ...d.candidatura })
   }
 
   const ore = dati?.oreTurno ?? 2
@@ -225,16 +229,23 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
           : (
             <div className="space-y-3">
               {dati.eventi.map(e => (
-                <EventoAperto key={e.id} t={t} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli} biglietti={dati.biglietti}
+                <EventoAperto key={e.id} t={t} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli}
                   gia={candidature.find(c => c.event_id === e.id && c.stato !== 'ritirata')}
-                  puo={!!membro && !!profilo}
-                  senzaIban={!!profilo && !profilo.iban} onAggiungiIban={() => { setModificaProfilo(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
-                  onCandidati={b => chiama('POST', { event_id: e.id, ...b })} />
+                  onCandidati={() => candidati(e.id)} />
               ))}
             </div>
           )}
       </section>
       </div>
+      {aperto && dati && (() => {
+        const ev = dati.eventi.find(x => x.id === aperto)
+        if (!ev) return null
+        return (
+          <CandidaturaPassi lang={lang} ev={ev} ruoli={ev.staff_tipi?.length ? ev.staff_tipi : dati.ruoli} biglietti={dati.biglietti}
+            profilo={profilo ? { ...vuoto, ...nonNulli(profilo) } : null} nomeAccount={membro?.nome || ''} ore={ore}
+            onInvia={d => inviaPassi(ev.id, d)} onChiudi={() => setAperto(null)} />
+        )
+      })()}
     </div>
   )
 }
@@ -290,10 +301,10 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
       <div className="grid sm:grid-cols-2 gap-x-3 gap-y-3">
         <label><span className={etichetta}>{t.nome}</span><input required value={p.nome} onChange={e => set('nome', e.target.value)} className={campo} /></label>
         <label><span className={etichetta}>{t.cognome}</span><input required value={p.cognome} onChange={e => set('cognome', e.target.value)} className={campo} /></label>
-        <label><span className={etichetta}>{t.telefono}</span><input required type="tel" value={p.telefono} onChange={e => set('telefono', e.target.value)} className={campo} /></label>
+        <label><span className={etichetta}>{t.telefono}</span><input required type="tel" inputMode="tel" autoComplete="tel" value={p.telefono || '+41 '} onChange={e => set('telefono', suInputTel(e.target.value, p.telefono || '+41 '))} onBlur={e => set('telefono', telVuoto(e.target.value) ? '' : formattaTel(e.target.value))} className={campo} /></label>
         <label><span className={etichetta}>{t.dove}</span><input value={p.citta} onChange={e => set('citta', e.target.value)} placeholder={t.dovePh} className={campo} /></label>
         <label><span className={etichetta}>{t.nascita}</span><input type="date" value={p.data_nascita} onChange={e => set('data_nascita', e.target.value)} className={campo} /></label>
-        <label><span className={etichetta}>{t.twint}</span><input type="tel" value={p.twint} onChange={e => set('twint', e.target.value)} placeholder="079 123 45 67" className={campo} /></label>
+        <label><span className={etichetta}>{t.twint}</span><input type="tel" inputMode="tel" value={p.twint} onChange={e => { const v = e.target.value; set('twint', v.trim() ? suInputTel(v, p.twint) : '') }} onBlur={e => set('twint', telVuoto(e.target.value) ? '' : formattaTel(e.target.value))} placeholder="+41 79 123 45 67" className={campo} /></label>
         <label className="sm:col-span-2"><span className={etichetta}>{t.iban}</span>
           <input value={p.iban} onChange={e => set('iban', e.target.value)} onBlur={e => ibanValido(e.target.value) && set('iban', ibanAGruppi(e.target.value))}
             placeholder="CH00 0000 0000 0000 0000 0" autoComplete="off" spellCheck={false} className={`${campo} font-mono`} />
@@ -331,25 +342,10 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
   )
 }
 
-function EventoAperto({ t, STATO, ruoloL, ev, ruoli, biglietti, gia, puo, onCandidati, senzaIban, onAggiungiIban }: {
+function EventoAperto({ t, STATO, ruoloL, ev, ruoli, gia, onCandidati }: {
   t: TestiLavora; STATO: Record<string, string>; ruoloL: (r: string) => string
-  ev: Ev; ruoli: string[]; biglietti: Ev[]; gia?: Cand; puo: boolean; senzaIban?: boolean; onAggiungiIban?: () => void
-  onCandidati: (b: { ruolo: string; compenso: 'denaro' | 'biglietto'; biglietto_event_id?: string; messaggio?: string }) => Promise<unknown>
+  ev: Ev; ruoli: string[]; gia?: Cand; onCandidati: () => void
 }) {
-  const [apri, setApri] = useState(false)
-  const [ruolo, setRuolo] = useState(ruoli[0] || '')
-  const [compenso, setCompenso] = useState<'denaro' | 'biglietto'>('denaro')
-  const [biglietto, setBiglietto] = useState(biglietti[0]?.id || '')
-  const [messaggio, setMessaggio] = useState('')
-  const [invio, setInvio] = useState(false)
-  const [esito, setEsito] = useState('')
-  async function invia(e: FormEvent) {
-    e.preventDefault(); setEsito(''); setInvio(true)
-    try {
-      await onCandidati({ ruolo, compenso, biglietto_event_id: compenso === 'biglietto' ? biglietto : undefined, messaggio: messaggio || undefined })
-      setApri(false)
-    } catch (x) { setEsito((x as Error).message) } finally { setInvio(false) }
-  }
   return (
     <div className="rounded-[18px] border border-line bg-card p-3.5 sm:p-4 flex gap-3.5 hover:border-ink transition-colors">
       {ev.poster_url && (
@@ -362,38 +358,7 @@ function EventoAperto({ t, STATO, ruoloL, ev, ruoli, biglietti, gia, puo, onCand
         <div className="text-meta text-[13px] mt-1">{t.cerchiamo}{ruoli.map(ruoloL).join(', ')}</div>
         {ev.staff_biglietto_turni ? <div className="text-corpo text-[14px]">{t.bigliettoEvento(ev.staff_biglietto_turni)}</div> : null}
         {gia ? <p className="mt-2 text-[14px] font-semibold text-ink">{t.giaCandidato}{STATO[gia.stato] ?? gia.stato}</p>
-          : !apri ? (
-            <button type="button" className={`${bottone} mt-3`} onClick={() => puo ? setApri(true) : (leggiMembro() ? window.scrollTo({ top: 0, behavior: 'smooth' }) : accedi('registra'))}>{t.candidati}</button>
-          ) : (
-            <form onSubmit={invia} className="mt-3 space-y-3">
-              <label className="block"><span className={etichetta}>{t.ruolo}</span>
-                <select value={ruolo} onChange={e => setRuolo(e.target.value)} className={campo}>{ruoli.map(r => <option key={r} value={r}>{ruoloL(r)}</option>)}</select>
-              </label>
-              <fieldset>
-                <span className={etichetta}>{t.compenso}</span>
-                <label className="flex items-center gap-2 text-[15px] text-ink"><input type="radio" checked={compenso === 'denaro'} onChange={() => setCompenso('denaro')} /> {t.denaroOpz}</label>
-                {biglietti.length > 0 && <label className="flex items-center gap-2 text-[15px] text-ink"><input type="radio" checked={compenso === 'biglietto'} onChange={() => setCompenso('biglietto')} /> {t.bigliettoOpz}</label>}
-              </fieldset>
-              {compenso === 'biglietto' && (
-                <label className="block"><span className={etichetta}>{t.qualeEvento}</span>
-                  <select value={biglietto} onChange={e => setBiglietto(e.target.value)} className={campo}>
-                    {biglietti.map(b => <option key={b.id} value={b.id}>{b.title} · {dataIt(b.date)} · {b.location}: {b.staff_biglietto_turni} {t.turni(b.staff_biglietto_turni ?? 0)}{b.staff_biglietto_valore ? ` ${t.valore(b.staff_biglietto_valore)}` : ''}</option>)}
-                  </select>
-                  <span className="block text-corpo text-[13px] mt-1">{t.ogniTurno}</span>
-                </label>
-              )}
-              {compenso === 'denaro' && senzaIban && (
-                <p className="text-[14px] text-ink rounded-[12px] bg-primary/10 px-3 py-2">{t.ibanPerCompenso}{' '}
-                  <button type="button" onClick={onAggiungiIban} className="font-semibold underline">{t.ibanAggiungi}</button></p>
-              )}
-              <label className="block"><span className={etichetta}>{t.messaggio}</span><textarea rows={2} value={messaggio} onChange={e => setMessaggio(e.target.value)} className={campo} /></label>
-              {esito && <p className="text-red-600 text-[14px]">{esito}</p>}
-              <div className="flex gap-3 items-center">
-                <button type="submit" disabled={invio || !ruolo || (compenso === 'biglietto' && !biglietto)} className={bottone}>{invio ? t.invio : t.inviaCand}</button>
-                <button type="button" onClick={() => setApri(false)} className="text-[14px] underline text-corpo">{t.annulla}</button>
-              </div>
-            </form>
-          )}
+          : <button type="button" className={`${bottone} mt-3`} onClick={onCandidati}>{t.candidati}</button>}
       </div>
     </div>
   )
