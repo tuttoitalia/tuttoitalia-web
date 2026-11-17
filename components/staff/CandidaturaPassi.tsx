@@ -261,7 +261,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
               <span className="relative block">
                 <input value={p.iban} onChange={e => set('iban', e.target.value)} onBlur={e => ibanValido(e.target.value) && set('iban', ibanAGruppi(e.target.value))}
                   placeholder="CH00 0000 0000 0000 0000 0" autoComplete="off" spellCheck={false} aria-invalid={!!p.iban.trim() && !ibanOk}
-                  className={`${campo} font-mono pr-16 ${ibanOk ? '!border-[#0b6e3c]' : p.iban.trim() && (sembraTelefono(p.iban) || ibanPulito(p.iban).length >= 21) ? '!border-primary' : ''}`} />
+                  className={`${campo} tabular-nums pr-16 ${ibanOk ? '!border-[#0b6e3c]' : p.iban.trim() && (sembraTelefono(p.iban) || ibanPulito(p.iban).length >= 21) ? '!border-primary' : ''}`} />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[12px] font-bold tabular-nums">
                   {ibanOk ? <span className="text-[#0b6e3c] dark:text-[#5cc98f]">OK</span> : p.iban.trim() ? <span className="text-meta">{ibanPulito(p.iban).length}/21</span> : null}
                 </span>
@@ -298,7 +298,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
               ] as [string, string, Passo | null][]).map(([k, v, dest], n) => (
                 <div key={n} className="flex items-start gap-3 px-4 py-3">
                   <dt className="text-corpo w-[96px] shrink-0">{k}</dt>
-                  <dd className={`flex-1 min-w-0 text-ink font-semibold break-words ${k === t.iban ? 'font-mono font-medium' : ''}`}>{v}</dd>
+                  <dd className={`flex-1 min-w-0 text-ink font-semibold break-words ${k === t.iban ? 'tabular-nums' : ''}`}>{v}</dd>
                   {dest && <button type="button" onClick={() => vaiA(dest)} className="text-[13px] underline text-corpo shrink-0">{t.modifica}</button>}
                 </div>
               ))}
