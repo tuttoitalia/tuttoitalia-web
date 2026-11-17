@@ -9,6 +9,7 @@ export type TestiPassi = {
   lavora: string; turno: (ore: number) => string; ciao: (nome: string) => string; ciaoAnonimo: string
   qRuolo: string
   qContatti: string; nome: string; cognome: string; cellulare: string; telAiuto: string; telNonValido: string; dove: string; dovePh: string; nascita: string
+  qFoto: string; hFoto: string; fotoAggiungi: string; fotoCarico: string; fotoPrincipale: string; fotoTogli: string; fotoErr: string; rFoto: string
   qLingue: string; hLingue: string
   qCompenso: string; denaro: string; denaroSotto: string; biglietto: string; bigliettoSotto: string; qualeEvento: string
   qPagamento: string; iban: string; ibanAiuto: string; ibanOk: string; ibanTel: string; ibanKo: string; twint: string
@@ -27,6 +28,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qContatti: 'Come ti contattiamo il giorno dell’evento?', nome: 'Nome', cognome: 'Cognome', cellulare: 'Cellulare',
     telAiuto: 'Il prefisso +41 c’è già: scrivi il resto del numero.', telNonValido: 'Controlla il numero: in Svizzera sono 9 cifre dopo il prefisso.',
     dove: 'Dove abiti', dovePh: 'es. Zurigo', nascita: 'Data di nascita',
+    qFoto: 'Carica qualche foto di te', hFoto: 'Almeno una, dove ti si vede bene in viso. Ci servono per conoscerti prima dell’evento. Puoi caricarne fino a sei.', fotoAggiungi: 'Aggiungi foto', fotoCarico: 'Caricamento…', fotoPrincipale: 'Principale', fotoTogli: 'Togli la foto', fotoErr: 'Questa foto non si è caricata, riprova con un’altra.', rFoto: 'Foto',
     qLingue: 'Che lingue parli?', hLingue: 'Tocca tutte quelle che usi senza problemi con il pubblico.',
     qCompenso: 'Come preferisci essere ricompensato?', denaro: 'Compenso in denaro', denaroSotto: 'Pagato dopo l’evento sul tuo conto. Le condizioni arrivano per email alla conferma.',
     biglietto: 'Biglietto omaggio', bigliettoSotto: 'Per un concerto a scelta, dopo alcuni turni di lavoro.', qualeEvento: 'Per quale concerto vuoi il biglietto?',
@@ -48,6 +50,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qContatti: 'Wie erreichen wir dich am Eventtag?', nome: 'Vorname', cognome: 'Nachname', cellulare: 'Handy',
     telAiuto: 'Die Vorwahl +41 ist schon da: Gib den Rest der Nummer ein.', telNonValido: 'Prüfe die Nummer: In der Schweiz sind es 9 Ziffern nach der Vorwahl.',
     dove: 'Wohnort', dovePh: 'z. B. Zürich', nascita: 'Geburtsdatum',
+    qFoto: 'Lade ein paar Fotos von dir hoch', hFoto: 'Mindestens eins, auf dem man dein Gesicht gut sieht. So lernen wir dich vor dem Event kennen. Du kannst bis zu sechs hochladen.', fotoAggiungi: 'Foto hinzufügen', fotoCarico: 'Wird hochgeladen…', fotoPrincipale: 'Hauptfoto', fotoTogli: 'Foto entfernen', fotoErr: 'Dieses Foto wurde nicht hochgeladen, versuch es mit einem anderen.', rFoto: 'Fotos',
     qLingue: 'Welche Sprachen sprichst du?', hLingue: 'Tippe alle an, die du mit dem Publikum problemlos sprichst.',
     qCompenso: 'Wie möchtest du entschädigt werden?', denaro: 'Bezahlung', denaroSotto: 'Nach dem Event auf dein Konto. Die Bedingungen erhältst du per E-Mail mit der Bestätigung.',
     biglietto: 'Gratisticket', bigliettoSotto: 'Für ein Konzert deiner Wahl, nach einigen Schichten.', qualeEvento: 'Für welches Konzert möchtest du das Ticket?',
@@ -69,6 +72,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qContatti: 'Comment vous joindre le jour de l’événement ?', nome: 'Prénom', cognome: 'Nom', cellulare: 'Portable',
     telAiuto: 'L’indicatif +41 est déjà là : tapez la suite du numéro.', telNonValido: 'Vérifiez le numéro : en Suisse il y a 9 chiffres après l’indicatif.',
     dove: 'Lieu de résidence', dovePh: 'p. ex. Lausanne', nascita: 'Date de naissance',
+    qFoto: 'Ajoutez quelques photos de vous', hFoto: 'Au moins une, où l’on voit bien votre visage. Elles nous aident à vous connaître avant l’événement. Jusqu’à six photos.', fotoAggiungi: 'Ajouter une photo', fotoCarico: 'Envoi…', fotoPrincipale: 'Principale', fotoTogli: 'Retirer la photo', fotoErr: 'Cette photo n’a pas pu être envoyée, essayez-en une autre.', rFoto: 'Photos',
     qLingue: 'Quelles langues parlez-vous ?', hLingue: 'Touchez toutes celles que vous parlez sans difficulté avec le public.',
     qCompenso: 'Quelle rémunération préférez-vous ?', denaro: 'Rémunération', denaroSotto: 'Versée sur votre compte après l’événement. Les conditions arrivent par e-mail avec la confirmation.',
     biglietto: 'Billet offert', bigliettoSotto: 'Pour un concert au choix, après quelques services.', qualeEvento: 'Pour quel concert voulez-vous le billet ?',
@@ -90,6 +94,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qContatti: 'How do we reach you on the day?', nome: 'First name', cognome: 'Last name', cellulare: 'Mobile',
     telAiuto: 'The +41 prefix is already there: type the rest of the number.', telNonValido: 'Check the number: in Switzerland there are 9 digits after the prefix.',
     dove: 'Where you live', dovePh: 'e.g. Zurich', nascita: 'Date of birth',
+    qFoto: 'Upload a few photos of yourself', hFoto: 'At least one where your face is clearly visible. They help us get to know you before the event. You can upload up to six.', fotoAggiungi: 'Add photo', fotoCarico: 'Uploading…', fotoPrincipale: 'Main', fotoTogli: 'Remove photo', fotoErr: 'This photo did not upload, please try another one.', rFoto: 'Photos',
     qLingue: 'Which languages do you speak?', hLingue: 'Tap every language you can use with the public.',
     qCompenso: 'How would you like to be rewarded?', denaro: 'Paid shift', denaroSotto: 'Paid to your account after the event. You get the terms by email with the confirmation.',
     biglietto: 'Free ticket', bigliettoSotto: 'For a concert of your choice, after a few shifts.', qualeEvento: 'Which concert would you like the ticket for?',

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { imgW } from '@/lib/img'
+import { caricaFoto } from '@/lib/community'
 import { TESTI_PASSI } from './testi-passi'
 import { LINGUE_L, RUOLI_L } from './testi'
 import { formattaTel, telCompleto, telVuoto, suInputTel, ibanPulito, ibanValido, ibanAGruppi, sembraTelefono } from './dati-contatto'
@@ -17,6 +18,8 @@ export type EvPassi = { id: string; title: string; date: string | null; orario: 
 export type ProfiloPassi = {
   nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]
   esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string
+  // foto della persona (17.11.2026): almeno una, al massimo MAX_FOTO; vanno in community/staff/<id>
+  foto: string[]
 }
 export type InvioPassi = {
   profilo: ProfiloPassi
@@ -25,7 +28,8 @@ export type InvioPassi = {
 
 const LINGUE = ['Italiano', 'Tedesco', 'Francese', 'Inglese', 'Spagnolo']
 const DATA_L: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en-GB' }
-type Passo = 'intro' | 'ruolo' | 'contatti' | 'lingue' | 'compenso' | 'pagamento' | 'te' | 'riepilogo' | 'fatto'
+const MAX_FOTO = 6
+type Passo = 'intro' | 'ruolo' | 'contatti' | 'foto' | 'lingue' | 'compenso' | 'pagamento' | 'te' | 'riepilogo' | 'fatto'
 
 export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, nomeAccount, ore, onInvia, onChiudi }: {
   lang: Lang; ev: EvPassi; ruoli: string[]; biglietti: EvPassi[]; profilo: ProfiloPassi | null; nomeAccount: string; ore: number
@@ -40,6 +44,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     ruoli: profilo?.ruoli || [], lingue: profilo?.lingue?.length ? profilo.lingue : ['Italiano'],
     esperienza: profilo?.esperienza || '', portfolio_url: profilo?.portfolio_url || '', pagamento: profilo?.pagamento || '',
     iban: profilo?.iban ? ibanAGruppi(profilo.iban) : '', twint: profilo?.twint || '',
+    foto: profilo?.foto || [],
   }))
   const set = <K extends keyof ProfiloPassi>(k: K, v: ProfiloPassi[K]) => setP(x => ({ ...x, [k]: v }))
   const [ruolo, setRuolo] = useState(ruoli.length === 1 ? ruoli[0] : '')
@@ -50,8 +55,21 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
   const [invio, setInvio] = useState(false)
   const [err, setErr] = useState('')
   const corpo = useRef<HTMLDivElement>(null)
+  const sceltaFoto = useRef<HTMLInputElement>(null)
+  const [caricoFoto, setCaricoFoto] = useState(0)
+  async function aggiungiFoto(files: FileList | null) {
+    const lista = [...(files || [])].slice(0, MAX_FOTO - p.foto.length)
+    if (sceltaFoto.current) sceltaFoto.current.value = ''
+    if (!lista.length) return
+    setErr(''); setCaricoFoto(lista.length)
+    for (const f of lista) {
+      try { const url = await caricaFoto(f, 'staff'); setP(x => ({ ...x, foto: [...x.foto, url].slice(0, MAX_FOTO) })) }
+      catch { setErr(t.fotoErr) }
+      setCaricoFoto(n => n - 1)
+    }
+  }
 
-  const passi = useMemo<Passo[]>(() => ['intro', 'ruolo', 'contatti', 'lingue', 'compenso', ...(compenso === 'denaro' ? ['pagamento' as Passo] : []), 'te', 'riepilogo', 'fatto'], [compenso])
+  const passi = useMemo<Passo[]>(() => ['intro', 'ruolo', 'contatti', 'foto', 'lingue', 'compenso', ...(compenso === 'denaro' ? ['pagamento' as Passo] : []), 'te', 'riepilogo', 'fatto'], [compenso])
   const numerati = passi.filter(x => !['intro', 'riepilogo', 'fatto'].includes(x))
   const passo = passi[i]
   const nPasso = numerati.indexOf(passo) + 1
@@ -70,6 +88,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
   const puoContinuare = (() => {
     if (passo === 'ruolo') return !!ruolo
     if (passo === 'contatti') return !!p.nome.trim() && !!p.cognome.trim() && telCompleto(p.telefono)
+    if (passo === 'foto') return p.foto.length > 0 && !caricoFoto
     if (passo === 'lingue') return p.lingue.length > 0
     if (passo === 'compenso') return compenso === 'denaro' || !!biglietto
     if (passo === 'pagamento') return ibanOk
@@ -173,6 +192,34 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
             </div>
           </>}
 
+          {passo === 'foto' && <>
+            <span className={occhiello}>{t.passo(nPasso, numerati.length)}</span>
+            <h2 className={titolo}>{t.qFoto}</h2>
+            <p className="text-corpo text-[15px]">{t.hFoto}</p>
+            <div className="grid grid-cols-3 gap-2.5">
+              {p.foto.map((u, n) => (
+                <div key={u} className="relative aspect-[3/4] rounded-[14px] overflow-hidden bg-line">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={u} alt="" className="w-full h-full object-cover" />
+                  {n === 0 && <span className="absolute left-1.5 bottom-1.5 rounded-full bg-ink text-card text-[11px] font-bold px-2 py-0.5">{t.fotoPrincipale}</span>}
+                  <button type="button" onClick={() => set('foto', p.foto.filter(x => x !== u))} aria-label={t.fotoTogli}
+                    className="absolute right-1.5 top-1.5 w-8 h-8 rounded-full bg-black/60 text-white text-[18px] leading-none grid place-items-center">×</button>
+                </div>
+              ))}
+              {Array.from({ length: caricoFoto }).map((_, n) => (
+                <div key={`c${n}`} className="aspect-[3/4] rounded-[14px] bg-line animate-pulse grid place-items-center text-[13px] text-corpo">{t.fotoCarico}</div>
+              ))}
+              {p.foto.length + caricoFoto < MAX_FOTO && (
+                <button type="button" onClick={() => sceltaFoto.current?.click()}
+                  className="aspect-[3/4] rounded-[14px] border-[1.5px] border-dashed border-line hover:border-ink/50 grid place-items-center text-center text-ink px-2">
+                  <span><span className="block text-[28px] leading-none">+</span><span className="block text-[13.5px] font-semibold mt-1">{t.fotoAggiungi}</span></span>
+                </button>
+              )}
+            </div>
+            <input ref={sceltaFoto} type="file" accept="image/*" multiple className="hidden" onChange={e => aggiungiFoto(e.target.files)} />
+            {err && <p className="text-primary text-[14px]" role="alert">{err}</p>}
+          </>}
+
           {passo === 'lingue' && <>
             <span className={occhiello}>{t.passo(nPasso, numerati.length)}</span>
             <h2 className={titolo}>{t.qLingue}</h2>
@@ -248,6 +295,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 [t.rRuolo, ruoloL(ruolo), 'ruolo'],
                 [t.rNome, `${p.nome} ${p.cognome}`.trim(), 'contatti'],
                 [t.rTelefono, formattaTel(p.telefono), 'contatti'],
+                [t.rFoto, String(p.foto.length), 'foto'],
                 [t.rLingue, p.lingue.map(l => LINGUE_L[lang][l] ?? l).join(', '), 'lingue'],
                 [t.rCompenso, compenso === 'denaro' ? t.denaro : `${t.biglietto}${nomeBig ? `: ${nomeBig}` : ''}`, 'compenso'],
                 ...(compenso === 'denaro' ? [[t.iban, ibanAGruppi(p.iban), 'pagamento'] as [string, string, Passo]] : []),
