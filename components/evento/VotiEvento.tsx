@@ -193,8 +193,11 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
                 className="mt-2.5 w-full rounded-[12px] border border-line bg-card px-3 py-2.5 font-sans text-[16px] text-ink placeholder:text-meta focus:outline-none focus:border-ink" />
               {stato === 'err' && <p role="alert" className="font-sans text-[13px] text-primary mt-1.5">{msg}</p>}
               {stato === 'ok' && <p role="status" className="font-sans text-[13px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] mt-1.5">{t.grazie}</p>}
-              <button type="button" onClick={() => invia('POST')} disabled={stato === 'invio'}
-                className="mt-2.5 w-full h-[42px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] hover:bg-black dark:hover:bg-white disabled:opacity-60">
+              {/* bianco finché non si scelgono le stelle, poi verde (Cirano, 17.11.2026) */}
+              <button type="button" onClick={() => invia('POST')} disabled={stato === 'invio' || !scelta}
+                className={scelta
+                  ? 'mt-2.5 w-full h-[42px] rounded-full bg-ink text-[rgb(var(--bg))] font-sans font-bold text-[14px] hover:bg-black dark:hover:bg-white disabled:opacity-60'
+                  : 'mt-2.5 w-full h-[42px] rounded-[12px] border border-line bg-card text-meta font-sans font-bold text-[14px] cursor-default'}>
                 {dati.mio ? t.aggiorna : t.salva}
               </button>
               {dati.mio && <button type="button" onClick={() => invia('DELETE')} disabled={stato === 'invio'} className="mt-2 w-full font-sans text-[12.5px] text-meta underline underline-offset-2 hover:text-ink">{t.togli}</button>}
@@ -251,8 +254,10 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
               {stato === 'err' && <p role="alert" className="font-sans text-[14px] text-primary mt-2">{msg}</p>}
               {stato === 'ok' && <p role="status" className="font-sans text-[14px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))] mt-2">{t.grazie}</p>}
               <div className="flex flex-wrap items-center gap-3 mt-3">
-                <button type="button" onClick={() => invia('POST')} disabled={stato === 'invio'}
-                  className="rounded-full bg-[#0a7343] text-white font-sans font-semibold text-[15px] px-6 py-2.5 hover:bg-[#08603a] disabled:opacity-60">
+                <button type="button" onClick={() => invia('POST')} disabled={stato === 'invio' || !scelta}
+                  className={scelta
+                    ? 'rounded-full bg-[#0a7343] text-white font-sans font-semibold text-[15px] px-6 py-2.5 hover:bg-[#08603a] disabled:opacity-60'
+                    : 'rounded-[12px] border border-line bg-card text-meta font-sans font-semibold text-[15px] px-6 py-2.5 cursor-default'}>
                   {dati.mio ? t.aggiorna : t.salva}
                 </button>
                 {dati.mio && <button type="button" onClick={() => invia('DELETE')} disabled={stato === 'invio'} className="font-sans text-[14px] text-corpo underline underline-offset-2 hover:text-ink">{t.togli}</button>}
