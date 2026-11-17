@@ -1,18 +1,27 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
-import { api, apriAccesso, caricaFoto, CANTONI, REGIONI_IT } from '@/lib/community'
+import { api, apriAccesso, caricaFoto } from '@/lib/community'
+import { CANTONI_CH, PROVINCE_IT, TL, elencoPaesi, leggiZona, scriviZona, luogoBreve, nomePaese, cercaCitta, cercaOrigine, type LuogoTrovato } from '@/lib/luoghi'
+import { CampoSuggerito, CampoInteressi, ConfermaIdentita, nomeInteresse } from './CampiProfilo'
 import { TC, type TestiCommunity } from '@/lib/community-testi'
 import { useMembro, Segnala, campo, btnPieno, btnVuoto } from './Annunci'
 
 type Profilo = {
   membro_id: string; nome: string; eta?: number | null; anno_nascita?: number | null; genere: string | null; cerca: string | null
-  citta: string | null; regione: string | null; origine: string | null; bio: string; interessi: string[]; foto: string | null
+  citta: string | null; regione: string | null; origine: string | null; bio: string; interessi: string[]; frase?: string | null; foto: string | null
   visibile?: boolean; stato?: string; nota_moderazione?: string | null
 }
 const etichetta = 'meta-text block mb-1'
+
+const TF: Record<Lang, { frase: string }> = {
+  it: { frase: 'La mia frase preferita' }, de: { frase: 'Mein Lieblingsspruch' },
+  fr: { frase: 'Ma phrase préférée' }, en: { frase: 'My favourite quote' },
+}
+// paesi che compaiono nel filtro «Dove» oltre alle zone svizzere e italiane
+const PAESI_FILTRO = ['DE', 'FR', 'AT', 'LI', 'ES', 'GB', 'BE', 'NL', 'US', 'CA', 'AU', 'BR', 'AR']
 
 export default function Incontri({ lang }: { lang: Lang }) {
   const t = TC[lang] || TC.it
@@ -65,7 +74,7 @@ export default function Incontri({ lang }: { lang: Lang }) {
           <Profili lang={lang} t={t} mioApprovato={mio?.stato === 'approvato'} />
         </>
       )}
-      {modifica && <FormProfilo t={t} esistente={mio || undefined} onChiudi={() => setModifica(false)} onSalvato={leggiMio} />}
+      {modifica && <FormProfilo lang={lang} t={t} esistente={mio || undefined} onChiudi={() => setModifica(false)} onSalvato={leggiMio} />}
     </div>
   )
 }
@@ -93,9 +102,19 @@ function Profili({ lang, t, mioApprovato }: { lang: Lang; t: TestiCommunity; mio
           <option value="">{i.cercaL}: {i.cerca.tutti}</option>
           {Object.entries(i.generi).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select value={regione} onChange={e => setRegione(e.target.value)} className={sel} aria-label={i.cantone}>
-          <option value="">{i.cantone}: {t.tutte}</option>
-          {CANTONI.map(c => <option key={c} value={c}>{c}</option>)}
+        <select value={regione} onChange={e => setRegione(e.target.value)} className={sel} aria-label={TL[lang].dove}>
+          <option value="">{TL[lang].dove}: {TL[lang].tutti}</option>
+          <optgroup label={nomePaese('CH', lang)}>
+            <option value="CH">{nomePaese('CH', lang)}</option>
+            {CANTONI_CH.map(c => <option key={c} value={`CH-${c}`}>{TL[lang].cantone} {c}</option>)}
+          </optgroup>
+          <optgroup label={nomePaese('IT', lang)}>
+            <option value="IT">{nomePaese('IT', lang)}</option>
+            {PROVINCE_IT.map(([s, n]) => <option key={s} value={`IT-${s}`}>{n} ({s})</option>)}
+          </optgroup>
+          <optgroup label={TL[lang].altriPaesi}>
+            {PAESI_FILTRO.map(c => <option key={c} value={c}>{nomePaese(c, lang)}</option>)}
+          </optgroup>
         </select>
         <input value={etaMin} onChange={e => setEtaMin(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" placeholder={`${i.etaMin} 18`} className={sel} aria-label={i.etaMin} />
         <input value={etaMax} onChange={e => setEtaMax(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" placeholder={`${i.etaMax} 99`} className={sel} aria-label={i.etaMax} />
@@ -113,7 +132,7 @@ function Profili({ lang, t, mioApprovato }: { lang: Lang; t: TestiCommunity; mio
                     : <div className="w-full aspect-square bg-primary/10 flex items-center justify-center font-cooper font-bold text-primary text-[40px]">{p.nome.slice(0, 1).toUpperCase()}</div>}
                   <div className="p-3">
                     <div className="card-title">{p.nome}{p.eta ? `, ${p.eta}` : ''}</div>
-                    <div className="font-sans text-[13px] text-meta mt-0.5">{[p.citta, p.regione].filter(Boolean).join(', ')}</div>
+                    <div className="font-sans text-[13px] text-meta mt-0.5">{luogoBreve(p.citta, p.regione, lang)}</div>
                   </div>
                 </button>
               ))}
@@ -148,10 +167,11 @@ function SchedaProfilo({ p, lang, t, mioApprovato, onChiudi, onBloccato }: { p: 
         <div className="p-6">
           <h2 className="font-cooper font-bold text-ink text-[26px]">{p.nome}{p.eta ? `, ${p.eta} ${i.anni}` : ''}</h2>
           <p className="font-sans text-[14px] text-meta mt-1">
-            {[p.genere && i.generi[p.genere], p.cerca && `${i.cercaL.toLowerCase()} ${i.cerca[p.cerca]?.toLowerCase()}`, [p.citta, p.regione].filter(Boolean).join(', '), p.origine && `${i.origine}: ${p.origine}`].filter(Boolean).join(' · ')}
+            {[p.genere && i.generi[p.genere], p.cerca && `${i.cercaL.toLowerCase()} ${i.cerca[p.cerca]?.toLowerCase()}`, luogoBreve(p.citta, p.regione, lang), p.origine && `${i.origine}: ${p.origine}`].filter(Boolean).join(' · ')}
           </p>
+          {p.frase && <p className="font-cooper text-[18px] leading-7 text-ink italic mt-4">«{p.frase}»</p>}
           <p className="font-sans text-[16px] leading-7 text-corpo mt-4 whitespace-pre-line">{p.bio}</p>
-          {p.interessi?.length > 0 && <div className="flex flex-wrap gap-2 mt-4">{p.interessi.map(x => <span key={x} className="rounded-full border border-line px-3 py-1 font-sans text-[13px] text-ink">{x}</span>)}</div>}
+          {p.interessi?.length > 0 && <div className="flex flex-wrap gap-2 mt-4">{p.interessi.map(x => <span key={x} className="rounded-full border border-line px-3 py-1 font-sans text-[13px] text-ink">{nomeInteresse(x, lang)}</span>)}</div>}
 
           <div className="mt-6 border-t border-line pt-5">
             {esito.ok ? (
@@ -176,17 +196,24 @@ function SchedaProfilo({ p, lang, t, mioApprovato, onChiudi, onBloccato }: { p: 
   )
 }
 
-function FormProfilo({ t, esistente, onChiudi, onSalvato }: { t: TestiCommunity; esistente?: Profilo; onChiudi: () => void; onSalvato: () => void }) {
+function FormProfilo({ lang, t, esistente, onChiudi, onSalvato }: { lang: Lang; t: TestiCommunity; esistente?: Profilo; onChiudi: () => void; onSalvato: () => void }) {
   const i = t.inc
+  const tl = TL[lang] || TL.it
   const [nome, setNome] = useState(esistente?.nome || '')
   const [anno, setAnno] = useState(esistente?.anno_nascita ? String(esistente.anno_nascita) : '')
   const [genere, setGenere] = useState(esistente?.genere || '')
   const [cerca, setCerca] = useState(esistente?.cerca || 'tutti')
   const [citta, setCitta] = useState(esistente?.citta || '')
-  const [regione, setRegione] = useState(esistente?.regione || '')
+  const zona0 = leggiZona(esistente?.regione)
+  const [paese, setPaese] = useState(zona0.paese || 'CH')
+  const [zona, setZona] = useState(zona0.zona)
   const [origine, setOrigine] = useState(esistente?.origine || '')
+  const [frase, setFrase] = useState(esistente?.frase || '')
   const [bio, setBio] = useState(esistente?.bio || '')
-  const [interessi, setInteressi] = useState((esistente?.interessi || []).join(', '))
+  const [interessi, setInteressi] = useState<string[]>(esistente?.interessi || [])
+  const paesi = useMemo(() => elencoPaesi(lang), [lang])
+  const trovaCitta = useCallback((q: string, sg: AbortSignal) => cercaCitta(q, '', lang, sg), [lang])
+  const trovaOrigine = useCallback((q: string, sg: AbortSignal) => cercaOrigine(q, lang, sg), [lang])
   const [foto, setFoto] = useState<string | null>(esistente?.foto || null)
   const [visibile, setVisibile] = useState(esistente?.visibile !== false)
   const [caricando, setCaricando] = useState(false); const [invio, setInvio] = useState(false); const [err, setErr] = useState(''); const [ok, setOk] = useState(false)
@@ -199,8 +226,8 @@ function FormProfilo({ t, esistente, onChiudi, onSalvato }: { t: TestiCommunity;
   async function salva() {
     setInvio(true); setErr('')
     const r = await api('profili', { method: 'POST', body: JSON.stringify({
-      nome, anno_nascita: anno, genere: genere || null, cerca, citta, regione, origine, bio,
-      interessi: interessi.split(',').map(s => s.trim()).filter(Boolean), foto, visibile,
+      nome, anno_nascita: anno, genere: genere || null, cerca, citta, regione: scriviZona(paese, zona), origine, bio,
+      interessi, frase, foto, visibile,
     }) }).catch(() => null)
     setInvio(false)
     if (r?.ok) { setOk(true); onSalvato() } else setErr(r?.dati?.error || t.errGen)
@@ -241,15 +268,27 @@ function FormProfilo({ t, esistente, onChiudi, onSalvato }: { t: TestiCommunity;
                 <select value={genere} onChange={e => setGenere(e.target.value)} className={campo}><option value="">…</option>{Object.entries(i.generi).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
               <label className="block"><span className={etichetta}>{i.cercaL}</span>
                 <select value={cerca} onChange={e => setCerca(e.target.value)} className={campo}>{Object.entries(i.cerca).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-              <label className="block"><span className={etichetta}>{i.citta}</span><input value={citta} onChange={e => setCitta(e.target.value)} maxLength={60} className={campo} /></label>
-              <label className="block"><span className={etichetta}>{i.cantone}</span>
-                <select value={regione} onChange={e => setRegione(e.target.value)} className={campo}><option value="">…</option>{CANTONI.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
-              <label className="block sm:col-span-2"><span className={etichetta}>{i.origine}</span>
-                <select value={origine} onChange={e => setOrigine(e.target.value)} className={campo}><option value="">…</option>{REGIONI_IT.map(r => <option key={r} value={r}>{r}</option>)}</select></label>
+              <label className="block"><span className={etichetta}>{tl.paese}</span>
+                <select value={paese} onChange={e => { setPaese(e.target.value); setZona('') }} className={campo}>{paesi.map(p => <option key={p.cc} value={p.cc}>{p.nome}</option>)}</select></label>
+              <div className="block"><label htmlFor="pr-citta" className={etichetta}>{tl.citta}</label>
+                <CampoSuggerito<LuogoTrovato> id="pr-citta" valore={citta} onChange={setCitta} maxLength={60} cerca={trovaCitta}
+                  testoDi={l => l.etichetta} onScegli={l => { setCitta(l.citta); setPaese(l.paese); setZona(l.zona) }} /></div>
+              <label className="block sm:col-span-2"><span className={etichetta}>{paese === 'CH' ? tl.cantone : paese === 'IT' ? tl.provincia : tl.regioneStato}</span>
+                {paese === 'CH'
+                  ? <select value={zona} onChange={e => setZona(e.target.value)} className={campo}><option value="">…</option>{CANTONI_CH.map(c => <option key={c} value={c}>{c}</option>)}</select>
+                  : paese === 'IT'
+                    ? <select value={zona} onChange={e => setZona(e.target.value)} className={campo}><option value="">…</option>{PROVINCE_IT.map(([s, n]) => <option key={s} value={s}>{n} ({s})</option>)}</select>
+                    : <input value={zona} onChange={e => setZona(e.target.value)} maxLength={50} className={campo} />}
+              </label>
+              <div className="block sm:col-span-2"><label htmlFor="pr-origine" className={etichetta}>{paese === 'IT' ? tl.origineLocale : tl.origineEstero}</label>
+                <CampoSuggerito<string> id="pr-origine" valore={origine} onChange={setOrigine} maxLength={80} cerca={trovaOrigine}
+                  testoDi={s => s} onScegli={setOrigine} /></div>
             </div>
+            <label className="block"><span className={etichetta}>{(TF[lang] || TF.it).frase}</span><input value={frase} onChange={e => setFrase(e.target.value)} maxLength={160} className={campo} /></label>
             <label className="block"><span className={etichetta}>{i.bio}</span><textarea value={bio} onChange={e => setBio(e.target.value)} rows={5} maxLength={1200} className={campo} /></label>
-            <label className="block"><span className={etichetta}>{i.interessi}</span><input value={interessi} onChange={e => setInteressi(e.target.value)} placeholder={i.interessiPh} className={campo} /></label>
+            <div><span className={etichetta}>{i.interessi}</span><CampoInteressi lang={lang} valori={interessi} onChange={setInteressi} /></div>
             <label className="flex items-center gap-2 font-sans text-[14px] text-ink"><input type="checkbox" checked={visibile} onChange={e => setVisibile(e.target.checked)} /> {i.visibile}</label>
+            <ConfermaIdentita lang={lang} />
             {err && <p className="text-[14px] text-primary">{err}</p>}
             <div className="flex flex-wrap items-center gap-2 pt-2">
               <button type="button" onClick={salva} disabled={invio || caricando || nome.trim().length < 2 || anno.length !== 4 || bio.trim().length < 20} className={btnPieno}>{i.salva}</button>

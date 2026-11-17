@@ -80,7 +80,7 @@ const it: TestiCommunity = {
   immTab: { vendita: 'In vendita', affitto: 'In affitto', vacanza: 'Case vacanza' },
   inc: {
     titolo: 'Incontri', intro: 'Conosci italiane e italiani che vivono in Svizzera. Stessa lingua, stessa cultura, stesso cuore.', accedi: 'I profili sono visibili solo ai membri registrati. Registrati gratis per vederli e crea il tuo profilo.',
-    creaProfilo: 'Crea il tuo profilo', mioProfilo: 'Il mio profilo', nome: 'Nome da mostrare', anno: 'Anno di nascita', genere: 'Sono', cercaL: 'Cerco', citta: 'Città', cantone: 'Cantone', origine: 'Regione italiana di origine',
+    creaProfilo: 'Crea il tuo profilo', mioProfilo: 'Il mio profilo', nome: 'Nome da mostrare', anno: 'Anno di nascita', genere: 'Sono', cercaL: 'Cerco', citta: 'Città', cantone: 'Cantone', origine: 'Origine',
     bio: 'Raccontati in poche righe', interessi: 'Interessi', interessiPh: 'cucina, calcio, montagna…', visibile: 'Profilo visibile agli altri membri', salva: 'Salva e invia in revisione', salvatoOk: 'Profilo salvato: la redazione lo controlla prima di mostrarlo.',
     elimina: 'Elimina il profilo', eliminaConf: 'Eliminare il tuo profilo incontri?', anni: 'anni', etaMin: 'Età da', etaMax: 'a', scrivi: 'Scrivi',
     serveProfilo: 'Per scrivere ai profili serve il tuo profilo approvato.', blocca: 'Blocca', bloccaConf: 'Bloccare questo membro? Non potrà più scriverti né vedere il tuo profilo.',
@@ -140,7 +140,7 @@ const de: TestiCommunity = {
   immTab: { vendita: 'Zu verkaufen', affitto: 'Zu vermieten', vacanza: 'Ferienhäuser' },
   inc: {
     titolo: 'Kontakte', intro: 'Lerne Italienerinnen und Italiener kennen, die in der Schweiz leben. Gleiche Sprache, gleiche Kultur.', accedi: 'Die Profile sind nur für registrierte Mitglieder sichtbar. Registriere dich kostenlos und erstelle dein Profil.',
-    creaProfilo: 'Profil erstellen', mioProfilo: 'Mein Profil', nome: 'Angezeigter Name', anno: 'Geburtsjahr', genere: 'Ich bin', cercaL: 'Ich suche', citta: 'Stadt', cantone: 'Kanton', origine: 'Italienische Herkunftsregion',
+    creaProfilo: 'Profil erstellen', mioProfilo: 'Mein Profil', nome: 'Angezeigter Name', anno: 'Geburtsjahr', genere: 'Ich bin', cercaL: 'Ich suche', citta: 'Stadt', cantone: 'Kanton', origine: 'Herkunft',
     bio: 'Erzähl kurz etwas über dich', interessi: 'Interessen', interessiPh: 'Kochen, Fussball, Berge…', visibile: 'Profil für andere Mitglieder sichtbar', salva: 'Speichern und zur Prüfung senden', salvatoOk: 'Profil gespeichert: die Redaktion prüft es vor der Veröffentlichung.',
     elimina: 'Profil löschen', eliminaConf: 'Dein Kontaktprofil löschen?', anni: 'Jahre', etaMin: 'Alter von', etaMax: 'bis', scrivi: 'Schreiben',
     serveProfilo: 'Um Profile anzuschreiben, brauchst du ein freigegebenes Profil.', blocca: 'Blockieren', bloccaConf: 'Dieses Mitglied blockieren? Es kann dir nicht mehr schreiben und dein Profil nicht sehen.',
@@ -200,7 +200,7 @@ const fr: TestiCommunity = {
   immTab: { vendita: 'À vendre', affitto: 'À louer', vacanza: 'Vacances' },
   inc: {
     titolo: 'Rencontres', intro: 'Rencontrez des Italiennes et des Italiens qui vivent en Suisse. Même langue, même culture.', accedi: 'Les profils sont visibles uniquement par les membres inscrits. Inscrivez-vous gratuitement et créez votre profil.',
-    creaProfilo: 'Créer mon profil', mioProfilo: 'Mon profil', nome: 'Nom affiché', anno: 'Année de naissance', genere: 'Je suis', cercaL: 'Je cherche', citta: 'Ville', cantone: 'Canton', origine: 'Région italienne d\'origine',
+    creaProfilo: 'Créer mon profil', mioProfilo: 'Mon profil', nome: 'Nom affiché', anno: 'Année de naissance', genere: 'Je suis', cercaL: 'Je cherche', citta: 'Ville', cantone: 'Canton', origine: 'Origine',
     bio: 'Présentez-vous en quelques lignes', interessi: 'Centres d\'intérêt', interessiPh: 'cuisine, football, montagne…', visibile: 'Profil visible par les autres membres', salva: 'Enregistrer et envoyer', salvatoOk: 'Profil enregistré : la rédaction le vérifie avant de l\'afficher.',
     elimina: 'Supprimer le profil', eliminaConf: 'Supprimer votre profil rencontres ?', anni: 'ans', etaMin: 'Âge de', etaMax: 'à', scrivi: 'Écrire',
     serveProfilo: 'Pour écrire aux profils, votre profil doit être approuvé.', blocca: 'Bloquer', bloccaConf: 'Bloquer ce membre ? Il ne pourra plus vous écrire ni voir votre profil.',
@@ -260,7 +260,7 @@ const en: TestiCommunity = {
   immTab: { vendita: 'For sale', affitto: 'For rent', vacanza: 'Holiday homes' },
   inc: {
     titolo: 'Dating', intro: 'Meet Italian women and men living in Switzerland. Same language, same culture.', accedi: 'Profiles are visible to registered members only. Register for free to see them and create your profile.',
-    creaProfilo: 'Create your profile', mioProfilo: 'My profile', nome: 'Display name', anno: 'Year of birth', genere: 'I am', cercaL: 'Looking for', citta: 'City', cantone: 'Canton', origine: 'Italian region of origin',
+    creaProfilo: 'Create your profile', mioProfilo: 'My profile', nome: 'Display name', anno: 'Year of birth', genere: 'I am', cercaL: 'Looking for', citta: 'City', cantone: 'Canton', origine: 'Origin',
     bio: 'Tell us about yourself in a few lines', interessi: 'Interests', interessiPh: 'cooking, football, mountains…', visibile: 'Profile visible to other members', salva: 'Save and send for review', salvatoOk: 'Profile saved: the editorial team checks it before showing it.',
     elimina: 'Delete profile', eliminaConf: 'Delete your dating profile?', anni: 'years', etaMin: 'Age from', etaMax: 'to', scrivi: 'Write',
     serveProfilo: 'To write to profiles you need an approved profile.', blocca: 'Block', bloccaConf: 'Block this member? They will no longer be able to write to you or see your profile.',

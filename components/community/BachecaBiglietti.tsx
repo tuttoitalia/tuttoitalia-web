@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
 import { api, apriAccesso, dataBreve } from '@/lib/community'
+import { ConfermaIdentita } from './CampiProfilo'
 import { TC } from '@/lib/community-testi'
 import { TB, type TestiBacheca } from '@/lib/biglietti-bacheca-testi'
 import { useMembro, Segnala, campo, btnPieno, btnVuoto } from '@/components/community/Annunci'
@@ -403,6 +404,7 @@ function FormBiglietti({ verso: versoIniziale, eventi, preferito, lang, t, onChi
               </label>
             )}
 
+            <ConfermaIdentita lang={lang} />
             {err && <p className="font-sans text-[14px] text-primary m-0">{err}</p>}
             <div className="flex flex-wrap gap-2.5">
               <button type="button" onClick={invia} disabled={!pronto || invio} className={btnPieno}>{f.invia}</button>

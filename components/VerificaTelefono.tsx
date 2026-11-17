@@ -21,7 +21,7 @@ const T: Record<Lang, Testi> = {
     codice: 'Codice ricevuto via SMS', conferma: 'Conferma', ancora: 'Invia di nuovo', cambia: 'Cambia numero', annulla: 'Annulla',
     fatto: 'Numero confermato',
     err: {
-      numero: 'Numero non valido. Usa un cellulare svizzero o europeo, ad esempio 079 123 45 67 o +39 333 123 4567.',
+      numero: 'Numero non valido. Scrivilo con il prefisso del paese, ad esempio +41 79 123 45 67 o +39 333 123 4567.',
       usato: 'Questo numero è già collegato ad altri account.',
       troppi: 'Troppi tentativi. Riprova più tardi.',
       codice: 'Codice sbagliato. Controlla l\'SMS e riprova.',
@@ -35,7 +35,7 @@ const T: Record<Lang, Testi> = {
     codice: 'Code aus der SMS', conferma: 'Bestätigen', ancora: 'Erneut senden', cambia: 'Nummer ändern', annulla: 'Abbrechen',
     fatto: 'Nummer bestätigt',
     err: {
-      numero: 'Ungültige Nummer. Verwende eine Schweizer oder europäische Handynummer, zum Beispiel 079 123 45 67 oder +49 151 1234567.',
+      numero: 'Ungültige Nummer. Schreibe sie mit der Landesvorwahl, zum Beispiel +41 79 123 45 67 oder +49 151 1234567.',
       usato: 'Diese Nummer ist bereits mit anderen Konten verbunden.',
       troppi: 'Zu viele Versuche. Versuche es später noch einmal.',
       codice: 'Falscher Code. Prüfe die SMS und versuche es erneut.',
@@ -49,7 +49,7 @@ const T: Record<Lang, Testi> = {
     codice: 'Code reçu par SMS', conferma: 'Confirmer', ancora: 'Renvoyer', cambia: 'Changer de numéro', annulla: 'Annuler',
     fatto: 'Numéro confirmé',
     err: {
-      numero: 'Numéro non valable. Utilisez un portable suisse ou européen, par exemple 079 123 45 67 ou +33 6 12 34 56 78.',
+      numero: 'Numéro non valable. Écrivez-le avec l\'indicatif du pays, par exemple +41 79 123 45 67 ou +33 6 12 34 56 78.',
       usato: 'Ce numéro est déjà lié à d\'autres comptes.',
       troppi: 'Trop de tentatives. Réessayez plus tard.',
       codice: 'Code erroné. Vérifiez le SMS et réessayez.',
@@ -63,7 +63,7 @@ const T: Record<Lang, Testi> = {
     codice: 'Code received by SMS', conferma: 'Confirm', ancora: 'Send again', cambia: 'Change number', annulla: 'Cancel',
     fatto: 'Number confirmed',
     err: {
-      numero: 'Invalid number. Use a Swiss or European mobile, for example 079 123 45 67 or +44 7700 900123.',
+      numero: 'Invalid number. Write it with the country code, for example +41 79 123 45 67 or +1 212 555 0123.',
       usato: 'This number is already linked to other accounts.',
       troppi: 'Too many attempts. Please try again later.',
       codice: 'Wrong code. Check the SMS and try again.',
