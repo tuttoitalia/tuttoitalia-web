@@ -10,6 +10,11 @@ import { classiBox } from '@/lib/impostazioni'
 
 // «In breve»: le informazioni pratiche in tessere, due per riga su telefono (come le app delle
 // biglietterie). Ogni tessera compare solo se il dato c'e': niente caselle vuote o inventate.
+// «Segnalato in seguito da» (Cirano, 17.11.2026): membri che l'hanno segnalato quando era già in calendario.
+const SEGNALATO_DOPO: Record<Lang, string> = { it: 'Segnalato in seguito da', de: 'Nachträglich gemeldet von', fr: 'Signalé ensuite par', en: 'Later reported by' }
+const IcBandierina = ({ size = 19 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 21V4h11l-2 4 2 4H5" /></svg>
+)
 type Tessera = { chiave: string; icona: React.ReactNode; etichetta: string; valore: React.ReactNode; sotto?: React.ReactNode; tinta?: string; larga?: boolean }
 
 export default function InBreve({ e, lang, annullata, rimandata, cittaHref, categoriaHref, dataNeiBiglietti = false }: {
@@ -65,6 +70,8 @@ export default function InBreve({ e, lang, annullata, rimandata, cittaHref, cate
       ? <Link href={categoriaHref} className="underline decoration-line underline-offset-[3px] hover:decoration-current">{nomeCategoria(e.category, lang)}</Link>
       : nomeCategoria(e.category, lang),
   })
+  const segnalatori = (e.segnalatiDopo || []).join(', ')
+  if (segnalatori) tessere.push({ chiave: 'segnalato', icona: <IcBandierina />, etichetta: SEGNALATO_DOPO[lang], valore: segnalatori, larga: true })
   if (!tessere.length) return null
 
   return (
@@ -73,6 +80,12 @@ export default function InBreve({ e, lang, annullata, rimandata, cittaHref, cate
       {/* telefono: niente riquadro ripetitivo (Cirano, 24.10.2026), la data sta nel box Biglietti;
           solo se la scheda non ha il box Biglietti la data resta qui */}
       {!dataNeiBiglietti && (e.date || e.doors || e.time) && <RigaDataEvento e={e} lang={lang} className="md:hidden" />}
+      {segnalatori && (
+        <p className="md:hidden mt-2.5 flex items-center gap-2.5 rounded-[18px] border border-line bg-card px-4 py-3 font-sans text-[14px] text-corpo">
+          <span className="ev-cerchio !w-8 !h-8 flex-none" aria-hidden><IcBandierina size={17} /></span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{SEGNALATO_DOPO[lang]} <b className="font-extrabold text-ink">{segnalatori}</b></span>
+        </p>
+      )}
       <dl className={`hidden md:grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 ${classiBox('evento_in_breve')}`}>
         {tessere.map(x => (
           <div key={x.chiave} className={`min-w-0 rounded-2xl border border-line bg-card p-3.5 sm:p-4 ${x.larga ? 'col-span-2 md:col-span-1' : ''}`}>
