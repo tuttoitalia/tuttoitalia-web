@@ -7,6 +7,8 @@ import type { Lang } from '@/lib/i18n'
 import { TESTI_LAVORA, STATO_L, LINGUE_L, RUOLI_L, type TestiLavora } from './testi'
 import { ibanValido, ibanAGruppi, ibanCoperto, formattaTel, suInputTel, telVuoto } from './dati-contatto'
 import CandidaturaPassi, { type InvioPassi } from './CandidaturaPassi'
+import CandidaturaSpontanea from './CandidaturaSpontanea'
+import { TESTI_SPONTANEA } from './testi-spontanea'
 
 // «Lavora con noi agli eventi»: stand, flyer, foto, interviste. Il membro del sito compila
 // una volta il profilo e si candida ai singoli eventi, scegliendo il compenso in denaro
@@ -46,6 +48,9 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
   // che si apre da solo appena la persona ha creato l'account o ha fatto l'accesso
   const [aperto, setAperto] = useState<string | null>(null)
   const [inAttesa, setInAttesa] = useState<string | null>(null)
+  // candidatura spontanea per redazione e agenzia, senza account (17.11.2026)
+  const [spontanea, setSpontanea] = useState(false)
+  const ts = TESTI_SPONTANEA[lang]
 
   const carica = useCallback(async () => {
     const m = leggiMembro()
@@ -120,6 +125,22 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
             )}
           </div>
           {!membro && <p className="text-[14px] text-white/70 mt-4">{t.serveAccount}</p>}
+        </div>
+      </section>
+
+      {/* Bivio (17.11.2026): la pagina parlava solo di eventi e chi cercava un impiego o una
+          collaborazione scriveva a redazione@ senza sapere se il messaggio era arrivato. */}
+      <section className="mt-10">
+        <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px]">{ts.bivioTit}</h2>
+        <div className="grid sm:grid-cols-2 gap-4 mt-5">
+          <a href="#eventi" className="rounded-[18px] border-[1.5px] border-line bg-card p-5 hover:border-ink transition-colors">
+            <span className="block font-sans font-extrabold text-ink text-[19px] tracking-[-.01em]">{ts.eventiTit}</span>
+            <span className="block text-corpo text-[15px] mt-1">{ts.eventiSotto}</span>
+          </a>
+          <button type="button" onClick={() => setSpontanea(true)} className="text-left rounded-[18px] border-[1.5px] border-line bg-card p-5 hover:border-ink transition-colors">
+            <span className="block font-sans font-extrabold text-ink text-[19px] tracking-[-.01em]">{ts.agenziaTit}</span>
+            <span className="block text-corpo text-[15px] mt-1">{ts.agenziaSotto}</span>
+          </button>
         </div>
       </section>
 
@@ -237,6 +258,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
           )}
       </section>
       </div>
+      {spontanea && <CandidaturaSpontanea lang={lang} onChiudi={() => setSpontanea(false)} />}
       {aperto && dati && (() => {
         const ev = dati.eventi.find(x => x.id === aperto)
         if (!ev) return null
