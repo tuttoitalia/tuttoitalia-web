@@ -163,7 +163,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
                 <div className="text-corpo text-[14px]">{[profilo.telefono, profilo.citta, profilo.ruoli?.map(ruoloL).join(', ')].filter(Boolean).join(' · ')}</div>
                 {/* cosa e' salvato davvero (riletto dal server dopo il salvataggio), 17.11.2026 */}
                 {profilo.iban
-                  ? <div className="text-corpo text-[14px]">IBAN <span className="font-mono">{ibanCoperto(profilo.iban)}</span>{profilo.twint ? ` · TWINT ${profilo.twint}` : ''}</div>
+                  ? <div className="text-corpo text-[14px]">IBAN <span className="font-mono">{ibanCoperto(profilo.iban)}</span></div>
                   : <button type="button" onClick={() => setModificaProfilo(true)} className="text-primary text-[14px] font-semibold underline mt-1">{t.ibanManca}</button>}
               </div>
               <button type="button" className="text-[14px] underline text-ink" onClick={() => setModificaProfilo(true)}>{t.modificaProfilo}</button>
@@ -308,7 +308,6 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
         <label><span className={etichetta}>{t.telefono}</span><input required type="tel" inputMode="tel" autoComplete="tel" value={p.telefono || '+41 '} onChange={e => set('telefono', suInputTel(e.target.value, p.telefono || '+41 '))} onBlur={e => set('telefono', telVuoto(e.target.value) ? '' : formattaTel(e.target.value))} className={campo} /></label>
         <label><span className={etichetta}>{t.dove}</span><input value={p.citta} onChange={e => set('citta', e.target.value)} placeholder={t.dovePh} className={campo} /></label>
         <label><span className={etichetta}>{t.nascita}</span><input type="date" value={p.data_nascita} onChange={e => set('data_nascita', e.target.value)} className={campo} /></label>
-        <label><span className={etichetta}>{t.twint}</span><input type="tel" inputMode="tel" value={p.twint} onChange={e => { const v = e.target.value; set('twint', v.trim() ? suInputTel(v, p.twint) : '') }} onBlur={e => set('twint', telVuoto(e.target.value) ? '' : formattaTel(e.target.value))} placeholder="+41 79 123 45 67" className={campo} /></label>
         <label className="sm:col-span-2"><span className={etichetta}>{t.iban}</span>
           <input value={p.iban} onChange={e => set('iban', e.target.value)} onBlur={e => ibanValido(e.target.value) && set('iban', ibanAGruppi(e.target.value))}
             placeholder="CH00 0000 0000 0000 0000 0" autoComplete="off" spellCheck={false} className={`${campo} font-mono`} />

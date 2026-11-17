@@ -104,7 +104,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
       await onInvia({
         profilo: {
           ...p, telefono: formattaTel(p.telefono), iban: ibanPulito(p.iban),
-          twint: telVuoto(p.twint) ? '' : p.twint.trim(),
+          twint: '', // niente TWINT: tuttoitalia GmbH paga solo con bonifico (17.11.2026)
           ruoli: [...new Set([...p.ruoli, ruolo])],
         },
         candidatura: { ruolo, compenso, biglietto_event_id: compenso === 'biglietto' ? biglietto : undefined, messaggio: messaggio.trim() || undefined },
@@ -270,11 +270,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 {ibanOk ? t.ibanOk : p.iban.trim() && sembraTelefono(p.iban) ? t.ibanTel : p.iban.trim() && ibanPulito(p.iban).length >= 21 ? t.ibanKo : t.ibanAiuto}
               </span>
             </label>
-            <label><span className={etichetta}>{t.twint} <span className="normal-case tracking-normal font-normal">({t.facoltativo})</span></span>
-              <input type="tel" inputMode="tel" value={p.twint || ''} placeholder="+41 79 123 45 67"
-                onChange={e => { const v = e.target.value; set('twint', v.trim() ? suInputTel(v, p.twint || '') : '') }}
-                onBlur={e => set('twint', telVuoto(e.target.value) ? '' : formattaTel(e.target.value))} className={`${campo} tabular-nums`} />
-            </label>
+
           </>}
 
           {passo === 'te' && <>
@@ -299,7 +295,6 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 [t.rLingue, p.lingue.map(l => LINGUE_L[lang][l] ?? l).join(', '), 'lingue'],
                 [t.rCompenso, compenso === 'denaro' ? t.denaro : `${t.biglietto}${nomeBig ? `: ${nomeBig}` : ''}`, 'compenso'],
                 ...(compenso === 'denaro' ? [[t.iban, ibanAGruppi(p.iban), 'pagamento'] as [string, string, Passo]] : []),
-                ...(compenso === 'denaro' && !telVuoto(p.twint) ? [[t.twint, p.twint, 'pagamento'] as [string, string, Passo]] : []),
               ] as [string, string, Passo | null][]).map(([k, v, dest], n) => (
                 <div key={n} className="flex items-start gap-3 px-4 py-3">
                   <dt className="text-corpo w-[96px] shrink-0">{k}</dt>
