@@ -10,7 +10,18 @@ import type { MotivoAccesso } from '@/components/AccessoModale'
 export const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
 /** Chiamata a /api/pubblico/community/<path>. Col token se il membro è loggato. */
-export async function api(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; dati: any }> {
+export async function api(path: string, init?: RequestInit, giaVerificato = false): Promise<{ ok: boolean; status: number; dati: any }> {
+  const r = await apiUnaVolta(path, init)
+  // pubblicazione che chiede il cellulare confermato (17.11.2026): si apre components/VerificaTelefono
+  // (montata in AccountMenu) e, a numero confermato, la richiesta riparte da sola una volta
+  if (!giaVerificato && r.status === 403 && r.dati?.codice === 'telefono' && (window as unknown as { __verificaTelefono?: boolean }).__verificaTelefono) {
+    const ok = await new Promise<boolean>(esito => window.dispatchEvent(new CustomEvent('verifica-telefono', { detail: { esito } })))
+    if (ok) return api(path, init, true)
+  }
+  return r
+}
+
+async function apiUnaVolta(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; dati: any }> {
   const m = leggiMembro()
   const r = await fetch(`${ADMIN}/api/pubblico/community/${path}`, {
     ...init,

@@ -7,6 +7,7 @@ import { HOME_HREF } from '@/lib/i18n'
 import { TC } from '@/lib/community-testi'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
 import AccessoModale, { TESTI_ACCESSO, type MotivoAccesso } from './AccessoModale'
+import VerificaTelefono from './VerificaTelefono'
 import Avatar from './Avatar'
 import { avviaPresenza, dimenticaProfilo, profiloSalvato, salvaProfilo, type ProfiloMembro } from '@/lib/presenza'
 import { dentroSchermo } from '@/lib/dentro-schermo'
@@ -186,6 +187,7 @@ export default function AccountMenu({ lang }: { lang: string }) {
       ) : null}
 
       {open && <AccessoModale lang={L} iniziale={iniziale} errore={erroreSocial} onChiudi={chiudi} motivo={motivo} />}
+      <VerificaTelefono lang={L} />
     </div>
   )
 }
