@@ -9,6 +9,7 @@ import { ibanValido, ibanAGruppi, ibanCoperto, formattaTel, suInputTel, telVuoto
 import CandidaturaPassi, { type InvioPassi } from './CandidaturaPassi'
 import CandidaturaSpontanea from './CandidaturaSpontanea'
 import { TESTI_SPONTANEA } from './testi-spontanea'
+import { TESTI_VETRINA } from './testi-vetrina'
 
 // «Lavora con noi agli eventi»: stand, flyer, foto, interviste. Il membro del sito compila
 // una volta il profilo e si candida ai singoli eventi, scegliendo il compenso in denaro
@@ -19,7 +20,7 @@ import { TESTI_SPONTANEA } from './testi-spontanea'
 // sempre col valore italiano; si traduce solo l'etichetta mostrata.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
-type Ev = { id: string; title: string; date: string | null; orario: string | null; location: string | null; venue: string | null; poster_url: string | null; staff_tipi: string[] | null; staff_biglietto_turni: number | null; staff_biglietto_valore: number | null }
+type Ev = { id: string; title: string; date: string | null; orario: string | null; location: string | null; venue: string | null; poster_url: string | null; staff_tipi: string[] | null; staff_biglietto_turni: number | null; staff_biglietto_valore: number | null; staff_numero?: number | null; staff_occupati?: number }
 type Profilo = { nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]; esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string; stato?: string }
 type Cand = { id: string; event_id: string; ruolo: string; compenso: 'denaro' | 'biglietto'; biglietto_event_id: string | null; stato: string; ore: number; pagato: boolean; evento: Ev | null }
 type Progresso = { biglietto_event_id: string; svolti: number; prenotati: number; richiesti: number | null; consegnato: boolean; evento: { title: string; date: string | null } | null }
@@ -51,6 +52,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
   // candidatura spontanea per redazione e agenzia, senza account (17.11.2026)
   const [spontanea, setSpontanea] = useState(false)
   const ts = TESTI_SPONTANEA[lang]
+  const tv = TESTI_VETRINA[lang]
 
   const carica = useCallback(async () => {
     const m = leggiMembro()
@@ -102,162 +104,140 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
 
   return (
     <div className="container-tt py-8 sm:py-10 max-w-[1080px]">
-      <section className="relative overflow-hidden rounded-2xl bg-night text-white px-6 py-10 sm:px-12 sm:py-14">
+      {/* Apertura bassa (proposta A, 17.11.2026): i posti aperti salgono subito sotto */}
+      <section className="relative overflow-hidden rounded-2xl bg-night text-white px-6 pt-8 pb-16 sm:px-12 sm:pt-12 sm:pb-20">
         <div aria-hidden className="absolute -right-24 -top-24 w-[340px] h-[340px] rounded-full bg-primary/25 blur-3xl" />
-        <div className="relative max-w-[680px]">
-          <div className="font-cooper font-bold uppercase tracking-[.14em] text-[12px] text-[#ff8a8a]">{t.occhiello}</div>
-          <h1 className="font-cooper font-bold text-[34px] sm:text-[52px] leading-[1.05] mt-3">{t.h1}</h1>
-          <p className="text-[17px] sm:text-[19px] leading-[1.55] text-white/85 mt-4">
-            {t.intro1}
-            {' '}{t.intro2}
-          </p>
-          <div className="flex flex-wrap gap-2 mt-6">
-            {[t.chipOre(ore), t.chipCompenso, t.chipAccount].map(x => (
-              <span key={x} className="rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[14px]">{x}</span>
-            ))}
+        <div className="relative flex flex-wrap items-end justify-between gap-5">
+          <div className="max-w-[640px]">
+            <div className="font-cooper font-bold uppercase tracking-[.14em] text-[12px] text-[#ff8a8a]">{t.occhiello}</div>
+            <h1 className="font-cooper font-bold text-[32px] sm:text-[48px] leading-[1.05] mt-3">{tv.h1}</h1>
+            <p className="text-[16px] sm:text-[18px] text-white/85 mt-3">{tv.sotto(ore)}</p>
           </div>
-          <div className="flex flex-wrap gap-3 mt-8">
-            {!membro ? <>
-              <button type="button" className="rounded-full bg-primary text-white font-cooper font-semibold text-[16px] px-6 py-3 hover:brightness-110" onClick={() => accedi('registra')}>{t.candidatiOra}</button>
-              <button type="button" className="rounded-full border border-white/60 text-white font-cooper font-semibold text-[16px] px-6 py-3 hover:bg-white/10" onClick={() => accedi('login')}>{t.hoAccount}</button>
-            </> : (
-              <a href="#eventi" className="rounded-full bg-primary text-white font-cooper font-semibold text-[16px] px-6 py-3 hover:brightness-110">{t.vediEventi}</a>
-            )}
-          </div>
-          {!membro && <p className="text-[14px] text-white/70 mt-4">{t.serveAccount}</p>}
+          {!membro && (
+            <button type="button" className="rounded-full border border-white/60 text-white font-cooper font-semibold text-[15px] px-5 py-2.5 hover:bg-white/10" onClick={() => accedi('login')}>{t.hoAccount}</button>
+          )}
         </div>
       </section>
 
-      {/* Bivio (17.11.2026): la pagina parlava solo di eventi e chi cercava un impiego o una
-          collaborazione scriveva a redazione@ senza sapere se il messaggio era arrivato. */}
-      <section className="mt-10">
-        <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px]">{ts.bivioTit}</h2>
-        <div className="grid sm:grid-cols-2 gap-4 mt-5">
-          <a href="#eventi" className="rounded-[18px] border-[1.5px] border-line bg-card p-5 hover:border-ink transition-colors">
-            <span className="block font-sans font-extrabold text-ink text-[19px] tracking-[-.01em]">{ts.eventiTit}</span>
-            <span className="block text-corpo text-[15px] mt-1">{ts.eventiSotto}</span>
-          </a>
-          <button type="button" onClick={() => setSpontanea(true)} className="text-left rounded-[18px] border-[1.5px] border-line bg-card p-5 hover:border-ink transition-colors">
-            <span className="block font-sans font-extrabold text-ink text-[19px] tracking-[-.01em]">{ts.agenziaTit}</span>
-            <span className="block text-corpo text-[15px] mt-1">{ts.agenziaSotto}</span>
-          </button>
+      {/* Posti aperti: il riquadro sale sopra l'apertura, e' la prima cosa che si vede */}
+      <section id="eventi" className="relative -mt-10 mx-2 sm:mx-6 scroll-mt-24 rounded-[20px] border border-line bg-card p-4 sm:p-5 shadow-[0_20px_40px_-26px_rgba(0,0,0,.35)]">
+        <div className="flex items-center gap-2.5 mb-3.5">
+          <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_0_4px_rgba(195,13,13,.15)]" />
+          <h2 className="font-sans font-extrabold text-ink text-[19px] sm:text-[21px] tracking-[-.02em]">{tv.postiAperti}</h2>
+          {dati && dati.eventi.length > 0 && (() => {
+            const conNumero = dati.eventi.filter(e => e.staff_numero)
+            const posti = conNumero.length === dati.eventi.length ? conNumero.reduce((x, e) => x + Math.max(0, (e.staff_numero || 0) - (e.staff_occupati || 0)), 0) : null
+            return <span className="ml-auto text-[13.5px] text-corpo">{tv.riepilogo(dati.eventi.length, posti)}</span>
+          })()}
         </div>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px]">{t.chiCerchiamo}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5">
-          {(dati?.ruoli?.length ? dati.ruoli : Object.keys(RUOLI_INFO)).map(r => {
-            const info = { icona: RUOLI_INFO[r]?.icona ?? 'stella', testo: RUOLI_L[lang][r]?.testo ?? '' }
-            return (
-              <div key={r} className="rounded-xl border border-line bg-card p-5 flex gap-4">
-                <span className="shrink-0 w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center"><Icona nome={info.icona} /></span>
-                <div>
-                  <div className="font-cooper font-bold text-ink text-[17px] leading-snug">{ruoloL(r)}</div>
-                  {info.testo && <p className="text-corpo text-[15px] leading-[22px] mt-1">{info.testo}</p>}
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
-      {/* Riquadro «Un compenso per ogni turno / Oppure un biglietto omaggio» tolto (Cirano, 21.10.2026) */}
-
-      <section className="mt-12">
-        <h2 className="font-cooper font-bold text-ink text-[24px] sm:text-[28px]">{t.comeFunziona}</h2>
-        <ol className="grid md:grid-cols-3 gap-4 mt-5">
-          {t.passi.map(([tit, d], i) => (
-            <li key={tit} className="rounded-xl bg-line/40 p-5">
-              <span className="font-cooper font-bold text-primary text-[32px] leading-none">{i + 1}</span>
-              <div className="font-cooper font-bold text-ink text-[18px] mt-3">{tit}</div>
-              <p className="text-corpo text-[15px] leading-[22px] mt-1">{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Compatto (21.10.2026): a sinistra il profilo e le candidature, a destra gli eventi in cui
-          cerchiamo staff. Senza account gli eventi stanno da soli, a tutta larghezza. */}
-      <div className={`mt-12 grid gap-8 items-start ${membro ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]' : ''}`}>
-        {membro && <div className="min-w-0">
-      {errore && <p className="mb-4 text-red-600">{errore}</p>}
-
-      {membro && dati && (!profilo || modificaProfilo) && (
-        <ModuloProfilo t={t} lang={lang} iniziale={profilo ? { ...vuoto, ...nonNulli(profilo) } : vuoto} ruoli={dati.ruoli} nuovo={!profilo}
-          onSalva={async p => { await chiama('PUT', p); setModificaProfilo(false) }} onAnnulla={profilo ? () => setModificaProfilo(false) : undefined} />
-      )}
-
-      {membro && profilo && !modificaProfilo && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-line bg-card p-4">
-          <div>
-            <div className="font-semibold text-ink">{profilo.nome} {profilo.cognome}</div>
-            <div className="text-corpo text-[14px]">{[profilo.telefono, profilo.citta, profilo.ruoli?.map(ruoloL).join(', ')].filter(Boolean).join(' · ')}</div>
-            {/* cosa e' salvato davvero (riletto dal server dopo il salvataggio), 17.11.2026 */}
-            {profilo.iban
-              ? <div className="text-corpo text-[14px]">IBAN <span className="font-mono">{ibanCoperto(profilo.iban)}</span>{profilo.twint ? ` · TWINT ${profilo.twint}` : ''}</div>
-              : <button type="button" onClick={() => setModificaProfilo(true)} className="text-primary text-[14px] font-semibold underline mt-1">{t.ibanManca}</button>}
-          </div>
-          <button type="button" className="text-[14px] underline text-ink" onClick={() => setModificaProfilo(true)}>{t.modificaProfilo}</button>
-        </div>
-      )}
-
-      {membro && profilo && (dati?.progressi?.length ?? 0) > 0 && (
-        <section className="mt-10">
-          <h2 className="font-cooper font-bold text-ink text-[22px] mb-3">{t.tuoiBiglietti}</h2>
-          <div className="space-y-2">
-            {dati!.progressi!.map(p => (
-              <div key={p.biglietto_event_id} className="rounded-lg border border-line p-4">
-                <div className="font-semibold text-ink">{p.evento?.title} <span className="text-corpo font-normal">{dataIt(p.evento?.date)}</span></div>
-                <div className="text-[15px] text-corpo mt-1">
-                  {p.consegnato ? t.consegnato
-                    : p.richiesti && p.svolti >= p.richiesti ? t.completato
-                    : t.progresso(p.svolti, p.richiesti, p.prenotati)}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {membro && profilo && candidature.length > 0 && (
-        <section className="mt-10">
-          <h2 className="font-cooper font-bold text-ink text-[22px] mb-3">{t.tueCandidature}</h2>
-          <div className="divide-y divide-line border-y border-line">
-            {candidature.map(c => (
-              <div key={c.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <div className="min-w-[220px] flex-1">
-                  <div className="font-semibold text-ink">{c.evento?.title}</div>
-                  <div className="text-corpo text-[14px]">{c.evento ? `${quando(c.evento)} · ${dove(c.evento)}` : ''}</div>
-                  <div className="text-corpo text-[14px]">{ruoloL(c.ruolo)} · {c.compenso === 'denaro' ? `${t.denaro}${c.pagato ? t.pagato : ''}` : t.biglietto}</div>
-                </div>
-                <span className="text-[14px] font-semibold text-ink">{STATO[c.stato] ?? c.stato}</span>
-                {(c.stato === 'inviata' || c.stato === 'accettata') && (
-                  <button type="button" className="text-[13px] underline text-corpo"
-                    onClick={() => { if (confirm(t.confermaRitira)) chiama('DELETE', undefined, `?id=${c.id}`).catch(e => alert(e.message)) }}>{t.ritira}</button>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-        </div>}
-      <section className={membro ? 'lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)]' : ''}>
-        <h2 id="eventi" className="scroll-mt-24 font-sans font-extrabold text-ink text-[22px] sm:text-[24px] tracking-[-.02em] mb-3">{t.eventiStaff}</h2>
+        {errore && <p className="mb-3 text-red-600">{errore}</p>}
         {!dati ? <p className="text-corpo">…</p>
-          : dati.eventi.length === 0 ? <p className="text-corpo">{t.nessunEvento}</p>
-          : (
-            <div className="space-y-3">
+          : dati.eventi.length === 0 ? (
+            <div className="rounded-[16px] bg-line/40 p-5 flex flex-wrap items-center justify-between gap-3">
+              <div><div className="font-sans font-extrabold text-ink text-[17px]">{tv.nessunPosto}</div><p className="text-corpo text-[15px] mt-0.5">{tv.nessunPostoSotto}</p></div>
+              {!membro && <button type="button" className={bottone} onClick={() => accedi('registra')}>{tv.registrati}</button>}
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {dati.eventi.map(e => (
-                <EventoAperto key={e.id} t={t} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli}
+                <PostoAperto key={e.id} t={t} tv={tv} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli}
                   gia={candidature.find(c => c.event_id === e.id && c.stato !== 'ritirata')}
                   onCandidati={() => candidati(e.id)} />
               ))}
             </div>
           )}
       </section>
-      </div>
+
+      {/* Area personale: profilo, biglietti omaggio e candidature di chi ha l'account */}
+      {membro && dati && (
+        <section className="mt-10">
+          <h2 className="font-cooper font-bold text-ink text-[22px] mb-3">{tv.ilTuoProfilo}</h2>
+          {(!profilo || modificaProfilo) && (
+            <ModuloProfilo t={t} lang={lang} iniziale={profilo ? { ...vuoto, ...nonNulli(profilo) } : vuoto} ruoli={dati.ruoli} nuovo={!profilo}
+              onSalva={async p => { await chiama('PUT', p); setModificaProfilo(false) }} onAnnulla={profilo ? () => setModificaProfilo(false) : undefined} />
+          )}
+          {profilo && !modificaProfilo && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-line bg-card p-4">
+              <div>
+                <div className="font-semibold text-ink">{profilo.nome} {profilo.cognome}</div>
+                <div className="text-corpo text-[14px]">{[profilo.telefono, profilo.citta, profilo.ruoli?.map(ruoloL).join(', ')].filter(Boolean).join(' · ')}</div>
+                {/* cosa e' salvato davvero (riletto dal server dopo il salvataggio), 17.11.2026 */}
+                {profilo.iban
+                  ? <div className="text-corpo text-[14px]">IBAN <span className="font-mono">{ibanCoperto(profilo.iban)}</span>{profilo.twint ? ` · TWINT ${profilo.twint}` : ''}</div>
+                  : <button type="button" onClick={() => setModificaProfilo(true)} className="text-primary text-[14px] font-semibold underline mt-1">{t.ibanManca}</button>}
+              </div>
+              <button type="button" className="text-[14px] underline text-ink" onClick={() => setModificaProfilo(true)}>{t.modificaProfilo}</button>
+            </div>
+          )}
+
+          {profilo && (dati.progressi?.length ?? 0) > 0 && (
+            <div className="mt-6">
+              <h3 className="font-cooper font-bold text-ink text-[18px] mb-2">{t.tuoiBiglietti}</h3>
+              <div className="space-y-2">
+                {dati.progressi!.map(p => (
+                  <div key={p.biglietto_event_id} className="rounded-lg border border-line p-4">
+                    <div className="font-semibold text-ink">{p.evento?.title} <span className="text-corpo font-normal">{dataIt(p.evento?.date)}</span></div>
+                    <div className="text-[15px] text-corpo mt-1">
+                      {p.consegnato ? t.consegnato
+                        : p.richiesti && p.svolti >= p.richiesti ? t.completato
+                        : t.progresso(p.svolti, p.richiesti, p.prenotati)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {profilo && candidature.length > 0 && (
+            <div className="mt-6">
+              <h3 className="font-cooper font-bold text-ink text-[18px] mb-2">{t.tueCandidature}</h3>
+              <div className="divide-y divide-line border-y border-line">
+                {candidature.map(c => (
+                  <div key={c.id} className="py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <div className="min-w-[220px] flex-1">
+                      <div className="font-semibold text-ink">{c.evento?.title}</div>
+                      <div className="text-corpo text-[14px]">{c.evento ? `${quando(c.evento)} · ${dove(c.evento)}` : ''}</div>
+                      <div className="text-corpo text-[14px]">{ruoloL(c.ruolo)} · {c.compenso === 'denaro' ? `${t.denaro}${c.pagato ? t.pagato : ''}` : t.biglietto}</div>
+                    </div>
+                    <span className="text-[14px] font-semibold text-ink">{STATO[c.stato] ?? c.stato}</span>
+                    {(c.stato === 'inviata' || c.stato === 'accettata') && (
+                      <button type="button" className="text-[13px] underline text-corpo"
+                        onClick={() => { if (confirm(t.confermaRitira)) chiama('DELETE', undefined, `?id=${c.id}`).catch(e => alert(e.message)) }}>{t.ritira}</button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* In breve (dalla proposta B): Dove, Chi cerchiamo, Come funziona in tre colonne */}
+      <section className="mt-10 grid sm:grid-cols-3 rounded-[18px] border border-line bg-card overflow-hidden">
+        <div className="p-5">
+          <h2 className="font-sans font-extrabold text-ink text-[18px] mb-3">{tv.dove}</h2>
+          <div className="grid gap-2.5">
+            <a href="#eventi" className="flex items-center gap-2.5 text-[15px] font-semibold text-ink hover:text-primary"><span className={iconaPiccola}><Icona nome="stella" piccola /></span>{ts.eventiTit}</a>
+            <button type="button" onClick={() => setSpontanea(true)} className="flex items-center gap-2.5 text-left text-[15px] font-semibold text-ink hover:text-primary"><span className={iconaPiccola}><Icona nome="penna" piccola /></span>{ts.agenziaTit}</button>
+          </div>
+        </div>
+        <div className="p-5 border-t sm:border-t-0 sm:border-l border-line">
+          <h2 className="font-sans font-extrabold text-ink text-[18px] mb-3">{tv.chi}</h2>
+          <div className="grid gap-2.5">
+            {tv.chiRighe.map((r, i) => (
+              <div key={r} className="flex items-center gap-2.5 text-[15px] font-semibold text-ink"><span className={iconaPiccola}><Icona nome={['flyer', 'foto', 'video'][i]} piccola /></span>{r}</div>
+            ))}
+          </div>
+        </div>
+        <div className="p-5 border-t sm:border-t-0 sm:border-l border-line">
+          <h2 className="font-sans font-extrabold text-ink text-[18px] mb-3">{tv.come}</h2>
+          <ol className="grid gap-2.5">
+            {tv.comeRighe.map((r, i) => (
+              <li key={r} className="flex items-center gap-2.5 text-[15px] font-semibold text-ink"><span className="w-6 h-6 rounded-full bg-primary text-white grid place-items-center text-[12px] font-extrabold shrink-0">{i + 1}</span>{r}</li>
+            ))}
+          </ol>
+        </div>
+      </section>
       {spontanea && <CandidaturaSpontanea lang={lang} onChiudi={() => setSpontanea(false)} />}
       {aperto && dati && (() => {
         const ev = dati.eventi.find(x => x.id === aperto)
@@ -293,9 +273,11 @@ const PERCORSI: Record<string, string> = {
   compenso: 'M3 7h18v10H3z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 10v4 M18 10v4',
   biglietto: 'M3 8V6h18v2a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v2H3v-2a2 2 0 0 0 0-4 2 2 0 0 0 0-4z M14 6v12',
   stella: 'M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9z',
+  penna: 'M4 20h4L19 9l-4-4L4 16z M14 6l4 4',
 }
-function Icona({ nome }: { nome: string }) {
-  return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={PERCORSI[nome] ?? PERCORSI.stella} /></svg>
+const iconaPiccola = 'w-8 h-8 rounded-[10px] bg-primary/10 text-primary grid place-items-center shrink-0'
+function Icona({ nome, piccola }: { nome: string; piccola?: boolean }) {
+  return <svg width={piccola ? 16 : 22} height={piccola ? 16 : 22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={PERCORSI[nome] ?? PERCORSI.stella} /></svg>
 }
 
 function nonNulli(p: Profilo): Partial<Profilo> {
@@ -364,23 +346,40 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
   )
 }
 
-function EventoAperto({ t, STATO, ruoloL, ev, ruoli, gia, onCandidati }: {
-  t: TestiLavora; STATO: Record<string, string>; ruoloL: (r: string) => string
+function PostoAperto({ t, tv, STATO, ruoloL, ev, ruoli, gia, onCandidati }: {
+  t: TestiLavora; tv: (typeof TESTI_VETRINA)[Lang]; STATO: Record<string, string>; ruoloL: (r: string) => string
   ev: Ev; ruoli: string[]; gia?: Cand; onCandidati: () => void
 }) {
+  const totale = ev.staff_numero || 0
+  const liberi = Math.max(0, totale - (ev.staff_occupati || 0))
+  const pieno = totale > 0 && liberi === 0
   return (
-    <div className="rounded-[18px] border border-line bg-card p-3.5 sm:p-4 flex gap-3.5 hover:border-ink transition-colors">
-      {ev.poster_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={imgW(ev.poster_url, 240)} alt="" loading="lazy" className="w-[64px] h-[80px] object-cover rounded-[10px] shrink-0" />
+    <div className="rounded-[16px] border border-line bg-card p-3 flex flex-col gap-2.5 hover:border-ink/40 transition-colors">
+      <div className="flex gap-3">
+        {ev.poster_url
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={imgW(ev.poster_url, 240)} alt="" loading="lazy" className="w-[64px] h-[80px] object-cover rounded-[10px] shrink-0" />
+          : <span aria-hidden className="w-[64px] h-[80px] rounded-[10px] shrink-0 bg-night" />}
+        <div className="min-w-0">
+          <div className="font-sans font-extrabold text-ink text-[17px] leading-tight tracking-[-.01em]">{ev.title}</div>
+          <div className="text-corpo text-[13.5px] mt-0.5">{quando(ev)}</div>
+          <div className="text-corpo text-[13.5px]">{dove(ev)}</div>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {ruoli.slice(0, 3).map(r => <span key={r} className="rounded-full bg-line/50 px-2.5 py-0.5 text-[12.5px] font-semibold text-ink">{ruoloL(r)}</span>)}
+        {ruoli.length > 3 && <span className="rounded-full bg-line/50 px-2.5 py-0.5 text-[12.5px] font-semibold text-ink" title={ruoli.slice(3).map(ruoloL).join(', ')}>+{ruoli.length - 3}</span>}
+      </div>
+      {ev.staff_biglietto_turni ? <div className="text-corpo text-[13px]">{t.bigliettoEvento(ev.staff_biglietto_turni)}</div> : null}
+      {totale > 0 && (
+        <div className="h-1.5 rounded-full bg-line overflow-hidden" aria-hidden>
+          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round((totale - liberi) / totale * 100)}%` }} />
+        </div>
       )}
-      <div className="flex-1 min-w-0">
-        <div className="font-sans font-extrabold text-ink text-[17px] leading-tight tracking-[-.01em]">{ev.title}</div>
-        <div className="text-corpo text-[13.5px] mt-0.5">{quando(ev)} · {dove(ev)}</div>
-        <div className="text-meta text-[13px] mt-1">{t.cerchiamo}{ruoli.map(ruoloL).join(', ')}</div>
-        {ev.staff_biglietto_turni ? <div className="text-corpo text-[14px]">{t.bigliettoEvento(ev.staff_biglietto_turni)}</div> : null}
-        {gia ? <p className="mt-2 text-[14px] font-semibold text-ink">{t.giaCandidato}{STATO[gia.stato] ?? gia.stato}</p>
-          : <button type="button" className={`${bottone} mt-3`} onClick={onCandidati}>{t.candidati}</button>}
+      <div className="mt-auto flex items-center justify-between gap-2.5 pt-0.5">
+        <span className="text-[13px] font-semibold text-ink">{totale > 0 ? (pieno ? tv.completo : tv.liberi(liberi, totale)) : tv.ruoliN(ruoli.length)}</span>
+        {gia ? <span className="text-[13px] font-semibold text-ink text-right">{STATO[gia.stato] ?? gia.stato}</span>
+          : !pieno && <button type="button" className="inline-flex items-center justify-center h-[38px] rounded-full bg-primary text-white font-sans font-bold text-[14px] px-4 hover:brightness-95 shrink-0" onClick={onCandidati}>{t.candidati}</button>}
       </div>
     </div>
   )
