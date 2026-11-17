@@ -29,7 +29,10 @@ const dove = (e: Ev) => [e.location, e.venue].filter(Boolean).join(' · ')
 const accedi = (modo: 'login' | 'registra') => window.dispatchEvent(new CustomEvent('apri-accesso', { detail: modo }))
 // IBAN e TWINT in due campi (17.11.2026): con un solo campo «IBAN o TWINT» c'era chi metteva il
 // telefono credendo di aver dato l'IBAN. L'IBAN si controlla qui (modulo 97) e di nuovo nell'API.
-const ibanPulito = (v: string) => v.replace(/[\s.-]+/g, '').toUpperCase()
+// solo lettere e cifre: anche gli spazi invisibili copiati dall'app della banca e «IBAN» davanti
+const ibanPulito = (v: string) => v.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^IBAN/, '')
+// nel riepilogo: paese, controllo e ultime 4 cifre (CH23 •••• 8664)
+const ibanCoperto = (v: string) => { const s = ibanPulito(v); return `${s.slice(0, 4)} •••• ${s.slice(-4)}` }
 function ibanValido(v: string) {
   const s = ibanPulito(v)
   if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return false
@@ -77,6 +80,8 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
       body: body ? JSON.stringify(body) : undefined,
     })
     const j = await r.json().catch(() => ({}))
+    // sessione scaduta: si riapre l'accesso e quello che e' stato scritto nel modulo resta li'
+    if (r.status === 401) { accedi('login'); throw new Error(t.sessioneScaduta) }
     if (!r.ok) throw new Error(j.error || t.nonRiuscita)
     await carica()
     return j
@@ -163,7 +168,10 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
           <div>
             <div className="font-semibold text-ink">{profilo.nome} {profilo.cognome}</div>
             <div className="text-corpo text-[14px]">{[profilo.telefono, profilo.citta, profilo.ruoli?.map(ruoloL).join(', ')].filter(Boolean).join(' · ')}</div>
-            {!profilo.iban && <button type="button" onClick={() => setModificaProfilo(true)} className="text-primary text-[14px] font-semibold underline mt-1">{t.ibanManca}</button>}
+            {/* cosa e' salvato davvero (riletto dal server dopo il salvataggio), 17.11.2026 */}
+            {profilo.iban
+              ? <div className="text-corpo text-[14px]">IBAN <span className="font-mono">{ibanCoperto(profilo.iban)}</span>{profilo.twint ? ` · TWINT ${profilo.twint}` : ''}</div>
+              : <button type="button" onClick={() => setModificaProfilo(true)} className="text-primary text-[14px] font-semibold underline mt-1">{t.ibanManca}</button>}
           </div>
           <button type="button" className="text-[14px] underline text-ink" onClick={() => setModificaProfilo(true)}>{t.modificaProfilo}</button>
         </div>
@@ -220,6 +228,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
                 <EventoAperto key={e.id} t={t} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli} biglietti={dati.biglietti}
                   gia={candidature.find(c => c.event_id === e.id && c.stato !== 'ritirata')}
                   puo={!!membro && !!profilo}
+                  senzaIban={!!profilo && !profilo.iban} onAggiungiIban={() => { setModificaProfilo(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
                   onCandidati={b => chiama('POST', { event_id: e.id, ...b })} />
               ))}
             </div>
@@ -322,9 +331,9 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
   )
 }
 
-function EventoAperto({ t, STATO, ruoloL, ev, ruoli, biglietti, gia, puo, onCandidati }: {
+function EventoAperto({ t, STATO, ruoloL, ev, ruoli, biglietti, gia, puo, onCandidati, senzaIban, onAggiungiIban }: {
   t: TestiLavora; STATO: Record<string, string>; ruoloL: (r: string) => string
-  ev: Ev; ruoli: string[]; biglietti: Ev[]; gia?: Cand; puo: boolean
+  ev: Ev; ruoli: string[]; biglietti: Ev[]; gia?: Cand; puo: boolean; senzaIban?: boolean; onAggiungiIban?: () => void
   onCandidati: (b: { ruolo: string; compenso: 'denaro' | 'biglietto'; biglietto_event_id?: string; messaggio?: string }) => Promise<unknown>
 }) {
   const [apri, setApri] = useState(false)
@@ -372,6 +381,10 @@ function EventoAperto({ t, STATO, ruoloL, ev, ruoli, biglietti, gia, puo, onCand
                   </select>
                   <span className="block text-corpo text-[13px] mt-1">{t.ogniTurno}</span>
                 </label>
+              )}
+              {compenso === 'denaro' && senzaIban && (
+                <p className="text-[14px] text-ink rounded-[12px] bg-primary/10 px-3 py-2">{t.ibanPerCompenso}{' '}
+                  <button type="button" onClick={onAggiungiIban} className="font-semibold underline">{t.ibanAggiungi}</button></p>
               )}
               <label className="block"><span className={etichetta}>{t.messaggio}</span><textarea rows={2} value={messaggio} onChange={e => setMessaggio(e.target.value)} className={campo} /></label>
               {esito && <p className="text-red-600 text-[14px]">{esito}</p>}
