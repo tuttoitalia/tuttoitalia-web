@@ -6,6 +6,8 @@ import { HOME_HREF } from '@/lib/i18n'
 import { leggiMembro, type Membro } from '@/lib/membro'
 import { api, apriAccesso, caricaFoto, formatPrezzo, dataBreve, CANTONI, REGIONI_IT } from '@/lib/community'
 import VerificaInline, { useIdentita, identitaPronta } from './VerificaInline'
+import { CampoSuggerito } from './CampiProfilo'
+import { cercaCitta, regioneItalia, type LuogoTrovato } from '@/lib/luoghi'
 import { TC, type TipoAnnuncio, type TestiCommunity } from '@/lib/community-testi'
 import { TV, type TestiVetrina } from '@/lib/annunci-vetrina-testi'
 import CercoLavoro from '@/components/lavoro/CercoLavoro'
@@ -863,8 +865,15 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
                   <option value="">…</option>
                   {regioni.map(r => <option key={r} value={r}>{r}</option>)}
                 </select></label>
-              <label className={`block ${conPaese ? '' : 'sm:col-span-2'}`}><span className={etichetta}>{t.localita}</span>
-                <input value={localita} onChange={e => setLocalita(e.target.value)} maxLength={80} className={campo} /></label>
+              <div className={`block ${conPaese ? '' : 'sm:col-span-2'}`}><label htmlFor="an-localita" className={etichetta}>{t.localita}</label>
+                {/* suggerimenti mentre si scrive (17.11.2026): scelta la località, regione o cantone si compilano da soli */}
+                <CampoSuggerito<LuogoTrovato> id="an-localita" valore={localita} onChange={setLocalita} maxLength={80}
+                  cerca={(q, sg) => cercaCitta(q, conPaese ? paese : 'CH', lang, sg)} testoDi={l => l.etichetta}
+                  onScegli={l => {
+                    setLocalita(l.citta)
+                    if (l.paese === 'CH') setRegione(l.zona)
+                    else if (l.paese === 'IT') setRegione(regioneItalia(l.stato))
+                  }} /></div>
             </div>
             {/* chi vive in Svizzera tende a scegliere il proprio paese: la casa vacanza di solito e' in Italia */}
             {tipo === 'casa_vacanza' && paese === 'CH' && (

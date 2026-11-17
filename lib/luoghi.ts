@@ -79,7 +79,7 @@ export function siglaProvincia(nome: string | undefined): string {
   return hit ? hit[0] : ''
 }
 
-export type LuogoTrovato = { citta: string; paese: string; zona: string; etichetta: string }
+export type LuogoTrovato = { citta: string; paese: string; zona: string; etichetta: string; stato?: string }
 
 type Comune = [string, string, number, number, string]
 let comuniCH: Promise<Comune[]> | null = null
@@ -112,7 +112,7 @@ export async function cercaCitta(testo: string, paese: string, lang: Lang, segna
     if (!p.name || !cc || (paese && cc !== paese) || cc === 'CH') continue
     const zona = cc === 'IT' ? siglaProvincia(p.county) || siglaProvincia(p.name) : (p.state || '')
     if (out.some(x => x.citta === p.name && x.paese === cc && x.zona === zona)) continue
-    out.push({ citta: p.name, paese: cc, zona, etichetta: [p.name, cc === 'IT' ? zona : p.state, nomePaese(cc, lang)].filter(Boolean).join(', ') })
+    out.push({ citta: p.name, paese: cc, zona, stato: p.state, etichetta: [p.name, cc === 'IT' ? zona : p.state, nomePaese(cc, lang)].filter(Boolean).join(', ') })
     if (out.length >= 8) break
   }
   return out
@@ -129,6 +129,13 @@ export async function cercaOrigine(testo: string, lang: Lang, segnale: AbortSign
   const citta = await cercaCitta(testo, 'IT', lang, segnale).catch(() => [])
   const altri = citta.map(c => (c.zona ? `${c.citta} (${c.zona})` : c.citta))
   return [...new Set([...fissi, ...altri])].slice(0, 8)
+}
+
+/** Regione italiana dal nome di OpenStreetMap («Trentino-Alto Adige/Südtirol» -> «Trentino-Alto Adige»). */
+export function regioneItalia(nome: string | undefined): string {
+  if (!nome) return ''
+  const n = norm(nome)
+  return REGIONI_ITALIA.find(r => n.startsWith(norm(r).split(/[-' ]/)[0])) || ''
 }
 
 export type TestiLuoghi = {

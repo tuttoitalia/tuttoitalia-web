@@ -18,15 +18,18 @@ export function CampoSuggerito<T>({ id, valore, onChange, cerca, testoDi, onSceg
   const [attivo, setAttivo] = useState(-1)
   const scritto = useRef(false)
   const listaId = useId()
+  // la funzione di ricerca puo' cambiare a ogni ridisegno: si cerca solo quando cambia il testo
+  const cercaRef = useRef(cerca)
+  cercaRef.current = cerca
 
   useEffect(() => {
     if (!scritto.current) return
     const ac = new AbortController()
     const t = setTimeout(() => {
-      cerca(valore, ac.signal).then(l => { setLista(l); setAttivo(-1); setAperto(l.length > 0) }).catch(() => {})
+      cercaRef.current(valore, ac.signal).then(l => { setLista(l); setAttivo(-1); setAperto(l.length > 0) }).catch(() => {})
     }, 250)
     return () => { clearTimeout(t); ac.abort() }
-  }, [valore, cerca])
+  }, [valore])
 
   function scegli(s: T) { onScegli(s); setAperto(false); scritto.current = false }
 
