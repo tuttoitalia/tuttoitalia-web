@@ -61,7 +61,57 @@ const MESI_CORTI: Record<Lingua, string[]> = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
 }
 
+// Riga «Prevendita: da giovedì 19 novembre 2026, ore 11.00 su …» (Cirano, 17.11.2026): passata la data
+// sparisce dal sito, nel gestionale resta. Il link resta nel bottone «Biglietti».
+const INIZIO_PREVENDITA = /^(prevendita|vorverkauf|pr[ée]vente|presale|pre-sale|biglietti|tickets?|billets?|billetterie)\b/i
+const PRIMA_DELLA_DATA = /\b(da|dal|dalle|dai|ab|d[èe]s|partir|from|starting|on sale)\b/i
+const MESI_RE = [...NUM_MESE.keys()].join('|')
+function dataPrevendita(t: string): Date | null {
+  const s = senzaAccenti(t)
+  let g = 0, mese: number | undefined, anno = 0, pos = -1
+  let m = s.match(new RegExp(`(\\d{1,2})(?:er|st|nd|rd|th)?\\.?\\s+(${MESI_RE})\\.?(?:\\s+(\\d{4}))?`))
+  if (m && m.index !== undefined) { g = +m[1]; mese = NUM_MESE.get(m[2]); anno = m[3] ? +m[3] : 0; pos = m.index }
+  else {
+    m = s.match(new RegExp(`(${MESI_RE})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?(?:\\s+(\\d{4}))?`))
+    if (m && m.index !== undefined) { g = +m[2]; mese = NUM_MESE.get(m[1]); anno = m[3] ? +m[3] : 0; pos = m.index }
+  }
+  if (mese === undefined || pos < 0 || !g) return null
+  if (!PRIMA_DELLA_DATA.test(s.slice(Math.max(0, pos - 40), pos))) return null
+  const ora = s.slice(pos).match(/\b(\d{1,2})[.:h](\d{2})\b/)
+  const h = ora ? +ora[1] : 0, min = ora ? +ora[2] : 0
+  const adesso = new Date()
+  if (!anno) {
+    anno = adesso.getUTCFullYear()
+    // senza anno: una data a più di sei mesi nel futuro è dell'anno scorso
+    if (Date.UTC(anno, mese, g) - adesso.getTime() > 183 * 864e5) anno--
+  }
+  // ora svizzera, approssimata a UTC+1
+  const d = new Date(Date.UTC(anno, mese, g, h - 1, min))
+  return isNaN(d.getTime()) ? null : d
+}
+const prevenditaPassata = (p: string) => {
+  const t = testo(p)
+  if (!INIZIO_PREVENDITA.test(t)) return false
+  const d = dataPrevendita(t)
+  return !!d && d.getTime() <= Date.now()
+}
+function togliPrevenditaPassata(html: string): string {
+  const t = html.match(TITOLI)
+  if (!t || t.index === undefined) return html
+  const inizio = t.index + t[0].length
+  const resto = html.slice(inizio)
+  const k = resto.search(/<h[1-3][\s>]/i)
+  const sezione = k >= 0 ? resto.slice(0, k) : resto
+  const nuova = sezione.replace(/\s*<p[^>]*>[\s\S]*?<\/p>/gi, p => (prevenditaPassata(p) ? '' : p))
+  return nuova === sezione ? html : html.slice(0, inizio) + nuova + (k >= 0 ? resto.slice(k) : '')
+}
+
 export function dateACalendario(html: string, lang: string): string {
+  const r = calendario(html, lang)
+  return r === html ? togliPrevenditaPassata(html) : r
+}
+
+function calendario(html: string, lang: string): string {
   const l: Lingua = (['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lingua
   const t = html.match(TITOLI)
   if (!t || t.index === undefined) return html
@@ -79,6 +129,7 @@ export function dateACalendario(html: string, lang: string): string {
       const a = p.match(/<a\s[^>]*>/i)
       const href = a ? hrefDi(a[0]) : ''
       if (/^https?:\/\//i.test(href)) { link = href; if (SOLO_LINK.test(p)) fineBiglietti = re.lastIndex }
+      if (prevenditaPassata(p)) fineBiglietti = re.lastIndex
       break
     }
     for (const r of m[1].split(/<br\s*\/?>/i)) {
