@@ -5,7 +5,8 @@
 // Stato e invio: /api/pubblico/community/telefono (gestionale, Twilio Verify).
 import { useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
-import { api } from '@/lib/community'
+import { api, ADMIN } from '@/lib/community'
+import { leggiMembro } from '@/lib/membro'
 import { nomePaese } from '@/lib/luoghi'
 import { campo, btnPieno } from './Annunci'
 
@@ -25,7 +26,44 @@ const PREFISSI: Record<string, string> = {
 }
 const IN_TESTA = ['CH', 'IT', 'DE', 'FR', 'AT', 'LI']
 
-type Stato = { richiesta: boolean; verificato: boolean; telefono: string | null }
+type Stato = { richiesta: boolean; verificato: boolean; telefono: string | null; emailOk?: boolean }
+
+// Conferma dell'email (17.11.2026): chi si è registrato con email e password e non ha ancora cliccato il
+// link dell'email di benvenuto non pubblica. Il riquadro permette di farsi rimandare l'email.
+const TE: Record<Lang, { titolo: string; testo: string; reinvia: string; inviata: string; ricarica: string }> = {
+  it: { titolo: 'Conferma la tua email', testo: 'Clicca il bottone «Conferma la tua email» nell\'email di benvenuto che ti abbiamo mandato.', reinvia: 'Invia di nuovo l\'email', inviata: 'Email inviata. Controlla anche la cartella spam.', ricarica: 'Ho confermato' },
+  de: { titolo: 'Bestätige deine E-Mail', testo: 'Klicke in der Willkommens-E-Mail auf den Knopf «E-Mail bestätigen».', reinvia: 'E-Mail erneut senden', inviata: 'E-Mail gesendet. Prüfe auch den Spam-Ordner.', ricarica: 'Ich habe bestätigt' },
+  fr: { titolo: 'Confirmez votre e-mail', testo: 'Cliquez sur le bouton « Confirmer mon e-mail » dans l\'e-mail de bienvenue que nous vous avons envoyé.', reinvia: 'Renvoyer l\'e-mail', inviata: 'E-mail envoyé. Vérifiez aussi le dossier spam.', ricarica: 'J\'ai confirmé' },
+  en: { titolo: 'Confirm your email', testo: 'Click the «Confirm your email» button in the welcome email we sent you.', reinvia: 'Send the email again', inviata: 'Email sent. Please also check your spam folder.', ricarica: 'I have confirmed' },
+}
+
+function ConfermaEmail({ lang, onCambio }: { lang: Lang; onCambio: () => void }) {
+  const t = TE[lang] || TE.it
+  const [inviata, setInviata] = useState(false)
+  const [busy, setBusy] = useState(false)
+  async function reinvia() {
+    setBusy(true)
+    try {
+      const m = leggiMembro()
+      const r = await fetch(`${ADMIN}/api/pubblico/auth/conferma`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(m ? { Authorization: `Bearer ${m.token}` } : {}) }, body: JSON.stringify({ lang }) })
+      const d = await r.json().catch(() => ({}))
+      if (d?.confermata) onCambio(); else if (r.ok) setInviata(true)
+    } catch { /* riprova */ } finally { setBusy(false) }
+  }
+  return (
+    <div className="rounded-xl border-[1.5px] border-primary bg-primary/5 p-4 space-y-3">
+      <div className="flex items-center gap-2 font-cooper font-bold text-[15px] text-ink">
+        <span className="w-[22px] h-[22px] rounded-full bg-primary text-white flex items-center justify-center text-[13px]">@</span>
+        {t.titolo}
+      </div>
+      <p className="font-sans text-[14px] text-corpo m-0">{inviata ? t.inviata : t.testo}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={btnPieno} disabled={busy || inviata} onClick={reinvia}>{t.reinvia}</button>
+        <button type="button" className="font-sans text-[14px] underline text-ink px-2" onClick={onCambio}>{t.ricarica}</button>
+      </div>
+    </div>
+  )
+}
 
 const T: Record<Lang, {
   titolo: string; fatto: string; obbl: string; fattoTag: string; prefisso: string; numero: string; invia: string; inviato: string
@@ -68,7 +106,7 @@ export function useIdentita() {
 }
 
 /** true quando si può pubblicare: conferma non richiesta o già fatta. */
-export const identitaPronta = (s: Stato | null) => !!s && (!s.richiesta || s.verificato)
+export const identitaPronta = (s: Stato | null) => !!s && s.emailOk !== false && (!s.richiesta || s.verificato)
 
 export default function VerificaInline({ lang, stato, onCambio }: { lang: Lang; stato: Stato | null; onCambio: () => void }) {
   const t = T[lang] || T.it
@@ -85,6 +123,7 @@ export default function VerificaInline({ lang, stato, onCambio }: { lang: Lang; 
     return [...IN_TESTA.map(cc => tutti.find(p => p.cc === cc)!), ...resto]
   }, [lang])
 
+  if (stato?.emailOk === false) return <ConfermaEmail lang={lang} onCambio={onCambio} />
   if (!stato?.richiesta) return null
 
   // numero completo: prefisso + cifre senza lo zero iniziale (079... -> +41 79...)

@@ -222,6 +222,13 @@ function Icona({ nome, size = 20, className = '' }: { nome: string; size?: numbe
 }
 const iniziali = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '·'
 
+const CONFERMA: Record<Lang, { ok: string; scaduta: string }> = {
+  it: { ok: 'Email confermata. Ora puoi pubblicare annunci e il tuo profilo negli Incontri.', scaduta: 'Il link di conferma non è più valido. Fatti mandare un\'email nuova dal modulo dell\'annuncio o del profilo.' },
+  de: { ok: 'E-Mail bestätigt. Jetzt kannst du Inserate und dein Profil bei den Begegnungen veröffentlichen.', scaduta: 'Der Bestätigungslink ist nicht mehr gültig. Lass dir im Formular des Inserats oder Profils eine neue E-Mail senden.' },
+  fr: { ok: 'E-mail confirmé. Vous pouvez maintenant publier des annonces et votre profil dans les Rencontres.', scaduta: 'Le lien de confirmation n\'est plus valable. Demandez un nouvel e-mail depuis le formulaire de l\'annonce ou du profil.' },
+  en: { ok: 'Email confirmed. You can now post ads and your profile in Meet-ups.', scaduta: 'The confirmation link is no longer valid. Request a new email from the ad or profile form.' },
+}
+
 export default function AccountPanel() {
   const pathname = usePathname() || '/'
   const lang = langFromPath(pathname) as Lang
@@ -239,6 +246,15 @@ export default function AccountPanel() {
     const su = (e: Event) => setProfilo((e as CustomEvent).detail as ProfiloMembro | null)
     window.addEventListener('profilo-membro', su)
     return () => window.removeEventListener('profilo-membro', su)
+  }, [])
+
+  // ritorno dal link «Conferma la tua email» (17.11.2026): ?conferma=ok oppure ?conferma=scaduta
+  const [conferma, setConferma] = useState<'ok' | 'scaduta' | null>(null)
+  useEffect(() => {
+    try {
+      const u = new URL(window.location.href); const c = u.searchParams.get('conferma')
+      if (c === 'ok' || c === 'scaduta') { setConferma(c); u.searchParams.delete('conferma'); history.replaceState(null, '', u.toString()) }
+    } catch { /* */ }
   }, [])
 
   // ?tab=messaggi (link dalle email di avviso e dalle pagine community)
@@ -310,6 +326,13 @@ export default function AccountPanel() {
 
   return (
     <div className="bg-[rgb(var(--line)/0.35)] border-t border-line">
+      {conferma && (
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-6">
+          <div className={`rounded-xl border px-4 py-3 font-sans text-[15px] font-semibold ${conferma === 'ok' ? 'border-green-700/40 bg-green-50 text-green-800 dark:bg-green-950/30 dark:text-[rgb(var(--ev-verde-testo))]' : 'border-primary/40 bg-primary/5 text-primary'}`}>
+            {CONFERMA[lang][conferma]}
+          </div>
+        </div>
+      )}
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 lg:py-10 flex flex-col lg:flex-row gap-6 lg:gap-10 items-start">
 
         <aside className="w-full lg:w-[250px] lg:flex-none lg:sticky lg:top-6">
