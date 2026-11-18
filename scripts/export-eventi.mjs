@@ -502,6 +502,9 @@ async function locandinaViva(url) {
     // Solo un 4xx e' una risposta definitiva: "questa immagine non esiste".
     // Su timeout o 5xx teniamo l'evento: un intoppo di rete non deve far
     // sparire dal sito un concerto che c'e'.
+    // 429 = Hostpoint frena il runner di GitHub, la foto c'e': mai scartarla (18.11.2026,
+    // la foto header di Veronica Fusaro spariva cosi' dalla scheda)
+    if (r.status === 429) return { ok: true }
     if (r.status >= 400 && r.status < 500) return { ok: false, motivo: `foto ${r.status}` }
     return { ok: true }
   } catch {
@@ -621,7 +624,7 @@ try {
   let headerMorti = 0
   for (const e0 of tutti) {
     const hv = e0.headerImage ? esito.get(e0.headerImage) : null
-    if (hv && !hv.ok) headerMorti++
+    if (hv && !hv.ok) { headerMorti++; console.log(`   · header scartata (${hv.motivo}): ${e0.headerImage}  ${e0.title.slice(0, 50)}`) }
     const e = hv && !hv.ok ? { ...e0, headerImage: null } : e0
     const v = e.image ? esito.get(e.image) : { ok: false, motivo: 'senza foto' }
     const passato = (e.date || '') < today
