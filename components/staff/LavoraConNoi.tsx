@@ -408,7 +408,6 @@ function PostoAperto({ t, tv, STATO, ruoloL, ev, ruoli, gia, onCandidati }: {
         {ruoli.slice(0, 3).map(r => <span key={r} className="rounded-full bg-line/50 px-2.5 py-0.5 text-[12.5px] font-semibold text-ink">{ruoloL(r)}</span>)}
         {ruoli.length > 3 && <span className="rounded-full bg-line/50 px-2.5 py-0.5 text-[12.5px] font-semibold text-ink" title={ruoli.slice(3).map(ruoloL).join(', ')}>+{ruoli.length - 3}</span>}
       </div>
-      {ev.staff_biglietto_turni ? <div className="text-corpo text-[13px]">{t.bigliettoEvento(ev.staff_biglietto_turni)}</div> : null}
       {totale > 0 && (
         <div className="h-1.5 rounded-full bg-line overflow-hidden" aria-hidden>
           <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round((totale - liberi) / totale * 100)}%` }} />
