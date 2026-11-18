@@ -22,6 +22,8 @@ export type ProfiloPassi = {
   foto: string[]
   // come arriva agli eventi (18.11.2026): auto, treno o entrambi; abbonamento dei treni
   mezzo: string; abbonamento: string
+  // Signora / Signor: arriva a Pagamenti staff come Frau / Herr (18.11.2026)
+  anrede: string
 }
 export type InvioPassi = {
   profilo: ProfiloPassi
@@ -47,7 +49,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     esperienza: profilo?.esperienza || '', portfolio_url: profilo?.portfolio_url || '', pagamento: profilo?.pagamento || '',
     iban: profilo?.iban ? ibanAGruppi(profilo.iban) : '', twint: profilo?.twint || '',
     foto: profilo?.foto || [],
-    mezzo: profilo?.mezzo || '', abbonamento: profilo?.abbonamento || '',
+    mezzo: profilo?.mezzo || '', abbonamento: profilo?.abbonamento || '', anrede: profilo?.anrede || '',
   }))
   const set = <K extends keyof ProfiloPassi>(k: K, v: ProfiloPassi[K]) => setP(x => ({ ...x, [k]: v }))
   const [ruolo, setRuolo] = useState(ruoli.length === 1 ? ruoli[0] : '')
@@ -90,7 +92,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
   const ibanOk = ibanValido(p.iban)
   const puoContinuare = (() => {
     if (passo === 'ruolo') return !!ruolo
-    if (passo === 'contatti') return !!p.nome.trim() && !!p.cognome.trim() && telCompleto(p.telefono)
+    if (passo === 'contatti') return !!p.anrede && !!p.nome.trim() && !!p.cognome.trim() && telCompleto(p.telefono)
     if (passo === 'foto') return p.foto.length > 0 && !caricoFoto
     if (passo === 'viaggio') return !!p.mezzo && (p.mezzo === 'auto' || !!p.abbonamento)
     if (passo === 'lingue') return p.lingue.length > 0
@@ -178,6 +180,11 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
           {passo === 'contatti' && <>
             <span className={occhiello}>{t.passo(nPasso, numerati.length)}</span>
             <h2 className={titolo}>{t.qContatti}</h2>
+            <div className="flex gap-2">
+              {(['Frau', 'Herr'] as const).map(a => (
+                <button key={a} type="button" aria-pressed={p.anrede === a} className={chip(p.anrede === a)} onClick={() => set('anrede', a)}>{t.anrede[a]}</button>
+              ))}
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <label><span className={etichetta}>{t.nome}</span><input autoComplete="given-name" value={p.nome} onChange={e => set('nome', e.target.value)} className={campo} /></label>
               <label><span className={etichetta}>{t.cognome}</span><input autoComplete="family-name" value={p.cognome} onChange={e => set('cognome', e.target.value)} className={campo} /></label>
