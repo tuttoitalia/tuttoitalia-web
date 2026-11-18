@@ -1,10 +1,10 @@
 import Link from '@/components/Link'
+import ProssimiConcerti from '@/components/ProssimiConcerti'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { titoloStretto, avvisaSimili } from '@/lib/impostazioni' // titoli brevi anche negli articoli correlati (Cirano, 28.10.2026)
 import { type BoxCtaDati, tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
-import { eventiPathL } from '@/lib/eventi-i18n'
 import { posizioneVerticale, stileFoto, stileFotoCentrata } from '@/lib/foto-focus'
 import PulsantiApertura from '@/components/articolo/PulsantiApertura'
 import AzioniArticolo from '@/components/articolo/AzioniArticolo'
@@ -738,13 +738,6 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 <AvvisaSimili slug={a.slug} lang={a.lang} argomenti={tagMostrati.map(tg => ({ slug: slugTag(tg.name), nome: tg.name }))} />
               )}
 
-              {/* Articoli sui concerti: strada verso il calendario (date e biglietti) */}
-              {(evAuto.length > 0 || (a.tags || []).some(tg => /concert|konzert/i.test(tg.slug))) && (
-                <a href={eventiPathL(a.lang)} className="mt-6 inline-flex items-center gap-2 font-sans font-semibold text-[15px] text-[#0a7343] hover:underline">
-                  {({ it: 'Calendario dei concerti italiani in Svizzera: date e biglietti', de: 'Kalender der italienischen Konzerte in der Schweiz: Daten und Tickets', fr: 'Calendrier des concerts italiens en Suisse : dates et billets', en: 'Calendar of Italian concerts in Switzerland: dates and tickets' } as Record<string, string>)[a.lang] || 'Calendario dei concerti italiani in Svizzera: date e biglietti'} →
-                </a>
-              )}
-
               {/* box autore in fondo: fine articolo (100% barra lettura) */}
               {/* telefono (Cirano, 14.11.2026, soluzione B): scheda dell'autore con la freccia verso la sua pagina */}
               <div className="sm:hidden mt-8 border-b border-line pb-8">{/* telefono: una sola linea, dopo la firma (Cirano, 14.11.2026) */}
@@ -774,6 +767,12 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                   {profilo?.position && <div className="meta-text mt-0.5">{profilo.position}</div>}
                 </div>
               </div>
+
+              {/* Articoli sui concerti: i prossimi concerti in Svizzera e il calendario, staccati dall'articolo
+                  dopo la firma (Cirano, 18.11.2026, soluzione C; prima era una frase verde sotto gli Argomenti) */}
+              {(evAuto.length > 0 || (a.tags || []).some(tg => /concert|konzert/i.test(tg.slug))) && (
+                <ProssimiConcerti lang={a.lang as Lang} escludi={evAuto.map(e => e.id)} />
+              )}
             </div>
           </article>
 
