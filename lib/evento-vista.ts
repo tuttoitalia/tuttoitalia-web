@@ -57,7 +57,10 @@ export function fotoScheda(e: Evento): FotoScheda {
   let poster: string | null = e.locandina || null
   let header: string | null = e.headerImage || (!poster ? e.image : null) || null
 
-  if (header) {
+  // Foto header caricata nel gestionale accanto a un poster: resta in testa anche se in piedi,
+  // ritagliata con Su e giù / Lati come nell'anteprima del gestionale (18.11.2026)
+  const headerScelto = !!(e.headerImage && poster && e.headerImage !== poster)
+  if (header && !headerScelto) {
     const d = dimensioni(header, focusDi(header))
     if (d && d.h > d.w * 1.2) {
       if (!poster) poster = header
@@ -76,7 +79,7 @@ export function fotoScheda(e: Evento): FotoScheda {
   if (header) {
     const focus = focusDi(header)
     const d = dimensioni(header, focus)
-    fotoHeader = { src: header, focus, pos: e.headerPos ?? null, modo: d && d.w < LARGHEZZA_MIN_BANNER ? 'contenuta' : 'piena' }
+    fotoHeader = { src: header, focus, pos: e.headerPos ?? null, modo: d && d.w < LARGHEZZA_MIN_BANNER ?'contenuta' : 'piena' }
   }
   return { header: fotoHeader, poster: fotoPoster }
 }
