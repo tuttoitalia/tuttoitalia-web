@@ -240,6 +240,7 @@ const CONTINUA: Record<string, string> = {
   it: 'Continua con la lettura', de: 'Weiterlesen', fr: 'Continuez la lecture', en: 'Continue reading',
 }
 // "In collaborazione con <cliente>" sugli articoli a pagamento (campo del gestionale)
+const MIN_BREVE: Record<string, string> = { it: 'min', de: 'Min.', fr: 'min', en: 'min' }
 const MIN_LETTURA: Record<string, string> = { it: 'min di lettura', de: 'Min. Lesezeit', fr: 'min de lecture', en: 'min read' }
 const IN_COLLABORAZIONE: Record<string, string> = { it: 'In collaborazione con', de: 'In Zusammenarbeit mit', fr: 'En collaboration avec', en: 'In collaboration with' }
 const TAG_T: Record<string, string> = { it: 'Argomenti', de: 'Themen', fr: 'Sujets', en: 'Topics' }
@@ -611,22 +612,21 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             {/* Telefono e tablet (Cirano, 06.11.2026, simulazione «Autore e azioni» versione 1): autore piccolo su
                 una riga e quattro bottoni uguali. Da 1024 px in su resta la colonna di sempre qui sotto. */}
             <div className="lg:hidden">
-              <div className="flex items-center gap-3">
-                {avatar(44, 'text-[15px]')}
-                <div className="min-w-0 font-sans">
-                  {!lettera && !/redazione|redaktion|rédaction|editorial/i.test(autore) && <div className="mb-0.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-meta">{INVIATO[a.lang] || INVIATO.it}</div>}
-                  {autoreUrl
-                    ? <Link href={autoreUrl} className="block text-[15px] font-bold text-ink">{autore}</Link>
-                    : <div className="text-[15px] font-bold text-ink">{autore}</div>}
-                  <div className="mt-0.5 text-[13px] text-meta">{fmtData(a.date, a.lang)}{lettera ? '' : ` · ${minutiLettura} ${MIN_LETTURA[a.lang] || MIN_LETTURA.it}`}</div>
-                </div>
+              {/* firma su una riga sola, senza cerchio (Cirano, 18.11.2026, simulazione https://claude.ai/artifact/6N2WfQ7tHzgDd5nCYgEJDQ, testa C) */}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-[13.5px] text-meta">
+                {autoreUrl
+                  ? <Link href={autoreUrl} className="font-bold text-ink">{autore}</Link>
+                  : <span className="font-bold text-ink">{autore}</span>}
+                <span aria-hidden>·</span>
+                <span>{fmtData(a.date, a.lang)}</span>
+                {!lettera && <><span aria-hidden>·</span><span>{minutiLettura} {MIN_BREVE[a.lang] || MIN_BREVE.it}</span></>}
               </div>
               {/* telefono e tablet: «In breve» subito sotto l'autore, i bottoni sotto «In breve» (Cirano, 16.11.2026,
                   simulazione https://claude.ai/artifact/Bo6ZX2547sWb9hWRCFDhR6). Classe diversa da .in-breve: BannerAgganciato cerca quella. */}
               {inBreveVisibile && (
-                <div className="in-breve-tel mt-[14px] rounded-[4px_14px_14px_4px] border-l-[5px] border-[#0a7343] dark:border-[rgb(var(--ev-verde))] bg-[#e9f5ee] dark:bg-[#12291c] px-5 py-4">
-                  <div className="mb-1.5 font-sans font-extrabold uppercase tracking-[.12em] text-[13px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))]">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</div>
-                  <p className="m-0 font-sans font-medium text-[17px] leading-[1.55] text-[#10291c] dark:text-ink">{inBreve}</p>
+                <div className="in-breve-tel mt-4 border-l-[3px] border-primary pl-3.5">
+                  <div className="mb-1.5 font-sans font-extrabold uppercase tracking-[.13em] text-[12px] text-primary">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</div>
+                  <p className="m-0 font-sans font-bold text-[19px] leading-[1.38] tracking-[-.01em] text-ink">{inBreve}</p>
                 </div>
               )}
               <AzioniArticolo lang={a.lang} titolo={a.title} link={linkBreveSito('n', a.id)} slug={a.slug} url={shareUrl} foto={a.image || undefined} etichettaSalva={lettera ? tl.salva : undefined} />
@@ -709,9 +709,9 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {/* «In breve» in cima al testo, stessa larghezza, verde chiaro con filetto (Cirano, 03.11.2026,
                   variante A https://claude.ai/artifact/Kc3bF9w7o4zGgXk698H6rZ). Prima era sotto il banner, centrato sulla pagina. */}
               {inBreveVisibile && (
-                <div className="in-breve hidden lg:block mb-8 rounded-[4px_14px_14px_4px] border-l-[5px] border-[#0a7343] dark:border-[rgb(var(--ev-verde))] bg-[#e9f5ee] dark:bg-[#12291c] px-5 py-4 sm:px-[22px] sm:py-[18px]">
-                  <div className="mb-1.5 font-sans font-extrabold uppercase tracking-[.12em] text-[13px] text-[#0a7343] dark:text-[rgb(var(--ev-verde))]">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</div>
-                  <p className="m-0 font-sans font-medium text-[17px] leading-[1.55] sm:text-[18.5px] text-[#10291c] dark:text-ink">{inBreve}</p>
+                <div className="in-breve hidden lg:block mb-8 border-l-[3px] border-primary pl-5">
+                  <div className="mb-1.5 font-sans font-extrabold uppercase tracking-[.13em] text-[12.5px] text-primary">{IN_BREVE[a.lang as 'it'] || IN_BREVE.it}</div>
+                  <p className="m-0 font-sans font-bold text-[21px] leading-[1.38] tracking-[-.01em] text-ink">{inBreve}</p>
                 </div>
               )}
               {/* telefono e tablet: il banner di testa dell'articolo arriva qui, dopo «In breve» (06.11.2026) */}
@@ -735,11 +735,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {/* soluzione C (Cirano, 14.11.2026 sul telefono, dal 18.11.2026 anche su desktop): titoletto col filetto rosso e argomenti come link sottolineati */}
               {tagMostrati.length > 0 && (
                 <div className="mt-10 sm:pt-7 sm:border-t sm:border-line">
-                  <div className="mb-3 border-l-[3px] border-primary pl-2.5 font-sans text-[12px] font-bold uppercase tracking-[.14em] text-ink">{TAG_T[a.lang]}</div>
+                  <div className="mb-1.5 font-sans text-[12px] font-extrabold uppercase tracking-[.13em] text-meta">{TAG_T[a.lang]}</div>
                   <p className="m-0 font-sans text-[15px] leading-[2]">
                     {tagMostrati.map((tg, i) => (
                       <span key={tg.slug}>
-                        {i > 0 && <span className="mx-1.5 text-meta" aria-hidden>·</span>}
+                        {i > 0 && <span className="mx-2 text-meta" aria-hidden>/</span>}
                         {conPagina.has(tg.slug)
                           ? <Link href={`/tags/${tg.slug}`} className="font-bold text-ink underline decoration-primary decoration-2 underline-offset-[5px]">{tg.name}</Link>
                           : <span className="font-bold text-ink">{tg.name}</span>}
@@ -764,11 +764,11 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       <div className="text-[12.5px] text-meta">{lettera ? tl.inviataDa : SCRITTO_DA[a.lang]}</div>
                       <div className="text-[16px] font-bold text-ink">{autore}</div>
                     </div>
-                    {autoreUrl && <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[rgb(var(--line))]/60 text-ink" aria-hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m9 5 7 7-7 7" /></svg></span>}
+                    {autoreUrl && <span className="flex-none text-meta" aria-hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 5 7 7-7 7" /></svg></span>}
                   </>)
                   return autoreUrl
-                    ? <Link href={autoreUrl} className="flex items-center gap-3 rounded-2xl border border-line p-3.5">{dentro}</Link>
-                    : <div className="flex items-center gap-3 rounded-2xl border border-line p-3.5">{dentro}</div>
+                    ? <Link href={autoreUrl} className="flex items-center gap-3 rounded-2xl bg-[#f4f4f2] dark:bg-card px-4 py-3.5">{dentro}</Link>
+                    : <div className="flex items-center gap-3 rounded-2xl bg-[#f4f4f2] dark:bg-card px-4 py-3.5">{dentro}</div>
                 })()}
               </div>
               <div id="art-fine" className="hidden sm:flex border-t border-line mt-8 pt-4 pb-2 items-center gap-3.5">

@@ -28,28 +28,30 @@ export default function ProssimiConcerti({ lang, escludi = [] }: { lang: Lang; e
     .slice(0, 3)
   const mese = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(LOCALE[lang], { month: 'short', timeZone: 'UTC' }).replace(/\.$/, '').toUpperCase()
 
+  // scheda grigia morbida, date a foglietto di calendario e bottone pieno (Cirano, 18.11.2026, fondo B della
+  // simulazione https://claude.ai/artifact/6N2WfQ7tHzgDd5nCYgEJDQ)
   return (
-    <section className="mt-8 font-sans">
-      <h2 className="text-[19px] font-black tracking-[-.01em] text-ink mb-2">{TITOLO[lang]}</h2>
+    <section className="mt-3 rounded-2xl bg-[#f4f4f2] px-4 pb-4 pt-4 font-sans dark:bg-card sm:mt-8 sm:px-5 sm:pb-5">
+      <h2 className="m-0 text-[12px] font-extrabold uppercase tracking-[.13em] text-meta">{TITOLO[lang]}</h2>
       {lista.length > 0 && (
-        <ul>
+        <ul className="mt-1.5 divide-y divide-line">
           {lista.map(e => (
-            <li key={e.id} className="border-b border-line">
-              <Link href={eventoPathL(e.slug, lang)} className="group flex items-center gap-3.5 py-3">
-                <span className="w-11 flex-none text-center leading-none">
-                  <span className="block text-[10.5px] font-bold tracking-[.08em] text-primary">{mese(e.date!)}</span>
-                  <span className="block text-[20px] font-black text-ink mt-1">{e.date!.slice(8, 10)}</span>
+            <li key={e.id}>
+              <Link href={eventoPathL(e.slug, lang)} className="group flex items-center gap-3.5 py-2.5">
+                <span className="w-[46px] flex-none overflow-hidden rounded-[10px] border border-line bg-card text-center leading-none">
+                  <span className="block bg-primary pb-[3px] pt-1 text-[10px] font-extrabold tracking-[.12em] text-white">{mese(e.date!)}</span>
+                  <span className="block pb-[5px] pt-1 text-[20px] font-black text-ink">{e.date!.slice(8, 10)}</span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-bold text-ink leading-snug group-hover:text-primary transition-colors">{e.title}</span>
-                  <span className="block text-[13px] text-meta mt-0.5 truncate">{[nomeCitta(e.city, lang), e.venue].filter(Boolean).join(' · ')}</span>
+                  <span className="block text-[15.5px] font-bold leading-snug text-ink transition-colors group-hover:text-primary">{e.title}</span>
+                  <span className="mt-0.5 block truncate text-[13px] text-meta">{[nomeCitta(e.city, lang), e.venue].filter(Boolean).join(' · ')}</span>
                 </span>
               </Link>
             </li>
           ))}
         </ul>
       )}
-      <Link href={eventiPathL(lang)} className="mt-4 flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-ink px-4 py-2.5 text-[14px] font-bold text-ink transition-colors hover:bg-ink hover:text-paper">
+      <Link href={eventiPathL(lang)} className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 text-[14.5px] font-bold text-page transition-opacity hover:opacity-90">
         {TUTTI[lang]} <span aria-hidden>→</span>
       </Link>
     </section>
