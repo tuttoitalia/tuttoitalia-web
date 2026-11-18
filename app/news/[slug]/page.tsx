@@ -712,7 +712,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </div>
               )}
               {/* telefono e tablet: il banner di testa dell'articolo arriva qui, dopo «In breve» (06.11.2026) */}
-              <div className="lg:hidden mb-[18px] w-full">
+              <div className="lg:hidden mt-9 mb-9 w-full">
                 <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed lazy />
               </div>
               {a.body && corpoConBanner(a.body, a.lang)}
