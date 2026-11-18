@@ -15,7 +15,7 @@ const TITOLO: Record<Lang, string> = {
 }
 const TUTTI: Record<Lang, string> = {
   it: 'Calendario completo',
-  de: 'Ganzer Kalender',
+  de: 'Mehr Konzerte',
   fr: 'Agenda complet',
   en: 'Full calendar',
 }
