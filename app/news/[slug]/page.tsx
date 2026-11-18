@@ -799,7 +799,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 <div className="mb-4 mt-10 lg:mt-0">{/* senza la riga grigia sopra (Cirano, 03.11.2026); sul telefono staccato dalla scheda autore */}
                   {/* telefono: titolo nero e grande (Cirano, 14.11.2026, soluzione B) */}
                   <span className="sm:hidden font-sans text-[21px] font-black tracking-[-.01em] text-ink">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
-                  <span className="hidden sm:inline uppercase-cat !no-underline text-adlabel">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
+                  <span className="hidden sm:inline font-sans font-extrabold uppercase tracking-[.13em] text-[12.5px] text-primary">{lettera ? tl.correlati : CORRELATI_T[a.lang]}</span>
                 </div>
                 {/* Prima notizia in grande con pannello «vetro», poi elenco numerato con la rubrica in una
                     pastiglia rosa e sfondo morbido al passaggio del mouse (scelta di Cirano, 19.10.2026).
