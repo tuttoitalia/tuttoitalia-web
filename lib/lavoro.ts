@@ -20,7 +20,7 @@ export type Offerta = {
   originale?: { titolo: string; descrizione?: string }
 }
 
-export const SETTORI = ['ristorazione', 'vendita', 'edilizia', 'artigianato', 'industria', 'sanita', 'pulizie', 'trasporti', 'ufficio', 'informatica', 'insegnamento', 'altro'] as const
+export const SETTORI = ['ristorazione', 'vendita', 'eventi', 'edilizia', 'artigianato', 'industria', 'sanita', 'pulizie', 'trasporti', 'ufficio', 'informatica', 'insegnamento', 'altro'] as const
 export const CONTRATTI = ['fisso', 'temporaneo', 'stagionale', 'apprendistato', 'stage', 'freelance'] as const
 export const CANTONI = ['AG', 'AI', 'AR', 'BE', 'BL', 'BS', 'FR', 'GE', 'GL', 'GR', 'JU', 'LU', 'NE', 'NW', 'OW', 'SG', 'SH', 'SO', 'SZ', 'TG', 'TI', 'UR', 'VD', 'VS', 'ZG', 'ZH']
 export const ZONE = ['tedesca', 'francese', 'italiana'] as const
@@ -71,7 +71,7 @@ const IT: Testi = {
   risultati: n => n === 1 ? '1 offerta' : `${n} offerte`, nessuno: 'Nessuna offerta con questi filtri', nessunoSub: 'Prova a togliere qualche filtro, oppure attiva gli avvisi: ti scriviamo appena arriva un\'offerta adatta.',
   nuova: 'Nuova', oggi: 'oggi', ieri: 'ieri', giorniFa: n => `${n} giorni fa`,
   zone: { tedesca: 'Svizzera tedesca', francese: 'Svizzera romanda', italiana: 'Ticino e Grigioni it.' },
-  settori: { ristorazione: 'Ristorazione e hotel', vendita: 'Vendita e negozi', edilizia: 'Edilizia', artigianato: 'Artigianato', industria: 'Industria', sanita: 'Sanità e cura', pulizie: 'Pulizie', trasporti: 'Trasporti e logistica', ufficio: 'Ufficio', informatica: 'Informatica', insegnamento: 'Insegnamento', altro: 'Altro' },
+  settori: { ristorazione: 'Ristorazione e hotel', vendita: 'Vendita e negozi', eventi: 'Eventi e spettacoli', edilizia: 'Edilizia', artigianato: 'Artigianato', industria: 'Industria', sanita: 'Sanità e cura', pulizie: 'Pulizie', trasporti: 'Trasporti e logistica', ufficio: 'Ufficio', informatica: 'Informatica', insegnamento: 'Insegnamento', altro: 'Altro' },
   contratti: { fisso: 'Posto fisso', temporaneo: 'Temporaneo', stagionale: 'Stagionale', apprendistato: 'Apprendistato', stage: 'Stage', freelance: 'Freelance' },
   fasce: { pieno: 'Tempo pieno', parziale: 'Part-time', ore: 'A ore' },
   lingue: { it: 'Italiano', de: 'Tedesco', fr: 'Francese', en: 'Inglese' },
@@ -115,7 +115,7 @@ const DE: Testi = {
   risultati: n => n === 1 ? '1 Angebot' : `${n} Angebote`, nessuno: 'Keine Angebote mit diesen Filtern', nessunoSub: 'Entferne einige Filter oder aktiviere die Job-Alerts: wir schreiben dir, sobald ein passendes Angebot kommt.',
   nuova: 'Neu', oggi: 'heute', ieri: 'gestern', giorniFa: n => `vor ${n} Tagen`,
   zone: { tedesca: 'Deutschschweiz', francese: 'Romandie', italiana: 'Tessin und it. Graubünden' },
-  settori: { ristorazione: 'Gastronomie und Hotel', vendita: 'Verkauf und Detailhandel', edilizia: 'Bau', artigianato: 'Handwerk', industria: 'Industrie', sanita: 'Gesundheit und Pflege', pulizie: 'Reinigung', trasporti: 'Transport und Logistik', ufficio: 'Büro', informatica: 'Informatik', insegnamento: 'Unterricht', altro: 'Andere' },
+  settori: { ristorazione: 'Gastronomie und Hotel', vendita: 'Verkauf und Detailhandel', eventi: 'Events und Shows', edilizia: 'Bau', artigianato: 'Handwerk', industria: 'Industrie', sanita: 'Gesundheit und Pflege', pulizie: 'Reinigung', trasporti: 'Transport und Logistik', ufficio: 'Büro', informatica: 'Informatik', insegnamento: 'Unterricht', altro: 'Andere' },
   contratti: { fisso: 'Festanstellung', temporaneo: 'Temporär', stagionale: 'Saisonstelle', apprendistato: 'Lehrstelle', stage: 'Praktikum', freelance: 'Freelance' },
   fasce: { pieno: 'Vollzeit', parziale: 'Teilzeit', ore: 'Stundenlohn' },
   lingue: { it: 'Italienisch', de: 'Deutsch', fr: 'Französisch', en: 'Englisch' },
@@ -159,7 +159,7 @@ const FR: Testi = {
   risultati: n => n === 1 ? '1 offre' : `${n} offres`, nessuno: 'Aucune offre avec ces filtres', nessunoSub: "Retire quelques filtres ou active les alertes : nous t'écrivons dès qu'une offre correspondante arrive.",
   nuova: 'Nouveau', oggi: "aujourd'hui", ieri: 'hier', giorniFa: n => `il y a ${n} jours`,
   zone: { tedesca: 'Suisse alémanique', francese: 'Suisse romande', italiana: 'Tessin et Grisons it.' },
-  settori: { ristorazione: 'Restauration et hôtellerie', vendita: 'Vente et commerce', edilizia: 'Construction', artigianato: 'Artisanat', industria: 'Industrie', sanita: 'Santé et soins', pulizie: 'Nettoyage', trasporti: 'Transport et logistique', ufficio: 'Bureau', informatica: 'Informatique', insegnamento: 'Enseignement', altro: 'Autre' },
+  settori: { ristorazione: 'Restauration et hôtellerie', vendita: 'Vente et commerce', eventi: 'Événements et spectacles', edilizia: 'Construction', artigianato: 'Artisanat', industria: 'Industrie', sanita: 'Santé et soins', pulizie: 'Nettoyage', trasporti: 'Transport et logistique', ufficio: 'Bureau', informatica: 'Informatique', insegnamento: 'Enseignement', altro: 'Autre' },
   contratti: { fisso: 'Poste fixe', temporaneo: 'Temporaire', stagionale: 'Saisonnier', apprendistato: 'Apprentissage', stage: 'Stage', freelance: 'Freelance' },
   fasce: { pieno: 'Plein temps', parziale: 'Temps partiel', ore: "À l'heure" },
   lingue: { it: 'Italien', de: 'Allemand', fr: 'Français', en: 'Anglais' },
@@ -203,7 +203,7 @@ const EN: Testi = {
   risultati: n => n === 1 ? '1 job' : `${n} jobs`, nessuno: 'No jobs with these filters', nessunoSub: 'Try removing some filters, or turn on job alerts: we will write to you as soon as a matching job arrives.',
   nuova: 'New', oggi: 'today', ieri: 'yesterday', giorniFa: n => `${n} days ago`,
   zone: { tedesca: 'German-speaking CH', francese: 'French-speaking CH', italiana: 'Ticino and Italian Grisons' },
-  settori: { ristorazione: 'Restaurants and hotels', vendita: 'Sales and retail', edilizia: 'Construction', artigianato: 'Crafts', industria: 'Industry', sanita: 'Health and care', pulizie: 'Cleaning', trasporti: 'Transport and logistics', ufficio: 'Office', informatica: 'IT', insegnamento: 'Teaching', altro: 'Other' },
+  settori: { ristorazione: 'Restaurants and hotels', vendita: 'Sales and retail', eventi: 'Events and shows', edilizia: 'Construction', artigianato: 'Crafts', industria: 'Industry', sanita: 'Health and care', pulizie: 'Cleaning', trasporti: 'Transport and logistics', ufficio: 'Office', informatica: 'IT', insegnamento: 'Teaching', altro: 'Other' },
   contratti: { fisso: 'Permanent', temporaneo: 'Temporary', stagionale: 'Seasonal', apprendistato: 'Apprenticeship', stage: 'Internship', freelance: 'Freelance' },
   fasce: { pieno: 'Full time', parziale: 'Part time', ore: 'Hourly' },
   lingue: { it: 'Italian', de: 'German', fr: 'French', en: 'English' },
