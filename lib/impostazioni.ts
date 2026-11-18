@@ -12,7 +12,7 @@
  */
 import dati from '@/content/impostazioni.json'
 import { senzaTrattinoDeep } from './senza-trattino.mjs'
-import { paginaSenzaPubblicita } from './pagante'
+import { paginaSenzaPubblicita } from './pagine-senza-pubblicita'
 
 export type Lang = 'it' | 'de' | 'fr' | 'en'
 

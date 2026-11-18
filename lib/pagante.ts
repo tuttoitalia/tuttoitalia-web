@@ -6,6 +6,8 @@
 // pub = la redazione ha spuntato «Vede la pubblicità» per questo account (gestionale, Membri del
 // sito, 16.11.2026): resta membro pagante ma i banner escono. data-pagante vale allora "pub" e non "1".
 import { useEffect, useState } from 'react'
+import { paginaSenzaPubblicita } from './pagine-senza-pubblicita'
+export { paginaSenzaPubblicita }
 
 const CHIAVE = 'membro-pagante'
 // 10 minuti e non 6 ore (16.11.2026): la spunta «Vede la pubblicità» del gestionale deve arrivare presto
@@ -23,11 +25,6 @@ function leggi(): Stato | null {
 export function ePagante(): boolean {
   const s = leggi()
   return !!s && s.fino > Date.now()
-}
-
-/** Pagine senza pubblicità (Cirano, 18.11.2026): chi sta diventando membro non va distratto. */
-export function paginaSenzaPubblicita(pathname: string | null | undefined): boolean {
-  return /^(\/(de|fr|en))?\/(attiva-account|reset-password)\/?$/.test(pathname || '')
 }
 
 /** Membro pagante che naviga senza pubblicità (il caso normale; false se la redazione gliela lascia). */
