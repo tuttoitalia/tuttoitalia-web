@@ -303,6 +303,8 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
     : null
   const evAuto = fonteBox.box_cta ? [] : eventiDellArticolo(fonteBox)
   // piu' date collegate nel gestionale (eventi_ids): quelle non ancora passate, in ordine di data
+  // sotto la firma escono i prossimi concerti: li' niente linea sopra (Cirano, 18.11.2026)
+  const concertiSotto = evAuto.length > 0 || (a.tags || []).some(tg => /concert|konzert/i.test(tg.slug))
   const evScelti = boxScelto?.tipo === 'evento' && (boxScelto.eventi_ids?.length ?? 0) > 1
     ? (() => {
         const ids = new Set(boxScelto.eventi_ids)
@@ -754,7 +756,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
               {/* box autore in fondo: fine articolo (100% barra lettura) */}
               {/* telefono (Cirano, 14.11.2026, soluzione B): scheda dell'autore con la freccia verso la sua pagina */}
-              <div className="sm:hidden mt-8 border-b border-line pb-8">{/* telefono: una sola linea, dopo la firma (Cirano, 14.11.2026) */}
+              <div className={`sm:hidden mt-8 ${concertiSotto ? '' : 'border-b border-line pb-8'}`}>{/* telefono: una sola linea, dopo la firma (Cirano, 14.11.2026) */}
                 {(() => {
                   const dentro = (<>
                     {avatar(48, 'text-[16px]')}
@@ -784,7 +786,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
 
               {/* Articoli sui concerti: i prossimi concerti in Svizzera e il calendario, staccati dall'articolo
                   dopo la firma (Cirano, 18.11.2026, soluzione C; prima era una frase verde sotto gli Argomenti) */}
-              {(evAuto.length > 0 || (a.tags || []).some(tg => /concert|konzert/i.test(tg.slug))) && (
+              {concertiSotto && (
                 <ProssimiConcerti lang={a.lang as Lang} escludi={evAuto.map(e => e.id)} />
               )}
             </div>

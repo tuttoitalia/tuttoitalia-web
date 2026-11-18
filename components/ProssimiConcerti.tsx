@@ -29,7 +29,7 @@ export default function ProssimiConcerti({ lang, escludi = [] }: { lang: Lang; e
   const mese = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(LOCALE[lang], { month: 'short', timeZone: 'UTC' }).replace(/\.$/, '').toUpperCase()
 
   return (
-    <section className="mt-8 border-line font-sans sm:border-t sm:pt-6">
+    <section className="mt-8 font-sans">
       <h2 className="text-[19px] font-black tracking-[-.01em] text-ink mb-2">{TITOLO[lang]}</h2>
       {lista.length > 0 && (
         <ul>
