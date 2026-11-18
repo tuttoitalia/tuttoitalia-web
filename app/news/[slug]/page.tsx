@@ -45,7 +45,8 @@ import { linkBreveSito } from '@/lib/link-breve-sito'
 import VideoFacebook from '@/components/VideoFacebook'
 import VideoIncorporato from '@/components/VideoIncorporato'
 import { isFacebook } from '@/lib/video-facebook'
-import { dateACalendario } from '@/lib/date-calendario' // specchietto date a calendario (Cirano, 13.11.2026)
+import { nomeCitta } from '@/lib/eventi-i18n'
+import { dateACalendario, type EventoRiquadro } from '@/lib/date-calendario' // specchietto date a calendario (Cirano, 13.11.2026)
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
 // (come 20min). Conta il TESTO letto, non solo i paragrafi (un titoletto + un
@@ -113,9 +114,9 @@ function fontiVideo(url: string) {
   return <><source src={`${m[1]}.mp4`} type="video/mp4" /><source src={url} /></>
 }
 
-function corpoConBanner(htmlOriginale: string, lang: string) {
+function corpoConBanner(htmlOriginale: string, lang: string, eventiRiquadro: EventoRiquadro[] = []) {
   // foto del testo ridimensionate per lo schermo (lib/img.ts)
-  const html = dateACalendario(movConMp4(imgCorpo(ordinaTitoli(htmlOriginale))), lang)
+  const html = dateACalendario(movConMp4(imgCorpo(ordinaTitoli(htmlOriginale))), lang, eventiRiquadro)
   const pezzi = html.split('</p>')
   if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
@@ -163,7 +164,7 @@ const HERO_STANDARD_RATIO = 2.89
 
 
 // etichetta del riquadro «In breve» sotto il sottotitolo
-const IN_BREVE = { it: 'In breve', de: 'Kurz gesagt', fr: 'En bref', en: 'In brief' }
+const IN_BREVE = { it: 'In breve', de: 'Das Wichtigste in Kürze', fr: 'En bref', en: 'In brief' }
 
 export function generateStaticParams() {
   // Pubblicazione veloce (pubblica-articolo.yml): SOLO_ARTICOLI=slug1,slug2 costruisce solo
@@ -715,7 +716,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               <div className="lg:hidden mt-9 mb-9 w-full">
                 <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed lazy />
               </div>
-              {a.body && corpoConBanner(a.body, a.lang)}
+              {a.body && corpoConBanner(a.body, a.lang, (evScelti.length ? evScelti : evAuto).map(e => ({ date: e.date, time: e.time, doors: e.doors, city: nomeCitta(e.city, a.lang as Lang), venue: e.venue, ticketUrl: e.ticketUrl, concerto: /concert|konzert/i.test(e.category || '') })))}
 
               {galleria.length > 0 && (
                 <div id="art-foto" />

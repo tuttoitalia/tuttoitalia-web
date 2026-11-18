@@ -5,7 +5,7 @@
 
 type Lingua = 'it' | 'de' | 'fr' | 'en'
 
-const TITOLI = /<h2[^>]*>\s*(Informazioni pratiche|Praktische Informationen|Informations pratiques|Practical information)\s*<\/h2>/i
+const TITOLI = /<h2[^>]*>\s*(Informazioni pratiche|Praktische Informationen|Daten und Tickets|Informations pratiques|Practical information)\s*<\/h2>/i
 
 const MESI: Record<Lingua, string[]> = {
   it: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
@@ -106,9 +106,66 @@ function togliPrevenditaPassata(html: string): string {
   return nuova === sezione ? html : html.slice(0, inizio) + nuova + (k >= 0 ? resto.slice(k) : '')
 }
 
-export function dateACalendario(html: string, lang: string): string {
-  const r = calendario(html, lang)
-  return r === html ? togliPrevenditaPassata(html) : r
+function disegna(tour: string, date: Data[], linkUnico: string, l: Lingua, linkDi?: (i: number) => string): string {
+  const righeHtml = date.map((x, i) => {
+    const link = linkDi ? linkDi(i) : linkUnico
+    const info = [x.luogo, ...x.info].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('')
+    return `<div class="cal-riga"><div class="cal-foglio"><span class="cal-m">${esc(MESI_CORTI[l][x.d.getUTCMonth()])}</span><span class="cal-n">${x.d.getUTCDate()}</span><span class="cal-g">${esc(GIORNI[l][x.d.getUTCDay()])} ${x.d.getUTCFullYear()}</span></div>`
+      + `<div class="cal-testo"><div class="cal-top"><div class="cal-citta">${esc(x.citta)}</div>${link ? `<a class="cal-bigl" href="${esc(link).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${ETICHETTA[l]} <span aria-hidden="true">→</span></a>` : ''}</div>${info ? `<div class="cal-info">${info}</div>` : ''}</div></div>`
+  }).join('')
+  return (tour ? `<p class="cal-tour"><strong>${esc(tour)}</strong></p>` : '') + `<div class="info-calendario">${righeHtml}</div>`
+}
+
+/** Evento del calendario collegato all'articolo: serve quando il riquadro e' scritto in prosa. */
+export type EventoRiquadro = { date: string | null; time?: string | null; doors?: string | null; city?: string | null; venue?: string | null; ticketUrl?: string | null; concerto?: boolean }
+
+// Titolo del riquadro in tedesco (Cirano, 18.11.2026): «Daten und Tickets» anche negli articoli gia' scritti
+const titoloLingua = (html: string, lang: string) => lang === 'de'
+  ? html.replace(/(<h2[^>]*>\s*)Praktische Informationen(\s*<\/h2>)/i, '$1Daten und Tickets$2') : html
+
+export function dateACalendario(html: string, lang: string, eventi: EventoRiquadro[] = []): string {
+  let r = calendario(html, lang)
+  if (r === html && eventi.length) r = calendarioDaEventi(html, lang, eventi)
+  return titoloLingua(r === html ? togliPrevenditaPassata(html) : r, lang)
+}
+
+// Riquadro scritto in prosa («Freitag, 29. Oktober 2027, Hallenstadion Zürich. Türöffnung um…»): le righe
+// non si lasciano leggere, quindi il calendario si disegna con i dati dell'evento collegato (18.11.2026).
+// Resta com'e' se annuncia una prevendita non ancora aperta: quella data sta solo nel testo.
+const ORARI: Record<Lingua, { porte: (o: string) => string; concerto: (o: string) => string; inizio: (o: string) => string }> = {
+  it: { porte: o => `Porte ${o}`, concerto: o => `Concerto ${o}`, inizio: o => `Inizio ${o}` },
+  de: { porte: o => `Türöffnung ${o} Uhr`, concerto: o => `Konzert um ${o} Uhr`, inizio: o => `Beginn um ${o} Uhr` },
+  fr: { porte: o => `Portes ${o}`, concerto: o => `Concert à ${o}`, inizio: o => `Début à ${o}` },
+  en: { porte: o => `Doors ${o}`, concerto: o => `Concert ${o}`, inizio: o => `Start ${o}` },
+}
+const oraPunto = (o?: string | null) => { const m = o?.match(/^(\d{1,2}):(\d{2})/); return m ? `${m[1]}.${m[2]}` : '' }
+function calendarioDaEventi(html: string, lang: string, eventi: EventoRiquadro[]): string {
+  const l: Lingua = (['it', 'de', 'fr', 'en'].includes(lang) ? lang : 'it') as Lingua
+  const t = html.match(TITOLI)
+  if (!t || t.index === undefined) return html
+  const inizio = t.index + t[0].length
+  const re = /\s*<p[^>]*>([\s\S]*?)<\/p>/iy
+  re.lastIndex = inizio
+  let fine = inizio, n = 0, tour = ''
+  let m: RegExpExecArray | null
+  while ((m = re.exec(html))) {
+    const d = dataPrevendita(testo(m[1]))
+    if (d && d.getTime() > Date.now()) return html
+    if (!n) { const forte = m[1].match(/^\s*<(?:strong|b)>([\s\S]*?)<\/(?:strong|b)>/i); if (forte) tour = testo(forte[1]).replace(/[:,]\s*$/, '') }
+    fine = re.lastIndex; n++
+  }
+  if (!n || n > 4 || tour.length > 90) return html
+  const validi = eventi.filter(e => e.date && e.city && e.city.length <= 40).slice(0, 12)
+  if (!validi.length) return html
+  const date: Data[] = []
+  for (const e of validi) {
+    const d = new Date(`${e.date}T12:00:00Z`)
+    if (isNaN(d.getTime())) return html
+    const porte = oraPunto(e.doors), ora = oraPunto(e.time)
+    date.push({ d, luogo: e.venue || '', citta: e.city!, info: [porte ? ORARI[l].porte(porte) : '', ora ? (e.concerto ? ORARI[l].concerto(ora) : ORARI[l].inizio(ora)) : ''].filter(Boolean) })
+  }
+  const linkDi = (i: number) => { const u = validi[i].ticketUrl || ''; return /^https?:\/\//i.test(u) ? u : '' }
+  return html.slice(0, inizio) + disegna(tour, date, '', l, linkDi) + html.slice(fine)
 }
 
 function calendario(html: string, lang: string): string {
@@ -159,11 +216,6 @@ function calendario(html: string, lang: string): string {
   }
   if (!date.length || date.some(x => !x.citta || x.citta.length > 40)) return html
 
-  const righeHtml = date.map(x => {
-    const info = [x.luogo, ...x.info].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('')
-    return `<div class="cal-riga"><div class="cal-foglio"><span class="cal-m">${esc(MESI_CORTI[l][x.d.getUTCMonth()])}</span><span class="cal-n">${x.d.getUTCDate()}</span><span class="cal-g">${esc(GIORNI[l][x.d.getUTCDay()])} ${x.d.getUTCFullYear()}</span></div>`
-      + `<div class="cal-testo"><div class="cal-top"><div class="cal-citta">${esc(x.citta)}</div>${link ? `<a class="cal-bigl" href="${esc(link).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${ETICHETTA[l]} <span aria-hidden="true">→</span></a>` : ''}</div>${info ? `<div class="cal-info">${info}</div>` : ''}</div></div>`
-  }).join('')
-  const blocco = (tour ? `<p class="cal-tour"><strong>${esc(tour)}</strong></p>` : '') + `<div class="info-calendario">${righeHtml}</div>`
+  const blocco = disegna(tour, date, link, l)
   return html.slice(0, inizio) + blocco + html.slice(fineBiglietti > 0 ? fineBiglietti : fine)
 }
