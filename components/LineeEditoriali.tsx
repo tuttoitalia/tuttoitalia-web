@@ -26,7 +26,7 @@ const CORPO: Record<Lang, React.ReactNode> = {
     <h2>Pubblicità e contenuti a pagamento</h2>
     <p>Gli articoli realizzati su richiesta di un’azienda o di un organizzatore, a pagamento, portano sopra il titolo la dicitura «In collaborazione con» seguita dal nome del committente. I banner sono sempre segnalati con l’etichetta «Pubblicità». Quando siamo Media Partner di un evento lo dichiariamo.</p>
     <h2>Lettere dei lettori</h2>
-    <p>Le lettere dei lettori sono pubblicate come le riceviamo, senza modifiche, e sono indicate come «Lettera di un lettore». Le opinioni sono di chi scrive.</p>
+    <p>Le lettere dei lettori sono pubblicate come le riceviamo, senza modifiche. Sono indicate come «Lettera di un lettore». Le opinioni sono di chi scrive.</p>
     <h2>Segnalazioni ed errori</h2>
     <p>Se trovate un errore in un articolo o volete segnalarci qualcosa scriveteci a {MAIL}. Verifichiamo ogni segnalazione e correggiamo il testo quando serve.</p>
   </>),
@@ -42,7 +42,7 @@ const CORPO: Record<Lang, React.ReactNode> = {
     <h2>Werbung und bezahlte Inhalte</h2>
     <p>Artikel, die im Auftrag und gegen Bezahlung eines Unternehmens oder Veranstalters entstehen, tragen über dem Titel den Hinweis «In Zusammenarbeit mit» und den Namen des Auftraggebers. Banner sind immer mit «Werbung» gekennzeichnet. Sind wir Medienpartner einer Veranstaltung, weisen wir darauf hin.</p>
     <h2>Leserbriefe</h2>
-    <p>Leserbriefe veröffentlichen wir so, wie wir sie erhalten, ohne Änderungen, und kennzeichnen sie als «Leserbrief». Die Meinungen sind jene der Verfasserinnen und Verfasser.</p>
+    <p>Leserbriefe veröffentlichen wir so, wie wir sie erhalten, ohne Änderungen. Wir kennzeichnen sie als «Leserbrief». Die Meinungen sind jene der Verfasserinnen und Verfasser.</p>
     <h2>Hinweise und Fehler</h2>
     <p>Wenn du einen Fehler in einem Artikel findest oder uns etwas melden möchtest, schreib uns an {MAIL}. Wir prüfen jeden Hinweis und korrigieren den Text, wo nötig.</p>
   </>),
@@ -58,7 +58,7 @@ const CORPO: Record<Lang, React.ReactNode> = {
     <h2>Publicité et contenus payants</h2>
     <p>Les articles réalisés à la demande d’une entreprise ou d’un organisateur, contre rémunération, portent au-dessus du titre la mention « En collaboration avec » suivie du nom du commanditaire. Les bannières sont toujours signalées par l’étiquette « Publicité ». Lorsque nous sommes Media Partner d’un événement, nous l’indiquons.</p>
     <h2>Lettres des lecteurs</h2>
-    <p>Les lettres des lecteurs sont publiées telles que nous les recevons, sans modification, et sont signalées comme « Lettre d’un lecteur ». Les opinions sont celles de leurs auteurs.</p>
+    <p>Les lettres des lecteurs sont publiées telles que nous les recevons, sans modification. Elles sont signalées comme « Lettre d’un lecteur ». Les opinions sont celles de leurs auteurs.</p>
     <h2>Signalements et erreurs</h2>
     <p>Si vous trouvez une erreur dans un article ou souhaitez nous signaler quelque chose, écrivez-nous à {MAIL}. Nous vérifions chaque signalement et corrigeons le texte si nécessaire.</p>
   </>),
@@ -74,7 +74,7 @@ const CORPO: Record<Lang, React.ReactNode> = {
     <h2>Advertising and paid content</h2>
     <p>Articles produced at the request of a company or organiser, for payment, carry the line “In collaboration with” followed by the client’s name above the headline. Banners are always marked “Advertising”. When we are Media Partner of an event, we say so.</p>
     <h2>Readers’ letters</h2>
-    <p>Readers’ letters are published as we receive them, without changes, and are marked “Reader’s letter”. The opinions are those of the writers.</p>
+    <p>Readers’ letters are published as we receive them, without changes. They are marked “Reader’s letter”. The opinions are those of the writers.</p>
     <h2>Reports and errors</h2>
     <p>If you find an error in an article or want to report something to us, write to {MAIL}. We check every report and correct the text where needed.</p>
   </>),

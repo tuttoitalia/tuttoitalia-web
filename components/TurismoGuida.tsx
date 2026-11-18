@@ -35,7 +35,7 @@ const CONSIGLI: Record<Stagione, Consiglio[]> = {
       "regione": "veneto",
       "titolo": "Vinitaly e i rossi della Valpolicella",
       "cosa": "Dal 12 al 15 aprile 2026 Veronafiere ospita Vinitaly, la più grande vetrina del vino italiano. Chi non è operatore trova comunque la città in fermento con Vinitaly and the City, banchi d'assaggio e degustazioni tra piazza Bra e l'Arena. Vale una passeggiata sul lungadige e la salita a Castel San Pietro per il panorama sui tetti.",
-      "mangiare": "I rossi della Valpolicella, dall'Amarone al più agile Valpolicella Classico, e il Soave bianco tra i colli. A tavola risotto all'Amarone e pastissada de caval, con gli asparagi bianchi di Cimadolmo che entrano in stagione proprio in questi mesi.",
+      "mangiare": "I rossi della Valpolicella, dall'Amarone al più agile Valpolicella Classico. Tra i colli il Soave bianco. A tavola risotto all'Amarone e pastissada de caval, con gli asparagi bianchi di Cimadolmo che entrano in stagione proprio in questi mesi.",
       "evento": {
         "nome": "Vinitaly",
         "luogo": "Veronafiere, Verona",
@@ -85,7 +85,7 @@ const CONSIGLI: Record<Stagione, Consiglio[]> = {
       "regione": "sicilia",
       "titolo": "L'Infiorata barocca di Noto",
       "cosa": "Dal 15 al 19 maggio 2026 via Nicolaci si copre di un tappeto di petali per l'Infiorata di Noto, tra i palazzi barocchi patrimonio Unesco. L'allestimento è il 15, le visite dal 16 al 19 con biglietto da cinque euro. Intorno la riserva di Vendicari con i fenicotteri e il borgo di pescatori di Marzamemi per l'aperitivo al tramonto.",
-      "mangiare": "Primavera del sud: maccu di fave, carciofi e le prime fragoline di Cassibile. Dolce d'obbligo il cannolo, e al mattino la granita alla mandorla con la brioche col tuppo. Da bere un Nero d'Avola o il Moscato di Noto.",
+      "mangiare": "Primavera del sud: maccu di fave, carciofi e le prime fragoline di Cassibile. Dolce d'obbligo il cannolo. Al mattino la granita alla mandorla con la brioche col tuppo. Da bere un Nero d'Avola o il Moscato di Noto.",
       "evento": {
         "nome": "Infiorata di Noto",
         "luogo": "Via Nicolaci, Noto",
@@ -96,7 +96,7 @@ const CONSIGLI: Record<Stagione, Consiglio[]> = {
       "citta": "Cagliari",
       "regione": "sardegna",
       "titolo": "Sant'Efisio, la grande processione di Cagliari",
-      "cosa": "Dal 1 al 4 maggio Cagliari onora Sant'Efisio con una delle processioni più lunghe d'Europa: costumi tradizionali da tutta l'isola, cavalieri, tracas e il cocchio del santo che parte il primo maggio verso Nora e rientra il 4. Dall'alto il quartiere Castello, e la spiaggia del Poetto già pronta per le prime giornate di sole.",
+      "cosa": "Dal 1 al 4 maggio Cagliari onora Sant'Efisio con una delle processioni più lunghe d'Europa: costumi tradizionali da tutta l'isola, cavalieri, tracas e il cocchio del santo che parte il primo maggio verso Nora e rientra il 4. Dall'alto il quartiere Castello. Sotto, la spiaggia del Poetto già pronta per le prime giornate di sole.",
       "mangiare": "Primavera sarda: fave e finocchietto, il carciofo spinoso, l'agnello e i culurgiones ripieni. Tra i dolci le seadas al miele e i canditi di sa pompia. Da bere un Vermentino di Gallura o un Cannonau.",
       "evento": {
         "nome": "Festa di Sant'Efisio",

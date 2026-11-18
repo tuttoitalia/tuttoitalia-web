@@ -101,7 +101,7 @@ const T: Record<Lang, Testi> = {
     },
     servizi: {
       profilo: ['Dein Profil', 'Ein Konto für ganz tuttoItalia.ch: Name, E-Mail und Einstellungen an einem Ort.'],
-      salvati: ['Gespeicherte Artikel', 'Speichere Artikel, die dich interessieren, und finde sie jederzeit in deinem Konto wieder.'],
+      salvati: ['Gespeicherte Artikel', 'Speichere Artikel, die dich interessieren. Du findest sie jederzeit in deinem Konto wieder.'],
       commenti: ['Kommentare und Meinungen', 'Sag deine Meinung unter den Artikeln, antworte anderen Lesern und nimm an Umfragen der Redaktion teil.'],
       concorsi: ['Gewinnspiele und Preise', 'Nimm kostenlos teil und gewinne Konzerttickets, Reisen und Erlebnisse. In deinem Konto siehst du alle Teilnahmen mit Ergebnis.'],
       newsletter: ['Wöchentlicher Newsletter', 'Jede Woche die wichtigsten Nachrichten und Events für Italiener in der Schweiz.'],
