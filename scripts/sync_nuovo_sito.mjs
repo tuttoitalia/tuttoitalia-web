@@ -576,7 +576,10 @@ console.log(`Collegamenti fra lingue dal gestionale: ${Object.keys(collegamenti)
 // riparte da convert(), quindi togliere un taglio in italiano lo toglie anche nelle lingue.
 const TAGLI = ['foto_altezza', 'foto_pos_y', 'foto_zoom', 'foto_pos_x', 'thumb_formato', 'thumb_pos_x', 'thumb_pos_y',
   'rubrica_pos', 'tag_pos', 'card_focus', 'card_alza', 'card_alza_rel', 'card_pos_mini', 'card_pos_riga',
-  'foto_posti', 'zoom_posti', 'alza_posti', 'altezza_posti', 'apertura_alta', 'apertura_zoom_m', 'foto_posto', 'foto_posto_focus']
+  'foto_posti', 'zoom_posti', 'alza_posti', 'altezza_posti', 'apertura_alta', 'apertura_zoom_m', 'foto_posto', 'foto_posto_focus',
+  // anche le foto stesse: una traduzione rimasta con la foto di prima (altro file, altre proporzioni)
+  // con lo stesso punto usciva tagliata diversa (Gianna Nannini, 18.11.2026)
+  'image', 'thumb', 'focus_image', 'focus_thumb']
 {
   const perSlug = new Map(articoli.map(a => [a.slug, a]))
   let seguono = 0
@@ -584,14 +587,8 @@ const TAGLI = ['foto_altezza', 'foto_pos_y', 'foto_zoom', 'foto_pos_x', 'thumb_f
     if (a.lang === 'it') continue
     const it = perSlug.get(collegamenti[a.slug]?.it)
     if (!it || it.lang !== 'it') continue
+    if (!it.image && !it.thumb) continue
     for (const k of TAGLI) { if (it[k] !== undefined) a[k] = it[k]; else delete a[k] }
-    // foto di un posto presa dalla grande o dalla copertina italiana: il volto si trova per indirizzo
-    if (a.foto_posto) {
-      const f = { ...(a.foto_posto_focus || {}) }
-      if (it.image && it.focus_image && it.image !== a.image) f[it.image] = it.focus_image
-      if (it.thumb && it.focus_thumb && it.thumb !== a.thumb) f[it.thumb] = it.focus_thumb
-      if (Object.keys(f).length) a.foto_posto_focus = f
-    }
     seguono++
   }
   console.log(`Tagli delle foto presi dalla versione italiana: ${seguono} traduzioni`)
