@@ -25,8 +25,14 @@ export function ePagante(): boolean {
   return !!s && s.fino > Date.now()
 }
 
+/** Pagine senza pubblicità (Cirano, 18.11.2026): chi sta diventando membro non va distratto. */
+export function paginaSenzaPubblicita(pathname: string | null | undefined): boolean {
+  return /^(\/(de|fr|en))?\/(attiva-account|reset-password)\/?$/.test(pathname || '')
+}
+
 /** Membro pagante che naviga senza pubblicità (il caso normale; false se la redazione gliela lascia). */
 export function senzaPubblicita(): boolean {
+  if (typeof window !== 'undefined' && paginaSenzaPubblicita(window.location.pathname)) return true
   const s = leggi()
   return !!s && s.fino > Date.now() && !s.pub
 }

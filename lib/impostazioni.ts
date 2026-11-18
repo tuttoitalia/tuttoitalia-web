@@ -12,6 +12,7 @@
  */
 import dati from '@/content/impostazioni.json'
 import { senzaTrattinoDeep } from './senza-trattino.mjs'
+import { paginaSenzaPubblicita } from './pagante'
 
 export type Lang = 'it' | 'de' | 'fr' | 'en'
 
@@ -174,6 +175,7 @@ const PAGINE_PERCORSO: Record<string, string[]> = {
 const BANNER_TOP_BASE: Record<string, boolean> = { home: true, eventi: false }
 
 export function bannerTopVisibile(pathname: string): boolean {
+  if (paginaSenzaPubblicita(pathname)) return false
   const p = (pathname || '/').replace(/\/+$/, '') || '/'
   for (const [id, percorsi] of Object.entries(PAGINE_PERCORSO)) {
     if (!percorsi.includes(p)) continue

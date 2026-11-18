@@ -11,7 +11,7 @@ import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
 import AdCode from '@/components/AdCode'
-import { senzaPubblicita, useCambioPagante } from '@/lib/pagante'
+import { paginaSenzaPubblicita, senzaPubblicita, useCambioPagante } from '@/lib/pagante'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 const LABEL: Record<string, string> = { it: 'Pubblicità', de: 'Werbung', fr: 'Publicité', en: 'Advertising' }
@@ -83,7 +83,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
 
   const codice = banner?.tipo === 'codice' ? banner.codice : null
   const img = banner?.imageUrl || placeholder
-  if (!codice && !img) return null
+  if ((!codice && !img) || paginaSenzaPubblicita(pathname)) return null
 
   // Banner a tutto sfondo. Su MOBILE resta a tutto schermo, da bordo a bordo
   // (bg-cover, inset-0). Da tablet in su la grafica è mostrata INTERA e centrata

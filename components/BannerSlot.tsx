@@ -13,7 +13,7 @@ import { linkSegnaposto, nuovaSchedaSegnaposto, stessoArgomento } from '@/lib/ba
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
 import { posizioneBanner } from '@/lib/residenza'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
-import { senzaPubblicita, useCambioPagante } from '@/lib/pagante'
+import { paginaSenzaPubblicita, senzaPubblicita, useCambioPagante } from '@/lib/pagante'
 import { AltezzaBanner } from '@/components/SkyscraperSinistra'
 
 // Misure naturali di un creativo (immagine o video), lette una volta per pagina: servono allo
@@ -648,6 +648,7 @@ export default function BannerSlot({
     box = <Link href={clic.href} className={`block cursor-pointer ${boxClass}`}>{interno}</Link>
   }
 
+  if (paginaSenzaPubblicita(pathname)) return null
   return (
     <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}
       style={altezzaMax || misura ? {
