@@ -60,6 +60,26 @@ export function ibanValido(v: string): boolean {
 
 export const ibanAGruppi = (v: string) => ibanPulito(v).replace(/(.{4})/g, '$1 ').trim()
 // Nel riepilogo del profilo: paese, controllo e ultime 4 cifre (CH23 •••• 8664)
+// IBAN mentre si scrive: spazio ogni 4 caratteri (CH00 0123 4567 ...), il cursore resta dov'era (18.11.2026)
+function suInputGruppi(el: HTMLInputElement, pulisci: (v: string) => string, max: number, gruppi: (s: string) => string): string {
+  const v = el.value
+  const pos = el.selectionStart ?? v.length
+  const n = pulisci(v.slice(0, pos)).length
+  const s = pulisci(v).slice(0, max)
+  const out = gruppi(s)
+  // il cursore va subito dopo l'n-esimo carattere vero, separatori esclusi
+  let caret = 0, visti = 0
+  while (caret < out.length && visti < n) { if (/[A-Z0-9]/.test(out[caret])) visti++; caret++ }
+  if (v.length !== pos) requestAnimationFrame(() => { try { if (document.activeElement === el) el.setSelectionRange(caret, caret) } catch { /* niente */ } })
+  return out
+}
+export const suInputIban = (el: HTMLInputElement) => suInputGruppi(el, ibanPulito, 34, s => s.replace(/(.{4})/g, '$1 ').trim())
+
+// AVS mentre si scrive: 756.1234.5678.97, i puntini li mette il campo
+const avsCifre = (v: string) => String(v || '').replace(/\D/g, '')
+export const suInputAvs = (el: HTMLInputElement) => suInputGruppi(el, avsCifre, 13, d =>
+  [d.slice(0, 3), d.slice(3, 7), d.slice(7, 11), d.slice(11, 13)].filter(Boolean).join('.'))
+
 export const ibanCoperto = (v: string) => { const s = ibanPulito(v); return `${s.slice(0, 4)} •••• ${s.slice(-4)}` }
 
 // Sembra un cellulare svizzero (per avvisare chi lo scrive nel campo IBAN)

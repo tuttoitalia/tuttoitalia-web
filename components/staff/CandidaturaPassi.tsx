@@ -6,7 +6,7 @@ import { imgW } from '@/lib/img'
 import { caricaFoto } from '@/lib/community'
 import { TESTI_PASSI } from './testi-passi'
 import { LINGUE_L, RUOLI_L } from './testi'
-import { formattaTel, telCompleto, telVuoto, suInputTel, ibanPulito, ibanValido, ibanAGruppi, sembraTelefono, avsValido, avsAGruppi } from './dati-contatto'
+import { formattaTel, telCompleto, telVuoto, suInputTel, ibanPulito, ibanValido, ibanAGruppi, suInputIban, suInputAvs, sembraTelefono, avsValido, avsAGruppi } from './dati-contatto'
 
 // Candidatura a passi (proposta A, scelta da Cirano il 17.11.2026): una domanda per schermata,
 // barra di avanzamento, Indietro stretto a sinistra e Continua largo a destra, riepilogo
@@ -311,7 +311,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
             <h2 className={titolo}>{t.qPagamento}</h2>
             <label><span className={etichetta}>{t.iban}</span>
               <span className="relative block">
-                <input value={p.iban} onChange={e => set('iban', e.target.value)} onBlur={e => ibanValido(e.target.value) && set('iban', ibanAGruppi(e.target.value))}
+                <input value={p.iban} onChange={e => set('iban', suInputIban(e.target))} onBlur={e => ibanValido(e.target.value) && set('iban', ibanAGruppi(e.target.value))}
                   placeholder="CH00 0000 0000 0000 0000 0" autoComplete="off" spellCheck={false} aria-invalid={!!p.iban.trim() && !ibanOk}
                   className={`${campo} tabular-nums pr-16 ${ibanOk ? '!border-[#0b6e3c]' : p.iban.trim() && (sembraTelefono(p.iban) || ibanPulito(p.iban).length >= 21) ? '!border-primary' : ''}`} />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[12px] font-bold tabular-nums">
@@ -323,7 +323,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
               </span>
             </label>
             <label><span className={etichetta}>{t.avs}</span>
-              <input value={p.numero_avs} onChange={e => set('numero_avs', e.target.value)} onBlur={e => avsValido(e.target.value) && set('numero_avs', avsAGruppi(e.target.value))}
+              <input value={p.numero_avs} onChange={e => set('numero_avs', suInputAvs(e.target))} onBlur={e => avsValido(e.target.value) && set('numero_avs', avsAGruppi(e.target.value))}
                 placeholder="756.0000.0000.00" inputMode="numeric" autoComplete="off" spellCheck={false} aria-invalid={!!p.numero_avs.trim() && !avsValido(p.numero_avs)} className={`${campo} tabular-nums`} />
               <span className={`block text-[13px] mt-1 ${p.numero_avs.replace(/D/g, '').length >= 13 && !avsValido(p.numero_avs) ? 'text-primary' : 'text-corpo'}`}>{p.numero_avs.replace(/D/g, '').length >= 13 && !avsValido(p.numero_avs) ? t.avsKo : t.avsAiuto}</span>
             </label>

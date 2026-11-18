@@ -5,7 +5,7 @@ import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { imgW } from '@/lib/img'
 import type { Lang } from '@/lib/i18n'
 import { TESTI_LAVORA, STATO_L, LINGUE_L, RUOLI_L, type TestiLavora } from './testi'
-import { avsValido, avsAGruppi, ibanValido, ibanAGruppi, ibanCoperto, formattaTel, suInputTel, telVuoto } from './dati-contatto'
+import { avsValido, avsAGruppi, ibanValido, ibanAGruppi, suInputIban, suInputAvs, ibanCoperto, formattaTel, suInputTel, telVuoto } from './dati-contatto'
 import VotoLavoro from './VotoLavoro'
 import CandidaturaPassi, { type InvioPassi } from './CandidaturaPassi'
 import CandidaturaSpontanea from './CandidaturaSpontanea'
@@ -343,12 +343,12 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
         <label><span className={etichetta}>{t.dove}</span><input value={p.citta} onChange={e => set('citta', e.target.value)} placeholder={t.dovePh} className={campo} /></label>
         <label><span className={etichetta}>{t.nascita}</span><input type="date" value={p.data_nascita} onChange={e => set('data_nascita', e.target.value)} className={campo} /></label>
         <label className="sm:col-span-2"><span className={etichetta}>{t.iban}</span>
-          <input value={p.iban} onChange={e => set('iban', e.target.value)} onBlur={e => ibanValido(e.target.value) && set('iban', ibanAGruppi(e.target.value))}
+          <input value={p.iban} onChange={e => set('iban', suInputIban(e.target))} onBlur={e => ibanValido(e.target.value) && set('iban', ibanAGruppi(e.target.value))}
             placeholder="CH00 0000 0000 0000 0000 0" autoComplete="off" spellCheck={false} className={`${campo} tabular-nums`} />
           <span className="block text-corpo text-[13px] mt-1">{t.ibanAiuto}</span>
         </label>
         <label className="sm:col-span-2"><span className={etichetta}>{t.avs}</span>
-          <input value={p.numero_avs} onChange={e => set('numero_avs', e.target.value)} onBlur={e => avsValido(e.target.value) && set('numero_avs', avsAGruppi(e.target.value))}
+          <input value={p.numero_avs} onChange={e => set('numero_avs', suInputAvs(e.target))} onBlur={e => avsValido(e.target.value) && set('numero_avs', avsAGruppi(e.target.value))}
             placeholder="756.0000.0000.00" inputMode="numeric" autoComplete="off" spellCheck={false} className={`${campo} tabular-nums`} />
           <span className="block text-corpo text-[13px] mt-1">{t.avsAiuto}</span>
         </label>
