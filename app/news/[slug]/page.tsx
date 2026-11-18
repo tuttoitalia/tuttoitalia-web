@@ -715,10 +715,10 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               {/* fotografi dell'articolo (gestionale, editor > Fotografi): foto, nome, luogo e pagina con tutte le foto */}
               {!lettera && <FirmaFotografi slugs={a.fotografi || []} lang={a.lang} />}
 
-              {/* ===== Argomenti (tag): pillole; link se il tag ha una pagina ===== */}
-              {/* telefono (Cirano, 14.11.2026, soluzione C): titoletto col filetto rosso e argomenti come link sottolineati */}
+              {/* ===== Argomenti (tag): link se il tag ha una pagina ===== */}
+              {/* soluzione C (Cirano, 14.11.2026 sul telefono, dal 18.11.2026 anche su desktop): titoletto col filetto rosso e argomenti come link sottolineati */}
               {tagMostrati.length > 0 && (
-                <div className="sm:hidden mt-10">
+                <div className="mt-10 sm:pt-7 sm:border-t sm:border-line">
                   <div className="mb-3 border-l-[3px] border-primary pl-2.5 font-sans text-[12px] font-bold uppercase tracking-[.14em] text-ink">{TAG_T[a.lang]}</div>
                   <p className="m-0 font-sans text-[15px] leading-[2]">
                     {tagMostrati.map((tg, i) => (
@@ -730,24 +730,6 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                       </span>
                     ))}
                   </p>
-                </div>
-              )}
-              {tagMostrati.length > 0 && (
-                <div className="hidden sm:block mt-10 pt-7 border-t border-line">
-                  <div className="meta-text mb-3">{TAG_T[a.lang]}</div>
-                  <div className="flex flex-wrap gap-2">
-                    {tagMostrati.map(tg => conPagina.has(tg.slug) ? (
-                      <Link key={tg.slug} href={`/tags/${tg.slug}`}
-                        className="inline-block font-sans text-[13px] leading-5 px-3 py-1 rounded-full border border-line text-corpo hover:border-primary hover:text-primary transition-colors">
-                        {tg.name}
-                      </Link>
-                    ) : (
-                      <span key={tg.slug}
-                        className="inline-block font-sans text-[13px] leading-5 px-3 py-1 rounded-full border border-line text-adlabel">
-                        {tg.name}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               )}
 
