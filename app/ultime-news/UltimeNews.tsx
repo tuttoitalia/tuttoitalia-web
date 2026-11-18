@@ -1,3 +1,4 @@
+import { nomeCitta } from '@/lib/eventi-i18n'
 import Link from '@/components/Link'
 import type { Metadata } from 'next'
 import { articoliByLang, fmtData, diAutore, type Lang, type Articolo } from '@/lib/content'
@@ -243,7 +244,7 @@ export default function UltimeNews({ lang }: { lang: Lang }) {
                     </span>
                     <span className="min-w-0 flex flex-col gap-0.5">
                       <span className="font-cooper font-semibold text-[15px] leading-snug text-ink group-hover:text-primary">{e.title}</span>
-                      <span className="text-[13px] text-meta">{[e.venue, e.city].filter(Boolean).join(', ')}</span>
+                      <span className="text-[13px] text-meta">{[e.venue, nomeCitta(e.city, lang)].filter(Boolean).join(', ')}</span>
                     </span>
                   </Link>
                 )

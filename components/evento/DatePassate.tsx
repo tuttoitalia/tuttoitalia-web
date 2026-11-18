@@ -2,7 +2,7 @@ import '@/lib/primo-del-mese'
 import Link from '@/components/Link'
 import type { Evento } from '@/lib/eventi'
 import type { Lang } from '@/lib/i18n'
-import { eventoPathL } from '@/lib/eventi-i18n'
+import { eventoPathL, nomeCitta, nomePaese } from '@/lib/eventi-i18n'
 import { imgW } from '@/lib/img'
 
 // Date gia' svolte dello stesso artista, nella scheda di ogni evento (Cirano, 23.10.2026: «aggiungi anche le
@@ -39,7 +39,7 @@ export default function DatePassate({ nome, eventi, lang }: { nome: string; even
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-sans text-[16px] font-bold text-ink group-hover:text-primary">{e.title}</span>
-                <span className="block truncate font-sans text-[14px] text-corpo">{[e.venue, e.city, e.country].filter(Boolean).join(' · ')}</span>
+                <span className="block truncate font-sans text-[14px] text-corpo">{[e.venue, nomeCitta(e.city, lang), nomePaese(e.country, lang)].filter(Boolean).join(' · ')}</span>
               </span>
               <span className="hidden rounded-full border-[1.5px] border-ink px-3.5 py-1.5 font-sans text-[13px] font-bold text-ink sm:inline-block">{t.scheda}</span>
             </Link>

@@ -5,6 +5,7 @@
 // qui lo fanno con account registrato, prezzo mai sopra l'originale, annunci controllati
 // dalla redazione e contatto coi messaggi del sito. tuttoItalia non vende né garantisce nulla.
 // Dati: API my.tuttoitalia.ch /api/pubblico/community/biglietti (righe di community_annunci).
+import { nomeCitta } from '@/lib/eventi-i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
@@ -351,7 +352,7 @@ function FormBiglietti({ verso: versoIniziale, eventi, preferito, lang, t, onChi
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-primary bg-primary/5 px-3.5 py-2.5">
                   <div className="min-w-0">
                     <div className="font-cooper font-semibold text-ink text-[15px]">{ev.title}</div>
-                    <div className="font-sans text-[13px] text-meta">{[dataBreve(ev.date, lang), ev.venue, ev.city].filter(Boolean).join(' · ')}</div>
+                    <div className="font-sans text-[13px] text-meta">{[dataBreve(ev.date, lang), ev.venue, nomeCitta(ev.city, lang)].filter(Boolean).join(' · ')}</div>
                   </div>
                   <button type="button" onClick={() => setEvId('')} className="font-sans text-[13px] text-meta hover:text-primary flex-none">✕</button>
                 </div>
@@ -363,7 +364,7 @@ function FormBiglietti({ verso: versoIniziale, eventi, preferito, lang, t, onChi
                       <li key={e.id}>
                         <button type="button" onClick={() => setEvId(e.id)} className="w-full text-left rounded-xl border border-line px-3.5 py-2 hover:border-primary">
                           <span className="block font-cooper font-semibold text-ink text-[15px]">{e.title}</span>
-                          <span className="block font-sans text-[13px] text-meta">{[dataBreve(e.date, lang), e.venue, e.city].filter(Boolean).join(' · ')}</span>
+                          <span className="block font-sans text-[13px] text-meta">{[dataBreve(e.date, lang), e.venue, nomeCitta(e.city, lang)].filter(Boolean).join(' · ')}</span>
                         </button>
                       </li>
                     ))}

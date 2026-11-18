@@ -1,3 +1,4 @@
+import { nomeCitta } from '@/lib/eventi-i18n'
 import '@/lib/primo-del-mese'
 import { eventiConArchivio, eventoUrl, type Evento } from '@/lib/eventi'
 import type { BoxCtaDati, Lang } from '@/lib/content'
@@ -40,7 +41,7 @@ export default function BoxCta({ box, lang }: { box: BoxCtaDati; lang: Lang }) {
   const titolo = box.titolo || ev?.title || null
   const data = box.data || ev?.date || null
   const ora = box.ora || ev?.time || null
-  const luogo = box.luogo || [ev?.venue, ev?.city].filter(Boolean).join(', ') || null
+  const luogo = box.luogo || [ev?.venue, nomeCitta(ev?.city, lang)].filter(Boolean).join(', ') || null
   const prezzo = box.prezzo || ev?.price || null
   const url = box.url || ev?.ticketUrl || null
   const soldOut = !!ev?.soldOut
@@ -159,7 +160,7 @@ export function BoxEventiMulti({ eventi, lang, titolo: titoloScelto }: { eventi:
               <IcoCalendario />
               <span>
                 <span className="text-ink font-semibold">{dataLunga(e.date!, lang)}</span>
-                <br />{[e.venue, e.city].filter(Boolean).join(', ')}
+                <br />{[e.venue, nomeCitta(e.city, lang)].filter(Boolean).join(', ')}
               </span>
             </div>
             {e.soldOut ? (
@@ -226,7 +227,7 @@ function BigliettiMobile({ eventi, lang, titolo, mp, etichetta }: { eventi: Even
               {(() => {
                 const ora = e.time ? `${t.ore ? `${t.ore} ` : ''}${String(e.time).slice(0, 5)}` : null
                 const dentro = <>
-                  <span className="block font-bold text-[15.5px] leading-tight text-ink group-hover:text-primary">{e.city || e.venue}</span>
+                  <span className="block font-bold text-[15.5px] leading-tight text-ink group-hover:text-primary">{nomeCitta(e.city, lang) || e.venue}</span>
                   <span className="block text-[13px] text-meta truncate">{[e.city ? e.venue : null, ora, d.a].filter(Boolean).join(' · ')}</span>
                 </>
                 const cls = 'flex-1 min-w-0 py-3 pl-3.5 pr-2 flex flex-col justify-center group'
@@ -236,7 +237,7 @@ function BigliettiMobile({ eventi, lang, titolo, mp, etichetta }: { eventi: Even
                 {e.soldOut ? (
                   <span className="rounded-full border border-line px-2.5 py-1 font-cooper font-semibold text-[11px] text-adlabel">{t.soldOut}</span>
                 ) : e.slug || e.ticketUrl ? (
-                  <a {...vaiA(e.slug ? eventoUrl(e.slug) : null, e.ticketUrl, e.id)} aria-label={`${t.biglietti}: ${e.city || e.venue || ''} ${dataLunga(e.date!, lang)}`}
+                  <a {...vaiA(e.slug ? eventoUrl(e.slug) : null, e.ticketUrl, e.id)} aria-label={`${t.biglietti}: ${nomeCitta(e.city, lang) || e.venue || ''} ${dataLunga(e.date!, lang)}`}
                     className="w-11 h-11 rounded-full bg-primary text-white flex items-center justify-center hover:opacity-90 transition-opacity">
                     <IcoBiglietto grande />
                   </a>
