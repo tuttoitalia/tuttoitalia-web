@@ -120,13 +120,23 @@ function disegna(tour: string, date: Data[], linkUnico: string, l: Lingua, linkD
 export type EventoRiquadro = { date: string | null; time?: string | null; doors?: string | null; city?: string | null; venue?: string | null; ticketUrl?: string | null; concerto?: boolean }
 
 // Titolo del riquadro in tedesco (Cirano, 18.11.2026): «Daten und Tickets» anche negli articoli gia' scritti
-const titoloLingua = (html: string, lang: string) => lang === 'de'
-  ? html.replace(/(<h2[^>]*>\s*)Praktische Informationen(\s*<\/h2>)/i, '$1Daten und Tickets$2') : html
+// Solo se il riquadro parla di un evento (date a calendario, evento collegato o biglietti nel testo): negli altri
+// articoli, es. gli orari del consolato, «Daten und Tickets» non c'entra e il titolo diventa «Gut zu wissen».
+const PAROLE_EVENTO = /ticket|vorverkauf|konzert|türöffnung|einlass|vorstellung|showbeginn/i
+function titoloLingua(html: string, lang: string, evento: boolean): string {
+  if (lang !== 'de') return html
+  const t = html.match(/(<h2[^>]*>\s*)(?:Praktische Informationen|Daten und Tickets)(\s*<\/h2>)/i)
+  if (!t || t.index === undefined) return html
+  const dopo = html.slice(t.index + t[0].length)
+  const k = dopo.search(/<h[1-3][\s>]/i)
+  const eEvento = evento || PAROLE_EVENTO.test(testo(k >= 0 ? dopo.slice(0, k) : dopo))
+  return html.slice(0, t.index) + t[1] + (eEvento ? 'Daten und Tickets' : 'Gut zu wissen') + t[2] + dopo
+}
 
 export function dateACalendario(html: string, lang: string, eventi: EventoRiquadro[] = []): string {
   let r = calendario(html, lang)
   if (r === html && eventi.length) r = calendarioDaEventi(html, lang, eventi)
-  return titoloLingua(r === html ? togliPrevenditaPassata(html) : r, lang)
+  return titoloLingua(r === html ? togliPrevenditaPassata(html) : r, lang, r !== html || eventi.length > 0)
 }
 
 // Riquadro scritto in prosa («Freitag, 29. Oktober 2027, Hallenstadion Zürich. Türöffnung um…»): le righe
