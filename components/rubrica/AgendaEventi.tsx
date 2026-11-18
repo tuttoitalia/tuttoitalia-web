@@ -12,11 +12,11 @@ import { imgW } from '@/lib/img'
 // tuttoitalia Media Partner in forma sintetica e il link al calendario completo.
 export type EventoAgenda = { id: string; slug: string; title: string; date: string | null; city: string | null; venue: string | null; image: string | null; mediaPartner: boolean }
 
-const T: Record<Lang, { mp: string; tutti: string; locale: string }> = {
-  it: { mp: 'Media Partner tuttoitalia', tutti: 'Prossimi eventi italiani in Svizzera', locale: 'it-CH' },
-  de: { mp: 'Medienpartner tuttoitalia', tutti: 'Kommende italienische Veranstaltungen in der Schweiz', locale: 'de-CH' },
-  fr: { mp: 'Partenaire média tuttoitalia', tutti: 'Prochains événements italiens en Suisse', locale: 'fr-CH' },
-  en: { mp: 'tuttoitalia media partner', tutti: 'Upcoming Italian events in Switzerland', locale: 'en-GB' },
+const T: Record<Lang, { mp: string; concerti: string; date: string; locale: string }> = {
+  it: { mp: 'Media Partner tuttoitalia', concerti: 'Concerti italiani in Svizzera', date: 'Date e biglietti', locale: 'it-CH' },
+  de: { mp: 'Medienpartner tuttoitalia', concerti: 'Italienische Konzerte in der Schweiz', date: 'Daten und Tickets', locale: 'de-CH' },
+  fr: { mp: 'Partenaire média tuttoitalia', concerti: 'Concerts italiens en Suisse', date: 'Dates et billets', locale: 'fr-CH' },
+  en: { mp: 'tuttoitalia media partner', concerti: 'Italian concerts in Switzerland', date: 'Dates and tickets', locale: 'en-GB' },
 }
 
 export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[]; lang: Lang }) {
@@ -30,6 +30,18 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
 
   return (
     <div className="mb-8 space-y-5">
+      {/* Riquadro verso il calendario completo, sopra il calendario (Cirano, 18.11.2026): ha preso il posto della pillola verde in fondo */}
+      <a href={eventiPathL(lang)} className="group flex items-center gap-3.5 rounded-2xl bg-[#e8f4ec] hover:bg-[#dcefe3] dark:bg-[#16301f] dark:hover:bg-[#1b3a26] py-3.5 pl-3.5 pr-[18px] transition-colors">
+        <span aria-hidden className="flex-none w-11 h-11 rounded-xl bg-[#0a7343] text-white flex items-center justify-center">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-sans font-bold text-[16px] leading-5 text-ink">{t.concerti}</span>
+          <span className="block font-sans text-[13px] leading-[18px] text-corpo">{t.date}</span>
+        </span>
+        <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-[#0e8a55] dark:text-[#2fb97c] transition-transform group-hover:translate-x-[3px]"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
+      </a>
+
       <CalendarWidget mese={mese} setMese={setMese} giorniEvento={giorni} giornoSel={null} setGiornoSel={vai} oggi={oggi} lang={lang} />
 
       {mp.length > 0 && (
@@ -59,10 +71,6 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
           </ul>
         </div>
       )}
-
-      <a href={eventiPathL(lang)} className="flex items-center justify-between gap-2 rounded-full bg-[#0a7343] px-5 py-2.5 font-sans font-semibold text-[14px] text-white hover:bg-[#085c36]">
-        {t.tutti} <span aria-hidden>›</span>
-      </a>
     </div>
   )
 }
