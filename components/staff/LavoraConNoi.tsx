@@ -22,7 +22,7 @@ import { TESTI_VETRINA } from './testi-vetrina'
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
 type Ev = { id: string; title: string; date: string | null; orario: string | null; location: string | null; venue: string | null; poster_url: string | null; staff_tipi: string[] | null; staff_biglietto_turni: number | null; staff_biglietto_valore: number | null; staff_numero?: number | null; staff_occupati?: number }
-type Profilo = { nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]; esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string; foto?: string[]; mezzo?: string; abbonamento?: string; anrede?: string; stato?: string }
+type Profilo = { nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]; esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string; foto?: string[]; mezzo?: string; abbonamento?: string; anrede?: string; cv_nome?: string; stato?: string }
 type Cand = { id: string; event_id: string; ruolo: string; compenso: 'denaro' | 'biglietto'; biglietto_event_id: string | null; stato: string; ore: number; pagato: boolean; evento: Ev | null; mio_voto?: { stelle: number; commento?: string | null } | null }
 type Progresso = { biglietto_event_id: string; svolti: number; prenotati: number; richiesti: number | null; consegnato: boolean; evento: { title: string; date: string | null } | null }
 type Dati = { oreTurno: number; ruoli: string[]; eventi: Ev[]; biglietti: Ev[]; profilo?: Profilo | null; candidature?: Cand[]; progressi?: Progresso[]; timbrature?: Timbro[] }
@@ -275,7 +275,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
         if (!ev) return null
         return (
           <CandidaturaPassi lang={lang} ev={ev} ruoli={ev.staff_tipi?.length ? ev.staff_tipi : dati.ruoli} biglietti={dati.biglietti}
-            profilo={profilo ? { ...vuoto, ...nonNulli(profilo), foto: profilo.foto || [], mezzo: profilo.mezzo || '', abbonamento: profilo.abbonamento || '', anrede: profilo.anrede || '' } : null} nomeAccount={membro?.nome || ''} ore={ore}
+            profilo={profilo ? { ...vuoto, ...nonNulli(profilo), foto: profilo.foto || [], mezzo: profilo.mezzo || '', abbonamento: profilo.abbonamento || '', anrede: profilo.anrede || '', cv_nome: profilo.cv_nome || '' } : null} nomeAccount={membro?.nome || ''} ore={ore}
             onInvia={d => inviaPassi(ev.id, d)} onChiudi={() => setAperto(null)} />
         )
       })()}

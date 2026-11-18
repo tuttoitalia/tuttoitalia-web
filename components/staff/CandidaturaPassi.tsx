@@ -24,6 +24,8 @@ export type ProfiloPassi = {
   mezzo: string; abbonamento: string
   // Signora / Signor: arriva a Pagamenti staff come Frau / Herr (18.11.2026)
   anrede: string
+  // CV facoltativo (18.11.2026): cv = file nuovo come data URL (solo se scelto ora), cv_nome = nome del file salvato
+  cv?: string; cv_nome?: string
 }
 export type InvioPassi = {
   profilo: ProfiloPassi
@@ -50,6 +52,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     iban: profilo?.iban ? ibanAGruppi(profilo.iban) : '', twint: profilo?.twint || '',
     foto: profilo?.foto || [],
     mezzo: profilo?.mezzo || '', abbonamento: profilo?.abbonamento || '', anrede: profilo?.anrede || '',
+    cv_nome: profilo?.cv_nome || '',
   }))
   const set = <K extends keyof ProfiloPassi>(k: K, v: ProfiloPassi[K]) => setP(x => ({ ...x, [k]: v }))
   const [ruolo, setRuolo] = useState(ruoli.length === 1 ? ruoli[0] : '')
@@ -62,6 +65,17 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
   const corpo = useRef<HTMLDivElement>(null)
   const sceltaFoto = useRef<HTMLInputElement>(null)
   const [caricoFoto, setCaricoFoto] = useState(0)
+  const sceltaCv = useRef<HTMLInputElement>(null)
+  function scegliCv(f: File | undefined) {
+    if (sceltaCv.current) sceltaCv.current.value = ''
+    if (!f) return
+    const ok = /\.(pdf|docx?|jpe?g|png)$/i.test(f.name) && f.size <= 3_000_000
+    if (!ok) { setErr(t.cvErr); return }
+    setErr('')
+    const r = new FileReader()
+    r.onload = () => setP(x => ({ ...x, cv: String(r.result), cv_nome: f.name }))
+    r.readAsDataURL(f)
+  }
   async function aggiungiFoto(files: FileList | null) {
     const lista = [...(files || [])].slice(0, MAX_FOTO - p.foto.length)
     if (sceltaFoto.current) sceltaFoto.current.value = ''
@@ -311,6 +325,15 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
             <label><span className={etichetta}>{t.messaggio}</span><textarea rows={3} value={messaggio} maxLength={1000} onChange={e => setMessaggio(e.target.value)} placeholder={t.messaggioPh} className={`${campo} h-auto py-3`} /></label>
             <label><span className={etichetta}>{t.esperienza}</span><textarea rows={3} value={p.esperienza} maxLength={2000} onChange={e => set('esperienza', e.target.value)} placeholder={t.esperienzaPh} className={`${campo} h-auto py-3`} /></label>
             <label><span className={etichetta}>{t.portfolio}</span><input value={p.portfolio_url} onChange={e => set('portfolio_url', e.target.value)} placeholder="https://" className={campo} /></label>
+            <div>
+              <span className={etichetta}>{t.cv}</span>
+              <input ref={sceltaCv} type="file" accept=".pdf,.doc,.docx,image/jpeg,image/png" className="hidden" onChange={e => scegliCv(e.target.files?.[0])} />
+              <button type="button" onClick={() => sceltaCv.current?.click()} className={`${campo} flex items-center justify-between gap-3 text-left`}>
+                <span className={`min-w-0 truncate ${p.cv_nome ? 'text-ink font-semibold' : 'text-corpo'}`}>{p.cv_nome || t.cvAggiungi}</span>
+                <span className="shrink-0 text-[14px] underline text-corpo">{p.cv_nome ? t.cvCambia : t.cvScegli}</span>
+              </button>
+              <span className="block mt-1.5 text-[13px] text-corpo">{t.cvSub}</span>
+            </div>
           </>}
 
           {passo === 'riepilogo' && <>
@@ -326,6 +349,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 [t.rViaggio, [t.mezzi[p.mezzo as 'treno'], p.mezzo !== 'auto' ? t.abbonamenti[p.abbonamento as 'ga'] : ''].filter(Boolean).join(' · '), 'viaggio'],
                 [t.rLingue, p.lingue.map(l => LINGUE_L[lang][l] ?? l).join(', '), 'lingue'],
                 [t.rCompenso, compenso === 'denaro' ? t.denaro : `${t.biglietto}${nomeBig ? `: ${nomeBig}` : ''}`, 'compenso'],
+                ...(p.cv_nome ? [[t.cv, p.cv_nome, 'te'] as [string, string, Passo]] : []),
                 ...(compenso === 'denaro' ? [[t.iban, ibanAGruppi(p.iban), 'pagamento'] as [string, string, Passo]] : []),
               ] as [string, string, Passo | null][]).map(([k, v, dest], n) => (
                 <div key={n} className="flex items-start gap-3 px-4 py-3">

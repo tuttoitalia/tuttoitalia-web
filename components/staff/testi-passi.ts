@@ -12,6 +12,7 @@ export type TestiPassi = {
   qFoto: string; hFoto: string; fotoAggiungi: string; fotoCarico: string; fotoPrincipale: string; fotoTogli: string; fotoErr: string; rFoto: string
   qViaggio: string; mezzi: Record<'treno' | 'auto' | 'entrambi', string>; qAbbonamento: string; abbonamenti: Record<'ga' | 'meta' | 'nessuno', string>; rViaggio: string
   anrede: Record<'Frau' | 'Herr', string>
+  cv: string; cvAggiungi: string; cvScegli: string; cvCambia: string; cvSub: string; cvErr: string
   qLingue: string; hLingue: string
   qCompenso: string; denaro: string; denaroSotto: string; biglietto: string; bigliettoSotto: string; qualeEvento: string
   qPagamento: string; iban: string; ibanAiuto: string; ibanOk: string; ibanTel: string; ibanKo: string; twint: string
@@ -33,6 +34,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qFoto: 'Carica qualche foto di te', hFoto: 'Almeno una, dove ti si vede bene in viso. Ci servono per conoscerti prima dell’evento. Puoi caricarne fino a sei.', fotoAggiungi: 'Aggiungi foto', fotoCarico: 'Caricamento…', fotoPrincipale: 'Principale', fotoTogli: 'Togli la foto', fotoErr: 'Questa foto non si è caricata, riprova con un’altra.', rFoto: 'Foto',
     qViaggio: 'Come arrivi agli eventi?', mezzi: { treno: 'In treno', auto: 'In auto', entrambi: 'In treno o in auto' }, qAbbonamento: 'Abbonamento', abbonamenti: { ga: 'Abbonamento generale', meta: 'Metà prezzo', nessuno: 'Nessuno' }, rViaggio: 'Viaggio',
     anrede: { Frau: 'Signora', Herr: 'Signor' },
+    cv: 'CV', cvAggiungi: 'Aggiungi il tuo CV', cvScegli: 'Scegli', cvCambia: 'Cambia', cvSub: 'PDF, Word o una foto, massimo 3 MB.', cvErr: 'Il CV deve essere PDF, Word o una foto, al massimo 3 MB.',
     qLingue: 'Che lingue parli?', hLingue: 'Tocca tutte quelle che usi senza problemi con il pubblico.',
     qCompenso: 'Come preferisci essere ricompensato?', denaro: 'Compenso in denaro', denaroSotto: 'Pagato dopo l’evento sul tuo conto. Le condizioni arrivano per email alla conferma.',
     biglietto: 'Biglietto omaggio', bigliettoSotto: 'Per un concerto a scelta, dopo alcuni turni di lavoro.', qualeEvento: 'Per quale concerto vuoi il biglietto?',
@@ -57,6 +59,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qFoto: 'Lade ein paar Fotos von dir hoch', hFoto: 'Mindestens eins, auf dem man dein Gesicht gut sieht. So lernen wir dich vor dem Event kennen. Du kannst bis zu sechs hochladen.', fotoAggiungi: 'Foto hinzufügen', fotoCarico: 'Wird hochgeladen…', fotoPrincipale: 'Hauptfoto', fotoTogli: 'Foto entfernen', fotoErr: 'Dieses Foto wurde nicht hochgeladen, versuch es mit einem anderen.', rFoto: 'Fotos',
     qViaggio: 'Wie kommst du zu den Events?', mezzi: { treno: 'Mit dem Zug', auto: 'Mit dem Auto', entrambi: 'Mit Zug oder Auto' }, qAbbonamento: 'Abonnement', abbonamenti: { ga: 'Generalabonnement', meta: 'Halbtax', nessuno: 'Keines' }, rViaggio: 'Anreise',
     anrede: { Frau: 'Frau', Herr: 'Herr' },
+    cv: 'Lebenslauf', cvAggiungi: 'Lebenslauf hinzufügen', cvScegli: 'Auswählen', cvCambia: 'Ändern', cvSub: 'PDF, Word oder ein Foto, höchstens 3 MB.', cvErr: 'Der Lebenslauf muss ein PDF, Word oder Foto sein, höchstens 3 MB.',
     qLingue: 'Welche Sprachen sprichst du?', hLingue: 'Tippe alle an, die du mit dem Publikum problemlos sprichst.',
     qCompenso: 'Wie möchtest du entschädigt werden?', denaro: 'Bezahlung', denaroSotto: 'Nach dem Event auf dein Konto. Die Bedingungen erhältst du per E-Mail mit der Bestätigung.',
     biglietto: 'Gratisticket', bigliettoSotto: 'Für ein Konzert deiner Wahl, nach einigen Schichten.', qualeEvento: 'Für welches Konzert möchtest du das Ticket?',
@@ -81,6 +84,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qFoto: 'Ajoutez quelques photos de vous', hFoto: 'Au moins une, où l’on voit bien votre visage. Elles nous aident à vous connaître avant l’événement. Jusqu’à six photos.', fotoAggiungi: 'Ajouter une photo', fotoCarico: 'Envoi…', fotoPrincipale: 'Principale', fotoTogli: 'Retirer la photo', fotoErr: 'Cette photo n’a pas pu être envoyée, essayez-en une autre.', rFoto: 'Photos',
     qViaggio: 'Comment venez-vous aux événements ?', mezzi: { treno: 'En train', auto: 'En voiture', entrambi: 'En train ou en voiture' }, qAbbonamento: 'Abonnement', abbonamenti: { ga: 'Abonnement général', meta: 'Demi-tarif', nessuno: 'Aucun' }, rViaggio: 'Trajet',
     anrede: { Frau: 'Madame', Herr: 'Monsieur' },
+    cv: 'CV', cvAggiungi: 'Ajouter votre CV', cvScegli: 'Choisir', cvCambia: 'Changer', cvSub: 'PDF, Word ou une photo, 3 Mo maximum.', cvErr: 'Le CV doit être un PDF, un Word ou une photo, 3 Mo maximum.',
     qLingue: 'Quelles langues parlez-vous ?', hLingue: 'Touchez toutes celles que vous parlez sans difficulté avec le public.',
     qCompenso: 'Quelle rémunération préférez-vous ?', denaro: 'Rémunération', denaroSotto: 'Versée sur votre compte après l’événement. Les conditions arrivent par e-mail avec la confirmation.',
     biglietto: 'Billet offert', bigliettoSotto: 'Pour un concert au choix, après quelques services.', qualeEvento: 'Pour quel concert voulez-vous le billet ?',
@@ -105,6 +109,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qFoto: 'Upload a few photos of yourself', hFoto: 'At least one where your face is clearly visible. They help us get to know you before the event. You can upload up to six.', fotoAggiungi: 'Add photo', fotoCarico: 'Uploading…', fotoPrincipale: 'Main', fotoTogli: 'Remove photo', fotoErr: 'This photo did not upload, please try another one.', rFoto: 'Photos',
     qViaggio: 'How do you get to events?', mezzi: { treno: 'By train', auto: 'By car', entrambi: 'By train or car' }, qAbbonamento: 'Travel pass', abbonamenti: { ga: 'GA travelcard', meta: 'Half Fare travelcard', nessuno: 'None' }, rViaggio: 'Travel',
     anrede: { Frau: 'Ms', Herr: 'Mr' },
+    cv: 'CV', cvAggiungi: 'Add your CV', cvScegli: 'Choose', cvCambia: 'Change', cvSub: 'PDF, Word or a photo, max 3 MB.', cvErr: 'Your CV must be a PDF, Word file or photo, max 3 MB.',
     qLingue: 'Which languages do you speak?', hLingue: 'Tap every language you can use with the public.',
     qCompenso: 'How would you like to be rewarded?', denaro: 'Paid shift', denaroSotto: 'Paid to your account after the event. You get the terms by email with the confirmation.',
     biglietto: 'Free ticket', bigliettoSotto: 'For a concert of your choice, after a few shifts.', qualeEvento: 'Which concert would you like the ticket for?',
