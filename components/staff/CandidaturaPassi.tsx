@@ -5,6 +5,7 @@ import type { Lang } from '@/lib/i18n'
 import { imgW } from '@/lib/img'
 import { caricaFoto } from '@/lib/community'
 import { TESTI_PASSI } from './testi-passi'
+import CampoIndirizzo from './CampoIndirizzo'
 import { LINGUE_L, RUOLI_L } from './testi'
 import { formattaTel, telCompleto, telVuoto, suInputTel, ibanPulito, ibanValido, ibanAGruppi, suInputIban, suInputAvs, sembraTelefono, avsValido, avsAGruppi } from './dati-contatto'
 
@@ -215,7 +216,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
               <span className="block text-[13px] text-corpo mt-1">{!telVuoto(p.telefono) && !telCompleto(p.telefono) && p.telefono.replace(/\D/g, '').length > 10 ? t.telNonValido : t.telAiuto}</span>
             </label>
             <div className="grid grid-cols-[minmax(0,1fr)_104px] gap-3">
-              <label><span className={etichetta}>{t.via}</span><input autoComplete="street-address" value={p.indirizzo} onChange={e => set('indirizzo', e.target.value)} className={campo} /></label>
+              <label><span className={etichetta}>{t.via}</span><CampoIndirizzo value={p.indirizzo} onChange={v => set('indirizzo', v)} onScelta={i => { set('indirizzo', i.via); set('cap', i.cap); set('citta', i.citta) }} className={campo} /></label>
               <label><span className={etichetta}>{t.cap}</span><input inputMode="numeric" autoComplete="postal-code" value={p.cap} onChange={e => set('cap', e.target.value)} className={campo} /></label>
             </div>
             <div className="grid grid-cols-2 gap-3">

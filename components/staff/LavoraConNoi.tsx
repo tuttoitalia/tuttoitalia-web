@@ -11,6 +11,7 @@ import CandidaturaPassi, { type InvioPassi } from './CandidaturaPassi'
 import CandidaturaSpontanea from './CandidaturaSpontanea'
 import { TESTI_SPONTANEA } from './testi-spontanea'
 import { TESTI_VETRINA } from './testi-vetrina'
+import CampoIndirizzo from './CampoIndirizzo'
 
 // «Lavora con noi agli eventi»: stand, flyer, foto, interviste. Il membro del sito compila
 // una volta il profilo e si candida ai singoli eventi, scegliendo il compenso in denaro
@@ -338,7 +339,7 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
         <label><span className={etichetta}>{t.nome}</span><input required value={p.nome} onChange={e => set('nome', e.target.value)} className={campo} /></label>
         <label><span className={etichetta}>{t.cognome}</span><input required value={p.cognome} onChange={e => set('cognome', e.target.value)} className={campo} /></label>
         <label><span className={etichetta}>{t.telefono}</span><input required type="tel" inputMode="tel" autoComplete="tel" value={p.telefono || '+41 '} onChange={e => set('telefono', suInputTel(e.target.value, p.telefono || '+41 '))} onBlur={e => set('telefono', telVuoto(e.target.value) ? '' : formattaTel(e.target.value))} className={campo} /></label>
-        <label><span className={etichetta}>{t.via}</span><input autoComplete="street-address" value={p.indirizzo} onChange={e => set('indirizzo', e.target.value)} className={campo} /></label>
+        <label><span className={etichetta}>{t.via}</span><CampoIndirizzo value={p.indirizzo} onChange={v => set('indirizzo', v)} onScelta={i => setP(x => ({ ...x, indirizzo: i.via, cap: i.cap, citta: i.citta }))} className={campo} /></label>
         <label><span className={etichetta}>{t.cap}</span><input inputMode="numeric" autoComplete="postal-code" value={p.cap} onChange={e => set('cap', e.target.value)} className={campo} /></label>
         <label><span className={etichetta}>{t.dove}</span><input value={p.citta} onChange={e => set('citta', e.target.value)} placeholder={t.dovePh} className={campo} /></label>
         <label><span className={etichetta}>{t.nascita}</span><input type="date" value={p.data_nascita} onChange={e => set('data_nascita', e.target.value)} className={campo} /></label>
