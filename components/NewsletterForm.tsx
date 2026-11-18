@@ -15,12 +15,12 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAA
 type Lang = 'it' | 'de' | 'fr' | 'en'
 
 const T: Record<Lang, {
-  placeholder: string; continua: string; iscriviti: string; ok: string; err: string; nota: string
+  placeholder: string; continua: string; iscriviti: string; ok: string; conferma: string; confermaSotto: string; err: string; nota: string
   completa: string; completaSotto: string; prefTitolo: string; prefSotto: string; paeseLabel: string; paesePh: string; capLabel: string; capPh: string; capEsempio: (c: string) => string
 }> = {
   it: {
     placeholder: 'Inserisci la tua e-mail', continua: 'Continua', iscriviti: 'Iscriviti',
-    ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', err: 'Iscrizione al momento non disponibile: scrivici a info@tuttoitalia.ch',
+    ok: 'Grazie! Abbiamo ricevuto la tua iscrizione.', conferma: 'Controlla la tua email', confermaSotto: 'Ti abbiamo scritto: clicca il link nell’email per confermare l’iscrizione.', err: 'Iscrizione al momento non disponibile: scrivici a info@tuttoitalia.ch',
     nota: 'Una sintesi al mese. Niente pubblicità a raffica, ti cancelli con un clic.',
     completa: 'Completa l’iscrizione', completaSotto: 'Ultimo passo: scegli cosa ti interessa e premi «Iscriviti».',
     prefTitolo: 'Cosa ti interessa di più?', prefSotto: 'Scegli uno o più argomenti: ti manderemo soprattutto quelli.',
@@ -28,7 +28,7 @@ const T: Record<Lang, {
   },
   de: {
     placeholder: 'E-Mail-Adresse eingeben', continua: 'Weiter', iscriviti: 'Abonnieren',
-    ok: 'Danke! Wir haben deine Anmeldung erhalten.', err: 'Anmeldung derzeit nicht verfügbar: schreib uns an info@tuttoitalia.ch',
+    ok: 'Danke! Wir haben deine Anmeldung erhalten.', conferma: 'Schau in dein Postfach', confermaSotto: 'Wir haben dir geschrieben: Klicke auf den Link in der E-Mail, um die Anmeldung zu bestätigen.', err: 'Anmeldung derzeit nicht verfügbar: schreib uns an info@tuttoitalia.ch',
     nota: 'Eine Zusammenfassung pro Monat. Kein Dauerwerbefeuer, Abmeldung mit einem Klick.',
     completa: 'Anmeldung abschliessen', completaSotto: 'Letzter Schritt: wähle deine Themen und klicke auf «Abonnieren».',
     prefTitolo: 'Was interessiert dich am meisten?', prefSotto: 'Wähle ein oder mehrere Themen: die schicken wir dir bevorzugt.',
@@ -36,7 +36,7 @@ const T: Record<Lang, {
   },
   fr: {
     placeholder: 'Saisis ton e-mail', continua: 'Continuer', iscriviti: "S'inscrire",
-    ok: 'Merci ! Nous avons bien reçu ton inscription.', err: 'Inscription momentanément indisponible : écris-nous à info@tuttoitalia.ch',
+    ok: 'Merci ! Nous avons bien reçu ton inscription.', conferma: 'Vérifie ta boîte mail', confermaSotto: 'Nous t’avons écrit : clique sur le lien de l’e-mail pour confirmer ton inscription.', err: 'Inscription momentanément indisponible : écris-nous à info@tuttoitalia.ch',
     nota: 'Un résumé par mois. Pas de publicité en rafale, désinscription en un clic.',
     completa: 'Termine ton inscription', completaSotto: 'Dernière étape : choisis tes sujets et clique sur « S’inscrire ».',
     prefTitolo: "Qu'est-ce qui t'intéresse le plus ?", prefSotto: 'Choisis un ou plusieurs sujets : nous te les enverrons en priorité.',
@@ -44,7 +44,7 @@ const T: Record<Lang, {
   },
   en: {
     placeholder: 'Enter your e-mail', continua: 'Continue', iscriviti: 'Subscribe',
-    ok: 'Thanks! We received your subscription.', err: 'Subscription temporarily unavailable: write to info@tuttoitalia.ch',
+    ok: 'Thanks! We received your subscription.', conferma: 'Check your inbox', confermaSotto: 'We sent you an email: click the link in it to confirm your subscription.', err: 'Subscription temporarily unavailable: write to info@tuttoitalia.ch',
     nota: 'One digest a month. No advertising barrage, unsubscribe with one click.',
     completa: 'Complete your subscription', completaSotto: 'Last step: pick your topics and press “Subscribe”.',
     prefTitolo: 'What interests you most?', prefSotto: 'Pick one or more topics: those are what we’ll send you first.',
@@ -121,6 +121,8 @@ export default function NewsletterForm({ lang = 'it', posizione = 'nl_sezione' }
   const [invito, setInvito] = useState('')
   const [noGrazie, setNoGrazie] = useState(false)
   const [captcha, setCaptcha] = useState('')
+  // doppio opt-in (18.11.2026): i nuovi iscritti devono confermare dal link nell'email
+  const [daConfermare, setDaConfermare] = useState(false)
   const aperto = useRef(Date.now())
   const tsRef = useRef<HTMLDivElement | null>(null)
   const tsId = useRef<string | null>(null)
@@ -208,6 +210,7 @@ export default function NewsletterForm({ lang = 'it', posizione = 'nl_sezione' }
         }),
       })
       const d = await r.json().catch(() => ({}))
+      if (r.ok && d?.conferma) setDaConfermare(true)
       if (r.ok && typeof d?.invito === 'string' && !leggiMembro()) setInvito(d.invito)
       setFase(r.ok ? 'ok' : 'err')
       if (r.ok) tracciaIscrizione('newsletter', posizione)
@@ -231,6 +234,16 @@ export default function NewsletterForm({ lang = 'it', posizione = 'nl_sezione' }
           {TESTI_MEMBRO[L].iscritto}
         </p>
         <DiventaMembro invito={invito} email={email} lang={L} onNoGrazie={() => setNoGrazie(true)} />
+      </div>
+    )
+  }
+  if (fase === 'ok' && daConfermare) {
+    return (
+      <div className="mx-auto max-w-[560px] rounded-2xl border-2 border-[#22b455] bg-[#22b455]/10 px-6 py-7 text-center">
+        <svg className="mx-auto mb-3 text-[#2fce6a]" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></svg>
+        <p className="font-cooper font-bold text-[#2fce6a] text-[26px] sm:text-[32px] leading-tight">{t.conferma}</p>
+        <p className="mt-3 font-sans text-[16px] leading-relaxed text-white/90">{t.confermaSotto}</p>
+        <p className="mt-1 font-sans text-[14px] text-white/60 break-all">{email}</p>
       </div>
     )
   }

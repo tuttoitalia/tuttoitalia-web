@@ -12,6 +12,8 @@ import { fileURLToPath } from 'url'
 
 const __dir = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dir, '..')
+// verifica anti-bot del modulo newsletter (stessa chiave di www; dal 18.11.2026 il gestionale la esige anche qui)
+const TURNSTILE = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAEMjaYuHeHghXFjP'
 const OUT = path.join(ROOT, 'de-build')
 fs.rmSync(OUT, { recursive: true, force: true })
 fs.mkdirSync(OUT, { recursive: true })
@@ -229,13 +231,15 @@ const foot = () => `<footer><div class="wrap">
     <a href="/"><img src="/logo.png" alt="tuttoItalia.de"></a>
     <p>Il portale degli italiani in Germania: eventi, viaggi e servizi per la più grande comunità italiana all'estero. Un progetto di Tuttoitalia GmbH.</p>
     <form class="nlform" id="nlfooter"><input type="email" name="email" placeholder="La tua e-mail" required aria-label="La tua e-mail"><input type="text" name="sito" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button type="submit">Iscriviti</button></form>
+    <div class="cf-turnstile" id="nlts" data-sitekey="${TURNSTILE}" data-appearance="interaction-only" data-language="it" style="margin-top:10px"></div>
     <div class="nlmsg" id="nlmsg" role="status"></div>
   </div>
   <div class="legal">© ${new Date().getFullYear()} Tuttoitalia GmbH · Media &amp; Marketing · Hermetschloostrasse 77 · 8048 Zürich <span class="sep">·</span> <a href="${S}" target="_blank" rel="noopener">tuttoitalia.ch</a><br>Contatti <span class="sep">·</span> Impressum <span class="sep">·</span> Privacy</div>
 </div></footer>
 <script>var st=document.getElementById('sticky');addEventListener('scroll',function(){scrollY>460?st.classList.add('show'):st.classList.remove('show')},{passive:true});
 (function(){var b=document.querySelector('.burger'),m=document.getElementById('mobmenu'),x=document.getElementById('mobx');if(!b||!m)return;function close(){m.classList.remove('open');document.body.classList.remove('noscroll');}b.addEventListener('click',function(){m.classList.add('open');document.body.classList.add('noscroll');});if(x)x.addEventListener('click',close);m.addEventListener('click',function(e){if(e.target===m)close();});Array.prototype.forEach.call(m.querySelectorAll('a'),function(a){a.addEventListener('click',close);});})();
-(function(){var f=document.getElementById('nlfooter'),msg=document.getElementById('nlmsg'),t0=Date.now();if(!f)return;f.addEventListener('submit',function(e){e.preventDefault();var email=(f.email.value||'').trim();if(!email)return;var btn=f.querySelector('button');btn.disabled=true;msg.className='nlmsg';msg.textContent='Invio…';fetch('https://my.tuttoitalia.ch/api/pubblico/form',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'newsletter',lang:'it',replyTo:email,pagina:'tuttoitalia.de',t:Date.now()-t0,hp:f.sito.value,campi:[{label:'Email',value:email}]})}).then(function(r){return r.json().catch(function(){return{success:r.ok};});}).then(function(j){if(j&&j.success!==false){msg.className='nlmsg ok';msg.textContent='Grazie! Iscrizione ricevuta.';f.reset();}else{msg.className='nlmsg err';msg.textContent=(j&&j.error)||'Iscrizione non riuscita, riprova.';}}).catch(function(){msg.className='nlmsg err';msg.textContent='Iscrizione non riuscita, riprova.';}).finally(function(){btn.disabled=false;});});})();</script>
+(function(){var f=document.getElementById('nlfooter'),msg=document.getElementById('nlmsg'),t0=Date.now();if(!f)return;function ts(){try{return window.turnstile?turnstile.getResponse(document.getElementById('nlts'))||'':''}catch(e){return''}}function rs(){try{window.turnstile&&turnstile.reset(document.getElementById('nlts'))}catch(e){}}f.addEventListener('submit',function(e){e.preventDefault();var email=(f.email.value||'').trim();if(!email)return;var btn=f.querySelector('button');btn.disabled=true;msg.className='nlmsg';msg.textContent='Invio…';fetch('https://my.tuttoitalia.ch/api/pubblico/form',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'newsletter',lang:'it',replyTo:email,pagina:'tuttoitalia.de',t:Date.now()-t0,hp:f.sito.value,...(ts()?{captcha:ts()}:{}),campi:[{label:'Email',value:email}]})}).then(function(r){return r.json().catch(function(){return{success:r.ok};});}).then(function(j){if(j&&j.success!==false){msg.className='nlmsg ok';msg.textContent=j&&j.conferma?'Quasi fatto: ti abbiamo scritto un'email, clicca il link per confermare l'iscrizione.':'Grazie! Iscrizione ricevuta.';f.reset();}else{msg.className='nlmsg err';msg.textContent=(j&&j.error)||'Iscrizione non riuscita, riprova.';rs();}}).catch(function(){msg.className='nlmsg err';msg.textContent='Iscrizione non riuscita, riprova.';}).finally(function(){btn.disabled=false;});});})();</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </body></html>`
 
 const card = a => `
