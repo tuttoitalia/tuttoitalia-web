@@ -93,7 +93,7 @@ export type TestiLavora = {
   eventiStaff: string; nessunEvento: string
   // modulo profilo
   profiloNuovo: string; unaVolta: string; nome: string; cognome: string; telefono: string
-  dove: string; dovePh: string; nascita: string; pagamento: string; iban: string; ibanAiuto: string; ibanNonValido: string; ibanManca: string; twint: string; ibanPerCompenso: string; ibanAggiungi: string; sessioneScaduta: string; cosaFare: string; lingue: string
+  dove: string; dovePh: string; nascita: string; via: string; cap: string; avs: string; avsAiuto: string; avsKo: string; pagamento: string; iban: string; ibanAiuto: string; ibanNonValido: string; ibanManca: string; twint: string; ibanPerCompenso: string; ibanAggiungi: string; sessioneScaduta: string; cosaFare: string; lingue: string
   esperienza: string; esperienzaPh: string; portfolio: string; salvataggio: string; salva: string; annulla: string
   // evento aperto
   cerchiamo: string; bigliettoEvento: (n: number) => string; turni: (n: number) => string; giaCandidato: string
@@ -143,7 +143,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     profiloNuovo: 'Il tuo profilo',
     unaVolta: 'Lo compili una volta sola: vale per tutte le candidature.',
     nome: 'Nome *', cognome: 'Cognome *', telefono: 'Telefono *',
-    dove: 'Dove abiti', dovePh: 'es. Zurigo', nascita: 'Data di nascita',
+    dove: 'Dove abiti', dovePh: 'es. Zurigo', nascita: 'Data di nascita', via: 'Via e numero', cap: 'NPA', avs: 'Numero AVS', avsAiuto: 'Lo trovi sulla tessera della cassa malati: 756.xxxx.xxxx.xx', avsKo: 'Numero AVS non valido: ha 13 cifre e inizia con 756',
     pagamento: 'IBAN (per il compenso)',
     iban: 'IBAN (per il compenso)', ibanAiuto: 'Il numero del tuo conto: in Svizzera inizia con CH e ha 21 caratteri. Non il numero di telefono.', ibanNonValido: 'IBAN non valido: controlla di averlo copiato per intero (in Svizzera inizia con CH e ha 21 caratteri).', ibanManca: 'Manca il tuo IBAN: aggiungilo per ricevere il compenso', twint: 'Numero TWINT (facoltativo)', ibanPerCompenso: 'Per ricevere il compenso ci serve il tuo IBAN.', ibanAggiungi: 'Aggiungilo al profilo', sessioneScaduta: 'La sessione è scaduta: accedi di nuovo e premi ancora il pulsante. Quello che hai scritto resta qui.',
     cosaFare: 'Cosa ti piacerebbe fare', lingue: 'Lingue che parli',
@@ -203,7 +203,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     profiloNuovo: 'Dein Profil',
     unaVolta: 'Du füllst es nur einmal aus: Es gilt für alle Bewerbungen.',
     nome: 'Vorname *', cognome: 'Nachname *', telefono: 'Telefon *',
-    dove: 'Wohnort', dovePh: 'z. B. Zürich', nascita: 'Geburtsdatum',
+    dove: 'Wohnort', dovePh: 'z. B. Zürich', nascita: 'Geburtsdatum', via: 'Strasse und Nr.', cap: 'PLZ', avs: 'AHV-Nummer', avsAiuto: 'Steht auf deiner Krankenkassenkarte: 756.xxxx.xxxx.xx', avsKo: 'AHV-Nummer ungültig: 13 Ziffern, beginnt mit 756',
     pagamento: 'IBAN (für die Bezahlung)',
     iban: 'IBAN (für die Bezahlung)', ibanAiuto: 'Deine Kontonummer: In der Schweiz beginnt sie mit CH und hat 21 Zeichen. Nicht die Telefonnummer.', ibanNonValido: 'Ungültige IBAN: Bitte prüfe, ob du sie vollständig kopiert hast (in der Schweiz CH und 21 Zeichen).', ibanManca: 'Deine IBAN fehlt: Ergänze sie, damit wir dich bezahlen können', twint: 'TWINT-Nummer (optional)', ibanPerCompenso: 'Für die Bezahlung brauchen wir deine IBAN.', ibanAggiungi: 'Im Profil ergänzen', sessioneScaduta: 'Die Sitzung ist abgelaufen: Melde dich erneut an und drücke nochmals auf den Knopf. Deine Eingaben bleiben erhalten.',
     cosaFare: 'Was möchtest du machen?', lingue: 'Sprachen, die du sprichst',
@@ -263,7 +263,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     profiloNuovo: 'Votre profil',
     unaVolta: 'Vous le remplissez une seule fois : il vaut pour toutes vos candidatures.',
     nome: 'Prénom *', cognome: 'Nom *', telefono: 'Téléphone *',
-    dove: 'Lieu de résidence', dovePh: 'p. ex. Lausanne', nascita: 'Date de naissance',
+    dove: 'Lieu de résidence', dovePh: 'p. ex. Lausanne', nascita: 'Date de naissance', via: 'Rue et numéro', cap: 'NPA', avs: 'Numéro AVS', avsAiuto: 'Il figure sur votre carte d’assurance-maladie : 756.xxxx.xxxx.xx', avsKo: 'Numéro AVS non valide : 13 chiffres, commence par 756',
     pagamento: 'IBAN (pour la rémunération)',
     iban: 'IBAN (pour la rémunération)', ibanAiuto: 'Le numéro de votre compte : en Suisse il commence par CH et compte 21 caractères. Pas le numéro de téléphone.', ibanNonValido: 'IBAN non valable : vérifiez de l’avoir copié en entier (en Suisse CH et 21 caractères).', ibanManca: 'Il manque votre IBAN : ajoutez-le pour recevoir la rémunération', twint: 'Numéro TWINT (facultatif)', ibanPerCompenso: 'Pour vous verser la rémunération, nous avons besoin de votre IBAN.', ibanAggiungi: 'L’ajouter au profil', sessioneScaduta: 'La session a expiré : reconnectez-vous puis appuyez à nouveau sur le bouton. Ce que vous avez saisi reste ici.',
     cosaFare: 'Ce que vous aimeriez faire', lingue: 'Langues parlées',
@@ -323,7 +323,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     profiloNuovo: 'Your profile',
     unaVolta: 'You fill it in only once: it applies to all your applications.',
     nome: 'First name *', cognome: 'Last name *', telefono: 'Phone *',
-    dove: 'Where you live', dovePh: 'e.g. Zurich', nascita: 'Date of birth',
+    dove: 'Where you live', dovePh: 'e.g. Zurich', nascita: 'Date of birth', via: 'Street and number', cap: 'Postcode', avs: 'AHV number', avsAiuto: 'You find it on your health insurance card: 756.xxxx.xxxx.xx', avsKo: 'AHV number not valid: 13 digits, starting with 756',
     pagamento: 'IBAN (for payment)',
     iban: 'IBAN (for payment)', ibanAiuto: 'Your bank account number: in Switzerland it starts with CH and has 21 characters. Not your phone number.', ibanNonValido: 'Invalid IBAN: please check you copied all of it (in Switzerland CH and 21 characters).', ibanManca: 'Your IBAN is missing: add it so we can pay you', twint: 'TWINT number (optional)', ibanPerCompenso: 'We need your IBAN to pay you.', ibanAggiungi: 'Add it to your profile', sessioneScaduta: 'Your session has expired: sign in again and press the button once more. What you typed stays here.',
     cosaFare: 'What you would like to do', lingue: 'Languages you speak',

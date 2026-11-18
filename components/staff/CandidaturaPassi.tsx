@@ -6,7 +6,7 @@ import { imgW } from '@/lib/img'
 import { caricaFoto } from '@/lib/community'
 import { TESTI_PASSI } from './testi-passi'
 import { LINGUE_L, RUOLI_L } from './testi'
-import { formattaTel, telCompleto, telVuoto, suInputTel, ibanPulito, ibanValido, ibanAGruppi, sembraTelefono } from './dati-contatto'
+import { formattaTel, telCompleto, telVuoto, suInputTel, ibanPulito, ibanValido, ibanAGruppi, sembraTelefono, avsValido, avsAGruppi } from './dati-contatto'
 
 // Candidatura a passi (proposta A, scelta da Cirano il 17.11.2026): una domanda per schermata,
 // barra di avanzamento, Indietro stretto a sinistra e Continua largo a destra, riepilogo
@@ -18,6 +18,8 @@ export type EvPassi = { id: string; title: string; date: string | null; orario: 
 export type ProfiloPassi = {
   nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]
   esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string
+  // via, NPA e numero AVS (18.11.2026): servono per la Lohnabrechnung
+  indirizzo: string; cap: string; numero_avs: string
   // foto della persona (17.11.2026): almeno una, al massimo MAX_FOTO; vanno in community/staff/<id>
   foto: string[]
   // come arriva agli eventi (18.11.2026): auto, treno o entrambi; abbonamento dei treni
@@ -50,6 +52,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     ruoli: profilo?.ruoli || [], lingue: profilo?.lingue?.length ? profilo.lingue : ['Italiano'],
     esperienza: profilo?.esperienza || '', portfolio_url: profilo?.portfolio_url || '', pagamento: profilo?.pagamento || '',
     iban: profilo?.iban ? ibanAGruppi(profilo.iban) : '', twint: profilo?.twint || '',
+    indirizzo: profilo?.indirizzo || '', cap: profilo?.cap || '', numero_avs: profilo?.numero_avs || '',
     foto: profilo?.foto || [],
     mezzo: profilo?.mezzo || '', abbonamento: profilo?.abbonamento || '', anrede: profilo?.anrede || '',
     cv_nome: profilo?.cv_nome || '',
@@ -111,7 +114,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     if (passo === 'viaggio') return !!p.mezzo && (p.mezzo === 'auto' || !!p.abbonamento)
     if (passo === 'lingue') return p.lingue.length > 0
     if (passo === 'compenso') return compenso === 'denaro' || !!biglietto
-    if (passo === 'pagamento') return ibanOk
+    if (passo === 'pagamento') return ibanOk && (!p.numero_avs.trim() || avsValido(p.numero_avs))
     return true
   })()
 
@@ -211,6 +214,10 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 className={`${campo} tabular-nums`} />
               <span className="block text-[13px] text-corpo mt-1">{!telVuoto(p.telefono) && !telCompleto(p.telefono) && p.telefono.replace(/\D/g, '').length > 10 ? t.telNonValido : t.telAiuto}</span>
             </label>
+            <div className="grid grid-cols-[minmax(0,1fr)_104px] gap-3">
+              <label><span className={etichetta}>{t.via}</span><input autoComplete="street-address" value={p.indirizzo} onChange={e => set('indirizzo', e.target.value)} className={campo} /></label>
+              <label><span className={etichetta}>{t.cap}</span><input inputMode="numeric" autoComplete="postal-code" value={p.cap} onChange={e => set('cap', e.target.value)} className={campo} /></label>
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <label><span className={etichetta}>{t.dove}</span><input autoComplete="address-level2" value={p.citta} onChange={e => set('citta', e.target.value)} placeholder={t.dovePh} className={campo} /></label>
               <label><span className={etichetta}>{t.nascita}</span><input type="date" autoComplete="bday" value={p.data_nascita} onChange={e => set('data_nascita', e.target.value)} className={campo} /></label>
@@ -315,7 +322,11 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 {ibanOk ? t.ibanOk : p.iban.trim() && sembraTelefono(p.iban) ? t.ibanTel : p.iban.trim() && ibanPulito(p.iban).length >= 21 ? t.ibanKo : t.ibanAiuto}
               </span>
             </label>
-
+            <label><span className={etichetta}>{t.avs}</span>
+              <input value={p.numero_avs} onChange={e => set('numero_avs', e.target.value)} onBlur={e => avsValido(e.target.value) && set('numero_avs', avsAGruppi(e.target.value))}
+                placeholder="756.0000.0000.00" inputMode="numeric" autoComplete="off" spellCheck={false} aria-invalid={!!p.numero_avs.trim() && !avsValido(p.numero_avs)} className={`${campo} tabular-nums`} />
+              <span className={`block text-[13px] mt-1 ${p.numero_avs.replace(/D/g, '').length >= 13 && !avsValido(p.numero_avs) ? 'text-primary' : 'text-corpo'}`}>{p.numero_avs.replace(/D/g, '').length >= 13 && !avsValido(p.numero_avs) ? t.avsKo : t.avsAiuto}</span>
+            </label>
           </>}
 
           {passo === 'te' && <>

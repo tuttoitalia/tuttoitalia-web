@@ -35,6 +35,16 @@ export function suInputTel(nuovo: string, prima: string): string {
   return nuovo
 }
 
+// Numero AVS / AHV: 13 cifre che iniziano con 756, ultima cifra di controllo (come nel gestionale)
+export function avsValido(v: string): boolean {
+  const d = String(v || '').replace(/D/g, '')
+  if (!/^756d{10}$/.test(d)) return false
+  let somma = 0
+  for (let i = 0; i < 12; i++) somma += Number(d[i]) * (i % 2 === 0 ? 1 : 3)
+  return (10 - (somma % 10)) % 10 === Number(d[12])
+}
+export const avsAGruppi = (v: string) => { const d = String(v || '').replace(/D/g, ''); return d.length === 13 ? `${d.slice(0, 3)}.${d.slice(3, 7)}.${d.slice(7, 11)}.${d.slice(11)}` : v }
+
 // IBAN: solo lettere e cifre (anche spazi invisibili copiati dall'app della banca), «IBAN» davanti tolto
 export const ibanPulito = (v: string) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^IBAN/, '')
 

@@ -8,7 +8,7 @@ export type TestiPassi = {
   passo: (n: number, tot: number) => string
   lavora: string; turno: (ore: number) => string; ciao: (nome: string) => string; ciaoAnonimo: string
   qRuolo: string
-  qContatti: string; nome: string; cognome: string; cellulare: string; telAiuto: string; telNonValido: string; dove: string; dovePh: string; nascita: string
+  qContatti: string; nome: string; cognome: string; cellulare: string; telAiuto: string; telNonValido: string; dove: string; dovePh: string; nascita: string; via: string; cap: string; avs: string; avsAiuto: string; avsKo: string
   qFoto: string; hFoto: string; fotoAggiungi: string; fotoCarico: string; fotoPrincipale: string; fotoTogli: string; fotoErr: string; rFoto: string
   qViaggio: string; mezzi: Record<'treno' | 'auto' | 'entrambi', string>; qAbbonamento: string; abbonamenti: Record<'ga' | 'meta' | 'nessuno', string>; rViaggio: string
   anrede: Record<'Frau' | 'Herr', string>
@@ -30,7 +30,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qRuolo: 'Cosa ti piacerebbe fare?',
     qContatti: 'Come ti contattiamo il giorno dell’evento?', nome: 'Nome', cognome: 'Cognome', cellulare: 'Cellulare',
     telAiuto: 'Il prefisso +41 c’è già: scrivi il resto del numero.', telNonValido: 'Controlla il numero: in Svizzera sono 9 cifre dopo il prefisso.',
-    dove: 'Dove abiti', dovePh: 'es. Zurigo', nascita: 'Data di nascita',
+    dove: 'Dove abiti', dovePh: 'es. Zurigo', nascita: 'Data di nascita', via: 'Via e numero', cap: 'NPA', avs: 'Numero AVS', avsAiuto: 'Lo trovi sulla tessera della cassa malati: 756.xxxx.xxxx.xx', avsKo: 'Numero AVS non valido: ha 13 cifre e inizia con 756',
     qFoto: 'Carica qualche foto di te', hFoto: 'Almeno una, dove ti si vede bene in viso. Ci servono per conoscerti prima dell’evento. Puoi caricarne fino a sei.', fotoAggiungi: 'Aggiungi foto', fotoCarico: 'Caricamento…', fotoPrincipale: 'Principale', fotoTogli: 'Togli la foto', fotoErr: 'Questa foto non si è caricata, riprova con un’altra.', rFoto: 'Foto',
     qViaggio: 'Come arrivi agli eventi?', mezzi: { treno: 'In treno', auto: 'In auto', entrambi: 'In treno o in auto' }, qAbbonamento: 'Abbonamento', abbonamenti: { ga: 'Abbonamento generale', meta: 'Metà prezzo', nessuno: 'Nessuno' }, rViaggio: 'Viaggio',
     anrede: { Frau: 'Signora', Herr: 'Signor' },
@@ -55,7 +55,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qRuolo: 'Was möchtest du machen?',
     qContatti: 'Wie erreichen wir dich am Eventtag?', nome: 'Vorname', cognome: 'Nachname', cellulare: 'Handy',
     telAiuto: 'Die Vorwahl +41 ist schon da: Gib den Rest der Nummer ein.', telNonValido: 'Prüfe die Nummer: In der Schweiz sind es 9 Ziffern nach der Vorwahl.',
-    dove: 'Wohnort', dovePh: 'z. B. Zürich', nascita: 'Geburtsdatum',
+    dove: 'Wohnort', dovePh: 'z. B. Zürich', nascita: 'Geburtsdatum', via: 'Strasse und Nr.', cap: 'PLZ', avs: 'AHV-Nummer', avsAiuto: 'Steht auf deiner Krankenkassenkarte: 756.xxxx.xxxx.xx', avsKo: 'AHV-Nummer ungültig: 13 Ziffern, beginnt mit 756',
     qFoto: 'Lade ein paar Fotos von dir hoch', hFoto: 'Mindestens eins, auf dem man dein Gesicht gut sieht. So lernen wir dich vor dem Event kennen. Du kannst bis zu sechs hochladen.', fotoAggiungi: 'Foto hinzufügen', fotoCarico: 'Wird hochgeladen…', fotoPrincipale: 'Hauptfoto', fotoTogli: 'Foto entfernen', fotoErr: 'Dieses Foto wurde nicht hochgeladen, versuch es mit einem anderen.', rFoto: 'Fotos',
     qViaggio: 'Wie kommst du zu den Events?', mezzi: { treno: 'Mit dem Zug', auto: 'Mit dem Auto', entrambi: 'Mit Zug oder Auto' }, qAbbonamento: 'Abonnement', abbonamenti: { ga: 'Generalabonnement', meta: 'Halbtax', nessuno: 'Keines' }, rViaggio: 'Anreise',
     anrede: { Frau: 'Frau', Herr: 'Herr' },
@@ -80,7 +80,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qRuolo: 'Qu’aimeriez-vous faire ?',
     qContatti: 'Comment vous joindre le jour de l’événement ?', nome: 'Prénom', cognome: 'Nom', cellulare: 'Portable',
     telAiuto: 'L’indicatif +41 est déjà là : tapez la suite du numéro.', telNonValido: 'Vérifiez le numéro : en Suisse il y a 9 chiffres après l’indicatif.',
-    dove: 'Lieu de résidence', dovePh: 'p. ex. Lausanne', nascita: 'Date de naissance',
+    dove: 'Lieu de résidence', dovePh: 'p. ex. Lausanne', nascita: 'Date de naissance', via: 'Rue et numéro', cap: 'NPA', avs: 'Numéro AVS', avsAiuto: 'Il figure sur votre carte d’assurance-maladie : 756.xxxx.xxxx.xx', avsKo: 'Numéro AVS non valide : 13 chiffres, commence par 756',
     qFoto: 'Ajoutez quelques photos de vous', hFoto: 'Au moins une, où l’on voit bien votre visage. Elles nous aident à vous connaître avant l’événement. Jusqu’à six photos.', fotoAggiungi: 'Ajouter une photo', fotoCarico: 'Envoi…', fotoPrincipale: 'Principale', fotoTogli: 'Retirer la photo', fotoErr: 'Cette photo n’a pas pu être envoyée, essayez-en une autre.', rFoto: 'Photos',
     qViaggio: 'Comment venez-vous aux événements ?', mezzi: { treno: 'En train', auto: 'En voiture', entrambi: 'En train ou en voiture' }, qAbbonamento: 'Abonnement', abbonamenti: { ga: 'Abonnement général', meta: 'Demi-tarif', nessuno: 'Aucun' }, rViaggio: 'Trajet',
     anrede: { Frau: 'Madame', Herr: 'Monsieur' },
@@ -105,7 +105,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qRuolo: 'What would you like to do?',
     qContatti: 'How do we reach you on the day?', nome: 'First name', cognome: 'Last name', cellulare: 'Mobile',
     telAiuto: 'The +41 prefix is already there: type the rest of the number.', telNonValido: 'Check the number: in Switzerland there are 9 digits after the prefix.',
-    dove: 'Where you live', dovePh: 'e.g. Zurich', nascita: 'Date of birth',
+    dove: 'Where you live', dovePh: 'e.g. Zurich', nascita: 'Date of birth', via: 'Street and number', cap: 'Postcode', avs: 'AHV number', avsAiuto: 'You find it on your health insurance card: 756.xxxx.xxxx.xx', avsKo: 'AHV number not valid: 13 digits, starting with 756',
     qFoto: 'Upload a few photos of yourself', hFoto: 'At least one where your face is clearly visible. They help us get to know you before the event. You can upload up to six.', fotoAggiungi: 'Add photo', fotoCarico: 'Uploading…', fotoPrincipale: 'Main', fotoTogli: 'Remove photo', fotoErr: 'This photo did not upload, please try another one.', rFoto: 'Photos',
     qViaggio: 'How do you get to events?', mezzi: { treno: 'By train', auto: 'By car', entrambi: 'By train or car' }, qAbbonamento: 'Travel pass', abbonamenti: { ga: 'GA travelcard', meta: 'Half Fare travelcard', nessuno: 'None' }, rViaggio: 'Travel',
     anrede: { Frau: 'Ms', Herr: 'Mr' },
