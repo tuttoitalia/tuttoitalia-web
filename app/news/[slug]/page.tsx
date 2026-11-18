@@ -368,12 +368,23 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
   }
   // Foto grande ingrandita con + e − nel gestionale (03.11.2026): stesso taglio dell'anteprima, cioe'
   // object-position x y e scale(zoom) con lo stesso punto come origine; il riquadro sopra taglia il resto.
-  const heroZoom = (a.foto_zoom ?? 1) > 1 ? (a.foto_zoom as number) : null
-  if (heroZoom) {
+  // Dal 18.11.2026 la foto si sposta in tutti i sensi e si rimpicciolisce fino al 50%: sotto il 100% il riquadro
+  // ridotto resta attorno al punto scelto e il vuoto si riempie con la stessa foto sfocata (come l'apertura sul
+  // telefono, HomeLocale LeadOrizzontale). Il punto orizzontale vale anche senza zoom, per le foto piu' larghe.
+  const zoomScelto = Number(a.foto_zoom)
+  const heroZoom = Number.isFinite(zoomScelto) && zoomScelto > 0 && zoomScelto !== 1 ? Math.max(0.5, Math.min(3, zoomScelto)) : null
+  const heroPiccola = heroZoom != null && heroZoom < 1
+  let heroPunto = '50% 50%'
+  if (heroZoom || (a.foto_pos_x != null && a.foto_pos_x !== 50)) {
     const y = a.foto_pos_y ?? posizioneVerticale(a.focus_image, heroPx ? 1440 / heroPx : HERO_STANDARD_RATIO) ?? 50
-    const punto = `${a.foto_pos_x ?? 50}% ${y}%`
-    Object.assign(heroStile, { objectPosition: punto, transform: `scale(${heroZoom})`, transformOrigin: punto })
+    heroPunto = `${a.foto_pos_x ?? 50}% ${y}%`
+    Object.assign(heroStile, { objectPosition: heroPunto }, heroZoom ? { transform: `scale(${heroZoom})`, transformOrigin: heroPunto } : {},
+      heroPiccola ? { position: 'relative', borderRadius: 8 } : {})
   }
+  const heroSfondo = heroPiccola && a.image ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img {...imgProps(a.image, '100vw', [480, 640])} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover blur-[14px]" style={{ objectPosition: heroPunto }} />
+  ) : null
 
   // Dati strutturati NewsArticle: danno a Google titolo, data, autore, editore e
   // soprattutto l'ELENCO delle immagini (hero + galleria) associate all'articolo →
@@ -535,13 +546,15 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         </div>
       ) : a.image && (heroContenuta ? (
         <div className="max-w-[1180px] mx-auto px-5 sm:px-10">
-          <div className={heroZoom ? 'overflow-hidden' : undefined}>
+          <div className={heroZoom ? 'relative overflow-hidden' : undefined}>
+            {heroSfondo}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(a.image, '(min-width: 1180px) 1100px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} {...dimHero} />
           </div>
         </div>
       ) : heroZoom ? (
-        <div className="overflow-hidden">
+        <div className="relative overflow-hidden">
+          {heroSfondo}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img {...imgProps(a.image, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className={heroClasse} style={heroStile} {...dimHero} />
         </div>

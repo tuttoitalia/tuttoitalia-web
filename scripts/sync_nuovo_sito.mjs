@@ -93,7 +93,15 @@ function convert(r) {
     // crop della hero scelto a mano nel gestionale (vince sempre sul punto focale automatico)
     foto_pos_y: Number.isFinite(Number(r.foto_meta?.grande?.pos_y)) ? Number(r.foto_meta.grande.pos_y) : null,
     // foto grande ingrandita con + e − nel gestionale (03.11.2026): zoom 1-3 e punto orizzontale
-    ...(Number(r.foto_meta?.grande?.zoom) > 1 ? { foto_zoom: Math.min(3, Number(r.foto_meta.grande.zoom)), foto_pos_x: Number.isFinite(Number(r.foto_meta.grande.pos_x)) ? Number(r.foto_meta.grande.pos_x) : 50 } : {}),
+    // dal 18.11.2026 anche rimpicciolita (zoom 0.5-1, attorno la stessa foto sfocata) e spostata di lato senza zoom
+    ...(() => {
+      const g = r.foto_meta?.grande || {}
+      const z = Number(g.zoom), x = Number(g.pos_x)
+      const conZoom = Number.isFinite(z) && z > 0 && z !== 1
+      const conX = g.pos_x != null && Number.isFinite(x) && x !== 50
+      if (!conZoom && !conX) return {}
+      return { ...(conZoom ? { foto_zoom: Math.max(0.5, Math.min(3, z)) } : {}), foto_pos_x: g.pos_x != null && Number.isFinite(x) ? x : 50 }
+    })(),
     // Copertina come articolo principale in prima pagina (foto_meta.piccola): formato
     // 'quadrata' (default) | 'verticale' (4:5) | 'intera' (senza tagli) + parte da tenere.
     thumb_formato: ['quadrata', 'verticale', 'orizzontale', 'intera'].includes(r.foto_meta?.piccola?.formato) ? r.foto_meta.piccola.formato : null,
