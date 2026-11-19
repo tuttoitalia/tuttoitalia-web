@@ -10,12 +10,12 @@
 // l'invito ad accedere o registrarsi: la finestra di accesso e' quella dell'header (AccountMenu), che si
 // apre con l'evento 'apri-accesso'; dopo l'accesso il modulo si aggiorna da solo, senza lasciare la pagina.
 //
-// Il browser NON decide nulla: la correttezza del quiz, l'eta', il paese, i doppioni, la pausa di 2 ore fra due
+// Il browser NON decide nulla: la correttezza del quiz, l'eta', il paese, i doppioni, la pausa di 24 ore fra due
 // iscrizioni e l'orario di chiusura li stabilisce il server; i controlli qui sotto servono solo a risparmiare un giro
 // a chi sbaglia (e a dare messaggi chiari). Ogni codice errore del contratto ha il suo messaggio (testi.ts).
 //
 // Quale schermata si vede (nell'ordine): concorso inesistente, chiuso, estratto o non ancora aperto · invito
-// all'accesso · gia' partecipato · senza termini attivi non si partecipa · pausa di 2 ore · quiz a passi (bloccato,
+// all'accesso · gia' partecipato · senza termini attivi non si partecipa · pausa di 24 ore · quiz a passi (bloccato,
 // da fare, superato) · modulo con tutti i dati obbligatori.
 import '@/lib/primo-del-mese'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
@@ -308,7 +308,7 @@ function Invito({ T, scaduta, onClic }: { T: TestiForm; scaduta: boolean; onClic
   )
 }
 
-// ── attesa: pausa di 2 ore fra due iscrizioni, quiz fermo per 30 minuti ────────
+// ── attesa: pausa di 24 ore fra due iscrizioni, quiz fermo per 30 minuti ────────
 
 /** Niente modulo e niente conto alla rovescia: l'orario in cui si potra' partecipare (Zurigo). A quell'ora la schermata si aggiorna da sola. */
 function Attesa({ T, titolo, testo, quando, onScaduto }: { T: TestiForm; titolo: string; testo: string; quando: string; onScaduto: () => void }) {
@@ -316,7 +316,7 @@ function Attesa({ T, titolo, testo, quando, onScaduto }: { T: TestiForm; titolo:
     <div role="status" className="rounded-xl border border-line bg-card p-5 sm:p-6">
       <h3 className="font-cooper text-[20px] font-bold leading-6 text-ink">{titolo}</h3>
       <p className="mt-2 max-w-[560px] font-sans text-[16px] leading-6 text-corpo">{testo}</p>
-      <Scadenza quando={quando} quandoScaduto={onScaduto} />
+      <Scadenza quando={quando} quandoScaduto={onScaduto} etichette={T.timer} />
       <div className="mt-4">
         <Link href="/concorsi" className="conc-btn conc-btn-contorno">{T.okTorna}</Link>
       </div>

@@ -118,6 +118,7 @@ export type TestiForm = {
   // pausa fra due iscrizioni: `q` e' gia' l'orario scritto ("oggi alle 18:45")
   pausaTitolo: string
   pausaTesto: (q: string) => string
+  timer: [string, string, string]
   // quiz a passi
   qzTitolo: string
   qzIntro: (n: number) => string
@@ -253,6 +254,7 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     eAlmenoUna: 'Scegli almeno una risposta.',
     pausaTitolo: 'Hai partecipato da poco',
     pausaTesto: q => `Tra una partecipazione e la successiva passano ${ORE} ore, per tutti i concorsi. Potrai partecipare di nuovo ${q} (ora di Zurigo).`,
+    timer: ['ore', 'minuti', 'secondi'],
     qzTitolo: 'Rispondi al quiz',
     qzIntro: n => `Per partecipare devi rispondere correttamente ${n === 1 ? 'alla domanda' : `a tutte le ${n} domande`}. Dopo ogni risposta vedi subito se è giusta. Se sbagli una risposta il quiz si ferma e potrai riprovare dopo ${MIN} minuti.`,
     qzProgresso: (i, n) => `Domanda ${i} di ${n}`,
@@ -384,6 +386,7 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     eAlmenoUna: 'Wähle mindestens eine Antwort.',
     pausaTitolo: 'Du hast gerade teilgenommen',
     pausaTesto: q => `Zwischen zwei Teilnahmen liegen ${ORE} Stunden, für alle Wettbewerbe. Du kannst wieder teilnehmen: ${q} (Zürcher Zeit).`,
+    timer: ['Stunden', 'Minuten', 'Sekunden'],
     qzTitolo: 'Beantworte das Quiz',
     qzIntro: n => `Zur Teilnahme musst du ${n === 1 ? 'die Frage' : `alle ${n} Fragen`} richtig beantworten. Nach jeder Antwort siehst du sofort, ob sie stimmt. Bei einer falschen Antwort endet das Quiz und du kannst es nach ${MIN} Minuten erneut versuchen.`,
     qzProgresso: (i, n) => `Frage ${i} von ${n}`,
@@ -515,6 +518,7 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     eAlmenoUna: 'Choisissez au moins une réponse.',
     pausaTitolo: 'Vous venez de participer',
     pausaTesto: q => `Entre deux participations il faut attendre ${ORE} heures, pour tous les concours. Vous pourrez participer à nouveau ${q} (heure de Zurich).`,
+    timer: ['heures', 'minutes', 'secondes'],
     qzTitolo: 'Répondez au quiz',
     qzIntro: n => `Pour participer vous devez répondre correctement ${n === 1 ? 'à la question' : `aux ${n} questions`}. Après chaque réponse vous voyez tout de suite si elle est juste. En cas de mauvaise réponse le quiz s'arrête et vous pourrez réessayer après ${MIN} minutes.`,
     qzProgresso: (i, n) => `Question ${i} sur ${n}`,
@@ -646,6 +650,7 @@ export const TESTI_FORM: Record<LangConc, TestiForm> = {
     eAlmenoUna: 'Choose at least one answer.',
     pausaTitolo: 'You entered a moment ago',
     pausaTesto: q => `There are ${ORE} hours between one entry and the next, across all contests. You will be able to enter again ${q} (Zurich time).`,
+    timer: ['hours', 'minutes', 'seconds'],
     qzTitolo: 'Take the quiz',
     qzIntro: n => `To enter you must answer ${n === 1 ? 'the question' : `all ${n} questions`} correctly. After each answer you see straight away whether it is right. If you get one wrong the quiz stops and you can try again after ${MIN} minutes.`,
     qzProgresso: (i, n) => `Question ${i} of ${n}`,
