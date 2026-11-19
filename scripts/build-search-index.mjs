@@ -11,7 +11,6 @@ import { articoloScaduto } from '../lib/scadenze.mjs'
 const root = path.join(process.cwd())
 // Stesso conto di fotoCard() in lib/foto-card.ts, per la cornice 4:5 (questo script non legge il TypeScript)
 const R45 = 0.8
-const utili = f => (f && f.w && f.h ? Math.min(f.w, f.h * R45) : 0)
 function vert(f) { // = posizioneVerticale() di lib/foto-focus.ts
   if (!f || !f.w || !f.h) return null
   const ch = (f.w / R45) / f.h
@@ -27,7 +26,8 @@ function vert(f) { // = posizioneVerticale() di lib/foto-focus.ts
 }
 function fotoCard45(a) {
   if (!a.image && !a.thumb) return { i: '' }
-  const grande = !!a.image && (!a.thumb || utili(a.focus_image) >= utili(a.focus_thumb))
+  // la copertina, come tutte le card delle notizie; la grande solo se la copertina manca (Cirano, 19.11.2026)
+  const grande = !a.thumb
   const i = grande ? a.image : a.thumb
   const f = grande ? a.focus_image : a.focus_thumb
   const out = { i }
@@ -96,8 +96,8 @@ const index = arts
       r: a.category_slug || '', // rubrica: l'etichetta di Continua con la lettura porta li'
       d: a.date || '',
       l: (a.category_slug && CAT_LANG[a.category_slug]) || a.lang,
-      // Card verticali 4:5 di «Continua con la lettura»: la foto grande originale, non la copertina
-      // piccola che si sgranava (Cirano, 20.10.2026). Stessa scelta di lib/foto-card.ts.
+      // Card di «Continua con la lettura»: la copertina come tutte le card (Cirano, 19.11.2026;
+      // dal 20.10 al 18.11 era la foto grande). Stessa scelta di lib/foto-card.ts.
       ...fotoCard45(a),
       k,
     }
@@ -111,11 +111,11 @@ console.log(`search-index.json: ${index.length} voci (con testo cercabile nel co
 // rallentavano molto i telefoni). Le 400 piu' recenti bastano: si mostrano 24 alla volta.
 // Ritaglio scelto a mano per «Continua con la lettura» (foto_meta.posti.continua -> foto_posti.continua,
 // riquadro 4:3 nel gestionale PostiFoto.tsx): vince sul taglio automatico, così la foto non taglia le facce.
-// Col punto manuale si usa la foto grande, la stessa mostrata nell'anteprima del gestionale, così il
-// ritaglio scelto combacia con quello che esce sul sito.
+// Col punto manuale si usa la stessa foto dell'anteprima del gestionale (dal 19.11.2026 la copertina,
+// o la foto delle card), così il ritaglio scelto combacia con quello che esce sul sito.
 // z: ingrandimento scelto con + e − (foto_meta.zoom_posti.continua, 0,8-3, 05.11.2026)
 // foto scelta a mano per questo posto (foto_posto.continua, 06.11.2026): vince sulla foto grande
-const continuaMan = new Map(arts.filter(a => a.slug && (a.foto_posti?.continua || a.zoom_posti?.continua || a.foto_posto?.continua)).map(a => [a.slug, { p: a.foto_posti?.continua || null, z: a.zoom_posti?.continua || null, i: a.foto_posto?.continua || a.image || null }]))
+const continuaMan = new Map(arts.filter(a => a.slug && (a.foto_posti?.continua || a.zoom_posti?.continua || a.foto_posto?.continua)).map(a => [a.slug, { p: a.foto_posti?.continua || null, z: a.zoom_posti?.continua || null, i: a.foto_posto?.continua || a.foto_posto?.card || a.thumb || a.image || null }]))
 // Niente notizie scadute in Continua con la lettura («Rilevante fino al» passato o appuntamento
 // gia' passato, stessa regola della prima pagina): restano nella rubrica e alla loro pagina (06.11.2026)
 const scaduti = new Set(arts.filter(a => a.slug && articoloScaduto({ title: a.title || '', subtitle: a.subtitle, body: a.body, date: a.date || '', category_slug: a.category_slug, rilevante_fino: a.rilevante_fino })).map(a => a.slug))
