@@ -397,7 +397,10 @@ type Generale = { testo: string; sessione?: boolean }
 const MAX = { nome: 80, cognome: 80, indirizzo: 150, civico: 12, cap: 10, luogo: 80, nazione: 60 } as const
 const haTag = (s: string) => /[<>]/.test(s)
 
-function Modulo({ p, T, stato, focusIniziale, quizSuperato, onFatto, onServer, onRicarica }: ModuloProps) {
+function Modulo({ p: p0, T, stato, focusIniziale, quizSuperato, onFatto, onServer, onRicarica }: ModuloProps) {
+  // i sondaggi gia' compilati in un altro concorso non si ripropongono (elenco delle domande dal server)
+  const saltate = stato.sondaggioSaltato
+  const p = saltate?.length ? { ...p0, sondaggio: p0.sondaggio.filter(d => !saltate.includes(d.id)) } : p0
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const idc = (n: string) => `${uid}-${n}`
   // le domande stanno nel modulo solo senza quiz a passi (con il quiz a passi si sono gia' fatte prima)

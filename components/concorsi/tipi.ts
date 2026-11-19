@@ -112,6 +112,8 @@ export type RispostaStato = {
   prossimaIscrizione?: string
   /** solo con token valido */
   giaPartecipato?: boolean
+  /** solo con token valido: id delle domande di sondaggi gia' compilati in altri concorsi, da non mostrare */
+  sondaggioSaltato?: string[]
   /** solo con token valido: per precompilare il modulo */
   profilo?: Partial<{ nome: string; cognome: string; data_nascita: string; sesso: string; telefono: string; indirizzo: string; numero_civico: string; cap: string; luogo: string; nazione: string }>
   /** solo con token valido: email dell'account */
