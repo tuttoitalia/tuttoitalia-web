@@ -372,7 +372,8 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   const motivoOrigine = motivo?.tipo === 'servizio' ? motivo.s : motivo?.tipo === 'salva' ? (motivo.lettera ? 'salva_lettera' : 'salva') : motivo?.tipo === 'avvisa' ? 'avvisa' : 'menu'
   const campo = 'w-full rounded-xl border border-[#d9dde3] bg-white px-4 py-3 font-sans text-[16px] text-[#131313] placeholder:text-[#8a9099] focus:outline-none focus:border-[#007a3d] focus:ring-2 focus:ring-[#007a3d]/15'
   const etichetta = 'block font-sans text-[14px] font-medium text-[#131313] mb-1.5'
-  const bottone = 'w-full rounded-xl bg-[#007a3d] text-white font-sans font-semibold text-[16px] py-3.5 hover:bg-[#006532] disabled:opacity-50 transition-colors'
+  // bottone verde stretto e centrato, come «Continua con Google» (Cirano, 19.11.2026); sul telefono resta largo
+  const bottone = 'block w-full sm:w-auto sm:min-w-[240px] sm:mx-auto sm:px-12 rounded-xl bg-[#007a3d] text-white font-sans font-semibold text-[16px] py-3.5 hover:bg-[#006532] disabled:opacity-50 transition-colors'
   const emailOk = EMAIL_RE.test(email.trim())
   const pronto = modo === 'reset' ? emailOk
     : emailOk && password.length >= 8 && (modo === 'login' || nome.trim().length >= 2)
