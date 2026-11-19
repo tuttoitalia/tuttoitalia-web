@@ -382,22 +382,23 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   if (typeof document === 'undefined') return null
   return createPortal(
     <div className="fixed inset-0 z-[90] bg-black/60 overflow-y-auto">
-      <div className="min-h-full flex items-start sm:items-center justify-center px-4 py-6 sm:py-10">
+      {/* sempre centrato; se lo schermo è più basso del popup resta lo scorrimento (19.11.2026) */}
+      <div className="min-h-full flex items-center justify-center px-4 py-4">
         <div role="dialog" aria-modal="true" aria-label={t.area}
           className="notte-auto w-full max-w-[740px] rounded-3xl overflow-hidden shadow-2xl bg-white" onClick={e => e.stopPropagation()}>
-          <div className="relative px-6 pt-7 pb-6 text-center" style={{ background: 'linear-gradient(135deg, #0b5e30 0%, #007a3d 100%)' }}>
+          <div className="relative px-6 pt-5 pb-4 text-center" style={{ background: 'linear-gradient(135deg, #0b5e30 0%, #007a3d 100%)' }}>
             <button type="button" onClick={onChiudi} aria-label="×"
               className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
             </button>
-            <span className="inline-block bg-white rounded-2xl shadow-md px-6 py-3">
+            <span className="inline-block bg-white rounded-2xl shadow-md px-5 py-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.svg" alt="tuttoItalia.ch" width={170} height={38} className="h-[34px] w-auto" />
+              <img src="/logo.svg" alt="tuttoItalia.ch" width={170} height={38} className="h-[30px] w-auto" />
             </span>
-            <div className="mt-3 font-sans font-semibold uppercase tracking-[.12em] text-[13px] text-white/90">{t.area}</div>
+            <div className="mt-2 font-sans font-semibold uppercase tracking-[.12em] text-[13px] text-white/90">{t.area}</div>
           </div>
 
-          <div className="px-6 sm:px-8 pt-6 pb-6">
+          <div className="px-6 sm:px-8 pt-5 pb-5">
             {modo === 'reset' || modo === 'reset-ok' ? (
               <>
                 <h2 className="font-sans font-bold text-[22px] text-[#131313]">{attivazione ? t.attivaTitolo : t.recupera}</h2>
@@ -418,7 +419,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
             ) : (
               <>
                 {motivo?.tipo === 'avvisa' && (
-                  <div className="mb-5 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
+                  <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
                     </span>
@@ -429,28 +430,21 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                   </div>
                 )}
                 {motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] && (
-                  <div className="mb-5 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
+                  <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                     </span>
                     <div className="min-w-0 pt-0.5">
                       <div className="font-sans font-semibold text-[15px] text-[#0b5e30]">{SERVIZI[lang][motivo.s]}</div>
                       <p className="font-sans text-[14px] leading-5 text-[#1f3b2a] mt-1">
+                        {/* niente più «Non sei ancora membro? / Sei già membro?»: le schede Accedi e Registrati sono subito sotto (Cirano, 19.11.2026) */}
                         <b className="font-semibold">{motivo.s === 'membership' ? RISERVATO_MEMBERSHIP[lang] : RISERVATO[lang]}</b>
-                        <span className="block mt-1.5">
-                          {SPIEGA_SALVA[lang].nuovo}{' '}
-                          <button type="button" onClick={() => vaiA('registra')} className="font-semibold text-[#007a3d] underline underline-offset-2">{SPIEGA_SALVA[lang].registrati}</button>.
-                        </span>
-                        <span className="block mt-0.5">
-                          {SPIEGA_SALVA[lang].gia}{' '}
-                          <button type="button" onClick={() => vaiA('login')} className="font-semibold text-[#007a3d] underline underline-offset-2">{SPIEGA_SALVA[lang].accedi}</button>.
-                        </span>
                       </p>
                     </div>
                   </div>
                 )}
                 {motivo?.tipo === 'salva' && (
-                  <div className="mb-5 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
+                  <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
                     </span>
@@ -459,14 +453,6 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                       {motivo.titolo && <div className="font-sans text-[14px] leading-5 text-[#2b2b2b] mt-0.5 line-clamp-2">{motivo.titolo}</div>}
                       <p className="font-sans text-[14px] leading-5 text-[#1f3b2a] mt-2.5 pt-2.5 border-t border-[#cfe5d7]">
                         <b className="font-semibold">{motivo.lettera ? SPIEGA_SALVA[lang].let : SPIEGA_SALVA[lang].art}</b>
-                        <span className="block mt-1.5">
-                          {SPIEGA_SALVA[lang].nuovo}{' '}
-                          <button type="button" onClick={() => vaiA('registra')} className="font-semibold text-[#007a3d] underline underline-offset-2">{SPIEGA_SALVA[lang].registrati}</button>.
-                        </span>
-                        <span className="block mt-0.5">
-                          {SPIEGA_SALVA[lang].gia}{' '}
-                          <button type="button" onClick={() => vaiA('login')} className="font-semibold text-[#007a3d] underline underline-offset-2">{SPIEGA_SALVA[lang].accedi}</button>.
-                        </span>
                       </p>
                     </div>
                   </div>
@@ -481,7 +467,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                   ))}
                 </div>
 
-                <h2 className="font-sans font-bold text-[22px] text-[#131313] mt-5">{modo === 'registra' ? t.titoloRegistra : t.titoloLogin}</h2>
+                <h2 className="font-sans font-bold text-[22px] text-[#131313] mt-4">{modo === 'registra' ? t.titoloRegistra : t.titoloLogin}</h2>
                 <p className="font-sans text-[15px] text-[#62666d] mt-1">
                   {motivo?.tipo === 'avvisa'
                     ? (modo === 'registra' ? TESTI_AVVISA[lang].reg : TESTI_AVVISA[lang].login)
@@ -492,30 +478,33 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
 
                 {social.length > 0 && (
                   <>
-                    <div className="mt-5 space-y-2.5">
+                    {/* bottone largo quanto logo e scritta, centrato (Cirano, 19.11.2026) */}
+                    <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                       {PROVIDER.filter(p => social.includes(p.id)).map(p => (
                         <a key={p.id} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}`}
-                          className="flex items-center justify-center gap-3 w-full rounded-xl border border-[#d9dde3] bg-white py-3 font-sans font-medium text-[15px] text-[#131313] hover:bg-[#f5f6f7] transition-colors">
+                          className="inline-flex items-center justify-center gap-3 rounded-xl border border-[#d9dde3] bg-white px-6 py-3 font-sans font-medium text-[15px] text-[#131313] hover:bg-[#f5f6f7] transition-colors">
                           {p.icona}{t.con(p.nome)}
                         </a>
                       ))}
                     </div>
-                    <div className="flex items-center gap-3 mt-5 font-sans text-[13px] text-[#62666d]">
+                    <div className="flex items-center gap-3 mt-4 font-sans text-[13px] text-[#62666d]">
                       <span className="h-px flex-1 bg-[#e3e5e8]" />{t.oppure}<span className="h-px flex-1 bg-[#e3e5e8]" />
                     </div>
                   </>
                 )}
 
-                <form onSubmit={e => { e.preventDefault(); invia() }} className="mt-5">
+                <form onSubmit={e => { e.preventDefault(); invia() }} className="mt-4">
                   {nota && <p className="font-sans text-[14px] leading-5 text-[#0b5e30] bg-[#e8f4ec] rounded-lg px-3 py-2.5 mb-4">{nota}</p>}
 
+                  {/* Due campi per riga da tablet in su (Cirano, 19.11.2026), così il popup sta tutto nello schermo:
+                      Accedi = email | password; Registrati = nome e cognome | email, sotto la password */}
+                  <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
                   {modo === 'registra' && (
-                    <label className="block mb-4"><span className={etichetta}>{t.nome}</span>
+                    <label className="block min-w-0"><span className={etichetta}>{t.nome}</span>
                       <input value={nome} onChange={e => setNome(e.target.value)} className={campo} autoComplete="name" />
                     </label>
                   )}
-
-                  <label className="block"><span className={etichetta}>{t.email}</span>
+                  <label className="block min-w-0"><span className={etichetta}>{t.email}</span>
                     <div className="relative">
                       <input value={email} onChange={e => { setEmail(e.target.value); setErr('') }} onBlur={() => verificaEmail(email)}
                         type="email" className={campo} autoComplete="email" placeholder={t.segnapostoEmail} />
@@ -523,7 +512,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     </div>
                   </label>
 
-                  <label className="block mt-4">
+                  <label className="block min-w-0">
                     <span className="flex items-baseline justify-between gap-3">
                       <span className={etichetta}>{modo === 'login' ? t.password : t.nuovaPassword}</span>
                       {modo === 'login' && <button type="button" onClick={() => vaiA('reset')} className="font-sans text-[13px] font-medium text-[#007a3d] hover:underline">{t.dimenticata}</button>}
@@ -541,6 +530,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     </div>
                     {modo === 'registra' && <span className="block font-sans text-[13px] text-[#62666d] mt-1.5">{t.minimo}</span>}
                   </label>
+                  </div>
 
                   {mostraCaptcha && <div ref={tsRef} className="mt-5 flex justify-center min-h-[65px]" />}
 
@@ -554,7 +544,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
               </>
             )}
 
-            <div className="mt-6 pt-5 border-t border-[#eceef0] flex justify-center gap-1.5">
+            <div className="mt-5 pt-4 border-t border-[#eceef0] flex justify-center gap-1.5">
               {(['it', 'de', 'fr', 'en'] as Lang[]).map(l => (
                 <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}
                   className={`min-w-[40px] rounded-lg px-2.5 py-1 font-sans font-semibold text-[13px] uppercase transition-colors ${lang === l ? 'bg-[#007a3d] text-white' : 'text-[#62666d] hover:text-[#131313]'}`}>{l}</button>
