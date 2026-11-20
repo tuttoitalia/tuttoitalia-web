@@ -133,7 +133,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
   }
 
   return (
-    <div className="container-tt py-8 sm:py-10 max-w-[1080px]">
+    <div className="container-tt pt-2 pb-8 sm:pt-3 sm:pb-10 max-w-[1080px]">
       {/* Apertura bassa (proposta A, 17.11.2026): i posti aperti salgono subito sotto */}
       <section className="relative overflow-hidden rounded-2xl bg-night text-white px-6 pt-8 pb-16 sm:px-12 sm:pt-12 sm:pb-20">
         <div aria-hidden className="absolute -right-24 -top-24 w-[340px] h-[340px] rounded-full bg-primary/25 blur-3xl" />
