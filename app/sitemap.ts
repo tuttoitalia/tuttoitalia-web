@@ -18,6 +18,7 @@ import { LINGUE_CONC, percorsoConc } from '@/components/concorsi/lingua'
 import { GASTRONOMIA } from '@/components/rubrica/testi'
 import { DISPONIBILI } from '@/lib/guida-citta'
 import { fotoSitemap } from '@/lib/guida-seo'
+import { videoDiArticolo } from '@/lib/schema'
 
 const BASE = 'https://www.tuttoitalia.ch'
 
@@ -199,6 +200,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly' as const,
       priority: 0.8,
       ...(imgs.length ? { images: imgs } : {}),
+      ...videoSitemap(a),
     }
   })
   // Ogni URL una volta sola: alcune rubriche tradotte (musik, events...) e qualche
@@ -257,6 +259,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter(e => !visti.has(e.url) && !!visti.add(e.url))
     .map(e => (e.images ? { ...e, images: e.images.map(xmlSicuro) } : e))
 }
+
+// <video:video> per i video degli articoli (21.11.2026): stessi dati del VideoObject della pagina
+// (lib/schema.ts schemaVideo): Google Video li trova dalla sitemap senza aspettare di leggere la pagina.
+// Next non codifica nulla nei campi video: testi e indirizzi passano da testoXml / xmlSicuro.
+function videoSitemap(a: ReturnType<typeof tuttiArticoli>[number]) {
+  if (!a.date) return {}
+  const desc = (a.subtitle || a.title).slice(0, 2048)
+  const videos = videoDiArticolo(a).map((v, i, tutti) => {
+    const thumb = v.yt ? `https://i.ytimg.com/vi/${v.yt}/hqdefault.jpg` : (v.file && a.video_poster) || a.image || a.thumb
+    if (!thumb) return null
+    return {
+      title: testoXml(tutti.length > 1 ? `${a.title} (video ${i + 1})` : a.title),
+      thumbnail_loc: xmlSicuro(thumb),
+      description: testoXml(desc),
+      ...(v.file ? { content_loc: xmlSicuro(v.file) } : { player_loc: xmlSicuro(v.embed) }),
+      publication_date: new Date(a.date!).toISOString(),
+      family_friendly: 'yes' as const,
+    }
+  }).filter((v): v is NonNullable<typeof v> => !!v)
+  return videos.length ? { videos } : {}
+}
+
+const testoXml = (t: string) => t.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]!))
 
 // Next scrive <image:loc> così com'è: una "&" nuda (img.php?u=...&w=480) rendeva
 // illeggibile l'intera sitemap per Google, "Errore analisi" con 0 pagine (27.10.2026).
