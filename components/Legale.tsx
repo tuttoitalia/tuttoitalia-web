@@ -414,3 +414,102 @@ const CONDIZIONI_BODY: Record<Lang, React.ReactNode> = {
     <p><strong>administration@tuttoitalia.ch</strong></p>
   </>),
 }
+
+// ── Condizioni generali per clienti (/condizioni-generali): AGB per inserzionisti e committenti.
+// Aggiunte il 20.11.2026 con la clausola sulle spese di sollecito (stessa di fatture e preventivi).
+export const AGB_TITOLO: Record<Lang, string> = {
+  it: 'Condizioni generali per clienti',
+  de: 'Allgemeine Geschäftsbedingungen (AGB)',
+  fr: 'Conditions générales pour les clients',
+  en: 'General terms and conditions for clients',
+}
+export function CondizioniGenerali({ lang }: { lang: Lang }) {
+  return <Guscio titolo={AGB_TITOLO[lang]}>{AGB_BODY[lang]}</Guscio>
+}
+
+const AGB_BODY: Record<Lang, React.ReactNode> = {
+  it: (<>
+    <p>Versione del 20 novembre 2026.</p>
+    <h3>1. Ambito</h3>
+    <p>Queste condizioni valgono per tutti i servizi che <strong>TuttoItalia GmbH</strong>, Hermetschloostrasse 77, 8048 Zürich (IDI CHE-112.327.968), fornisce ai clienti: campagne pubblicitarie, media partnership, newsletter, contenuti sponsorizzati, servizi di comunicazione. Accordi diversi valgono solo se indicati per iscritto nell&apos;offerta o nella conferma d&apos;ordine.</p>
+    <h3>2. Offerta e conclusione del contratto</h3>
+    <p>Le nostre offerte sono valide per il periodo indicato. Il contratto è concluso con la conferma d&apos;ordine firmata oppure con la conferma scritta del cliente, anche per email.</p>
+    <h3>3. Prezzi</h3>
+    <p>I prezzi sono in franchi svizzeri (CHF). Eventuali imposte sono indicate nell&apos;offerta. La grafica e i materiali della campagna sono forniti dal cliente, salvo accordo diverso. Per ogni banner il cliente indica anche la landing page (indirizzo web di destinazione).</p>
+    <h3>4. Condizioni di pagamento</h3>
+    <p>Per i nuovi clienti è richiesto un anticipo del 50% prima dell&apos;inizio dei lavori. Per i clienti con sede all&apos;estero l&apos;importo totale va pagato prima dell&apos;avvio della campagna. Le fatture sono pagabili entro il termine indicato sulla fattura, di regola 30 giorni netti dalla data della fattura. Il cliente comunica alla conclusione del contratto l’indirizzo di fatturazione e l’indirizzo email a cui inviare le fatture.</p>
+    <h3>5. Ritardo nel pagamento</h3>
+    <p>Trascorso il termine indicato sulla fattura, il cliente è in mora senza ulteriore avviso. In caso di ritardo nel pagamento verranno addebitati CHF 20.– per il 2° sollecito e CHF 50.– per l’ultimo. Restano riservati gli interessi di mora previsti dalla legge (art. 104 CO) e l’affidamento del credito a terzi per l’incasso.</p>
+    <h3>6. Rinvii</h3>
+    <p>Se un evento o un&apos;uscita al cinema viene rinviata, la campagna viene adattata di comune accordo.</p>
+    <h3>7. Responsabilità</h3>
+    <p>Il cliente risponde dei contenuti e dei materiali che ci fornisce. Nei limiti consentiti dalla legge escludiamo la responsabilità per danni indiretti, salvo dolo o colpa grave.</p>
+    <h3>8. Diritto applicabile e foro</h3>
+    <p>Si applica il diritto svizzero. Foro competente: Zurigo.</p>
+    <h3>Contatto</h3>
+    <p><strong>administration@tuttoitalia.ch</strong></p>
+  </>),
+  de: (<>
+    <p>Fassung vom 20. November 2026.</p>
+    <h3>1. Geltungsbereich</h3>
+    <p>Diese Bedingungen gelten für alle Leistungen, die die <strong>TuttoItalia GmbH</strong>, Hermetschloostrasse 77, 8048 Zürich (UID CHE-112.327.968), für ihre Kunden erbringt: Werbekampagnen, Medienpartnerschaften, Newsletter, gesponserte Inhalte sowie Kommunikationsdienstleistungen. Abweichende Vereinbarungen gelten nur, wenn sie im Angebot oder in der Auftragsbestätigung schriftlich festgehalten sind.</p>
+    <h3>2. Angebot und Vertragsabschluss</h3>
+    <p>Unsere Angebote gelten für die angegebene Dauer. Der Vertrag kommt mit der unterzeichneten Auftragsbestätigung oder mit der schriftlichen Bestätigung des Kunden zustande, auch per E-Mail.</p>
+    <h3>3. Preise</h3>
+    <p>Die Preise verstehen sich in Schweizer Franken (CHF). Allfällige Steuern sind im Angebot ausgewiesen. Grafik und Kampagnenmaterial liefert der Kunde, sofern nichts anderes vereinbart ist. Für jedes Banner gibt der Kunde auch die Landingpage (Ziel-URL) an.</p>
+    <h3>4. Zahlungskonditionen</h3>
+    <p>Bei Neukunden ist eine Anzahlung von 50% vor Beginn der Arbeiten erforderlich. Bei Kunden mit Sitz im Ausland ist der Gesamtbetrag vor Kampagnenstart zu bezahlen. Rechnungen sind innerhalb der auf der Rechnung angegebenen Frist zahlbar, in der Regel 30 Tage netto ab Rechnungsdatum. Der Kunde teilt bei Vertragsabschluss die Rechnungsadresse sowie die E-Mail-Adresse für den Rechnungsversand mit.</p>
+    <h3>5. Zahlungsverzug</h3>
+    <p>Nach Ablauf der auf der Rechnung angegebenen Frist gerät der Kunde ohne weitere Mahnung in Verzug. Bei Zahlungsverzug werden CHF 20.– für die 2. Mahnung und CHF 50.– für die letzte verrechnet. Vorbehalten bleiben der gesetzliche Verzugszins (Art. 104 OR) sowie die Übergabe der Forderung an Dritte zum Inkasso.</p>
+    <h3>6. Verschiebungen</h3>
+    <p>Wird ein Event oder ein Kinostart verschoben, wird die Kampagne in gegenseitiger Absprache angepasst.</p>
+    <h3>7. Haftung</h3>
+    <p>Der Kunde haftet für die Inhalte und Materialien, die er uns liefert. Soweit gesetzlich zulässig, schliessen wir die Haftung für indirekte Schäden aus, ausser bei Vorsatz oder grober Fahrlässigkeit.</p>
+    <h3>8. Anwendbares Recht und Gerichtsstand</h3>
+    <p>Es gilt schweizerisches Recht. Gerichtsstand ist Zürich.</p>
+    <h3>Kontakt</h3>
+    <p><strong>administration@tuttoitalia.ch</strong></p>
+  </>),
+  fr: (<>
+    <p>Version du 20 novembre 2026.</p>
+    <h3>1. Champ d&apos;application</h3>
+    <p>Les présentes conditions s&apos;appliquent à toutes les prestations fournies par <strong>TuttoItalia GmbH</strong>, Hermetschloostrasse 77, 8048 Zürich (IDE CHE-112.327.968), à ses clients : campagnes publicitaires, partenariats médias, newsletters, contenus sponsorisés ainsi que services de communication. Les accords divergents ne s&apos;appliquent que s&apos;ils figurent par écrit dans l&apos;offre ou dans la confirmation de commande.</p>
+    <h3>2. Offre et conclusion du contrat</h3>
+    <p>Nos offres sont valables pour la durée indiquée. Le contrat est conclu par la confirmation de commande signée ou par la confirmation écrite du client, y compris par e-mail.</p>
+    <h3>3. Prix</h3>
+    <p>Les prix sont indiqués en francs suisses (CHF). Les éventuels impôts figurent dans l&apos;offre. Le graphisme ainsi que le matériel de la campagne sont fournis par le client, sauf accord contraire. Pour chaque bannière, le client indique également la landing page (adresse web de destination).</p>
+    <h3>4. Conditions de paiement</h3>
+    <p>Pour les nouveaux clients, un acompte de 50% est exigé avant le début des travaux. Pour les clients domiciliés à l&apos;étranger, le montant total doit être payé avant le lancement de la campagne. Les factures sont payables dans le délai indiqué sur la facture, en règle générale 30 jours nets à compter de la date de facturation. Lors de la conclusion du contrat, le client communique l’adresse de facturation ainsi que l’adresse e-mail à laquelle envoyer les factures.</p>
+    <h3>5. Retard de paiement</h3>
+    <p>À l’échéance du délai indiqué sur la facture, le client est en demeure sans autre avis. En cas de retard de paiement, nous facturerons CHF 20.– pour le 2e rappel et CHF 50.– pour le dernier. Demeurent réservés l’intérêt moratoire légal (art. 104 CO) ainsi que la cession de la créance à des tiers pour encaissement.</p>
+    <h3>6. Reports</h3>
+    <p>Si un événement ou une sortie en salle est reporté, la campagne est adaptée d&apos;un commun accord.</p>
+    <h3>7. Responsabilité</h3>
+    <p>Le client répond des contenus ainsi que du matériel qu&apos;il nous fournit. Dans les limites autorisées par la loi, nous excluons toute responsabilité pour les dommages indirects, sauf en cas de dol ou de faute grave.</p>
+    <h3>8. Droit applicable et for</h3>
+    <p>Le droit suisse est applicable. For : Zurich.</p>
+    <h3>Contact</h3>
+    <p><strong>administration@tuttoitalia.ch</strong></p>
+  </>),
+  en: (<>
+    <p>Version of 20 November 2026.</p>
+    <h3>1. Scope</h3>
+    <p>These terms apply to all services provided by <strong>TuttoItalia GmbH</strong>, Hermetschloostrasse 77, 8048 Zürich (UID CHE-112.327.968), to its clients: advertising campaigns, media partnerships, newsletters, sponsored content as well as communication services. Deviating agreements only apply if they are set out in writing in the offer or in the order confirmation.</p>
+    <h3>2. Offer and conclusion of contract</h3>
+    <p>Our offers are valid for the period stated. The contract is concluded with the signed order confirmation or with the client&apos;s written confirmation, also by email.</p>
+    <h3>3. Prices</h3>
+    <p>Prices are in Swiss francs (CHF). Any taxes are stated in the offer. Artwork as well as campaign materials are supplied by the client, unless agreed otherwise. For each banner the client also provides the landing page (destination URL).</p>
+    <h3>4. Payment terms</h3>
+    <p>New clients pay a 50% deposit before work begins. Clients based abroad pay the full amount before the campaign starts. Invoices are payable within the period stated on the invoice, as a rule 30 days net from the invoice date. When concluding the contract, the client provides the billing address as well as the email address for sending invoices.</p>
+    <h3>5. Late payment</h3>
+    <p>Once the period stated on the invoice has expired, the client is in default without further notice. In case of late payment, we will charge CHF 20.– for the 2nd reminder and CHF 50.– for the final one. Statutory default interest (Art. 104 of the Swiss Code of Obligations) as well as the assignment of the claim to third parties for collection remain reserved.</p>
+    <h3>6. Postponements</h3>
+    <p>If an event or a cinema release is postponed, the campaign is adjusted by mutual agreement.</p>
+    <h3>7. Liability</h3>
+    <p>The client is responsible for the content as well as the materials supplied to us. To the extent permitted by law, we exclude liability for indirect damages, except in cases of intent or gross negligence.</p>
+    <h3>8. Applicable law and jurisdiction</h3>
+    <p>Swiss law applies. Place of jurisdiction: Zurich.</p>
+    <h3>Contact</h3>
+    <p><strong>administration@tuttoitalia.ch</strong></p>
+  </>),
+}

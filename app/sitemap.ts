@@ -157,6 +157,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/de/condizioni`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/fr/condizioni`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${BASE}/en/condizioni`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/condizioni-generali`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/de/condizioni-generali`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/fr/condizioni-generali`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${BASE}/en/condizioni-generali`, changeFrequency: 'yearly', priority: 0.3 },
   ]
   const rubriche: MetadataRoute.Sitemap = tutteCategorie().map(c => ({
     url: `${BASE}/rubrica/${c.slug}`, changeFrequency: 'daily', priority: 0.7,
