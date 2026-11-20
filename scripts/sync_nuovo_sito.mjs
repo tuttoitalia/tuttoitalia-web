@@ -426,7 +426,9 @@ async function fetchRighe() {
   // SENZA cambiare quei tre campi restava in cache nella vecchia lingua (usciva solo in tedesco).
   // Si confrontano quindi anche lang e categoria_slug: cosi' un cambio di lingua o rubrica fa
   // sempre riscaricare la riga. Due campi corti in piu' nell'elenco: egress trascurabile.
-  const CHIAVI = ['updated_at', 'published_at', 'data', 'lang', 'categoria_slug']
+  // 20.11.2026: anche video_link. Un video aggiunto dopo la pubblicazione non cambiava nessuno degli
+  // altri campi: l'articolo restava senza video online e non usciva fra i «Video del mese».
+  const CHIAVI = ['updated_at', 'published_at', 'data', 'lang', 'categoria_slug', 'video_link']
   const elenco = await fetchPagine('id,' + CHIAVI.join(','))
   const cambiati = new Set(elenco.filter(x => {
     const v = vecchie.get(x.id)
