@@ -873,7 +873,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
         <div className="max-w-[1060px] mx-auto grid lg:grid-cols-[minmax(0,1fr)_300px] gap-[18px] items-start">
           <div className="order-2 lg:order-1 min-w-0"><Commenti slug={a.slug} lang={a.lang} card /></div>
           <aside className="order-1 lg:order-2 rounded-[18px] border border-line bg-card p-5 lg:sticky lg:top-[calc(var(--hdr-h,64px)+16px)]">
-            <MeinungConta slug={a.slug} lang={a.lang} colonna />
+            <MeinungConta slug={a.slug} lang={a.lang} sorelle={Object.values(traduzioniDi(a.slug) || {}).filter((s): s is string => !!s && s !== a.slug)} colonna />
           </aside>
         </div>
       </section>

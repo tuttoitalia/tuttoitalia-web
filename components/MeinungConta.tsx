@@ -23,7 +23,9 @@ type Agg = { su: number; giu: number } | null
 // e un ringraziamento.
 // colonna: la versione nella colonna a destra dei commenti (proposta B, 20.10.2026). Il riquadro
 // «Lo spunto della redazione» sotto il gradimento e' stato tolto (Cirano, 04.11.2026).
-export default function MeinungConta({ slug, lang: langProp, colonna }: { slug: string; lang?: string; colonna?: boolean }) {
+// sorelle: gli slug delle traduzioni. I pollici si sommano su tutte le lingue (Cirano, 20.11.2026):
+// 10 sull'italiano e 4 sul tedesco fanno 14 ovunque. Chi ha votato in una lingua non rivota nelle altre.
+export default function MeinungConta({ slug, lang: langProp, colonna, sorelle = [] }: { slug: string; lang?: string; colonna?: boolean; sorelle?: string[] }) {
   const pathname = usePathname()
   // gli articoli stanno su /news/<slug> senza prefisso: la lingua arriva dalla pagina
   const lang = langProp || langFromPath(pathname || '/')
@@ -33,14 +35,20 @@ export default function MeinungConta({ slug, lang: langProp, colonna }: { slug: 
   const [voto, setVoto] = useState<Voto>(null)
   const [agg, setAgg] = useState<Agg>(null)
   useEffect(() => {
-    try { const v = localStorage.getItem(key); if (v === 'su' || v === 'giu') setVoto(v) } catch {}
+    const tutti = [slug, ...sorelle]
+    try {
+      for (const s of tutti) { const v = localStorage.getItem(`reazione:${s}`); if (v === 'su' || v === 'giu') { setVoto(v); break } }
+    } catch {}
     let alive = true
-    fetch(`${ADMIN}/api/pubblico/reazioni?articolo=${encodeURIComponent(slug)}`)
-      .then(r => (r.ok ? r.json() : null))
-      .then((d: Agg) => { if (alive && d && typeof d.su === 'number' && typeof d.giu === 'number') setAgg(d) })
-      .catch(() => {})
+    Promise.all(tutti.map(s => fetch(`${ADMIN}/api/pubblico/reazioni?articolo=${encodeURIComponent(s)}`)
+      .then(r => (r.ok ? r.json() : null)).catch(() => null)))
+      .then((lista: Agg[]) => {
+        const valide = lista.filter((d): d is { su: number; giu: number } => !!d && typeof d.su === 'number' && typeof d.giu === 'number')
+        if (alive && valide.length) setAgg(valide.reduce((acc, d) => ({ su: acc.su + d.su, giu: acc.giu + d.giu }), { su: 0, giu: 0 }))
+      })
     return () => { alive = false }
-  }, [key, slug])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, slug, sorelle.join('|')])
 
   function vota(scelta: 'su' | 'giu') {
     if (voto) return
