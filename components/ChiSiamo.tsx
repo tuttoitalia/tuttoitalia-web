@@ -8,7 +8,7 @@ import { linkFotografo } from '@/components/fotografi/PaginaFotografo'
 import BoxDiventaMP from '@/components/media-partner/BoxDiventaMP'
 
 // Numeri e nomi non cambiano tra le lingue.
-const STATS_N = ["114'000", "2,1 mio", "57'200", "82'000", '6 min']
+const STATS_N = ["114'000", "2,1 mio", "57'200", "82'000", '78%']
 const TEAM = ['Cirano Tondi', 'Silvia Locati', 'Eleonora Ciullo', 'Giuseppe Elmo', 'Victor', 'Michela Dal Toso', 'Norberto Cioffi', 'Gloria Bressan', 'Fabio Montini', 'Tatiana Gaudimonte', 'Antonio De Luca', 'Federica Lupinu', 'Rosa De Vita', 'Giulia Greco']
 
 const FOTOGRAFI_H: Record<Lang, string> = { it: 'I nostri fotografi', de: 'Unsere Fotografen', fr: 'Nos photographes', en: 'Our photographers' }
@@ -28,7 +28,7 @@ const T: Record<Lang, Testi> = {
     intro1: 'tuttoItalia.ch è il portale di riferimento per gli italiani in Svizzera: attualità, eventi, cultura, gastronomia, sport e servizi, in italiano, tedesco, francese e inglese. In Svizzera vivono oltre 650\'000 persone con passaporto italiano: è la comunità che conosciamo e raccontiamo dal 2003.',
     intro2: 'Siamo una media company italiana con sede a Zurigo, nata nel 2003 come primo giornale online in lingua italiana. Oltre alle normali rubriche del giornale, comunichiamo per conto delle aziende promuovendo prodotti e servizi agli italiani in Svizzera e agli appassionati d’Italia.',
     vision: '«Promuovere gli artigiani italiani all’estero attraverso il giornale Tuttoitalia.»',
-    statsL: ['visitatori unici al mese', 'pagine viste al mese', 'membri attivi', 'iscritti alla newsletter', 'durata media della visita'],
+    statsL: ['visitatori unici al mese', 'pagine viste al mese', 'membri attivi', 'iscritti alla newsletter', 'di coinvolgimento, 3x la media online'],
     cosaH: 'Cosa raccontiamo',
     cosaP: 'Diamo spazio alla musica e alla gastronomia e mettiamo in luce i territori italiani con mete da scoprire stagione dopo stagione. Ogni anno tuttoItalia è Media Partner dei grandi eventi e concerti italiani che si tengono in Svizzera, con una presenza diretta sul posto e uno stand dedicato.',
     canaliH: 'Come promuoviamo i nostri partner',
@@ -45,7 +45,7 @@ const T: Record<Lang, Testi> = {
     intro1: 'tuttoItalia.ch ist das Referenzportal für die Italiener in der Schweiz: Aktuelles, Veranstaltungen, Kultur, Gastronomie, Sport und Dienstleistungen, auf Italienisch, Deutsch, Französisch und Englisch. In der Schweiz leben über 650\'000 Menschen mit italienischem Pass: Diese Gemeinschaft kennen und begleiten wir seit 2003.',
     intro2: 'Wir sind ein italienisches Medienunternehmen mit Sitz in Zürich, gegründet 2003 als erste Online-Zeitung in italienischer Sprache. Neben den redaktionellen Rubriken kommunizieren wir im Auftrag von Unternehmen und bewerben Produkte und Dienstleistungen bei den Italienern in der Schweiz und bei Italien-Begeisterten.',
     vision: '«Italienische Handwerkskunst im Ausland fördern – über die Zeitung Tuttoitalia.»',
-    statsL: ['eindeutige Besucher pro Monat', 'Seitenaufrufe pro Monat', 'aktive Mitglieder', 'Newsletter-Abonnenten', 'durchschnittliche Besuchsdauer'],
+    statsL: ['eindeutige Besucher pro Monat', 'Seitenaufrufe pro Monat', 'aktive Mitglieder', 'Newsletter-Abonnenten', 'Engagement, 3x über dem Online-Durchschnitt'],
     cosaH: 'Worüber wir berichten',
     cosaP: 'Wir geben Musik und Gastronomie Raum und stellen die italienischen Regionen mit saisonalen Reisezielen vor. Jedes Jahr ist tuttoItalia Medienpartner der grossen italienischen Events und Konzerte in der Schweiz, mit eigener Präsenz vor Ort und einem eigenen Stand.',
     canaliH: 'Wie wir unsere Partner bewerben',
@@ -62,7 +62,7 @@ const T: Record<Lang, Testi> = {
     intro1: 'tuttoItalia.ch est le portail de référence pour les Italiens en Suisse : actualité, événements, culture, gastronomie, sport et services, en italien, allemand, français et anglais. Plus de 650\'000 personnes titulaires d’un passeport italien vivent en Suisse : c’est la communauté que nous connaissons et racontons depuis 2003.',
     intro2: 'Nous sommes une media company italienne basée à Zurich, née en 2003 comme le premier journal en ligne en langue italienne. Au-delà des rubriques du journal, nous communiquons pour le compte des entreprises en promouvant produits et services auprès des Italiens en Suisse et des passionnés d’Italie.',
     vision: '« Promouvoir les artisans italiens à l’étranger à travers le journal Tuttoitalia. »',
-    statsL: ['visiteurs uniques par mois', 'pages vues par mois', 'membres actifs', 'abonnés à la newsletter', 'durée moyenne de visite'],
+    statsL: ['visiteurs uniques par mois', 'pages vues par mois', 'membres actifs', 'abonnés à la newsletter', 'd’engagement, 3x la moyenne en ligne'],
     cosaH: 'Ce que nous racontons',
     cosaP: 'Nous faisons la part belle à la musique et à la gastronomie et mettons en lumière les territoires italiens avec des destinations à découvrir au fil des saisons. Chaque année, tuttoItalia est Media Partner des grands événements et concerts italiens organisés en Suisse, avec une présence sur place et un stand dédié.',
     canaliH: 'Comment nous promouvons nos partenaires',
@@ -79,7 +79,7 @@ const T: Record<Lang, Testi> = {
     intro1: 'tuttoItalia.ch is the reference portal for Italians in Switzerland: news, events, culture, food, sport and services, in Italian, German, French and English. More than 650\'000 people with an Italian passport live in Switzerland: this is the community we have known and written about since 2003.',
     intro2: 'We are an Italian media company based in Zurich, founded in 2003 as the first online newspaper in the Italian language. Beyond the usual sections, we communicate on behalf of companies, promoting products and services to Italians in Switzerland and Italy enthusiasts.',
     vision: '“Promoting Italian craftsmanship abroad through the Tuttoitalia newspaper.”',
-    statsL: ['unique visitors per month', 'page views per month', 'active members', 'newsletter subscribers', 'average visit duration'],
+    statsL: ['unique visitors per month', 'page views per month', 'active members', 'newsletter subscribers', 'engagement, 3x the online average'],
     cosaH: 'What we cover',
     cosaP: 'We give space to music and food and shine a light on Italy’s regions with seasonal destinations to discover. Every year tuttoItalia is Media Partner of the major Italian events and concerts held in Switzerland, with a presence on site and a dedicated stand.',
     canaliH: 'How we promote our partners',
