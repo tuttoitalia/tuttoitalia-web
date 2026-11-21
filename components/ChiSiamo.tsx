@@ -8,7 +8,7 @@ import { linkFotografo } from '@/components/fotografi/PaginaFotografo'
 import BoxDiventaMP from '@/components/media-partner/BoxDiventaMP'
 
 // Numeri e nomi non cambiano tra le lingue.
-const STATS_N = ["114'000", "2,1 mio", "57'200", "82'000", '14 min']
+const STATS_N = ["114'000", "2,1 mio", "57'200", "82'000", '6 min']
 const TEAM = ['Cirano Tondi', 'Silvia Locati', 'Eleonora Ciullo', 'Giuseppe Elmo', 'Victor', 'Michela Dal Toso', 'Norberto Cioffi', 'Gloria Bressan', 'Fabio Montini', 'Tatiana Gaudimonte', 'Antonio De Luca', 'Federica Lupinu', 'Rosa De Vita', 'Giulia Greco']
 
 const FOTOGRAFI_H: Record<Lang, string> = { it: 'I nostri fotografi', de: 'Unsere Fotografen', fr: 'Nos photographes', en: 'Our photographers' }
