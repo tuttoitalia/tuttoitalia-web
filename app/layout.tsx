@@ -17,6 +17,7 @@ import { schemaSito, ldJson } from '@/lib/schema'
 import LangSync from '@/components/LangSync'
 import ScrollInCima from '@/components/ScrollInCima'
 import ZoneNotizie from '@/components/ZoneNotizie'
+import TendineStrette from '@/components/TendineStrette'
 
 // Roboto self-hosted (woff2 nel repo): niente richiesta a Google al build,
 // evita il bug di Turbopack su next/font/google in output:export.
@@ -101,6 +102,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/fonts/CooperHewitt-Semibold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="font-sans antialiased">
+        <TendineStrette />
         {/* Chi siamo per Google e i motori AI: testata, sito e ricerca interna (lib/schema.ts) */}
         <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(schemaSito())} />
         <LangSync />
