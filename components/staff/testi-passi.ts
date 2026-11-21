@@ -19,6 +19,7 @@ export type TestiPassi = {
   qTe: string; hTe: string; esperienza: string; esperienzaPh: string; portfolio: string; messaggio: string; messaggioPh: string
   controlla: string; tutto: string; rEvento: string; rRuolo: string; rNome: string; rTelefono: string; rLingue: string; rCompenso: string; modifica: string
   inviata: string; inviataTesto: string; facoltativo: string
+  ciaoRitorno: (nome: string) => string; datiSalvati: string; ibanDopo: string
 }
 
 export const TESTI_PASSI: Record<Lang, TestiPassi> = {
@@ -44,7 +45,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qTe: 'Raccontaci qualcosa di te', hTe: 'Tutto facoltativo, ma ci aiuta a scegliere.', esperienza: 'Esperienza', esperienzaPh: 'Eventi, fiere, fotografia, social…',
     portfolio: 'Portfolio o Instagram (link)', messaggio: 'Messaggio per noi', messaggioPh: 'Perché ti piacerebbe esserci?',
     controlla: 'Controlla prima di inviare', tutto: 'È tutto giusto?', rEvento: 'Evento', rRuolo: 'Ruolo', rNome: 'Nome', rTelefono: 'Cellulare', rLingue: 'Lingue', rCompenso: 'Compenso', modifica: 'Modifica',
-    inviata: 'Candidatura inviata', inviataTesto: 'Lo stato della candidatura lo trovi sempre su questa pagina. Se vieni confermato ti scriviamo per email con orario, ritrovo e dresscode.',
+    ciaoRitorno: nome => `Ciao ${nome}, i tuoi dati sono già salvati: scegli il ruolo, controlla e invia.`, datiSalvati: 'Abbiamo salvato i tuoi dati: la prossima volta ti basta un clic.', ibanDopo: 'L’IBAN per il compenso te lo chiediamo solo se vieni confermato.', inviata: 'Candidatura inviata', inviataTesto: 'Lo stato della candidatura lo trovi sempre su questa pagina. Se vieni confermato ti scriviamo per email con orario, ritrovo e dresscode.',
     facoltativo: 'facoltativo',
   },
   de: {
@@ -69,7 +70,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qTe: 'Erzähl uns etwas über dich', hTe: 'Alles freiwillig, aber es hilft uns bei der Auswahl.', esperienza: 'Erfahrung', esperienzaPh: 'Events, Messen, Fotografie, Social Media…',
     portfolio: 'Portfolio oder Instagram (Link)', messaggio: 'Nachricht an uns', messaggioPh: 'Warum möchtest du dabei sein?',
     controlla: 'Vor dem Senden prüfen', tutto: 'Stimmt alles?', rEvento: 'Event', rRuolo: 'Rolle', rNome: 'Name', rTelefono: 'Handy', rLingue: 'Sprachen', rCompenso: 'Entschädigung', modifica: 'Ändern',
-    inviata: 'Bewerbung gesendet', inviataTesto: 'Den Stand deiner Bewerbung siehst du immer auf dieser Seite. Wenn du dabei bist, schreiben wir dir per E-Mail mit Zeit, Treffpunkt und Dresscode.',
+    ciaoRitorno: nome => `Hallo ${nome}, deine Angaben sind schon gespeichert: Aufgabe wählen, prüfen und senden.`, datiSalvati: 'Wir haben deine Angaben gespeichert: Nächstes Mal genügt ein Klick.', ibanDopo: 'Deine IBAN für die Bezahlung fragen wir erst, wenn du bestätigt bist.', inviata: 'Bewerbung gesendet', inviataTesto: 'Den Stand deiner Bewerbung siehst du immer auf dieser Seite. Wenn du dabei bist, schreiben wir dir per E-Mail mit Zeit, Treffpunkt und Dresscode.',
     facoltativo: 'optional',
   },
   fr: {
@@ -94,7 +95,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qTe: 'Parlez-nous un peu de vous', hTe: 'Tout est facultatif, mais cela nous aide à choisir.', esperienza: 'Expérience', esperienzaPh: 'Événements, salons, photographie, réseaux sociaux…',
     portfolio: 'Portfolio ou Instagram (lien)', messaggio: 'Message pour nous', messaggioPh: 'Pourquoi aimeriez-vous être de la partie ?',
     controlla: 'Vérifiez avant d’envoyer', tutto: 'Tout est correct ?', rEvento: 'Événement', rRuolo: 'Rôle', rNome: 'Nom', rTelefono: 'Portable', rLingue: 'Langues', rCompenso: 'Rémunération', modifica: 'Modifier',
-    inviata: 'Candidature envoyée', inviataTesto: 'Vous trouvez toujours l’état de votre candidature sur cette page. Si vous êtes retenu, nous vous écrivons par e-mail avec horaire, point de rendez-vous et dresscode.',
+    ciaoRitorno: nome => `Bonjour ${nome}, vos données sont déjà enregistrées : choisissez le rôle, vérifiez et envoyez.`, datiSalvati: 'Nous avons enregistré vos données : la prochaine fois, un clic suffit.', ibanDopo: 'Nous vous demanderons votre IBAN pour la rémunération seulement si vous êtes retenu.', inviata: 'Candidature envoyée', inviataTesto: 'Vous trouvez toujours l’état de votre candidature sur cette page. Si vous êtes retenu, nous vous écrivons par e-mail avec horaire, point de rendez-vous et dresscode.',
     facoltativo: 'facultatif',
   },
   en: {
@@ -119,7 +120,7 @@ export const TESTI_PASSI: Record<Lang, TestiPassi> = {
     qTe: 'Tell us a bit about yourself', hTe: 'All optional, but it helps us choose.', esperienza: 'Experience', esperienzaPh: 'Events, trade fairs, photography, social media…',
     portfolio: 'Portfolio or Instagram (link)', messaggio: 'Message for us', messaggioPh: 'Why would you like to be there?',
     controlla: 'Check before sending', tutto: 'Is everything right?', rEvento: 'Event', rRuolo: 'Role', rNome: 'Name', rTelefono: 'Mobile', rLingue: 'Languages', rCompenso: 'Reward', modifica: 'Edit',
-    inviata: 'Application sent', inviataTesto: 'You can always see the status of your application on this page. If you are picked, we email you with time, meeting point and dress code.',
+    ciaoRitorno: nome => `Hi ${nome}, your details are already saved: pick the role, check and send.`, datiSalvati: 'We have saved your details: next time one click is enough.', ibanDopo: 'We only ask for your IBAN for payment if you are confirmed.', inviata: 'Application sent', inviataTesto: 'You can always see the status of your application on this page. If you are picked, we email you with time, meeting point and dress code.',
     facoltativo: 'optional',
   },
 }

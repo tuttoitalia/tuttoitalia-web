@@ -22,7 +22,7 @@ export const TESTI_VETRINA: Record<Lang, TestiVetrina> = {
     nessunPosto: 'Al momento nessun posto aperto', nessunPostoSotto: 'Registrati e compila il profilo: ti scriviamo quando cerchiamo staff.', registrati: 'Registrati',
     dove: 'Dove', chi: 'Chi cerchiamo', come: 'Come funziona',
     chiRighe: ['Hostess e promoter', 'Fotografi', 'Video e interviste'], comeRighe: ['Scegli l’evento', 'Candidati', 'Conferma per email'],
-    ilTuoProfilo: 'Il tuo profilo e le tue candidature',
+    ilTuoProfilo: 'I tuoi dati e le tue candidature',
   },
   de: {
     h1: 'Hinter den Kulissen italienischer Konzerte', sotto: ore => `Schichten von ${ore} Stunden · Bezahlung oder Gratisticket`,
@@ -31,7 +31,7 @@ export const TESTI_VETRINA: Record<Lang, TestiVetrina> = {
     nessunPosto: 'Im Moment keine offenen Stellen', nessunPostoSotto: 'Registriere dich und fülle dein Profil aus: Wir schreiben dir, sobald wir ein Team suchen.', registrati: 'Registrieren',
     dove: 'Wo', chi: 'Wen wir suchen', come: 'So funktioniert’s',
     chiRighe: ['Hostessen und Promoter', 'Fotografen', 'Video und Interviews'], comeRighe: ['Event wählen', 'Bewerben', 'Bestätigung per E-Mail'],
-    ilTuoProfilo: 'Dein Profil und deine Bewerbungen',
+    ilTuoProfilo: 'Deine Angaben und deine Bewerbungen',
   },
   fr: {
     h1: 'Dans les coulisses des concerts italiens', sotto: ore => `Services de ${ore} heures · rémunération ou billet offert`,
@@ -40,7 +40,7 @@ export const TESTI_VETRINA: Record<Lang, TestiVetrina> = {
     nessunPosto: 'Aucun poste ouvert pour le moment', nessunPostoSotto: 'Inscrivez-vous et remplissez votre profil : nous vous écrivons dès que nous cherchons du staff.', registrati: 'S’inscrire',
     dove: 'Où', chi: 'Qui nous cherchons', come: 'Comment ça marche',
     chiRighe: ['Hôtesses et promoteurs', 'Photographes', 'Vidéo et interviews'], comeRighe: ['Choisissez l’événement', 'Postulez', 'Confirmation par e-mail'],
-    ilTuoProfilo: 'Votre profil et vos candidatures',
+    ilTuoProfilo: 'Vos données et vos candidatures',
   },
   en: {
     h1: 'Behind the scenes of Italian concerts', sotto: ore => `${ore}-hour shifts · paid or free ticket`,
@@ -49,6 +49,6 @@ export const TESTI_VETRINA: Record<Lang, TestiVetrina> = {
     nessunPosto: 'No open positions right now', nessunPostoSotto: 'Sign up and fill in your profile: we will email you when we need staff.', registrati: 'Sign up',
     dove: 'Where', chi: 'Who we look for', come: 'How it works',
     chiRighe: ['Hosts and promoters', 'Photographers', 'Video and interviews'], comeRighe: ['Pick the event', 'Apply', 'Confirmation by email'],
-    ilTuoProfilo: 'Your profile and applications',
+    ilTuoProfilo: 'Your details and applications',
   },
 }

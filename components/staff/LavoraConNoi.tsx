@@ -22,7 +22,7 @@ import CampoIndirizzo from './CampoIndirizzo'
 // sempre col valore italiano; si traduce solo l'etichetta mostrata.
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
-type Ev = { id: string; title: string; date: string | null; orario: string | null; location: string | null; venue: string | null; poster_url: string | null; staff_tipi: string[] | null; staff_biglietto_turni: number | null; staff_biglietto_valore: number | null; staff_numero?: number | null; staff_occupati?: number }
+type Ev = { id: string; title: string; date: string | null; orario: string | null; location: string | null; venue: string | null; poster_url: string | null; staff_tipi: string[] | null; staff_biglietto_turni: number | null; staff_biglietto_valore: number | null; staff_numero?: number | null; staff_occupati?: number; staff_descrizione?: string | null }
 type Profilo = { nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]; esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string; foto?: string[]; mezzo?: string; abbonamento?: string; anrede?: string; cv_nome?: string; stato?: string; indirizzo: string; cap: string; numero_avs: string }
 type Cand = { id: string; event_id: string; ruolo: string; compenso: 'denaro' | 'biglietto'; biglietto_event_id: string | null; stato: string; ore: number; pagato: boolean; evento: Ev | null; mio_voto?: { stelle: number; commento?: string | null } | null }
 type Progresso = { biglietto_event_id: string; svolti: number; prenotati: number; richiesti: number | null; consegnato: boolean; evento: { title: string; date: string | null } | null }
@@ -179,10 +179,11 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
       </section>
 
       {/* Area personale: profilo, biglietti omaggio e candidature di chi ha l'account */}
-      {membro && dati && (
-        <section className="mt-10">
+      {/* Il profilo nasce dalla prima candidatura (21.11.2026): niente modulo vuoto in pagina */}
+      {membro && dati && profilo && (
+        <section id="tuoi-dati" className="mt-10 scroll-mt-24">
           <h2 className="font-cooper font-bold text-ink text-[22px] mb-3">{tv.ilTuoProfilo}</h2>
-          {(!profilo || modificaProfilo) && (
+          {modificaProfilo && (
             <ModuloProfilo t={t} lang={lang} iniziale={profilo ? { ...vuoto, ...nonNulli(profilo) } : vuoto} ruoli={dati.ruoli} nuovo={!profilo}
               onSalva={async p => { await chiama('PUT', p); setModificaProfilo(false) }} onAnnulla={profilo ? () => setModificaProfilo(false) : undefined} />
           )}
@@ -192,9 +193,8 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
                 <div className="font-semibold text-ink">{profilo.nome} {profilo.cognome}</div>
                 <div className="text-corpo text-[14px]">{[profilo.telefono, profilo.citta, profilo.ruoli?.map(ruoloL).join(', ')].filter(Boolean).join(' · ')}</div>
                 {/* cosa e' salvato davvero (riletto dal server dopo il salvataggio), 17.11.2026 */}
-                {profilo.iban
-                  ? <div className="text-corpo text-[14px]">IBAN <span className="tabular-nums">{ibanCoperto(profilo.iban)}</span></div>
-                  : <button type="button" onClick={() => setModificaProfilo(true)} className="text-primary text-[14px] font-semibold underline mt-1">{t.ibanManca}</button>}
+                {/* l'IBAN si chiede solo a chi e' confermato (riga sotto la candidatura), 21.11.2026 */}
+                {profilo.iban && <div className="text-corpo text-[14px]">IBAN <span className="tabular-nums">{ibanCoperto(profilo.iban)}</span></div>}
               </div>
               <button type="button" className="text-[14px] underline text-ink" onClick={() => setModificaProfilo(true)}>{t.modificaProfilo}</button>
             </div>
@@ -233,6 +233,9 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
                     {(c.stato === 'inviata' || c.stato === 'accettata') && (
                       <button type="button" className="text-[13px] underline text-corpo"
                         onClick={() => { if (confirm(t.confermaRitira)) chiama('DELETE', undefined, `?id=${c.id}`).catch(e => alert(e.message)) }}>{t.ritira}</button>
+                    )}
+                    {c.compenso === 'denaro' && (c.stato === 'accettata' || c.stato === 'svolta') && !profilo.iban && (
+                      <span className="basis-full text-[14px] text-ink">{t.ibanPerCompenso} <button type="button" onClick={() => { setModificaProfilo(true); document.getElementById('tuoi-dati')?.scrollIntoView({ behavior: 'smooth' }) }} className="text-primary font-semibold underline">{t.ibanAggiungi}</button></span>
                     )}
                     {rigaTimbro(c)}
                     {c.stato === 'svolta' && <VotoLavoro lang={lang} mioVoto={c.mio_voto ?? null} onInvia={(stelle, commento) => chiama('POST', { voto: { candidatura_id: c.id, stelle, commento } }).then(() => {})} />}

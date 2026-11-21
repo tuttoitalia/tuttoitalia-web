@@ -15,7 +15,7 @@ import { formattaTel, telCompleto, telVuoto, suInputTel, ibanPulito, ibanValido,
 // con la candidatura: chi ha gia' un profilo trova tutto compilato.
 // Valori verso l'API sempre in italiano (ruoli, lingue): si traduce solo l'etichetta.
 
-export type EvPassi = { id: string; title: string; date: string | null; orario: string | null; location: string | null; venue: string | null; poster_url: string | null; staff_biglietto_turni: number | null }
+export type EvPassi = { id: string; title: string; date: string | null; orario: string | null; location: string | null; venue: string | null; poster_url: string | null; staff_biglietto_turni: number | null; staff_descrizione?: string | null }
 export type ProfiloPassi = {
   nome: string; cognome: string; telefono: string; citta: string; data_nascita: string; ruoli: string[]; lingue: string[]
   esperienza: string; portfolio_url: string; pagamento: string; iban: string; twint: string
@@ -92,7 +92,12 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
     }
   }
 
-  const passi = useMemo<Passo[]>(() => ['intro', 'ruolo', 'contatti', 'foto', 'viaggio', 'lingue', 'compenso', ...(compenso === 'denaro' ? ['pagamento' as Passo] : []), 'te', 'riepilogo', 'fatto'], [compenso])
+  // Chi ha gia' un profilo completo salta i passi dei dati: ruolo, compenso, riepilogo (21.11.2026).
+  // L'IBAN non si chiede piu' qui: lo si chiede solo a chi viene confermato.
+  const profiloCompleto = !!(profilo && profilo.nome && profilo.cognome && profilo.anrede && telCompleto(profilo.telefono || '') && profilo.foto?.length && profilo.mezzo && profilo.lingue?.length)
+  const [tutti, setTutti] = useState(!profiloCompleto)
+  const PIENI: Passo[] = ['intro', 'ruolo', 'contatti', 'foto', 'viaggio', 'lingue', 'compenso', 'te', 'riepilogo', 'fatto']
+  const passi = useMemo<Passo[]>(() => tutti ? PIENI : ['intro', 'ruolo', 'compenso', 'riepilogo', 'fatto'], [tutti])
   const numerati = passi.filter(x => !['intro', 'riepilogo', 'fatto'].includes(x))
   const passo = passi[i]
   const nPasso = numerati.indexOf(passo) + 1
@@ -136,7 +141,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
       setI(passi.indexOf('fatto'))
     } catch (e) { setErr((e as Error).message) } finally { setInvio(false) }
   }
-  const vaiA = (x: Passo) => { setErr(''); setI(passi.indexOf(x)) }
+  const vaiA = (x: Passo) => { setErr(''); if (!passi.includes(x)) { setTutti(true); setI(PIENI.indexOf(x)) } else setI(passi.indexOf(x)) }
 
   const quando = ev.date ? new Date(ev.date + 'T12:00:00').toLocaleDateString(DATA_L[lang], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : ''
   const dove = [ev.venue, ev.location].filter(Boolean).join(', ')
@@ -179,7 +184,11 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
               {dove && <li>{dove}</li>}
               <li>{t.turno(ore)}</li>
             </ul>
-            <p className="text-corpo text-[15px]">{p.nome ? t.ciao(p.nome) : t.ciaoAnonimo}</p>
+            {ev.staff_descrizione && (
+              <div className="descrizione-staff text-[15px] leading-[1.55] text-ink [&_p]:my-2 [&_h3]:font-extrabold [&_h3]:text-[16px] [&_h3]:mt-4 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-0.5 [&_a]:underline [&_b]:font-bold [&_strong]:font-bold"
+                dangerouslySetInnerHTML={{ __html: ev.staff_descrizione }} />
+            )}
+            <p className="text-corpo text-[15px]">{profiloCompleto && p.nome ? t.ciaoRitorno(p.nome) : p.nome ? t.ciao(p.nome) : t.ciaoAnonimo}</p>
           </>}
 
           {passo === 'ruolo' && <>
@@ -362,7 +371,6 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 [t.rLingue, p.lingue.map(l => LINGUE_L[lang][l] ?? l).join(', '), 'lingue'],
                 [t.rCompenso, compenso === 'denaro' ? t.denaro : `${t.biglietto}${nomeBig ? `: ${nomeBig}` : ''}`, 'compenso'],
                 ...(p.cv_nome ? [[t.cv, p.cv_nome, 'te'] as [string, string, Passo]] : []),
-                ...(compenso === 'denaro' ? [[t.iban, ibanAGruppi(p.iban), 'pagamento'] as [string, string, Passo]] : []),
               ] as [string, string, Passo | null][]).map(([k, v, dest], n) => (
                 <div key={n} className="flex items-start gap-3 px-4 py-3">
                   <dt className="text-corpo w-[96px] shrink-0">{k}</dt>
@@ -371,6 +379,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
                 </div>
               ))}
             </dl>
+            {compenso === 'denaro' && !ibanValido(p.iban) && <p className="text-corpo text-[14px]">{t.ibanDopo}</p>}
             {err && <p className="text-primary text-[14px]" role="alert">{err}</p>}
           </>}
 
@@ -381,6 +390,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
               </span>
               <h2 className={titolo}>{t.inviata}</h2>
               <p className="text-corpo text-[15px] max-w-[34ch]">{t.inviataTesto}</p>
+              <p className="text-ink font-semibold text-[15px] max-w-[34ch]">{t.datiSalvati}</p>
             </div>
           )}
         </div>
