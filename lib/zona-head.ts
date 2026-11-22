@@ -39,6 +39,9 @@ export const LS_POS = 'zona-posizione'
 // data-paese (il paese dell'IP resta ricordato in LS_AUTO.p per le pagine senza geo).
 export const FUSI_ITALIA = /^Europe\/(Rome|Vatican|San_Marino)$/
 export const ZONA_HEAD_SCRIPT = `(function(){try{
+var A=null;try{var q=new URLSearchParams(location.search);if(q.get('anteprima_paese')&&q.get('af')){A={p:q.get('anteprima_paese'),f:q.get('af')};sessionStorage.setItem('anteprima-paese',JSON.stringify(A))}else A=JSON.parse(sessionStorage.getItem('anteprima-paese')||'null')}catch(e){}
+if(A&&A.p){window.__ANT=A;var dA=document.documentElement,zA={'IT':'italia','CH-ZH':'tedesca','CH-GE':'francese','CH-TI':'italiana'}[A.p];if(A.p==='IT')dA.setAttribute('data-paese','it');if(zA){dA.setAttribute('data-zona',zA);dA.setAttribute('data-zona-auto','1')}
+var of=window.fetch;window.fetch=function(u,o){try{if(/action=(impression|click)/.test(String(u&&u.url||u)))return Promise.resolve(new Response('{}'))}catch(e){}return of.apply(this,arguments)};return}
 var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var fi=/^Europe\\/(Rome|Vatican|San_Marino)$/.test(tz);
 var d=document.documentElement,Z=['italiana','francese','tedesca','italia'],ok=function(z){return Z.indexOf(z)>=0};
 var pi=fi;try{var p0=JSON.parse(localStorage.getItem('${LS_POS}')||'null');var a0=JSON.parse(localStorage.getItem('${LS_AUTO}')||'null');if(p0&&ok(p0.z))pi=p0.z==='italia';else if(a0&&a0.z==='italia')pi=true;if(a0&&a0.p==='CH'&&Date.now()-a0.t<6048e5)pi=false}catch(e){}
