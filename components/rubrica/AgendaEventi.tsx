@@ -1,7 +1,7 @@
 'use client'
 
 import '@/lib/primo-del-mese'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { CalendarWidget } from '@/components/EventiCalendario'
 import { eventiPathL, eventoPathL, nomeCitta } from '@/lib/eventi-i18n'
@@ -26,8 +26,18 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
   useEffect(() => { const d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }); setOggi(d); setMese(d.slice(0, 7)) }, [])
   const giorni = useMemo(() => new Set(eventi.map(e => e.date).filter((d): d is string => !!d)), [eventi])
   const mp = eventi.filter(e => e.mediaPartner && (!oggi || (e.date || '') >= oggi)).slice(0, 5)
-  const [passa, setPassa] = useState<string | null>(null)
-  const delGiorno = passa ? eventi.filter(e => e.date === passa) : []
+  // Riquadro A al passaggio del mouse sul giorno, grigio neutro con titolo nero (Cirano, 22.11.2026)
+  const [passa, setPassa] = useState<{ g: string; top: number } | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  const tm = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const delGiorno = passa ? eventi.filter(e => e.date === passa.g) : []
+  const apri = (g: string, el: HTMLElement) => {
+    if (tm.current) clearTimeout(tm.current)
+    const b = box.current?.getBoundingClientRect(), r = el.getBoundingClientRect()
+    if (b) setPassa({ g, top: r.bottom - b.top + 6 })
+  }
+  const chiudi = () => { if (tm.current) clearTimeout(tm.current); tm.current = setTimeout(() => setPassa(null), 250) }
+  const resta = () => { if (tm.current) clearTimeout(tm.current) }
   const vai = (g: string | null) => { if (g) window.location.href = `${eventiPathL(lang)}?giorno=${g}` }
 
   return (
@@ -44,28 +54,29 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
         <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-[#0e8a55] dark:text-[#2fb97c] transition-transform group-hover:translate-x-[3px]"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
       </a>
 
-      <CalendarWidget mese={mese} setMese={setMese} giorniEvento={giorni} giornoSel={null} setGiornoSel={vai} oggi={oggi} lang={lang} onPassa={setPassa} />
+      <div ref={box} className="relative" onMouseLeave={chiudi}>
+        <CalendarWidget mese={mese} setMese={setMese} giorniEvento={giorni} giornoSel={passa?.g ?? null} setGiornoSel={vai} oggi={oggi} lang={lang} onPassa={apri} />
+        {passa && delGiorno.length > 0 && (
+          <div onMouseEnter={resta} style={{ top: passa.top }} className="absolute left-0 right-0 z-30 rounded-2xl border border-line bg-white dark:bg-[#171d19] shadow-[0_12px_32px_rgba(20,32,26,.18)] p-3">
+            <p className="font-sans font-bold text-[11px] tracking-[.08em] uppercase text-corpo mb-1 px-1.5">{new Date(`${passa.g}T12:00:00`).toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' })} · {delGiorno.length}</p>
+            <ul>
+              {delGiorno.slice(0, 4).map(e => (
+                <li key={e.id}>
+                  <a href={eventoPathL(e.slug, lang)} className="flex items-center gap-3 px-1.5 py-1.5 rounded-xl hover:bg-[#efede8] dark:hover:bg-[#262b28] transition-colors">
+                    {e.image ? <span aria-hidden className="flex-none w-11 h-11 rounded-lg bg-cover bg-center bg-line" style={{ backgroundImage: `url("${imgW(e.image, 120)}")` }} /> : <span aria-hidden className="flex-none w-11 h-11 rounded-lg bg-line" />}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-cooper font-semibold text-[14px] leading-[1.25] text-ink line-clamp-2">{e.title}</span>
+                      <span className="block font-sans text-[12px] text-corpo mt-0.5 truncate">{[e.city ? nomeCitta(e.city, lang) : null, e.venue].filter(Boolean).join(' · ')}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href={`${eventiPathL(lang)}?giorno=${passa.g}`} className="block mt-1 px-1.5 py-1 rounded-lg font-sans font-bold text-[13px] text-ink hover:bg-[#efede8] dark:hover:bg-[#262b28]">{t.tutti}{delGiorno.length > 4 ? ` (${delGiorno.length})` : ''} →</a>
+          </div>
+        )}
+      </div>
 
-      {/* Eventi del giorno sotto il calendario al passaggio del mouse, soluzione C (Cirano, 22.11.2026) */}
-      {delGiorno.length > 0 && passa && (
-        <div className="rounded-2xl border border-line bg-white dark:bg-white/5 p-4">
-          <p className="font-sans font-bold text-[15px] text-ink mb-1 first-letter:uppercase">{new Date(`${passa}T12:00:00`).toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <ul>
-            {delGiorno.map(e => (
-              <li key={e.id}>
-                <a href={eventoPathL(e.slug, lang)} className="group flex items-center gap-3 -mx-2 px-2 py-2 rounded-xl hover:bg-[#e8f4ec] dark:hover:bg-white/5 transition-colors">
-                  {e.image ? <span aria-hidden className="flex-none w-11 h-11 rounded-lg bg-cover bg-center bg-line" style={{ backgroundImage: `url("${imgW(e.image, 120)}")` }} /> : <span aria-hidden className="flex-none w-11 h-11 rounded-lg bg-line" />}
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-cooper font-semibold text-[14px] leading-[1.25] text-ink line-clamp-2 group-hover:text-primary transition-colors">{e.title}</span>
-                    <span className="block font-sans text-[12px] text-corpo mt-0.5 truncate">{[e.city ? nomeCitta(e.city, lang) : null, e.venue].filter(Boolean).join(' · ')}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a href={`${eventiPathL(lang)}?giorno=${passa}`} className="inline-block mt-1 font-sans font-bold text-[13px] text-[#0e8a55] dark:text-[#2fb97c] hover:underline">{t.tutti} →</a>
-        </div>
-      )}
 
       {mp.length > 0 && (
         <div className="rounded-2xl border-2 border-[#e6b422] bg-[#fffdf2] dark:border-[#a37f12] dark:bg-[#24211a] p-4">
