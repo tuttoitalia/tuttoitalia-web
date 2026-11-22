@@ -645,8 +645,9 @@ function BottoneVista({ attiva, onClick, etichetta, children }: {
   )
 }
 
-export function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, oggi, lang }: {
+export function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGiornoSel, oggi, lang, onPassa }: {
   mese: string; setMese: (m: string) => void; giorniEvento: Set<string>; giornoSel: string | null; setGiornoSel: (d: string | null) => void; oggi: string | null; lang: Lang
+  onPassa?: (d: string) => void   // mouse sopra un giorno con eventi (rubrica Eventi, Cirano 22.11.2026)
 }) {
   const t = TE[lang]
   const [y, m] = mese.split('-').map(Number)
@@ -676,7 +677,7 @@ export function CalendarWidget({ mese, setMese, giorniEvento, giornoSel, setGior
           const iso = `${y}-${pad2(m)}-${pad2(d)}`
           const ev = giorniEvento.has(iso), today = iso === oggi, sel = iso === giornoSel
           return (
-            <button key={i} disabled={!ev && !today} onClick={() => ev && setGiornoSel(sel ? null : iso)}
+            <button key={i} disabled={!ev && !today} onClick={() => ev && setGiornoSel(sel ? null : iso)} onMouseEnter={() => ev && onPassa?.(iso)} onFocus={() => ev && onPassa?.(iso)}
               className={`aspect-square rounded-full text-[13px] flex items-center justify-center relative
                 ${sel ? 'bg-[#0e8a55] text-white font-semibold' : today ? 'bg-[#0a7343] text-white' : ev ? 'text-ink font-semibold hover:bg-[#e6f5ee] cursor-pointer' : 'text-[#c9c9c9] cursor-default'}`}>
               {d}

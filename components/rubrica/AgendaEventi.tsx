@@ -12,11 +12,11 @@ import { imgW } from '@/lib/img'
 // tuttoitalia Media Partner in forma sintetica e il link al calendario completo.
 export type EventoAgenda = { id: string; slug: string; title: string; date: string | null; city: string | null; venue: string | null; image: string | null; mediaPartner: boolean }
 
-const T: Record<Lang, { mp: string; concerti: string; date: string; locale: string }> = {
-  it: { mp: 'Media Partner tuttoitalia', concerti: 'Concerti italiani in Svizzera', date: 'Date e biglietti', locale: 'it-CH' },
-  de: { mp: 'Medienpartner tuttoitalia', concerti: 'Italienische Konzerte in der Schweiz', date: 'Daten und Tickets', locale: 'de-CH' },
-  fr: { mp: 'Partenaire média tuttoitalia', concerti: 'Concerts italiens en Suisse', date: 'Dates et billets', locale: 'fr-CH' },
-  en: { mp: 'tuttoitalia media partner', concerti: 'Italian concerts in Switzerland', date: 'Dates and tickets', locale: 'en-GB' },
+const T: Record<Lang, { mp: string; concerti: string; date: string; locale: string; tutti: string }> = {
+  it: { mp: 'Media Partner tuttoitalia', concerti: 'Concerti italiani in Svizzera', date: 'Date e biglietti', locale: 'it-CH', tutti: 'Tutti gli eventi del giorno' },
+  de: { mp: 'Medienpartner tuttoitalia', concerti: 'Italienische Konzerte in der Schweiz', date: 'Daten und Tickets', locale: 'de-CH', tutti: 'Alle Events des Tages' },
+  fr: { mp: 'Partenaire média tuttoitalia', concerti: 'Concerts italiens en Suisse', date: 'Dates et billets', locale: 'fr-CH', tutti: 'Tous les événements du jour' },
+  en: { mp: 'tuttoitalia media partner', concerti: 'Italian concerts in Switzerland', date: 'Dates and tickets', locale: 'en-GB', tutti: 'All events of the day' },
 }
 
 export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[]; lang: Lang }) {
@@ -26,6 +26,8 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
   useEffect(() => { const d = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }); setOggi(d); setMese(d.slice(0, 7)) }, [])
   const giorni = useMemo(() => new Set(eventi.map(e => e.date).filter((d): d is string => !!d)), [eventi])
   const mp = eventi.filter(e => e.mediaPartner && (!oggi || (e.date || '') >= oggi)).slice(0, 5)
+  const [passa, setPassa] = useState<string | null>(null)
+  const delGiorno = passa ? eventi.filter(e => e.date === passa) : []
   const vai = (g: string | null) => { if (g) window.location.href = `${eventiPathL(lang)}?giorno=${g}` }
 
   return (
@@ -42,7 +44,28 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
         <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-[#0e8a55] dark:text-[#2fb97c] transition-transform group-hover:translate-x-[3px]"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
       </a>
 
-      <CalendarWidget mese={mese} setMese={setMese} giorniEvento={giorni} giornoSel={null} setGiornoSel={vai} oggi={oggi} lang={lang} />
+      <CalendarWidget mese={mese} setMese={setMese} giorniEvento={giorni} giornoSel={null} setGiornoSel={vai} oggi={oggi} lang={lang} onPassa={setPassa} />
+
+      {/* Eventi del giorno sotto il calendario al passaggio del mouse, soluzione C (Cirano, 22.11.2026) */}
+      {delGiorno.length > 0 && passa && (
+        <div className="rounded-2xl border border-line bg-white dark:bg-white/5 p-4">
+          <p className="font-sans font-bold text-[15px] text-ink mb-1 first-letter:uppercase">{new Date(`${passa}T12:00:00`).toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <ul>
+            {delGiorno.map(e => (
+              <li key={e.id}>
+                <a href={eventoPathL(e.slug, lang)} className="group flex items-center gap-3 -mx-2 px-2 py-2 rounded-xl hover:bg-[#e8f4ec] dark:hover:bg-white/5 transition-colors">
+                  {e.image ? <span aria-hidden className="flex-none w-11 h-11 rounded-lg bg-cover bg-center bg-line" style={{ backgroundImage: `url("${imgW(e.image, 120)}")` }} /> : <span aria-hidden className="flex-none w-11 h-11 rounded-lg bg-line" />}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-cooper font-semibold text-[14px] leading-[1.25] text-ink line-clamp-2 group-hover:text-primary transition-colors">{e.title}</span>
+                    <span className="block font-sans text-[12px] text-corpo mt-0.5 truncate">{[e.city ? nomeCitta(e.city, lang) : null, e.venue].filter(Boolean).join(' · ')}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href={`${eventiPathL(lang)}?giorno=${passa}`} className="inline-block mt-1 font-sans font-bold text-[13px] text-[#0e8a55] dark:text-[#2fb97c] hover:underline">{t.tutti} →</a>
+        </div>
+      )}
 
       {mp.length > 0 && (
         <div className="rounded-2xl border-2 border-[#e6b422] bg-[#fffdf2] dark:border-[#a37f12] dark:bg-[#24211a] p-4">
