@@ -57,7 +57,7 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
       <div ref={box} className="relative" onMouseLeave={chiudi}>
         <CalendarWidget mese={mese} setMese={setMese} giorniEvento={giorni} giornoSel={passa?.g ?? null} setGiornoSel={vai} oggi={oggi} lang={lang} onPassa={apri} />
         {passa && delGiorno.length > 0 && (
-          <div onMouseEnter={resta} style={{ top: passa.top }} className="absolute left-0 right-0 z-30 rounded-2xl border border-line bg-white dark:bg-[#171d19] shadow-[0_12px_32px_rgba(20,32,26,.18)] p-3">
+          <div onMouseEnter={resta} style={{ top: passa.top }} className="absolute left-1/2 -translate-x-1/2 w-max max-w-[calc(100%-16px)] z-30 rounded-2xl border border-line bg-white dark:bg-[#171d19] shadow-[0_12px_32px_rgba(20,32,26,.18)] p-3">
             <p className="font-sans font-bold text-[11px] tracking-[.08em] uppercase text-corpo mb-1 px-1.5">{new Date(`${passa.g}T12:00:00`).toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' })} · {delGiorno.length}</p>
             <ul>
               {delGiorno.slice(0, 4).map(e => (
@@ -72,7 +72,6 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
                 </li>
               ))}
             </ul>
-            <a href={`${eventiPathL(lang)}?giorno=${passa.g}`} className="block mt-1 px-1.5 py-1 rounded-lg font-sans font-bold text-[13px] text-ink hover:bg-[#efede8] dark:hover:bg-[#262b28]">{t.tutti}{delGiorno.length > 4 ? ` (${delGiorno.length})` : ''} →</a>
           </div>
         )}
       </div>
