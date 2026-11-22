@@ -39,7 +39,16 @@ jobs:
           node-version: 22
           cache: npm
 
+      # node_modules gia' pronto finche' package-lock.json non cambia (npm ci costava 11 secondi).
+      - name: Ripristina node_modules
+        id: moduli
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+
       - name: Installa dipendenze
+        if: steps.moduli.outputs.cache-hit != 'true'
         run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
       - name: Ripristina la copia degli articoli
@@ -53,10 +62,17 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        # Gli eventi (13 secondi, quasi tutti di controllo delle foto) si scaricano insieme agli
+        # articoli: usano solo content/foto-focus-eventi.json, che foto-focus scrive prima.
         run: |
           node scripts/foto-focus.mjs || echo 'foto-focus non riuscito: si usa il taglio al centro'
+          ( node scripts/export-eventi.mjs > /tmp/export-eventi.log 2>&1 || echo "::warning::eventi non aggiornati, uso la copia nel repo" >> /tmp/export-eventi.log ) &
+          EVENTI=$!
           node scripts/sync_nuovo_sito.mjs
           node scripts/sync-impostazioni.mjs
+          wait $EVENTI
+          cat /tmp/export-eventi.log
 
       - name: Build delle sole pagine toccate
         env:
@@ -66,10 +82,13 @@ jobs:
           NEXT_PUBLIC_GA_ID: G-EHRWQYQJLF,G-QN9N03MQL4
           NEXT_PUBLIC_ADSENSE_CLIENT: ca-pub-8957876484257067
           SOLO_ARTICOLI: ${{ inputs.slugs }}
+          # Il codice e' gia' controllato dalla ricostruzione completa a ogni commit: qui il
+          # controllo TypeScript costava 14 secondi senza trovare niente (next.config.mjs).
+          SALTA_CONTROLLO_TS: '1'
         # Stessi passi di "npm run build" prima di next build: le home devono uscire identiche
         # a quelle della ricostruzione completa (carosello eventi, traduzioni, ricerca).
+        # export-eventi gira gia' nel passo prima, insieme agli articoli.
         run: |
-          node scripts/export-eventi.mjs || echo "::warning::eventi non aggiornati, uso la copia nel repo"
           node scripts/aggiorna-hub.mjs
           node scripts/build-traduzioni.mjs
           node scripts/build-search-index.mjs || echo "::warning::indice di ricerca non rigenerato, proseguo"
@@ -91,10 +110,6 @@ jobs:
         with:
           path: .cache-sync
           key: sync-articoli-${{ github.run_id }}-${{ github.run_attempt }}
-
-      - name: Avvisa i motori di ricerca (IndexNow)
-        if: inputs.prova != 'si'
-        run: node scripts/indexnow.mjs || true
 
       - name: Tieni solo i file cambiati
         if: inputs.prova != 'si'
@@ -125,6 +140,11 @@ jobs:
         env:
           SSH_KEY: ${{ secrets.HOSTPOINT_SSH_KEY }}
         run: bash scripts/estrai-server.sh "deploy-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+
+      # Dopo l'estrazione: i motori di ricerca trovano gia' la pagina nuova.
+      - name: Avvisa i motori di ricerca (IndexNow)
+        if: inputs.prova != 'si'
+        run: node scripts/indexnow.mjs || true
 
       # tuttoitalia.de: stessa sincronizzazione, build statica a parte (scripts/deploy-de.sh).
       # Mai bloccante per www.

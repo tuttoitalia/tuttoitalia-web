@@ -29,6 +29,9 @@ const nextConfig = {
   // perdere lo storico SEO. L'.htaccess su Hostpoint serve i file .html.
   trailingSlash: false,
   images: { unoptimized: true },
+  // Pubblicazione rapida di un articolo (pubblica-articolo.yml): il controllo dei tipi lo fa gia'
+  // la ricostruzione completa a ogni commit, qui si risparmiano 14 secondi.
+  typescript: { ignoreBuildErrors: process.env.SALTA_CONTROLLO_TS === '1' },
   // Codice di build STABILE: dipende solo dal CODICE del sito (app, components, lib,
   // package.json), non dai contenuti ne' dal commit. Senza, ogni build metteva un id nuovo
   // in TUTTE le pagine e il deploy doveva ricaricarle tutte; legato al commit (prima
