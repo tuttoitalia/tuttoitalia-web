@@ -427,6 +427,15 @@ export default function BannerSlot({
         // segnaposto esce una loro creativita' diversa. La stessa immagine non si ripete mai.
         if (liberi.length === 0) liberi = adatti.filter(x => !stessaCreativita(x))
         if (liberi.length === 0) return
+        // Quote riproporzionate (Cirano, 22.11.2026, rubrica Eventi): le campagne gia' uscite in un altro spazio
+        // della pagina si scartano, ma la quota che lasciano va alle campagne rimaste, non al segnaposto.
+        // Il segnaposto prende solo la quota che l'ad-server lascia libera (somma dei pesi sotto 1).
+        {
+          const peso = (x: Banner) => (typeof x.peso === 'number' ? Math.max(0, x.peso) : 1)
+          const occupata = Math.min(1, adatti.reduce((t, x) => t + peso(x), 0))
+          const rimasta = liberi.reduce((t, x) => t + peso(x), 0)
+          if (rimasta > 0 && rimasta < occupata) liberi = liberi.map(x => ({ ...x, peso: peso(x) * occupata / rimasta }))
+        }
         if (posizione === 'articolo_inline_2' && primo) {
           // altrimenti un banner diverso dal primo, se ce n'e' un altro
           const diversi = liberi.filter(x => x.imageUrl !== primo.imageUrl)
