@@ -94,12 +94,19 @@ function ordinaTitoli(html: string) {
   })
 }
 
+// Video nel testo senza copertina (Cirano, 23.11.2026): prima del play si vedeva un riquadro nero.
+// Si mette il fotogramma che il gestionale salva per ogni video (media.tuttoitalia.ch/video/poster/<id>.jpg).
+function conPoster(html: string) {
+  return html.replace(/<video(?![^>]*\sposter=)([^>]*)>(\s*<source[^>]*\ssrc="https:\/\/media\.tuttoitalia\.ch\/video\/pub\/([A-Za-z0-9_-]+)\.)/g,
+    (_m, attr: string, resto: string, id: string) => `<video${attr} poster="https://media.tuttoitalia.ch/video/poster/${id}.jpg">${resto}`)
+}
+
 // Video .mov caricati dal gestionale (spesso HEVC dall'iPhone): Chrome e Firefox su Windows non li
 // riproducono e il play non parte (Cirano, 03.11.2026). Prima si offre la copia H.264
 // video/pub/<id>.mp4 accanto all'originale; se non c'e' il browser passa da solo al .mov, senza
 // il type «video/quicktime» che Chrome rifiuta in partenza.
 function movConMp4(html: string) {
-  return html.replace(/<source([^>]*?)\ssrc="(https:\/\/media\.tuttoitalia\.ch\/video\/pub\/[A-Za-z0-9_-]+)\.mov"([^>]*)>/g,
+  return conPoster(html).replace(/<source([^>]*?)\ssrc="(https:\/\/media\.tuttoitalia\.ch\/video\/pub\/[A-Za-z0-9_-]+)\.mov"([^>]*)>/g,
     (_m, prima: string, base: string, dopo: string) => {
       const resto = `${prima}${dopo}`.replace(/\stype="video\/quicktime"/g, '')
       return `<source src="${base}.mp4" type="video/mp4"><source${resto} src="${base}.mov">`
