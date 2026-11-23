@@ -154,7 +154,7 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
       {!cercando && anni.length > 1 && (
         <div role="group" aria-label={t.anno} className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {anni.map(a => (
-            <button key={a} type="button" aria-pressed={a === anno} onClick={() => setAnno(a)}
+            <button key={a} type="button" aria-pressed={a === anno} onClick={() => { setAnno(a); requestAnimationFrame(() => document.getElementById('anno-scelto')?.scrollIntoView({ behavior: 'smooth', block: 'start' })) }}
               className={`shrink-0 rounded-full border px-3.5 py-1.5 font-cooper text-[15px] font-bold transition-colors ${a === anno ? 'border-[#161616] bg-[#161616] text-white dark:border-white dark:bg-white dark:text-[#161616]' : 'border-line bg-page text-ink hover:border-ink'}`}>
               {a === '~' ? t.senzaData : a}
               <span className="ml-1.5 inline-block rounded-full bg-gradient-to-br from-[#f2c84b] to-[#c98f0e] px-1.5 font-sans text-[11px] font-bold leading-[18px] text-[#241800]">{righe.filter(r => chiave(r) === a).length}</span>
@@ -176,8 +176,9 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
           const espanso = tutti.has(a)
           const vis = ia >= iAnno && ia < iAnno + ANNI_VISIBILI
           return (
-            <section key={a} hidden={!vis} aria-label={a === '~' ? t.senzaData : a}
-              className="grid gap-4 border-t border-line py-7 md:grid-cols-[150px_minmax(0,1fr)] md:gap-6">
+            // la classe grid vincerebbe su hidden: si mette solo sugli anni visibili
+            <section key={a} id={ia === iAnno ? 'anno-scelto' : undefined} hidden={!vis} aria-label={a === '~' ? t.senzaData : a}
+              className={`${vis ? 'grid' : 'hidden'} scroll-mt-[calc(var(--hdr-h,80px)+16px)] gap-4 border-t border-line py-7 md:grid-cols-[150px_minmax(0,1fr)] md:gap-6`}>
               <div className="self-start md:sticky md:top-[calc(var(--hdr-h,80px)+16px)]">
                 <p className="font-cooper text-[44px] font-bold leading-[.9] text-ink md:text-[64px]">{a === '~' ? t.senzaData : a}</p>
                 <p className="mt-2 font-sans text-[13px] font-semibold leading-[1.6] text-corpo">
