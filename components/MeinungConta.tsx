@@ -40,12 +40,10 @@ export default function MeinungConta({ slug, lang: langProp, colonna, sorelle = 
       for (const s of tutti) { const v = localStorage.getItem(`reazione:${s}`); if (v === 'su' || v === 'giu') { setVoto(v); break } }
     } catch {}
     let alive = true
-    Promise.all(tutti.map(s => fetch(`${ADMIN}/api/pubblico/reazioni?articolo=${encodeURIComponent(s)}`)
-      .then(r => (r.ok ? r.json() : null)).catch(() => null)))
-      .then((lista: Agg[]) => {
-        const valide = lista.filter((d): d is { su: number; giu: number } => !!d && typeof d.su === 'number' && typeof d.giu === 'number')
-        if (alive && valide.length) setAgg(valide.reduce((acc, d) => ({ su: acc.su + d.su, giu: acc.giu + d.giu }), { su: 0, giu: 0 }))
-      })
+    // una sola chiamata per tutte le lingue: il gestionale somma (23.11.2026, meno invocazioni Vercel)
+    fetch(`${ADMIN}/api/pubblico/reazioni?articoli=${tutti.map(encodeURIComponent).join(',')}`)
+      .then(r => (r.ok ? r.json() : null)).catch(() => null)
+      .then((d: Agg) => { if (alive && d && typeof d.su === 'number' && typeof d.giu === 'number') setAgg(d) })
     return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, slug, sorelle.join('|')])

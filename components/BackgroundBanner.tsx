@@ -1,6 +1,7 @@
 'use client'
 
 import { pescaBanner } from '@/lib/pesca-banner'
+import { contaImpressione } from '@/lib/banner-impressioni'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
@@ -73,7 +74,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
     const el = ref.current
     const io = new IntersectionObserver((entries) => {
       if (entries.some(e => e.isIntersecting)) {
-        fetch(`${ADMIN}/api/pubblico/banner?action=impression&id=${banner.id}`, { keepalive: true }).catch(() => {})
+        contaImpressione(banner.id)
         io.disconnect()
       }
     }, { threshold: 0.4 })

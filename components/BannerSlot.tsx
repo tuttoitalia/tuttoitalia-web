@@ -1,6 +1,7 @@
 'use client'
 
 import { useContext, useEffect, useRef, useState } from 'react'
+import { contaImpressione } from '@/lib/banner-impressioni'
 import { usePathname } from 'next/navigation'
 import { HOME_HREF, PUBBLICITA_HREF, langFromPath, type Lang } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO, HOUSE_IN_PAUSA } from '@/lib/banner-placeholder'
@@ -512,7 +513,7 @@ export default function BannerSlot({
     const el = ref.current
     const io = new IntersectionObserver((entries) => {
       if (entries.some(e => e.isIntersecting)) {
-        fetch(`${ADMIN}/api/pubblico/banner?action=impression&id=${banner.id}`, { keepalive: true }).catch(() => {})
+        contaImpressione(banner.id)
         // Pixel del network affiliato: e' un cookie di terzi, quindi parte SOLO se il
         // lettore ha accettato la pubblicita' (localStorage['consenso'] = 'si').
         if (banner.pixel) {

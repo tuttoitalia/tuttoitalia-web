@@ -1,6 +1,7 @@
 'use client'
 
 import { imgProps, precaricaFoto } from '@/lib/img'
+import { contaImpressione } from '@/lib/banner-impressioni'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { pescaBanner } from '@/lib/pesca-banner'
 import { stessoArgomento } from '@/lib/banner-link'
@@ -67,7 +68,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
       const b = pescaBanner(pub.banners)
       if (b) {
         setAd({ b, poi: dest })
-        fetch(`${ADMIN}/api/pubblico/banner?action=impression&id=${b.id}`, { keepalive: true }).catch(() => {})
+        contaImpressione(b.id)
         return
       }
     }
