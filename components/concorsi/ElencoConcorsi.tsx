@@ -213,7 +213,7 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
     const vincitori = vincitoriMostrabili(c.vincitori_pubblici).map(v => v.nome)
     return {
       id: c.id, href: percorsoConc(lang, c.slug), titolo: c.titolo,
-      anno: (c.data_evento || evento?.data || '').slice(0, 4) || null,
+      anno: (c.data_evento || evento?.data || c.data_estrazione || '').slice(0, 4) || null,
       meta: [quando, luogo].filter(Boolean).join(' · '),
       premio: etichettaPremio(c) || '',
       vincitori, etichettaVincitori: `${vincitori.length} ${t.vincitoriN(vincitori.length)}`,
