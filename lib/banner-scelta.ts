@@ -1,6 +1,6 @@
 // Scelta dei banner nel browser (23.11.2026). Prima ogni spazio di ogni pagina vista chiamava
 // l'ad-server del gestionale (my.tuttoitalia.ch/api/pubblico/banner, ~17'000 chiamate al giorno su
-// Vercel). Ora il server Hostpoint copia ogni 2 minuti l'istantanea di tutti i banner attivi in
+// Vercel). Ora il server Hostpoint copia una volta al giorno (e con «Pubblica urgente») l'istantanea di tutti i banner attivi in
 // media.tuttoitalia.ch/ad/banner.json e qui si applica la STESSA logica dell'ad-server
 // (tuttoitalia-platform src/app/api/pubblico/banner/route.ts e i suoi lib: geo-visitatore,
 // banner-pagine, banner-precedenza, banner-italia). Se cambia la logica la', va cambiata anche qui.
@@ -11,7 +11,8 @@ import { posizioneBanner } from '@/lib/residenza'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 const ISTANTANEA = 'https://media.tuttoitalia.ch/ad/banner.json'
-const VECCHIA_MS = 20 * 60_000
+// si pubblica una volta al giorno alle 00:05 (piu' «Pubblica urgente» dalla Mappa banner): oltre 26 ore il cron e' fermo
+const VECCHIA_MS = 26 * 3600_000
 
 type Zona = 'italiana' | 'francese' | 'tedesca'
 type Geo = { modo?: string; paesi?: string[]; zone?: Zona[]; cantoni?: string[]; citta?: string[] }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ogni 2 minuti (crontab): copia l'istantanea dei banner attivi dal gestionale in
+# Ogni giorno alle 00:05 e con «Pubblica urgente» (banner-urgente.sh): copia l'istantanea dei banner attivi dal gestionale in
 # ~/www/media.tuttoitalia.ch/ad/banner.json. Il file si sostituisce solo se la risposta e' valida.
 D=$HOME/www/media.tuttoitalia.ch/ad
 T=$D/.banner.json.tmp
