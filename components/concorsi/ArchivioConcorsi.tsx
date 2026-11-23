@@ -118,7 +118,7 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
     )
   }
 
-  const griglia = 'grid grid-cols-2 auto-rows-[150px] gap-3 sm:grid-cols-3 sm:auto-rows-[170px] lg:grid-cols-4'
+  const griglia = 'grid grid-cols-2 auto-rows-[180px] gap-3 sm:grid-cols-3 sm:auto-rows-[170px] lg:grid-cols-4'
 
   return (
     <div>
@@ -152,10 +152,10 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
       </div>
 
       {!cercando && anni.length > 1 && (
-        <div role="group" aria-label={t.anno} className="mb-2 flex flex-wrap gap-2">
+        <div role="group" aria-label={t.anno} className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {anni.map(a => (
             <button key={a} type="button" aria-pressed={a === anno} onClick={() => setAnno(a)}
-              className={`rounded-full border px-3.5 py-1.5 font-cooper text-[15px] font-bold transition-colors ${a === anno ? 'border-[#161616] bg-[#161616] text-white dark:border-white dark:bg-white dark:text-[#161616]' : 'border-line bg-page text-ink hover:border-ink'}`}>
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 font-cooper text-[15px] font-bold transition-colors ${a === anno ? 'border-[#161616] bg-[#161616] text-white dark:border-white dark:bg-white dark:text-[#161616]' : 'border-line bg-page text-ink hover:border-ink'}`}>
               {a === '~' ? t.senzaData : a}
               <span className="ml-1.5 inline-block rounded-full bg-gradient-to-br from-[#f2c84b] to-[#c98f0e] px-1.5 font-sans text-[11px] font-bold leading-[18px] text-[#241800]">{righe.filter(r => chiave(r) === a).length}</span>
             </button>
