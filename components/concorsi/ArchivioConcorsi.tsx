@@ -53,6 +53,9 @@ const ANNI_VISIBILI = 3
 
 export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[]; lang: LangConc }) {
   const t = T[lang] || T.it
+  // I «Concorso Tuttoitalia» generici senza foto (Cirano, 24.11.2026): contano nei numeri in alto ma non si mostrano
+  const tutteRighe = righe
+  righe = righe.filter(r => !(!r.img && !r.alternativa && /^concorso tuttoitalia$/i.test(r.titolo.trim())))
   const num = (n: number) => n.toLocaleString(LOC[lang] || 'de-CH').replace(/[’']/g, '.')
   const chiave = (r: RigaArchivio) => r.anno || '~'
   const anni = [...new Set(righe.map(chiave))].sort((a, b) => b.localeCompare(a))   // '~' (senza data) in fondo
@@ -76,7 +79,7 @@ export default function ArchivioConcorsi({ righe, lang }: { righe: RigaArchivio[
     biglietti: l.reduce((s, r) => s + r.biglietti, 0),
     vincitori: l.reduce((s, r) => s + r.vincitori.length, 0),
   })
-  const tot = somma(righe)
+  const tot = somma(tutteRighe)
   const numerici = anni.filter(a => a !== '~').map(Number)
   const nAnni = numerici.length ? Math.max(...numerici) - Math.min(...numerici) + 1 : 0
   const iAnno = anni.indexOf(anno)
