@@ -2,6 +2,7 @@
 
 import { pescaBanner } from '@/lib/pesca-banner'
 import { contaImpressione } from '@/lib/banner-impressioni'
+import { bannerSpazio } from '@/lib/banner-scelta'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
@@ -59,8 +60,7 @@ function BackgroundBannerAttivo({ slot }: { slot: string }) {
     if (senzaPubblicita()) return   // membership a pagamento: niente pubblicità
     let alive = true
     const pos = POSIZIONE[slot] ?? (slot.startsWith('articolo') ? 'articolo_background' : slot)
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(pos)}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}`)
-      .then(r => (r.ok ? r.json() : null))
+    bannerSpazio(pos, pathname)
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then((arr: Banner[] | null) => {
         if (alive && Array.isArray(arr) && arr.length) { const b = pescaBanner(arr.filter(x => !stessoArgomento(pathname, x.imageUrl, x.clickUrl))); if (b) setBanner(b) }

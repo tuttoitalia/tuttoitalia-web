@@ -2,6 +2,7 @@
 
 import { imgProps, precaricaFoto } from '@/lib/img'
 import { contaImpressione } from '@/lib/banner-impressioni'
+import { bannerSpazio } from '@/lib/banner-scelta'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { pescaBanner } from '@/lib/pesca-banner'
 import { stessoArgomento } from '@/lib/banner-link'
@@ -49,7 +50,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
     const path = window.location.pathname
     Promise.all([
       fetch(`${ADMIN}/api/pubblico/banner?action=galleria`).then(r => r.json()).catch(() => null),
-      fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=galleria_foto${luogoBanner()}${posizioneBanner()}${paginaBanner(path)}`).then(r => r.json()).catch(() => []),
+      bannerSpazio('galleria_foto', path).catch(() => []),
     ]).then(([g, arr]) => {
       const banners = (Array.isArray(arr) ? arr as BannerGalleria[] : []).filter(b => b?.imageUrl && !stessoArgomento(path, b.imageUrl, b.clickUrl, b.cliente))
       setPub({ ogni: Math.max(1, Number(g?.ogni) || 10), banners })

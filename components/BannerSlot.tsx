@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from 'react'
 import { contaImpressione } from '@/lib/banner-impressioni'
+import { bannerSpazio } from '@/lib/banner-scelta'
 import { usePathname } from 'next/navigation'
 import { HOME_HREF, PUBBLICITA_HREF, langFromPath, type Lang } from '@/lib/i18n'
 import { BANNER_SEGNAPOSTO, HOUSE_IN_PAUSA } from '@/lib/banner-placeholder'
@@ -404,8 +405,7 @@ export default function BannerSlot({
     if (paginaFetch.current !== pathname) { paginaFetch.current = pathname; setBanner(null); setDeciso(false) }
     const scadenza = setTimeout(() => { if (alive) setDeciso(true) }, 2500)
     // &pagina=: targeting per pagina e banner fissi decisi nel gestionale (Mappa banner)
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${encodeURIComponent(posizione)}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}${fotoCampagna() ? `&foto=${fotoCampagna()}` : ''}`)
-      .then(r => (r.ok ? r.json() : null))
+    bannerSpazio(posizione, pathname, fotoCampagna())
       .then(senzaTrattinoDeep) // niente trattino lungo nei testi dei banner
       .then(async (arr: Banner[] | null) => {
         if (!alive) return

@@ -1,0 +1,8 @@
+# Istantanea dei banner (banner.json, copiata ogni 2 minuti da ~/bin/banner-istantanea.sh) e ricevitore
+# delle impressioni. Il sito legge banner.json da www.tuttoitalia.ch: serve CORS, cache corta.
+<IfModule mod_headers.c>
+  <FilesMatch "\.json$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Cache-Control "public, max-age=60"
+  </FilesMatch>
+</IfModule>

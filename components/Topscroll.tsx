@@ -1,5 +1,7 @@
 'use client'
 
+import { bannerSpazio } from '@/lib/banner-scelta'
+import { contaImpressione } from '@/lib/banner-impressioni'
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
@@ -80,8 +82,7 @@ export default function Topscroll() {
 
     let alive = true
     const pos = 'topscroll'
-    fetch(`${ADMIN}/api/pubblico/banner?action=getBanners&position=${pos}${luogoBanner()}${posizioneBanner()}${paginaBanner(pathname)}`)
-      .then(r => (r.ok ? r.json() : null))
+    bannerSpazio(pos, pathname)
       .then(senzaTrattinoDeep)
       .then(async (arr: Banner[] | null) => {
         if (!alive || !Array.isArray(arr) || !arr.length) return
@@ -114,7 +115,7 @@ export default function Topscroll() {
   // Impression quando il banner compare + dissolvenza legata allo scroll (senza re-render)
   useEffect(() => {
     if (!banner) return
-    fetch(`${ADMIN}/api/pubblico/banner?action=impression&id=${banner.id}`, { keepalive: true }).catch(() => {})
+    contaImpressione(banner.id)
     if (banner.pixel) {
       let consenso = false
       try { consenso = localStorage.getItem('consenso') === 'si' } catch { /* privata */ }
