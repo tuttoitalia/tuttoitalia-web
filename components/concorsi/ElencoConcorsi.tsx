@@ -194,6 +194,16 @@ function MosaicoVinti({ tessere, lang }: { tessere: Tessera[]; lang: LangConc })
   )
 }
 
+// Biglietti regalati da un concorso, letti dal premio: «3x2 biglietti» = 6, «2 biglietti» = 2 per vincitore.
+// Senza numero nel premio vale 2 per vincitore (la coppia di biglietti, il premio più comune).
+function contaBiglietti(premio: string, vincitori: number): number {
+  const x = premio.match(/(\d+)\s*[x×]\s*(\d+)/i)
+  if (x) return Number(x[1]) * Number(x[2])
+  const n = premio.match(/(\d+)\s*(bigliett|ticket|billet|eintritt|pass)/i)
+  if (n) return Number(n[1]) * Math.max(1, vincitori)
+  return 2 * vincitori
+}
+
 export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
   const t = TP[lang]
   const adesso = new Date()
@@ -216,6 +226,7 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
       anno: (c.data_evento || evento?.data || c.data_estrazione || '').slice(0, 4) || null,
       meta: [quando, luogo].filter(Boolean).join(' · '),
       premio: etichettaPremio(c) || '',
+      biglietti: contaBiglietti(etichettaPremio(c) || '', vincitori.length),
       vincitori, etichettaVincitori: `${vincitori.length} ${t.vincitoriN(vincitori.length)}`,
       img: c.immagine_url, alternativa: evento?.immagine ?? null, larghezza: c.immagine_larghezza ?? null,
     }
