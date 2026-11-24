@@ -134,48 +134,42 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
 
   return (
     <div className="container-tt pt-2 pb-8 sm:pt-3 sm:pb-10 max-w-[1080px]">
-      {/* Apertura bassa (proposta A, 17.11.2026): i posti aperti salgono subito sotto */}
-      <section className="relative overflow-hidden rounded-2xl bg-night text-white px-6 pt-8 pb-16 sm:px-12 sm:pt-12 sm:pb-20">
+      {/* Proposta B (24.11.2026): i posti aperti sono l'apertura stessa, niente occhiello ne' sottotitolo */}
+      <section id="eventi" className="relative overflow-hidden scroll-mt-24 rounded-2xl bg-night text-white px-5 py-7 sm:px-10 sm:py-10">
         <div aria-hidden className="absolute -right-24 -top-24 w-[340px] h-[340px] rounded-full bg-primary/25 blur-3xl" />
-        <div className="relative flex flex-wrap items-end justify-between gap-5">
-          <div className="max-w-[640px]">
-            <div className="font-cooper font-bold uppercase tracking-[.14em] text-[12px] text-[#ff8a8a]">{t.occhiello}</div>
-            <h1 className="font-cooper font-bold text-[32px] sm:text-[48px] leading-[1.05] mt-3">{tv.h1}</h1>
-            <p className="text-[16px] sm:text-[18px] text-white/85 mt-3">{tv.sotto(ore)}</p>
-          </div>
+        <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <h1 className="font-cooper font-bold text-[28px] sm:text-[42px] leading-[1.08] max-w-[720px]">{tv.h1}</h1>
           {!membro && (
             <button type="button" className="rounded-full border border-white/60 text-white font-cooper font-semibold text-[15px] px-5 py-2.5 hover:bg-white/10" onClick={() => accedi('login')}>{t.hoAccount}</button>
           )}
         </div>
-      </section>
-
-      {/* Posti aperti: il riquadro sale sopra l'apertura, e' la prima cosa che si vede */}
-      <section id="eventi" className="relative -mt-10 mx-2 sm:mx-6 scroll-mt-24 rounded-[20px] border border-line bg-card p-4 sm:p-5 shadow-[0_20px_40px_-26px_rgba(0,0,0,.35)]">
-        <div className="flex items-center gap-2.5 mb-3.5">
-          <span aria-hidden className="w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_0_4px_rgba(195,13,13,.15)]" />
-          <h2 className="font-sans font-extrabold text-ink text-[19px] sm:text-[21px] tracking-[-.02em]">{tv.postiAperti}</h2>
-          {dati && dati.eventi.length > 0 && (() => {
-            const conNumero = dati.eventi.filter(e => e.staff_numero)
-            const posti = conNumero.length === dati.eventi.length ? conNumero.reduce((x, e) => x + Math.max(0, (e.staff_numero || 0) - (e.staff_occupati || 0)), 0) : null
-            return <span className="ml-auto text-[13.5px] text-corpo">{tv.riepilogo(dati.eventi.length, posti)}</span>
-          })()}
+        {dati && dati.eventi.length > 0 && (() => {
+          const conNumero = dati.eventi.filter(e => e.staff_numero)
+          const posti = conNumero.length === dati.eventi.length ? conNumero.reduce((x, e) => x + Math.max(0, (e.staff_numero || 0) - (e.staff_occupati || 0)), 0) : null
+          return (
+            <div className="relative mt-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[13.5px] font-semibold">
+              <span aria-hidden className="w-2 h-2 rounded-full bg-[#ff8a8a]" />{tv.riepilogo(dati.eventi.length, posti)}
+            </div>
+          )
+        })()}
+        <div className="relative mt-5">
+          {errore && <p className="mb-3 text-[#ffb4b4]">{errore}</p>}
+          {!dati ? <p className="text-white/80">…</p>
+            : dati.eventi.length === 0 ? (
+              <div className="rounded-[16px] border border-white/15 bg-white/[.07] p-5 flex flex-wrap items-center justify-between gap-3">
+                <div><div className="font-sans font-extrabold text-[17px]">{tv.nessunPosto}</div><p className="text-white/80 text-[15px] mt-0.5">{tv.nessunPostoSotto}</p></div>
+                {!membro && <button type="button" className={bottone} onClick={() => accedi('registra')}>{tv.registrati}</button>}
+              </div>
+            ) : (
+              <div className={`grid gap-2.5 ${dati.eventi.length > 2 ? 'lg:grid-cols-2' : ''}`}>
+                {dati.eventi.map(e => (
+                  <PostoAperto key={e.id} t={t} tv={tv} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli}
+                    gia={candidature.find(c => c.event_id === e.id && c.stato !== 'ritirata')}
+                    onCandidati={() => candidati(e.id)} />
+                ))}
+              </div>
+            )}
         </div>
-        {errore && <p className="mb-3 text-red-600">{errore}</p>}
-        {!dati ? <p className="text-corpo">…</p>
-          : dati.eventi.length === 0 ? (
-            <div className="rounded-[16px] bg-line/40 p-5 flex flex-wrap items-center justify-between gap-3">
-              <div><div className="font-sans font-extrabold text-ink text-[17px]">{tv.nessunPosto}</div><p className="text-corpo text-[15px] mt-0.5">{tv.nessunPostoSotto}</p></div>
-              {!membro && <button type="button" className={bottone} onClick={() => accedi('registra')}>{tv.registrati}</button>}
-            </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {dati.eventi.map(e => (
-                <PostoAperto key={e.id} t={t} tv={tv} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli}
-                  gia={candidature.find(c => c.event_id === e.id && c.stato !== 'ritirata')}
-                  onCandidati={() => candidati(e.id)} />
-              ))}
-            </div>
-          )}
       </section>
 
       {/* Area personale: profilo, biglietti omaggio e candidature di chi ha l'account */}
@@ -396,31 +390,23 @@ function PostoAperto({ t, tv, STATO, ruoloL, ev, ruoli, gia, onCandidati }: {
   const liberi = Math.max(0, totale - (ev.staff_occupati || 0))
   const pieno = totale > 0 && liberi === 0
   return (
-    <div className="rounded-[16px] border border-line bg-card p-3 flex flex-col gap-2.5 hover:border-ink/40 transition-colors">
-      <div className="flex gap-3">
-        {ev.poster_url
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={imgW(ev.poster_url, 240)} alt="" loading="lazy" className="w-[64px] h-[80px] object-cover rounded-[10px] shrink-0" />
-          : <span aria-hidden className="w-[64px] h-[80px] rounded-[10px] shrink-0 bg-night" />}
-        <div className="min-w-0">
-          <div className="font-sans font-extrabold text-ink text-[17px] leading-tight tracking-[-.01em]">{ev.title}</div>
-          <div className="text-corpo text-[13.5px] mt-0.5">{quando(ev)}</div>
-          <div className="text-corpo text-[13.5px]">{dove(ev)}</div>
+    <div className="rounded-[16px] border border-white/15 bg-white/[.07] p-3 flex flex-wrap sm:flex-nowrap items-center gap-3 hover:bg-white/[.11] transition-colors">
+      {ev.poster_url
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={imgW(ev.poster_url, 240)} alt="" loading="lazy" className="w-[56px] h-[70px] object-cover rounded-[10px] shrink-0" />
+        : <span aria-hidden className="w-[56px] h-[70px] rounded-[10px] shrink-0 bg-white/10" />}
+      <div className="min-w-0 flex-1">
+        <div className="font-sans font-extrabold text-[17px] leading-tight tracking-[-.01em]">{ev.title}</div>
+        <div className="text-white/80 text-[13.5px] mt-0.5">{quando(ev)} · {dove(ev)}</div>
+        <div className="flex flex-wrap gap-1.5 mt-1.5">
+          {ruoli.slice(0, 3).map(r => <span key={r} className="rounded-full bg-white/10 border border-white/15 px-2 py-0.5 text-[12px] font-semibold">{ruoloL(r)}</span>)}
+          {ruoli.length > 3 && <span className="rounded-full bg-white/10 border border-white/15 px-2 py-0.5 text-[12px] font-semibold" title={ruoli.slice(3).map(ruoloL).join(', ')}>+{ruoli.length - 3}</span>}
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        {ruoli.slice(0, 3).map(r => <span key={r} className="rounded-full bg-line/50 px-2.5 py-0.5 text-[12.5px] font-semibold text-ink">{ruoloL(r)}</span>)}
-        {ruoli.length > 3 && <span className="rounded-full bg-line/50 px-2.5 py-0.5 text-[12.5px] font-semibold text-ink" title={ruoli.slice(3).map(ruoloL).join(', ')}>+{ruoli.length - 3}</span>}
-      </div>
-      {totale > 0 && (
-        <div className="h-1.5 rounded-full bg-line overflow-hidden" aria-hidden>
-          <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round((totale - liberi) / totale * 100)}%` }} />
-        </div>
-      )}
-      <div className="mt-auto flex items-center justify-between gap-2.5 pt-0.5">
-        <span className="text-[13px] font-semibold text-ink">{totale > 0 ? (pieno ? tv.completo : tv.liberi(liberi, totale)) : tv.ruoliN(ruoli.length)}</span>
-        {gia ? <span className="text-[13px] font-semibold text-ink text-right">{STATO[gia.stato] ?? gia.stato}</span>
-          : !pieno && <button type="button" className="inline-flex items-center justify-center h-[38px] rounded-full bg-primary text-white font-sans font-bold text-[14px] px-4 hover:brightness-95 shrink-0" onClick={onCandidati}>{t.candidati}</button>}
+      <div className="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+        <span className={`text-[13px] font-bold whitespace-nowrap ${pieno ? 'text-white/70' : 'text-[#ff8a8a]'}`}>{totale > 0 ? (pieno ? tv.completo : tv.liberi(liberi, totale)) : tv.ruoliN(ruoli.length)}</span>
+        {gia ? <span className="text-[13px] font-semibold text-right">{STATO[gia.stato] ?? gia.stato}</span>
+          : !pieno && <button type="button" className="inline-flex items-center justify-center h-[38px] rounded-full bg-primary text-white font-sans font-bold text-[14px] px-4 hover:brightness-110 shrink-0" onClick={onCandidati}>{t.candidati}</button>}
       </div>
     </div>
   )
