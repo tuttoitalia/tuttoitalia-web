@@ -12,6 +12,7 @@ import ContoRovescia from './ContoRovescia'
 import PuoiPartecipareTra from './PuoiPartecipareTra'
 import InArrivoCompatto, { type VoceArrivo } from './InArrivoCompatto'
 import { imgW } from '@/lib/img'
+import { tuttiEventi } from '@/lib/eventi'
 import { AzioniTestata, IstruzioniConcorsi } from './InvitoAccount'
 import type { ConcorsoPubblico } from './tipi'
 import type { FaseConcorso, EventoCollegato } from '@/lib/concorsi'
@@ -42,11 +43,11 @@ export function metadataElencoConcorsi(lang: LangConc): Metadata {
 
 // Versione «premium» (scelta da Cirano il 23.10.2026): di giorno carta chiara e oro, nera con la luna accesa: testata scura, concorso in corso con la
 // locandina in cornice d'oro su fondo sfocato e conto alla rovescia, subito sotto il mosaico «Chi ha gia' vinto».
-const PREM: Record<LangConc, { arrivoK: string; arrivo: string; arrivoSub: string; presto: string; ricordami: string; scheda: string; aprono: string; kicker: string; h1a: string; h1b: string; h1bPremio: string; chiVinto: string; chiVintoSub: string; archivio: string; partecipa: string }> = {
-  it: { arrivoK: 'Prossimamente', arrivo: 'In arrivo', arrivoSub: 'Concorsi già in calendario. Le iscrizioni non sono ancora aperte: segnati la data.', presto: 'Presto', ricordami: 'Ricordamelo nel calendario', scheda: 'Scheda dell’evento', aprono: 'Le iscrizioni aprono tra', kicker: 'Concorsi tuttoItalia', h1a: 'Vinci il tuo', h1b: 'prossimo concerto', h1bPremio: 'prossimo premio', chiVinto: 'Chi ha già vinto', chiVintoSub: 'Biglietti regalati ai nostri lettori per i grandi concerti e spettacoli italiani in Svizzera.', archivio: 'Tutto l\'archivio', partecipa: 'Partecipa gratis' },
-  de: { arrivoK: 'Demnächst', arrivo: 'Bald verfügbar', arrivoSub: 'Wettbewerbe, die schon geplant sind. Die Teilnahme ist noch nicht offen: Merk dir das Datum.', presto: 'Bald', ricordami: 'Im Kalender eintragen', scheda: 'Zum Event', aprono: 'Die Teilnahme öffnet in', kicker: 'Wettbewerbe tuttoItalia', h1a: 'Gewinne deinen', h1b: 'nächstes Konzert', h1bPremio: 'nächsten Preis', chiVinto: 'Wer schon gewonnen hat', chiVintoSub: 'Tickets, die wir unseren Lesern für grosse italienische Konzerte und Shows in der Schweiz geschenkt haben.', archivio: 'Ganzes Archiv', partecipa: 'Gratis mitmachen' },
-  fr: { arrivoK: 'Prochainement', arrivo: 'Bientôt', arrivoSub: 'Des concours déjà au programme. Les inscriptions ne sont pas encore ouvertes : note la date.', presto: 'Bientôt', ricordami: 'Ajouter au calendrier', scheda: 'Voir l’événement', aprono: 'Les inscriptions ouvrent dans', kicker: 'Concours tuttoItalia', h1a: 'Gagne ton', h1b: 'prochain concert', h1bPremio: 'prochain prix', chiVinto: 'Ils ont déjà gagné', chiVintoSub: 'Des billets offerts à nos lecteurs pour les grands concerts et spectacles italiens en Suisse.', archivio: 'Toutes les archives', partecipa: 'Participer gratuitement' },
-  en: { arrivoK: 'Coming soon', arrivo: 'Coming up', arrivoSub: 'Contests already on the calendar. Entries are not open yet: save the date.', presto: 'Soon', ricordami: 'Add to my calendar', scheda: 'Event page', aprono: 'Entries open in', kicker: 'tuttoItalia contests', h1a: 'Win your', h1b: 'next concert', h1bPremio: 'next prize', chiVinto: 'Who has already won', chiVintoSub: 'Tickets we gave to our readers for major Italian concerts and shows in Switzerland.', archivio: 'Full archive', partecipa: 'Enter for free' },
+const PREM: Record<LangConc, { arrivoK: string; arrivo: string; arrivoSub: string; presto: string; ricordami: string; scheda: string; aprono: string; kicker: string; h1a: string; h1b: string; h1bPremio: string; chiVinto: string; chiVintoSub: string; archivio: string; partecipa: string; progK: string; prog: string; progSub: string; inPalio: string }> = {
+  it: { arrivoK: 'Prossimamente', arrivo: 'In arrivo', arrivoSub: 'Concorsi già in calendario. Le iscrizioni non sono ancora aperte: segnati la data.', presto: 'Presto', ricordami: 'Ricordamelo nel calendario', scheda: 'Scheda dell’evento', aprono: 'Le iscrizioni aprono tra', kicker: 'Concorsi tuttoItalia', h1a: 'Vinci il tuo', h1b: 'prossimo concerto', h1bPremio: 'prossimo premio', chiVinto: 'Chi ha già vinto', chiVintoSub: 'Biglietti regalati ai nostri lettori per i grandi concerti e spettacoli italiani in Svizzera.', archivio: 'Tutto l\'archivio', partecipa: 'Partecipa gratis', progK: 'In preparazione', prog: 'Concorsi in programma', progSub: 'I prossimi biglietti in palio sono già nelle nostre mani. Questi concerti avranno presto il loro concorso.', inPalio: 'Biglietti in palio' },
+  de: { arrivoK: 'Demnächst', arrivo: 'Bald verfügbar', arrivoSub: 'Wettbewerbe, die schon geplant sind. Die Teilnahme ist noch nicht offen: Merk dir das Datum.', presto: 'Bald', ricordami: 'Im Kalender eintragen', scheda: 'Zum Event', aprono: 'Die Teilnahme öffnet in', kicker: 'Wettbewerbe tuttoItalia', h1a: 'Gewinne deinen', h1b: 'nächstes Konzert', h1bPremio: 'nächsten Preis', chiVinto: 'Wer schon gewonnen hat', chiVintoSub: 'Tickets, die wir unseren Lesern für grosse italienische Konzerte und Shows in der Schweiz geschenkt haben.', archivio: 'Ganzes Archiv', partecipa: 'Gratis mitmachen', progK: 'In Vorbereitung', prog: 'Geplante Wettbewerbe', progSub: 'Die nächsten Tickets zum Gewinnen haben wir schon. Für diese Konzerte gibt es bald einen Wettbewerb.', inPalio: 'Tickets zu gewinnen' },
+  fr: { arrivoK: 'Prochainement', arrivo: 'Bientôt', arrivoSub: 'Des concours déjà au programme. Les inscriptions ne sont pas encore ouvertes : note la date.', presto: 'Bientôt', ricordami: 'Ajouter au calendrier', scheda: 'Voir l’événement', aprono: 'Les inscriptions ouvrent dans', kicker: 'Concours tuttoItalia', h1a: 'Gagne ton', h1b: 'prochain concert', h1bPremio: 'prochain prix', chiVinto: 'Ils ont déjà gagné', chiVintoSub: 'Des billets offerts à nos lecteurs pour les grands concerts et spectacles italiens en Suisse.', archivio: 'Toutes les archives', partecipa: 'Participer gratuitement', progK: 'En préparation', prog: 'Concours au programme', progSub: 'Les prochains billets à gagner sont déjà entre nos mains. Ces concerts auront bientôt leur concours.', inPalio: 'Billets à gagner' },
+  en: { arrivoK: 'Coming soon', arrivo: 'Coming up', arrivoSub: 'Contests already on the calendar. Entries are not open yet: save the date.', presto: 'Soon', ricordami: 'Add to my calendar', scheda: 'Event page', aprono: 'Entries open in', kicker: 'tuttoItalia contests', h1a: 'Win your', h1b: 'next concert', h1bPremio: 'next prize', chiVinto: 'Who has already won', chiVintoSub: 'Tickets we gave to our readers for major Italian concerts and shows in Switzerland.', archivio: 'Full archive', partecipa: 'Enter for free', progK: 'In the works', prog: 'Upcoming contests', progSub: 'We already have the next tickets to give away. These concerts will soon have their own contest.', inPalio: 'Tickets to win' },
 }
 
 function CardInEvidenza({ c, fase, evento, lang }: { c: ConcorsoPubblico; fase: FaseConcorso; evento: EventoCollegato | null; lang: LangConc }) {
@@ -213,6 +214,15 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
   const inArrivo = tuttiAttivi.filter(c => faseConcorso(c, adesso) === 'non_ancora')
     .sort((a, b) => (Date.parse(a.data_inizio || '') || 0) - (Date.parse(b.data_inizio || '') || 0))
   const terminati = concorsiTerminati(adesso)
+  // Eventi futuri con biglietti caricati e ancora senza concorso: «Concorsi in programma», uno per artista
+  const conConcorso = new Set([...tuttiAttivi, ...terminati].map(c => c.evento_id).filter(Boolean))
+  const oggi = adesso.toISOString().slice(0, 10)
+  const inProgramma: { titolo: string; slug: string; image: string | null; citta: string[] }[] = []
+  for (const e of tuttiEventi().filter(e => e.bigliettiCaricati && e.date && e.date >= oggi && !conConcorso.has(e.id)).sort((a, b) => (a.date || '').localeCompare(b.date || ''))) {
+    const g = inProgramma.find(x => x.titolo.toLowerCase() === e.title.toLowerCase())
+    if (g) { if (e.city && !g.citta.includes(e.city)) g.citta.push(e.city); if (!g.image) g.image = e.image }
+    else inProgramma.push({ titolo: e.title, slug: e.slug, image: e.image, citta: e.city ? [e.city] : [] })
+  }
   const svolti = riepilogoSvolti(adesso)
   const tr = (c: Parameters<typeof concorsoInLingua>[0]) => concorsoInLingua(c, lang)
   // Archivio compatto: una riga per concorso (vedi ArchivioConcorsi.tsx)
@@ -309,6 +319,33 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
                   {inArrivo.map(c => <CardInArrivo key={c.id} c={tr(c)} evento={eventoDelConcorso(c, lang)} lang={lang} />)}
                 </div>
               )}
+            </section>
+          )}
+
+          {inProgramma.length > 0 && (
+            <section aria-labelledby="conc-programma" className="mt-12">
+              <p className="font-cooper text-[15px] font-bold uppercase tracking-[.04em] text-[#8a6400] dark:text-[#f2c84b]">★ {P.progK}</p>
+              <h2 id="conc-programma" className="mt-1.5 font-cooper text-[38px] font-bold uppercase leading-[.92] text-[#131313] dark:text-white sm:text-[56px]">{P.prog}</h2>
+              <p className="mb-6 mt-2 max-w-[620px] font-sans text-[16px] leading-6 text-[#4a4538] dark:text-[#cfc8b6]">{P.progSub}</p>
+              <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(230px,1fr))' }}>
+                {inProgramma.map(g => (
+                  <Link key={g.titolo} href={`${PREFISSO_EVENTI[lang]}/eventi/${g.slug}`} className="group flex flex-col overflow-hidden rounded-[18px] border border-[#e6dcc4] bg-[#fffdf8] shadow-[0_18px_40px_-20px_rgba(60,40,0,.35)] dark:border-[#3a3220] dark:bg-[#17150f]">
+                    <div className="relative bg-[linear-gradient(180deg,#2a2112,#0f0c07)] p-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {g.image ? <img src={imgW(g.image, 480)} alt={g.titolo} loading="lazy" className="aspect-[4/5] w-full rounded-[10px] object-cover outline outline-[1.5px] -outline-offset-[1.5px] outline-[#d9a520]/80 transition group-hover:brightness-105" />
+                        : <div className="aspect-[4/5] w-full rounded-[10px] outline outline-[1.5px] -outline-offset-[1.5px] outline-[#d9a520]/80" />}
+                      <span className="absolute left-5 top-5 inline-flex items-center gap-1.5 rounded-full border border-[#f2c84b]/50 bg-[#0f0c07]/80 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-[.08em] text-[#f2c84b] backdrop-blur">
+                        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>{P.presto}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-2 px-4 pb-[18px] pt-4">
+                      <h3 className="font-cooper text-[20px] font-bold uppercase leading-none text-[#131313] dark:text-white">{g.titolo}</h3>
+                      <div className="flex flex-wrap gap-1.5">{g.citta.map(c => <span key={c} className="rounded-full border border-[#e6dcc4] px-2.5 py-1 text-[12px] font-semibold text-[#4a4538] dark:border-[#3a3220] dark:text-[#cfc8b6]">{c}</span>)}</div>
+                      <span className="text-[13px] font-semibold text-[#8a6400] dark:text-[#f2c84b]">{P.inPalio}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </section>
           )}
 

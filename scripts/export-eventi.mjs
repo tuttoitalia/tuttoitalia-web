@@ -580,10 +580,17 @@ try {
     const r = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'}/api/pubblico/eventi-segnalatori`, { signal: AbortSignal.timeout(15000) })
     if (r.ok) segnDopo = await r.json()
   } catch { /* senza segnalatori */ }
+  // Eventi con biglietti caricati: sul sito «Concorsi in programma» (Cirano, 24.11.2026)
+  let conBiglietti = new Set()
+  try {
+    const r = await fetch(`${process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'}/api/pubblico/eventi-biglietti`, { signal: AbortSignal.timeout(15000) })
+    if (r.ok) conBiglietti = new Set(await r.json())
+  } catch { /* senza */ }
   const grezzi = [...rawFuturi, ...rawPassati]
     .filter(r => r.title && r.date)          // servono almeno titolo e data
     .map(r => toEvento(r))
     .map(e => ({ ...e, breve: lunghezzaTesto(e.description) < SOGLIA_ARCHIVIO, ...(posFoto[e.id] ? { headerPos: posFoto[e.id] } : {}),
+      ...(conBiglietti.has(e.id) ? { bigliettiCaricati: true } : {}),
       ...(visib[e.id]?.sempre ? { sempreVisibile: true } : {}),
       ...(Array.isArray(segnDopo[e.id]) && segnDopo[e.id].length ? { segnalatiDopo: segnDopo[e.id] } : {}),
       ...(Array.isArray(visib[e.id]?.categorie) && visib[e.id].categorie.length ? { categorieExtra: visib[e.id].categorie } : {}) }))
