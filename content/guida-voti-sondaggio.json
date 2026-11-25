@@ -17,42 +17,63 @@
    "nome": "Santa Lucia",
    "citta": "Zurigo",
    "voti": 17,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-molino",
    "nome": "Molino",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 15,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Limmatquai 16",
+   "cap": "8001",
+   "lat": 47.3713,
+   "lon": 8.5437,
+   "sito": "https://www.molino.ch"
   },
   {
    "chiave": "lettori-zurigo-al-ventuno",
    "nome": "Al Ventuno",
    "citta": "Zurigo",
    "voti": 14,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-meilen-napule",
    "nome": "Napulè",
    "citta": "Meilen",
    "voti": 11,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.27,
+   "lon": 8.643,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-san-gennaro",
    "nome": "San Gennaro",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 9,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Bahnhofquai 15",
+   "cap": "8001",
+   "lat": 47.3772,
+   "lon": 8.542
   },
   {
    "chiave": "lettori-zurigo-don-leone",
    "nome": "Don Leone",
    "citta": "Zurigo",
    "voti": 8,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "berna-ristorante-azzurro-terra-e-mare",
@@ -68,70 +89,101 @@
    "nome": "Bindella",
    "citta": "Zurigo",
    "voti": 7,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-na081",
    "nome": "Na081",
    "citta": "Zurigo",
    "voti": 7,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-cantinetta-antinori",
    "nome": "Cantinetta Antinori",
    "citta": "Zurigo",
    "voti": 6,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-berna-luce",
    "nome": "Luce",
    "citta": "Berna",
    "voti": 6,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.948,
+   "lon": 7.4474,
+   "approx": true
   },
   {
    "chiave": "lettori-wohlen-baren",
    "nome": "Bären",
    "citta": "Wohlen",
    "voti": 5,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.351,
+   "lon": 8.278,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-da-michelangelo",
    "nome": "Da Michelangelo",
    "citta": "Zurigo",
    "voti": 5,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-doppio-gusto",
    "nome": "Doppio Gusto",
-   "citta": null,
+   "citta": "Pfäffikon",
    "voti": 5,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.367,
+   "lon": 8.782,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-taverne-da-angelo",
    "nome": "Taverne da Angelo",
    "citta": "Zurigo",
    "voti": 5,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-bianchi",
    "nome": "Bianchi",
    "citta": "Zurigo",
    "voti": 4,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-brera",
    "nome": "Brera",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 4,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Kanzleistrasse 126",
+   "cap": "8004",
+   "lat": 47.3778,
+   "lon": 8.5245
   },
   {
    "chiave": "berna-casa-d-italia",
@@ -147,28 +199,40 @@
    "nome": "Fiorello",
    "citta": "Erlenbach",
    "voti": 4,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.305,
+   "lon": 8.59,
+   "approx": true
   },
   {
    "chiave": "lettori-basilea-little-italy",
    "nome": "Little Italy",
    "citta": "Basilea",
    "voti": 4,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.5596,
+   "lon": 7.5886,
+   "approx": true
   },
   {
    "chiave": "lettori-rumlang-sorriso",
    "nome": "Sorriso",
    "citta": "Rümlang",
    "voti": 4,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.45,
+   "lon": 8.53,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-al-forno",
    "nome": "Al Forno",
    "citta": "Zurigo",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "losanna-amici",
@@ -184,119 +248,174 @@
    "nome": "Arcade",
    "citta": "Zurigo",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-thun-beau-rivage",
    "nome": "Beau Rivage",
    "citta": "Thun",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.758,
+   "lon": 7.628,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-caruso",
    "nome": "Caruso",
-   "citta": null,
+   "citta": "Winterthur",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4988,
+   "lon": 8.7237,
+   "approx": true
   },
   {
    "chiave": "lettori-glattpark-casa-cosi",
    "nome": "Casa Così",
-   "citta": "Glattpark",
+   "citta": "Opfikon",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.418,
+   "lon": 8.56,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-chianalea",
    "nome": "Chianalea",
    "citta": "Zurigo",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-conti",
    "nome": "Conti",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Dufourstrasse 1",
+   "cap": "8008",
+   "lat": 47.3655,
+   "lon": 8.5466
   },
   {
    "chiave": "lettori-zurigo-da-biagio",
    "nome": "Da Biagio",
    "citta": "Zurigo",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-da-cono",
    "nome": "Da Cono",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Badenerstrasse 526",
+   "cap": "8048",
+   "lat": 47.3866,
+   "lon": 8.4902
   },
   {
    "chiave": "lettori-svizzera-dolce-vita",
    "nome": "Dolce Vita",
-   "citta": null,
+   "citta": "Wil",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.461,
+   "lon": 9.045,
+   "approx": true
   },
   {
    "chiave": "lettori-winterthur-il-castello",
    "nome": "Il Castello",
    "citta": "Winterthur",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4988,
+   "lon": 8.7237,
+   "approx": true
   },
   {
    "chiave": "lettori-ginevra-il-tortellino",
    "nome": "Il Tortellino",
    "citta": "Ginevra",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-italia",
    "nome": "Italia",
    "citta": "Zurigo",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-basilea-l-ambasciatore",
    "nome": "L'Ambasciatore",
    "citta": "Basilea",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.5596,
+   "lon": 7.5886,
+   "approx": true
   },
   {
    "chiave": "lettori-lucerna-la-cucina",
    "nome": "La Cucina",
    "citta": "Lucerna",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.0502,
+   "lon": 8.3093,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-qualita",
    "nome": "La Qualità",
-   "citta": null,
+   "citta": "Schlieren",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Engstringerstrasse 5",
+   "cap": "8952",
+   "lat": 47.3965,
+   "lon": 8.447
   },
   {
    "chiave": "lettori-svizzera-piu",
    "nome": "Più",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Hardstrasse 259",
+   "cap": "8005",
+   "lat": 47.3899,
+   "lon": 8.517
   },
   {
    "chiave": "lettori-schmiedrued-sternen",
    "nome": "Sternen",
    "citta": "Schmiedrued",
    "voti": 3,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.27,
+   "lon": 8.11,
+   "approx": true
   },
   {
    "chiave": "zurigo-accademia-del-gusto",
@@ -310,16 +429,23 @@
   {
    "chiave": "lettori-svizzera-antichi-sapori",
    "nome": "Antichi Sapori",
-   "citta": null,
+   "citta": "Basilea",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Sattelgasse 3",
+   "cap": "4051",
+   "lat": 47.5594,
+   "lon": 7.5875
   },
   {
    "chiave": "lettori-jegenstorf-apulia",
    "nome": "Apulia",
    "citta": "Jegenstorf",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.048,
+   "lon": 7.508,
+   "approx": true
   },
   {
    "chiave": "basilea-artigiano-cafe",
@@ -335,21 +461,30 @@
    "nome": "Bacco",
    "citta": "Arth",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.064,
+   "lon": 8.523,
+   "approx": true
   },
   {
    "chiave": "lettori-dubendorf-calapu",
    "nome": "CalaPu'",
    "citta": "Dübendorf",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.397,
+   "lon": 8.618,
+   "approx": true
   },
   {
    "chiave": "lettori-minusio-centrale",
    "nome": "Centrale",
    "citta": "Minusio",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.178,
+   "lon": 8.815,
+   "approx": true
   },
   {
    "chiave": "basilea-chez-donati",
@@ -390,30 +525,45 @@
   {
    "chiave": "lettori-svizzera-da-enzo",
    "nome": "Da Enzo",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Schauenbergstrasse 8",
+   "cap": "8046",
+   "lat": 47.418,
+   "lon": 8.507
   },
   {
    "chiave": "lettori-wettingen-da-luigi",
    "nome": "Da Luigi",
    "citta": "Wettingen",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.466,
+   "lon": 8.317,
+   "approx": true
   },
   {
    "chiave": "lettori-berna-da-rina",
    "nome": "Da Rina",
    "citta": "Berna",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.948,
+   "lon": 7.4474,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-dieci",
    "nome": "Dieci",
-   "citta": null,
+   "citta": "Rapperswil-Jona",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Fischmarktplatz 1",
+   "cap": "8640",
+   "lat": 47.2266,
+   "lon": 8.816,
+   "sito": "https://www.dieci.ch"
   },
   {
    "chiave": "basilea-fiorentina",
@@ -429,77 +579,113 @@
    "nome": "Grissino",
    "citta": "Berna",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.948,
+   "lon": 7.4474,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-honggerhof",
    "nome": "Honggerhof",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-destino",
    "nome": "Il Destino",
-   "citta": null,
+   "citta": "Vernier",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.204,
+   "lon": 6.096,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-il-giglio",
    "nome": "Il Giglio",
    "citta": "Zurigo",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-horgen-il-lazzarone",
    "nome": "Il Lazzarone",
    "citta": "Horgen",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.26,
+   "lon": 8.598,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-bestia",
    "nome": "La Bestia",
-   "citta": null,
+   "citta": "Lucerna",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Frankenstrasse 6a",
+   "cap": "6003",
+   "lat": 47.048,
+   "lon": 8.305
   },
   {
    "chiave": "lettori-svizzera-la-piazza",
    "nome": "La Piazza",
-   "citta": null,
+   "citta": "Winterthur",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4988,
+   "lon": 8.7237,
+   "approx": true
   },
   {
    "chiave": "lettori-zofingen-la-rocca",
    "nome": "La Rocca",
    "citta": "Zofingen",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.288,
+   "lon": 7.946,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-sila",
    "nome": "La Sila",
-   "citta": null,
+   "citta": "Wil",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "St. Gallerstrasse 70A",
+   "cap": "9500",
+   "lat": 47.463,
+   "lon": 9.056
   },
   {
    "chiave": "lettori-feusisberg-la-vista",
    "nome": "La Vista",
    "citta": "Feusisberg",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.187,
+   "lon": 8.747,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-laghetto",
    "nome": "Laghetto",
-   "citta": null,
+   "citta": "Wil",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Weierstrasse 10",
+   "cap": "9500",
+   "lat": 47.459,
+   "lon": 9.043
   },
   {
    "chiave": "ginevra-luigia-rive-gauche",
@@ -513,492 +699,670 @@
   {
    "chiave": "lettori-svizzera-mamma-leone",
    "nome": "Mamma Leone",
-   "citta": null,
+   "citta": "Lucerna",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Mühlenplatz 12",
+   "cap": "6004",
+   "lat": 47.0525,
+   "lon": 8.304
   },
   {
    "chiave": "lettori-svizzera-mamma-lisetta",
    "nome": "Mamma Lisetta",
-   "citta": null,
+   "citta": "Uster",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.348,
+   "lon": 8.718,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-mamma-mia",
    "nome": "Mamma Mia",
-   "citta": null,
+   "citta": "Opfikon",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Giebeleichstrasse 9",
+   "cap": "8152",
+   "lat": 47.428,
+   "lon": 8.565
   },
   {
    "chiave": "lettori-wetzikon-mamma-s",
    "nome": "Mamma's",
    "citta": "Wetzikon",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.326,
+   "lon": 8.798,
+   "approx": true
   },
   {
    "chiave": "lettori-sciaffusa-mondo-caffe",
    "nome": "Mondo Caffè",
    "citta": "Sciaffusa",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.696,
+   "lon": 8.634,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-morgenstern",
    "nome": "Morgenstern",
    "citta": "Zurigo",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-lugano-orologio",
    "nome": "Orologio",
    "citta": "Lugano",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.0037,
+   "lon": 8.9511,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-paparazzi",
    "nome": "Paparazzi",
-   "citta": null,
+   "citta": "Bülach",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Kasernenstrasse 6",
+   "cap": "8180",
+   "lat": 47.519,
+   "lon": 8.54
   },
   {
    "chiave": "lettori-svizzera-pizzeria-del-sole",
    "nome": "Pizzeria del Sole",
-   "citta": null,
+   "citta": "Grono",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.248,
+   "lon": 9.149,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-piu-schiffbau",
    "nome": "Più Schiffbau",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Hardstrasse 259",
+   "cap": "8005",
+   "lat": 47.3899,
+   "lon": 8.517
   },
   {
    "chiave": "lettori-cham-prisma",
    "nome": "Prisma",
    "citta": "Cham",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.182,
+   "lon": 8.463,
+   "approx": true
   },
   {
    "chiave": "lettori-winterthur-pulcinella",
    "nome": "Pulcinella",
    "citta": "Winterthur",
    "voti": 2,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-rist",
-   "nome": "Rist",
-   "citta": null,
-   "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4988,
+   "lon": 8.7237,
+   "approx": true
   },
   {
    "chiave": "lettori-bienne-rusticone",
    "nome": "Rusticone",
    "citta": "Bienne",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1368,
+   "lon": 7.2468,
+   "approx": true
   },
   {
    "chiave": "lettori-wildegg-sale-e-pepe",
    "nome": "Sale e Pepe",
    "citta": "Wildegg",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.417,
+   "lon": 8.165,
+   "approx": true
   },
   {
    "chiave": "lettori-bienne-satriales",
    "nome": "Satriales",
    "citta": "Bienne",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1368,
+   "lon": 7.2468,
+   "approx": true
   },
   {
    "chiave": "lettori-giubiasco-sole",
    "nome": "Sole",
    "citta": "Giubiasco",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.173,
+   "lon": 9.006,
+   "approx": true
   },
   {
    "chiave": "lettori-wetzikon-villa-barone",
    "nome": "Villa Barone",
    "citta": "Wetzikon",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.326,
+   "lon": 8.798,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-vivace",
    "nome": "Vivace",
-   "citta": null,
+   "citta": "Richterswil",
    "voti": 2,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.191,
+   "lon": 8.68,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-4-leoni",
    "nome": "4 Leoni",
-   "citta": null,
+   "citta": "Uster",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.348,
+   "lon": 8.718,
+   "approx": true
   },
   {
    "chiave": "lettori-basilea-acqua",
    "nome": "Acqua",
    "citta": "Basilea",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.5596,
+   "lon": 7.5886,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-acquarello",
    "nome": "Acquarello",
-   "citta": null,
+   "citta": "San Gallo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "approx": true
   },
   {
    "chiave": "lettori-basilea-al-camino",
    "nome": "Al Camino",
    "citta": "Basilea",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.5596,
+   "lon": 7.5886,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-al-faro",
    "nome": "Al Faro",
-   "citta": null,
+   "citta": "Faloppio",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "estero": true
   },
   {
    "chiave": "lettori-bubikon-al-solito-posto",
    "nome": "Al Solito Posto",
    "citta": "Bubikon",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.267,
+   "lon": 8.818,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-al-ventuno-con-gusto",
    "nome": "Al Ventuno Con Gusto",
-   "citta": null,
+   "citta": "Wallisellen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.415,
+   "lon": 8.596,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-ama",
    "nome": "Ama",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-amalfi",
    "nome": "Amalfi",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-amano-a-oberentfwlden",
    "nome": "Amano A Oberentfwlden",
-   "citta": null,
+   "citta": "Oberentfelden",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.357,
+   "lon": 8.047,
+   "approx": true
   },
   {
    "chiave": "lettori-bienne-antica-trattoria-di-pietro-al-pantheon",
    "nome": "Antica Trattoria di Pietro al Pantheon",
    "citta": "Bienne",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1368,
+   "lon": 7.2468,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-antiquario-da-sandro",
    "nome": "Antiquario da Sandro",
-   "citta": null,
+   "citta": "Erlenbach",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.305,
+   "lon": 8.59,
+   "approx": true
   },
   {
    "chiave": "lettori-locarno-approdo",
    "nome": "Approdo",
    "citta": "Locarno",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.17,
+   "lon": 8.7995,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-aquarello",
    "nome": "Aquarello",
-   "citta": null,
+   "citta": "Goldach",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.48,
+   "lon": 9.467,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-arlecchino",
    "nome": "Arlecchino",
-   "citta": null,
+   "citta": "Rothrist",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.305,
+   "lon": 7.883,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-assaggio",
    "nome": "Assaggio",
-   "citta": null,
+   "citta": "Wald",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.276,
+   "lon": 8.914,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-associazione-pugliese-delemont",
    "nome": "Associazione Pugliese Delemont",
-   "citta": null,
+   "citta": "Delémont",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.365,
+   "lon": 7.344,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-aurelio",
    "nome": "Aurelio",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-avenue-8",
    "nome": "Avenue 8",
-   "citta": null,
+   "citta": "Yverdon-les-Bains",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.7785,
+   "lon": 6.641,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-bahnhof-chiasso",
    "nome": "Bahnhof Chiasso",
-   "citta": null,
+   "citta": "Chiasso",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-bar-ristoranti",
-   "nome": "Bar Ristoranti",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 45.833,
+   "lon": 9.031,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-barbar",
    "nome": "Barbar",
-   "citta": null,
+   "citta": "Eschenz",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.648,
+   "lon": 8.874,
+   "approx": true
   },
   {
    "chiave": "lettori-frauenfeld-barbarossa",
    "nome": "Barbarossa",
    "citta": "Frauenfeld",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.558,
+   "lon": 8.898,
+   "approx": true
   },
   {
    "chiave": "lettori-bassersdorf-barone",
    "nome": "Barone",
    "citta": "Bassersdorf",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.443,
+   "lon": 8.628,
+   "approx": true
   },
   {
    "chiave": "lettori-basilea-bella-italia",
    "nome": "Bella Italia",
    "citta": "Basilea",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.5596,
+   "lon": 7.5886,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-bella-vista",
    "nome": "Bella Vista",
-   "citta": null,
+   "citta": "Villmergen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.348,
+   "lon": 8.245,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-bellavista",
    "nome": "Bellavista",
-   "citta": null,
+   "citta": "Villmergen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.348,
+   "lon": 8.245,
+   "approx": true
   },
   {
    "chiave": "lettori-berna-bellavita",
    "nome": "Bellavita",
    "citta": "Berna",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.948,
+   "lon": 7.4474,
+   "approx": true
   },
   {
    "chiave": "lettori-ostermundigen-bellavita",
    "nome": "Bellavita",
    "citta": "Ostermundigen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.956,
+   "lon": 7.487,
+   "approx": true
   },
   {
    "chiave": "lettori-hochdorf-bellini",
    "nome": "Bellini",
    "citta": "Hochdorf",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.168,
+   "lon": 8.292,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-blumenau",
    "nome": "Blumenau",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-gerlafingen-boccia",
    "nome": "Boccia",
    "citta": "Gerlafingen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.17,
+   "lon": 7.573,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-bottega-da-pina",
    "nome": "Bottega da Pina",
-   "citta": null,
+   "citta": "Nürensdorf",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.448,
+   "lon": 8.649,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-bottegone",
    "nome": "Bottegone",
-   "citta": null,
+   "citta": "Brusimpiano",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "estero": true
   },
   {
    "chiave": "lettori-svizzera-bylu",
    "nome": "Bylu",
-   "citta": null,
+   "citta": "Chêne-Bougeries",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.198,
+   "lon": 6.186,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-calia",
    "nome": "Calia",
-   "citta": null,
+   "citta": "Vernier",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.204,
+   "lon": 6.096,
+   "approx": true
   },
   {
    "chiave": "lettori-aarau-capri",
    "nome": "Capri",
    "citta": "Aarau",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3925,
+   "lon": 8.0444,
+   "approx": true
   },
   {
    "chiave": "lettori-winterthur-cardinale",
    "nome": "Cardinale",
    "citta": "Winterthur",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4988,
+   "lon": 8.7237,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-casa-emilia",
    "nome": "Casa Emilia",
-   "citta": null,
+   "citta": "Grono",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.248,
+   "lon": 9.149,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-casa-ferlin",
    "nome": "Casa Ferlin",
-   "citta": null,
+   "citta": "Adliswil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.31,
+   "lon": 8.525,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-casablanca",
    "nome": "Casablanca",
-   "citta": null,
+   "citta": "Bellach",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.213,
+   "lon": 7.499,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-casagrande",
    "nome": "Casagrande",
-   "citta": null,
+   "citta": "Münchwilen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.478,
+   "lon": 8.996,
+   "approx": true
   },
   {
    "chiave": "lettori-steinhausen-centro-gallego",
    "nome": "Centro Gallego",
    "citta": "Steinhausen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.195,
+   "lon": 8.486,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-cicchetteria-da-rosa",
    "nome": "Cicchetteria da Rosa",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-cinque",
    "nome": "Cinque",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-arth-cinquecento",
    "nome": "Cinquecento",
    "citta": "Arth",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.064,
+   "lon": 8.523,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-collinetta",
    "nome": "Collinetta",
-   "citta": null,
+   "citta": "Milano",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "estero": true
   },
   {
    "chiave": "lettori-zugo-colonia-italiana",
    "nome": "Colonia Italiana",
    "citta": "Zugo",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-cooperativa",
-   "nome": "Cooperativa",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1662,
+   "lon": 8.5155,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-corona",
    "nome": "Corona",
-   "citta": null,
+   "citta": "Bellinzona",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.1946,
+   "lon": 9.0244,
+   "approx": true
   },
   {
    "chiave": "lettori-volketswil-costa-viola",
    "nome": "Costa Viola",
    "citta": "Volketswil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.39,
+   "lon": 8.69,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-cucina-e-piu",
@@ -1010,366 +1374,493 @@
   {
    "chiave": "lettori-svizzera-cuor-d-oro",
    "nome": "Cuor D Oro",
-   "citta": null,
+   "citta": "Muttenz",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.523,
+   "lon": 7.645,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-d-octodure",
    "nome": "D Octodure",
-   "citta": null,
+   "citta": "Martigny",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.102,
+   "lon": 7.073,
+   "approx": true
   },
   {
    "chiave": "lettori-stafa-da-antonio",
    "nome": "Da Antonio",
    "citta": "Stäfa",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.24,
+   "lon": 8.723,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-da-cono-il-galatea",
    "nome": "Da Cono il Galatea",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Badenerstrasse 526",
+   "cap": "8048",
+   "lat": 47.3866,
+   "lon": 8.4902
   },
   {
    "chiave": "lettori-soletta-da-daniele",
    "nome": "Da Daniele",
    "citta": "Soletta",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.2088,
+   "lon": 7.5323,
+   "approx": true
   },
   {
    "chiave": "lettori-pfaffikon-da-franco",
    "nome": "Da Franco",
    "citta": "Pfäffikon",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.367,
+   "lon": 8.782,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-da-gianni",
    "nome": "Da Gianni",
-   "citta": null,
+   "citta": "Ennetmoos",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.958,
+   "lon": 8.34,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-da-paolo",
    "nome": "Da Paolo",
-   "citta": null,
+   "citta": "Vernier",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.204,
+   "lon": 6.096,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-da-pippo",
    "nome": "Da Pippo",
-   "citta": null,
+   "citta": "Ennetmoos",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.958,
+   "lon": 8.34,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-da-roberto",
    "nome": "Da Roberto",
-   "citta": null,
+   "citta": "Möhlin",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.559,
+   "lon": 7.844,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-dammati",
    "nome": "Dammati",
-   "citta": null,
+   "citta": "Allschwil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.55,
+   "lon": 7.536,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-de-la-poste",
    "nome": "De la Poste",
-   "citta": null,
+   "citta": "Sion",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.233,
+   "lon": 7.36,
+   "approx": true
   },
   {
    "chiave": "lettori-bienne-de-la-tour",
    "nome": "De la Tour",
    "citta": "Bienne",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1368,
+   "lon": 7.2468,
+   "approx": true
   },
   {
    "chiave": "lettori-san-gallo-diversi",
    "nome": "Diversi",
    "citta": "San Gallo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "approx": true
   },
   {
    "chiave": "lettori-sirnach-dolce-vita",
    "nome": "Dolce Vita",
    "citta": "Sirnach",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.463,
+   "lon": 8.997,
+   "approx": true
   },
   {
    "chiave": "lettori-gossau-dolce-vita",
    "nome": "Dolce Vita",
    "citta": "Gossau",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.416,
+   "lon": 9.254,
+   "approx": true
   },
   {
    "chiave": "lettori-berna-dolce-vita",
    "nome": "Dolce Vita",
    "citta": "Berna",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.948,
+   "lon": 7.4474,
+   "approx": true
   },
   {
    "chiave": "lettori-dornach-dornacherhof",
    "nome": "Dornacherhof",
    "citta": "Dornach",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.48,
+   "lon": 7.617,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-emilia",
    "nome": "Emilia",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-bienne-famiglia-leccese",
    "nome": "Famiglia Leccese",
    "citta": "Bienne",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1368,
+   "lon": 7.2468,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-fini-fini",
    "nome": "Fini Fini",
-   "citta": null,
+   "citta": "Herrliberg",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.29,
+   "lon": 8.615,
+   "approx": true
   },
   {
    "chiave": "lettori-richterswil-freihof",
    "nome": "Freihof",
    "citta": "Richterswil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.206,
+   "lon": 8.707,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-fusio",
    "nome": "Fusio",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-galatea",
    "nome": "Galatea",
-   "citta": null,
+   "citta": "Urdorf",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-gallen",
-   "nome": "Gallen",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.385,
+   "lon": 8.425,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-galleria",
    "nome": "Galleria",
-   "citta": null,
+   "citta": "Lugano",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.011,
+   "lon": 8.967,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-gastro-lowen",
    "nome": "Gastro Lowen",
-   "citta": null,
+   "citta": "Wald",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.265,
+   "lon": 8.93,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-gennaro-pizzeria-napoletana",
    "nome": "Gennaro Pizzeria Napoletana",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-gentile",
    "nome": "Gentile",
-   "citta": null,
+   "citta": "San Gallo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-gerberstube",
    "nome": "Gerberstube",
-   "citta": null,
+   "citta": "Thayngen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.747,
+   "lon": 8.707,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-giardino",
    "nome": "Giardino",
-   "citta": null,
+   "citta": "Bellinzona",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.1946,
+   "lon": 9.0244,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-giugia",
    "nome": "Giugia",
-   "citta": null,
+   "citta": "Opfikon",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-grand",
-   "nome": "Grand",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.418,
+   "lon": 8.56,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-grottino-83",
    "nome": "Grottino 83",
-   "citta": null,
+   "citta": "Oberrieden",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.277,
+   "lon": 8.578,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-i-fratelli-scalea",
    "nome": "I Fratelli Scalea",
-   "citta": null,
+   "citta": "Chêne-Bourg",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.195,
+   "lon": 6.194,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-i-trulli",
    "nome": "I Trulli",
-   "citta": null,
+   "citta": "Ginevra",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-brigante-st",
    "nome": "Il Brigante St",
-   "citta": null,
+   "citta": "San Gallo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-cervo",
    "nome": "Il Cervo",
-   "citta": null,
+   "citta": "Rorbas",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.531,
+   "lon": 8.575,
+   "approx": true
   },
   {
    "chiave": "lettori-lucerna-il-cortile",
    "nome": "Il Cortile",
    "citta": "Lucerna",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.0502,
+   "lon": 8.3093,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-faro",
    "nome": "Il Faro",
-   "citta": null,
+   "citta": "Herrliberg",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.29,
+   "lon": 8.615,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-furetto",
    "nome": "Il Furetto",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-golosone",
    "nome": "Il Golosone",
-   "citta": null,
+   "citta": "Adliswil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.31,
+   "lon": 8.525,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-grano-a-buren",
    "nome": "Il Grano A Buren",
-   "citta": null,
+   "citta": "Büren an der Aare",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.14,
+   "lon": 7.372,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-molo-detligen",
    "nome": "Il Molo Detligen",
-   "citta": null,
+   "citta": "Radelfingen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.001,
+   "lon": 7.278,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-pizza-fit",
    "nome": "Il Pizza Fit",
-   "citta": null,
+   "citta": "Urdorf",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.385,
+   "lon": 8.425,
+   "approx": true
   },
   {
    "chiave": "lettori-ginevra-il-salento",
    "nome": "Il Salento",
    "citta": "Ginevra",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-sole",
    "nome": "Il Sole",
-   "citta": null,
+   "citta": "San Gallo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-il-vesuvio",
    "nome": "Il Vesuvio",
-   "citta": null,
+   "citta": "Rothrist",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-in-ticino",
-   "nome": "In Ticino",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.305,
+   "lon": 7.883,
+   "approx": true
   },
   {
    "chiave": "lettori-horw-insieme",
    "nome": "Insieme",
    "citta": "Horw",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.017,
+   "lon": 8.31,
+   "approx": true
   },
   {
    "chiave": "lettori-uster-kastanie",
    "nome": "Kastanie",
    "citta": "Uster",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.348,
+   "lon": 8.718,
+   "approx": true
   },
   {
    "chiave": "lettori-cham-krone",
    "nome": "Krone",
    "citta": "Cham",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.182,
+   "lon": 8.463,
+   "approx": true
   },
   {
    "chiave": "ginevra-kytaly",
@@ -1383,23 +1874,30 @@
   {
    "chiave": "lettori-svizzera-l-adoro",
    "nome": "L Adoro",
-   "citta": null,
+   "citta": "Rümlang",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.45,
+   "lon": 8.53,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-l-architetto-take-away",
    "nome": "L Architetto Take Away",
-   "citta": null,
+   "citta": "Seregno",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "estero": true
   },
   {
    "chiave": "lettori-brugg-l-ulivo",
    "nome": "L Ulivo",
    "citta": "Brugg",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.481,
+   "lon": 8.208,
+   "approx": true
   },
   {
    "chiave": "losanna-l-accademia",
@@ -1413,191 +1911,262 @@
   {
    "chiave": "lettori-svizzera-la-arena",
    "nome": "La Arena",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-calabria",
    "nome": "La Calabria",
-   "citta": null,
+   "citta": "Chêne-Bourg",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.195,
+   "lon": 6.194,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-caverna",
    "nome": "La Caverna",
-   "citta": null,
+   "citta": "Schöftland",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.305,
+   "lon": 8.05,
+   "approx": true
   },
   {
    "chiave": "lettori-lugano-la-cucina-di-alice",
    "nome": "La Cucina di Alice",
    "citta": "Lugano",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.0037,
+   "lon": 8.9511,
+   "approx": true
   },
   {
    "chiave": "lettori-bulach-la-fenicia",
    "nome": "La Fenicia",
    "citta": "Bülach",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.519,
+   "lon": 8.54,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-fontana",
    "nome": "La Fontana",
-   "citta": null,
+   "citta": "San Gallo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "approx": true
   },
   {
    "chiave": "lettori-ginevra-la-gioconda",
    "nome": "La Gioconda",
    "citta": "Ginevra",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-gondola",
    "nome": "La Gondola",
-   "citta": null,
+   "citta": "Meyrin",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.234,
+   "lon": 6.08,
+   "approx": true
   },
   {
    "chiave": "lettori-yverdon-les-bains-la-grange-da-antonio",
    "nome": "La Grange da Antonio",
    "citta": "Yverdon-les-Bains",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.7785,
+   "lon": 6.641,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-pasta",
    "nome": "La Pasta",
-   "citta": null,
+   "citta": "Regensdorf",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.434,
+   "lon": 8.468,
+   "approx": true
   },
   {
    "chiave": "lettori-coira-la-piazza",
    "nome": "La Piazza",
    "citta": "Coira",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.8508,
+   "lon": 9.532,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-la-piazza",
    "nome": "La Piazza",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-ginevra-la-seppia-bistrot",
    "nome": "La Seppia Bistrot",
    "citta": "Ginevra",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "approx": true
   },
   {
    "chiave": "lettori-therwil-la-stazionetta",
    "nome": "La Stazionetta",
    "citta": "Therwil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.499,
+   "lon": 7.554,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-storia",
    "nome": "La Storia",
-   "citta": null,
+   "citta": "Chêne-Bourg",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.195,
+   "lon": 6.194,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-tavernetta",
    "nome": "La Tavernetta",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-terronia",
    "nome": "La Terronia",
-   "citta": null,
+   "citta": "San Gallo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-la-toscana",
    "nome": "La Toscana",
-   "citta": null,
+   "citta": "Villmergen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.348,
+   "lon": 8.245,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-lago",
    "nome": "Lago",
-   "citta": null,
+   "citta": "Köniz",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-lavorando-nel-nostro-bistrot",
-   "nome": "Lavorando Nel Nostro Bistrot",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.924,
+   "lon": 7.414,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-locali-nella-zona",
    "nome": "Locali Nella Zona",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-locanda-trivisano",
    "nome": "Locanda Trivisano",
-   "citta": null,
+   "citta": "Wil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.461,
+   "lon": 9.045,
+   "approx": true
   },
   {
    "chiave": "lettori-lugano-louis",
    "nome": "Louis",
    "citta": "Lugano",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.0037,
+   "lon": 8.9511,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-luca-2",
    "nome": "Luca 2",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-basilea-luce",
    "nome": "Luce",
    "citta": "Basilea",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.5596,
+   "lon": 7.5886,
+   "approx": true
   },
   {
    "chiave": "lettori-nyon-luigia",
    "nome": "Luigia",
    "citta": "Nyon",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.383,
+   "lon": 6.239,
+   "approx": true
   },
   {
    "chiave": "lettori-lucerna-made-in-sud",
    "nome": "Made In Sud",
    "citta": "Lucerna",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.0502,
+   "lon": 8.3093,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-magd",
@@ -1609,72 +2178,102 @@
   {
    "chiave": "lettori-svizzera-malu",
    "nome": "Malu",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-mamma-rosa",
    "nome": "Mamma Rosa",
-   "citta": null,
+   "citta": "Thayngen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.747,
+   "lon": 8.707,
+   "approx": true
   },
   {
    "chiave": "lettori-coira-mammamia",
    "nome": "Mammamia",
    "citta": "Coira",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.8508,
+   "lon": 9.532,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-mangiobevo",
    "nome": "Mangiobevo",
-   "citta": null,
+   "citta": "Losanna",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.5197,
+   "lon": 6.6323,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-marina",
    "nome": "Marina",
-   "citta": null,
+   "citta": "Wädenswil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.23,
+   "lon": 8.672,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-masi",
    "nome": "Masi",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-hausen-melograno",
    "nome": "Melograno",
-   "citta": "Hausen",
+   "citta": "Hausen am Albis",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.245,
+   "lon": 8.533,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-mercato",
    "nome": "Mercato",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-mo-si",
    "nome": "Mo Si",
-   "citta": null,
+   "citta": "Yverdon-les-Bains",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.7785,
+   "lon": 6.641,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-modomio",
    "nome": "Modomio",
-   "citta": null,
+   "citta": "Lucerna",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.0502,
+   "lon": 8.3093,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-mohnthal",
@@ -1688,28 +2287,44 @@
    "nome": "Molino",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Limmatquai 16",
+   "cap": "8001",
+   "lat": 47.3713,
+   "lon": 8.5437,
+   "sito": "https://www.molino.ch"
   },
   {
    "chiave": "lettori-frauenfeld-molino",
    "nome": "Molino",
-   "citta": "Frauenfeld",
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Limmatquai 16",
+   "cap": "8001",
+   "lat": 47.3713,
+   "lon": 8.5437,
+   "sito": "https://www.molino.ch"
   },
   {
    "chiave": "lettori-zurigo-na-na-081-glattbrugg",
    "nome": "Na Na 081 Glattbrugg",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-nabucco",
    "nome": "Nabucco",
-   "citta": null,
+   "citta": "Hergiswil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.984,
+   "lon": 8.309,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-new-st-louis",
@@ -1721,79 +2336,102 @@
   {
    "chiave": "lettori-jona-nino-pizza",
    "nome": "Nino Pizza",
-   "citta": "Jona",
+   "citta": "Rapperswil-Jona",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-non-ho-mai-mangiato-in-svizzera",
-   "nome": "Non Ho Mai Mangiato In Svizzera",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.229,
+   "lon": 8.834,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-nonna-jo",
    "nome": "Nonna Jo",
-   "citta": null,
+   "citta": "Rothrist",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.305,
+   "lon": 7.883,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-nostrano",
    "nome": "Nostrano",
-   "citta": null,
+   "citta": "Wohlen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.351,
+   "lon": 8.278,
+   "approx": true
   },
   {
    "chiave": "lettori-coira-oldtimer",
    "nome": "Oldtimer",
    "citta": "Coira",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.8508,
+   "lon": 9.532,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-orsini",
    "nome": "Orsini",
-   "citta": null,
+   "citta": "Dübendorf",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.397,
+   "lon": 8.618,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-osteria-belp",
    "nome": "Osteria Belp",
-   "citta": null,
+   "citta": "Belp",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.891,
+   "lon": 7.498,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-osteria-landskron-fluh",
    "nome": "Osteria Landskron Fluh",
-   "citta": null,
+   "citta": "Hofstetten-Flüh",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.484,
+   "lon": 7.513,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-osteria-del-bevitore",
    "nome": "Osteria del Bevitore",
-   "citta": null,
+   "citta": "Dietikon",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.405,
+   "lon": 8.4,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-palazzetto",
    "nome": "Palazzetto",
-   "citta": null,
+   "citta": "Regensdorf",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.434,
+   "lon": 8.468,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-panino-giusto",
    "nome": "Panino Giusto",
-   "citta": null,
+   "citta": "Ginevra",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-pasta-e-piu",
@@ -1805,58 +2443,72 @@
   {
    "chiave": "lettori-svizzera-pentola-d-argento-honggerhof",
    "nome": "Pentola D Argento Honggerhof",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-pepe-rosso",
    "nome": "Pepe Rosso",
-   "citta": null,
+   "citta": "Gränichen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.359,
+   "lon": 8.102,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-peperoncini",
    "nome": "Peperoncini",
-   "citta": null,
+   "citta": "Lucerna",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-per-non-farci-mancare-nulla",
-   "nome": "Per Non Farci Mancare Nulla",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.0502,
+   "lon": 8.3093,
+   "approx": true
   },
   {
    "chiave": "lettori-bienne-pietro-al-pantheon",
    "nome": "Pietro al Pantheon",
    "citta": "Bienne",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1368,
+   "lon": 7.2468,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-pizza-fritta",
    "nome": "Pizza Fritta",
-   "citta": null,
+   "citta": "Pratteln",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.52,
+   "lon": 7.694,
+   "approx": true
   },
   {
    "chiave": "lettori-hinwil-pizza-la-vita",
    "nome": "Pizza la Vita",
    "citta": "Hinwil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.297,
+   "lon": 8.844,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-pizzeria-abc",
    "nome": "Pizzeria Abc",
-   "citta": null,
+   "citta": "Lugano",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.007,
+   "lon": 8.93,
+   "approx": true
   },
   {
    "chiave": "berna-pizzeria-da-nino",
@@ -1872,7 +2524,10 @@
    "nome": "Pizzeria Grundstein Made In Italy",
    "citta": "Flurlingen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.684,
+   "lon": 8.629,
+   "approx": true
   },
   {
    "chiave": "basilea-pizzeria-la-perla",
@@ -1884,46 +2539,54 @@
    "tipo": "pizzerie"
   },
   {
-   "chiave": "lettori-svizzera-pizzerie-italiane",
-   "nome": "Pizzerie Italiane",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
-  },
-  {
    "chiave": "lettori-zugo-platzmuhle",
    "nome": "Platzmuhle",
    "citta": "Zugo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1662,
+   "lon": 8.5155,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-pont-du-rhone",
    "nome": "Pont Du Rhone",
-   "citta": null,
+   "citta": "Ginevra",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-positano",
    "nome": "Positano",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-rank",
    "nome": "Rank",
-   "citta": null,
+   "citta": "San Gallo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.4245,
+   "lon": 9.3767,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-rebstock",
    "nome": "Rebstock",
-   "citta": null,
+   "citta": "Rümlang",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.45,
+   "lon": 8.53,
+   "approx": true
   },
   {
    "chiave": "berna-ristorante-verdi",
@@ -1939,196 +2602,248 @@
    "nome": "Romana",
    "citta": "Sciaffusa",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.696,
+   "lon": 8.634,
+   "approx": true
   },
   {
    "chiave": "lettori-rumlang-romantica",
    "nome": "Romantica",
    "citta": "Rümlang",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.45,
+   "lon": 8.53,
+   "approx": true
   },
   {
    "chiave": "lettori-brugg-rothaus",
    "nome": "Rothaus",
    "citta": "Brugg",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.481,
+   "lon": 8.208,
+   "approx": true
   },
   {
    "chiave": "lettori-burgdorf-salsa",
    "nome": "Salsa",
    "citta": "Burgdorf",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-san",
-   "nome": "San",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.059,
+   "lon": 7.627,
+   "approx": true
   },
   {
    "chiave": "lettori-zugo-san-marco",
    "nome": "San Marco",
    "citta": "Zugo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.1662,
+   "lon": 8.5155,
+   "approx": true
   },
   {
    "chiave": "lettori-ginevra-scaramu",
    "nome": "Scaramu",
    "citta": "Ginevra",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.2044,
+   "lon": 6.1432,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-schutzengasse",
    "nome": "Schutzengasse",
-   "citta": null,
+   "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-sempre",
    "nome": "Sempre",
-   "citta": null,
+   "citta": "Volketswil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.39,
+   "lon": 8.69,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-serpiano",
    "nome": "Serpiano",
-   "citta": null,
+   "citta": "Mendrisio",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-si-ha-poco-tempo-per-andare-altrove",
-   "nome": "Si Ha Poco Tempo Per Andare Altrove",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 45.871,
+   "lon": 8.968,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-sonnenberg",
    "nome": "Sonnenberg",
-   "citta": null,
+   "citta": "Wohlen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.351,
+   "lon": 8.278,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-spaghetti-store",
    "nome": "Spaghetti Store",
-   "citta": null,
+   "citta": "Grono",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.248,
+   "lon": 9.149,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-spiga",
    "nome": "Spiga",
-   "citta": null,
+   "citta": "Münchenstein",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.518,
+   "lon": 7.617,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-steekhaus",
    "nome": "Steekhaus",
-   "citta": null,
+   "citta": "Rafz",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.604,
+   "lon": 8.543,
+   "approx": true
   },
   {
    "chiave": "lettori-therwil-sternen",
    "nome": "Sternen",
    "citta": "Therwil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.499,
+   "lon": 7.554,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-store-l-or-de-naples",
    "nome": "Store L Or De Naples",
-   "citta": null,
+   "citta": "Losanna",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.5197,
+   "lon": 6.6323,
+   "approx": true
   },
   {
    "chiave": "lettori-steinhausen-szenario",
    "nome": "Szenario",
    "citta": "Steinhausen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.195,
+   "lon": 8.486,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-t3e-terre",
    "nome": "T3e Terre",
-   "citta": null,
+   "citta": "Brescia",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "estero": true
   },
   {
    "chiave": "lettori-castione-tenza",
    "nome": "Tenza",
-   "citta": "Castione",
+   "citta": "Arbedo-Castione",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.223,
+   "lon": 9.044,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-tigellabella",
    "nome": "Tigellabella",
-   "citta": null,
+   "citta": "Plan-les-Ouates",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.168,
+   "lon": 6.117,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-toto-la-stella-del-sud",
    "nome": "Toto la Stella del Sud",
-   "citta": null,
+   "citta": "Bellach",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.213,
+   "lon": 7.499,
+   "approx": true
   },
   {
    "chiave": "lettori-zurigo-tutti",
    "nome": "Tutti",
    "citta": "Zurigo",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.3769,
+   "lon": 8.5417,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-vallocaia",
    "nome": "Vallocaia",
-   "citta": null,
+   "citta": "Regensdorf",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.434,
+   "lon": 8.468,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-vecchia-napoli",
    "nome": "Vecchia Napoli",
-   "citta": null,
+   "citta": "La Tour-de-Peilz",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 46.453,
+   "lon": 6.859,
+   "approx": true
   },
   {
    "chiave": "lettori-hinwil-vecchia-posta",
    "nome": "Vecchia Posta",
    "citta": "Hinwil",
    "voti": 1,
-   "in_guida": false
-  },
-  {
-   "chiave": "lettori-svizzera-veramente-in-svizzero-mangio-svizzero",
-   "nome": "Veramente In Svizzero Mangio Svizzero",
-   "citta": null,
-   "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.297,
+   "lon": 8.844,
+   "approx": true
   },
   {
    "chiave": "lettori-waltenschwil-volare",
    "nome": "Volare",
    "citta": "Waltenschwil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.334,
+   "lon": 8.3,
+   "approx": true
   },
   {
    "chiave": "lettori-svizzera-wirtshaus-zur-magd",
@@ -2140,16 +2855,22 @@
   {
    "chiave": "lettori-svizzera-zigerribi",
    "nome": "Zigerribi",
-   "citta": null,
+   "citta": "Oberurnen",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.113,
+   "lon": 9.059,
+   "approx": true
   },
   {
    "chiave": "lettori-oberwil-zur-alte-post",
    "nome": "Zur Alte Post",
    "citta": "Oberwil",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.515,
+   "lon": 7.558,
+   "approx": true
   }
  ]
 }

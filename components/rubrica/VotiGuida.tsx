@@ -193,7 +193,7 @@ export function VotiLocale({ chiave, nome, lang }: { chiave: string; nome: strin
   )
 }
 
-type Riga = { chiave: string; nome: string; citta: string | null; guida: boolean; tipo?: 'ristoranti' | 'pizzerie' }
+type Riga = { chiave: string; nome: string; citta: string | null; indirizzo?: string; guida: boolean; tipo?: 'ristoranti' | 'pizzerie' }
 const NOME_AREA = (area: Citta, lang: Lang) => CITTA.find(c => c.k === area)?.nome[lang] || area
 
 /** Tutti i locali (redazione + segnalati dai lettori) in fila per voti. */
@@ -205,7 +205,7 @@ export function ClassificaLettori({ lang, guida }: { lang: Lang; guida: { area: 
     const medie = v?.medie || {}
     const tutte: Riga[] = [
       ...guida.map(g => ({ chiave: chiaveGuida(g.area, g.nome), nome: g.nome, citta: NOME_AREA(g.area, lang), guida: true, tipo: g.tipo })),
-      ...SEGNALATI.map(s => ({ chiave: s.chiave, nome: s.nome, citta: s.citta, guida: false })),
+      ...SEGNALATI.map(s => ({ chiave: s.chiave, nome: s.nome, citta: s.citta, indirizzo: s.indirizzo, guida: false })),
     ]
     return tutte.map(r => ({ ...r, tot: votiTotali(r.chiave, medie), media: medie[r.chiave]?.stelle ?? null }))
       .filter(r => r.tot > 0 || r.guida)
@@ -235,7 +235,7 @@ export function ClassificaLettori({ lang, guida }: { lang: Lang; guida: { area: 
               <div className="min-w-0 flex-1">
                 <p className="font-cooper text-[19px] font-semibold leading-7 text-ink">{r.nome}</p>
                 <p className="font-sans text-[13px] text-corpo">
-                  {r.citta || t.nessunaCitta}
+                  {r.indirizzo ? `${r.indirizzo}, ${r.citta}` : r.citta || t.nessunaCitta}
                   {' · '}
                   {r.guida
                     ? <span className="font-semibold text-[#0B5A30] dark:text-[#7fd1a2]">tuttoItalia</span>
