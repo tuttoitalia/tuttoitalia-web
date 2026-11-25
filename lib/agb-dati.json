@@ -1,0 +1,990 @@
+{
+ "it": {
+  "titolo": "Condizioni generali (AGB)",
+  "versione": "Versione del 25 novembre 2026",
+  "scarica": "Scarica il PDF",
+  "parteA": "Parte A: condizioni per tutti i servizi",
+  "parteB": "Parte B: Tuttoitalia Provider",
+  "slogan": "90 Rp. al giorno",
+  "contatto": "Contatto",
+  "indietro": "Torna al sito",
+  "pagina": "Pagina",
+  "sez": [
+   [
+    "Ambito",
+    [
+     "Queste condizioni valgono per tutti i servizi che TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (IDI CHE-112.327.968), fornisce ai clienti: campagne pubblicitarie, media partnership, newsletter, contenuti sponsorizzati, servizi di comunicazione, domini, caselle di posta, webhosting e consulenza informatica. Accordi diversi valgono solo se indicati per iscritto nell'offerta o nella conferma d'ordine."
+    ]
+   ],
+   [
+    "Offerta e conclusione del contratto",
+    [
+     "Le nostre offerte sono valide per il periodo indicato, in mancanza di indicazione 7 giorni lavorativi. Il contratto è concluso con la conferma d'ordine firmata oppure con la conferma scritta del cliente, anche per email. Con la conferma il cliente accetta queste condizioni generali, indicate con un link nell'offerta."
+    ]
+   ],
+   [
+    "Prezzi",
+    [
+     "I prezzi sono in franchi svizzeri (CHF). Eventuali imposte sono indicate nell'offerta. La grafica e i materiali della campagna sono forniti dal cliente, salvo accordo diverso. Per ogni banner il cliente indica anche la landing page (indirizzo web di destinazione)."
+    ]
+   ],
+   [
+    "Condizioni di pagamento",
+    [
+     "Per i nuovi clienti è richiesto un anticipo del 50% prima dell'inizio dei lavori. Per i clienti con sede all'estero l'importo totale va pagato prima dell'avvio della campagna. Le fatture sono pagabili entro il termine indicato sulla fattura, di regola 30 giorni netti dalla data della fattura. Il cliente comunica alla conclusione del contratto l'indirizzo di fatturazione e l'indirizzo email a cui inviare le fatture."
+    ]
+   ],
+   [
+    "Ritardo nel pagamento e solleciti",
+    [
+     "Trascorso il termine indicato sulla fattura, il cliente è in mora senza ulteriore avviso.",
+     "Il 1° sollecito è gratuito. Per il 2° sollecito addebitiamo CHF 20.–, per l'ultimo CHF 50.–. Le spese si sommano: con l'ultimo sollecito sono dovuti in tutto CHF 70.–.",
+     "Dal primo giorno di mora può essere addebitato l'interesse legale del 5% annuo (art. 104 CO). Se l'ultimo sollecito resta senza esito, possiamo sospendere le prestazioni e affidare il credito a terzi per l'incasso o avviare l'esecuzione. Le spese esecutive seguono la legge."
+    ]
+   ],
+   [
+    "Rinvii e annullamenti",
+    [
+     "Se un evento o un'uscita al cinema viene rinviata, la campagna viene adattata di comune accordo. L'importo totale è dovuto anche in caso di annullamento dell'evento. Se viene annullato un concerto fatturiamo il valore dei biglietti messi in palio."
+    ]
+   ],
+   [
+    "Responsabilità",
+    [
+     "Il cliente risponde dei contenuti e dei materiali che ci fornisce. Nei limiti consentiti dalla legge escludiamo la responsabilità per danni indiretti, salvo dolo o colpa grave."
+    ]
+   ],
+   [
+    "Diritto applicabile e foro",
+    [
+     "Si applica il diritto svizzero. Foro competente: Zurigo, salvo fori inderogabili. In caso di divergenze tra le lingue fa fede la versione italiana."
+    ]
+   ]
+  ],
+  "tabT": "Scadenze, termini e spese",
+  "tabH": [
+   "Voce",
+   "Termine",
+   "Spese"
+  ],
+  "tab": [
+   [
+    "Validità dell'offerta",
+    "7 giorni lavorativi, salvo altra indicazione",
+    "–"
+   ],
+   [
+    "Anticipo per nuovi clienti",
+    "Prima dell'inizio dei lavori",
+    "50% dell'importo"
+   ],
+   [
+    "Clienti con sede all'estero",
+    "Prima dell'avvio della campagna",
+    "100% dell'importo"
+   ],
+   [
+    "Pagamento della fattura",
+    "Di regola 30 giorni dalla data della fattura",
+    "–"
+   ],
+   [
+    "1° sollecito",
+    "Da 10 giorni dopo la scadenza, pagamento entro 10 giorni",
+    "Gratuito"
+   ],
+   [
+    "2° sollecito",
+    "Da 14 giorni dopo il 1°, pagamento entro 10 giorni",
+    "CHF 20.–"
+   ],
+   [
+    "Ultimo sollecito",
+    "Da 10 giorni dopo il 2°, pagamento entro 5 giorni",
+    "CHF 50.– (in tutto CHF 70.–)"
+   ],
+   [
+    "Interesse di mora",
+    "Dal primo giorno di mora",
+    "5% annuo (art. 104 CO)"
+   ],
+   [
+    "Consulenza Provider",
+    "Secondo le ore effettive",
+    "CHF 180.– all'ora"
+   ],
+   [
+    "Webhosting Provider",
+    "Dopo più di 1 anno di servizio invariato",
+    "CHF 324.– all'anno, 90 Rp. al giorno"
+   ],
+   [
+    "Avviso di passaggio al webhosting",
+    "Almeno 30 giorni prima",
+    "–"
+   ],
+   [
+    "Promemoria della scadenza webhosting",
+    "Almeno 60 giorni prima",
+    "–"
+   ],
+   [
+    "Disdetta del webhosting",
+    "Almeno 30 giorni prima della scadenza",
+    "–"
+   ],
+   [
+    "Sospensione del servizio Provider",
+    "Dopo sollecito senza esito, preavviso di 10 giorni",
+    "–"
+   ],
+   [
+    "Cancellazione dei dati",
+    "Non prima di 30 giorni dalla fine del contratto",
+    "–"
+   ],
+   [
+    "Modifica di prezzi o condizioni Provider",
+    "Almeno 60 giorni prima, disdetta entro 30 giorni",
+    "–"
+   ]
+  ],
+  "prov": [
+   [
+    "Oggetto e conclusione del contratto",
+    [
+     "La parte B vale in aggiunta alla parte A per i servizi che TuttoItalia GmbH offre con il nome Tuttoitalia Provider (di seguito «Provider»). In caso di contraddizione prevale la parte B."
+    ]
+   ],
+   [
+    "Servizi",
+    [
+     "Il Provider offre gestione e parcheggio di domini, attivazione e gestione di caselle di posta, webhosting, migrazioni e consulenza informatica per portare le imprese online.",
+     "Il Provider si avvale di fornitori terzi, in particolare Hostpoint AG per l'infrastruttura. Le loro condizioni si applicano nella misura comunicata al cliente.",
+     "I domini restano del cliente, che deve figurarne come titolare. Per i domini valgono anche le regole del registro competente."
+    ]
+   ],
+   [
+    "Consulenza e messa online",
+    [
+     "Le prestazioni di consulenza, configurazione, migrazione e assistenza costano CHF 180 all'ora, secondo le ore effettive.",
+     "I costi di terzi, come registrazione e rinnovo dei domini, sono fatturati separatamente.",
+     "Su richiesta il Provider stima le ore prima di iniziare e avvisa il cliente se la stima viene superata."
+    ]
+   ],
+   [
+    "Passaggio al webhosting: 90 Rp. al giorno",
+    [
+     "Se un servizio, per esempio una o più caselle di posta, resta attivo e invariato per più di 1 anno dall'attivazione, il contratto si trasforma in un contratto di webhosting a CHF 324 all'anno: 90 Rp. al giorno.",
+     "Il servizio è invariato quando tipo e numero delle prestazioni attive non cambiano. Cambi di password, assistenza e piccoli interventi tecnici non interrompono il periodo.",
+     "Il Provider informa il cliente via e-mail almeno 30 giorni prima del passaggio. Fino alla data del passaggio il cliente può disdire senza costi di webhosting.",
+     "Il prezzo vale per il servizio esistente al momento del passaggio. Le ore di consulenza e i costi dei domini non sono compresi."
+    ]
+   ],
+   [
+    "Prezzi e pagamento",
+    [
+     "Il webhosting è fatturato in anticipo per 12 mesi. Per periodi parziali valgono mesi di 30 giorni a CHF 0.90 al giorno, al massimo CHF 324 all'anno.",
+     "Le fatture, i solleciti e gli interessi seguono la parte A.",
+     "Dopo un sollecito senza esito e un preavviso di 10 giorni il Provider può sospendere il servizio."
+    ]
+   ],
+   [
+    "Durata e disdetta",
+    [
+     "Gli incarichi di consulenza possono essere revocati in ogni momento; le ore già svolte restano dovute.",
+     "Il contratto di webhosting dura 12 mesi e si rinnova di 12 mesi se non è disdetto, anche via e-mail, almeno 30 giorni prima della scadenza. Il Provider ricorda la scadenza via e-mail almeno 60 giorni prima.",
+     "In caso di uscita anticipata il canone resta dovuto fino alla scadenza, dedotti i costi risparmiati. Non si applica un'ulteriore penale.",
+     "Resta riservata la disdetta immediata per motivi gravi e restano riservati i diritti di legge inderogabili."
+    ]
+   ],
+   [
+    "Uscita e trasferimento",
+    [
+     "Il cliente salva la posta e i dati prima della fine del contratto. Su richiesta il Provider assiste il trasferimento a CHF 180 all'ora.",
+     "Il Provider non trattiene i domini del cliente a garanzia di crediti contestati.",
+     "I dati sono cancellati non prima di 30 giorni dalla fine del contratto."
+    ]
+   ],
+   [
+    "Obblighi del cliente",
+    [
+     "Il cliente fornisce dati corretti, protegge le password e segnala subito guasti o abusi.",
+     "Sono vietati contenuti illeciti, spam, malware e usi che compromettono l'infrastruttura. Il cliente risponde dei propri contenuti e delle proprie comunicazioni.",
+     "In caso di abuso il Provider può bloccare il servizio, informando il cliente appena possibile."
+    ]
+   ],
+   [
+    "Disponibilità e copie di sicurezza",
+    [
+     "Il Provider opera con diligenza, senza garantire un funzionamento ininterrotto. Le manutenzioni prevedibili sono annunciate per tempo.",
+     "Il cliente è responsabile delle proprie copie di sicurezza. Le copie del fornitore di infrastruttura non le sostituiscono.",
+     "I guasti vanno segnalati per iscritto. Se un guasto grave non è risolto entro 30 giorni, il cliente può recedere con rimborso proporzionale."
+    ]
+   ],
+   [
+    "Responsabilità",
+    [
+     "Il Provider risponde senza limiti per dolo, colpa grave e danni alla persona.",
+     "Negli altri casi la responsabilità è limitata agli importi pagati dal cliente nei 12 mesi precedenti. Mancato guadagno, danni indiretti e perdita di dati sono esclusi nella misura consentita dalla legge."
+    ]
+   ],
+   [
+    "Protezione dei dati e riservatezza",
+    [
+     "Le parti trattano come riservate le informazioni non pubbliche.",
+     "Quando tratta dati personali per conto del cliente, il Provider segue le sue istruzioni, adotta misure di sicurezza adeguate e segnala senza indugio le violazioni. Hostpoint AG può essere impiegata come subresponsabile.",
+     "Al termine i dati sono restituiti o cancellati, salvo obblighi legali di conservazione."
+    ]
+   ],
+   [
+    "Modifiche",
+    [
+     "Le modifiche di prezzi o condizioni sono comunicate via e-mail almeno 60 giorni prima e valgono dal rinnovo successivo.",
+     "Il cliente che non le accetta può disdire entro 30 giorni dalla comunicazione, con effetto dalla loro entrata in vigore."
+    ]
+   ]
+  ]
+ },
+ "de": {
+  "titolo": "Allgemeine Geschäftsbedingungen (AGB)",
+  "versione": "Fassung vom 25. November 2026",
+  "scarica": "PDF herunterladen",
+  "parteA": "Teil A: Bedingungen für alle Leistungen",
+  "parteB": "Teil B: Tuttoitalia Provider",
+  "slogan": "90 Rappen pro Tag",
+  "contatto": "Kontakt",
+  "indietro": "Zurück zur Website",
+  "pagina": "Seite",
+  "sez": [
+   [
+    "Geltungsbereich",
+    [
+     "Diese Bedingungen gelten für alle Leistungen, die die TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (UID CHE-112.327.968), für ihre Kunden erbringt: Werbekampagnen, Medienpartnerschaften, Newsletter, gesponserte Inhalte, Kommunikationsdienstleistungen, Domains, Postfächer, Webhosting und IT-Beratung. Abweichende Vereinbarungen gelten nur, wenn sie im Angebot oder in der Auftragsbestätigung schriftlich festgehalten sind."
+    ]
+   ],
+   [
+    "Angebot und Vertragsabschluss",
+    [
+     "Unsere Angebote gelten für die angegebene Dauer, ohne Angabe 7 Arbeitstage. Der Vertrag kommt mit der unterzeichneten Auftragsbestätigung oder mit der schriftlichen Bestätigung des Kunden zustande, auch per E-Mail. Mit der Bestätigung akzeptiert der Kunde diese Allgemeinen Geschäftsbedingungen, die im Angebot verlinkt sind."
+    ]
+   ],
+   [
+    "Preise",
+    [
+     "Die Preise verstehen sich in Schweizer Franken (CHF). Allfällige Steuern sind im Angebot ausgewiesen. Grafik und Kampagnenmaterial liefert der Kunde, sofern nichts anderes vereinbart ist. Für jedes Banner gibt der Kunde auch die Landingpage (Ziel-URL) an."
+    ]
+   ],
+   [
+    "Zahlungskonditionen",
+    [
+     "Bei Neukunden ist eine Anzahlung von 50% vor Beginn der Arbeiten erforderlich. Bei Kunden mit Sitz im Ausland ist der Gesamtbetrag vor Kampagnenstart zu bezahlen. Rechnungen sind innerhalb der auf der Rechnung angegebenen Frist zahlbar, in der Regel 30 Tage netto ab Rechnungsdatum. Der Kunde teilt bei Vertragsabschluss die Rechnungsadresse sowie die E-Mail-Adresse für den Rechnungsversand mit."
+    ]
+   ],
+   [
+    "Zahlungsverzug und Mahnungen",
+    [
+     "Nach Ablauf der auf der Rechnung angegebenen Frist gerät der Kunde ohne weitere Mahnung in Verzug.",
+     "Die 1. Mahnung ist kostenlos. Für die 2. Mahnung verrechnen wir CHF 20.–, für die letzte CHF 50.–. Die Spesen werden zusammengezählt: Mit der letzten Mahnung sind insgesamt CHF 70.– geschuldet.",
+     "Ab dem ersten Verzugstag kann der gesetzliche Verzugszins von 5% pro Jahr (Art. 104 OR) verrechnet werden. Bleibt die letzte Mahnung erfolglos, können wir die Leistungen sistieren und die Forderung Dritten zum Inkasso übergeben oder die Betreibung einleiten. Die Betreibungskosten richten sich nach dem Gesetz."
+    ]
+   ],
+   [
+    "Verschiebungen und Absagen",
+    [
+     "Wird ein Event oder ein Kinostart verschoben, wird die Kampagne in gegenseitiger Absprache angepasst. Der Gesamtbetrag ist auch bei Absage des Anlasses geschuldet. Bei Absage eines Konzerts wird der Wert der verlosten Tickets verrechnet."
+    ]
+   ],
+   [
+    "Haftung",
+    [
+     "Der Kunde haftet für die Inhalte und Materialien, die er uns liefert. Soweit gesetzlich zulässig, schliessen wir die Haftung für indirekte Schäden aus, ausser bei Vorsatz oder grober Fahrlässigkeit."
+    ]
+   ],
+   [
+    "Anwendbares Recht und Gerichtsstand",
+    [
+     "Es gilt schweizerisches Recht. Gerichtsstand ist Zürich, vorbehältlich zwingender Gerichtsstände. Bei Abweichungen zwischen den Sprachen ist die italienische Fassung massgebend."
+    ]
+   ]
+  ],
+  "tabT": "Fristen, Termine und Kosten",
+  "tabH": [
+   "Gegenstand",
+   "Frist",
+   "Kosten"
+  ],
+  "tab": [
+   [
+    "Gültigkeit des Angebots",
+    "7 Arbeitstage, sofern nicht anders angegeben",
+    "–"
+   ],
+   [
+    "Anzahlung Neukunden",
+    "Vor Beginn der Arbeiten",
+    "50% des Betrags"
+   ],
+   [
+    "Kunden mit Sitz im Ausland",
+    "Vor Kampagnenstart",
+    "100% des Betrags"
+   ],
+   [
+    "Zahlung der Rechnung",
+    "In der Regel 30 Tage ab Rechnungsdatum",
+    "–"
+   ],
+   [
+    "1. Mahnung",
+    "Ab 10 Tagen nach Fälligkeit, zahlbar innert 10 Tagen",
+    "Kostenlos"
+   ],
+   [
+    "2. Mahnung",
+    "Ab 14 Tagen nach der 1., zahlbar innert 10 Tagen",
+    "CHF 20.–"
+   ],
+   [
+    "Letzte Mahnung",
+    "Ab 10 Tagen nach der 2., zahlbar innert 5 Tagen",
+    "CHF 50.– (insgesamt CHF 70.–)"
+   ],
+   [
+    "Verzugszins",
+    "Ab dem ersten Verzugstag",
+    "5% pro Jahr (Art. 104 OR)"
+   ],
+   [
+    "Beratung Provider",
+    "Nach effektivem Aufwand",
+    "CHF 180.– pro Stunde"
+   ],
+   [
+    "Webhosting Provider",
+    "Nach mehr als 1 Jahr unverändertem Dienst",
+    "CHF 324.– pro Jahr, 90 Rappen pro Tag"
+   ],
+   [
+    "Ankündigung des Übergangs zum Webhosting",
+    "Mindestens 30 Tage vorher",
+    "–"
+   ],
+   [
+    "Erinnerung an den Webhosting-Ablauf",
+    "Mindestens 60 Tage vorher",
+    "–"
+   ],
+   [
+    "Kündigung des Webhostings",
+    "Mindestens 30 Tage vor Ablauf",
+    "–"
+   ],
+   [
+    "Sistierung des Provider-Dienstes",
+    "Nach erfolgloser Mahnung, Vorankündigung 10 Tage",
+    "–"
+   ],
+   [
+    "Löschung der Daten",
+    "Frühestens 30 Tage nach Vertragsende",
+    "–"
+   ],
+   [
+    "Änderung von Preisen oder Bedingungen Provider",
+    "Mindestens 60 Tage vorher, Kündigung innert 30 Tagen",
+    "–"
+   ]
+  ],
+  "prov": [
+   [
+    "Gegenstand und Vertragsschluss",
+    [
+     "Teil B gilt zusätzlich zu Teil A für die Leistungen, welche die TuttoItalia GmbH unter dem Namen Tuttoitalia Provider (nachfolgend «Provider») anbietet. Bei Widersprüchen geht Teil B vor."
+    ]
+   ],
+   [
+    "Dienstleistungen",
+    [
+     "Der Provider bietet Verwaltung und Parkierung von Domains, Einrichtung und Verwaltung von Postfächern, Webhosting, Migrationen sowie IT-Beratung für den Onlinegang von Unternehmen an.",
+     "Der Provider setzt Dritte ein, insbesondere die Hostpoint AG für die Infrastruktur. Deren Bedingungen gelten, soweit sie dem Kunden mitgeteilt wurden.",
+     "Domains gehören dem Kunden, der als Inhaber einzutragen ist. Zusätzlich gelten die Regeln der zuständigen Registrierungsstelle."
+    ]
+   ],
+   [
+    "Beratung und Onlinegang",
+    [
+     "Beratung, Einrichtung, Migration und Support kosten CHF 180 pro Stunde nach effektivem Aufwand.",
+     "Drittkosten wie Registrierung und Verlängerung von Domains werden separat verrechnet.",
+     "Auf Wunsch schätzt der Provider den Aufwand im Voraus und informiert den Kunden bei Überschreitung."
+    ]
+   ],
+   [
+    "Übergang zum Webhosting: 90 Rappen pro Tag",
+    [
+     "Bleibt ein Dienst, etwa ein oder mehrere Postfächer, länger als 1 Jahr seit Aktivierung unverändert aktiv, wird der Vertrag zum Webhosting-Vertrag für CHF 324 pro Jahr: 90 Rappen pro Tag.",
+     "Unverändert ist ein Dienst, wenn Art und Anzahl der aktiven Leistungen gleich bleiben. Passwortwechsel, Support und kleine technische Eingriffe unterbrechen die Dauer nicht.",
+     "Der Provider informiert den Kunden mindestens 30 Tage vor dem Übergang per E-Mail. Bis zum Übergang kann der Kunde ohne Webhosting-Kosten kündigen.",
+     "Der Preis gilt für den beim Übergang bestehenden Dienst. Beratungsstunden und Domainkosten sind nicht inbegriffen."
+    ]
+   ],
+   [
+    "Preise und Zahlung",
+    [
+     "Webhosting wird für 12 Monate im Voraus verrechnet. Für Teilperioden gelten Monate zu 30 Tagen und CHF 0.90 pro Tag, höchstens CHF 324 pro Jahr.",
+     "Rechnungen, Mahnungen und Zinsen richten sich nach Teil A.",
+     "Nach erfolgloser Mahnung und einer Vorankündigung von 10 Tagen kann der Provider den Dienst sistieren."
+    ]
+   ],
+   [
+    "Dauer und Kündigung",
+    [
+     "Beratungsaufträge sind jederzeit widerrufbar; geleistete Stunden bleiben geschuldet.",
+     "Der Webhosting-Vertrag dauert 12 Monate und verlängert sich um 12 Monate, wenn er nicht mindestens 30 Tage vor Ablauf gekündigt wird, auch per E-Mail. Der Provider erinnert mindestens 60 Tage vor Ablauf per E-Mail.",
+     "Bei vorzeitigem Austritt bleibt die Gebühr bis zum Ablauf geschuldet, abzüglich eingesparter Kosten. Eine zusätzliche Konventionalstrafe fällt nicht an.",
+     "Vorbehalten bleiben die fristlose Kündigung aus wichtigem Grund und zwingende gesetzliche Rechte."
+    ]
+   ],
+   [
+    "Austritt und Transfer",
+    [
+     "Der Kunde sichert E-Mails und Daten vor Vertragsende. Auf Wunsch begleitet der Provider den Transfer für CHF 180 pro Stunde.",
+     "Der Provider hält Domains des Kunden nicht als Sicherheit für bestrittene Forderungen zurück.",
+     "Daten werden frühestens 30 Tage nach Vertragsende gelöscht."
+    ]
+   ],
+   [
+    "Pflichten des Kunden",
+    [
+     "Der Kunde macht korrekte Angaben, schützt Passwörter und meldet Störungen oder Missbrauch sofort.",
+     "Verboten sind rechtswidrige Inhalte, Spam, Malware und Nutzungen, welche die Infrastruktur gefährden. Der Kunde ist für seine Inhalte und Mitteilungen verantwortlich.",
+     "Bei Missbrauch kann der Provider den Dienst sperren und informiert den Kunden so rasch wie möglich."
+    ]
+   ],
+   [
+    "Verfügbarkeit und Datensicherung",
+    [
+     "Der Provider arbeitet sorgfältig, garantiert aber keinen unterbrechungsfreien Betrieb. Planbare Wartungen werden rechtzeitig angekündigt.",
+     "Der Kunde ist für eigene Sicherungskopien verantwortlich. Kopien des Infrastrukturanbieters ersetzen diese nicht.",
+     "Störungen sind schriftlich zu melden. Wird eine schwere Störung nicht innert 30 Tagen behoben, kann der Kunde mit anteiliger Rückerstattung kündigen."
+    ]
+   ],
+   [
+    "Haftung",
+    [
+     "Der Provider haftet unbeschränkt für Absicht, grobe Fahrlässigkeit und Personenschäden.",
+     "Im Übrigen ist die Haftung auf die in den vorangehenden 12 Monaten bezahlten Beträge beschränkt. Entgangener Gewinn, indirekte Schäden und Datenverlust sind ausgeschlossen, soweit gesetzlich zulässig."
+    ]
+   ],
+   [
+    "Datenschutz und Vertraulichkeit",
+    [
+     "Die Parteien behandeln nicht öffentliche Informationen vertraulich.",
+     "Bearbeitet der Provider Personendaten im Auftrag des Kunden, befolgt er dessen Weisungen, trifft angemessene Sicherheitsmassnahmen und meldet Verletzungen unverzüglich. Die Hostpoint AG darf als Unterauftragsbearbeiterin eingesetzt werden.",
+     "Bei Vertragsende werden die Daten zurückgegeben oder gelöscht, vorbehältlich gesetzlicher Aufbewahrungspflichten."
+    ]
+   ],
+   [
+    "Änderungen",
+    [
+     "Änderungen von Preisen oder Bedingungen werden mindestens 60 Tage im Voraus per E-Mail mitgeteilt und gelten ab der nächsten Verlängerung.",
+     "Ist der Kunde nicht einverstanden, kann er innert 30 Tagen seit Mitteilung auf das Inkrafttreten kündigen."
+    ]
+   ]
+  ]
+ },
+ "fr": {
+  "titolo": "Conditions générales (CG)",
+  "versione": "Version du 25 novembre 2026",
+  "scarica": "Télécharger le PDF",
+  "parteA": "Partie A : conditions pour toutes les prestations",
+  "parteB": "Partie B : Tuttoitalia Provider",
+  "slogan": "90 centimes par jour",
+  "contatto": "Contact",
+  "indietro": "Retour au site",
+  "pagina": "Page",
+  "sez": [
+   [
+    "Champ d'application",
+    [
+     "Les présentes conditions s'appliquent à toutes les prestations fournies par TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (IDE CHE-112.327.968), à ses clients : campagnes publicitaires, partenariats médias, newsletters, contenus sponsorisés, services de communication, domaines, boîtes e-mail, hébergement web et conseil informatique. Les accords divergents ne s'appliquent que s'ils figurent par écrit dans l'offre ou dans la confirmation de commande."
+    ]
+   ],
+   [
+    "Offre et conclusion du contrat",
+    [
+     "Nos offres sont valables pour la durée indiquée, à défaut 7 jours ouvrables. Le contrat est conclu par la confirmation de commande signée ou par la confirmation écrite du client, y compris par e-mail. Par sa confirmation, le client accepte les présentes conditions générales, dont le lien figure dans l'offre."
+    ]
+   ],
+   [
+    "Prix",
+    [
+     "Les prix sont indiqués en francs suisses (CHF). Les éventuels impôts figurent dans l'offre. Le graphisme ainsi que le matériel de la campagne sont fournis par le client, sauf accord contraire. Pour chaque bannière, le client indique également la landing page (adresse web de destination)."
+    ]
+   ],
+   [
+    "Conditions de paiement",
+    [
+     "Pour les nouveaux clients, un acompte de 50% est exigé avant le début des travaux. Pour les clients domiciliés à l'étranger, le montant total doit être payé avant le lancement de la campagne. Les factures sont payables dans le délai indiqué sur la facture, en règle générale 30 jours nets à compter de la date de facturation. Lors de la conclusion du contrat, le client communique l'adresse de facturation ainsi que l'adresse e-mail à laquelle envoyer les factures."
+    ]
+   ],
+   [
+    "Retard de paiement et rappels",
+    [
+     "À l'échéance du délai indiqué sur la facture, le client est en demeure sans autre avis.",
+     "Le 1er rappel est gratuit. Nous facturons CHF 20.– pour le 2e rappel, CHF 50.– pour le dernier. Les frais se cumulent : avec le dernier rappel, CHF 70.– sont dus au total.",
+     "Dès le premier jour de demeure, l'intérêt légal de 5% par an (art. 104 CO) peut être facturé. Si le dernier rappel reste sans effet, nous pouvons suspendre les prestations et confier la créance à des tiers pour encaissement ou engager des poursuites. Les frais de poursuite suivent la loi."
+    ]
+   ],
+   [
+    "Reports et annulations",
+    [
+     "Si un événement ou une sortie en salle est reporté, la campagne est adaptée d'un commun accord. Le montant total est dû même si la manifestation est annulée. En cas d'annulation d'un concert, la valeur des billets mis en jeu est facturée."
+    ]
+   ],
+   [
+    "Responsabilité",
+    [
+     "Le client répond des contenus ainsi que du matériel qu'il nous fournit. Dans les limites autorisées par la loi, nous excluons toute responsabilité pour les dommages indirects, sauf en cas de dol ou de faute grave."
+    ]
+   ],
+   [
+    "Droit applicable et for",
+    [
+     "Le droit suisse est applicable. For : Zurich, sous réserve des fors impératifs. En cas de divergence entre les langues, la version italienne fait foi."
+    ]
+   ]
+  ],
+  "tabT": "Échéances, délais et frais",
+  "tabH": [
+   "Objet",
+   "Délai",
+   "Frais"
+  ],
+  "tab": [
+   [
+    "Validité de l'offre",
+    "7 jours ouvrables, sauf autre indication",
+    "–"
+   ],
+   [
+    "Acompte des nouveaux clients",
+    "Avant le début des travaux",
+    "50% du montant"
+   ],
+   [
+    "Clients domiciliés à l'étranger",
+    "Avant le lancement de la campagne",
+    "100% du montant"
+   ],
+   [
+    "Paiement de la facture",
+    "En règle générale 30 jours dès la date de facturation",
+    "–"
+   ],
+   [
+    "1er rappel",
+    "Dès 10 jours après l'échéance, paiement sous 10 jours",
+    "Gratuit"
+   ],
+   [
+    "2e rappel",
+    "Dès 14 jours après le 1er, paiement sous 10 jours",
+    "CHF 20.–"
+   ],
+   [
+    "Dernier rappel",
+    "Dès 10 jours après le 2e, paiement sous 5 jours",
+    "CHF 50.– (au total CHF 70.–)"
+   ],
+   [
+    "Intérêt moratoire",
+    "Dès le premier jour de demeure",
+    "5% par an (art. 104 CO)"
+   ],
+   [
+    "Conseil Provider",
+    "Selon les heures effectives",
+    "CHF 180.– par heure"
+   ],
+   [
+    "Hébergement Provider",
+    "Après plus d'1 an de service inchangé",
+    "CHF 324.– par an, 90 centimes par jour"
+   ],
+   [
+    "Avis de passage à l'hébergement",
+    "Au moins 30 jours avant",
+    "–"
+   ],
+   [
+    "Rappel de l'échéance d'hébergement",
+    "Au moins 60 jours avant",
+    "–"
+   ],
+   [
+    "Résiliation de l'hébergement",
+    "Au moins 30 jours avant l'échéance",
+    "–"
+   ],
+   [
+    "Suspension du service Provider",
+    "Après un rappel sans effet, préavis de 10 jours",
+    "–"
+   ],
+   [
+    "Effacement des données",
+    "Au plus tôt 30 jours après la fin du contrat",
+    "–"
+   ],
+   [
+    "Modification des prix ou conditions Provider",
+    "Au moins 60 jours avant, résiliation sous 30 jours",
+    "–"
+   ]
+  ],
+  "prov": [
+   [
+    "Objet et conclusion du contrat",
+    [
+     "La partie B complète la partie A pour les services que TuttoItalia GmbH propose sous le nom Tuttoitalia Provider (ci-après « Provider »). En cas de contradiction, la partie B prime."
+    ]
+   ],
+   [
+    "Services",
+    [
+     "Le Provider propose la gestion et le parcage de domaines, l'activation et la gestion de boîtes e-mail, l'hébergement web, les migrations et le conseil informatique pour mettre les entreprises en ligne.",
+     "Le Provider recourt à des tiers, notamment Hostpoint AG pour l'infrastructure. Leurs conditions s'appliquent dans la mesure communiquée au client.",
+     "Les domaines appartiennent au client, qui doit en être le titulaire inscrit. Les règles du registre compétent s'appliquent aussi."
+    ]
+   ],
+   [
+    "Conseil et mise en ligne",
+    [
+     "Le conseil, la configuration, la migration et l'assistance coûtent CHF 180 par heure effective.",
+     "Les frais de tiers, comme l'enregistrement et le renouvellement des domaines, sont facturés séparément.",
+     "Sur demande, le Provider estime les heures à l'avance et avertit le client en cas de dépassement."
+    ]
+   ],
+   [
+    "Passage à l'hébergement : 90 centimes par jour",
+    [
+     "Si un service, par exemple une ou plusieurs boîtes e-mail, reste actif et inchangé plus de 1 an dès son activation, le contrat devient un contrat d'hébergement à CHF 324 par an : 90 centimes par jour.",
+     "Le service est inchangé si le type et le nombre de prestations actives restent identiques. Les changements de mot de passe, l'assistance et les petites interventions n'interrompent pas la durée.",
+     "Le Provider informe le client par e-mail au moins 30 jours avant le passage. Jusqu'à cette date, le client peut résilier sans frais d'hébergement.",
+     "Le prix vaut pour le service existant lors du passage. Les heures de conseil et les frais de domaine ne sont pas compris."
+    ]
+   ],
+   [
+    "Prix et paiement",
+    [
+     "L'hébergement est facturé d'avance pour 12 mois. Pour les périodes partielles, on compte des mois de 30 jours à CHF 0.90 par jour, au maximum CHF 324 par an.",
+     "Les factures, rappels et intérêts suivent la partie A.",
+     "Après un rappel sans effet et un préavis de 10 jours, le Provider peut suspendre le service."
+    ]
+   ],
+   [
+    "Durée et résiliation",
+    [
+     "Les mandats de conseil sont révocables en tout temps ; les heures effectuées restent dues.",
+     "Le contrat d'hébergement dure 12 mois et se renouvelle pour 12 mois s'il n'est pas résilié, aussi par e-mail, au moins 30 jours avant l'échéance. Le Provider rappelle l'échéance par e-mail au moins 60 jours avant.",
+     "En cas de départ anticipé, la redevance reste due jusqu'à l'échéance, après déduction des frais économisés. Aucune pénalité supplémentaire n'est due.",
+     "La résiliation immédiate pour justes motifs et les droits légaux impératifs sont réservés."
+    ]
+   ],
+   [
+    "Départ et transfert",
+    [
+     "Le client sauvegarde ses e-mails et données avant la fin du contrat. Sur demande, le Provider assiste le transfert à CHF 180 par heure.",
+     "Le Provider ne retient pas les domaines du client en garantie de créances contestées.",
+     "Les données sont effacées au plus tôt 30 jours après la fin du contrat."
+    ]
+   ],
+   [
+    "Obligations du client",
+    [
+     "Le client fournit des données exactes, protège ses mots de passe et signale aussitôt pannes ou abus.",
+     "Les contenus illicites, le spam, les logiciels malveillants et les usages nuisant à l'infrastructure sont interdits. Le client répond de ses contenus et communications.",
+     "En cas d'abus, le Provider peut bloquer le service en informant le client dès que possible."
+    ]
+   ],
+   [
+    "Disponibilité et sauvegardes",
+    [
+     "Le Provider agit avec diligence sans garantir un fonctionnement ininterrompu. Les maintenances prévisibles sont annoncées à temps.",
+     "Le client est responsable de ses sauvegardes. Les copies du fournisseur d'infrastructure ne les remplacent pas.",
+     "Les pannes sont signalées par écrit. Si une panne grave n'est pas résolue en 30 jours, le client peut résilier avec remboursement proportionnel."
+    ]
+   ],
+   [
+    "Responsabilité",
+    [
+     "Le Provider répond sans limite en cas de dol, de faute grave et de dommages corporels.",
+     "Pour le reste, sa responsabilité est limitée aux montants payés durant les 12 mois précédents. Le gain manqué, les dommages indirects et la perte de données sont exclus dans la mesure permise par la loi."
+    ]
+   ],
+   [
+    "Protection des données et confidentialité",
+    [
+     "Les parties traitent confidentiellement les informations non publiques.",
+     "Lorsqu'il traite des données personnelles pour le client, le Provider suit ses instructions, prend des mesures de sécurité adéquates et signale sans délai les violations. Hostpoint AG peut intervenir comme sous-traitant ultérieur.",
+     "À la fin, les données sont restituées ou effacées, sous réserve des obligations légales de conservation."
+    ]
+   ],
+   [
+    "Modifications",
+    [
+     "Les modifications de prix ou de conditions sont communiquées par e-mail au moins 60 jours avant et valent dès le renouvellement suivant.",
+     "Le client qui les refuse peut résilier dans les 30 jours suivant la communication, avec effet à leur entrée en vigueur."
+    ]
+   ]
+  ]
+ },
+ "en": {
+  "titolo": "General terms and conditions",
+  "versione": "Version of 25 November 2026",
+  "scarica": "Download the PDF",
+  "parteA": "Part A: terms for all services",
+  "parteB": "Part B: Tuttoitalia Provider",
+  "slogan": "90 Rappen a day",
+  "contatto": "Contact",
+  "indietro": "Back to the site",
+  "pagina": "Page",
+  "sez": [
+   [
+    "Scope",
+    [
+     "These terms apply to all services provided by TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (UID CHE-112.327.968), to its clients: advertising campaigns, media partnerships, newsletters, sponsored content, communication services, domains, mailboxes, web hosting and IT consulting. Deviating agreements only apply if they are set out in writing in the offer or in the order confirmation."
+    ]
+   ],
+   [
+    "Offer and conclusion of contract",
+    [
+     "Our offers are valid for the period stated, otherwise for 7 working days. The contract is concluded with the signed order confirmation or with the client's written confirmation, also by email. By confirming, the client accepts these general terms and conditions, which are linked in the offer."
+    ]
+   ],
+   [
+    "Prices",
+    [
+     "Prices are in Swiss francs (CHF). Any taxes are stated in the offer. Artwork as well as campaign materials are supplied by the client, unless agreed otherwise. For each banner the client also provides the landing page (destination URL)."
+    ]
+   ],
+   [
+    "Payment terms",
+    [
+     "New clients pay a 50% deposit before work begins. Clients based abroad pay the full amount before the campaign starts. Invoices are payable within the period stated on the invoice, as a rule 30 days net from the invoice date. When concluding the contract, the client provides the billing address as well as the email address for sending invoices."
+    ]
+   ],
+   [
+    "Late payment and reminders",
+    [
+     "Once the period stated on the invoice has expired, the client is in default without further notice.",
+     "The 1st reminder is free. We charge CHF 20.– for the 2nd reminder, CHF 50.– for the final one. The fees add up: with the final reminder CHF 70.– is due in total.",
+     "From the first day of default, statutory interest of 5% per year (Art. 104 of the Swiss Code of Obligations) may be charged. If the final reminder is unsuccessful, we may suspend services and assign the claim to third parties for collection or start debt enforcement. Enforcement costs follow the law."
+    ]
+   ],
+   [
+    "Postponements and cancellations",
+    [
+     "If an event or a cinema release is postponed, the campaign is adjusted by mutual agreement. The total amount is due even if the event is cancelled. If a concert is cancelled, the value of the raffled tickets is invoiced."
+    ]
+   ],
+   [
+    "Liability",
+    [
+     "The client is responsible for the content as well as the materials supplied to us. To the extent permitted by law, we exclude liability for indirect damages, except in cases of intent or gross negligence."
+    ]
+   ],
+   [
+    "Applicable law and jurisdiction",
+    [
+     "Swiss law applies. Place of jurisdiction: Zurich, subject to mandatory venues. In case of discrepancy between languages the Italian version prevails."
+    ]
+   ]
+  ],
+  "tabT": "Deadlines, terms and fees",
+  "tabH": [
+   "Item",
+   "Deadline",
+   "Fees"
+  ],
+  "tab": [
+   [
+    "Validity of the offer",
+    "7 working days, unless stated otherwise",
+    "–"
+   ],
+   [
+    "Deposit for new clients",
+    "Before work begins",
+    "50% of the amount"
+   ],
+   [
+    "Clients based abroad",
+    "Before the campaign starts",
+    "100% of the amount"
+   ],
+   [
+    "Payment of the invoice",
+    "As a rule 30 days from the invoice date",
+    "–"
+   ],
+   [
+    "1st reminder",
+    "From 10 days after the due date, payable within 10 days",
+    "Free"
+   ],
+   [
+    "2nd reminder",
+    "From 14 days after the 1st, payable within 10 days",
+    "CHF 20.–"
+   ],
+   [
+    "Final reminder",
+    "From 10 days after the 2nd, payable within 5 days",
+    "CHF 50.– (CHF 70.– in total)"
+   ],
+   [
+    "Default interest",
+    "From the first day of default",
+    "5% per year (Art. 104 CO)"
+   ],
+   [
+    "Provider consulting",
+    "By hours actually worked",
+    "CHF 180.– per hour"
+   ],
+   [
+    "Provider web hosting",
+    "After more than 1 year of unchanged service",
+    "CHF 324.– per year, 90 Rappen a day"
+   ],
+   [
+    "Notice of move to web hosting",
+    "At least 30 days before",
+    "–"
+   ],
+   [
+    "Web hosting expiry reminder",
+    "At least 60 days before",
+    "–"
+   ],
+   [
+    "Cancellation of web hosting",
+    "At least 30 days before expiry",
+    "–"
+   ],
+   [
+    "Suspension of the Provider service",
+    "After an unsuccessful reminder, 10 days' notice",
+    "–"
+   ],
+   [
+    "Deletion of data",
+    "No earlier than 30 days after the contract ends",
+    "–"
+   ],
+   [
+    "Change of Provider prices or terms",
+    "At least 60 days before, cancellation within 30 days",
+    "–"
+   ]
+  ],
+  "prov": [
+   [
+    "Subject and conclusion of contract",
+    [
+     "Part B applies in addition to Part A to the services TuttoItalia GmbH offers under the name Tuttoitalia Provider (the “Provider”). In case of contradiction Part B prevails."
+    ]
+   ],
+   [
+    "Services",
+    [
+     "The Provider offers domain management and parking, mailbox setup and management, web hosting, migrations and IT consulting to bring businesses online.",
+     "The Provider uses third parties, in particular Hostpoint AG for infrastructure. Their terms apply to the extent communicated to the customer.",
+     "Domains belong to the customer, who must be the registered holder. The rules of the relevant registry also apply."
+    ]
+   ],
+   [
+    "Consulting and going online",
+    [
+     "Consulting, setup, migration and support cost CHF 180 per hour actually worked.",
+     "Third-party costs, such as domain registration and renewal, are invoiced separately.",
+     "On request the Provider estimates the hours in advance and warns the customer if the estimate is exceeded."
+    ]
+   ],
+   [
+    "Move to web hosting: 90 Rappen a day",
+    [
+     "If a service, for example one or more mailboxes, stays active and unchanged for more than 1 year from activation, the contract becomes a web hosting contract at CHF 324 per year: 90 Rappen a day.",
+     "A service is unchanged when the type and number of active services stay the same. Password changes, support and minor technical work do not interrupt the period.",
+     "The Provider informs the customer by email at least 30 days before the change. Until then the customer may cancel without web hosting costs.",
+     "The price covers the service existing at the time of the change. Consulting hours and domain costs are not included."
+    ]
+   ],
+   [
+    "Prices and payment",
+    [
+     "Web hosting is invoiced in advance for 12 months. Partial periods use 30-day months at CHF 0.90 per day, up to CHF 324 per year.",
+     "Invoices, reminders and interest follow Part A.",
+     "After an unsuccessful reminder and 10 days' notice the Provider may suspend the service."
+    ]
+   ],
+   [
+    "Term and termination",
+    [
+     "Consulting mandates may be revoked at any time; hours already worked remain due.",
+     "The web hosting contract runs for 12 months and renews for 12 months unless cancelled, including by email, at least 30 days before expiry. The Provider sends an email reminder at least 60 days before expiry.",
+     "On early exit the fee remains due until expiry, less costs saved. No additional penalty applies.",
+     "Immediate termination for good cause and mandatory statutory rights are reserved."
+    ]
+   ],
+   [
+    "Exit and transfer",
+    [
+     "The customer backs up email and data before the contract ends. On request the Provider assists the transfer at CHF 180 per hour.",
+     "The Provider does not withhold the customer's domains as security for disputed claims.",
+     "Data is deleted no earlier than 30 days after the contract ends."
+    ]
+   ],
+   [
+    "Customer obligations",
+    [
+     "The customer provides accurate data, protects passwords and reports faults or misuse at once.",
+     "Unlawful content, spam, malware and uses that endanger the infrastructure are prohibited. The customer is responsible for its content and communications.",
+     "In case of misuse the Provider may block the service, informing the customer as soon as possible."
+    ]
+   ],
+   [
+    "Availability and backups",
+    [
+     "The Provider works with due care but does not guarantee uninterrupted operation. Planned maintenance is announced in good time.",
+     "The customer is responsible for its own backups. Copies held by the infrastructure supplier do not replace them.",
+     "Faults must be reported in writing. If a serious fault is not fixed within 30 days, the customer may cancel with a proportional refund."
+    ]
+   ],
+   [
+    "Liability",
+    [
+     "The Provider is liable without limit for intent, gross negligence and personal injury.",
+     "Otherwise liability is limited to the amounts paid in the preceding 12 months. Lost profit, indirect damage and data loss are excluded to the extent permitted by law."
+    ]
+   ],
+   [
+    "Data protection and confidentiality",
+    [
+     "The parties keep non-public information confidential.",
+     "When processing personal data for the customer, the Provider follows its instructions, takes adequate security measures and reports breaches without delay. Hostpoint AG may be used as a sub-processor.",
+     "At the end, data is returned or deleted, subject to statutory retention duties."
+    ]
+   ],
+   [
+    "Changes",
+    [
+     "Changes to prices or terms are announced by email at least 60 days in advance and apply from the next renewal.",
+     "A customer who does not accept them may cancel within 30 days of the notice, effective when they come into force."
+    ]
+   ]
+  ]
+ }
+}
