@@ -112,64 +112,77 @@ export const notaLocale = (l: Locale, lang: Lang) => (lang === 'it' ? l.nota : l
 export const idLocale = (l: LocaleVicino) =>
   `locale-${`${l.tipo} ${l.nome} ${l.localita}`.normalize('NFD').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ +/g, '-')}`
 
-// Scheda di un locale: foto in alto (o il riquadro «foto richiesta» finche' il locale non ce la
-// manda), numero in classifica, nome, indirizzo, fonte (verde = guida principale, grigio =
-// fonte secondaria), nota (solo in italiano) e i bottoni sito e mappa.
+// Scheda di un locale come la carta di un ristorante (soluzione «Avorio», Cirano 25.11.2026): nome, distanza,
+// indirizzo, fonte (oro = guida principale, grigio = fonte secondaria), nota, voti dei lettori, link al sito
+// e alla mappa; a destra la foto ad arco, che si apre in grande (con tutte le foto mandate dal locale), o
+// l'iniziale finche' la foto non c'e'.
 function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }) {
   const t = T[lang]
+  const grande = useRef<HTMLDialogElement>(null)
+  const [aperta, setAperta] = useState(false)
   const indirizzo = `${l.indirizzo}, ${l.cap} ${l.localita}`
   const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, ${indirizzo}`)}`
-  const secondaria = /^Fonte secondaria/i.test(l.fonte)
+  const secondaria = /fonte secondaria/i.test(l.fonte)
+  const link = 'border-b-[1.5px] border-[#E9C77B] pb-px font-sans text-[14px] font-semibold text-ink hover:border-primary hover:text-primary'
+  const arco = 'block h-[120px] w-24 overflow-hidden rounded-b rounded-t-[48px] bg-[#EFEBE4] dark:bg-[#2b2926] sm:h-[135px] sm:w-[108px]'
   return (
-    <article id={idLocale(l)} className="flex scroll-mt-28 flex-col overflow-hidden rounded-[18px] border border-line bg-card">
-      <div className="relative aspect-[3/2] bg-line">
-        {l.foto && l.fotoAltre?.length ? (
-          <Carosello foto={[l.foto, ...l.fotoAltre]} nome={altFoto(l, lang)} lang={lang} />
-        ) : l.foto ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={l.foto} alt={altFoto(l, lang)} loading={i < 3 ? 'eager' : 'lazy'} className="block h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center text-corpo">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-            <span className="font-sans text-[14px] font-semibold">{t.senzaFoto}</span>
-          </div>
-        )}
-        {/* Credito chiesto dal locale quando ci ha mandato la foto (es. «Foto: DA NOI») */}
-        {l.foto && l.fotoCredito && (
-          <span className="absolute bottom-2 right-2 rounded bg-black/55 px-1.5 py-0.5 font-sans text-[11px] leading-4 text-white">{l.fotoCredito}</span>
-        )}
-        <span className="absolute left-3.5 top-3.5 flex h-11 min-w-11 items-center justify-center rounded-xl bg-white px-2.5 font-cooper text-[22px] font-bold text-primary shadow-[0_2px_8px_rgba(0,0,0,0.18)]">
-          {String(i + 1).padStart(2, '0')}
-        </span>
-        {l.km != null && (
-          <span className="absolute right-3.5 top-3.5 rounded-full bg-[#17140F] px-3 py-1.5 font-cooper text-[15px] font-bold leading-5 tabular-nums text-white shadow-[0_2px_8px_rgba(0,0,0,0.18)]">{distanza(l.km)}</span>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col gap-3.5 px-6 pb-6 pt-5">
-        <div>
-          <h3 className="font-cooper text-[24px] font-semibold leading-[1.2] text-ink">{l.nome}</h3>
-          <p className="mt-1 font-sans text-[14px] leading-5 text-corpo">{indirizzo}</p>
-        </div>
-        <p className={`self-start rounded-lg px-2.5 py-1.5 font-sans text-[12.5px] font-semibold leading-[1.4] ${secondaria ? 'bg-line text-corpo' : 'bg-[#E6F2EA] text-[#0B5A30]'}`}>
+    <article id={idLocale(l)} className="flex min-w-0 scroll-mt-28 gap-[18px] border-b border-line py-5">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <h3 className="font-cooper text-[22px] font-semibold leading-[1.15] text-ink">{l.nome}</h3>
+        {l.km != null && <p className="mt-0.5 font-sans text-[14px] font-semibold leading-5 tabular-nums text-primary">{distanza(l.km)}</p>}
+        <p className="mt-0.5 font-sans text-[14px] leading-5 text-corpo">{indirizzo}</p>
+        <p className={`mt-2.5 font-sans text-[13.5px] font-medium leading-[1.4] ${secondaria ? 'text-corpo' : 'text-[#7A5A12] dark:text-[#E9C77B]'}`}>
           {l.fonteUrl
             ? <a href={l.fonteUrl} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">{l.fonte}</a>
             : l.fonte}
         </p>
-        {notaLocale(l, lang) && <p className="flex-1 font-sans text-[15.5px] leading-[1.6] text-ink">{notaLocale(l, lang)}</p>}
-        {/* Voti dei lettori: sondaggio e stelle dei membri (VotiGuida.tsx); fuori dalla guida non compare */}
-        <VotiLocale chiave={chiaveGuida(l.area, l.nome)} nome={l.nome} lang={lang} />
-        <div className="mt-auto flex flex-wrap gap-2.5 border-t border-line pt-3.5">
-          {l.sito && (
-            <a href={l.sito} target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center rounded-[10px] bg-ink px-3.5 font-sans text-[14px] font-semibold text-white hover:opacity-90">{t.sito}</a>
-          )}
-          <a href={mappa} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-10 items-center rounded-[10px] border border-line px-3.5 font-sans text-[14px] font-semibold text-ink hover:border-ink">{t.mappa}</a>
+        {notaLocale(l, lang) && <p className="mt-2.5 font-sans text-[15px] leading-[1.55] text-ink">{notaLocale(l, lang)}</p>}
+        <div className="mt-3 flex flex-wrap gap-x-[18px] gap-y-1.5">
+          {l.sito && <a href={l.sito} target="_blank" rel="noopener noreferrer" className={link}>{t.sito}</a>}
+          <a href={mappa} target="_blank" rel="noopener noreferrer" className={link}>{t.mappa}</a>
         </div>
+        {/* Voti dei lettori: sondaggio e stelle dei membri (VotiGuida.tsx); fuori dalla guida non compare */}
+        <div className="mt-3 [&>div>div>button]:!ml-0"><VotiLocale chiave={chiaveGuida(l.area, l.nome)} nome={l.nome} lang={lang} /></div>
       </div>
+      <div className="w-24 shrink-0 sm:w-[108px]">
+        {l.foto ? (
+          <button type="button" aria-label={`${l.nome}: ${APRI_FOTO[lang]}`} onClick={() => { setAperta(true); grande.current?.showModal() }} className={`${arco} group cursor-zoom-in`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={l.foto} alt={altFoto(l, lang)} loading={i < 3 ? 'eager' : 'lazy'} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          </button>
+        ) : (
+          <span className={`${arco} !flex items-center justify-center`} title={t.senzaFoto}>
+            <span aria-hidden="true" className="font-cooper text-[40px] font-semibold leading-none text-[#7A5A12] dark:text-[#E9C77B]">{l.nome.replace(/^(L['’]|Ristorante |Pizzeria )/, '').charAt(0)}</span>
+            <span className="sr-only">{t.senzaFoto}</span>
+          </span>
+        )}
+        {/* Credito chiesto dal locale quando ci ha mandato la foto (es. «Foto: DA NOI») */}
+        {l.foto && l.fotoCredito && <span className="mt-1.5 block text-center font-sans text-[11px] leading-[14px] text-corpo">{l.fotoCredito}</span>}
+      </div>
+      {l.foto && (
+        <dialog ref={grande} onClose={() => setAperta(false)} onClick={e => { if (e.target === e.currentTarget) grande.current?.close() }}
+          className="m-auto w-[min(920px,94vw)] overflow-hidden rounded-2xl bg-card p-0 text-ink backdrop:bg-black/70">
+          {aperta && (
+            <div>
+              <div className="relative aspect-[3/2] bg-line">
+                {l.fotoAltre?.length
+                  ? <Carosello foto={[l.foto, ...l.fotoAltre]} nome={altFoto(l, lang)} lang={lang} />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  : <img src={l.foto} alt={altFoto(l, lang)} className="block h-full w-full object-cover" />}
+                {l.fotoCredito && <span className="absolute bottom-2 right-2 rounded bg-black/55 px-1.5 py-0.5 font-sans text-[11px] leading-4 text-white">{l.fotoCredito}</span>}
+              </div>
+              <div className="flex items-center justify-between gap-4 px-5 py-3.5">
+                <p className="min-w-0 font-cooper text-[20px] font-semibold leading-tight">{l.nome}<span className="block font-sans text-[14px] font-normal text-corpo">{indirizzo}</span></p>
+                <button type="button" onClick={() => grande.current?.close()} className="min-h-10 shrink-0 rounded-[10px] border-[1.5px] border-line px-3.5 font-sans text-[14px] font-semibold hover:border-ink">{P[lang].chiudi}</button>
+              </div>
+            </div>
+          )}
+        </dialog>
+      )}
     </article>
   )
 }
+const APRI_FOTO: Record<Lang, string> = { it: 'apri la foto', de: 'Foto öffnen', fr: 'ouvrir la photo', en: 'open the photo' }
 
 // Testi della posizione, comuni a guida e riquadro della rubrica
 const DA: Record<Lang, Record<FontePos, string>> = {
@@ -272,15 +285,16 @@ export function BarraPosizione({ lang, p, scuro }: { lang: Lang; p: Posizione; s
   )
 }
 
-export function ListaLocali({ titolo, sotto, locali, lang }: { titolo: string; sotto: string; locali: LocaleVicino[]; lang: Lang }) {
+// Elenco di ristoranti o pizzerie; largo = unico elenco della pagina, le schede vanno su due colonne
+export function ListaLocali({ titolo, sotto, locali, lang, largo }: { titolo: string; sotto: string; locali: LocaleVicino[]; lang: Lang; largo?: boolean }) {
   if (!locali.length) return null
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-4 border-b-[1.5px] border-black pb-3">
-        <h2 className="font-cooper text-[28px] font-semibold leading-tight text-ink sm:text-[32px]">{titolo}</h2>
-        <span className="font-sans text-[14px] text-corpo">{sotto}</span>
+    <section className="min-w-0">
+      <div className="border-b-[3px] border-double border-[#D8C7AE] pb-3 text-center dark:border-[#6A5A44]">
+        <h2 className="font-cooper text-[26px] font-semibold leading-tight text-primary">{titolo}</h2>
+        {sotto && <p className="mt-0.5 font-sans text-[14px] text-corpo">{sotto}</p>}
       </div>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={largo ? 'grid grid-cols-1 gap-x-12 lg:grid-cols-2' : ''}>
         {locali.map((l, i) => <SchedaLocale key={`${l.nome}-${l.area}`} l={l} i={i} lang={lang} />)}
       </div>
     </section>

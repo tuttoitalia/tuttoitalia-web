@@ -42,7 +42,7 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const da = cantone && !suoi ? datiCantone(cantone)!.c : p.pos.c
   const scelti = (tp: LocaleVicino['tipo']) => piuVicini(da, tp).filter(l => !suoiId || suoiId.has(idLocale(l)))
   const r = scelti('ristoranti'), pz = scelti('pizzerie')
-  const mostra = suoi ? suoi.length : quanti
+  const mostra = suoi ? suoi.length : cantone ? 3 : quanti
   const barra: Posizione = {
     ...p,
     scegli: l => { setCantone(null); p.scegli(l) },
@@ -50,9 +50,23 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
     usaDispositivo: async () => { const ok = await p.usaDispositivo(); if (ok) setCantone(null); return ok },
     automatica: () => { setCantone(null); p.automatica() },
   }
-  const nomeCantone = datiCantone(cantone)?.nome[lang]
   const tot = tipo === 'ristoranti' ? r.length : tipo === 'pizzerie' ? pz.length : Math.max(r.length, pz.length)
   const vicino = Math.min(r[0]?.km ?? Infinity, pz[0]?.km ?? Infinity)
+
+  const vediR = tipo !== 'pizzerie' && r.length > 0, vediP = tipo !== 'ristoranti' && pz.length > 0
+  // Ristoranti a sinistra, pizzerie a destra; con un solo elenco le schede prendono le due colonne
+  const elenco = (
+    <div className="flex min-w-0 flex-col gap-8">
+      <div className={`grid grid-cols-1 gap-x-12 gap-y-10 ${vediR && vediP ? (cantone ? 'xl:grid-cols-2' : 'lg:grid-cols-2') : ''}`}>
+        {vediR && <ListaLocali titolo={t.ristoranti} sotto={cantone ? '' : t.vicini(Math.min(quanti, r.length))} locali={r.slice(0, mostra)} lang={lang} largo={!vediP} />}
+        {vediP && <ListaLocali titolo={t.pizzerie} sotto={cantone ? '' : t.vicine(Math.min(quanti, pz.length))} locali={pz.slice(0, mostra)} lang={lang} largo={!vediR} />}
+      </div>
+      {!cantone && mostra < tot && (
+        <button type="button" onClick={() => setQuanti(q => q + PASSO)}
+          className="min-h-11 self-start rounded-[10px] border-[1.5px] border-line px-5 font-sans text-[15px] font-semibold text-ink hover:border-ink">{t.altri}</button>
+      )}
+    </div>
+  )
 
   return (
     <VotiProvider>
@@ -67,18 +81,13 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
 
       {classifica ? <ClassificaLettori lang={lang} guida={TUTTI.filter(l => !fissa || l.area === fissa.k)} /> : <>
 
-      {!fissa && <CartinaGuida lang={lang} perCantone={perCantone} scelto={cantone} onScegli={k => { setCantone(k); setQuanti(PASSO) }} alLocale={() => setTipo('tutti')} />}
+      {!fissa && <CartinaGuida lang={lang} perCantone={perCantone} scelto={cantone} conta={{ ristoranti: vediR ? r.length : 0, pizzerie: vediP ? pz.length : 0 }} onScegli={k => { setCantone(k); setQuanti(PASSO) }}>{cantone && elenco}</CartinaGuida>}
 
       {!cantone && p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
         <p className="rounded-xl bg-[#FFF4D6] dark:bg-[#e5c07b]/10 px-4 py-3 font-sans text-[15px] leading-[1.5] text-[#17140F] dark:text-ink">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
       )}
 
-      {tipo !== 'pizzerie' && <ListaLocali titolo={t.ristoranti} sotto={nomeCantone || t.vicini(Math.min(quanti, r.length))} locali={r.slice(0, mostra)} lang={lang} />}
-      {tipo !== 'ristoranti' && <ListaLocali titolo={t.pizzerie} sotto={nomeCantone || t.vicine(Math.min(quanti, pz.length))} locali={pz.slice(0, mostra)} lang={lang} />}
-      {mostra < tot && (
-        <button type="button" onClick={() => setQuanti(q => q + PASSO)}
-          className="min-h-11 self-start rounded-[10px] border-[1.5px] border-line px-5 font-sans text-[15px] font-semibold text-ink hover:border-ink">{t.altri}</button>
-      )}
+      {!cantone && elenco}
       </>}
 
       {slug && (
