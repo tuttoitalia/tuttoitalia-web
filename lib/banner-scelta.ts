@@ -196,17 +196,28 @@ export function scegliDaIstantanea(ist: Istantanea, posizione: string, pagina: s
   }
   const perPosizione = new Map<string, B[]>()
   for (const b of banners) { if (!perPosizione.has(b.posizione)) perPosizione.set(b.posizione, []); perPosizione.get(b.posizione)!.push(b) }
+  // Riserva all'affiliazione (Yallo, Lebara): dove una campagna pagata riempie lo spazio, i banner di
+  // riempimento prendono comunque ~9% dei caricamenti (QUOTA_AFFILIAZIONE), tolto alle pagate in
+  // proporzione. STESSA logica dell'ad-server (route.ts, blocco scelti). Scelta di Cirano, 25.11.2026.
+  const QUOTA_AFFILIAZIONE = 0.09
   const scelti = [...perPosizione.values()].flatMap((gruppo) => {
     const pagati = inVigore(gruppo)
     const fissi = pagati.filter(b => b.fisso)
     if (fissi.length) return fissi.map(b => ({ ...b, peso: 1 }))
     if (!pagati.length) return gruppo
     const riempimento = gruppo.filter(b => b.fallback)
-    const libera = 1 - pagati.reduce((s, b) => s + b.peso, 0)
     const pesoRiemp = riempimento.reduce((s, b) => s + b.peso, 0)
-    if (libera <= 0 || pesoRiemp <= 0) return pagati
-    const k = Math.min(1, libera / pesoRiemp)
-    return [...pagati, ...riempimento.map(b => ({ ...b, peso: b.peso * k }))]
+    if (pesoRiemp <= 0) return pagati
+    const sommaPagate = pagati.reduce((s, b) => s + b.peso, 0)
+    const libera = 1 - sommaPagate
+    if (libera >= QUOTA_AFFILIAZIONE) {
+      const k = Math.min(1, libera / pesoRiemp)
+      return [...pagati, ...riempimento.map(b => ({ ...b, peso: b.peso * k }))]
+    }
+    const quota = Math.min(pesoRiemp, QUOTA_AFFILIAZIONE)
+    const kR = quota / pesoRiemp
+    const kP = sommaPagate > 0 ? (1 - quota) / sommaPagate : 1
+    return [...pagati.map(b => ({ ...b, peso: b.peso * kP })), ...riempimento.map(b => ({ ...b, peso: b.peso * kR }))]
   })
   return scelti.map(esce)
 }
