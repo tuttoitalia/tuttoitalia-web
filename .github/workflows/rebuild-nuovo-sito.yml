@@ -180,8 +180,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          slugs=$(gh api "repos/${{ github.repository }}/actions/workflows/pubblica-articolo.yml/runs?per_page=30" -q ".workflow_runs[] | select(.created_at >= \"$INIZIO_DATI\" and .conclusion != \"failure\" and .conclusion != \"cancelled\") | .display_title" | sed -n 's/^Pubblica articolo (veloce): *//p' | tr -d ' ' | tr ',' '
-' | grep -E '^[a-z0-9-]+$' | sort -u | paste -sd, -)
+          slugs=$(gh api "repos/${{ github.repository }}/actions/workflows/pubblica-articolo.yml/runs?per_page=30" -q '.workflow_runs[] | select(.created_at >= env.INIZIO_DATI and .conclusion != "failure" and .conclusion != "cancelled") | .display_title' | sed -n 's/^Pubblica articolo (veloce): *//p' | tr -d ' ' | tr , '\n' | grep -E '^[a-z0-9-]+$' | sort -u | paste -sd, - || true)
           [ -z "$slugs" ] && { echo "Nessuna pubblicazione veloce durante la ricostruzione."; exit 0; }
           echo "Ripubblico: $slugs"
           gh workflow run pubblica-articolo.yml -R ${{ github.repository }} --ref master -f slugs="$slugs"
