@@ -1,7 +1,7 @@
 'use client'
 
 import { type CSSProperties, type KeyboardEvent, useState } from 'react'
-import { CANTONI, CARTINA, type Cantone, type DatiCantone, datiCantone } from '@/lib/cartina-svizzera'
+import { CANTONI, CARTINA, type Cantone, type DatiCantone, datiCantone, puntoCartina } from '@/lib/cartina-svizzera'
 import type { Lang } from '@/lib/i18n'
 
 // Cartina della Svizzera con i 26 cantoni selezionabili, da riusare in altre pagine (Cirano, 25.11.2026;
@@ -13,6 +13,8 @@ import type { Lang } from '@/lib/i18n'
 // progetto; con conteggi mostra i numeri). In avorio e linea i cantoni in «pieni» hanno il colore pieno, gli
 // altri quello chiaro. Colori singoli: variabili CSS --cc-*, da cambiare con la prop stile. «mini» = miniatura
 // senza nomi. I nomi diventano sigle quando la cartina e' stretta (container query).
+// Prop punti: puntini cliccabili sopra i cantoni (guida: i locali segnalati dai lettori); il clic apre un
+// fumetto con titolo e righe. Nella miniatura non si vedono.
 const CSS = `
 .cc{container-type:inline-size;position:relative;--cc-bordo:rgb(var(--card));--cc-ombra:rgba(19,19,19,.25);--cc-t-luce:#131313;--cc-t-scelto:#fff}
 .cc-rosso{--cc-1:#c13333;--cc-2:#cc6055;--cc-3:#da8a7a;--cc-4:#e6b2a6;--cc-luce:#ffc53d;--cc-scelto:#0c3b26;--cc-ombra:rgba(255,197,61,.95);--cc-t-luce:#4a0f0f}
@@ -34,11 +36,17 @@ const CSS = `
 .cc .cc-num text{font-size:14px;fill:#fff}
 .cc .cc-num circle{fill:var(--cc-num,#0c3b26);stroke:#fff;stroke-width:1.5;pointer-events:none}
 @container (max-width:560px){.cc .cc-nomi,.cc .cc-num{display:none}.cc .cc-sigle{display:block}}
-.cc-mini .cc-nomi,.cc-mini .cc-sigle,.cc-mini .cc-num{display:none!important}
+.cc-mini .cc-nomi,.cc-mini .cc-sigle,.cc-mini .cc-num,.cc-mini .cc-punti{display:none!important}
+.cc-p{fill:var(--cc-punto,#1f5fa8);stroke:#fff;stroke-width:1.6;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.cc-p:hover,.cc-p:focus-visible,.cc-p[aria-expanded=true]{fill:var(--cc-punto-luce,#0b3a6e);stroke-width:2.6}
+[data-theme="dark"] .cc-p{--cc-punto:#6fa8ff;--cc-punto-luce:#b9d4ff;stroke:#131313}
+@container (max-width:560px){.cc .cc-p{stroke-width:2.4}}
 `
 const SCURO = '#4a0f0f'
 
-export default function CartinaSvizzera({ lang, scelto, onScegli, info, etichetta, tinte = 'rosso', pieni, conteggi, mini, evidenzia, onSopra, stile, className = '' }: {
+export type PuntoCartina = { k: string; lat: number; lon: number; titolo: string; righe: string[]; etichetta: string }
+
+export default function CartinaSvizzera({ lang, scelto, onScegli, info, etichetta, tinte = 'rosso', pieni, conteggi, mini, evidenzia, onSopra, punti, stile, className = '' }: {
   lang: Lang
   scelto?: Cantone | null
   onScegli?: (k: Cantone) => void
@@ -55,10 +63,16 @@ export default function CartinaSvizzera({ lang, scelto, onScegli, info, etichett
   /** Cantone acceso da fuori, per esempio da un elenco accanto (senza fumetto) */
   evidenzia?: Cantone | null
   onSopra?: (k: Cantone | null) => void
+  /** Puntini cliccabili (lat/lon) con fumetto */
+  punti?: PuntoCartina[]
   stile?: CSSProperties
   className?: string
 }) {
   const [sopra, setSopraQui] = useState<Cantone | null>(null)
+  const [aperto, setAperto] = useState<string | null>(null)
+  const pin = mini ? undefined : punti?.find(p => p.k === aperto)
+  const xy = (p: PuntoCartina) => puntoCartina([p.lat, p.lon])
+  const rr = (p: PuntoCartina) => Math.min(13, 6 + Math.sqrt(p.righe.length) * 1.6)
   const setSopra = (k: Cantone | null) => { setSopraQui(k); onSopra?.(k) }
   const acceso = sopra ?? evidenzia ?? null
   const luce = datiCantone(acceso)
@@ -104,8 +118,31 @@ export default function CartinaSvizzera({ lang, scelto, onScegli, info, etichett
             })}
           </g>
         )}
+        {punti?.length ? (
+          <g className="cc-punti">
+            {punti.map(p => {
+              const [x, y] = xy(p)
+              return <circle key={p.k} cx={x} cy={y} r={rr(p)} className="cc-p" role="button" tabIndex={0} aria-label={p.etichetta} aria-expanded={p.k === aperto}
+                onClick={e => { e.stopPropagation(); setSopra(null); setAperto(p.k === aperto ? null : p.k) }}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAperto(p.k === aperto ? null : p.k) } if (e.key === 'Escape') setAperto(null) }}
+                onPointerEnter={() => setSopra(null)} />
+            })}
+          </g>
+        ) : null}
       </svg>
-      {fumetto && (
+      {pin && (() => {
+        const [x, y] = xy(pin)
+        const sotto = y / CARTINA.h < 0.45 // in alto il fumetto si apre sotto il puntino, se no uscirebbe dalla cartina
+        return (
+          <div role="dialog" aria-label={pin.titolo} className={`absolute z-20 w-max max-w-[240px] -translate-x-1/2 ${sotto ? '' : '-translate-y-full'} rounded-lg bg-[#17140F] px-3 py-2 text-left font-sans text-[14px] leading-5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.3)]`}
+            style={{ left: `${Math.min(80, Math.max(20, (x / CARTINA.w) * 100))}%`, top: `calc(${(y / CARTINA.h) * 100}% ${sotto ? '+' : '-'} 14px)` }}>
+            <button type="button" onClick={() => setAperto(null)} aria-label="×" className="float-right -mr-1 ml-2 px-1 text-[16px] leading-5 text-[#E9C77B]">×</button>
+            <b className="block font-cooper">{pin.titolo}</b>
+            {pin.righe.map((r, i) => <span key={i} className="block text-[13px] text-[#E9C77B]">{r}</span>)}
+          </div>
+        )
+      })()}
+      {fumetto && !pin && (
         <div aria-hidden="true" className="pointer-events-none absolute z-10 w-max max-w-[200px] -translate-x-1/2 -translate-y-full rounded-lg bg-[#17140F] px-3 py-1.5 text-center font-sans text-[14px] leading-5 text-white shadow-[0_4px_14px_rgba(0,0,0,0.3)]"
           style={{ left: `${Math.min(mini ? 66 : 82, Math.max(mini ? 34 : 16, (fumetto.e[0] / CARTINA.w) * 100))}%`, top: `calc(${(fumetto.e[1] / CARTINA.h) * 100}% - 18px)` }}>
           <b className="block font-cooper">{fumetto.nome[lang]}</b>

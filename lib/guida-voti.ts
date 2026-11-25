@@ -16,7 +16,9 @@ export const slugVoto = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, ''
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/ +/g, '-')
 export const chiaveGuida = (area: Citta, nome: string) => `${area}-${slugVoto(nome)}`
 
-export type LocaleSondaggio = { chiave: string; nome: string; citta: string | null; voti: number; in_guida: boolean; area?: Citta; tipo?: 'ristoranti' | 'pizzerie' }
+export type LocaleSondaggio = { chiave: string; nome: string; citta: string | null; voti: number; in_guida: boolean; area?: Citta; tipo?: 'ristoranti' | 'pizzerie'
+  /** Segnalati: dove sono (cercati sul web, 25.11.2026). approx = solo il centro del paese; estero = in Italia, non in cartina */
+  indirizzo?: string; cap?: string; sito?: string; lat?: number; lon?: number; approx?: boolean; chiuso?: boolean; estero?: boolean }
 export const SONDAGGIO = dati as { fonte: string; persone: number; aggiornato: string; locali: LocaleSondaggio[] }
 export const VOTI_SONDAGGIO: Record<string, number> = Object.fromEntries(SONDAGGIO.locali.map(l => [l.chiave, l.voti]))
 /** I locali segnalati solo dai lettori (non nella selezione della redazione). */
