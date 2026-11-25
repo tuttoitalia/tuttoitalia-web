@@ -5,9 +5,10 @@ import { type Cantone, cantoneDi, datiCantone } from '@/lib/cartina-svizzera'
 import type { Lang } from '@/lib/i18n'
 import { usePosizioneLettore, type PosLettore } from './posizione-lettore'
 import CartinaGuida from './CartinaGuida'
+import { STILE_GUIDA } from './guida-stile'
 import { ClassificaLettori, TV, VotiProvider } from './VotiGuida'
 import {
-  BarraGuida, CITTA, DISPONIBILI, GUIDE_CITTA, LONTANO_KM, ListaLocali, PASSO, T, TITOLO_CITTA, TUTTI,
+  BarraGuida, BottoneClassifica, CITTA, DISPONIBILI, GUIDE_CITTA, LONTANO_KM, ListaLocali, PASSO, RigaPosizione, T, TITOLO_CITTA, TUTTI,
   distanza, idLocale, nomePos, partenza, piuVicini, zurigo, type Citta, type LocaleVicino, type Posizione,
 } from './RistorantiCitta'
 
@@ -45,10 +46,10 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const mostra = suoi ? suoi.length : cantone ? 3 : quanti
   const barra: Posizione = {
     ...p,
-    scegli: l => { setCantone(null); p.scegli(l) },
-    scegliTesto: async x => { const ok = await p.scegliTesto(x); if (ok) setCantone(null); return ok },
-    usaDispositivo: async () => { const ok = await p.usaDispositivo(); if (ok) setCantone(null); return ok },
-    automatica: () => { setCantone(null); p.automatica() },
+    scegli: l => { setCantone(null); setClassifica(false); p.scegli(l) },
+    scegliTesto: async x => { const ok = await p.scegliTesto(x); if (ok) { setCantone(null); setClassifica(false) } return ok },
+    usaDispositivo: async () => { const ok = await p.usaDispositivo(); if (ok) { setCantone(null); setClassifica(false) } return ok },
+    automatica: () => { setCantone(null); setClassifica(false); p.automatica() },
   }
   const tot = tipo === 'ristoranti' ? r.length : tipo === 'pizzerie' ? pz.length : Math.max(r.length, pz.length)
   const vicino = Math.min(r[0]?.km ?? Infinity, pz[0]?.km ?? Infinity)
@@ -56,8 +57,8 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const vediR = tipo !== 'pizzerie' && r.length > 0, vediP = tipo !== 'ristoranti' && pz.length > 0
   // Ristoranti a sinistra, pizzerie a destra; con un solo elenco le schede prendono le due colonne
   const elenco = (
-    <div className="flex min-w-0 flex-col gap-8">
-      <div className={`grid grid-cols-1 gap-x-12 gap-y-10 ${vediR && vediP ? (cantone ? 'xl:grid-cols-2' : 'lg:grid-cols-2') : ''}`}>
+    <div className="flex min-w-0 flex-col gap-5">
+      <div className={`gg-elenchi ${vediR && vediP ? 'gg-due' : ''}`}>
         {vediR && <ListaLocali titolo={t.ristoranti} sotto={cantone ? '' : t.vicini(Math.min(quanti, r.length))} locali={r.slice(0, mostra)} lang={lang} largo={!vediP} />}
         {vediP && <ListaLocali titolo={t.pizzerie} sotto={cantone ? '' : t.vicine(Math.min(quanti, pz.length))} locali={pz.slice(0, mostra)} lang={lang} largo={!vediR} />}
       </div>
@@ -68,27 +69,39 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
     </div>
   )
 
+  const testata = <BarraGuida lang={lang} p={barra} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
+  const bottone = <BottoneClassifica attiva={classifica} onCambia={() => setClassifica(c => !c)} testo={classifica ? TV[lang].guida : TV[lang].classifica} />
+  const lettori = <ClassificaLettori lang={lang} guida={TUTTI.filter(l => !fissa || l.area === fissa.k)} />
+
   return (
     <VotiProvider>
-    <div className="container-tt flex flex-col gap-8 pb-12">
-      <BarraGuida lang={lang} p={barra} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
+    <style dangerouslySetInnerHTML={{ __html: STILE_GUIDA }} />
+    <div className="container-tt flex flex-col gap-4 pb-12">
+      {fissa ? (
+        <>
+          <div className="gg gg-riga">{testata}</div>
+          <div className="gg flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5">
+            <div className="min-w-0 flex-[1_1_420px]"><RigaPosizione lang={lang} p={p} /></div>
+            {bottone}
+          </div>
+          {classifica ? lettori : elenco}
+        </>
+      ) : (
+        <>
+          <CartinaGuida lang={lang} perCantone={perCantone} scelto={cantone} classifica={classifica} barra={testata} bottoneClassifica={bottone}
+            conta={{ ristoranti: vediR ? r.length : 0, pizzerie: vediP ? pz.length : 0 }}
+            onScegli={k => { setCantone(k); setClassifica(false); setQuanti(PASSO) }}>
+            {classifica ? lettori : cantone && elenco}
+          </CartinaGuida>
+          <RigaPosizione lang={lang} p={p} />
+        </>
+      )}
 
-      <button type="button" aria-pressed={classifica} onClick={() => setClassifica(c => !c)}
-        className={`inline-flex min-h-11 items-center gap-2 self-start rounded-full border-[1.5px] px-5 font-sans text-[15px] font-bold ${classifica ? 'border-ink bg-ink text-white dark:bg-white dark:text-[#0C3B26]' : 'border-[#C9961A] text-ink hover:bg-[#C9961A]/10'}`}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9961A" strokeWidth="1.9" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" /></svg>
-        {classifica ? TV[lang].guida : TV[lang].classifica}
-      </button>
-
-      {classifica ? <ClassificaLettori lang={lang} guida={TUTTI.filter(l => !fissa || l.area === fissa.k)} /> : <>
-
-      {!fissa && <CartinaGuida lang={lang} perCantone={perCantone} scelto={cantone} conta={{ ristoranti: vediR ? r.length : 0, pizzerie: vediP ? pz.length : 0 }} onScegli={k => { setCantone(k); setQuanti(PASSO) }}>{cantone && elenco}</CartinaGuida>}
-
-      {!cantone && p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
+      {!classifica && !cantone && p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
         <p className="rounded-xl bg-[#FFF4D6] dark:bg-[#e5c07b]/10 px-4 py-3 font-sans text-[15px] leading-[1.5] text-[#17140F] dark:text-ink">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
       )}
 
-      {!cantone && elenco}
-      </>}
+      {!fissa && !classifica && !cantone && <div className="gg">{elenco}</div>}
 
       {slug && (
         <nav aria-label={GUIDE_CITTA[lang]} className="flex flex-col gap-3 border-t border-line pt-5">
@@ -97,7 +110,7 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
             {DISPONIBILI.map(c => (
               <li key={c.k}>
                 <a href={`/rubrica/${slug}/guida/${c.k}`} aria-current={c.k === citta ? 'page' : undefined}
-                  className={`inline-flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 font-sans text-[14px] font-semibold ${c.k === citta ? 'border-[#0C3B26] bg-[#0C3B26] text-white' : 'border-line text-ink hover:border-ink'}`}>
+                  className={`inline-flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 font-sans text-[14px] font-semibold ${c.k === citta ? 'border-[#3B2F1C] bg-[#3B2F1C] text-white dark:border-[#DCCBB4] dark:bg-[#DCCBB4] dark:text-[#2a2115]' : 'border-line text-ink hover:border-ink'}`}>
                   {TITOLO_CITTA[lang](c.a[lang])}
                 </a>
               </li>

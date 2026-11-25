@@ -123,28 +123,27 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
   const indirizzo = `${l.indirizzo}, ${l.cap} ${l.localita}`
   const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, ${indirizzo}`)}`
   const secondaria = /fonte secondaria/i.test(l.fonte)
-  const link = 'border-b-[1.5px] border-[#E9C77B] pb-px font-sans text-[14px] font-semibold text-ink hover:border-primary hover:text-primary dark:hover:border-[#F3DCA4] dark:hover:text-[#F3DCA4]'
-  const arco = 'block h-[120px] w-24 overflow-hidden rounded-b rounded-t-[48px] bg-[#EFEBE4] dark:bg-[#2b2926] sm:h-[135px] sm:w-[108px]'
+  const link = 'border-b-[1.5px] border-[#E9C77B] pb-px font-sans text-[13px] font-semibold text-ink hover:border-primary hover:text-primary dark:hover:border-[#F3DCA4] dark:hover:text-[#F3DCA4]'
+  const arco = 'block h-[104px] w-[84px] overflow-hidden rounded-b rounded-t-[42px] bg-[#EFE6D8] dark:bg-[#2b2926]'
   return (
-    <article id={idLocale(l)} className="flex min-w-0 scroll-mt-28 gap-[18px] border-b border-line py-5">
+    <article id={idLocale(l)} className="flex min-w-0 scroll-mt-28 gap-[14px] border-b border-line py-[13px]">
       <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="font-cooper text-[22px] font-semibold leading-[1.15] text-ink">{l.nome}</h3>
-        {l.km != null && <p className="mt-0.5 font-sans text-[14px] font-semibold leading-5 tabular-nums text-primary dark:text-[#E9C77B]">{distanza(l.km)}</p>}
-        <p className="mt-0.5 font-sans text-[14px] leading-5 text-corpo">{indirizzo}</p>
-        <p className={`mt-2.5 font-sans text-[13.5px] font-medium leading-[1.4] ${secondaria ? 'text-corpo' : 'text-[#7A5A12] dark:text-[#E9C77B]'}`}>
+        <h3 className="font-cooper text-[19px] font-semibold leading-[1.15] text-ink">{l.nome}{l.km != null && <span className="ml-2 whitespace-nowrap font-sans text-[13px] font-semibold tabular-nums text-primary dark:text-[#E9C77B]">{distanza(l.km)}</span>}</h3>
+        <p className="mt-0.5 font-sans text-[13px] leading-[18px] text-corpo">{indirizzo}</p>
+        <p className={`mt-[5px] font-sans text-[12.5px] font-medium leading-[1.35] ${secondaria ? 'text-corpo' : 'text-[#7A5A12] dark:text-[#E9C77B]'}`}>
           {l.fonteUrl
             ? <a href={l.fonteUrl} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">{l.fonte}</a>
             : l.fonte}
         </p>
-        {notaLocale(l, lang) && <p className="mt-2.5 font-sans text-[15px] leading-[1.55] text-ink">{notaLocale(l, lang)}</p>}
-        <div className="mt-3 flex flex-wrap gap-x-[18px] gap-y-1.5">
+        {notaLocale(l, lang) && <p className="mt-[5px] font-sans text-[14px] leading-[1.45] text-ink">{notaLocale(l, lang)}</p>}
+        <div className="mt-[7px] flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
           {l.sito && <a href={l.sito} target="_blank" rel="noopener noreferrer" className={link}>{t.sito}</a>}
           <a href={mappa} target="_blank" rel="noopener noreferrer" className={link}>{t.mappa}</a>
+          {/* Voti dei lettori: sondaggio e stelle dei membri (VotiGuida.tsx); fuori dalla guida non compare */}
+          <div className="gg-voto"><VotiLocale chiave={chiaveGuida(l.area, l.nome)} nome={l.nome} lang={lang} /></div>
         </div>
-        {/* Voti dei lettori: sondaggio e stelle dei membri (VotiGuida.tsx); fuori dalla guida non compare */}
-        <div className="mt-3 [&>div>div>button]:!ml-0"><VotiLocale chiave={chiaveGuida(l.area, l.nome)} nome={l.nome} lang={lang} /></div>
       </div>
-      <div className="w-24 shrink-0 sm:w-[108px]">
+      <div className="w-[84px] shrink-0">
         {l.foto ? (
           <button type="button" aria-label={`${l.nome}: ${APRI_FOTO[lang]}`} onClick={() => { setAperta(true); grande.current?.showModal() }} className={`${arco} group cursor-zoom-in`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -152,12 +151,12 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
           </button>
         ) : (
           <span className={`${arco} !flex items-center justify-center`} title={t.senzaFoto}>
-            <span aria-hidden="true" className="font-cooper text-[40px] font-semibold leading-none text-[#7A5A12] dark:text-[#E9C77B]">{l.nome.replace(/^(L['’]|Ristorante |Pizzeria )/, '').charAt(0)}</span>
+            <span aria-hidden="true" className="font-cooper text-[32px] font-semibold leading-none text-[#7A5A12] dark:text-[#E9C77B]">{l.nome.replace(/^(L['’]|Ristorante |Pizzeria )/, '').charAt(0)}</span>
             <span className="sr-only">{t.senzaFoto}</span>
           </span>
         )}
         {/* Credito chiesto dal locale quando ci ha mandato la foto (es. «Foto: DA NOI») */}
-        {l.foto && l.fotoCredito && <span className="mt-1.5 block text-center font-sans text-[11px] leading-[14px] text-corpo">{l.fotoCredito}</span>}
+        {l.foto && l.fotoCredito && <span className="mt-1 block text-center font-sans text-[11px] leading-[13px] text-corpo">{l.fotoCredito}</span>}
       </div>
       {l.foto && (
         <dialog ref={grande} onClose={() => setAperta(false)} onClick={e => { if (e.target === e.currentTarget) grande.current?.close() }}
@@ -290,11 +289,11 @@ export function ListaLocali({ titolo, sotto, locali, lang, largo }: { titolo: st
   if (!locali.length) return null
   return (
     <section className="min-w-0">
-      <div className="border-b-[3px] border-double border-[#D8C7AE] pb-3 text-center dark:border-[#8A7138]">
-        <h2 className="font-cooper text-[26px] font-semibold leading-tight text-primary dark:text-[#E9C77B]">{titolo}</h2>
-        {sotto && <p className="mt-0.5 font-sans text-[14px] text-corpo">{sotto}</p>}
+      <div className="flex items-baseline justify-between gap-3 border-b-[3px] border-double border-[#D8C7AE] pb-1.5 dark:border-[#8A7138]">
+        <h2 className="font-cooper text-[21px] font-semibold leading-tight text-primary dark:text-[#E9C77B]">{titolo}</h2>
+        {sotto && <p className="font-sans text-[12.5px] text-corpo">{sotto}</p>}
       </div>
-      <div className={largo ? 'grid grid-cols-1 gap-x-12 lg:grid-cols-2' : ''}>
+      <div className={largo ? 'gg-lista gg-largo' : 'gg-lista'}>
         {locali.map((l, i) => <SchedaLocale key={`${l.nome}-${l.area}`} l={l} i={i} lang={lang} />)}
       </div>
     </section>
@@ -309,6 +308,8 @@ export const GUIDE_CITTA: Record<Lang, string> = { it: 'La guida città per citt
 // («Altro CAP o località…»): al posto del menu compare un campo nella barra, Invio cerca, Esc torna al
 // menu. Sulle pagine di una citta (citta = 'basilea'...) cambiare citta porta alla pagina di quella
 // citta; un CAP, la posizione del dispositivo o quella automatica portano alla guida generale.
+// Dal 25.11.2026 ha i colori della cartina (guida-stile.ts): colonna accanto alla cartina nella guida
+// generale, barra orizzontale nelle pagine delle citta. La posizione trovata e' in RigaPosizione.
 const B: Record<Lang, { altro: string; vicinoMe: string; auto: string; quando: string; annulla: string }> = {
   it: { altro: 'Altro CAP o località…', vicinoMe: 'Vicino a me', auto: 'Posizione automatica', quando: 'Guida di ottobre 2026', annulla: 'Torna al menu delle città' },
   de: { altro: 'Andere PLZ oder Ort…', vicinoMe: 'In meiner Nähe', auto: 'Automatischer Standort', quando: 'Führer vom Oktober 2026', annulla: 'Zurück zur Städteliste' },
@@ -340,7 +341,7 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
   const alla = (href: string | null) => { if (citta && href) window.location.href = href }
   const qui = DISPONIBILI.find(c => c.nome[lang] === p.pos.nome && (p.pos.fonte === 'scelta' || p.pos.fonte === 'predefinita'))
   const valore = qui ? qui.k : 'qui'
-  const schede: [typeof tipo, string][] = [['tutti', t.tutti], ['ristoranti', t.ristoranti], ['pizzerie', t.pizzerie]]
+  const schede: [typeof tipo, string][] = [['tutti', t.tutti], ['ristoranti', BREVE[lang]], ['pizzerie', t.pizzerie]]
 
   function scelta(v: string) {
     setErrore('')
@@ -366,60 +367,64 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
     if (ok) alla(generale); else setErrore(tp.noGps)
   }
   const pin = (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="shrink-0 text-[#E9C77B]">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" />
     </svg>
   )
   return (
-    <header className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5 rounded-xl bg-[#0C3B26] py-2.5 pl-4 pr-2.5 text-white sm:pl-5">
-        <h1 className="min-w-0 flex-[1_1_auto] font-cooper text-[24px] font-semibold leading-tight sm:text-[26px]">
-          {titolo}
-          <span className="ml-2 align-middle font-sans text-[13px] font-normal text-[#D5E3DA]">{b.quando}</span>
-        </h1>
-        {scrivi ? (
-          <form onSubmit={conferma} className="flex min-w-0 flex-[1_1_260px] items-center gap-1.5 rounded-full border border-white/30 bg-white/10 py-1 pl-3 pr-1 sm:flex-none">
-            {pin}
-            <input ref={campo} autoFocus={daMenu} value={testo} onChange={e => setTesto(e.target.value)} placeholder={tp.campo} aria-label={tp.campo} autoComplete="postal-code"
-              onKeyDown={e => { if (e.key === 'Escape') { setScrivi(false); setTesto(''); setErrore('') } }}
-              className="min-h-9 min-w-0 flex-1 bg-transparent font-sans text-[16px] text-white placeholder:text-[#D5E3DA] focus:outline-none sm:w-[170px]" />
-            <button type="submit" disabled={cerca} className="min-h-9 rounded-full bg-white px-3.5 font-sans text-[14px] font-bold text-[#0C3B26] disabled:opacity-60">{tp.cerca}</button>
-            <button type="button" aria-label={b.annulla} onClick={() => { setScrivi(false); setTesto(''); setErrore('') }}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/15">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-            </button>
-          </form>
-        ) : (
-          <label className="flex min-h-10 items-center gap-1.5 rounded-full border border-white/30 bg-white/10 pl-3 pr-1.5">
-            {pin}
-            <span className="sr-only">{t.scegli}</span>
-            <select value={valore} onChange={e => scelta(e.target.value)}
-              className="min-h-9 max-w-[60vw] cursor-pointer bg-transparent font-sans text-[15px] font-bold text-white focus:outline-none sm:max-w-[240px]">
-              {valore === 'qui' && <option value="qui" className="text-ink">{p.pronta ? nomePos(p.pos, lang) : tp.cerco}</option>}
-              {DISPONIBILI.map(c => <option key={c.k} value={c.k} className="text-ink">{c.nome[lang]}</option>)}
-              <option value="altro" className="text-ink">{b.altro}</option>
-              {p.manuale && <option value="auto" className="text-ink">{b.auto}</option>}
-            </select>
-          </label>
-        )}
-        <button type="button" onClick={dispositivo} disabled={cerca}
-          className="inline-flex min-h-10 items-center gap-1.5 font-sans text-[14px] font-bold text-[#E9C77B] hover:underline disabled:opacity-60">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7.5" /></svg>
-          {b.vicinoMe}
-        </button>
-        <div role="group" aria-label={t.tipo} className="flex gap-1 rounded-[10px] bg-white/10 p-1">
-          {schede.map(([k, label]) => (
-            <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}
-              className={`min-h-9 rounded-[8px] px-3 font-sans text-[14px] ${tipo === k ? 'bg-white font-bold text-[#0C3B26]' : 'font-semibold text-[#D5E3DA] hover:text-white'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
+    <header className="gg-bar font-sans">
+      <h1 className="font-cooper">{titolo}<small className="font-sans">{b.quando}</small></h1>
+      {scrivi ? (
+        <form onSubmit={conferma} className="gg-campo">
+          {pin}
+          <input ref={campo} autoFocus={daMenu} value={testo} onChange={e => setTesto(e.target.value)} placeholder={tp.campo} aria-label={tp.campo} autoComplete="postal-code"
+            onKeyDown={e => { if (e.key === 'Escape') { setScrivi(false); setTesto(''); setErrore('') } }} />
+          <button type="button" aria-label={b.annulla} title={b.annulla} onClick={() => { setScrivi(false); setTesto(''); setErrore('') }} className="gg-x">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <button type="submit" disabled={cerca} className="gg-cerca disabled:opacity-60">{tp.cerca}</button>
+        </form>
+      ) : (
+        <label className="gg-campo">
+          {pin}
+          <span className="sr-only">{t.scegli}</span>
+          <select value={valore} onChange={e => scelta(e.target.value)}>
+            {valore === 'qui' && <option value="qui">{p.pronta ? nomePos(p.pos, lang) : tp.cerco}</option>}
+            {DISPONIBILI.map(c => <option key={c.k} value={c.k}>{c.nome[lang]}</option>)}
+            <option value="altro">{b.altro}</option>
+            {p.manuale && <option value="auto">{b.auto}</option>}
+          </select>
+        </label>
+      )}
+      <button type="button" onClick={dispositivo} disabled={cerca} className="gg-vicino disabled:opacity-60">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7.5" /></svg>
+        {b.vicinoMe}
+      </button>
+      <div role="group" aria-label={t.tipo} className="gg-tipi">
+        {schede.map(([k, label]) => <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}>{label}</button>)}
       </div>
-      {errore && <p role="alert" className="font-sans text-[14px] font-semibold text-primary">{errore}</p>}
-      <p className="font-sans text-[13.5px] leading-[1.5] text-corpo">
-        {p.pronta && <>{tp.vicino}: <b className="text-ink">{nomePos(p.pos, lang)}</b> · {DA[lang][p.pos.fonte]} · </>}{t.intro}
-      </p>
+      {errore && <p role="alert" className="gg-errore">{errore}</p>}
     </header>
+  )
+}
+
+// Nei filtri della colonna c'e' posto solo per il nome breve
+const BREVE: Record<Lang, string> = { it: 'Ristoranti', de: 'Restaurants', fr: 'Restaurants', en: 'Restaurants' }
+
+/** «Vicino a te: 5075 Hornussen · Dal tuo dispositivo · La selezione della redazione…» sotto la cornice */
+export function RigaPosizione({ lang, p }: { lang: Lang; p: Posizione }) {
+  return (
+    <p className="font-sans text-[13px] leading-[1.5] text-corpo">
+      {p.pronta && <>{P[lang].vicino}: <b className="text-ink">{nomePos(p.pos, lang)}</b> · {DA[lang][p.pos.fonte]} · </>}{T[lang].intro}
+    </p>
+  )
+}
+
+export function BottoneClassifica({ attiva, onCambia, testo }: { attiva: boolean; onCambia: () => void; testo: string }) {
+  return (
+    <button type="button" aria-pressed={attiva} onClick={onCambia} className="gg-classifica font-sans">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" /></svg>
+      {testo}
+    </button>
   )
 }

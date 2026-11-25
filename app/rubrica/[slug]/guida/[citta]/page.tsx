@@ -63,7 +63,7 @@ export default async function GuidaCitta({ params }: Params) {
   return (
     <div>
       <div className="container-tt">
-        <nav className="meta-text mt-6 pb-3">
+        <nav className="meta-text mt-2 pb-2">
           <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             <li><Link href={HOME_LINGUA[lang]} className="hover:text-primary hover:underline underline-offset-2">tuttoItalia.ch</Link></li>
             <li aria-hidden="true">/</li>

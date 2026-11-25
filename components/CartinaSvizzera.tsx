@@ -31,6 +31,8 @@ const CSS = `
 .cc-luce{filter:drop-shadow(0 2px 7px var(--cc-ombra))}
 .cc text{pointer-events:none;text-anchor:middle;dominant-baseline:central;font-weight:700;font-size:16px}
 .cc .cc-nomi .cc-breve{font-size:14px}
+.cc-avorio .cc-nomi text{font-size:15px;font-weight:500}
+.cc-avorio .cc-nomi .cc-breve{font-size:13.5px}
 .cc .cc-sigle{display:none}
 .cc .cc-sigle text{font-size:25px}
 .cc .cc-sigle .cc-breve{font-size:20px}
@@ -144,7 +146,7 @@ export default function CartinaSvizzera({ lang, scelto, onScegli, info, etichett
         <g className="cc-nomi font-sans" aria-hidden="true">
           {CANTONI.map(c => {
             const p = posto(c, 'nomi')
-            return <text key={c.k} x={p.x} y={p.y} className={c.breve ? 'cc-breve' : undefined} style={{ fill: colore(c), ...alone(c, p.coperti) }}>{c.breve ? c.k : c.nome[lang]}</text>
+            return <text key={c.k} x={p.x} y={p.y} className={c.breve ? 'cc-breve' : undefined} style={{ fill: colore(c), fontWeight: tinte === 'avorio' && pieni?.has(c.k) ? 600 : undefined, ...alone(c, p.coperti) }}>{c.breve ? c.k : c.nome[lang]}</text>
           })}
         </g>
         <g className="cc-sigle font-sans" aria-hidden="true">
