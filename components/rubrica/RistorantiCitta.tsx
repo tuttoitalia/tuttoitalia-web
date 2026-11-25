@@ -301,6 +301,8 @@ export function ListaLocali({ titolo, sotto, locali, lang, largo }: { titolo: st
 }
 
 export const PASSO = 6
+/** Ricerca appena fatta da una pagina di citta: la guida generale si apre con la miniatura */
+export const SS_RICERCA = 'gastro-ricerca'
 export const GUIDE_CITTA: Record<Lang, string> = { it: 'La guida città per città', de: 'Der Führer Stadt für Stadt', fr: 'Le guide ville par ville', en: 'The guide city by city' }
 
 // Barra unica della guida (versione D, Cirano 27.10.2026): titolo, menu delle citta, «Vicino a me» e
@@ -338,7 +340,12 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
   const [cerca, setCerca] = useState(false)
   const generale = slug ? `/rubrica/${slug}/guida` : null
   // Sulle pagine di una citta ogni scelta che non e' una citta porta alla guida generale
-  const alla = (href: string | null) => { if (citta && href) window.location.href = href }
+  // (li' la cartina si apre gia' in miniatura: SS_RICERCA, letto da GuidaRistoranti)
+  const alla = (href: string | null) => {
+    if (!citta || !href) return
+    try { sessionStorage.setItem(SS_RICERCA, '1') } catch { /* storage non disponibile */ }
+    window.location.href = href
+  }
   const qui = DISPONIBILI.find(c => c.nome[lang] === p.pos.nome && (p.pos.fonte === 'scelta' || p.pos.fonte === 'predefinita'))
   const valore = qui ? qui.k : 'qui'
   const schede: [typeof tipo, string][] = [['tutti', t.tutti], ['ristoranti', BREVE[lang]], ['pizzerie', t.pizzerie]]

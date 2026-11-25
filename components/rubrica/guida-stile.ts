@@ -39,6 +39,10 @@ export const STILE_GUIDA = `
 [data-theme="dark"] .gg-classifica{border-color:#a98a45;background:#25262b}
 [data-theme="dark"] .gg-classifica svg{color:#e9c77b}
 [data-theme="dark"] .gg-classifica:hover,[data-theme="dark"] .gg-classifica[aria-pressed=true]{background:#332d22;color:#f6eddd}
+.gg-menu,.gg-campo select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a7a62' stroke-width='3'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;text-overflow:ellipsis}
+.gg-menu{height:40px;padding-right:32px}
+.gg-campo select{height:36px;padding-right:30px}
+.gg-menu option{color:#131313}
 .gg-voci{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .gg-voci li:last-child:nth-child(odd){grid-column:1/-1}
 .gg-voci button{display:flex;width:100%;min-height:40px;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--gg-linea);border-radius:10px;background:var(--gg-tess);padding:6px 11px;text-align:left;transition:background .15s}

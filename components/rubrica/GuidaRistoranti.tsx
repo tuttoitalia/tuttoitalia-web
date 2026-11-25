@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { type Cantone, cantoneDi, datiCantone } from '@/lib/cartina-svizzera'
 import type { Lang } from '@/lib/i18n'
 import { usePosizioneLettore, type PosLettore } from './posizione-lettore'
@@ -8,7 +8,7 @@ import CartinaGuida from './CartinaGuida'
 import { STILE_GUIDA } from './guida-stile'
 import { ClassificaLettori, TV, VotiProvider } from './VotiGuida'
 import {
-  BarraGuida, BottoneClassifica, CITTA, DISPONIBILI, GUIDE_CITTA, LONTANO_KM, ListaLocali, PASSO, RigaPosizione, T, TITOLO_CITTA, TUTTI,
+  BarraGuida, BottoneClassifica, CITTA, DISPONIBILI, GUIDE_CITTA, LONTANO_KM, ListaLocali, PASSO, RigaPosizione, SS_RICERCA, T, TITOLO_CITTA, TUTTI,
   distanza, idLocale, nomePos, partenza, piuVicini, zurigo, type Citta, type LocaleVicino, type Posizione,
 } from './RistorantiCitta'
 
@@ -26,6 +26,13 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const [classifica, setClassifica] = useState(false)
   // Cartina (solo guida generale): il cantone scelto vale finche' non si cerca un altro luogo nella barra
   const [cantone, setCantone] = useState<Cantone | null>(null)
+  // Ricerca appena fatta (CAP, localita, citta del menu o «Vicino a me», Cirano 25.11.2026): la cartina va in
+  // miniatura come con un cantone, con in rosso il cantone del luogo cercato, e l'elenco prende il suo posto
+  const [ricerca, setRicerca] = useState(false)
+  useEffect(() => {
+    if (fissa) return
+    try { if (sessionStorage.getItem(SS_RICERCA)) { sessionStorage.removeItem(SS_RICERCA); setRicerca(true) } } catch { /* storage non disponibile */ }
+  }, [fissa])
   const perCantone = useMemo(() => {
     const m = new Map<Cantone, LocaleVicino[]>()
     if (fissa) return m
@@ -44,12 +51,14 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const scelti = (tp: LocaleVicino['tipo']) => piuVicini(da, tp).filter(l => !suoiId || suoiId.has(idLocale(l)))
   const r = scelti('ristoranti'), pz = scelti('pizzerie')
   const mostra = suoi ? suoi.length : cantone ? 3 : quanti
+  const cercato = (si: boolean) => { setCantone(null); setClassifica(false); setQuanti(PASSO); setRicerca(si) }
+  const zona = ricerca && !cantone ? cantoneDi(p.pos.c) : null
   const barra: Posizione = {
     ...p,
-    scegli: l => { setCantone(null); setClassifica(false); p.scegli(l) },
-    scegliTesto: async x => { const ok = await p.scegliTesto(x); if (ok) { setCantone(null); setClassifica(false) } return ok },
-    usaDispositivo: async () => { const ok = await p.usaDispositivo(); if (ok) { setCantone(null); setClassifica(false) } return ok },
-    automatica: () => { setCantone(null); setClassifica(false); p.automatica() },
+    scegli: l => { cercato(true); p.scegli(l) },
+    scegliTesto: async x => { const ok = await p.scegliTesto(x); if (ok) cercato(true); return ok },
+    usaDispositivo: async () => { const ok = await p.usaDispositivo(); if (ok) cercato(true); return ok },
+    automatica: () => { cercato(false); p.automatica() },
   }
   const tot = tipo === 'ristoranti' ? r.length : tipo === 'pizzerie' ? pz.length : Math.max(r.length, pz.length)
   const vicino = Math.min(r[0]?.km ?? Infinity, pz[0]?.km ?? Infinity)
@@ -69,6 +78,9 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
     </div>
   )
 
+  const avviso = !cantone && p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
+    <p className="mb-3.5 rounded-xl bg-[#FFF4D6] dark:bg-[#e5c07b]/10 px-4 py-3 font-sans text-[14px] leading-[1.5] text-[#17140F] dark:text-ink">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
+  )
   const testata = <BarraGuida lang={lang} p={barra} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
   const bottone = <BottoneClassifica attiva={classifica} onCambia={() => setClassifica(c => !c)} testo={classifica ? TV[lang].guida : TV[lang].classifica} />
   const lettori = <ClassificaLettori lang={lang} guida={TUTTI.filter(l => !fissa || l.area === fissa.k)} />
@@ -90,18 +102,17 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
         <>
           <CartinaGuida lang={lang} perCantone={perCantone} scelto={cantone} classifica={classifica} barra={testata} bottoneClassifica={bottone}
             conta={{ ristoranti: vediR ? r.length : 0, pizzerie: vediP ? pz.length : 0 }}
-            onScegli={k => { setCantone(k); setClassifica(false); setQuanti(PASSO) }}>
-            {classifica ? lettori : cantone && elenco}
+            ricerca={ricerca && !cantone ? { nome: nomePos(p.pos, lang), zona } : null}
+            onScegli={k => { setCantone(k); setClassifica(false); setRicerca(false); setQuanti(PASSO) }}>
+            {classifica ? lettori : cantone ? elenco : ricerca && <>{avviso}{elenco}</>}
           </CartinaGuida>
           <RigaPosizione lang={lang} p={p} />
         </>
       )}
 
-      {!classifica && !cantone && p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
-        <p className="rounded-xl bg-[#FFF4D6] dark:bg-[#e5c07b]/10 px-4 py-3 font-sans text-[15px] leading-[1.5] text-[#17140F] dark:text-ink">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
-      )}
+      {!classifica && !ricerca && avviso}
 
-      {!fissa && !classifica && !cantone && <div className="gg">{elenco}</div>}
+      {!fissa && !classifica && !cantone && !ricerca && <div className="gg">{elenco}</div>}
 
       {slug && (
         <nav aria-label={GUIDE_CITTA[lang]} className="flex flex-col gap-3 border-t border-line pt-5">
