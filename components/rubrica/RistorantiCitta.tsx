@@ -7,6 +7,8 @@ import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 export { CITTA, DISPONIBILI, ELENCHI, TITOLO_CITTA }
 export type { Citta, Elenco, Locale } from '@/lib/guida-citta'
 import { type FontePos, type PosLettore, usePosizioneLettore } from './posizione-lettore'
+import { VotiLocale } from './VotiGuida'
+import { chiaveGuida } from '@/lib/guida-voti'
 
 // Guida della rubrica Gastronomia (/rubrica/<slug>/guida, 4 lingue): i ristoranti italiani e le
 // pizzerie top piu' vicini al lettore, ordinati per distanza con i km (versione A, Cirano 26.10.2026).
@@ -154,6 +156,8 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
             : l.fonte}
         </p>
         {notaLocale(l, lang) && <p className="flex-1 font-sans text-[15.5px] leading-[1.6] text-ink">{notaLocale(l, lang)}</p>}
+        {/* Voti dei lettori: sondaggio e stelle dei membri (VotiGuida.tsx); fuori dalla guida non compare */}
+        <VotiLocale chiave={chiaveGuida(l.area, l.nome)} nome={l.nome} lang={lang} />
         <div className="mt-auto flex flex-wrap gap-2.5 border-t border-line pt-3.5">
           {l.sito && (
             <a href={l.sito} target="_blank" rel="noopener noreferrer"

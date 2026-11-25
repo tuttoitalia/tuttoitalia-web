@@ -1,0 +1,2155 @@
+{
+ "fonte": "Sondaggio Birra Moretti 2026 (lettori di tuttoItalia.ch)",
+ "persone": 331,
+ "aggiornato": "2026-11",
+ "locali": [
+  {
+   "chiave": "zurigo-luigia",
+   "nome": "Luigia",
+   "citta": "Zurigo",
+   "voti": 45,
+   "in_guida": true,
+   "area": "zurigo",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-zurigo-santa-lucia",
+   "nome": "Santa Lucia",
+   "citta": "Zurigo",
+   "voti": 17,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-molino",
+   "nome": "Molino",
+   "citta": null,
+   "voti": 15,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-al-ventuno",
+   "nome": "Al Ventuno",
+   "citta": "Zurigo",
+   "voti": 14,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-meilen-napule",
+   "nome": "Napulè",
+   "citta": "Meilen",
+   "voti": 11,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-san-gennaro",
+   "nome": "San Gennaro",
+   "citta": null,
+   "voti": 9,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-don-leone",
+   "nome": "Don Leone",
+   "citta": "Zurigo",
+   "voti": 8,
+   "in_guida": false
+  },
+  {
+   "chiave": "berna-ristorante-azzurro-terra-e-mare",
+   "nome": "Ristorante Azzurro Terra e Mare",
+   "citta": "Berna",
+   "voti": 8,
+   "in_guida": true,
+   "area": "berna",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-zurigo-bindella",
+   "nome": "Bindella",
+   "citta": "Zurigo",
+   "voti": 7,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-na081",
+   "nome": "Na081",
+   "citta": "Zurigo",
+   "voti": 7,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-cantinetta-antinori",
+   "nome": "Cantinetta Antinori",
+   "citta": "Zurigo",
+   "voti": 6,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-berna-luce",
+   "nome": "Luce",
+   "citta": "Berna",
+   "voti": 6,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-wohlen-baren",
+   "nome": "Bären",
+   "citta": "Wohlen",
+   "voti": 5,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-da-michelangelo",
+   "nome": "Da Michelangelo",
+   "citta": "Zurigo",
+   "voti": 5,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-doppio-gusto",
+   "nome": "Doppio Gusto",
+   "citta": null,
+   "voti": 5,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-taverne-da-angelo",
+   "nome": "Taverne da Angelo",
+   "citta": "Zurigo",
+   "voti": 5,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-bianchi",
+   "nome": "Bianchi",
+   "citta": "Zurigo",
+   "voti": 4,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-brera",
+   "nome": "Brera",
+   "citta": null,
+   "voti": 4,
+   "in_guida": false
+  },
+  {
+   "chiave": "berna-casa-d-italia",
+   "nome": "Casa d'Italia",
+   "citta": "Berna",
+   "voti": 4,
+   "in_guida": true,
+   "area": "berna",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-erlenbach-fiorello",
+   "nome": "Fiorello",
+   "citta": "Erlenbach",
+   "voti": 4,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-basilea-little-italy",
+   "nome": "Little Italy",
+   "citta": "Basilea",
+   "voti": 4,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-rumlang-sorriso",
+   "nome": "Sorriso",
+   "citta": "Rümlang",
+   "voti": 4,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-al-forno",
+   "nome": "Al Forno",
+   "citta": "Zurigo",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "losanna-amici",
+   "nome": "Amici",
+   "citta": "Losanna",
+   "voti": 3,
+   "in_guida": true,
+   "area": "losanna",
+   "tipo": "ristoranti"
+  },
+  {
+   "chiave": "lettori-zurigo-arcade",
+   "nome": "Arcade",
+   "citta": "Zurigo",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-thun-beau-rivage",
+   "nome": "Beau Rivage",
+   "citta": "Thun",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-caruso",
+   "nome": "Caruso",
+   "citta": null,
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-glattpark-casa-cosi",
+   "nome": "Casa Così",
+   "citta": "Glattpark",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-chianalea",
+   "nome": "Chianalea",
+   "citta": "Zurigo",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-conti",
+   "nome": "Conti",
+   "citta": null,
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-da-biagio",
+   "nome": "Da Biagio",
+   "citta": "Zurigo",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-da-cono",
+   "nome": "Da Cono",
+   "citta": null,
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-dolce-vita",
+   "nome": "Dolce Vita",
+   "citta": null,
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-winterthur-il-castello",
+   "nome": "Il Castello",
+   "citta": "Winterthur",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-ginevra-il-tortellino",
+   "nome": "Il Tortellino",
+   "citta": "Ginevra",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-italia",
+   "nome": "Italia",
+   "citta": "Zurigo",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-basilea-l-ambasciatore",
+   "nome": "L'Ambasciatore",
+   "citta": "Basilea",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-lucerna-la-cucina",
+   "nome": "La Cucina",
+   "citta": "Lucerna",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-qualita",
+   "nome": "La Qualità",
+   "citta": null,
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-piu",
+   "nome": "Più",
+   "citta": null,
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-schmiedrued-sternen",
+   "nome": "Sternen",
+   "citta": "Schmiedrued",
+   "voti": 3,
+   "in_guida": false
+  },
+  {
+   "chiave": "zurigo-accademia-del-gusto",
+   "nome": "Accademia del Gusto",
+   "citta": "Zurigo",
+   "voti": 2,
+   "in_guida": true,
+   "area": "zurigo",
+   "tipo": "ristoranti"
+  },
+  {
+   "chiave": "lettori-svizzera-antichi-sapori",
+   "nome": "Antichi Sapori",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-jegenstorf-apulia",
+   "nome": "Apulia",
+   "citta": "Jegenstorf",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "basilea-artigiano-cafe",
+   "nome": "Artigiano Café",
+   "citta": "Basilea",
+   "voti": 2,
+   "in_guida": true,
+   "area": "basilea",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-arth-bacco",
+   "nome": "Bacco",
+   "citta": "Arth",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-dubendorf-calapu",
+   "nome": "CalaPu'",
+   "citta": "Dübendorf",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-minusio-centrale",
+   "nome": "Centrale",
+   "citta": "Minusio",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "basilea-chez-donati",
+   "nome": "Chez Donati",
+   "citta": "Basilea",
+   "voti": 2,
+   "in_guida": true,
+   "area": "basilea",
+   "tipo": "ristoranti"
+  },
+  {
+   "chiave": "argovia-core-mio",
+   "nome": "Core mio",
+   "citta": "Argovia",
+   "voti": 2,
+   "in_guida": true,
+   "area": "argovia",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "zurigo-da-angela",
+   "nome": "Da Angela",
+   "citta": "Zurigo",
+   "voti": 2,
+   "in_guida": true,
+   "area": "zurigo",
+   "tipo": "ristoranti"
+  },
+  {
+   "chiave": "berna-da-bucolo",
+   "nome": "Da Bucolo",
+   "citta": "Berna",
+   "voti": 2,
+   "in_guida": true,
+   "area": "berna",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-svizzera-da-enzo",
+   "nome": "Da Enzo",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-wettingen-da-luigi",
+   "nome": "Da Luigi",
+   "citta": "Wettingen",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-berna-da-rina",
+   "nome": "Da Rina",
+   "citta": "Berna",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-dieci",
+   "nome": "Dieci",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "basilea-fiorentina",
+   "nome": "Fiorentina",
+   "citta": "Basilea",
+   "voti": 2,
+   "in_guida": true,
+   "area": "basilea",
+   "tipo": "ristoranti"
+  },
+  {
+   "chiave": "lettori-berna-grissino",
+   "nome": "Grissino",
+   "citta": "Berna",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-honggerhof",
+   "nome": "Honggerhof",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-destino",
+   "nome": "Il Destino",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-il-giglio",
+   "nome": "Il Giglio",
+   "citta": "Zurigo",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-horgen-il-lazzarone",
+   "nome": "Il Lazzarone",
+   "citta": "Horgen",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-bestia",
+   "nome": "La Bestia",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-piazza",
+   "nome": "La Piazza",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zofingen-la-rocca",
+   "nome": "La Rocca",
+   "citta": "Zofingen",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-sila",
+   "nome": "La Sila",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-feusisberg-la-vista",
+   "nome": "La Vista",
+   "citta": "Feusisberg",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-laghetto",
+   "nome": "Laghetto",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "ginevra-luigia-rive-gauche",
+   "nome": "Luigia Rive Gauche",
+   "citta": "Ginevra",
+   "voti": 2,
+   "in_guida": true,
+   "area": "ginevra",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-svizzera-mamma-leone",
+   "nome": "Mamma Leone",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-mamma-lisetta",
+   "nome": "Mamma Lisetta",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-mamma-mia",
+   "nome": "Mamma Mia",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-wetzikon-mamma-s",
+   "nome": "Mamma's",
+   "citta": "Wetzikon",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-sciaffusa-mondo-caffe",
+   "nome": "Mondo Caffè",
+   "citta": "Sciaffusa",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-morgenstern",
+   "nome": "Morgenstern",
+   "citta": "Zurigo",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-lugano-orologio",
+   "nome": "Orologio",
+   "citta": "Lugano",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-paparazzi",
+   "nome": "Paparazzi",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-pizzeria-del-sole",
+   "nome": "Pizzeria del Sole",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-piu-schiffbau",
+   "nome": "Più Schiffbau",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-cham-prisma",
+   "nome": "Prisma",
+   "citta": "Cham",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-winterthur-pulcinella",
+   "nome": "Pulcinella",
+   "citta": "Winterthur",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-rist",
+   "nome": "Rist",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bienne-rusticone",
+   "nome": "Rusticone",
+   "citta": "Bienne",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-wildegg-sale-e-pepe",
+   "nome": "Sale e Pepe",
+   "citta": "Wildegg",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bienne-satriales",
+   "nome": "Satriales",
+   "citta": "Bienne",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-giubiasco-sole",
+   "nome": "Sole",
+   "citta": "Giubiasco",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-wetzikon-villa-barone",
+   "nome": "Villa Barone",
+   "citta": "Wetzikon",
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-vivace",
+   "nome": "Vivace",
+   "citta": null,
+   "voti": 2,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-4-leoni",
+   "nome": "4 Leoni",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-basilea-acqua",
+   "nome": "Acqua",
+   "citta": "Basilea",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-acquarello",
+   "nome": "Acquarello",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-basilea-al-camino",
+   "nome": "Al Camino",
+   "citta": "Basilea",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-al-faro",
+   "nome": "Al Faro",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bubikon-al-solito-posto",
+   "nome": "Al Solito Posto",
+   "citta": "Bubikon",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-al-ventuno-con-gusto",
+   "nome": "Al Ventuno Con Gusto",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-ama",
+   "nome": "Ama",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-amalfi",
+   "nome": "Amalfi",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-amano-a-oberentfwlden",
+   "nome": "Amano A Oberentfwlden",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bienne-antica-trattoria-di-pietro-al-pantheon",
+   "nome": "Antica Trattoria di Pietro al Pantheon",
+   "citta": "Bienne",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-antiquario-da-sandro",
+   "nome": "Antiquario da Sandro",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-locarno-approdo",
+   "nome": "Approdo",
+   "citta": "Locarno",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-aquarello",
+   "nome": "Aquarello",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-arlecchino",
+   "nome": "Arlecchino",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-assaggio",
+   "nome": "Assaggio",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-associazione-pugliese-delemont",
+   "nome": "Associazione Pugliese Delemont",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-aurelio",
+   "nome": "Aurelio",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-avenue-8",
+   "nome": "Avenue 8",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-bahnhof-chiasso",
+   "nome": "Bahnhof Chiasso",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-bar-ristoranti",
+   "nome": "Bar Ristoranti",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-barbar",
+   "nome": "Barbar",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-frauenfeld-barbarossa",
+   "nome": "Barbarossa",
+   "citta": "Frauenfeld",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bassersdorf-barone",
+   "nome": "Barone",
+   "citta": "Bassersdorf",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-basilea-bella-italia",
+   "nome": "Bella Italia",
+   "citta": "Basilea",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-bella-vista",
+   "nome": "Bella Vista",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-bellavista",
+   "nome": "Bellavista",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-berna-bellavita",
+   "nome": "Bellavita",
+   "citta": "Berna",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-ostermundigen-bellavita",
+   "nome": "Bellavita",
+   "citta": "Ostermundigen",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-hochdorf-bellini",
+   "nome": "Bellini",
+   "citta": "Hochdorf",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-blumenau",
+   "nome": "Blumenau",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-gerlafingen-boccia",
+   "nome": "Boccia",
+   "citta": "Gerlafingen",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-bottega-da-pina",
+   "nome": "Bottega da Pina",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-bottegone",
+   "nome": "Bottegone",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-bylu",
+   "nome": "Bylu",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-calia",
+   "nome": "Calia",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-aarau-capri",
+   "nome": "Capri",
+   "citta": "Aarau",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-winterthur-cardinale",
+   "nome": "Cardinale",
+   "citta": "Winterthur",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-casa-emilia",
+   "nome": "Casa Emilia",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-casa-ferlin",
+   "nome": "Casa Ferlin",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-casablanca",
+   "nome": "Casablanca",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-casagrande",
+   "nome": "Casagrande",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-steinhausen-centro-gallego",
+   "nome": "Centro Gallego",
+   "citta": "Steinhausen",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-cicchetteria-da-rosa",
+   "nome": "Cicchetteria da Rosa",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-cinque",
+   "nome": "Cinque",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-arth-cinquecento",
+   "nome": "Cinquecento",
+   "citta": "Arth",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-collinetta",
+   "nome": "Collinetta",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zugo-colonia-italiana",
+   "nome": "Colonia Italiana",
+   "citta": "Zugo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-cooperativa",
+   "nome": "Cooperativa",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-corona",
+   "nome": "Corona",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-volketswil-costa-viola",
+   "nome": "Costa Viola",
+   "citta": "Volketswil",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-cucina-e-piu",
+   "nome": "Cucina e Piu",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-cuor-d-oro",
+   "nome": "Cuor D Oro",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-d-octodure",
+   "nome": "D Octodure",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-stafa-da-antonio",
+   "nome": "Da Antonio",
+   "citta": "Stäfa",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-da-cono-il-galatea",
+   "nome": "Da Cono il Galatea",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-soletta-da-daniele",
+   "nome": "Da Daniele",
+   "citta": "Soletta",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-pfaffikon-da-franco",
+   "nome": "Da Franco",
+   "citta": "Pfäffikon",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-da-gianni",
+   "nome": "Da Gianni",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-da-paolo",
+   "nome": "Da Paolo",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-da-pippo",
+   "nome": "Da Pippo",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-da-roberto",
+   "nome": "Da Roberto",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-dammati",
+   "nome": "Dammati",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-de-la-poste",
+   "nome": "De la Poste",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bienne-de-la-tour",
+   "nome": "De la Tour",
+   "citta": "Bienne",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-san-gallo-diversi",
+   "nome": "Diversi",
+   "citta": "San Gallo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-sirnach-dolce-vita",
+   "nome": "Dolce Vita",
+   "citta": "Sirnach",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-gossau-dolce-vita",
+   "nome": "Dolce Vita",
+   "citta": "Gossau",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-berna-dolce-vita",
+   "nome": "Dolce Vita",
+   "citta": "Berna",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-dornach-dornacherhof",
+   "nome": "Dornacherhof",
+   "citta": "Dornach",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-emilia",
+   "nome": "Emilia",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bienne-famiglia-leccese",
+   "nome": "Famiglia Leccese",
+   "citta": "Bienne",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-fini-fini",
+   "nome": "Fini Fini",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-richterswil-freihof",
+   "nome": "Freihof",
+   "citta": "Richterswil",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-fusio",
+   "nome": "Fusio",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-galatea",
+   "nome": "Galatea",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-gallen",
+   "nome": "Gallen",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-galleria",
+   "nome": "Galleria",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-gastro-lowen",
+   "nome": "Gastro Lowen",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-gennaro-pizzeria-napoletana",
+   "nome": "Gennaro Pizzeria Napoletana",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-gentile",
+   "nome": "Gentile",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-gerberstube",
+   "nome": "Gerberstube",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-giardino",
+   "nome": "Giardino",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-giugia",
+   "nome": "Giugia",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-grand",
+   "nome": "Grand",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-grottino-83",
+   "nome": "Grottino 83",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-i-fratelli-scalea",
+   "nome": "I Fratelli Scalea",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-i-trulli",
+   "nome": "I Trulli",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-brigante-st",
+   "nome": "Il Brigante St",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-cervo",
+   "nome": "Il Cervo",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-lucerna-il-cortile",
+   "nome": "Il Cortile",
+   "citta": "Lucerna",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-faro",
+   "nome": "Il Faro",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-furetto",
+   "nome": "Il Furetto",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-golosone",
+   "nome": "Il Golosone",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-grano-a-buren",
+   "nome": "Il Grano A Buren",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-molo-detligen",
+   "nome": "Il Molo Detligen",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-pizza-fit",
+   "nome": "Il Pizza Fit",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-ginevra-il-salento",
+   "nome": "Il Salento",
+   "citta": "Ginevra",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-sole",
+   "nome": "Il Sole",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-il-vesuvio",
+   "nome": "Il Vesuvio",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-in-ticino",
+   "nome": "In Ticino",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-horw-insieme",
+   "nome": "Insieme",
+   "citta": "Horw",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-uster-kastanie",
+   "nome": "Kastanie",
+   "citta": "Uster",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-cham-krone",
+   "nome": "Krone",
+   "citta": "Cham",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "ginevra-kytaly",
+   "nome": "Kytaly",
+   "citta": "Ginevra",
+   "voti": 1,
+   "in_guida": true,
+   "area": "ginevra",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-svizzera-l-adoro",
+   "nome": "L Adoro",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-l-architetto-take-away",
+   "nome": "L Architetto Take Away",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-brugg-l-ulivo",
+   "nome": "L Ulivo",
+   "citta": "Brugg",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "losanna-l-accademia",
+   "nome": "L'Accademia",
+   "citta": "Losanna",
+   "voti": 1,
+   "in_guida": true,
+   "area": "losanna",
+   "tipo": "ristoranti"
+  },
+  {
+   "chiave": "lettori-svizzera-la-arena",
+   "nome": "La Arena",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-calabria",
+   "nome": "La Calabria",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-caverna",
+   "nome": "La Caverna",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-lugano-la-cucina-di-alice",
+   "nome": "La Cucina di Alice",
+   "citta": "Lugano",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bulach-la-fenicia",
+   "nome": "La Fenicia",
+   "citta": "Bülach",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-fontana",
+   "nome": "La Fontana",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-ginevra-la-gioconda",
+   "nome": "La Gioconda",
+   "citta": "Ginevra",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-gondola",
+   "nome": "La Gondola",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-yverdon-les-bains-la-grange-da-antonio",
+   "nome": "La Grange da Antonio",
+   "citta": "Yverdon-les-Bains",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-pasta",
+   "nome": "La Pasta",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-coira-la-piazza",
+   "nome": "La Piazza",
+   "citta": "Coira",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-la-piazza",
+   "nome": "La Piazza",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-ginevra-la-seppia-bistrot",
+   "nome": "La Seppia Bistrot",
+   "citta": "Ginevra",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-therwil-la-stazionetta",
+   "nome": "La Stazionetta",
+   "citta": "Therwil",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-storia",
+   "nome": "La Storia",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-tavernetta",
+   "nome": "La Tavernetta",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-terronia",
+   "nome": "La Terronia",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-la-toscana",
+   "nome": "La Toscana",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-lago",
+   "nome": "Lago",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-lavorando-nel-nostro-bistrot",
+   "nome": "Lavorando Nel Nostro Bistrot",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-locali-nella-zona",
+   "nome": "Locali Nella Zona",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-locanda-trivisano",
+   "nome": "Locanda Trivisano",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-lugano-louis",
+   "nome": "Louis",
+   "citta": "Lugano",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-luca-2",
+   "nome": "Luca 2",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-basilea-luce",
+   "nome": "Luce",
+   "citta": "Basilea",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-nyon-luigia",
+   "nome": "Luigia",
+   "citta": "Nyon",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-lucerna-made-in-sud",
+   "nome": "Made In Sud",
+   "citta": "Lucerna",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-magd",
+   "nome": "Magd",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-malu",
+   "nome": "Malu",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-mamma-rosa",
+   "nome": "Mamma Rosa",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-coira-mammamia",
+   "nome": "Mammamia",
+   "citta": "Coira",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-mangiobevo",
+   "nome": "Mangiobevo",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-marina",
+   "nome": "Marina",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-masi",
+   "nome": "Masi",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-hausen-melograno",
+   "nome": "Melograno",
+   "citta": "Hausen",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-mercato",
+   "nome": "Mercato",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-mo-si",
+   "nome": "Mo Si",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-modomio",
+   "nome": "Modomio",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-mohnthal",
+   "nome": "Mohnthal",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-molino",
+   "nome": "Molino",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-frauenfeld-molino",
+   "nome": "Molino",
+   "citta": "Frauenfeld",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-na-na-081-glattbrugg",
+   "nome": "Na Na 081 Glattbrugg",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-nabucco",
+   "nome": "Nabucco",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-new-st-louis",
+   "nome": "New St. Louis",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-jona-nino-pizza",
+   "nome": "Nino Pizza",
+   "citta": "Jona",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-non-ho-mai-mangiato-in-svizzera",
+   "nome": "Non Ho Mai Mangiato In Svizzera",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-nonna-jo",
+   "nome": "Nonna Jo",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-nostrano",
+   "nome": "Nostrano",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-coira-oldtimer",
+   "nome": "Oldtimer",
+   "citta": "Coira",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-orsini",
+   "nome": "Orsini",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-osteria-belp",
+   "nome": "Osteria Belp",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-osteria-landskron-fluh",
+   "nome": "Osteria Landskron Fluh",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-osteria-del-bevitore",
+   "nome": "Osteria del Bevitore",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-palazzetto",
+   "nome": "Palazzetto",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-panino-giusto",
+   "nome": "Panino Giusto",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-pasta-e-piu",
+   "nome": "Pasta e Piu",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-pentola-d-argento-honggerhof",
+   "nome": "Pentola D Argento Honggerhof",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-pepe-rosso",
+   "nome": "Pepe Rosso",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-peperoncini",
+   "nome": "Peperoncini",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-per-non-farci-mancare-nulla",
+   "nome": "Per Non Farci Mancare Nulla",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-bienne-pietro-al-pantheon",
+   "nome": "Pietro al Pantheon",
+   "citta": "Bienne",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-pizza-fritta",
+   "nome": "Pizza Fritta",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-hinwil-pizza-la-vita",
+   "nome": "Pizza la Vita",
+   "citta": "Hinwil",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-pizzeria-abc",
+   "nome": "Pizzeria Abc",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "berna-pizzeria-da-nino",
+   "nome": "Pizzeria Da Nino",
+   "citta": "Berna",
+   "voti": 1,
+   "in_guida": true,
+   "area": "berna",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-flurlingen-pizzeria-grundstein-made-in-italy",
+   "nome": "Pizzeria Grundstein Made In Italy",
+   "citta": "Flurlingen",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "basilea-pizzeria-la-perla",
+   "nome": "Pizzeria La Perla",
+   "citta": "Basilea",
+   "voti": 1,
+   "in_guida": true,
+   "area": "basilea",
+   "tipo": "pizzerie"
+  },
+  {
+   "chiave": "lettori-svizzera-pizzerie-italiane",
+   "nome": "Pizzerie Italiane",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zugo-platzmuhle",
+   "nome": "Platzmuhle",
+   "citta": "Zugo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-pont-du-rhone",
+   "nome": "Pont Du Rhone",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-positano",
+   "nome": "Positano",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-rank",
+   "nome": "Rank",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-rebstock",
+   "nome": "Rebstock",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "berna-ristorante-verdi",
+   "nome": "Ristorante Verdi",
+   "citta": "Berna",
+   "voti": 1,
+   "in_guida": true,
+   "area": "berna",
+   "tipo": "ristoranti"
+  },
+  {
+   "chiave": "lettori-sciaffusa-romana",
+   "nome": "Romana",
+   "citta": "Sciaffusa",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-rumlang-romantica",
+   "nome": "Romantica",
+   "citta": "Rümlang",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-brugg-rothaus",
+   "nome": "Rothaus",
+   "citta": "Brugg",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-burgdorf-salsa",
+   "nome": "Salsa",
+   "citta": "Burgdorf",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-san",
+   "nome": "San",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zugo-san-marco",
+   "nome": "San Marco",
+   "citta": "Zugo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-ginevra-scaramu",
+   "nome": "Scaramu",
+   "citta": "Ginevra",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-schutzengasse",
+   "nome": "Schutzengasse",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-sempre",
+   "nome": "Sempre",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-serpiano",
+   "nome": "Serpiano",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-si-ha-poco-tempo-per-andare-altrove",
+   "nome": "Si Ha Poco Tempo Per Andare Altrove",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-sonnenberg",
+   "nome": "Sonnenberg",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-spaghetti-store",
+   "nome": "Spaghetti Store",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-spiga",
+   "nome": "Spiga",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-steekhaus",
+   "nome": "Steekhaus",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-therwil-sternen",
+   "nome": "Sternen",
+   "citta": "Therwil",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-store-l-or-de-naples",
+   "nome": "Store L Or De Naples",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-steinhausen-szenario",
+   "nome": "Szenario",
+   "citta": "Steinhausen",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-t3e-terre",
+   "nome": "T3e Terre",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-castione-tenza",
+   "nome": "Tenza",
+   "citta": "Castione",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-tigellabella",
+   "nome": "Tigellabella",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-toto-la-stella-del-sud",
+   "nome": "Toto la Stella del Sud",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-zurigo-tutti",
+   "nome": "Tutti",
+   "citta": "Zurigo",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-vallocaia",
+   "nome": "Vallocaia",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-vecchia-napoli",
+   "nome": "Vecchia Napoli",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-hinwil-vecchia-posta",
+   "nome": "Vecchia Posta",
+   "citta": "Hinwil",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-veramente-in-svizzero-mangio-svizzero",
+   "nome": "Veramente In Svizzero Mangio Svizzero",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-waltenschwil-volare",
+   "nome": "Volare",
+   "citta": "Waltenschwil",
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-wirtshaus-zur-magd",
+   "nome": "Wirtshaus Zur Magd",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-svizzera-zigerribi",
+   "nome": "Zigerribi",
+   "citta": null,
+   "voti": 1,
+   "in_guida": false
+  },
+  {
+   "chiave": "lettori-oberwil-zur-alte-post",
+   "nome": "Zur Alte Post",
+   "citta": "Oberwil",
+   "voti": 1,
+   "in_guida": false
+  }
+ ]
+}
