@@ -22,7 +22,7 @@ type Testi = {
   occhiello: string; intro: string; tutti: string; locali: (n: number, a: string) => string; senzaFoto: string; scegli: string; tipo: string
   vicini: (n: number) => string; vicine: (n: number) => string; altri: string; lontano: (d: string, l: string) => string
 }
-const T: Record<Lang, Testi> = {
+export const T: Record<Lang, Testi> = {
   it: { titolo: 'Mangiare italiano vicino a te', ristoranti: 'Ristoranti italiani', pizzerie: 'Pizzerie', vicina: 'La città più vicina a te', fonte: 'Fonte', sito: 'Sito del locale', mappa: 'Mappa', nota: 'Selezione della redazione di tuttoItalia.ch tra i locali segnalati da Gambero Rosso Top Italian Restaurants, 50 Top Pizza, Guida Michelin e Gault&Millau. Dove manca una guida principale lo indichiamo come fonte secondaria.',
     occhiello: 'La guida di tuttoItalia · ottobre 2026', intro: 'La selezione della redazione tra i locali premiati da Gambero Rosso, 50 Top Pizza, Michelin e Gault&Millau. Ogni nome ha la sua fonte accanto.', tutti: 'Tutti', locali: (n, a) => `${n} locali ${a}`, senzaFoto: 'Foto richiesta al locale', scegli: 'Scegli la città', tipo: 'Tipo di locale',
     vicini: n => `I ${n} più vicini a te`, vicine: n => `Le ${n} più vicine a te`, altri: 'Mostra altri locali', lontano: (d, l) => `Il locale della guida più vicino a ${l} è a ${d}. Ti mostriamo comunque i più vicini.` },
@@ -106,6 +106,10 @@ export const altFoto = (l: LocaleVicino, lang: Lang) => `${l.nome}, ${TIPO_ALT[l
 // Nota del locale nella lingua della pagina: l'italiano e' in nota, le traduzioni in note.de/fr/en
 export const notaLocale = (l: Locale, lang: Lang) => (lang === 'it' ? l.nota : l.note?.[lang]) || ''
 
+// Ancora della scheda di un locale: ci portano i nomi accanto alla cartina
+export const idLocale = (l: LocaleVicino) =>
+  `locale-${`${l.tipo} ${l.nome} ${l.localita}`.normalize('NFD').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ +/g, '-')}`
+
 // Scheda di un locale: foto in alto (o il riquadro «foto richiesta» finche' il locale non ce la
 // manda), numero in classifica, nome, indirizzo, fonte (verde = guida principale, grigio =
 // fonte secondaria), nota (solo in italiano) e i bottoni sito e mappa.
@@ -115,7 +119,7 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
   const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, ${indirizzo}`)}`
   const secondaria = /^Fonte secondaria/i.test(l.fonte)
   return (
-    <article className="flex flex-col overflow-hidden rounded-[18px] border border-line bg-card">
+    <article id={idLocale(l)} className="flex scroll-mt-28 flex-col overflow-hidden rounded-[18px] border border-line bg-card">
       <div className="relative aspect-[3/2] bg-line">
         {l.foto && l.fotoAltre?.length ? (
           <Carosello foto={[l.foto, ...l.fotoAltre]} nome={altFoto(l, lang)} lang={lang} />
@@ -189,7 +193,7 @@ export function partenza(lang: Lang): PosLettore {
 }
 export const zurigo = (lang: Lang): PosLettore => ({ c: CITTA[0].c, nome: CITTA[0].nome[lang], fonte: 'predefinita' })
 
-type Posizione = ReturnType<typeof usePosizioneLettore>
+export type Posizione = ReturnType<typeof usePosizioneLettore>
 
 // «Vicino a te: 5075 Bözen · Dal tuo profilo · Cambia», con il pannello per cambiarla:
 // CAP o localita, posizione del dispositivo, una delle citta della guida, posizione automatica.
@@ -264,7 +268,7 @@ export function BarraPosizione({ lang, p, scuro }: { lang: Lang; p: Posizione; s
   )
 }
 
-function ListaLocali({ titolo, sotto, locali, lang }: { titolo: string; sotto: string; locali: LocaleVicino[]; lang: Lang }) {
+export function ListaLocali({ titolo, sotto, locali, lang }: { titolo: string; sotto: string; locali: LocaleVicino[]; lang: Lang }) {
   if (!locali.length) return null
   return (
     <section className="flex flex-col gap-5">
@@ -279,8 +283,8 @@ function ListaLocali({ titolo, sotto, locali, lang }: { titolo: string; sotto: s
   )
 }
 
-const PASSO = 6
-const GUIDE_CITTA: Record<Lang, string> = { it: 'La guida città per città', de: 'Der Führer Stadt für Stadt', fr: 'Le guide ville par ville', en: 'The guide city by city' }
+export const PASSO = 6
+export const GUIDE_CITTA: Record<Lang, string> = { it: 'La guida città per città', de: 'Der Führer Stadt für Stadt', fr: 'Le guide ville par ville', en: 'The guide city by city' }
 
 // Barra unica della guida (versione D, Cirano 27.10.2026): titolo, menu delle citta, «Vicino a me» e
 // filtro sulla stessa riga verde. Il CAP o la localita si scrivono scegliendo l'ultima voce del menu
@@ -294,7 +298,7 @@ const B: Record<Lang, { altro: string; vicinoMe: string; auto: string; quando: s
   en: { altro: 'Other postcode or place…', vicinoMe: 'Near me', auto: 'Automatic location', quando: 'Guide of October 2026', annulla: 'Back to the list of cities' },
 }
 
-function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
+export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
   lang: Lang; p: Posizione; titolo: string; citta?: Citta; slug?: string
   tipo: 'tutti' | 'ristoranti' | 'pizzerie'; setTipo: (t: 'tutti' | 'ristoranti' | 'pizzerie') => void
 }) {
@@ -399,55 +403,5 @@ function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
         {p.pronta && <>{tp.vicino}: <b className="text-ink">{nomePos(p.pos, lang)}</b> · {DA[lang][p.pos.fonte]} · </>}{t.intro}
       </p>
     </header>
-  )
-}
-
-export default function RistorantiCitta({ lang, citta, slug, titolo }: { lang: Lang; citta?: Citta; slug?: string; titolo?: string }) {
-  const fissa = CITTA.find(c => c.k === citta)
-  const iniziale: PosLettore = fissa ? { c: fissa.c, nome: fissa.nome[lang], fonte: 'predefinita' } : zurigo(lang)
-  // Il consenso alla posizione si chiede solo quando il lettore tocca «Vicino a me» (27.10.2026):
-  // all'apertura si usa il dispositivo solo se il permesso c'era gia'.
-  const p = usePosizioneLettore(lang, iniziale, false, partenza, !!fissa)
-  const [tipo, setTipo] = useState<'tutti' | 'ristoranti' | 'pizzerie'>('tutti')
-  const [quanti, setQuanti] = useState(PASSO)
-  if (!DISPONIBILI.length) return null
-  const t = T[lang]
-  const r = piuVicini(p.pos.c, 'ristoranti'), pz = piuVicini(p.pos.c, 'pizzerie')
-  const tot = tipo === 'ristoranti' ? r.length : tipo === 'pizzerie' ? pz.length : Math.max(r.length, pz.length)
-  const vicino = Math.min(r[0]?.km ?? Infinity, pz[0]?.km ?? Infinity)
-
-  return (
-    <div className="container-tt flex flex-col gap-8 pb-12">
-      <BarraGuida lang={lang} p={p} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
-
-      {p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
-        <p className="rounded-xl bg-[#FFF4D6] dark:bg-[#e5c07b]/10 px-4 py-3 font-sans text-[15px] leading-[1.5] text-[#17140F] dark:text-ink">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
-      )}
-
-      {tipo !== 'pizzerie' && <ListaLocali titolo={t.ristoranti} sotto={t.vicini(Math.min(quanti, r.length))} locali={r.slice(0, quanti)} lang={lang} />}
-      {tipo !== 'ristoranti' && <ListaLocali titolo={t.pizzerie} sotto={t.vicine(Math.min(quanti, pz.length))} locali={pz.slice(0, quanti)} lang={lang} />}
-      {quanti < tot && (
-        <button type="button" onClick={() => setQuanti(q => q + PASSO)}
-          className="min-h-11 self-start rounded-[10px] border-[1.5px] border-line px-5 font-sans text-[15px] font-semibold text-ink hover:border-ink">{t.altri}</button>
-      )}
-
-      {slug && (
-        <nav aria-label={GUIDE_CITTA[lang]} className="flex flex-col gap-3 border-t border-line pt-5">
-          <h2 className="font-cooper text-[20px] font-semibold text-ink">{GUIDE_CITTA[lang]}</h2>
-          <ul className="flex flex-wrap gap-2">
-            {DISPONIBILI.map(c => (
-              <li key={c.k}>
-                <a href={`/rubrica/${slug}/guida/${c.k}`} aria-current={c.k === citta ? 'page' : undefined}
-                  className={`inline-flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 font-sans text-[14px] font-semibold ${c.k === citta ? 'border-[#0C3B26] bg-[#0C3B26] text-white' : 'border-line text-ink hover:border-ink'}`}>
-                  {TITOLO_CITTA[lang](c.a[lang])}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-
-      <p className="border-t border-line pt-5 font-sans text-[14px] leading-[1.6] text-corpo">{t.nota}</p>
-    </div>
   )
 }

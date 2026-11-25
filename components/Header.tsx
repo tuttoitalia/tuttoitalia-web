@@ -7,7 +7,7 @@ import { NAV, UI, HOME_HREF, LETTERE, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
 import { urlInLingua } from '@/lib/urlLingua'
 import ThemeToggle from './ThemeToggle'
-import { SERVIZI_BETA, ID_BETA, NOVITA_PROVA, BollinoBeta } from '@/lib/servizi-beta'
+import { SERVIZI_BETA, ID_BETA, NOVITA_PROVA, BollinoBeta, hrefBeta } from '@/lib/servizi-beta'
 
 // Scorciatoie «Cerco/offro lavoro», «Mercatino» e «Immobiliare» (bacheche di community_annunci:
 // /lavoro, /mercatino, /immobiliare). Etichette qui e non da lib/community-testi: la testata è in
@@ -130,7 +130,7 @@ export default function Header() {
     { id: 'eventi', href: `${HOME_HREF[lang]}eventi`, testo: EVENTI_VOCE[lang], ico: <IcoEventi /> },
     { id: 'concorsi', href: `/${BASE_CONC[lang]}`, testo: t.concorsi, ico: <IcoConcorsi /> },
     { id: 'lettere', href: `/rubrica/${LETTERE[lang].slug}`, testo: LETTERE[lang].voce, ico: <IcoLettere /> },
-    ...SERVIZI_BETA.map(x => ({ id: x.id, href: `${HOME_HREF[lang]}${x.id}`, testo: x.nomi[lang], ico: null as React.ReactNode, beta: true })),
+    ...SERVIZI_BETA.map(x => ({ id: x.id, href: hrefBeta(x, lang, HOME_HREF[lang]), testo: x.nomi[lang], ico: null as React.ReactNode, beta: true })),
   ], scorciatoieScelte(lang), v => ({ id: v.id, href: v.href, testo: v.label, ico: null as React.ReactNode, beta: false }), { nuoveDiSerie: true })
   const beta = (s: object) => 'beta' in s && s.beta ? <span className="etichetta-beta">{BETA[lang]}</span> : null
   const lettere = scorciatoie.find(s => s.id === 'lettere')

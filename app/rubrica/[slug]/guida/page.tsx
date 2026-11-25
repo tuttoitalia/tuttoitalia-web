@@ -2,7 +2,7 @@ import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { categoriaBySlug, rubricheSorelle } from '@/lib/content'
-import RistorantiCitta from '@/components/rubrica/RistorantiCitta'
+import GuidaRistoranti from '@/components/rubrica/GuidaRistoranti'
 import { SITO, HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/components/rubrica/testi'
 import { fotoCitta, jsonLdGuida, ld, paroleChiave } from '@/lib/guida-seo'
 
@@ -52,7 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 }
 
-export default async function GuidaRistoranti({ params }: { params: Promise<{ slug: string }> }) {
+export default async function PaginaGuida({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const cat = categoriaBySlug(slug)
   if (!cat || !GASTRONOMIA.includes(slug)) notFound()
@@ -68,10 +68,10 @@ export default async function GuidaRistoranti({ params }: { params: Promise<{ sl
             <li><Link href={`/rubrica/${slug}`} className="hover:text-primary hover:underline underline-offset-2">{nome}</Link></li>
           </ol>
         </nav>
-        {/* Il titolo (h1) e' nella barra verde della guida (RistorantiCitta) */}
+        {/* Il titolo (h1) e' nella barra verde della guida (GuidaRistoranti) */}
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLdGuida(lang, slug, nome, DESCRIZIONE[lang])) }} />
-      <RistorantiCitta lang={lang} slug={slug} />
+      <GuidaRistoranti lang={lang} slug={slug} />
     </div>
   )
 }

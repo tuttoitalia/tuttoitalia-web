@@ -2,7 +2,7 @@ import Link from '@/components/Link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { categoriaBySlug, rubricheSorelle } from '@/lib/content'
-import RistorantiCitta from '@/components/rubrica/RistorantiCitta'
+import GuidaRistoranti from '@/components/rubrica/GuidaRistoranti'
 import { HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/components/rubrica/testi'
 import { DISPONIBILI, TITOLO_CITTA, type Citta } from '@/lib/guida-citta'
 import { TITOLO_GUIDA, datiCitta, descrizioneCitta, domandeCitta, fotoCitta, jsonLdCitta, ld, paroleChiave, urlGuida } from '@/lib/guida-seo'
@@ -76,7 +76,7 @@ export default async function GuidaCitta({ params }: Params) {
         </nav>
       </div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLdCitta(lang, slug, nome, k)) }} />
-      <RistorantiCitta lang={lang} slug={slug} citta={k} titolo={TITOLO_CITTA[lang](c.a[lang])} />
+      <GuidaRistoranti lang={lang} slug={slug} citta={k} titolo={TITOLO_CITTA[lang](c.a[lang])} />
       {/* Domande frequenti: le stesse del JSON-LD (FAQPage), per lettori, motori e assistenti */}
       <section className="container-tt flex flex-col gap-4 pb-14">
         <h2 className="border-b-[1.5px] border-black pb-3 font-cooper text-[24px] font-semibold text-ink">{DOMANDE[lang]}</h2>

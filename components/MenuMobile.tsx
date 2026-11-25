@@ -10,7 +10,7 @@ import { ACCESSO_MEMBRI } from '@/lib/flags'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { BASE_CONC } from '@/components/concorsi/lingua'
 import { personalizzaVoci, scorciatoieScelte } from '@/lib/impostazioni'
-import { SERVIZI_BETA, ID_BETA, NOVITA_PROVA, BollinoBeta } from '@/lib/servizi-beta'
+import { SERVIZI_BETA, ID_BETA, NOVITA_PROVA, BollinoBeta, hrefBeta } from '@/lib/servizi-beta'
 
 // Menu del telefono a tutto schermo, disegno «premium» approvato da Cirano (22.10.2026):
 // barra con logo e X, ricerca, scorciatoie a tessere colorate, rubriche a righe, account,
@@ -75,7 +75,7 @@ export default function MenuMobile({ lang, pathname, isEventi, onClose }: { lang
     v => ({ id: v.id, href: v.href, testo: v.label, c: 'bg-[#efeae2] text-[#3d3a33] dark:bg-[#2d2a26] dark:text-[#e6e0d6]', ico: <><path d="M9 6l6 6-6 6" /></> }))
   // Servizi Beta in una riga «Novità in prova» che si apre a fisarmonica (versione 1, Cirano 10.11.2026);
   // nomi e visibilita' dalla Regia come le tessere
-  const beta = personalizzaVoci(SERVIZI_BETA.map(x => ({ id: x.id, href: `${casa}${x.id}`, testo: x.nomi[lang], b: x })), scorciatoieScelte(lang),
+  const beta = personalizzaVoci(SERVIZI_BETA.map(x => ({ id: x.id, href: hrefBeta(x, lang, casa), testo: x.nomi[lang], b: x })), scorciatoieScelte(lang),
     v => ({ id: v.id, href: v.href, testo: v.label, b: undefined as (typeof SERVIZI_BETA)[number] | undefined }), { nuoveDiSerie: true })
     .filter(x => ID_BETA.has(x.id) && !tessere.some(t2 => t2.id === x.id))
   const ETI = 'font-sans text-[11.5px] font-bold uppercase tracking-[.14em] text-meta mb-2'

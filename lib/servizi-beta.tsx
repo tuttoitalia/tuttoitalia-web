@@ -5,7 +5,8 @@
 import type { ReactNode } from 'react'
 import type { Lang } from '@/lib/i18n'
 
-export type ServizioBeta = { id: string; nomi: Record<Lang, string>; ico: ReactNode; c: string }
+// href: pagina che non sta in /<id> (la guida ristoranti e' dentro la rubrica Gastronomia di ogni lingua)
+export type ServizioBeta = { id: string; href?: Record<Lang, string>; nomi: Record<Lang, string>; ico: ReactNode; c: string }
 
 export const SERVIZI_BETA: ServizioBeta[] = [
   { id: 'lavoro', nomi: { it: 'Cerco/offro lavoro', de: 'Jobs suchen/anbieten', fr: 'Offres/demandes d’emploi', en: 'Find/offer jobs' },
@@ -20,6 +21,9 @@ export const SERVIZI_BETA: ServizioBeta[] = [
     c: 'bg-[#fbeaf0] text-[#8a2a4c] dark:bg-[#3a1c28] dark:text-[#f2a3bf]', ico: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" /></> },
   { id: 'biglietti', nomi: { it: 'Biglietti', de: 'Tickets', fr: 'Billets', en: 'Tickets' },
     c: 'bg-[#fdecec] text-[#b3261e] dark:bg-[#3a1a1a] dark:text-[#ff9f98]', ico: <><path d="M3 8V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a2 2 0 0 0 0 4v0a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4V8z" /><path d="M14 5v14" strokeDasharray="2 2" /></> },
+  { id: 'guida-ristoranti', nomi: { it: 'Guida ai Ristoranti', de: 'Restaurantführer', fr: 'Guide des restaurants', en: 'Restaurant guide' },
+    href: { it: '/rubrica/gastronomia/guida', de: '/rubrica/gastronomie-german/guida', fr: '/rubrica/gastronomie-french/guida', en: '/rubrica/gastronomy/guida' },
+    c: 'bg-[#e7f0ea] text-[#0c3b26] dark:bg-[#17302a] dark:text-[#8fd6b4]', ico: <><path d="M7 3v18" /><path d="M4 3v5a3 3 0 0 0 6 0V3" /><path d="M17 21v-7" /><path d="M17 14c-2 0-3-2-3-5.5S15.3 3 17 3z" /></> },
   { id: 'sport-coni', nomi: { it: 'Club sportivi', de: 'Sportvereine', fr: 'Clubs sportifs', en: 'Sports clubs' },
     c: 'bg-[#e7f4ec] text-[#0b5e30] dark:bg-[#16301f] dark:text-[#6fd6a4]', ico: <><circle cx="12" cy="12" r="9" /><path d="m12 7 4 3-1.5 4.5h-5L8 10z" /><path d="M12 3v4M16 10l4.5-1.5M14.5 14.5l2.5 4M9.5 14.5 7 18.5M8 10 3.5 8.5" /></> },
   { id: 'benessere', nomi: { it: 'Benessere', de: 'Wellness', fr: 'Bien-être', en: 'Wellness' },
@@ -32,6 +36,8 @@ export const SERVIZI_BETA: ServizioBeta[] = [
 export const ID_BETA = new Set(SERVIZI_BETA.map(s => s.id))
 // Bottone «Novità BETA»: la parola e poi l'etichetta BETA, la stessa che sta a destra di ogni voce (Cirano, 13.11.2026)
 export const NOVITA_PROVA: Record<Lang, string> = { it: 'Novità', de: 'Neu', fr: 'Nouveautés', en: 'New' }
+// Indirizzo della voce; casa = home della lingua con la barra finale («/», «/de/»...)
+export const hrefBeta = (s: ServizioBeta, lang: Lang, casa: string) => s.href?.[lang] ?? `${casa}${s.id}`
 export function BollinoBeta() {
   return <span className="bollino-beta">BETA</span>
 }

@@ -1,0 +1,90 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { type Cantone, cantoneDi, datiCantone } from '@/lib/cartina-svizzera'
+import type { Lang } from '@/lib/i18n'
+import { usePosizioneLettore, type PosLettore } from './posizione-lettore'
+import CartinaGuida from './CartinaGuida'
+import {
+  BarraGuida, CITTA, DISPONIBILI, GUIDE_CITTA, LONTANO_KM, ListaLocali, PASSO, T, TITOLO_CITTA, TUTTI,
+  distanza, idLocale, nomePos, partenza, piuVicini, zurigo, type Citta, type LocaleVicino, type Posizione,
+} from './RistorantiCitta'
+
+// Pagina della guida ristoranti (generale e delle citta). Sta in un file suo perche' la cartina con i
+// confini dei cantoni pesa: il riquadro delle rubriche (RistorantiVicini) usa solo RistorantiCitta.
+export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: Lang; citta?: Citta; slug?: string; titolo?: string }) {
+  const fissa = CITTA.find(c => c.k === citta)
+  const iniziale: PosLettore = fissa ? { c: fissa.c, nome: fissa.nome[lang], fonte: 'predefinita' } : zurigo(lang)
+  // Il consenso alla posizione si chiede solo quando il lettore tocca «Vicino a me» (27.10.2026):
+  // all'apertura si usa il dispositivo solo se il permesso c'era gia'.
+  const p = usePosizioneLettore(lang, iniziale, false, partenza, !!fissa)
+  const [tipo, setTipo] = useState<'tutti' | 'ristoranti' | 'pizzerie'>('tutti')
+  const [quanti, setQuanti] = useState(PASSO)
+  // Cartina (solo guida generale): il cantone scelto vale finche' non si cerca un altro luogo nella barra
+  const [cantone, setCantone] = useState<Cantone | null>(null)
+  const perCantone = useMemo(() => {
+    const m = new Map<Cantone, LocaleVicino[]>()
+    if (fissa) return m
+    for (const l of TUTTI) {
+      const k = Number.isFinite(l.lat) && Number.isFinite(l.lon) ? cantoneDi([l.lat!, l.lon!]) : null
+      if (k) m.set(k, [...(m.get(k) || []), l])
+    }
+    return m
+  }, [fissa])
+  if (!DISPONIBILI.length) return null
+  const t = T[lang]
+  const suoi = cantone ? perCantone.get(cantone) : undefined
+  const suoiId = suoi && new Set(suoi.map(idLocale))
+  // Cantone senza locali: i piu' vicini al capoluogo
+  const da = cantone && !suoi ? datiCantone(cantone)!.c : p.pos.c
+  const scelti = (tp: LocaleVicino['tipo']) => piuVicini(da, tp).filter(l => !suoiId || suoiId.has(idLocale(l)))
+  const r = scelti('ristoranti'), pz = scelti('pizzerie')
+  const mostra = suoi ? suoi.length : quanti
+  const barra: Posizione = {
+    ...p,
+    scegli: l => { setCantone(null); p.scegli(l) },
+    scegliTesto: async x => { const ok = await p.scegliTesto(x); if (ok) setCantone(null); return ok },
+    usaDispositivo: async () => { const ok = await p.usaDispositivo(); if (ok) setCantone(null); return ok },
+    automatica: () => { setCantone(null); p.automatica() },
+  }
+  const nomeCantone = datiCantone(cantone)?.nome[lang]
+  const tot = tipo === 'ristoranti' ? r.length : tipo === 'pizzerie' ? pz.length : Math.max(r.length, pz.length)
+  const vicino = Math.min(r[0]?.km ?? Infinity, pz[0]?.km ?? Infinity)
+
+  return (
+    <div className="container-tt flex flex-col gap-8 pb-12">
+      <BarraGuida lang={lang} p={barra} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
+
+      {!fissa && <CartinaGuida lang={lang} perCantone={perCantone} scelto={cantone} onScegli={k => { setCantone(k); setQuanti(PASSO) }} alLocale={() => setTipo('tutti')} />}
+
+      {!cantone && p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
+        <p className="rounded-xl bg-[#FFF4D6] dark:bg-[#e5c07b]/10 px-4 py-3 font-sans text-[15px] leading-[1.5] text-[#17140F] dark:text-ink">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
+      )}
+
+      {tipo !== 'pizzerie' && <ListaLocali titolo={t.ristoranti} sotto={nomeCantone || t.vicini(Math.min(quanti, r.length))} locali={r.slice(0, mostra)} lang={lang} />}
+      {tipo !== 'ristoranti' && <ListaLocali titolo={t.pizzerie} sotto={nomeCantone || t.vicine(Math.min(quanti, pz.length))} locali={pz.slice(0, mostra)} lang={lang} />}
+      {mostra < tot && (
+        <button type="button" onClick={() => setQuanti(q => q + PASSO)}
+          className="min-h-11 self-start rounded-[10px] border-[1.5px] border-line px-5 font-sans text-[15px] font-semibold text-ink hover:border-ink">{t.altri}</button>
+      )}
+
+      {slug && (
+        <nav aria-label={GUIDE_CITTA[lang]} className="flex flex-col gap-3 border-t border-line pt-5">
+          <h2 className="font-cooper text-[20px] font-semibold text-ink">{GUIDE_CITTA[lang]}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {DISPONIBILI.map(c => (
+              <li key={c.k}>
+                <a href={`/rubrica/${slug}/guida/${c.k}`} aria-current={c.k === citta ? 'page' : undefined}
+                  className={`inline-flex min-h-10 items-center rounded-full border-[1.5px] px-3.5 font-sans text-[14px] font-semibold ${c.k === citta ? 'border-[#0C3B26] bg-[#0C3B26] text-white' : 'border-line text-ink hover:border-ink'}`}>
+                  {TITOLO_CITTA[lang](c.a[lang])}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <p className="border-t border-line pt-5 font-sans text-[14px] leading-[1.6] text-corpo">{t.nota}</p>
+    </div>
+  )
+}
