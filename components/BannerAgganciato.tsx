@@ -40,6 +40,13 @@ export default function BannerAgganciato({ children, className = '' }: { childre
     let sFull = 0.5    // scala finale
     let dxFull = 0     // spostamento orizzontale finale (verso la colonna correlati)
     let dyFull = 0     // spostamento verticale finale (scende sotto il menu)
+    // Video sopra il testo (#art-video): e' piu' largo della colonna di testo e il banner lo copriva (Cirano, 25.11.2026).
+    // Il banner si sposta prima che il video lo tocchi e resta nello spazio libero alla sua destra; passato il video va
+    // al posto di sempre sopra i correlati.
+    const ANTICIPO_VIDEO = 120
+    let fineVideo = -1 // scrollY in cui il video e' tutto sopra il menu (-1 = nessun video)
+    let sVid = 1, dxVid = 0, dyVid = 0
+    let vidNascosto = false // schermo stretto: accanto al video non c'e' posto
     // Elementi della colonna correlati che il banner non deve mai coprire: titolo «Articoli correlati»,
     // notizia grande e ogni riga dell'elenco (prima si guardava solo l'ultimo blocco, l'elenco: il banner
     // finiva sopra la notizia grande, Cirano 04.11.2026)
@@ -70,11 +77,15 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       const corpo = document.getElementById('art-corpo')
       // Il primo blocco del corpo in ordine di pagina: il riquadro «In breve» se c'e', altrimenti la
       // prima riga del testo (Cirano, 04.11.2026: il banner grande copriva «In breve» di Auto Zürich)
-      const primo = corpo?.querySelector<HTMLElement>('.in-breve, .article-body > *') || corpo
+      const boxVideo = document.getElementById('art-video')
+      const video = boxVideo && boxVideo.offsetHeight > 0 ? (boxVideo.firstElementChild as HTMLElement | null) : null
+      const rv = video?.getBoundingClientRect()
+      fineVideo = rv ? rv.bottom + y - hdr : -1
+      const primo = video || corpo?.querySelector<HTMLElement>('.in-breve, .article-body > *') || corpo
       if (primo) {
         const altezza = banner.getBoundingClientRect().height              // banner a piena misura
         const bordoBasso = hdr - ALZA + altezza                            // dove sta il suo bordo basso da incollato
-        inizio = Math.max(0, primo.getBoundingClientRect().top + y - bordoBasso)
+        inizio = Math.max(0, primo.getBoundingClientRect().top + y - bordoBasso - (video ? ANTICIPO_VIDEO : 0))
         const riga = parseFloat(getComputedStyle(primo).lineHeight) || 26
         range = Math.max(50, Math.round(riga * 2.6))                       // completo prima della 4a riga
       } else {
@@ -135,12 +146,21 @@ export default function BannerAgganciato({ children, className = '' }: { childre
         // del menu, sotto la linea rossa di lettura: prima restava una fascia di 16px in cui si vedeva
         // scorrere la notizia sotto (Cirano, 27.10.2026: «attaccata alla linea rossa, senza spazi»).
         dyFull = ALZA - sFull * (f.top - b.top)
+        if (rv) {
+          const sinistra = Math.max(contentLeft, rv.right + 16)
+          const largo = Math.min(targetW, maxRight - sinistra)
+          vidNascosto = largo < 170
+          sVid = Math.max(1, largo) / Math.max(1, corniceW1)
+          dxVid = sinistra - b.left - sVid * (f.left - b.left)
+          dyVid = ALZA - sVid * (f.top - b.top)
+        }
       } else {
         // mobile / niente colonna: NIENTE rimpicciolimento: resta a piena
         // larghezza, già allineato al contenuto (notizie e skyscraper).
         sFull = 1
         dxFull = 0
         dyFull = 0
+        sVid = 1; dxVid = 0; dyVid = 0; vidNascosto = false
         corniceW1 = corniceW0
       }
       // Telefono (Cirano, 24.10.2026: «deve essere attaccato, senza alcuno spazio»): da incollato
@@ -169,16 +189,18 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       return (cornice || banner).getBoundingClientRect()
     }
 
-    // Disegna il banner nello stato p (0 = grande, 1 = agganciato sopra i correlati). offY e opMul servono
+    // Disegna il banner nello stato st (0 = grande, 1 = accanto al video, 2 = agganciato sopra i correlati). offY e opMul servono
     // all'animazione «sale e risale»; riservaOk = si possono misurare spazio sopra la colonna e dissolvenza.
-    const disegna = (p: number, offY: number, opMul: number, riservaOk: boolean) => {
-      const s = 1 - p * (1 - sFull)
+    const disegna = (st: number, offY: number, opMul: number, riservaOk: boolean) => {
+      const p = st > 0 ? 1 : 0
+      const accanto = st === 1
+      const s = p ? (accanto ? sVid : sFull) : 1
       if (cornice && corniceW1 < corniceW0) cornice.style.width = p > 0 ? `${(corniceW0 + p * (corniceW1 - corniceW0)).toFixed(1)}px` : ''
       // Appena parte il rimpicciolimento la cornice (scritta compresa) prende il fondo grigio dei
       // banner: agganciato sopra i correlati, sotto la scritta "Pubblicita'" si vedeva la foto o il
       // bianco della pagina (Cirano, 22.10.2026). Da grande resta come gli altri banner.
       cornice?.classList.toggle('ad-agganciato', p > 0)
-      banner.style.transform = `translate(${(p * dxFull).toFixed(1)}px, ${(p * dyFull + offY).toFixed(1)}px) scale(${(s * (offY < 0 ? 0.97 : 1)).toFixed(4)})`
+      banner.style.transform = `translate(${(p * (accanto ? dxVid : dxFull)).toFixed(1)}px, ${(p * (accanto ? dyVid : dyFull) + offY).toFixed(1)}px) scale(${(s * (offY < 0 ? 0.97 : 1)).toFixed(4)})`
       // La scritta "Pubblicita'" non si rimpicciolisce: resta grande come negli altri banner.
       banner.style.setProperty('--ad-s', s.toFixed(4))
       banner.style.willChange = p > 0 && p < 1 ? 'transform' : 'auto'
@@ -237,6 +259,7 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       // tornando su. La colonna si cerca ogni volta: React puo' averla sostituita dopo la misura (creativo arrivato
       // in ritardo) e l'elemento vecchio, staccato, non dice piu' dove sta (05.11.2026).
       if (colOra && p > 0.15 && riservaOk && colOra.getBoundingClientRect().bottom < visibile().bottom + 8) op = 0
+      if (accanto && vidNascosto) op = 0
       op *= opMul
       banner.style.opacity = op.toFixed(3)
       // Svanito non deve piu' prendere i clic: restava invisibile sopra la pagina
@@ -252,12 +275,12 @@ export default function BannerAgganciato({ children, className = '' }: { childre
     // banner, il banner grande sale di poco e svanisce (0,2 s); poi ricompare gia' piccolo sopra i correlati,
     // salendo dal basso (0,38 s). Tornando su fa il contrario. La colonna scende per fargli posto prima che
     // compaia, cosi' non copre mai niente. Su mobile (sFull = 1, dx = dy = 0) cambia solo per un attimo.
-    let stato = 0                 // stato disegnato: 0 grande, 1 agganciato
+    let stato = 0                 // stato disegnato: 0 grande, 1 accanto al video, 2 agganciato
     let fase: 'ferma' | 'esce' | 'entra' = 'ferma'
     let tEsce = 0, tFine = 0
     const OUT = 200, IN = 380
     const ridotto = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const bersaglio = () => (window.scrollY > inizio + 2 ? 1 : 0)
+    const bersaglio = () => (window.scrollY <= inizio + 2 ? 0 : window.scrollY < fineVideo ? 1 : 2)
     const entra = () => {
       stato = bersaglio()
       fase = 'entra'
@@ -265,7 +288,7 @@ export default function BannerAgganciato({ children, className = '' }: { childre
       if (colRef) colRef.style.transition = 'padding-top .32s cubic-bezier(.2,.7,.2,1)'
       // posizione finale, invisibile: si misura e si fa spazio nella colonna prima di farlo comparire
       disegna(stato, 0, 0, true)
-      disegna(stato, stato === 1 ? 18 : -24, 0, false)
+      disegna(stato, stato > 0 ? 18 : -24, 0, false)
       void banner.offsetWidth
       banner.style.transition = `opacity ${IN - 100}ms ease, transform ${IN}ms cubic-bezier(.2,.7,.2,1)`
       disegna(stato, 0, 1, false)
