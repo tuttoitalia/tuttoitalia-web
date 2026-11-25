@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { categoriaBySlug, rubricheSorelle } from '@/lib/content'
 import GuidaRistoranti from '@/components/rubrica/GuidaRistoranti'
+import { NOME_GUIDA } from '@/lib/guida-citta'
 import { SITO, HOME_LINGUA, GASTRONOMIA, nomeRubrica } from '@/components/rubrica/testi'
 import { fotoCitta, jsonLdGuida, ld, paroleChiave } from '@/lib/guida-seo'
 
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const sorelle = rubricheSorelle(slug)
   const url = `${SITO}/rubrica/${slug}/guida`
   return {
-    title: TITOLO[lang],
+    title: `${TITOLO[lang]}: ${NOME_GUIDA}`,
     description: DESCRIZIONE[lang],
     alternates: {
       canonical: url,
@@ -47,8 +48,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       } } : {}),
     },
     keywords: paroleChiave(lang),
-    openGraph: { title: TITOLO[lang], description: DESCRIZIONE[lang], url, type: 'website', siteName: 'tuttoItalia.ch', ...(fotoCitta() ? { images: [{ url: fotoCitta()!, width: 720, height: 480 }] } : {}) },
-    twitter: { card: 'summary_large_image', title: TITOLO[lang], description: DESCRIZIONE[lang] },
+    openGraph: { title: `${NOME_GUIDA}: ${TITOLO[lang]}`, description: DESCRIZIONE[lang], url, type: 'website', siteName: 'tuttoItalia.ch', ...(fotoCitta() ? { images: [{ url: fotoCitta()!, width: 720, height: 480 }] } : {}) },
+    twitter: { card: 'summary_large_image', title: `${NOME_GUIDA}: ${TITOLO[lang]}`, description: DESCRIZIONE[lang] },
   }
 }
 

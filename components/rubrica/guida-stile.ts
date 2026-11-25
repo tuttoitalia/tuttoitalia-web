@@ -77,6 +77,7 @@ export const STILE_GUIDA = `
 .gg-bar,.gg-ridotta .gg-bar,.gg-riga .gg-bar{padding:12px 14px}
 .gg-bar h1,.gg-ridotta .gg-bar h1,.gg-riga .gg-bar h1{flex-basis:100%;font-size:25px}
 .gg-campo,.gg-ridotta .gg-campo,.gg-riga .gg-campo{flex:1 1 100%}
+.gg-riga .gg-bar h1 small{display:block;margin:3px 0 0;white-space:normal}
 .gg-tipi,.gg-riga .gg-tipi{flex:1 1 200px}
 .gg-mappa{padding:14px 12px 6px}
 .gg-lato,.gg-ridotta .gg-lato{padding:12px 14px 16px}

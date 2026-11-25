@@ -32,22 +32,22 @@ const DESCR: Record<Lang, {
   parole: Record<'guida' | 'artista' | 'persona' | 'foto' | 'concorso' | 'rubrica', string>
 }> = {
   it: {
-    rubrica: n => `Tutte le notizie della rubrica ${n}.`, guidaT: 'Guida ai ristoranti italiani in Svizzera', guida: 'Ristoranti italiani e pizzerie dal più vicino al più lontano.',
+    rubrica: n => `Tutte le notizie della rubrica ${n}.`, guidaT: 'tuttoItalia in tavola: guida ai ristoranti italiani in Svizzera', guida: 'Ristoranti italiani e pizzerie dal più vicino al più lontano.',
     artista: 'Date del tour, articoli e foto.', concorso: 'Concorso aperto: partecipa gratis.', persona: 'Gli articoli pubblicati su TuttoItalia.', fotografo: 'Le gallerie fotografiche pubblicate su TuttoItalia.',
     parole: { guida: 'guida ristorante ristoranti pizzeria pizzerie locali mangiare cena', artista: 'artista tour date concerti', persona: 'team redazione autore giornalista collaboratore', foto: 'fotografo fotografa fotografi foto', concorso: 'concorso concorsi vinci biglietti', rubrica: 'rubrica notizie' },
   },
   de: {
-    rubrica: n => `Alle Artikel der Rubrik ${n}.`, guidaT: 'Guide zu italienischen Restaurants in der Schweiz', guida: 'Italienische Restaurants und Pizzerien nach Entfernung.',
+    rubrica: n => `Alle Artikel der Rubrik ${n}.`, guidaT: 'tuttoItalia in tavola: Guide zu italienischen Restaurants in der Schweiz', guida: 'Italienische Restaurants und Pizzerien nach Entfernung.',
     artista: 'Tourdaten, Artikel und Fotos.', concorso: 'Offener Wettbewerb: gratis mitmachen.', persona: 'Die Artikel auf TuttoItalia.', fotografo: 'Die Fotogalerien auf TuttoItalia.',
     parole: { guida: 'guide restaurant restaurants pizzeria pizzerien lokale essen', artista: 'kunstler tour daten konzerte', persona: 'team redaktion autor journalist mitarbeiter', foto: 'fotograf fotografin fotos', concorso: 'wettbewerb wettbewerbe tickets gewinnen', rubrica: 'rubrik nachrichten' },
   },
   fr: {
-    rubrica: n => `Tous les articles de la rubrique ${n}.`, guidaT: 'Guide des restaurants italiens en Suisse', guida: 'Restaurants italiens et pizzerias, du plus proche au plus éloigné.',
+    rubrica: n => `Tous les articles de la rubrique ${n}.`, guidaT: 'tuttoItalia in tavola : guide des restaurants italiens en Suisse', guida: 'Restaurants italiens et pizzerias, du plus proche au plus éloigné.',
     artista: 'Dates de la tournée, articles et photos.', concorso: 'Concours ouvert : participation gratuite.', persona: 'Les articles publiés sur TuttoItalia.', fotografo: 'Les galeries photos publiées sur TuttoItalia.',
     parole: { guida: 'guide restaurant restaurants pizzeria pizzerias manger', artista: 'artiste tournee tour dates concerts', persona: 'equipe redaction auteur journaliste collaborateur', foto: 'photographe photographes photos', concorso: 'concours gagner billets', rubrica: 'rubrique actualites' },
   },
   en: {
-    rubrica: n => `All stories in the ${n} section.`, guidaT: 'Guide to Italian restaurants in Switzerland', guida: 'Italian restaurants and pizzerias sorted by distance.',
+    rubrica: n => `All stories in the ${n} section.`, guidaT: 'tuttoItalia in tavola: guide to Italian restaurants in Switzerland', guida: 'Italian restaurants and pizzerias sorted by distance.',
     artista: 'Tour dates, articles and photos.', concorso: 'Open contest: enter for free.', persona: 'Stories published on TuttoItalia.', fotografo: 'Photo galleries published on TuttoItalia.',
     parole: { guida: 'guide restaurant restaurants pizzeria pizzerias places eat dinner', artista: 'artist tour dates concerts', persona: 'team newsroom author journalist contributor', foto: 'photographer photographers photos', concorso: 'contest contests win tickets', rubrica: 'section news' },
   },

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { type Cantone, cantoneDi, datiCantone } from '@/lib/cartina-svizzera'
+import { NOME_GUIDA } from '@/lib/guida-citta'
 import type { Lang } from '@/lib/i18n'
 import { usePosizioneLettore, type PosLettore } from './posizione-lettore'
 import CartinaGuida from './CartinaGuida'
@@ -97,7 +98,7 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
       {conLettori && <LocaliLettori key={cantone || 'vicini'} lang={lang} cantone={cantone} da={da} />}
     </div>
   )
-  const testata = <BarraGuida lang={lang} p={barra} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
+  const testata = <BarraGuida lang={lang} p={barra} titolo={titolo || NOME_GUIDA} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
   const bottone = <BottoneClassifica attiva={classifica} onCambia={() => setClassifica(c => !c)} testo={classifica ? TV[lang].guida : TV[lang].classifica} />
   const lettori = <ClassificaLettori lang={lang} guida={TUTTI.filter(l => !fissa || l.area === fissa.k)} />
 

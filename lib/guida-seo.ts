@@ -1,5 +1,5 @@
 import type { Lang } from '@/lib/i18n'
-import { CITTA, DISPONIBILI, ELENCHI, TITOLO_CITTA, type Citta, type Locale } from '@/lib/guida-citta'
+import { CITTA, DISPONIBILI, ELENCHI, NOME_GUIDA, TITOLO_CITTA, type Citta, type Locale } from '@/lib/guida-citta'
 
 // SEO e GEO della guida ristoranti (/rubrica/<slug>/guida e /rubrica/<slug>/guida/<citta>):
 // descrizioni, parole chiave, dati strutturati schema.org (Restaurant, ItemList, FAQPage,
@@ -156,7 +156,7 @@ export function jsonLdGuida(lang: Lang, slug: string, nomeRubrica: string, descr
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'CollectionPage', '@id': `${url}#pagina`, url, name: TITOLO_GUIDA[lang], inLanguage: LINGUA[lang], description: descrizione,
+        '@type': 'CollectionPage', '@id': `${url}#pagina`, url, name: NOME_GUIDA, alternateName: TITOLO_GUIDA[lang], inLanguage: LINGUA[lang], description: descrizione,
         publisher: EDITORE, keywords: paroleChiave(lang).join(', '), dateModified: '2026-10-27',
         ...(fotoCitta() ? { primaryImageOfPage: fotoCitta() } : {}),
         mainEntity: { '@id': `${url}#citta` },

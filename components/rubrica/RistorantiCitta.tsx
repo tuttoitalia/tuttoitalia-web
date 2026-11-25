@@ -1,7 +1,7 @@
 'use client'
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { CITTA, DISPONIBILI, ELENCHI, TITOLO_CITTA, type Citta, type Locale } from '@/lib/guida-citta'
+import { CITTA, DISPONIBILI, ELENCHI, NOME_GUIDA, TITOLO_CITTA, type Citta, type Locale } from '@/lib/guida-citta'
 import type { Lang } from '@/lib/i18n'
 import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 export { CITTA, DISPONIBILI, ELENCHI, TITOLO_CITTA }
@@ -312,11 +312,11 @@ export const GUIDE_CITTA: Record<Lang, string> = { it: 'La guida città per citt
 // citta; un CAP, la posizione del dispositivo o quella automatica portano alla guida generale.
 // Dal 25.11.2026 ha i colori della cartina (guida-stile.ts): colonna accanto alla cartina nella guida
 // generale, barra orizzontale nelle pagine delle citta. La posizione trovata e' in RigaPosizione.
-const B: Record<Lang, { altro: string; vicinoMe: string; auto: string; quando: string; annulla: string }> = {
-  it: { altro: 'Altro CAP o località…', vicinoMe: 'Vicino a me', auto: 'Posizione automatica', quando: 'Guida di ottobre 2026', annulla: 'Torna al menu delle città' },
-  de: { altro: 'Andere PLZ oder Ort…', vicinoMe: 'In meiner Nähe', auto: 'Automatischer Standort', quando: 'Führer vom Oktober 2026', annulla: 'Zurück zur Städteliste' },
-  fr: { altro: 'Autre NPA ou localité…', vicinoMe: 'Près de moi', auto: 'Position automatique', quando: "Guide d'octobre 2026", annulla: 'Revenir à la liste des villes' },
-  en: { altro: 'Other postcode or place…', vicinoMe: 'Near me', auto: 'Automatic location', quando: 'Guide of October 2026', annulla: 'Back to the list of cities' },
+const B: Record<Lang, { altro: string; vicinoMe: string; auto: string; quando: string; sotto: string; annulla: string }> = {
+  it: { altro: 'Altro CAP o località…', vicinoMe: 'Vicino a me', auto: 'Posizione automatica', quando: 'Guida di ottobre 2026', sotto: 'I ristoranti italiani da visitare per davvero in Svizzera', annulla: 'Torna al menu delle città' },
+  de: { altro: 'Andere PLZ oder Ort…', vicinoMe: 'In meiner Nähe', auto: 'Automatischer Standort', quando: 'Führer vom Oktober 2026', sotto: 'Die italienischen Restaurants, die sich in der Schweiz wirklich lohnen', annulla: 'Zurück zur Städteliste' },
+  fr: { altro: 'Autre NPA ou localité…', vicinoMe: 'Près de moi', auto: 'Position automatique', quando: "Guide d'octobre 2026", sotto: 'Les restaurants italiens à découvrir pour de vrai en Suisse', annulla: 'Revenir à la liste des villes' },
+  en: { altro: 'Other postcode or place…', vicinoMe: 'Near me', auto: 'Automatic location', quando: 'Guide of October 2026', sotto: 'The Italian restaurants truly worth visiting in Switzerland', annulla: 'Back to the list of cities' },
 }
 
 export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
@@ -380,7 +380,7 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
   )
   return (
     <header className="gg-bar font-sans">
-      <h1 className="font-cooper">{titolo}<small className="font-sans">{b.quando}</small></h1>
+      <h1 className="font-cooper">{titolo}<small className="font-sans">{citta ? `${NOME_GUIDA} · ${b.quando}` : b.sotto}</small></h1>
       {scrivi ? (
         <form onSubmit={conferma} className="gg-campo">
           {pin}

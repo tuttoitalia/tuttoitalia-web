@@ -26,6 +26,9 @@ export const ELENCHI = (dati as { citta: Partial<Record<Citta, Elenco>> }).citta
 export const DISPONIBILI = CITTA.filter(c => (ELENCHI[c.k]?.ristoranti?.length || 0) + (ELENCHI[c.k]?.pizzerie?.length || 0) > 0)
 
 // Titolo delle pagine di una citta, usato anche per i link in fondo alla guida e per i metadati
+/** Nome della guida (scelto da Cirano, 25.11.2026): uguale nelle 4 lingue, mai tradotto */
+export const NOME_GUIDA = 'tuttoItalia in tavola'
+
 export const TITOLO_CITTA: Record<Lang, (a: string) => string> = {
   it: a => `Ristoranti italiani e pizzerie ${a}`,
   de: a => `Italienische Restaurants und Pizzerien ${a}`,

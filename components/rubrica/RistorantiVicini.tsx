@@ -1,6 +1,7 @@
 'use client'
 
 import Link from '@/components/Link'
+import { NOME_GUIDA } from '@/lib/guida-citta'
 import type { Lang } from '@/lib/i18n'
 import { BarraPosizione, DISPONIBILI, distanza, piuVicini, zurigo, type LocaleVicino } from './RistorantiCitta'
 import { usePosizioneLettore } from './posizione-lettore'
@@ -47,6 +48,7 @@ export default function RistorantiVicini({ lang, slug }: { lang: Lang; slug: str
   const t = T[lang]
   return (
     <section aria-labelledby="ristoranti-vicini" className="mb-6 rounded-xl border border-line bg-card p-4">
+      <p className="mb-0.5 font-sans text-[13px] font-semibold leading-[18px] text-primary">{NOME_GUIDA}</p>
       <h2 id="ristoranti-vicini" className="mb-1.5 font-cooper font-bold text-[19px] leading-[22px] text-ink">{t.titolo}</h2>
       <BarraPosizione lang={lang} p={p} />
       <Lista titolo={t.ristoranti} locali={piuVicini(p.pos.c, 'ristoranti')} />
