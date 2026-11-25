@@ -5,6 +5,7 @@ import { type Cantone, cantoneDi, datiCantone } from '@/lib/cartina-svizzera'
 import type { Lang } from '@/lib/i18n'
 import { usePosizioneLettore, type PosLettore } from './posizione-lettore'
 import CartinaGuida from './CartinaGuida'
+import LocaliLettori, { LETTORI } from './LocaliLettori'
 import { STILE_GUIDA } from './guida-stile'
 import { ClassificaLettori, TV, VotiProvider } from './VotiGuida'
 import {
@@ -42,13 +43,20 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
     }
     return m
   }, [fissa])
+  const totali = useMemo(() => {
+    const m = new Map<Cantone, number>([...perCantone].map(([k, l]) => [k, l.length]))
+    if (!fissa) for (const l of LETTORI) m.set(l.cantone, (m.get(l.cantone) || 0) + 1)
+    return m
+  }, [perCantone, fissa])
   if (!DISPONIBILI.length) return null
   const t = T[lang]
   const suoi = cantone ? perCantone.get(cantone) : undefined
   const suoiId = suoi && new Set(suoi.map(idLocale))
+  // Cantone con soli locali dei lettori: niente elenchi della redazione
+  const soloLettori = !!cantone && !suoi && totali.has(cantone)
   // Cantone senza locali: i piu' vicini al capoluogo
   const da = cantone && !suoi ? datiCantone(cantone)!.c : p.pos.c
-  const scelti = (tp: LocaleVicino['tipo']) => piuVicini(da, tp).filter(l => !suoiId || suoiId.has(idLocale(l)))
+  const scelti = (tp: LocaleVicino['tipo']) => (soloLettori ? [] : piuVicini(da, tp).filter(l => !suoiId || suoiId.has(idLocale(l))))
   const r = scelti('ristoranti'), pz = scelti('pizzerie')
   const mostra = suoi ? suoi.length : cantone ? 3 : quanti
   const cercato = (si: boolean) => { setCantone(null); setClassifica(false); setQuanti(PASSO); setRicerca(si) }
@@ -81,6 +89,14 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const avviso = !cantone && p.pronta && Number.isFinite(vicino) && vicino > LONTANO_KM && (
     <p className="mb-3.5 rounded-xl bg-[#FFF4D6] dark:bg-[#e5c07b]/10 px-4 py-3 font-sans text-[14px] leading-[1.5] text-[#17140F] dark:text-ink">{t.lontano(distanza(vicino), nomePos(p.pos, lang))}</p>
   )
+  // I lettori non dicono se e' un ristorante o una pizzeria: con un filtro attivo restano solo dove non c'e' altro
+  const conLettori = !fissa && (tipo === 'tutti' || soloLettori)
+  const tuttiLocali = (
+    <div className="flex min-w-0 flex-col gap-7">
+      {(vediR || vediP) && elenco}
+      {conLettori && <LocaliLettori key={cantone || 'vicini'} lang={lang} cantone={cantone} da={da} />}
+    </div>
+  )
   const testata = <BarraGuida lang={lang} p={barra} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
   const bottone = <BottoneClassifica attiva={classifica} onCambia={() => setClassifica(c => !c)} testo={classifica ? TV[lang].guida : TV[lang].classifica} />
   const lettori = <ClassificaLettori lang={lang} guida={TUTTI.filter(l => !fissa || l.area === fissa.k)} />
@@ -100,11 +116,11 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
         </>
       ) : (
         <>
-          <CartinaGuida lang={lang} perCantone={perCantone} scelto={cantone} classifica={classifica} barra={testata} bottoneClassifica={bottone}
-            conta={{ ristoranti: vediR ? r.length : 0, pizzerie: vediP ? pz.length : 0 }}
+          <CartinaGuida lang={lang} perCantone={perCantone} totali={totali} scelto={cantone} classifica={classifica} barra={testata} bottoneClassifica={bottone}
+            conta={{ ristoranti: vediR ? r.length : 0, pizzerie: vediP ? pz.length : 0, lettori: conLettori && cantone ? LETTORI.filter(l => l.cantone === cantone).length : 0 }}
             ricerca={ricerca && !cantone ? { nome: nomePos(p.pos, lang), zona } : null}
             onScegli={k => { setCantone(k); setClassifica(false); setRicerca(false); setQuanti(PASSO) }}>
-            {classifica ? lettori : cantone ? elenco : ricerca && <>{avviso}{elenco}</>}
+            {classifica ? lettori : cantone ? tuttiLocali : ricerca && <>{avviso}{tuttiLocali}</>}
           </CartinaGuida>
           <RigaPosizione lang={lang} p={p} />
         </>
@@ -112,7 +128,7 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
 
       {!classifica && !ricerca && avviso}
 
-      {!fissa && !classifica && !cantone && !ricerca && <div className="gg">{elenco}</div>}
+      {!fissa && !classifica && !cantone && !ricerca && <div className="gg">{tuttiLocali}</div>}
 
       {slug && (
         <nav aria-label={GUIDE_CITTA[lang]} className="flex flex-col gap-3 border-t border-line pt-5">

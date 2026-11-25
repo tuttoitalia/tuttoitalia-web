@@ -113,11 +113,11 @@ function Stelle({ n, size = 15 }: { n: number; size?: number }) {
 
 function SceltaStelle({ valore, onScegli, etichetta, grande }: { valore: number; onScegli: (n: number) => void; etichetta: string; grande?: boolean }) {
   return (
-    <div role="radiogroup" aria-label={etichetta} className="flex gap-0.5">
+    <div role="radiogroup" aria-label={etichetta} className={`flex min-w-0 gap-0.5 ${grande ? 'w-full max-w-[230px]' : 'w-full max-w-[188px]'}`}>
       {[1, 2, 3, 4, 5].map(i => (
         <button key={i} type="button" role="radio" aria-checked={valore === i} aria-label={`${i}/5`} onClick={() => onScegli(valore === i && !grande ? 0 : i)}
-          className={`${grande ? 'h-11 w-11' : 'h-9 w-9'} flex items-center justify-center rounded-lg text-[#C9961A] hover:bg-[#C9961A]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9961A]`}>
-          <svg width={grande ? 30 : 22} height={grande ? 30 : 22} viewBox="0 0 24 24" fill={valore >= i ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6">
+          className={`${grande ? 'h-11' : 'h-9'} flex min-w-0 flex-1 items-center justify-center rounded-lg text-[#C9961A] hover:bg-[#C9961A]/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9961A]`}>
+          <svg className="max-w-full shrink" width={grande ? 30 : 22} height={grande ? 30 : 22} viewBox="0 0 24 24" fill={valore >= i ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6">
             <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z" />
           </svg>
         </button>
@@ -139,16 +139,16 @@ function PannelloVoto({ chiave, nome, lang, chiudi }: { chiave: string; nome: st
     setStato((await v.vota(chiave, voto)) ? 'ok' : 'errore')
   }
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-4 text-ink">
+    <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-card p-3.5 text-ink">
       <p className="font-cooper text-[17px] font-semibold">{t.titolo}: {nome}</p>
       <div>
         <p className="font-sans text-[13px] font-semibold text-corpo">{t.stelle}</p>
         <SceltaStelle grande valore={stelle} onScegli={setStelle} etichetta={t.stelle} />
       </div>
       <p className="font-sans text-[13px] text-corpo">{t.facoltativi}</p>
-      <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,190px),1fr))] gap-x-5 gap-y-1.5">
         {CRITERI.map(c => (
-          <div key={c} className="flex flex-wrap items-center justify-between gap-x-2">
+          <div key={c} className="flex min-w-0 flex-wrap items-center justify-between gap-x-3">
             <span className="font-sans text-[14px]">{t.criteri[c]}</span>
             <SceltaStelle valore={crit[c] || 0} onScegli={n => setCrit(x => ({ ...x, [c]: n }))} etichetta={t.criteri[c]} />
           </div>
@@ -156,7 +156,7 @@ function PannelloVoto({ chiave, nome, lang, chiudi }: { chiave: string; nome: st
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
         <button type="button" onClick={salva} disabled={!stelle || stato === 'salvo'}
-          className="min-h-10 rounded-[10px] bg-[#0C3B26] px-4 font-sans text-[14px] font-bold text-white disabled:opacity-50">{stato === 'salvo' ? t.salvo : t.salva}</button>
+          className="min-h-10 rounded-[10px] bg-[#3B2F1C] px-4 font-sans text-[14px] font-bold text-white disabled:opacity-50 dark:bg-[#DCCBB4] dark:text-[#2a2115]">{stato === 'salvo' ? t.salvo : t.salva}</button>
         <button type="button" onClick={chiudi} className="min-h-10 rounded-[10px] border border-line px-3.5 font-sans text-[14px] font-semibold text-ink hover:border-ink">{t.annulla}</button>
         {stato === 'ok' && <span role="status" className="font-sans text-[14px] font-semibold text-[#0B5A30] dark:text-[#7fd1a2]">{t.grazie}</span>}
         {stato === 'errore' && <span role="alert" className="font-sans text-[14px] font-semibold text-primary">{t.errore}</span>}

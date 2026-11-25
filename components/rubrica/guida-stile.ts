@@ -87,6 +87,7 @@ export const STILE_GUIDA = `
 @media(max-width:420px){.gg-voci b{font-size:14px}.gg-voci span{font-size:11.5px}.gg-voci button{padding:6px 9px}}
 /* schede: voto sulla stessa riga dei link */
 .gg-voto{min-width:0;max-width:100%}
+.gg-voto:has([role=radiogroup]){flex:1 1 100%}
 .gg-voto>div>div:first-child{gap:4px 10px;font-size:13px}
 .gg-voto>div>div:first-child>button{margin-left:0!important;min-height:0;border:0;border-bottom:1.5px solid #e9c77b;border-radius:0;padding:0 0 1px;font-size:13px;font-weight:600}
 `
