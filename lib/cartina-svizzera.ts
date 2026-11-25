@@ -34,6 +34,42 @@ function contorni() {
   return anelli
 }
 
+/** Un punto della cartina (unita' dell'SVG) sta nel cantone? */
+export function dentroCantone(k: Cantone, x: number, y: number): boolean {
+  let dentro = false
+  for (const a of contorni().get(k) || []) for (let i = 0, j = a.length - 1; i < a.length; j = i++) {
+    const [xi, yi] = a[i], [xj, yj] = a[j]
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro
+  }
+  return dentro
+}
+
+// Nomi dei cantoni lontani dai puntini: se il nome ne copre qualcuno si cerca il posto libero piu' vicino
+// dentro lo stesso cantone; se non c'e', quello che ne copre meno. coperti = puntini rimasti sotto il nome.
+export type PostoNome = { x: number; y: number; coperti: number }
+export function postiNomi(punti: { x: number; y: number; r: number }[], misura: (c: DatiCantone) => [number, number]): Map<Cantone, PostoNome> {
+  const out = new Map<Cantone, PostoNome>()
+  for (const c of CANTONI) {
+    const [w, h] = misura(c)
+    const coperti = (x: number, y: number) => punti.filter(p =>
+      Math.hypot(Math.max(Math.abs(p.x - x) - w / 2, 0), Math.max(Math.abs(p.y - y) - h / 2, 0)) < p.r + 1).length
+    const dentro = (x: number, y: number) => [[-1, -1], [0, -1], [1, -1], [-1, 1], [0, 1], [1, 1], [-1, 0], [1, 0]]
+      .every(([a, b]) => dentroCantone(c.k, x + (a * w) / 2, y + (b * h) / 2))
+    let meglio: PostoNome = { x: c.e[0], y: c.e[1], coperti: coperti(c.e[0], c.e[1]) }
+    if (meglio.coperti && !c.fuori) {
+      const prove: (PostoNome & { costo: number })[] = []
+      for (let dx = -100; dx <= 100; dx += 4) for (let dy = -92; dy <= 92; dy += 4) {
+        const x = c.e[0] + dx, y = c.e[1] + dy, n = coperti(x, y)
+        if (n < meglio.coperti) prove.push({ x, y, coperti: n, costo: n * 150 + Math.hypot(dx, dy) })
+      }
+      const scelta = prove.sort((a, b) => a.costo - b.costo).find(p => dentro(p.x, p.y))
+      if (scelta) meglio = { x: scelta.x, y: scelta.y, coperti: scelta.coperti }
+    }
+    out.set(c.k, meglio)
+  }
+  return out
+}
+
 /** Cantone in cui cade un punto (lat, lon); null = fuori dalla Svizzera. */
 export function cantoneDi(p: Coord): Cantone | null {
   const [x, y] = puntoCartina(p)
