@@ -163,7 +163,7 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
             ) : (
               <div className={`grid gap-2.5 ${dati.eventi.length > 2 ? 'lg:grid-cols-2' : ''}`}>
                 {dati.eventi.map(e => (
-                  <PostoAperto key={e.id} t={t} tv={tv} STATO={STATO} ruoloL={ruoloL} ev={e} ruoli={e.staff_tipi?.length ? e.staff_tipi : dati.ruoli}
+                  <PostoAperto key={e.id} t={t} tv={tv} STATO={STATO} ev={e}
                     gia={candidature.find(c => c.event_id === e.id && c.stato !== 'ritirata')}
                     onCandidati={() => candidati(e.id)} />
                 ))}
@@ -382,9 +382,10 @@ function ModuloProfilo({ t, lang, iniziale, ruoli, nuovo, onSalva, onAnnulla }: 
   )
 }
 
-function PostoAperto({ t, tv, STATO, ruoloL, ev, ruoli, gia, onCandidati }: {
-  t: TestiLavora; tv: (typeof TESTI_VETRINA)[Lang]; STATO: Record<string, string>; ruoloL: (r: string) => string
-  ev: Ev; ruoli: string[]; gia?: Cand; onCandidati: () => void
+// Niente ruoli nella scheda (25.11.2026): si scoprono solo dopo «Candidati», nel passo del ruolo.
+function PostoAperto({ t, tv, STATO, ev, gia, onCandidati }: {
+  t: TestiLavora; tv: (typeof TESTI_VETRINA)[Lang]; STATO: Record<string, string>
+  ev: Ev; gia?: Cand; onCandidati: () => void
 }) {
   const totale = ev.staff_numero || 0
   const liberi = Math.max(0, totale - (ev.staff_occupati || 0))
@@ -398,13 +399,9 @@ function PostoAperto({ t, tv, STATO, ruoloL, ev, ruoli, gia, onCandidati }: {
       <div className="min-w-0 flex-1">
         <div className="font-sans font-extrabold text-[17px] leading-tight tracking-[-.01em]">{ev.title}</div>
         <div className="text-white/80 text-[13.5px] mt-0.5">{quando(ev)} · {dove(ev)}</div>
-        <div className="flex flex-wrap gap-1.5 mt-1.5">
-          {ruoli.slice(0, 3).map(r => <span key={r} className="rounded-full bg-white/10 border border-white/15 px-2 py-0.5 text-[12px] font-semibold">{ruoloL(r)}</span>)}
-          {ruoli.length > 3 && <span className="rounded-full bg-white/10 border border-white/15 px-2 py-0.5 text-[12px] font-semibold" title={ruoli.slice(3).map(ruoloL).join(', ')}>+{ruoli.length - 3}</span>}
-        </div>
       </div>
       <div className="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-        <span className={`text-[13px] font-bold whitespace-nowrap ${pieno ? 'text-white/70' : 'text-[#ff8a8a]'}`}>{totale > 0 ? (pieno ? tv.completo : tv.liberi(liberi, totale)) : tv.ruoliN(ruoli.length)}</span>
+        {totale > 0 && <span className={`text-[13px] font-bold whitespace-nowrap ${pieno ? 'text-white/70' : 'text-[#ff8a8a]'}`}>{pieno ? tv.completo : tv.liberi(liberi, totale)}</span>}
         {gia ? <span className="text-[13px] font-semibold text-right">{STATO[gia.stato] ?? gia.stato}</span>
           : !pieno && <button type="button" className="inline-flex items-center justify-center h-[38px] rounded-full bg-primary text-white font-sans font-bold text-[14px] px-4 hover:brightness-110 shrink-0" onClick={onCandidati}>{t.candidati}</button>}
       </div>
