@@ -5,6 +5,7 @@ import { type Cantone, cantoneDi, datiCantone } from '@/lib/cartina-svizzera'
 import type { Lang } from '@/lib/i18n'
 import { usePosizioneLettore, type PosLettore } from './posizione-lettore'
 import CartinaGuida from './CartinaGuida'
+import { ClassificaLettori, TV, VotiProvider } from './VotiGuida'
 import {
   BarraGuida, CITTA, DISPONIBILI, GUIDE_CITTA, LONTANO_KM, ListaLocali, PASSO, T, TITOLO_CITTA, TUTTI,
   distanza, idLocale, nomePos, partenza, piuVicini, zurigo, type Citta, type LocaleVicino, type Posizione,
@@ -20,6 +21,8 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const p = usePosizioneLettore(lang, iniziale, false, partenza, !!fissa)
   const [tipo, setTipo] = useState<'tutti' | 'ristoranti' | 'pizzerie'>('tutti')
   const [quanti, setQuanti] = useState(PASSO)
+  // «Classifica: i più votati» (25.11.2026): al posto degli elenchi per distanza, tutti i locali in fila per voti
+  const [classifica, setClassifica] = useState(false)
   // Cartina (solo guida generale): il cantone scelto vale finche' non si cerca un altro luogo nella barra
   const [cantone, setCantone] = useState<Cantone | null>(null)
   const perCantone = useMemo(() => {
@@ -52,8 +55,17 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const vicino = Math.min(r[0]?.km ?? Infinity, pz[0]?.km ?? Infinity)
 
   return (
+    <VotiProvider>
     <div className="container-tt flex flex-col gap-8 pb-12">
       <BarraGuida lang={lang} p={barra} titolo={titolo || t.titolo} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
+
+      <button type="button" aria-pressed={classifica} onClick={() => setClassifica(c => !c)}
+        className={`inline-flex min-h-11 items-center gap-2 self-start rounded-full border-[1.5px] px-5 font-sans text-[15px] font-bold ${classifica ? 'border-ink bg-ink text-white dark:bg-white dark:text-[#0C3B26]' : 'border-[#C9961A] text-ink hover:bg-[#C9961A]/10'}`}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9961A" strokeWidth="1.9" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4" /></svg>
+        {classifica ? TV[lang].guida : TV[lang].classifica}
+      </button>
+
+      {classifica ? <ClassificaLettori lang={lang} guida={TUTTI.filter(l => !fissa || l.area === fissa.k)} /> : <>
 
       {!fissa && <CartinaGuida lang={lang} perCantone={perCantone} scelto={cantone} onScegli={k => { setCantone(k); setQuanti(PASSO) }} alLocale={() => setTipo('tutti')} />}
 
@@ -67,6 +79,7 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
         <button type="button" onClick={() => setQuanti(q => q + PASSO)}
           className="min-h-11 self-start rounded-[10px] border-[1.5px] border-line px-5 font-sans text-[15px] font-semibold text-ink hover:border-ink">{t.altri}</button>
       )}
+      </>}
 
       {slug && (
         <nav aria-label={GUIDE_CITTA[lang]} className="flex flex-col gap-3 border-t border-line pt-5">
@@ -86,5 +99,6 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
 
       <p className="border-t border-line pt-5 font-sans text-[14px] leading-[1.6] text-corpo">{t.nota}</p>
     </div>
+    </VotiProvider>
   )
 }
