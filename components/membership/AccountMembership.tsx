@@ -5,7 +5,7 @@ import { HOME_HREF, type Lang } from '@/lib/i18n'
 import { api } from '@/lib/community'
 import { segnaPagante } from '@/lib/pagante'
 import Tessera from './Tessera'
-import { PREZZI, REGALO_CHF, chf } from './testi'
+import { PREZZI, REGALO_CHF, chf, TM } from './testi'
 import { paga } from './checkout'
 import RecensioneGoogle from '@/components/RecensioneGoogle'
 
@@ -13,7 +13,7 @@ import RecensioneGoogle from '@/components/RecensioneGoogle'
 // comprati e codice regalo da attivare (API /api/pubblico/community/membership).
 type Stato = {
   attivo: boolean; tipo: 'membro' | 'famiglia' | 'sostenitore' | 'regalo' | 'famigliare' | null; periodo: 'mese' | 'anno' | null
-  rinnovo: string | null; disdetto: boolean; gestibile: boolean; disponibile: boolean; primoMese: boolean
+  rinnovo: string | null; disdetto: boolean; gestibile: boolean; disponibile: boolean; primoMese: boolean; paypal?: boolean
   nome: string; numero: string; dal: string | null
   famiglia: { email: string; stato: 'attivo' | 'invitato' }[] | null; posti: number
   regali: { codice: string; riscattato: boolean }[]; regaloAppena: string | null
@@ -95,8 +95,8 @@ export default function AccountMembership({ lang }: { lang: Lang }) {
   const [copiato, setCopiato] = useState('')
   const data = (d: string | null) => d ? new Date(d).toLocaleDateString(lang === 'en' ? 'en-GB' : `${lang}-CH`, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 
-  async function carica(sid?: string | null) {
-    const r = await api(`membership${sid ? `?session_id=${encodeURIComponent(sid)}` : ''}`).catch(() => null)
+  async function carica(sid?: string | null, pp?: string) {
+    const r = await api(`membership${sid ? `?session_id=${encodeURIComponent(sid)}` : pp ? `?${pp}` : ''}`).catch(() => null)
     if (!r?.ok) { setS(null); setErr(t.errore); return }
     const d = r.dati as Stato
     setS(d)
@@ -110,10 +110,13 @@ export default function AccountMembership({ lang }: { lang: Lang }) {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     const sid = q.get('session_id')
-    carica(sid).then(d => {
-      if (sid && d?.attivo && !d.regaloAppena) setAppena(true)
+    // ritorno da PayPal: pp=abbonamento&subscription_id=... oppure pp=regalo&token=...
+    const ppq = q.get('pp') ? new URLSearchParams(['pp', 'subscription_id', 'token'].filter(k => q.get(k)).map(k => [k, q.get(k)!])).toString() : ''
+    carica(sid, ppq).then(d => {
+      if ((sid || ppq) && d?.attivo && !d.regaloAppena) setAppena(true)
       // via session_id dall'indirizzo: un ricaricamento non deve ripetere il controllo
-      if (sid) { q.delete('session_id'); history.replaceState(null, '', `${window.location.pathname}${q.toString() ? `?${q}` : ''}`) }
+      if (ppq) for (const k of ['pp', 'subscription_id', 'token', 'ba_token']) q.delete(k)
+      if (sid || ppq) { q.delete('session_id'); history.replaceState(null, '', `${window.location.pathname}${q.toString() ? `?${q}` : ''}`) }
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -126,9 +129,10 @@ export default function AccountMembership({ lang }: { lang: Lang }) {
     return r.dati
   }
 
-  async function checkout(azione: 'checkout' | 'regalo') {
-    setBusy(azione); setErr('')
-    const e = await paga(azione === 'regalo' ? { azione } : { azione, piano: 'membro', periodo: 'mese' }, lang)
+  async function checkout(azione: 'checkout' | 'regalo', paypal = false) {
+    setBusy(paypal ? `${azione}-pp` : azione); setErr('')
+    const metodo = paypal ? 'paypal' as const : undefined
+    const e = await paga(azione === 'regalo' ? { azione, metodo } : { azione, piano: 'membro', periodo: 'mese', metodo }, lang)
     if (e) { setErr(e); setBusy('') }
   }
 
@@ -186,6 +190,7 @@ export default function AccountMembership({ lang }: { lang: Lang }) {
             {s.disponibile
               ? <button type="button" onClick={() => checkout('checkout')} disabled={!!busy} className={btnPieno}>{busy === 'checkout' ? t.attendi : t.diventa(s.primoMese)}</button>
               : <p className="font-sans text-[14px] text-meta">{t.nonDisponibile}</p>}
+            {s.disponibile && s.paypal && <button type="button" onClick={() => checkout('checkout', true)} disabled={!!busy} className="inline-flex items-center justify-center rounded-full bg-[#FFC439] hover:bg-[#F2BA36] text-[#003087] font-sans font-bold text-[14px] px-6 py-2.5 transition-colors disabled:opacity-60">{busy === 'checkout-pp' ? t.attendi : TM[lang].paypal}</button>}
             <a href={`${HOME_HREF[lang]}membri#piani`} className="font-sans font-semibold text-[14px] text-[rgb(var(--ev-verde-testo))] underline underline-offset-2">{t.piani}</a>
           </div>
         </div>
@@ -230,6 +235,7 @@ export default function AccountMembership({ lang }: { lang: Lang }) {
             </ul>
           )}
           {s.disponibile && <button type="button" onClick={() => checkout('regalo')} disabled={!!busy} className={`${btnVuoto} mt-4`}>{busy === 'regalo' ? t.attendi : `${t.regala} · CHF ${REGALO_CHF}`}</button>}
+          {s.disponibile && s.paypal && <button type="button" onClick={() => checkout('regalo', true)} disabled={!!busy} className="inline-flex items-center justify-center rounded-full bg-[#FFC439] hover:bg-[#F2BA36] text-[#003087] font-sans font-bold text-[14px] px-6 py-2.5 transition-colors disabled:opacity-60 mt-4 ml-3">{busy === 'regalo-pp' ? t.attendi : TM[lang].paypal}</button>}
         </div>
 
         {!(proprio && s.attivo) && (

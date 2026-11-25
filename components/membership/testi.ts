@@ -20,7 +20,7 @@ type Piano = { nome: string; desc: string; voci: string[]; cta: string }
 type Testi = {
   kicker: string; titolo: string; sub: string; mensile: string; annuale: string; risparmio: string
   alMese: string; allAnno: string; primoMese: string; poi: (p: string) => string; pariA: (p: string) => string
-  perSempre: string; disdici: string; badge: string; attendi: string; giaMembro: string; vaiMembership: string; tuoAccount: string
+  perSempre: string; disdici: string; paypal: string; badge: string; attendi: string; giaMembro: string; vaiMembership: string; tuoAccount: string
   piani: Record<PianoId, Piano>
   vantaggi: [string, string][]
   // card «Tutto incluso» (idea dalla pagina abbonati di QN, 05.11.2026)
@@ -44,7 +44,7 @@ export const TM: Record<Lang, Testi> = {
     sub: 'Scegli il piano che fa per te. Disdici quando vuoi, con un clic dal tuo account.',
     mensile: 'Mensile', annuale: 'Annuale', risparmio: 'due mesi in regalo',
     alMese: 'al mese', allAnno: "all'anno", primoMese: 'il primo mese', poi: p => `poi CHF ${p} al mese`, pariA: p => `pari a CHF ${p} al mese`,
-    perSempre: 'per sempre', disdici: 'Disdici quando vuoi', badge: 'Il più scelto', attendi: 'Un momento…',
+    perSempre: 'per sempre', disdici: 'Disdici quando vuoi', paypal: 'Paga con PayPal', badge: 'Il più scelto', attendi: 'Un momento…',
     giaMembro: 'La tua membership è attiva', vaiMembership: 'Vai alla tua membership', tuoAccount: 'Vai al tuo account',
     piani: {
       gratis: { nome: 'Gratuito', desc: 'Per leggere e partecipare', cta: 'Registrati gratis', voci: ['Tutte le notizie, gli eventi e le gallerie', 'Concorsi, commenti e newsletter', 'Annunci, incontri e mercatino'] },
@@ -74,7 +74,7 @@ export const TM: Record<Lang, Testi> = {
       luoghi: { italiana: 'Ticino e valli italiane dei Grigioni', francese: 'Ginevra, Losanna, Neuchâtel, Friburgo', tedesca: 'Zurigo, Basilea, Berna, Lucerna, San Gallo' },
     },
     aiuto: { titolo: 'Hai una domanda sulla membership?', testo: 'Scrivici: ti risponde una persona di tuttoItalia.ch.' },
-    nota: "Pagamento sicuro con Stripe. L'abbonamento si rinnova da solo alla fine di ogni periodo finché non lo disdici dal tuo account. Il primo mese a CHF 1 vale per chi si abbona per la prima volta a un piano mensile. I tuoi dati servono solo per la membership: non li passiamo a terzi per pubblicità.",
+    nota: "Pagamento sicuro con Stripe o PayPal. L'abbonamento si rinnova da solo alla fine di ogni periodo finché non lo disdici dal tuo account. Il primo mese a CHF 1 vale per chi si abbona per la prima volta a un piano mensile. I tuoi dati servono solo per la membership: non li passiamo a terzi per pubblicità.",
     tessera: {
       kicker: 'Tessera Membro', titolo: "La tessera di chi vive l'Italia in Svizzera",
       testo: 'Con la membership ricevi la tessera digitale con il tuo nome e il tuo numero. La trovi nel tuo account e la mostri dal telefono.',
@@ -103,7 +103,7 @@ export const TM: Record<Lang, Testi> = {
     sub: 'Wähle den passenden Plan. Kündigen kannst du jederzeit mit einem Klick in deinem Konto.',
     mensile: 'Monatlich', annuale: 'Jährlich', risparmio: 'zwei Monate geschenkt',
     alMese: 'pro Monat', allAnno: 'pro Jahr', primoMese: 'im ersten Monat', poi: p => `danach CHF ${p} pro Monat`, pariA: p => `entspricht CHF ${p} pro Monat`,
-    perSempre: 'für immer', disdici: 'Jederzeit kündbar', badge: 'Am beliebtesten', attendi: 'Einen Moment…',
+    perSempre: 'für immer', disdici: 'Jederzeit kündbar', paypal: 'Mit PayPal bezahlen', badge: 'Am beliebtesten', attendi: 'Einen Moment…',
     giaMembro: 'Deine Mitgliedschaft ist aktiv', vaiMembership: 'Zu deiner Mitgliedschaft', tuoAccount: 'Zu deinem Konto',
     piani: {
       gratis: { nome: 'Kostenlos', desc: 'Zum Lesen und Mitmachen', cta: 'Kostenlos registrieren', voci: ['Alle Nachrichten, Events und Galerien', 'Wettbewerbe, Kommentare und Newsletter', 'Inserate, Kontakte und Marktplatz'] },
@@ -133,7 +133,7 @@ export const TM: Record<Lang, Testi> = {
       luoghi: { italiana: 'Tessin und italienischsprachige Bündner Täler', francese: 'Genf, Lausanne, Neuenburg, Freiburg', tedesca: 'Zürich, Basel, Bern, Luzern, St. Gallen' },
     },
     aiuto: { titolo: 'Eine Frage zur Mitgliedschaft?', testo: 'Schreib uns: dir antwortet ein Mensch von tuttoItalia.ch.' },
-    nota: 'Sichere Zahlung mit Stripe. Das Abo verlängert sich am Ende jeder Periode automatisch, bis du es in deinem Konto kündigst. Der erste Monat für CHF 1 gilt für alle, die zum ersten Mal einen Monatsplan abschliessen. Deine Daten dienen nur der Mitgliedschaft: wir geben sie nicht für Werbung an Dritte weiter.',
+    nota: 'Sichere Zahlung mit Stripe oder PayPal. Das Abo verlängert sich am Ende jeder Periode automatisch, bis du es in deinem Konto kündigst. Der erste Monat für CHF 1 gilt für alle, die zum ersten Mal einen Monatsplan abschliessen. Deine Daten dienen nur der Mitgliedschaft: wir geben sie nicht für Werbung an Dritte weiter.',
     tessera: {
       kicker: 'Mitgliederkarte', titolo: 'Die Karte für alle, die Italien in der Schweiz leben',
       testo: 'Mit der Mitgliedschaft erhältst du die digitale Karte mit deinem Namen und deiner Nummer. Du findest sie in deinem Konto und zeigst sie auf dem Handy.',
@@ -162,7 +162,7 @@ export const TM: Record<Lang, Testi> = {
     sub: "Choisissez l'offre qui vous convient. Résiliez quand vous voulez, en un clic depuis votre compte.",
     mensile: 'Mensuel', annuale: 'Annuel', risparmio: 'deux mois offerts',
     alMese: 'par mois', allAnno: 'par an', primoMese: 'le premier mois', poi: p => `puis CHF ${p} par mois`, pariA: p => `soit CHF ${p} par mois`,
-    perSempre: 'pour toujours', disdici: 'Résiliable à tout moment', badge: 'Le plus choisi', attendi: 'Un instant…',
+    perSempre: 'pour toujours', disdici: 'Résiliable à tout moment', paypal: 'Payer avec PayPal', badge: 'Le plus choisi', attendi: 'Un instant…',
     giaMembro: 'Votre adhésion est active', vaiMembership: 'Voir votre adhésion', tuoAccount: 'Accéder à votre compte',
     piani: {
       gratis: { nome: 'Gratuit', desc: 'Pour lire et participer', cta: 'Inscription gratuite', voci: ['Toutes les actualités, les événements et les galeries', 'Concours, commentaires et newsletter', 'Annonces, rencontres et petites annonces'] },
@@ -192,7 +192,7 @@ export const TM: Record<Lang, Testi> = {
       luoghi: { italiana: 'Tessin et vallées italophones des Grisons', francese: 'Genève, Lausanne, Neuchâtel, Fribourg', tedesca: 'Zurich, Bâle, Berne, Lucerne, Saint-Gall' },
     },
     aiuto: { titolo: "Une question sur l'adhésion?", testo: 'Écrivez-nous: une personne de tuttoItalia.ch vous répond.' },
-    nota: "Paiement sécurisé avec Stripe. L'abonnement se renouvelle automatiquement à la fin de chaque période jusqu'à ce que vous le résiliiez depuis votre compte. Le premier mois à CHF 1 vaut pour un premier abonnement mensuel. Vos données servent uniquement à l'adhésion: nous ne les transmettons pas à des tiers pour de la publicité.",
+    nota: "Paiement sécurisé avec Stripe ou PayPal. L'abonnement se renouvelle automatiquement à la fin de chaque période jusqu'à ce que vous le résiliiez depuis votre compte. Le premier mois à CHF 1 vaut pour un premier abonnement mensuel. Vos données servent uniquement à l'adhésion: nous ne les transmettons pas à des tiers pour de la publicité.",
     tessera: {
       kicker: 'Carte de Membre', titolo: "La carte de ceux qui vivent l'Italie en Suisse",
       testo: "Avec l'adhésion, vous recevez la carte numérique à votre nom avec votre numéro. Vous la trouvez dans votre compte et la montrez depuis le téléphone.",
@@ -221,7 +221,7 @@ export const TM: Record<Lang, Testi> = {
     sub: 'Choose the plan that suits you. Cancel any time with one click in your account.',
     mensile: 'Monthly', annuale: 'Yearly', risparmio: 'two months free',
     alMese: 'per month', allAnno: 'per year', primoMese: 'the first month', poi: p => `then CHF ${p} per month`, pariA: p => `that is CHF ${p} per month`,
-    perSempre: 'forever', disdici: 'Cancel any time', badge: 'Most popular', attendi: 'One moment…',
+    perSempre: 'forever', disdici: 'Cancel any time', paypal: 'Pay with PayPal', badge: 'Most popular', attendi: 'One moment…',
     giaMembro: 'Your membership is active', vaiMembership: 'Go to your membership', tuoAccount: 'Go to your account',
     piani: {
       gratis: { nome: 'Free', desc: 'To read and take part', cta: 'Register for free', voci: ['All the news, events and galleries', 'Contests, comments and newsletter', 'Listings, dating and marketplace'] },
@@ -251,7 +251,7 @@ export const TM: Record<Lang, Testi> = {
       luoghi: { italiana: 'Ticino and the Italian-speaking valleys of Graubünden', francese: 'Geneva, Lausanne, Neuchâtel, Fribourg', tedesca: 'Zurich, Basel, Bern, Lucerne, St. Gallen' },
     },
     aiuto: { titolo: 'A question about the membership?', testo: 'Write to us: a person at tuttoItalia.ch will reply.' },
-    nota: 'Secure payment with Stripe. The subscription renews automatically at the end of each period until you cancel it in your account. The first month for CHF 1 applies to your first monthly subscription. Your data is used only for the membership: we do not pass it on to third parties for advertising.',
+    nota: 'Secure payment with Stripe or PayPal. The subscription renews automatically at the end of each period until you cancel it in your account. The first month for CHF 1 applies to your first monthly subscription. Your data is used only for the membership: we do not pass it on to third parties for advertising.',
     tessera: {
       kicker: 'Membership card', titolo: 'The card for everyone living Italy in Switzerland',
       testo: 'With the membership you get the digital card with your name and number. You find it in your account and show it on your phone.',

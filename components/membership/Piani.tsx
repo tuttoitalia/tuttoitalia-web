@@ -23,6 +23,7 @@ const ICONE = [
 
 const verde = 'bg-[rgb(var(--ev-verde-btn))] hover:bg-[rgb(var(--ev-verde-btn-hover))] text-white'
 const btnPieno = `inline-flex w-full items-center justify-center rounded-full ${verde} font-cooper font-semibold text-[15px] px-6 py-3 transition-colors disabled:opacity-60`
+const btnPayPal = 'inline-flex w-full items-center justify-center rounded-full bg-[#FFC439] hover:bg-[#F2BA36] text-[#003087] font-sans font-bold text-[14px] px-6 py-2.5 mt-2 transition-colors disabled:opacity-60'
 const btnVuoto = 'inline-flex w-full items-center justify-center rounded-full border-[1.5px] border-ink text-ink font-cooper font-semibold text-[15px] px-6 py-3 hover:border-[rgb(var(--ev-verde))] hover:text-[rgb(var(--ev-verde))] transition-colors disabled:opacity-60'
 
 function Spunta() {
@@ -115,7 +116,7 @@ export default function Piani({ lang }: { lang: Lang }) {
       agg()
       if (!leggiMembro()) return
       const s = sceltaInSospeso()
-      if (s) vai(s, s.azione === 'regalo' ? 'regalo' : s.piano || 'membro')
+      if (s) vai(s, `${s.azione === 'regalo' ? 'regalo' : s.piano || 'membro'}${s.metodo ? '-pp' : ''}`)
     }
     window.addEventListener('membro', dopoAccesso)
     window.addEventListener('membro-pagante', agg)
@@ -184,6 +185,11 @@ export default function Piani({ lang }: { lang: Lang }) {
                       {busy === id ? t.attendi : p.cta}
                     </button>
                   )}
+                  {id !== 'gratis' && (
+                    <button type="button" disabled={!!busy || pagante} onClick={() => vai({ azione: 'checkout', piano: id, periodo, metodo: 'paypal' }, `${id}-pp`)} className={btnPayPal}>
+                      {busy === `${id}-pp` ? t.attendi : t.paypal}
+                    </button>
+                  )}
                   <div className="font-sans text-[12px] text-meta text-center mt-2 min-h-[18px]">{id !== 'gratis' && t.disdici}</div>
                 </div>
               </div>
@@ -245,6 +251,7 @@ export default function Piani({ lang }: { lang: Lang }) {
         </div>
         <div className="w-full sm:w-auto sm:min-w-[260px]">
           <button type="button" disabled={!!busy} onClick={() => vai({ azione: 'regalo' }, 'regalo')} className={btnPieno}>{busy === 'regalo' ? t.attendi : t.regalo.cta}</button>
+          <button type="button" disabled={!!busy} onClick={() => vai({ azione: 'regalo', metodo: 'paypal' }, 'regalo-pp')} className={btnPayPal}>{busy === 'regalo-pp' ? t.attendi : t.paypal}</button>
         </div>
       </section>
     </>
