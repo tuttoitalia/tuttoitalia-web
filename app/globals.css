@@ -183,6 +183,10 @@ body { color: rgb(var(--corpo)); background: rgb(var(--bg)); }
    contain:inline-size toglie la didascalia dal calcolo della larghezza, quindi va a capo
    alla base della foto. Le foto a tutta larghezza non ne risentono. */
 .article-body img.foto-misura, .article-body .foto-misura img { margin-left: auto; margin-right: auto; }
+/* Foto con larghezza in px e altezza in px dall'editor: sul telefono max-width stringe la
+   larghezza ma l'altezza restava fissa e la foto si deformava (locandina Raf, 26.11.2026).
+   Con la larghezza indicata l'altezza segue sempre le proporzioni originali. */
+.article-body img.foto-misura:is([style^="width:"], [style*="; width:"]):not([style*="width: auto"]) { height: auto !important; }
 .article-body figure { margin: 1.2rem 0; }
 .article-body figure.foto-misura { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
 .article-body figure.foto-misura figcaption { contain: inline-size; }
