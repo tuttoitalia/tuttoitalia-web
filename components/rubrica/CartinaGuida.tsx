@@ -1,16 +1,16 @@
 'use client'
 
 import { type ReactNode, useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
-import CartinaSvizzera, { type PuntoCartina } from '@/components/CartinaSvizzera'
-import { SEGNALATI } from '@/lib/guida-voti'
-import { CANTONI, type Cantone, datiCantone, puntoCartina } from '@/lib/cartina-svizzera'
+import CartinaSvizzera from '@/components/CartinaSvizzera'
+import { CANTONI, type Cantone, datiCantone } from '@/lib/cartina-svizzera'
 import type { Lang } from '@/lib/i18n'
 import type { LocaleVicino } from './RistorantiCitta'
 
 // Cartina dei cantoni in cima alla guida ristoranti (Cirano, 25.11.2026, soluzione «Avorio»). Senza scelta:
 // cartina da 676 px e accanto i cantoni della guida. Con un cantone scelto la cartina scivola a destra in
 // miniatura (resta cliccabile e segue lo scorrimento) e l'elenco dei locali (children) prende il suo posto.
-// Dove la guida non ha ancora locali si vedono i piu' vicini al capoluogo.
+// Dove la guida non ha ancora locali si vedono i piu' vicini al capoluogo. I puntini dei locali segnalati dai
+// lettori sono stati tolti (Cirano, 25.11.2026): si leggono in «Classifica: i più votati».
 const T: Record<Lang, {
   titolo: string; intro: string; tutti: string; tutta: string; locali: (n: number) => string; vuoto: string; vuotoLungo: string
   ristoranti: (n: number) => string; pizzerie: (n: number) => string; mappa: string
@@ -20,28 +20,6 @@ const T: Record<Lang, {
   de: { titolo: 'Wähle den Kanton', intro: 'Tippe auf der Karte auf einen Kanton, um seine italienischen Restaurants und Pizzerien zu sehen.', tutti: 'Alle Kantone', tutta: 'Ganze Schweiz', locali: n => (n === 1 ? '1 Lokal' : `${n} Lokale`), vuoto: 'Die nächsten ansehen', vuotoLungo: 'Der Führer hat in diesem Kanton noch keine Lokale. Hier sind die nächsten rund um den Hauptort.', ristoranti: n => (n === 1 ? '1 Restaurant' : `${n} Restaurants`), pizzerie: n => (n === 1 ? '1 Pizzeria' : `${n} Pizzerien`), mappa: 'Karte der Schweizer Kantone', segnalati: 'Von Lesern empfohlen', voti: n => (n === 1 ? '1 Stimme' : `${n} Stimmen`), altri: n => `und ${n} weitere`, centro: 'ungefähre Lage' },
   fr: { titolo: 'Choisis le canton', intro: 'Touche un canton sur la carte pour voir ses restaurants italiens et ses pizzerias.', tutti: 'Tous les cantons', tutta: 'Toute la Suisse', locali: n => (n === 1 ? '1 adresse' : `${n} adresses`), vuoto: 'Voir les plus proches', vuotoLungo: "Le guide n'a pas encore d'adresses dans ce canton. Voici les plus proches du chef-lieu.", ristoranti: n => (n === 1 ? '1 restaurant' : `${n} restaurants`), pizzerie: n => (n === 1 ? '1 pizzeria' : `${n} pizzerias`), mappa: 'Carte des cantons suisses', segnalati: 'Signalés par les lecteurs', voti: n => (n === 1 ? '1 voix' : `${n} voix`), altri: n => `et ${n} autres`, centro: 'position indicative' },
   en: { titolo: 'Choose the canton', intro: 'Tap a canton on the map to see its Italian restaurants and pizzerias.', tutti: 'All cantons', tutta: 'All of Switzerland', locali: n => (n === 1 ? '1 place' : `${n} places`), vuoto: 'See the nearest', vuotoLungo: 'The guide has no places in this canton yet. Here are the nearest ones to its capital.', ristoranti: n => (n === 1 ? '1 restaurant' : `${n} restaurants`), pizzerie: n => (n === 1 ? '1 pizzeria' : `${n} pizzerias`), mappa: 'Map of the Swiss cantons', segnalati: 'Recommended by readers', voti: n => (n === 1 ? '1 vote' : `${n} votes`), altri: n => `and ${n} more`, centro: 'approximate location' },
-}
-// Locali segnalati dai lettori con una posizione in Svizzera: un puntino per luogo (molti hanno solo il
-// centro del paese), nel fumetto nome e voti.
-function puntiLettori(lang: Lang): PuntoCartina[] {
-  const t = T[lang]
-  // puntini piu' vicini di 14 unita' della cartina (circa 5 km) diventano uno solo, se no a Zurigo si coprono
-  const g: { x: number; y: number; l: typeof SEGNALATI }[] = []
-  for (const s of [...SEGNALATI].sort((a, b) => b.voti - a.voti)) {
-    if (s.lat == null || s.lon == null || s.chiuso || s.estero) continue
-    const [x, y] = puntoCartina([s.lat, s.lon])
-    const vicino = g.find(p => Math.hypot(p.x - x, p.y - y) < 14)
-    if (vicino) vicino.l.push(s)
-    else g.push({ x, y, l: [s] })
-  }
-  return g.map(({ l }) => {
-    const k = l[0].chiave
-    const righe = l.slice(0, 6).map(s => `${s.nome} · ${t.voti(s.voti)}`)
-    if (l.length > 6) righe.push(t.altri(l.length - 6))
-    if (l.every(s => s.approx)) righe.push(`(${t.centro})`)
-    const titolo = l[0].citta || ''
-    return { k, lat: l[0].lat!, lon: l[0].lon!, titolo: l.every(s => s.approx) ? titolo : `${titolo}${l.length === 1 && l[0].indirizzo ? `, ${l[0].indirizzo}` : ''}`, righe, etichetta: `${t.segnalati}: ${titolo}, ${l.map(s => s.nome).join(', ')}` }
-  })
 }
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
@@ -56,7 +34,6 @@ export default function CartinaGuida({ lang, perCantone, scelto, conta, onScegli
   children?: ReactNode
 }) {
   const t = T[lang]
-  const punti = useMemo(() => puntiLettori(lang), [lang])
   const c = datiCantone(scelto)
   const pieni = useMemo(() => new Set(perCantone.keys()), [perCantone])
   const quanti = (k: Cantone) => perCantone.get(k)?.length || 0
@@ -104,13 +81,7 @@ export default function CartinaGuida({ lang, perCantone, scelto, conta, onScegli
       <div className={grande ? 'min-w-0' : 'grid min-w-0 grid-cols-[minmax(0,1fr)_130px] items-center gap-4 lg:sticky lg:top-[150px] lg:col-start-2 lg:row-start-1 lg:grid-cols-1'}>
         <div ref={mappa} className={grande ? 'mx-auto max-w-[676px]' : 'col-start-2 row-start-1 lg:col-start-1'}>
           <CartinaSvizzera lang={lang} tinte="avorio" etichetta={t.mappa} pieni={pieni} scelto={scelto} info={info} mini={!grande}
-            evidenzia={daElenco} onSopra={setDaCartina} punti={punti} onScegli={k => scegli(k === scelto ? null : k)} />
-          {grande && (
-            <p className="mt-2 flex items-center gap-2 font-sans text-[13px] text-corpo">
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" className="fill-[#1f5fa8] stroke-white dark:fill-[#6fa8ff]" strokeWidth="1.5" /></svg>
-              {t.segnalati}
-            </p>
-          )}
+            evidenzia={daElenco} onSopra={setDaCartina} onScegli={k => scegli(k === scelto ? null : k)} />
         </div>
         {!grande && (
           <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-2.5 lg:row-start-2">
