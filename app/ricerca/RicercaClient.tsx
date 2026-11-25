@@ -9,25 +9,33 @@ import { imgW } from '@/lib/img'
 import ChiediChat from '@/components/ChiediChat'
 import { bandieraSrc } from '@/lib/bandiere'
 import { nomePaese } from '@/lib/eventi-i18n'
+import type { Gruppo } from '@/lib/ricerca-pagine-fisse'
 
 // Pagina Ricerca (simulazione approvata da Cirano il 22.10.2026). Ogni tipo di risultato ha colore e
 // forma propri: evento IN PROGRAMMA (arancio, card grande con la data, sempre in cima, il piu' vicino
 // per primo), ARTICOLO (rosso), GALLERIA FOTOGRAFICA (verde: dentro la riga del suo articolo, oppure da
 // sola con la copertina ad album), EVENTO PASSATO (grigio, riga compatta). Dopo gli eventi in programma
 // un unico elenco dal piu' recente al meno recente, diviso per anni, con i filtri per tipo.
-// Dati: /search-index.json (articoli), /search-eventi.json (eventi), /ricerca-gallerie-<lingua>.json.
+// PAGINE del sito (blu, dal 25.11.2026: Lavora con noi, servizi, rubriche, guide, artisti...) in cima a tutto.
+// Dati: /search-index.json (articoli), /search-eventi.json (eventi), /ricerca-gallerie-<lingua>.json,
+// /ricerca-pagine-<lingua>.json (lib/ricerca-pagine.ts).
 
 type Art = { s: string; t: string; c: string; d: string; l: string; i: string; k?: string }
 type Ev = { s: string; u: string; t: string; d: string; f: string; cy: string; p?: string; v?: string; tk?: string; so?: number; l: string; i: string; k: string }
 type Gal = { u: string; a: string | null; t: string; d: string; n: number; cy: string; f: string[]; k: string }
+type Pag = { u: string; t: string; d: string; g: Gruppo; k: string }
 type Voce =
   | { k: 'a'; d: string; a: Art; g?: Gal }
   | { k: 'g'; d: string; g: Gal }
   | { k: 'p'; d: string; e: Ev }
-type Tipo = 'tutto' | 'fut' | 'a' | 'g' | 'p'
+type Tipo = 'tutto' | 's' | 'fut' | 'a' | 'g' | 'p'
 
 const norm = (s: string) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 const PASSO = 15
+// pagine mostrate prima del bottone «Mostra tutte le pagine»
+const PAGINE_SUBITO = 4
+// parole che da sole non dicono niente: nella ricerca delle pagine contano solo se non ce ne sono altre
+const VUOTE = new Set('di da in con su per tra fra il lo la le gli un una uno del dello della dei degli delle al allo alla ai agli alle nel nella noi voi io mi ci vi come dove und der die das ein eine mit uns im am zu zum zur fur von wie wo avec nous vous et de du des les une pour dans sur au aux comment ou the of and with us you to for on at how where my'.split(' '))
 
 const L: Record<Lang, {
   titolo: string; sub: string; ph: string; cancella: string; tipi: string
@@ -35,48 +43,52 @@ const L: Record<Lang, {
   articolo: string; galleria: string; passato: string; tutti: string; dalRecente: string
   oggi: string; domani: string; tra: (n: number) => string; biglietti: string; dettagli: string; esaurito: string
   apriGalleria: string; guardaFoto: string; foto: string; altri: string
-  nessuno: string; nessunoSub: string; nessunFuturo: string; nessunFuturoSub: string; scrivi: string; scriviSub: string
+  pagine: string; tuttePagine: (n: number) => string; gruppi: Record<Gruppo, string>; nessuno: string; nessunoSub: string; nessunFuturo: string; nessunFuturoSub: string; scrivi: string; scriviSub: string
   chiedi: string; chiediSub: string; legenda: string; locale: string; paesi: string; tuttiPaesi: string
 }> = {
   it: {
-    titolo: 'Ricerca', sub: 'Articoli, eventi e gallerie fotografiche di TuttoItalia, in un solo posto.', ph: 'Artista, evento, città, argomento', cancella: 'Cancella la ricerca', tipi: 'Tipo di risultato',
+    titolo: 'Ricerca', sub: 'Articoli, eventi, gallerie fotografiche e pagine di TuttoItalia in un solo posto.', ph: 'Artista, evento, città, argomento', cancella: 'Cancella la ricerca', tipi: 'Tipo di risultato',
     tutto: 'Tutto', inProgramma: 'In programma', articoli: 'Articoli', gallerie: 'Gallerie', passati: 'Eventi passati',
     articolo: 'Articolo', galleria: 'Galleria fotografica', passato: 'Evento passato', tutti: 'Tutti i risultati', dalRecente: 'dal più recente',
     oggi: 'Oggi', domani: 'Domani', tra: n => `Tra ${n} giorni`, biglietti: 'Biglietti', dettagli: 'Dettagli', esaurito: 'Esaurito',
     apriGalleria: 'Apri la galleria', guardaFoto: 'Guarda le foto', foto: 'foto', altri: 'Mostra altri risultati',
+    pagine: 'Pagine', tuttePagine: n => `Mostra tutte le ${n} pagine`, gruppi: { pagina: 'Pagina', servizio: 'Servizio', rubrica: 'Rubrica', speciale: 'Speciale', guida: 'Guida', artista: 'Artista', concorso: 'Concorso', calendario: 'Calendario', persona: 'Team' },
     nessuno: 'Nessun risultato', nessunoSub: 'Prova con un’altra parola, per esempio il nome dell’artista o la città.',
     nessunFuturo: 'Nessun evento in programma', nessunFuturoSub: 'Appena esce una nuova data la trovi qui, in cima ai risultati.',
     scrivi: 'Cosa stai cercando?', scriviSub: 'Scrivi almeno due lettere: un artista, una città, un locale o un argomento.',
     chiedi: 'Hai una domanda?', chiediSub: 'Scrivila come la diresti a un amico: rispondiamo con gli articoli e gli eventi del sito.', legenda: 'I colori dei risultati', locale: 'it-CH', paesi: 'Paese', tuttiPaesi: 'Tutti i paesi',
   },
   de: {
-    titolo: 'Suche', sub: 'Artikel, Veranstaltungen und Fotogalerien von TuttoItalia an einem Ort.', ph: 'Künstler, Event, Stadt, Thema', cancella: 'Suche löschen', tipi: 'Art des Ergebnisses',
+    titolo: 'Suche', sub: 'Artikel, Veranstaltungen, Fotogalerien und Seiten von TuttoItalia an einem Ort.', ph: 'Künstler, Event, Stadt, Thema', cancella: 'Suche löschen', tipi: 'Art des Ergebnisses',
     tutto: 'Alles', inProgramma: 'Demnächst', articoli: 'Artikel', gallerie: 'Galerien', passati: 'Vergangene Events',
     articolo: 'Artikel', galleria: 'Fotogalerie', passato: 'Vergangenes Event', tutti: 'Alle Ergebnisse', dalRecente: 'neueste zuerst',
     oggi: 'Heute', domani: 'Morgen', tra: n => `In ${n} Tagen`, biglietti: 'Tickets', dettagli: 'Details', esaurito: 'Ausverkauft',
     apriGalleria: 'Galerie öffnen', guardaFoto: 'Fotos ansehen', foto: 'Fotos', altri: 'Weitere Ergebnisse',
+    pagine: 'Seiten', tuttePagine: n => `Alle ${n} Seiten anzeigen`, gruppi: { pagina: 'Seite', servizio: 'Service', rubrica: 'Rubrik', speciale: 'Spezial', guida: 'Guide', artista: 'Künstler', concorso: 'Wettbewerb', calendario: 'Kalender', persona: 'Team' },
     nessuno: 'Keine Ergebnisse', nessunoSub: 'Versuch es mit einem anderen Wort, zum Beispiel dem Namen des Künstlers oder der Stadt.',
     nessunFuturo: 'Keine kommenden Events', nessunFuturoSub: 'Sobald ein neues Datum bekannt ist, steht es hier ganz oben.',
     scrivi: 'Was suchst du?', scriviSub: 'Schreib mindestens zwei Buchstaben: einen Künstler, eine Stadt, ein Lokal oder ein Thema.',
     chiedi: 'Hast du eine Frage?', chiediSub: 'Schreib sie so, wie du sie einem Freund stellen würdest: Wir antworten mit den Artikeln und Events der Seite.', legenda: 'Die Farben der Ergebnisse', locale: 'de-CH', paesi: 'Land', tuttiPaesi: 'Alle Länder',
   },
   fr: {
-    titolo: 'Recherche', sub: 'Articles, événements et galeries photos de TuttoItalia, au même endroit.', ph: 'Artiste, événement, ville, sujet', cancella: 'Effacer la recherche', tipi: 'Type de résultat',
+    titolo: 'Recherche', sub: 'Articles, événements, galeries photos et pages de TuttoItalia au même endroit.', ph: 'Artiste, événement, ville, sujet', cancella: 'Effacer la recherche', tipi: 'Type de résultat',
     tutto: 'Tout', inProgramma: 'À venir', articoli: 'Articles', gallerie: 'Galeries', passati: 'Événements passés',
     articolo: 'Article', galleria: 'Galerie photos', passato: 'Événement passé', tutti: 'Tous les résultats', dalRecente: 'du plus récent',
     oggi: 'Aujourd’hui', domani: 'Demain', tra: n => `Dans ${n} jours`, biglietti: 'Billets', dettagli: 'Détails', esaurito: 'Complet',
     apriGalleria: 'Ouvrir la galerie', guardaFoto: 'Voir les photos', foto: 'photos', altri: 'Plus de résultats',
+    pagine: 'Pages', tuttePagine: n => `Voir les ${n} pages`, gruppi: { pagina: 'Page', servizio: 'Service', rubrica: 'Rubrique', speciale: 'Spécial', guida: 'Guide', artista: 'Artiste', concorso: 'Concours', calendario: 'Calendrier', persona: 'Équipe' },
     nessuno: 'Aucun résultat', nessunoSub: 'Essaie un autre mot, par exemple le nom de l’artiste ou la ville.',
     nessunFuturo: 'Aucun événement à venir', nessunFuturoSub: 'Dès qu’une nouvelle date sort, tu la trouves ici, en haut des résultats.',
     scrivi: 'Que cherches-tu ?', scriviSub: 'Écris au moins deux lettres : un artiste, une ville, un lieu ou un sujet.',
     chiedi: 'Vous avez une question ?', chiediSub: 'Écrivez-la comme à un ami : nous répondons avec les articles et les événements du site.', legenda: 'Les couleurs des résultats', locale: 'fr-CH', paesi: 'Pays', tuttiPaesi: 'Tous les pays',
   },
   en: {
-    titolo: 'Search', sub: 'TuttoItalia articles, events and photo galleries in one place.', ph: 'Artist, event, city, topic', cancella: 'Clear search', tipi: 'Result type',
+    titolo: 'Search', sub: 'TuttoItalia articles, events, photo galleries and pages in one place.', ph: 'Artist, event, city, topic', cancella: 'Clear search', tipi: 'Result type',
     tutto: 'All', inProgramma: 'Coming up', articoli: 'Articles', gallerie: 'Galleries', passati: 'Past events',
     articolo: 'Article', galleria: 'Photo gallery', passato: 'Past event', tutti: 'All results', dalRecente: 'newest first',
     oggi: 'Today', domani: 'Tomorrow', tra: n => `In ${n} days`, biglietti: 'Tickets', dettagli: 'Details', esaurito: 'Sold out',
     apriGalleria: 'Open the gallery', guardaFoto: 'See the photos', foto: 'photos', altri: 'Show more results',
+    pagine: 'Pages', tuttePagine: n => `Show all ${n} pages`, gruppi: { pagina: 'Page', servizio: 'Service', rubrica: 'Section', speciale: 'Special', guida: 'Guide', artista: 'Artist', concorso: 'Contest', calendario: 'Calendar', persona: 'Team' },
     nessuno: 'No results', nessunoSub: 'Try another word, for example the artist’s name or the city.',
     nessunFuturo: 'No upcoming events', nessunFuturoSub: 'As soon as a new date is out, you will find it here, at the top.',
     scrivi: 'What are you looking for?', scriviSub: 'Type at least two letters: an artist, a city, a venue or a topic.',
@@ -85,6 +97,7 @@ const L: Record<Lang, {
 }
 
 const ARANCIO = '#d9480f'
+const BLU = '#1d5fb8'
 const cittaOk = (c?: string) => (c && !/\d/.test(c) ? c : '')
 const g12 = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`)
 
@@ -92,6 +105,7 @@ const Ico = {
   cam: (c = 'w-[15px] h-[15px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="6" width="18" height="14" rx="2" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l1.5-2h5L16 6" /></svg>,
   doc: (c = 'w-[14px] h-[14px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 4h11l3 3v13H5z" /><path d="M8 10h8M8 14h8M8 18h5" /></svg>,
   cal: (c = 'w-[14px] h-[14px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.4"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>,
+  pag: (c = 'w-[14px] h-[14px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.4"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M7 13h10M7 16.5h6" /></svg>,
   ora: (c = 'w-[14px] h-[14px]') => <svg aria-hidden viewBox="0 0 24 24" className={c} fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>,
 }
 
@@ -104,6 +118,7 @@ export default function RicercaClient() {
   const [quanti, setQuanti] = useState(PASSO)
   // filtro per paese degli eventi (compare da solo se gli eventi trovati sono in piu' paesi)
   const [paese, setPaese] = useState('')
+  const [pagineAperte, setPagineAperte] = useState(false)
   // Campo gia' attivo all'arrivo (dal bottone «Cerca» dell'header): si scrive subito, senza cliccare.
   // Sul telefono la tastiera si apre solo al tocco del lettore (limite del browser), ma il campo e' pronto.
   const campo = useRef<HTMLInputElement>(null)
@@ -118,9 +133,9 @@ export default function RicercaClient() {
       if (q.trim()) u.searchParams.set('q', q.trim()); else u.searchParams.delete('q')
       window.history.replaceState(null, '', u.toString())
     } catch { /* niente */ }
-    setTipo('tutto'); setQuanti(PASSO); setPaese('')
+    setTipo('tutto'); setQuanti(PASSO); setPaese(''); setPagineAperte(false)
   }, [q])
-  const [dati, setDati] = useState<{ art: Art[]; ev: Ev[]; gal: Gal[] } | null>(null)
+  const [dati, setDati] = useState<{ art: Art[]; ev: Ev[]; gal: Gal[]; pag: Pag[] } | null>(null)
   // Quando c'è una conversazione in corso la chat occupa tutta la pagina e la ricerca si nasconde
   // (la chat resta montata: cambiano solo le classi).
   const [chatActive, setChatActive] = useState(false)
@@ -128,8 +143,8 @@ export default function RicercaClient() {
   useEffect(() => {
     // un file che manca non blocca gli altri
     const j = <T,>(u: string) => fetch(u).then(r => r.json()).then((d: T[]) => (Array.isArray(d) ? d : [])).catch(() => [] as T[])
-    Promise.all([j<Art>('/search-index.json'), j<Ev>('/search-eventi.json'), j<Gal>(`/ricerca-gallerie-${lang}.json`)])
-      .then(([art, ev, gal]) => setDati({ art: art.filter(a => a.l === lang), ev: ev.filter(e => e.l === lang), gal }))
+    Promise.all([j<Art>('/search-index.json'), j<Ev>('/search-eventi.json'), j<Gal>(`/ricerca-gallerie-${lang}.json`), j<Pag>(`/ricerca-pagine-${lang}.json`)])
+      .then(([art, ev, gal, pag]) => setDati({ art: art.filter(a => a.l === lang), ev: ev.filter(e => e.l === lang), gal, pag }))
   }, [lang])
 
   const oggi = useMemo(() => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }), [])
@@ -176,7 +191,18 @@ export default function RicercaClient() {
     for (const g of gal) if (!dentro.has(g.u)) voci.push({ k: 'g', d: g.d, g })
     for (const e of evF) if (fine(e) < oggi) voci.push({ k: 'p', d: (e.d || '').slice(0, 10), e })
     voci.sort((x, y) => y.d.localeCompare(x.d))
-    return { fut, voci, paesi }
+    // Pagine del sito: ogni parola deve essere l'inizio di una parola della pagina («concors» trova Concorsi),
+    // senza le parole vuote («lavora con noi» = «lavora»). Prima chi ha la ricerca nel titolo.
+    const piene = parole.filter(w => !VUOTE.has(w))
+    const cerca = piene.length ? piene : parole
+    const inizia = (testo: string) => { const l = testo.split(' '); return cerca.every(w => l.some(x => (w.length < 3 ? x === w : x.startsWith(w)))) }
+    const frase = parole.join(' ')
+    const pag = dati.pag.map((p, i) => {
+      const tit = norm(p.t).replace(/[^a-z0-9]+/g, ' ').trim()
+      const s = tit === frase ? 5 : tit.startsWith(frase) ? 4 : inizia(tit) ? 3 : ` ${p.k} `.includes(` ${frase} `) ? 2 : inizia(p.k) ? 1 : 0
+      return { p, s, i }
+    }).filter(o => o.s > 0).sort((x, y) => y.s - x.s || x.i - y.i).map(o => o.p)
+    return { fut, voci, paesi, pag }
   }, [dati, q, oggi, paese])
 
   const fmt = (n: number) => n.toLocaleString(t.locale)
@@ -185,11 +211,11 @@ export default function RicercaClient() {
   const mese = (d: string) => g12(d).toLocaleDateString(t.locale, { month: 'short' }).replace('.', '')
 
   const conta: Record<Tipo, number> | null = ris ? {
-    tutto: ris.fut.length + ris.voci.length, fut: ris.fut.length,
+    tutto: ris.pag.length + ris.fut.length + ris.voci.length, s: ris.pag.length, fut: ris.fut.length,
     a: ris.voci.filter(v => v.k === 'a').length, g: ris.voci.filter(v => v.k === 'g' || (v.k === 'a' && v.g)).length, p: ris.voci.filter(v => v.k === 'p').length,
   } : null
   const elenco = ris ? ris.voci.filter(v => tipo === 'tutto' || (tipo === 'g' ? v.k === 'g' || (v.k === 'a' && !!v.g) : v.k === tipo)) : []
-  const TIPI: [Tipo, string, string | null][] = [['tutto', t.tutto, null], ['fut', t.inProgramma, ARANCIO], ['a', t.articoli, 'rgb(var(--primary))'], ['g', t.gallerie, '#0b7a3b'], ['p', t.passati, '#8a8f96']]
+  const TIPI: [Tipo, string, string | null][] = [['tutto', t.tutto, null], ['s', t.pagine, BLU], ['fut', t.inProgramma, ARANCIO], ['a', t.articoli, 'rgb(var(--primary))'], ['g', t.gallerie, '#0b7a3b'], ['p', t.passati, '#8a8f96']]
 
   const striscia = (g: Gal, testo: string) => (
     <span className="flex flex-wrap items-center gap-1.5 mt-2.5">
@@ -290,6 +316,22 @@ export default function RicercaClient() {
     </li>
   )
 
+  const cartaPagina = (p: Pag) => {
+    const cl = 'group h-full flex gap-3 rounded-2xl border border-line bg-card p-3.5 hover:border-[#1d5fb8] dark:hover:border-[#8fbcf5]'
+    const dentro = (
+      <>
+        <span className="w-10 h-10 flex-none rounded-[10px] grid place-items-center bg-[#e6effb] text-[#1d5fb8] dark:bg-[#1b2a40] dark:text-[#8fbcf5]">{Ico.pag('w-5 h-5')}</span>
+        <span className="min-w-0 block">
+          <span className={`${etichetta} text-[#1d5fb8] dark:text-[#8fbcf5]`}>{t.gruppi[p.g] || t.gruppi.pagina}</span>
+          <span className="block font-barlow font-semibold text-ink text-[20px] sm:text-[22px] leading-[1.1] mt-0.5 [text-wrap:balance] group-hover:text-[#1d5fb8] dark:group-hover:text-[#8fbcf5]">{p.t}</span>
+          {p.d && <span className="block font-sans text-[14px] leading-snug text-meta mt-1">{p.d}</span>}
+        </span>
+      </>
+    )
+    // sottositi e cartelle statiche (/23-anni/) non sono rotte di Next: link normale
+    return <li key={p.u}>{/^https?:|\/$/.test(p.u) ? <a href={p.u} className={cl}>{dentro}</a> : <Link href={p.u} className={cl}>{dentro}</Link>}</li>
+  }
+
   const sezione = (ico: React.ReactNode, sfondo: string, colore: string, titolo: string, extra: string) => (
     <h2 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mb-3.5 font-barlow font-bold text-ink text-[26px] leading-none">
       <span className="w-9 h-9 rounded-[9px] grid place-items-center flex-none" style={{ background: sfondo, color: colore }}>{ico}</span>
@@ -351,6 +393,15 @@ export default function RicercaClient() {
           {!ris ? vuoto(dati ? t.scrivi : '…', dati ? t.scriviSub : undefined)
             : conta!.tutto === 0 ? vuoto(t.nessuno, t.nessunoSub) : (
               <>
+                {(tipo === 'tutto' || tipo === 's') && ris.pag.length > 0 && (
+                  <div className="mb-9">
+                    {sezione(Ico.pag('w-5 h-5'), '#e6effb', BLU, t.pagine, fmt(ris.pag.length))}
+                    <ul className="grid sm:grid-cols-2 gap-3">{(tipo === 's' || pagineAperte ? ris.pag : ris.pag.slice(0, PAGINE_SUBITO)).map(cartaPagina)}</ul>
+                    {tipo === 'tutto' && !pagineAperte && ris.pag.length > PAGINE_SUBITO && (
+                      <button type="button" onClick={() => setPagineAperte(true)} className="mt-3 rounded-full border-2 border-ink bg-card text-ink font-barlow font-bold text-[16px] px-5 py-1.5 hover:border-primary hover:text-primary">{t.tuttePagine(ris.pag.length)}</button>
+                    )}
+                  </div>
+                )}
                 {(tipo === 'tutto' || tipo === 'fut') && ris.fut.length > 0 && (
                   <div className="mb-9">
                     {sezione(Ico.cal('w-5 h-5'), '#fff0e6', ARANCIO, t.inProgramma, fmt(ris.fut.length))}
@@ -358,7 +409,7 @@ export default function RicercaClient() {
                   </div>
                 )}
                 {tipo === 'fut' && !ris.fut.length && vuoto(t.nessunFuturo, t.nessunFuturoSub)}
-                {tipo !== 'fut' && elenco.length > 0 && (
+                {tipo !== 'fut' && tipo !== 's' && elenco.length > 0 && (
                   <div>
                     {sezione(Ico.ora('w-5 h-5'), 'rgb(var(--line))', 'rgb(var(--ink))', tipo === 'tutto' ? t.tutti : (TIPI.find(x => x[0] === tipo)?.[1] || ''), `${t.dalRecente} · ${fmt(elenco.length)}`)}
                     <ul className="-mt-5">{visibili.map((v, i) => riga(v, visibili[i - 1]))}</ul>
