@@ -123,13 +123,13 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
   const indirizzo = `${l.indirizzo}, ${l.cap} ${l.localita}`
   const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, ${indirizzo}`)}`
   const secondaria = /fonte secondaria/i.test(l.fonte)
-  const link = 'border-b-[1.5px] border-[#E9C77B] pb-px font-sans text-[14px] font-semibold text-ink hover:border-primary hover:text-primary'
+  const link = 'border-b-[1.5px] border-[#E9C77B] pb-px font-sans text-[14px] font-semibold text-ink hover:border-primary hover:text-primary dark:hover:border-[#F3DCA4] dark:hover:text-[#F3DCA4]'
   const arco = 'block h-[120px] w-24 overflow-hidden rounded-b rounded-t-[48px] bg-[#EFEBE4] dark:bg-[#2b2926] sm:h-[135px] sm:w-[108px]'
   return (
     <article id={idLocale(l)} className="flex min-w-0 scroll-mt-28 gap-[18px] border-b border-line py-5">
       <div className="flex min-w-0 flex-1 flex-col">
         <h3 className="font-cooper text-[22px] font-semibold leading-[1.15] text-ink">{l.nome}</h3>
-        {l.km != null && <p className="mt-0.5 font-sans text-[14px] font-semibold leading-5 tabular-nums text-primary">{distanza(l.km)}</p>}
+        {l.km != null && <p className="mt-0.5 font-sans text-[14px] font-semibold leading-5 tabular-nums text-primary dark:text-[#E9C77B]">{distanza(l.km)}</p>}
         <p className="mt-0.5 font-sans text-[14px] leading-5 text-corpo">{indirizzo}</p>
         <p className={`mt-2.5 font-sans text-[13.5px] font-medium leading-[1.4] ${secondaria ? 'text-corpo' : 'text-[#7A5A12] dark:text-[#E9C77B]'}`}>
           {l.fonteUrl
@@ -290,8 +290,8 @@ export function ListaLocali({ titolo, sotto, locali, lang, largo }: { titolo: st
   if (!locali.length) return null
   return (
     <section className="min-w-0">
-      <div className="border-b-[3px] border-double border-[#D8C7AE] pb-3 text-center dark:border-[#6A5A44]">
-        <h2 className="font-cooper text-[26px] font-semibold leading-tight text-primary">{titolo}</h2>
+      <div className="border-b-[3px] border-double border-[#D8C7AE] pb-3 text-center dark:border-[#8A7138]">
+        <h2 className="font-cooper text-[26px] font-semibold leading-tight text-primary dark:text-[#E9C77B]">{titolo}</h2>
         {sotto && <p className="mt-0.5 font-sans text-[14px] text-corpo">{sotto}</p>}
       </div>
       <div className={largo ? 'grid grid-cols-1 gap-x-12 lg:grid-cols-2' : ''}>
