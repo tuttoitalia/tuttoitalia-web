@@ -138,9 +138,10 @@
    "citta": "Wohlen",
    "voti": 5,
    "in_guida": false,
-   "lat": 47.351,
-   "lon": 8.278,
-   "approx": true
+   "lat": 47.34952,
+   "lon": 8.27659,
+   "indirizzo": "Zentralstrasse 28",
+   "cap": "5610"
   },
   {
    "chiave": "lettori-zurigo-da-michelangelo",
@@ -287,9 +288,10 @@
    "citta": "Winterthur",
    "voti": 3,
    "in_guida": false,
-   "lat": 47.4988,
-   "lon": 8.7237,
-   "approx": true
+   "lat": 47.49178,
+   "lon": 8.71379,
+   "indirizzo": "Tössfeldstrasse 30",
+   "cap": "8406"
   },
   {
    "chiave": "lettori-glattpark-casa-cosi",
@@ -349,12 +351,13 @@
   {
    "chiave": "lettori-svizzera-dolce-vita",
    "nome": "Dolce Vita",
-   "citta": "Sirnach",
+   "citta": "Münchwilen",
    "voti": 3,
    "in_guida": false,
-   "lat": 47.463,
-   "lon": 8.997,
-   "approx": true
+   "lat": 47.4769,
+   "lon": 8.99903,
+   "indirizzo": "Wilerstrasse 18",
+   "cap": "9542"
   },
   {
    "chiave": "lettori-winterthur-il-castello",
@@ -384,9 +387,11 @@
    "citta": "Zurigo",
    "voti": 3,
    "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "lat": 47.37637,
+   "lon": 8.52923,
+   "indirizzo": "Zeughausstrasse 61",
+   "cap": "8004",
+   "sito": "https://www.ristorante-italia.ch/"
   },
   {
    "chiave": "lettori-basilea-l-ambasciatore",
@@ -435,9 +440,10 @@
    "citta": "Schmiedrued",
    "voti": 3,
    "in_guida": false,
-   "lat": 47.27,
-   "lon": 8.11,
-   "approx": true
+   "lat": 47.26966,
+   "lon": 8.10569,
+   "indirizzo": "Heggelenstrasse 643",
+   "cap": "5046"
   },
   {
    "chiave": "zurigo-accademia-del-gusto",
@@ -465,9 +471,11 @@
    "citta": "Jegenstorf",
    "voti": 2,
    "in_guida": false,
-   "lat": 47.048,
-   "lon": 7.508,
-   "approx": true
+   "lat": 47.04417,
+   "lon": 7.50504,
+   "indirizzo": "Bernstrasse 41",
+   "cap": "3303",
+   "sito": "https://apulia-jegenstorf.ch/"
   },
   {
    "chiave": "basilea-artigiano-cafe",
@@ -495,9 +503,7 @@
    "citta": "Dübendorf",
    "voti": 2,
    "in_guida": false,
-   "lat": 47.397,
-   "lon": 8.618,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-minusio-centrale",
@@ -505,9 +511,11 @@
    "citta": "Minusio",
    "voti": 2,
    "in_guida": false,
-   "lat": 46.178,
-   "lon": 8.815,
-   "approx": true
+   "lat": 46.17575,
+   "lon": 8.81185,
+   "indirizzo": "Via San Gottardo 58",
+   "cap": "6648",
+   "sito": "https://www.centraleminusio.ch/"
   },
   {
    "chiave": "basilea-chez-donati",
@@ -562,9 +570,11 @@
    "citta": "Wettingen",
    "voti": 2,
    "in_guida": false,
-   "lat": 47.466,
-   "lon": 8.317,
-   "approx": true
+   "lat": 47.47171,
+   "lon": 8.31888,
+   "indirizzo": "Schartenstrasse 61",
+   "cap": "5430",
+   "sito": "https://www.daluigi.ch/"
   },
   {
    "chiave": "lettori-berna-da-rina",
@@ -604,9 +614,7 @@
    "citta": "Berna",
    "voti": 2,
    "in_guida": false,
-   "lat": 46.948,
-   "lon": 7.4474,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-honggerhof",
@@ -647,9 +655,7 @@
    "citta": "Horgen",
    "voti": 2,
    "in_guida": false,
-   "lat": 47.26,
-   "lon": 8.598,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-la-bestia",
@@ -665,12 +671,9 @@
   {
    "chiave": "lettori-svizzera-la-piazza",
    "nome": "La Piazza",
-   "citta": "Winterthur",
+   "citta": null,
    "voti": 2,
-   "in_guida": false,
-   "lat": 47.4988,
-   "lon": 8.7237,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-zofingen-la-rocca",
@@ -700,9 +703,10 @@
    "citta": "Feusisberg",
    "voti": 2,
    "in_guida": false,
-   "lat": 47.187,
-   "lon": 8.747,
-   "approx": true
+   "lat": 47.18707,
+   "lon": 8.75572,
+   "indirizzo": "Feusisgartenstrasse 21",
+   "cap": "8835"
   },
   {
    "chiave": "lettori-svizzera-laghetto",
@@ -741,9 +745,11 @@
    "citta": "Uster",
    "voti": 2,
    "in_guida": false,
-   "lat": 47.348,
-   "lon": 8.718,
-   "approx": true
+   "lat": 47.35004,
+   "lon": 8.71819,
+   "indirizzo": "Poststrasse 4",
+   "cap": "8610",
+   "sito": "https://poestli-damammalisetta.ch/"
   },
   {
    "chiave": "lettori-svizzera-mamma-mia",
@@ -762,9 +768,11 @@
    "citta": "Wetzikon",
    "voti": 2,
    "in_guida": false,
-   "lat": 47.326,
-   "lon": 8.798,
-   "approx": true
+   "lat": 47.31994,
+   "lon": 8.79356,
+   "indirizzo": "Bahnhofstrasse 22",
+   "cap": "8620",
+   "sito": "https://www.mammas-cucina.ch/"
   },
   {
    "chiave": "lettori-sciaffusa-mondo-caffe",
@@ -813,12 +821,14 @@
   {
    "chiave": "lettori-svizzera-pizzeria-del-sole",
    "nome": "Pizzeria del Sole",
-   "citta": "Grono",
+   "citta": "Pregassona",
    "voti": 2,
    "in_guida": false,
-   "lat": 46.248,
-   "lon": 9.149,
-   "approx": true
+   "lat": 46.0198,
+   "lon": 8.97369,
+   "indirizzo": "Via alla Bozzoreda 4",
+   "cap": "6963",
+   "sito": "https://www.ristorantedelsole.ch/"
   },
   {
    "chiave": "lettori-svizzera-piu-schiffbau",
@@ -911,22 +921,17 @@
   {
    "chiave": "lettori-svizzera-vivace",
    "nome": "Vivace",
-   "citta": "Richterswil",
+   "citta": null,
    "voti": 2,
-   "in_guida": false,
-   "lat": 47.191,
-   "lon": 8.68,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-svizzera-4-leoni",
    "nome": "4 Leoni",
-   "citta": "Uster",
+   "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.348,
-   "lon": 8.718,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-basilea-acqua",
@@ -945,10 +950,9 @@
    "citta": "San Gallo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.426,
-   "lon": 9.37,
    "indirizzo": "Davidstrasse 38",
-   "cap": "9000"
+   "cap": "9000",
+   "chiuso": true
   },
   {
    "chiave": "lettori-basilea-al-camino",
@@ -985,12 +989,9 @@
   {
    "chiave": "lettori-svizzera-al-ventuno-con-gusto",
    "nome": "Al Ventuno Con Gusto",
-   "citta": "Wallisellen",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.415,
-   "lon": 8.596,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-svizzera-ama",
@@ -998,9 +999,11 @@
    "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "lat": 47.37813,
+   "lon": 8.49434,
+   "indirizzo": "Albisriederstrasse 253",
+   "cap": "8047",
+   "sito": "https://www.amamartinucci.ch"
   },
   {
    "chiave": "lettori-svizzera-amalfi",
@@ -1038,12 +1041,14 @@
   {
    "chiave": "lettori-svizzera-antiquario-da-sandro",
    "nome": "Antiquario da Sandro",
-   "citta": "Erlenbach",
+   "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.305,
-   "lon": 8.59,
-   "approx": true
+   "lat": 47.36087,
+   "lon": 8.56649,
+   "indirizzo": "Freiestrasse 213",
+   "cap": "8032",
+   "sito": "https://www.antiquario.ch"
   },
   {
    "chiave": "lettori-locarno-approdo",
@@ -1051,19 +1056,19 @@
    "citta": "Minusio",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.178,
-   "lon": 8.815,
-   "approx": true
+   "lat": 46.17817,
+   "lon": 8.84127,
+   "indirizzo": "Via San Gottardo 192",
+   "cap": "6648",
+   "sito": "https://www.lapprodo.ch/"
   },
   {
    "chiave": "lettori-svizzera-aquarello",
    "nome": "Aquarello",
-   "citta": "Goldach",
+   "citta": "San Gallo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.48,
-   "lon": 9.467,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-arlecchino",
@@ -1079,12 +1084,14 @@
   {
    "chiave": "lettori-svizzera-assaggio",
    "nome": "Assaggio",
-   "citta": "Wald",
+   "citta": "Feusisberg",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.276,
-   "lon": 8.914,
-   "approx": true
+   "lat": 47.18954,
+   "lon": 8.73641,
+   "indirizzo": "Firststrasse 1",
+   "cap": "8835",
+   "sito": "https://assaggio.ch/"
   },
   {
    "chiave": "lettori-svizzera-associazione-pugliese-delemont",
@@ -1092,9 +1099,10 @@
    "citta": "Delémont",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.365,
-   "lon": 7.344,
-   "approx": true
+   "lat": 47.35665,
+   "lon": 7.34298,
+   "indirizzo": "Route de la Communance 12",
+   "cap": "2800"
   },
   {
    "chiave": "lettori-zurigo-aurelio",
@@ -1102,9 +1110,11 @@
    "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "lat": 47.38316,
+   "lon": 8.52969,
+   "indirizzo": "Langstrasse 209",
+   "cap": "8005",
+   "sito": "https://casaaurelio.ch/de/"
   },
   {
    "chiave": "lettori-svizzera-avenue-8",
@@ -1112,9 +1122,11 @@
    "citta": "Yverdon-les-Bains",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.7785,
-   "lon": 6.641,
-   "approx": true
+   "lat": 46.78548,
+   "lon": 6.63261,
+   "indirizzo": "Avenue de Grandson 8",
+   "cap": "1400",
+   "sito": "https://www.avenue8.ch/"
   },
   {
    "chiave": "lettori-svizzera-bahnhof-chiasso",
@@ -1130,12 +1142,9 @@
   {
    "chiave": "lettori-svizzera-barbar",
    "nome": "Barbar",
-   "citta": "Eschenz",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.648,
-   "lon": 8.874,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-frauenfeld-barbarossa",
@@ -1165,9 +1174,10 @@
    "citta": "Basilea",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.5596,
-   "lon": 7.5886,
-   "approx": true
+   "lat": 47.55147,
+   "lon": 7.58473,
+   "indirizzo": "Rümelinbachweg 14",
+   "cap": "4054"
   },
   {
    "chiave": "lettori-svizzera-bella-vista",
@@ -1269,12 +1279,13 @@
   {
    "chiave": "lettori-svizzera-bylu",
    "nome": "Bylu",
-   "citta": "Chêne-Bougeries",
+   "citta": "Ginevra",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.198,
-   "lon": 6.186,
-   "approx": true
+   "lat": 46.20281,
+   "lon": 6.1462,
+   "indirizzo": "Rue de la Pélisserie",
+   "cap": "1204"
   },
   {
    "chiave": "lettori-svizzera-calia",
@@ -1293,9 +1304,7 @@
    "citta": "Aarau",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.3925,
-   "lon": 8.0444,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-winterthur-cardinale",
@@ -1311,12 +1320,10 @@
   {
    "chiave": "lettori-svizzera-casa-emilia",
    "nome": "Casa Emilia",
-   "citta": "Grono",
+   "citta": "Lugano",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.248,
-   "lon": 9.149,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-casa-ferlin",
@@ -1332,12 +1339,10 @@
   {
    "chiave": "lettori-svizzera-casablanca",
    "nome": "Casablanca",
-   "citta": "Bellach",
+   "citta": "Soletta",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.213,
-   "lon": 7.499,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-casagrande",
@@ -1356,9 +1361,7 @@
    "citta": "Steinhausen",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.195,
-   "lon": 8.486,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-zurigo-cicchetteria-da-rosa",
@@ -1366,9 +1369,7 @@
    "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-zurigo-cinque",
@@ -1387,9 +1388,11 @@
    "citta": "Arth",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.064,
-   "lon": 8.523,
-   "approx": true
+   "lat": 47.06458,
+   "lon": 8.52321,
+   "indirizzo": "Bahnhofstrasse 1",
+   "cap": "6415",
+   "sito": "https://www.ristorante-cinquecento.ch/"
   },
   {
    "chiave": "lettori-svizzera-collinetta",
@@ -1409,19 +1412,17 @@
    "citta": "Zugo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.1662,
-   "lon": 8.5155,
-   "approx": true
+   "lat": 47.16376,
+   "lon": 8.51663,
+   "indirizzo": "Zugerbergstrasse 14",
+   "cap": "6300"
   },
   {
    "chiave": "lettori-svizzera-corona",
    "nome": "Corona",
-   "citta": "Bellinzona",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 46.1946,
-   "lon": 9.0244,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-volketswil-costa-viola",
@@ -1447,9 +1448,10 @@
    "citta": "Muttenz",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.523,
-   "lon": 7.645,
-   "approx": true
+   "lat": 47.53397,
+   "lon": 7.63285,
+   "indirizzo": "Lutzertstrasse 38",
+   "cap": "4132"
   },
   {
    "chiave": "lettori-svizzera-d-octodure",
@@ -1468,9 +1470,7 @@
    "citta": "Stäfa",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.24,
-   "lon": 8.723,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-da-cono-il-galatea",
@@ -1500,9 +1500,7 @@
    "citta": "Pfäffikon",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.367,
-   "lon": 8.782,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-da-gianni",
@@ -1540,22 +1538,24 @@
   {
    "chiave": "lettori-svizzera-da-roberto",
    "nome": "Da Roberto",
-   "citta": "Möhlin",
+   "citta": "Basilea",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.559,
-   "lon": 7.844,
-   "approx": true
+   "lat": 47.55462,
+   "lon": 7.58878,
+   "indirizzo": "Barfüsserplatz 14",
+   "cap": "4051"
   },
   {
    "chiave": "lettori-svizzera-dammati",
    "nome": "Dammati",
-   "citta": "Allschwil",
+   "citta": "Basilea",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.55,
-   "lon": 7.536,
-   "approx": true
+   "lat": 47.55964,
+   "lon": 7.5967,
+   "indirizzo": "Kirchgasse 1",
+   "cap": "4058"
   },
   {
    "chiave": "lettori-svizzera-de-la-poste",
@@ -1563,9 +1563,11 @@
    "citta": "Sion",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.233,
-   "lon": 7.36,
-   "approx": true
+   "lat": 46.22822,
+   "lon": 7.35802,
+   "indirizzo": "Avenue de France 8",
+   "cap": "1950",
+   "sito": "https://pizzeriadelaposte.ch"
   },
   {
    "chiave": "lettori-bienne-de-la-tour",
@@ -1591,12 +1593,13 @@
   {
    "chiave": "lettori-sirnach-dolce-vita",
    "nome": "Dolce Vita",
-   "citta": "Sirnach",
+   "citta": "Münchwilen",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.463,
-   "lon": 8.997,
-   "approx": true
+   "lat": 47.4769,
+   "lon": 8.99903,
+   "indirizzo": "Wilerstrasse 18",
+   "cap": "9542"
   },
   {
    "chiave": "lettori-gossau-dolce-vita",
@@ -1604,9 +1607,11 @@
    "citta": "Gossau",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.416,
-   "lon": 9.254,
-   "approx": true
+   "lat": 47.41536,
+   "lon": 9.26836,
+   "indirizzo": "St. Gallerstrasse 215",
+   "cap": "9200",
+   "sito": "https://www.ladolcevita-gossau.ch/"
   },
   {
    "chiave": "lettori-berna-dolce-vita",
@@ -1614,9 +1619,11 @@
    "citta": "Berna",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.948,
-   "lon": 7.4474,
-   "approx": true
+   "lat": 46.96077,
+   "lon": 7.4536,
+   "indirizzo": "Scheibenstrasse 25",
+   "cap": "3014",
+   "sito": "https://la-dolcevita.ch/"
   },
   {
    "chiave": "lettori-dornach-dornacherhof",
@@ -1643,22 +1650,22 @@
   {
    "chiave": "lettori-bienne-famiglia-leccese",
    "nome": "Famiglia Leccese",
-   "citta": "Bienne",
+   "citta": "Neuchâtel",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.1368,
-   "lon": 7.2468,
-   "approx": true
+   "lat": 46.99212,
+   "lon": 6.92324,
+   "indirizzo": "Rue de l'Ecluse 49",
+   "cap": "2000",
+   "sito": "https://famiglialeccese.ch/"
   },
   {
    "chiave": "lettori-svizzera-fini-fini",
    "nome": "Fini Fini",
-   "citta": "Herrliberg",
+   "citta": "Küsnacht",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.29,
-   "lon": 8.615,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-richterswil-freihof",
@@ -1666,9 +1673,10 @@
    "citta": "Richterswil",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.206,
-   "lon": 8.707,
-   "approx": true
+   "lat": 47.20763,
+   "lon": 8.70523,
+   "indirizzo": "Poststrasse 28",
+   "cap": "8805"
   },
   {
    "chiave": "lettori-svizzera-fusio",
@@ -1698,19 +1706,17 @@
    "citta": "Lugano",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.011,
-   "lon": 8.967,
-   "approx": true
+   "lat": 46.00479,
+   "lon": 8.95334,
+   "indirizzo": "Via Giosuè Carducci 4",
+   "cap": "6900"
   },
   {
    "chiave": "lettori-svizzera-gastro-lowen",
    "nome": "Gastro Lowen",
-   "citta": "Wald",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.265,
-   "lon": 8.93,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-zurigo-gennaro-pizzeria-napoletana",
@@ -1779,13 +1785,14 @@
   },
   {
    "chiave": "lettori-svizzera-i-fratelli-scalea",
-   "nome": "I Fratelli Scalea",
-   "citta": "Chêne-Bourg",
+   "nome": "Dai 3 Fratelli Scalea",
+   "citta": "Vésenaz",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.195,
-   "lon": 6.194,
-   "approx": true
+   "lat": 46.23805,
+   "lon": 6.19795,
+   "indirizzo": "Chemin du Vieux-Vésenaz 32",
+   "cap": "1222"
   },
   {
    "chiave": "lettori-svizzera-i-trulli",
@@ -1812,12 +1819,9 @@
   {
    "chiave": "lettori-svizzera-il-cervo",
    "nome": "Il Cervo",
-   "citta": "Rorbas",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.531,
-   "lon": 8.575,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-lucerna-il-cortile",
@@ -1825,9 +1829,10 @@
    "citta": "Lucerna",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.0502,
-   "lon": 8.3093,
-   "approx": true
+   "lat": 47.05036,
+   "lon": 8.30223,
+   "indirizzo": "Rütligasse 2",
+   "cap": "6003"
   },
   {
    "chiave": "lettori-svizzera-il-faro",
@@ -1854,12 +1859,9 @@
   {
    "chiave": "lettori-svizzera-il-golosone",
    "nome": "Il Golosone",
-   "citta": "Adliswil",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.31,
-   "lon": 8.525,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-svizzera-il-grano-a-buren",
@@ -1907,22 +1909,21 @@
   {
    "chiave": "lettori-svizzera-il-sole",
    "nome": "Il Sole",
-   "citta": "San Gallo",
+   "citta": "Abtwil",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.4245,
-   "lon": 9.3767,
-   "approx": true
+   "lat": 47.42213,
+   "lon": 9.32103,
+   "indirizzo": "Hauptstrasse 31",
+   "cap": "9030",
+   "sito": "https://www.ristoranteilsole-abtwil.ch"
   },
   {
    "chiave": "lettori-svizzera-il-vesuvio",
    "nome": "Il Vesuvio",
-   "citta": "Rothrist",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.305,
-   "lon": 7.883,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-horw-insieme",
@@ -2007,32 +2008,27 @@
   {
    "chiave": "lettori-svizzera-la-arena",
    "nome": "La Arena",
-   "citta": "Zurigo",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-svizzera-la-calabria",
-   "nome": "La Calabria",
-   "citta": "Chêne-Bourg",
+   "nome": "Calabria Scalea",
+   "citta": "Ginevra",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.195,
-   "lon": 6.194,
-   "approx": true
+   "lat": 46.1885,
+   "lon": 6.1412,
+   "indirizzo": "Quai du Cheval-Blanc 23",
+   "cap": "1227"
   },
   {
    "chiave": "lettori-svizzera-la-caverna",
    "nome": "La Caverna",
-   "citta": "Schöftland",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.305,
-   "lon": 8.05,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-lugano-la-cucina-di-alice",
@@ -2040,9 +2036,11 @@
    "citta": "Lugano",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.0037,
-   "lon": 8.9511,
-   "approx": true
+   "lat": 46.00203,
+   "lon": 8.94998,
+   "indirizzo": "Riva Vela 4",
+   "cap": "6900",
+   "sito": "https://www.lacucinadialice.ch/"
   },
   {
    "chiave": "lettori-bulach-la-fenicia",
@@ -2058,12 +2056,14 @@
   {
    "chiave": "lettori-svizzera-la-fontana",
    "nome": "La Fontana",
-   "citta": "San Gallo",
+   "citta": "Goldach",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.4245,
-   "lon": 9.3767,
-   "approx": true
+   "lat": 47.47847,
+   "lon": 9.47324,
+   "indirizzo": "St. Gallerstrasse 48",
+   "cap": "9403",
+   "sito": "https://www.pizzeriafontana.ch/"
   },
   {
    "chiave": "lettori-ginevra-la-gioconda",
@@ -2101,12 +2101,14 @@
   {
    "chiave": "lettori-svizzera-la-pasta",
    "nome": "La Pasta",
-   "citta": "Regensdorf",
+   "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.434,
-   "lon": 8.468,
-   "approx": true
+   "lat": 47.37605,
+   "lon": 8.54422,
+   "indirizzo": "Niederdorfstrasse 80",
+   "cap": "8001",
+   "sito": "https://www.lapasta-zh.ch"
   },
   {
    "chiave": "lettori-coira-la-piazza",
@@ -2114,9 +2116,10 @@
    "citta": "Coira",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.8508,
-   "lon": 9.532,
-   "approx": true
+   "lat": 46.85246,
+   "lon": 9.5328,
+   "indirizzo": "Quaderstrasse 15",
+   "cap": "7000"
   },
   {
    "chiave": "lettori-zurigo-la-piazza",
@@ -2124,9 +2127,11 @@
    "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "lat": 47.36072,
+   "lon": 8.50721,
+   "indirizzo": "Friesenbergplatz 7",
+   "cap": "8045",
+   "sito": "https://www.restaurant-lapiazza.ch"
   },
   {
    "chiave": "lettori-ginevra-la-seppia-bistrot",
@@ -2134,9 +2139,7 @@
    "citta": "Ginevra",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.2044,
-   "lon": 6.1432,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "lettori-therwil-la-stazionetta",
@@ -2162,12 +2165,9 @@
   {
    "chiave": "lettori-svizzera-la-tavernetta",
    "nome": "La Tavernetta",
-   "citta": "Zurigo",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-svizzera-la-terronia",
@@ -2203,16 +2203,6 @@
    "cap": "3032"
   },
   {
-   "chiave": "lettori-zurigo-locali-nella-zona",
-   "nome": "Locali Nella Zona",
-   "citta": "Zurigo",
-   "voti": 1,
-   "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
-  },
-  {
    "chiave": "lettori-svizzera-locanda-trivisano",
    "nome": "Locanda Trivisano",
    "citta": "Winterthur",
@@ -2225,13 +2215,14 @@
   },
   {
    "chiave": "lettori-lugano-louis",
-   "nome": "Louis",
-   "citta": "Lugano",
+   "nome": "New Saint Louis",
+   "citta": "Viganello",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.0037,
-   "lon": 8.9511,
-   "approx": true
+   "lat": 46.01169,
+   "lon": 8.96789,
+   "indirizzo": "Via Guggirolo 1",
+   "cap": "6962"
   },
   {
    "chiave": "lettori-svizzera-luca-2",
@@ -2260,9 +2251,11 @@
    "citta": "Nyon",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.383,
-   "lon": 6.239,
-   "approx": true
+   "lat": 46.38435,
+   "lon": 6.23699,
+   "indirizzo": "Rue Jules-Gachet 2",
+   "cap": "1260",
+   "sito": "https://www.luigia.ch/fr"
   },
   {
    "chiave": "lettori-lucerna-made-in-sud",
@@ -2290,12 +2283,13 @@
   {
    "chiave": "lettori-svizzera-malu",
    "nome": "Malu",
-   "citta": "Zurigo",
+   "citta": "Horgen",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "lat": 47.25647,
+   "lon": 8.60159,
+   "indirizzo": "Zugerstrasse 73",
+   "cap": "8810"
   },
   {
    "chiave": "lettori-svizzera-mamma-rosa",
@@ -2333,12 +2327,9 @@
   {
    "chiave": "lettori-svizzera-marina",
    "nome": "Marina",
-   "citta": "Wädenswil",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.23,
-   "lon": 8.672,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-zurigo-masi",
@@ -2364,22 +2355,25 @@
   {
    "chiave": "lettori-svizzera-mercato",
    "nome": "Mercato",
-   "citta": "Zurigo",
+   "citta": "Kloten",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "lat": 47.44997,
+   "lon": 8.58444,
+   "indirizzo": "Marktgasse 19",
+   "cap": "8302"
   },
   {
    "chiave": "lettori-svizzera-mo-si",
    "nome": "Mo Si",
-   "citta": "Yverdon-les-Bains",
+   "citta": "Crissier",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.7785,
-   "lon": 6.641,
-   "approx": true
+   "lat": 46.55144,
+   "lon": 6.57312,
+   "indirizzo": "Chemin des Lentillières 7b",
+   "cap": "1023",
+   "sito": "https://www.mosi-ristorante.ch/"
   },
   {
    "chiave": "lettori-svizzera-modomio",
@@ -2425,13 +2419,14 @@
   },
   {
    "chiave": "lettori-zurigo-na-na-081-glattbrugg",
-   "nome": "Na Na 081 Glattbrugg",
-   "citta": "Zurigo",
+   "nome": "NA081",
+   "citta": "Glattbrugg",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.3769,
-   "lon": 8.5417,
-   "approx": true
+   "lat": 47.43046,
+   "lon": 8.56083,
+   "indirizzo": "Schaffhauserstrasse 55",
+   "cap": "8152"
   },
   {
    "chiave": "lettori-svizzera-nabucco",
@@ -2446,10 +2441,14 @@
   },
   {
    "chiave": "lettori-svizzera-new-st-louis",
-   "nome": "New St. Louis",
-   "citta": null,
+   "nome": "New Saint Louis",
+   "citta": "Viganello",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "indirizzo": "Via Guggirolo 1",
+   "cap": "6962",
+   "lat": 46.01169,
+   "lon": 8.96789
   },
   {
    "chiave": "lettori-jona-nino-pizza",
@@ -2465,22 +2464,21 @@
   {
    "chiave": "lettori-svizzera-nonna-jo",
    "nome": "Nonna Jo",
-   "citta": "Rothrist",
+   "citta": "Aarburg",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.305,
-   "lon": 7.883,
-   "approx": true
+   "lat": 47.32102,
+   "lon": 7.89901,
+   "indirizzo": "Bärengasse 1",
+   "cap": "4663",
+   "sito": "https://www.nonna-jo.ch/"
   },
   {
    "chiave": "lettori-svizzera-nostrano",
    "nome": "Nostrano",
-   "citta": "Wohlen",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.351,
-   "lon": 8.278,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-coira-oldtimer",
@@ -2488,9 +2486,10 @@
    "citta": "Coira",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.8508,
-   "lon": 9.532,
-   "approx": true
+   "lat": 46.8758,
+   "lon": 9.53582,
+   "indirizzo": "Deutsche Strasse 35",
+   "cap": "7000"
   },
   {
    "chiave": "lettori-svizzera-orsini",
@@ -2527,23 +2526,22 @@
   },
   {
    "chiave": "lettori-svizzera-osteria-del-bevitore",
-   "nome": "Osteria del Bevitore",
-   "citta": "Dietikon",
+   "nome": "Osteria Santo Bevitore",
+   "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.405,
-   "lon": 8.4,
-   "approx": true
+   "lat": 47.37548,
+   "lon": 8.52846,
+   "indirizzo": "Rotwandstrasse 49",
+   "cap": "8004",
+   "sito": "https://www.osteria-santobevitore.ch"
   },
   {
    "chiave": "lettori-svizzera-palazzetto",
    "nome": "Palazzetto",
-   "citta": "Regensdorf",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.434,
-   "lon": 8.468,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-svizzera-panino-giusto",
@@ -2576,13 +2574,14 @@
   },
   {
    "chiave": "lettori-svizzera-pepe-rosso",
-   "nome": "Pepe Rosso",
-   "citta": "Gränichen",
+   "nome": "Il Posto del PepeRosso",
+   "citta": "Rupperswil",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.359,
-   "lon": 8.102,
-   "approx": true
+   "lat": 47.40495,
+   "lon": 8.12828,
+   "indirizzo": "Aarauerstrasse 5",
+   "cap": "5102"
   },
   {
    "chiave": "lettori-svizzera-peperoncini",
@@ -2590,9 +2589,11 @@
    "citta": "Lucerna",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.0502,
-   "lon": 8.3093,
-   "approx": true
+   "lat": 47.04551,
+   "lon": 8.3038,
+   "indirizzo": "Obergrundstrasse 50",
+   "cap": "6003",
+   "sito": "https://peperoncini.ch"
   },
   {
    "chiave": "lettori-bienne-pietro-al-pantheon",
@@ -2608,12 +2609,9 @@
   {
    "chiave": "lettori-svizzera-pizza-fritta",
    "nome": "Pizza Fritta",
-   "citta": "Pratteln",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.52,
-   "lon": 7.694,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-hinwil-pizza-la-vita",
@@ -2629,12 +2627,10 @@
   {
    "chiave": "lettori-svizzera-pizzeria-abc",
    "nome": "Pizzeria Abc",
-   "citta": "Lugano",
+   "citta": "Massagno",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.007,
-   "lon": 8.93,
-   "approx": true
+   "chiuso": true
   },
   {
    "chiave": "berna-pizzeria-da-nino",
@@ -2679,12 +2675,9 @@
   {
    "chiave": "lettori-svizzera-pont-du-rhone",
    "nome": "Pont Du Rhone",
-   "citta": "Ginevra",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 46.2044,
-   "lon": 6.1432,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-zurigo-positano",
@@ -2700,22 +2693,26 @@
   {
    "chiave": "lettori-svizzera-rank",
    "nome": "Rank",
-   "citta": "San Gallo",
+   "citta": "Appenzello",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.4245,
-   "lon": 9.3767,
-   "approx": true
+   "lat": 47.33209,
+   "lon": 9.42187,
+   "indirizzo": "Gaiserstrasse 48",
+   "cap": "9050",
+   "sito": "https://brunitto.ch/"
   },
   {
    "chiave": "lettori-svizzera-rebstock",
    "nome": "Rebstock",
-   "citta": "Rümlang",
+   "citta": "Oberglatt",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.45,
-   "lon": 8.53,
-   "approx": true
+   "lat": 47.47815,
+   "lon": 8.52082,
+   "indirizzo": "Bülachstrasse 10",
+   "cap": "8154",
+   "sito": "https://rebstockdamario.ch/"
   },
   {
    "chiave": "berna-ristorante-verdi",
@@ -2787,9 +2784,10 @@
    "citta": "Ginevra",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.2005,
-   "lon": 6.162,
-   "approx": true
+   "lat": 46.20022,
+   "lon": 6.16354,
+   "indirizzo": "Avenue Pictet-de-Rochemont 39",
+   "cap": "1207"
   },
   {
    "chiave": "lettori-svizzera-schutzengasse",
@@ -2838,12 +2836,14 @@
   {
    "chiave": "lettori-svizzera-spaghetti-store",
    "nome": "Spaghetti Store",
-   "citta": "Grono",
+   "citta": "Lugano",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.248,
-   "lon": 9.149,
-   "approx": true
+   "lat": 46.00271,
+   "lon": 8.9504,
+   "indirizzo": "Piazza Riziero Rezzonico 7",
+   "cap": "6900",
+   "sito": "https://spaghettistore.ch/"
   },
   {
    "chiave": "lettori-svizzera-spiga",
@@ -2859,12 +2859,9 @@
   {
    "chiave": "lettori-svizzera-steekhaus",
    "nome": "Steekhaus",
-   "citta": "Rafz",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "lat": 47.604,
-   "lon": 8.543,
-   "approx": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-therwil-sternen",
@@ -2872,19 +2869,21 @@
    "citta": "Therwil",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.499,
-   "lon": 7.554,
-   "approx": true
+   "lat": 47.4989,
+   "lon": 7.55133,
+   "indirizzo": "Mittlerer Kreis 45",
+   "cap": "4106"
   },
   {
    "chiave": "lettori-svizzera-store-l-or-de-naples",
    "nome": "Store L Or De Naples",
-   "citta": "Losanna",
+   "citta": "Crissier",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.5197,
-   "lon": 6.6323,
-   "approx": true
+   "lat": 46.55072,
+   "lon": 6.57442,
+   "indirizzo": "Chemin des Lentillières 13b",
+   "cap": "1023"
   },
   {
    "chiave": "lettori-steinhausen-szenario",
@@ -2923,12 +2922,14 @@
   {
    "chiave": "lettori-svizzera-tigellabella",
    "nome": "Tigellabella",
-   "citta": "Plan-les-Ouates",
+   "citta": "Nyon",
    "voti": 1,
    "in_guida": false,
-   "lat": 46.168,
-   "lon": 6.117,
-   "approx": true
+   "lat": 46.39041,
+   "lon": 6.22248,
+   "indirizzo": "Allée de la Petite Prairie 14",
+   "cap": "1260",
+   "sito": "https://www.tigellabella.ch"
   },
   {
    "chiave": "lettori-svizzera-toto-la-stella-del-sud",
