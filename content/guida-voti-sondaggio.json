@@ -41,10 +41,9 @@
    "citta": "Zurigo",
    "voti": 14,
    "in_guida": false,
-   "lat": 47.374,
-   "lon": 8.52,
    "indirizzo": "Zurlindenstrasse 21",
-   "cap": "8003"
+   "cap": "8003",
+   "chiuso": true
   },
   {
    "chiave": "lettori-meilen-napule",
@@ -345,8 +344,7 @@
    "in_guida": false,
    "indirizzo": "Badenerstrasse 526",
    "cap": "8048",
-   "lat": 47.3866,
-   "lon": 8.4902
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-dolce-vita",
@@ -561,8 +559,7 @@
    "in_guida": false,
    "indirizzo": "Schauenbergstrasse 8",
    "cap": "8046",
-   "lat": 47.418,
-   "lon": 8.507
+   "chiuso": true
   },
   {
    "chiave": "lettori-wettingen-da-luigi",
@@ -1033,10 +1030,9 @@
    "citta": "Bienne",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.141,
-   "lon": 7.245,
    "indirizzo": "Schmiedengasse 1",
-   "cap": "2502"
+   "cap": "2502",
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-antiquario-da-sandro",
@@ -1312,10 +1308,9 @@
    "citta": "Winterthur",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.493,
-   "lon": 8.71,
    "indirizzo": "Agnesstrasse 42",
-   "cap": "8406"
+   "cap": "8406",
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-casa-emilia",
@@ -1480,8 +1475,7 @@
    "in_guida": false,
    "indirizzo": "Badenerstrasse 526",
    "cap": "8048",
-   "lat": 47.3866,
-   "lon": 8.4902
+   "chiuso": true
   },
   {
    "chiave": "lettori-soletta-da-daniele",
@@ -1631,10 +1625,9 @@
    "citta": "Dornach",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.48,
-   "lon": 7.618,
    "indirizzo": "Amthausstrasse 21",
-   "cap": "4143"
+   "cap": "4143",
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-emilia",
@@ -2048,10 +2041,9 @@
    "citta": "Bülach",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.52,
-   "lon": 8.545,
    "indirizzo": "Hochfelderstrasse 3",
-   "cap": "8180"
+   "cap": "8180",
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-la-fontana",
@@ -2519,10 +2511,9 @@
    "citta": "Bättwil",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.49,
-   "lon": 7.508,
    "indirizzo": "Hauptstrasse 94",
-   "cap": "4112"
+   "cap": "4112",
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-osteria-del-bevitore",
@@ -2601,10 +2592,9 @@
    "citta": "Bienne",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.141,
-   "lon": 7.245,
    "indirizzo": "Schmiedengasse 1",
-   "cap": "2502"
+   "cap": "2502",
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-pizza-fritta",
@@ -2685,10 +2675,9 @@
    "citta": "Zurigo",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.377,
-   "lon": 8.544,
    "indirizzo": "Stampfenbachstrasse 6",
-   "cap": "8001"
+   "cap": "8001",
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-rank",
@@ -2851,10 +2840,9 @@
    "citta": "Basilea",
    "voti": 1,
    "in_guida": false,
-   "lat": 47.559,
-   "lon": 7.588,
    "indirizzo": "Eisengasse 9",
-   "cap": "4051"
+   "cap": "4051",
+   "chiuso": true
   },
   {
    "chiave": "lettori-svizzera-steekhaus",
