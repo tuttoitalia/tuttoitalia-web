@@ -87,6 +87,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SYNC_COMPLETO: ${{ github.event_name == 'schedule' && '1' || '' }}
         run: |
+          echo "INIZIO_DATI=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
           node scripts/foto-focus.mjs || echo 'foto-focus non riuscito: si usa il taglio al centro'
           node scripts/sync_nuovo_sito.mjs
           node scripts/sync-impostazioni.mjs
@@ -170,6 +171,20 @@ jobs:
           FTP_USER: ${{ secrets.FTP_USER }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: python3 scripts/ftps_elimina.py tuttoitalia-web da-eliminare.txt
+
+      # Articoli pubblicati dalla corsia veloce MENTRE questa ricostruzione girava: la ricostruzione li ha letti
+      # prima della modifica e qui sopra li ha riscritti con la versione vecchia (25.11.2026, foto grande di Luca
+      # Ravenna). Si ripubblicano subito.
+      - name: Ripubblica gli articoli usciti durante la ricostruzione
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          slugs=$(gh api "repos/${{ github.repository }}/actions/workflows/pubblica-articolo.yml/runs?per_page=30" -q ".workflow_runs[] | select(.created_at >= \"$INIZIO_DATI\" and .conclusion != \"failure\" and .conclusion != \"cancelled\") | .display_title" | sed -n 's/^Pubblica articolo (veloce): *//p' | tr -d ' ' | tr ',' '
+' | grep -E '^[a-z0-9-]+$' | sort -u | paste -sd, -)
+          [ -z "$slugs" ] && { echo "Nessuna pubblicazione veloce durante la ricostruzione."; exit 0; }
+          echo "Ripubblico: $slugs"
+          gh workflow run pubblica-articolo.yml -R ${{ github.repository }} --ref master -f slugs="$slugs"
 
       # tuttoitalia.de: stessa sincronizzazione, build statica a parte (scripts/deploy-de.sh).
       # Mai bloccante per www.
