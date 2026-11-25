@@ -963,10 +963,13 @@
   {
    "chiave": "lettori-svizzera-al-faro",
    "nome": "Al Faro",
-   "citta": "Faloppio",
+   "citta": "Paradiso",
    "voti": 1,
    "in_guida": false,
-   "estero": true
+   "lat": 45.98898,
+   "lon": 8.95287,
+   "indirizzo": "Riva Paradiso 36",
+   "cap": "6900"
   },
   {
    "chiave": "lettori-bubikon-al-solito-posto",
@@ -1255,10 +1258,13 @@
   {
    "chiave": "lettori-svizzera-bottegone",
    "nome": "Bottegone",
-   "citta": "Brusimpiano",
+   "citta": "Lugano",
    "voti": 1,
    "in_guida": false,
-   "estero": true
+   "lat": 46.00438,
+   "lon": 8.95191,
+   "indirizzo": "Via Massimiliano Magatti 3",
+   "cap": "6900"
   },
   {
    "chiave": "lettori-svizzera-bylu",
@@ -1388,10 +1394,14 @@
   {
    "chiave": "lettori-svizzera-collinetta",
    "nome": "Collinetta",
-   "citta": "Milano",
+   "citta": "Ascona",
    "voti": 1,
    "in_guida": false,
-   "estero": true
+   "lat": 46.15167,
+   "lon": 8.75058,
+   "indirizzo": "Strada Collinetta 115",
+   "cap": "6612",
+   "sito": "https://www.ristorantecollinetta.ch"
   },
   {
    "chiave": "lettori-zugo-colonia-italiana",
@@ -1970,10 +1980,9 @@
   {
    "chiave": "lettori-svizzera-l-architetto-take-away",
    "nome": "L Architetto Take Away",
-   "citta": "Seregno",
+   "citta": null,
    "voti": 1,
-   "in_guida": false,
-   "estero": true
+   "in_guida": false
   },
   {
    "chiave": "lettori-brugg-l-ulivo",
@@ -2268,10 +2277,15 @@
   },
   {
    "chiave": "lettori-svizzera-magd",
-   "nome": "Magd",
-   "citta": null,
+   "nome": "Zur Mägd",
+   "citta": "Basilea",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.56377,
+   "lon": 7.5841,
+   "indirizzo": "St. Johanns-Vorstadt 29",
+   "cap": "4056",
+   "sito": "https://www.zurmaegd.ch"
   },
   {
    "chiave": "lettori-svizzera-malu",
@@ -2886,10 +2900,14 @@
   {
    "chiave": "lettori-svizzera-t3e-terre",
    "nome": "T3e Terre",
-   "citta": "Brescia",
+   "citta": "Ponte Brolla",
    "voti": 1,
    "in_guida": false,
-   "estero": true
+   "lat": 46.18697,
+   "lon": 8.75369,
+   "indirizzo": "Via Vecchia Stazione 2",
+   "cap": "6652",
+   "sito": "https://www.3terre.ch"
   },
   {
    "chiave": "lettori-castione-tenza",
@@ -2979,10 +2997,15 @@
   },
   {
    "chiave": "lettori-svizzera-wirtshaus-zur-magd",
-   "nome": "Wirtshaus Zur Magd",
-   "citta": null,
+   "nome": "Wirtshaus zur Mägd",
+   "citta": "Basilea",
    "voti": 1,
-   "in_guida": false
+   "in_guida": false,
+   "lat": 47.56377,
+   "lon": 7.5841,
+   "indirizzo": "St. Johanns-Vorstadt 29",
+   "cap": "4056",
+   "sito": "https://www.zurmaegd.ch"
   },
   {
    "chiave": "lettori-svizzera-zigerribi",
