@@ -1,7 +1,7 @@
 {
  "it": {
   "titolo": "Condizioni generali (AGB)",
-  "versione": "Versione del 25 novembre 2026",
+  "versione": "Versione del 27 novembre 2026",
   "scarica": "Scarica il PDF",
   "parteA": "Parte A: condizioni per tutti i servizi",
   "parteB": "Parte B: Tuttoitalia Provider",
@@ -51,13 +51,31 @@
    [
     "Responsabilità",
     [
-     "Il cliente risponde dei contenuti e dei materiali che ci fornisce. Nei limiti consentiti dalla legge escludiamo la responsabilità per danni indiretti, salvo dolo o colpa grave."
+     "Il cliente risponde dei contenuti e dei materiali che ci fornisce. Nei limiti consentiti dalla legge escludiamo la responsabilità per danni indiretti, salvo dolo o colpa grave. Sono esclusi in particolare la colpa lieve, il lucro cessato, i risparmi mancati, la perdita di dati e la responsabilità per ausiliari e per terzi, come piattaforme, biglietterie e fornitori. I servizi online sono curati con attenzione ma senza garanzia di disponibilità continua: le manutenzioni si fanno, quando possibile, negli orari di poco traffico."
+    ]
+   ],
+   [
+    "Proprietà intellettuale",
+    [
+     "Testi, foto, grafica, video, marchi e software creati da TuttoItalia GmbH restano di sua proprietà. Il cliente riceve il diritto di uso concordato nell'offerta, non trasferibile. Se il cliente ci fornisce materiali che violano diritti di terzi e ne derivano pretese contro di noi, il cliente ci tiene indenni."
+    ]
+   ],
+   [
+    "Modifiche delle condizioni",
+    [
+     "Possiamo modificare queste condizioni. Le modifiche vengono comunicate in modo adeguato, per esempio per email o nell'offerta successiva. Se il cliente non accetta una modifica sostanziale a suo svantaggio, può disdire per iscritto il contratto in corso con effetto dall'entrata in vigore della modifica. Altrimenti la modifica vale come accettata. Per Tuttoitalia Provider valgono i termini della parte B."
+    ]
+   ],
+   [
+    "Clausola di salvaguardia",
+    [
+     "Se una disposizione di queste condizioni non fosse valida, le altre restano valide. Al suo posto vale la regola più vicina al suo scopo economico. Lo stesso vale per eventuali lacune."
     ]
    ],
    [
     "Diritto applicabile e foro",
     [
-     "Si applica il diritto svizzero. Foro competente: Zurigo, salvo fori inderogabili. In caso di divergenze tra le lingue fa fede la versione italiana."
+     "Si applica esclusivamente il diritto svizzero, esclusa la Convenzione di Vienna sulla compravendita internazionale di merci (CISG). Foro competente: Zurigo, salvo fori inderogabili. Per i clienti con sede o domicilio all'estero Zurigo è anche luogo di esecuzione e foro esclusivo per ogni procedura. In caso di divergenze tra le lingue fa fede la versione italiana."
     ]
    ]
   ],
@@ -248,7 +266,7 @@
  },
  "de": {
   "titolo": "Allgemeine Geschäftsbedingungen (AGB)",
-  "versione": "Fassung vom 25. November 2026",
+  "versione": "Fassung vom 27. November 2026",
   "scarica": "PDF herunterladen",
   "parteA": "Teil A: Bedingungen für alle Leistungen",
   "parteB": "Teil B: Tuttoitalia Provider",
@@ -298,13 +316,31 @@
    [
     "Haftung",
     [
-     "Der Kunde haftet für die Inhalte und Materialien, die er uns liefert. Soweit gesetzlich zulässig, schliessen wir die Haftung für indirekte Schäden aus, ausser bei Vorsatz oder grober Fahrlässigkeit."
+     "Der Kunde haftet für die Inhalte und Materialien, die er uns liefert. Soweit gesetzlich zulässig, schliessen wir die Haftung für indirekte Schäden aus, ausser bei Vorsatz oder grober Fahrlässigkeit. Ausgeschlossen sind insbesondere leichte Fahrlässigkeit, entgangener Gewinn, nicht realisierte Einsparungen, Datenverluste sowie die Haftung für Hilfspersonen und Dritte wie Plattformen, Ticketanbieter und Lieferanten. Die Online-Dienste werden sorgfältig betrieben, jedoch ohne Garantie einer unterbruchsfreien Verfügbarkeit: Wartungen erfolgen wenn möglich in verkehrsarmen Zeiten."
+    ]
+   ],
+   [
+    "Geistiges Eigentum",
+    [
+     "Texte, Fotos, Grafiken, Videos, Marken und Software der TuttoItalia GmbH bleiben in ihrem Eigentum. Der Kunde erhält das im Angebot vereinbarte, nicht übertragbare Nutzungsrecht. Wird die TuttoItalia GmbH wegen vom Kunden gelieferter Materialien von Dritten in Anspruch genommen, hält uns der Kunde schadlos."
+    ]
+   ],
+   [
+    "Änderungen der Bedingungen",
+    [
+     "Wir können diese Bedingungen ändern. Änderungen werden in geeigneter Weise mitgeteilt, zum Beispiel per E-Mail oder im nächsten Angebot. Ist der Kunde mit einer wesentlichen, für ihn nachteiligen Änderung nicht einverstanden, kann er den laufenden Vertrag schriftlich auf das Inkrafttreten der Änderung kündigen. Andernfalls gilt die Änderung als angenommen. Für Tuttoitalia Provider gelten die Fristen von Teil B."
+    ]
+   ],
+   [
+    "Salvatorische Klausel",
+    [
+     "Ist eine Bestimmung dieser Bedingungen unwirksam, bleiben die übrigen gültig. An ihre Stelle tritt die Regelung, die ihrem wirtschaftlichen Zweck am nächsten kommt. Dies gilt auch für allfällige Lücken."
     ]
    ],
    [
     "Anwendbares Recht und Gerichtsstand",
     [
-     "Es gilt schweizerisches Recht. Gerichtsstand ist Zürich, vorbehältlich zwingender Gerichtsstände. Bei Abweichungen zwischen den Sprachen ist die italienische Fassung massgebend."
+     "Es gilt ausschliesslich schweizerisches Recht unter Ausschluss des Wiener Kaufrechts (CISG). Gerichtsstand ist Zürich, vorbehältlich zwingender Gerichtsstände. Für Kunden mit Sitz oder Wohnsitz im Ausland ist Zürich zudem Erfüllungsort und ausschliesslicher Gerichtsstand für alle Verfahren. Bei Abweichungen zwischen den Sprachen ist die italienische Fassung massgebend."
     ]
    ]
   ],
@@ -495,7 +531,7 @@
  },
  "fr": {
   "titolo": "Conditions générales (CG)",
-  "versione": "Version du 25 novembre 2026",
+  "versione": "Version du 27 novembre 2026",
   "scarica": "Télécharger le PDF",
   "parteA": "Partie A : conditions pour toutes les prestations",
   "parteB": "Partie B : Tuttoitalia Provider",
@@ -545,13 +581,31 @@
    [
     "Responsabilité",
     [
-     "Le client répond des contenus ainsi que du matériel qu'il nous fournit. Dans les limites autorisées par la loi, nous excluons toute responsabilité pour les dommages indirects, sauf en cas de dol ou de faute grave."
+     "Le client répond des contenus ainsi que du matériel qu'il nous fournit. Dans les limites autorisées par la loi, nous excluons toute responsabilité pour les dommages indirects, sauf en cas de dol ou de faute grave. Sont notamment exclus la faute légère, le manque à gagner, les économies non réalisées, la perte de données ainsi que la responsabilité pour les auxiliaires et les tiers, comme les plateformes, billetteries et fournisseurs. Les services en ligne sont exploités avec soin, mais sans garantie de disponibilité ininterrompue : les maintenances ont lieu, si possible, aux heures de faible trafic."
+    ]
+   ],
+   [
+    "Propriété intellectuelle",
+    [
+     "Les textes, photos, graphismes, vidéos, marques et logiciels créés par TuttoItalia GmbH restent sa propriété. Le client reçoit le droit d'utilisation convenu dans l'offre, non transmissible. Si le client fournit du matériel qui viole les droits de tiers et que des prétentions sont élevées contre nous, le client nous tient indemnes."
+    ]
+   ],
+   [
+    "Modification des conditions",
+    [
+     "Nous pouvons modifier les présentes conditions. Les modifications sont communiquées de manière appropriée, par exemple par e-mail ou dans l'offre suivante. Si le client n'accepte pas une modification essentielle en sa défaveur, il peut résilier par écrit le contrat en cours pour la date d'entrée en vigueur de la modification. À défaut, la modification est réputée acceptée. Pour Tuttoitalia Provider, les délais de la partie B s'appliquent."
+    ]
+   ],
+   [
+    "Clause de sauvegarde",
+    [
+     "Si une disposition des présentes conditions n'est pas valable, les autres restent valables. Elle est remplacée par la règle la plus proche de son but économique. Il en va de même en cas de lacune."
     ]
    ],
    [
     "Droit applicable et for",
     [
-     "Le droit suisse est applicable. For : Zurich, sous réserve des fors impératifs. En cas de divergence entre les langues, la version italienne fait foi."
+     "Le droit suisse est seul applicable, à l'exclusion de la Convention de Vienne sur la vente internationale de marchandises (CVIM). For : Zurich, sous réserve des fors impératifs. Pour les clients ayant leur siège ou domicile à l'étranger, Zurich est aussi le lieu d'exécution et le for exclusif pour toute procédure. En cas de divergence entre les langues, la version italienne fait foi."
     ]
    ]
   ],
@@ -742,7 +796,7 @@
  },
  "en": {
   "titolo": "General terms and conditions",
-  "versione": "Version of 25 November 2026",
+  "versione": "Version of 27 November 2026",
   "scarica": "Download the PDF",
   "parteA": "Part A: terms for all services",
   "parteB": "Part B: Tuttoitalia Provider",
@@ -792,13 +846,31 @@
    [
     "Liability",
     [
-     "The client is responsible for the content as well as the materials supplied to us. To the extent permitted by law, we exclude liability for indirect damages, except in cases of intent or gross negligence."
+     "The client is responsible for the content as well as the materials supplied to us. To the extent permitted by law, we exclude liability for indirect damages, except in cases of intent or gross negligence. Slight negligence, loss of profit, unrealised savings, loss of data as well as liability for auxiliaries and third parties, such as platforms, ticket sellers and suppliers, are excluded in particular. Online services are operated carefully but without a guarantee of uninterrupted availability: maintenance takes place at low-traffic times where possible."
+    ]
+   ],
+   [
+    "Intellectual property",
+    [
+     "Texts, photos, graphics, videos, trademarks and software created by TuttoItalia GmbH remain its property. The client receives the non-transferable right of use agreed in the offer. If the client supplies materials that infringe third-party rights and claims are made against us, the client indemnifies us."
+    ]
+   ],
+   [
+    "Changes to the terms",
+    [
+     "We may change these terms. Changes are communicated appropriately, for example by email or in the next offer. If the client does not accept a material change to its disadvantage, it may terminate the current contract in writing with effect from the date the change takes effect. Otherwise the change is deemed accepted. For Tuttoitalia Provider the periods of Part B apply."
+    ]
+   ],
+   [
+    "Severability",
+    [
+     "If any provision of these terms is invalid, the others remain valid. It is replaced by the rule closest to its economic purpose. The same applies to any gaps."
     ]
    ],
    [
     "Applicable law and jurisdiction",
     [
-     "Swiss law applies. Place of jurisdiction: Zurich, subject to mandatory venues. In case of discrepancy between languages the Italian version prevails."
+     "Swiss law applies exclusively, excluding the Vienna Convention on the International Sale of Goods (CISG). Place of jurisdiction: Zurich, subject to mandatory venues. For clients domiciled or based abroad, Zurich is also the place of performance and the exclusive place of jurisdiction for all proceedings. In case of discrepancy between languages the Italian version prevails."
     ]
    ]
   ],

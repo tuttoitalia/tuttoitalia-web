@@ -287,7 +287,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
 }
 
 // ── Condizioni d'uso (/condizioni): servono anche come «termini di servizio» per l'accesso
-// con Google, Microsoft e Facebook. Aggiornate il 19.10.2026.
+// con Google, Microsoft e Facebook. Aggiornate il 19.10.2026, integrate il 27.11.2026 (membership, blocco, modifiche).
 export const CONDIZIONI_TITOLO: Record<Lang, string> = {
   it: 'Condizioni d\'uso',
   de: 'Nutzungsbedingungen',
@@ -300,11 +300,11 @@ export function Condizioni({ lang }: { lang: Lang }) {
 
 const CONDIZIONI_BODY: Record<Lang, React.ReactNode> = {
   it: (<>
-    <p>Versione del 19 ottobre 2026.</p>
+    <p>Versione del 27 novembre 2026.</p>
     <h3>1. Gestore e ambito</h3>
     <p>Il sito tuttoitalia.ch con i suoi servizi (articoli, eventi, concorsi, commenti, annunci, bacheca lavoro, area membri) è gestito da <strong>TuttoItalia GmbH</strong>, Hermetschloostrasse 77, 8048 Zürich (IDI CHE-112.327.968). Usando il sito o creando un account accetti queste condizioni. Per singoli servizi, come i concorsi, possono valere regole aggiuntive pubblicate nella rispettiva pagina: in caso di contrasto prevalgono quelle.</p>
     <h3>2. Account membri</h3>
-    <p>L&apos;account è gratuito. Puoi registrarti con email e password oppure con un account Google, Microsoft o Facebook: in questo caso riceviamo dal fornitore solo il nome e l&apos;indirizzo email, mai la password. Ogni persona può avere un solo account. I dati indicati devono essere veritieri. Sei responsabile della riservatezza della tua password e di quanto avviene con il tuo account. Se sospetti un uso non autorizzato scrivici subito.</p>
+    <p>L&apos;account base è gratuito. Le membership a pagamento seguono il punto 13. Puoi registrarti con email e password oppure con un account Google, Microsoft o Facebook: in questo caso riceviamo dal fornitore solo il nome e l&apos;indirizzo email, mai la password. Ogni persona può avere un solo account. I dati indicati devono essere veritieri. Sei responsabile della riservatezza della tua password e di quanto avviene con il tuo account. Se sospetti un uso non autorizzato scrivici subito e cambia la password. Devi tenere aggiornati i tuoi dati. Se lasci usare il tuo account ad altri, rispondi di ciò che fanno come se lo avessi fatto tu. Registrandoti confermi di avere l&apos;esercizio dei diritti civili oppure il consenso del tuo rappresentante legale.</p>
     <h3>3. Contenuti pubblicati dagli utenti</h3>
     <p>Commenti, domande, annunci, segnalazioni di eventi, lettere e foto che pubblichi restano tuoi. Sei tu a risponderne. Non sono ammessi contenuti illegali, offensivi, discriminatori, ingannevoli, pubblicitari non autorizzati o che violano diritti di terzi (diritto d&apos;autore, immagine, privacy). Pubblicando ci concedi il diritto gratuito, non esclusivo, di mostrare e diffondere questi contenuti sul sito, nella newsletter e sui nostri canali social, anche in forma abbreviata o tradotta. Possiamo moderare, modificare nella forma o rimuovere i contenuti che non rispettano queste regole.</p>
     <h3>4. Concorsi</h3>
@@ -316,24 +316,28 @@ const CONDIZIONI_BODY: Record<Lang, React.ReactNode> = {
     <h3>7. Servizi e link di terzi</h3>
     <p>Il sito rimanda a biglietterie, organizzatori e altri siti esterni. Acquisti di biglietti e altri rapporti avvengono direttamente con questi terzi, secondo le loro condizioni. Non rispondiamo dei loro contenuti, prezzi o servizi.</p>
     <h3>8. Disponibilità e responsabilità</h3>
-    <p>Curiamo il sito con attenzione ma non garantiamo che sia sempre raggiungibile, privo di errori o completo. Date e orari degli eventi possono cambiare: fa fede l&apos;organizzatore. Nei limiti consentiti dalla legge escludiamo la responsabilità per danni derivanti dall&apos;uso del sito, salvo dolo o colpa grave.</p>
+    <p>Curiamo il sito con attenzione ma non garantiamo che sia sempre raggiungibile, privo di errori o completo. Date e orari degli eventi possono cambiare: fa fede l&apos;organizzatore. Nei limiti consentiti dalla legge escludiamo la responsabilità per danni derivanti dall&apos;uso del sito, salvo dolo o colpa grave. Sono esclusi in particolare la colpa lieve, i danni indiretti, il lucro cessato e la perdita di dati. Le interruzioni per manutenzione sono brevi e, quando possibile, negli orari di poco traffico.</p>
     <h3>9. Sospensione e cancellazione</h3>
-    <p>Puoi cancellare il tuo account in qualsiasi momento dalla pagina «Il tuo account». Possiamo sospendere o chiudere gli account che violano queste condizioni.</p>
+    <p>Puoi cancellare il tuo account in qualsiasi momento dalla pagina «Il tuo account». Possiamo bloccare un account senza preavviso e senza costi se viola queste condizioni, se c&apos;è un sospetto di abuso o se la sicurezza del sito è a rischio. Per lo sblocco scrivici e identificati.</p>
     <h3>10. Protezione dei dati</h3>
     <p>Il trattamento dei dati personali è descritto nell&apos;Informativa sulla privacy.</p>
     <h3>11. Modifiche</h3>
-    <p>Possiamo aggiornare queste condizioni. Vale la versione pubblicata sul sito. In caso di modifiche importanti avvisiamo i membri per email.</p>
+    <p>Possiamo aggiornare queste condizioni. Vale la versione pubblicata sul sito. In caso di modifiche importanti avvisiamo i membri per email o all&apos;accesso. Se non accetti una modifica importante a tuo svantaggio puoi cancellare l&apos;account. Se continui a usarlo, la modifica vale come accettata.</p>
     <h3>12. Diritto applicabile e foro</h3>
     <p>Si applica il diritto svizzero. Foro competente: Zurigo, fatte salve le disposizioni imperative a tutela dei consumatori.</p>
+    <h3>13. Membership a pagamento</h3>
+    <p>Le membership Membro, Famiglia e Sostenitore si pagano in anticipo con Stripe o PayPal. Prezzi e vantaggi sono quelli indicati nella pagina della membership al momento dell&apos;acquisto. L&apos;abbonamento si rinnova automaticamente per lo stesso periodo finché non lo disdici. Puoi disdirlo in qualsiasi momento: i vantaggi restano attivi fino alla fine del periodo già pagato, poi l&apos;abbonamento termina. Resta salva la disdetta immediata per gravi motivi. Le modifiche di prezzo valgono solo dal rinnovo successivo e le comunichiamo prima. La membership è personale. Con la Famiglia vale per le persone indicate.</p>
+    <h3>14. Clausola di salvaguardia</h3>
+    <p>Se una disposizione di queste condizioni non fosse valida, le altre restano valide. Al suo posto vale la regola più vicina al suo scopo.</p>
     <h3>Contatto</h3>
     <p><strong>administration@tuttoitalia.ch</strong></p>
   </>),
   de: (<>
-    <p>Fassung vom 19. Oktober 2026.</p>
+    <p>Fassung vom 27. November 2026.</p>
     <h3>1. Betreiberin und Geltungsbereich</h3>
     <p>Die Website tuttoitalia.ch mit ihren Diensten (Artikel, Events, Wettbewerbe, Kommentare, Inserate, Stellenbörse, Mitgliederbereich) wird von der <strong>TuttoItalia GmbH</strong>, Hermetschloostrasse 77, 8048 Zürich (UID CHE-112.327.968) betrieben. Mit der Nutzung der Website oder der Eröffnung eines Kontos akzeptierst du diese Bedingungen. Für einzelne Dienste wie Wettbewerbe können zusätzliche Regeln gelten, die auf der jeweiligen Seite veröffentlicht sind: Bei Widersprüchen gehen diese vor.</p>
     <h3>2. Mitgliederkonto</h3>
-    <p>Das Konto ist kostenlos. Du kannst dich mit E-Mail und Passwort oder mit einem Google-, Microsoft- oder Facebook-Konto registrieren: In diesem Fall erhalten wir vom Anbieter nur Name und E-Mail-Adresse, nie das Passwort. Jede Person darf nur ein Konto haben. Die Angaben müssen wahrheitsgemäss sein. Du bist für die Geheimhaltung deines Passworts verantwortlich sowie für alles, was mit deinem Konto geschieht. Bei Verdacht auf Missbrauch schreib uns sofort.</p>
+    <p>Das Basiskonto ist kostenlos. Für kostenpflichtige Mitgliedschaften gilt Ziffer 13. Du kannst dich mit E-Mail und Passwort oder mit einem Google-, Microsoft- oder Facebook-Konto registrieren: In diesem Fall erhalten wir vom Anbieter nur Name und E-Mail-Adresse, nie das Passwort. Jede Person darf nur ein Konto haben. Die Angaben müssen wahrheitsgemäss sein. Du bist für die Geheimhaltung deines Passworts verantwortlich sowie für alles, was mit deinem Konto geschieht. Bei Verdacht auf Missbrauch schreib uns sofort und ändere dein Passwort. Du hältst deine Angaben aktuell. Lässt du andere dein Konto nutzen, wird dir ihr Handeln wie dein eigenes angerechnet. Mit der Registrierung bestätigst du, handlungsfähig zu sein oder mit Zustimmung deiner gesetzlichen Vertretung zu handeln.</p>
     <h3>3. Inhalte der Nutzerinnen und Nutzer</h3>
     <p>Kommentare, Fragen, Inserate, Event-Meldungen, Leserbriefe und Fotos, die du veröffentlichst, bleiben deine. Du bist dafür verantwortlich. Nicht erlaubt sind rechtswidrige, beleidigende, diskriminierende, irreführende Inhalte, unerlaubte Werbung sowie Inhalte, die Rechte Dritter verletzen (Urheberrecht, Recht am eigenen Bild, Privatsphäre). Mit der Veröffentlichung räumst du uns das unentgeltliche, nicht ausschliessliche Recht ein, diese Inhalte auf der Website, im Newsletter und auf unseren Social-Media-Kanälen zu zeigen und zu verbreiten, auch gekürzt oder übersetzt. Wir können Inhalte, die diese Regeln verletzen, moderieren, formal anpassen oder entfernen.</p>
     <h3>4. Wettbewerbe</h3>
@@ -345,24 +349,28 @@ const CONDIZIONI_BODY: Record<Lang, React.ReactNode> = {
     <h3>7. Dienste und Links Dritter</h3>
     <p>Die Website verweist auf Ticketanbieter, Veranstalter und andere externe Websites. Ticketkäufe und andere Geschäfte erfolgen direkt mit diesen Dritten nach deren Bedingungen. Für deren Inhalte, Preise oder Leistungen haften wir nicht.</p>
     <h3>8. Verfügbarkeit und Haftung</h3>
-    <p>Wir pflegen die Website sorgfältig, garantieren aber nicht, dass sie stets erreichbar, fehlerfrei oder vollständig ist. Daten und Zeiten von Events können sich ändern: Massgebend ist der Veranstalter. Soweit gesetzlich zulässig, schliessen wir die Haftung für Schäden aus der Nutzung der Website aus, ausser bei Vorsatz oder grober Fahrlässigkeit.</p>
+    <p>Wir pflegen die Website sorgfältig, garantieren aber nicht, dass sie stets erreichbar, fehlerfrei oder vollständig ist. Daten und Zeiten von Events können sich ändern: Massgebend ist der Veranstalter. Soweit gesetzlich zulässig, schliessen wir die Haftung für Schäden aus der Nutzung der Website aus, ausser bei Vorsatz oder grober Fahrlässigkeit. Ausgeschlossen sind insbesondere leichte Fahrlässigkeit, indirekte Schäden, entgangener Gewinn und Datenverluste. Wartungsunterbrüche halten wir kurz und legen sie wenn möglich in verkehrsarme Zeiten.</p>
     <h3>9. Sperrung und Löschung</h3>
-    <p>Du kannst dein Konto jederzeit auf der Seite «Dein Konto» löschen. Wir können Konten sperren oder schliessen, die gegen diese Bedingungen verstossen.</p>
+    <p>Du kannst dein Konto jederzeit auf der Seite «Dein Konto» löschen. Wir können ein Konto ohne Ankündigung und ohne Kostenfolge sperren, wenn es gegen diese Bedingungen verstösst, ein Missbrauchsverdacht besteht oder die Sicherheit der Website gefährdet ist. Für die Entsperrung schreib uns und weise dich aus.</p>
     <h3>10. Datenschutz</h3>
     <p>Die Bearbeitung von Personendaten ist in der Datenschutzerklärung beschrieben.</p>
     <h3>11. Änderungen</h3>
-    <p>Wir können diese Bedingungen anpassen. Es gilt die auf der Website veröffentlichte Fassung. Bei wesentlichen Änderungen informieren wir die Mitglieder per E-Mail.</p>
+    <p>Wir können diese Bedingungen anpassen. Es gilt die auf der Website veröffentlichte Fassung. Bei wesentlichen Änderungen informieren wir die Mitglieder per E-Mail oder beim Login. Bist du mit einer wesentlichen, für dich nachteiligen Änderung nicht einverstanden, kannst du dein Konto löschen. Nutzt du es weiter, gilt die Änderung als angenommen.</p>
     <h3>12. Anwendbares Recht und Gerichtsstand</h3>
     <p>Es gilt schweizerisches Recht. Gerichtsstand ist Zürich, vorbehaltlich zwingender Bestimmungen zum Schutz der Konsumentinnen und Konsumenten.</p>
+    <h3>13. Kostenpflichtige Mitgliedschaften</h3>
+    <p>Die Mitgliedschaften Mitglied, Familie und Unterstützer werden im Voraus mit Stripe oder PayPal bezahlt. Es gelten die Preise und Vorteile, die beim Kauf auf der Seite der Mitgliedschaft angegeben sind. Das Abo verlängert sich automatisch um dieselbe Dauer, bis du es kündigst. Du kannst jederzeit kündigen: Die Vorteile bleiben bis zum Ende der bereits bezahlten Periode aktiv, danach endet das Abo. Vorbehalten bleibt die fristlose Kündigung aus wichtigem Grund. Preisänderungen gelten erst ab der nächsten Verlängerung und werden vorher mitgeteilt. Die Mitgliedschaft ist persönlich. Die Familienmitgliedschaft gilt für die angegebenen Personen.</p>
+    <h3>14. Salvatorische Klausel</h3>
+    <p>Ist eine Bestimmung dieser Bedingungen unwirksam, bleiben die übrigen gültig. An ihre Stelle tritt die Regelung, die ihrem Zweck am nächsten kommt.</p>
     <h3>Kontakt</h3>
     <p><strong>administration@tuttoitalia.ch</strong></p>
   </>),
   fr: (<>
-    <p>Version du 19 octobre 2026.</p>
+    <p>Version du 27 novembre 2026.</p>
     <h3>1. Exploitant et champ d&apos;application</h3>
     <p>Le site tuttoitalia.ch et ses services (articles, événements, concours, commentaires, annonces, offres d&apos;emploi, espace membres) sont exploités par <strong>TuttoItalia GmbH</strong>, Hermetschloostrasse 77, 8048 Zürich (IDE CHE-112.327.968). En utilisant le site ou en créant un compte, vous acceptez les présentes conditions. Certains services, comme les concours, peuvent être soumis à des règles supplémentaires publiées sur la page concernée : en cas de contradiction, celles-ci prévalent.</p>
     <h3>2. Compte membre</h3>
-    <p>Le compte est gratuit. Vous pouvez vous inscrire avec un e-mail et un mot de passe ou avec un compte Google, Microsoft ou Facebook : dans ce cas, nous recevons du fournisseur uniquement le nom et l&apos;adresse e-mail, jamais le mot de passe. Chaque personne ne peut avoir qu&apos;un seul compte. Les données indiquées doivent être exactes. Vous êtes responsable de la confidentialité de votre mot de passe ainsi que de tout ce qui se passe avec votre compte. En cas de soupçon d&apos;utilisation abusive, écrivez-nous immédiatement.</p>
+    <p>Le compte de base est gratuit. Les abonnements membres payants sont régis par le point 13. Vous pouvez vous inscrire avec un e-mail et un mot de passe ou avec un compte Google, Microsoft ou Facebook : dans ce cas, nous recevons du fournisseur uniquement le nom et l&apos;adresse e-mail, jamais le mot de passe. Chaque personne ne peut avoir qu&apos;un seul compte. Les données indiquées doivent être exactes. Vous êtes responsable de la confidentialité de votre mot de passe ainsi que de tout ce qui se passe avec votre compte. En cas de soupçon d&apos;utilisation abusive, écrivez-nous immédiatement et changez votre mot de passe. Vous tenez vos données à jour. Si vous laissez des tiers utiliser votre compte, leurs actes vous sont imputés comme les vôtres. En vous inscrivant, vous confirmez avoir l&apos;exercice des droits civils ou agir avec l&apos;accord de votre représentant légal.</p>
     <h3>3. Contenus publiés par les utilisateurs</h3>
     <p>Les commentaires, questions, annonces, signalements d&apos;événements, lettres et photos que vous publiez restent les vôtres. Vous en êtes responsable. Sont interdits les contenus illicites, offensants, discriminatoires, trompeurs, la publicité non autorisée ainsi que les contenus qui violent les droits de tiers (droit d&apos;auteur, droit à l&apos;image, vie privée). En publiant, vous nous accordez le droit gratuit et non exclusif d&apos;afficher et de diffuser ces contenus sur le site, dans la newsletter et sur nos réseaux sociaux, y compris sous forme abrégée ou traduite. Nous pouvons modérer, adapter dans la forme ou supprimer les contenus qui ne respectent pas ces règles.</p>
     <h3>4. Concours</h3>
@@ -374,24 +382,28 @@ const CONDIZIONI_BODY: Record<Lang, React.ReactNode> = {
     <h3>7. Services et liens de tiers</h3>
     <p>Le site renvoie vers des billetteries, des organisateurs ainsi que d&apos;autres sites externes. Les achats de billets et autres relations se font directement avec ces tiers, selon leurs conditions. Nous ne répondons pas de leurs contenus, prix ou services.</p>
     <h3>8. Disponibilité et responsabilité</h3>
-    <p>Nous entretenons le site avec soin mais ne garantissons pas qu&apos;il soit toujours accessible, exempt d&apos;erreurs ou complet. Les dates et horaires des événements peuvent changer : seul l&apos;organisateur fait foi. Dans les limites autorisées par la loi, nous excluons toute responsabilité pour les dommages découlant de l&apos;utilisation du site, sauf en cas de dol ou de faute grave.</p>
+    <p>Nous entretenons le site avec soin mais ne garantissons pas qu&apos;il soit toujours accessible, exempt d&apos;erreurs ou complet. Les dates et horaires des événements peuvent changer : seul l&apos;organisateur fait foi. Dans les limites autorisées par la loi, nous excluons toute responsabilité pour les dommages découlant de l&apos;utilisation du site, sauf en cas de dol ou de faute grave. Sont notamment exclus la faute légère, les dommages indirects, le manque à gagner et la perte de données. Les interruptions pour maintenance sont brèves et, si possible, placées aux heures de faible trafic.</p>
     <h3>9. Suspension et suppression</h3>
-    <p>Vous pouvez supprimer votre compte à tout moment depuis la page « Votre compte ». Nous pouvons suspendre ou fermer les comptes qui enfreignent ces conditions.</p>
+    <p>Vous pouvez supprimer votre compte à tout moment depuis la page « Votre compte ». Nous pouvons bloquer un compte sans préavis et sans frais s&apos;il enfreint ces conditions, en cas de soupçon d&apos;abus ou si la sécurité du site est menacée. Pour le déblocage, écrivez-nous et identifiez-vous.</p>
     <h3>10. Protection des données</h3>
     <p>Le traitement des données personnelles est décrit dans la Politique de confidentialité.</p>
     <h3>11. Modifications</h3>
-    <p>Nous pouvons mettre à jour ces conditions. La version publiée sur le site fait foi. En cas de modification importante, nous informons les membres par e-mail.</p>
+    <p>Nous pouvons mettre à jour ces conditions. La version publiée sur le site fait foi. En cas de modification importante, nous informons les membres par e-mail ou lors de la connexion. Si vous n&apos;acceptez pas une modification importante en votre défaveur, vous pouvez supprimer votre compte. Si vous continuez à l&apos;utiliser, la modification est réputée acceptée.</p>
     <h3>12. Droit applicable et for</h3>
     <p>Le droit suisse est applicable. For : Zurich, sous réserve des dispositions impératives protégeant les consommateurs.</p>
+    <h3>13. Abonnements membres payants</h3>
+    <p>Les abonnements Membre, Famille et Soutien se paient d&apos;avance par Stripe ou PayPal. Les prix et avantages sont ceux indiqués sur la page des abonnements au moment de l&apos;achat. L&apos;abonnement se renouvelle automatiquement pour la même durée tant que vous ne le résiliez pas. Vous pouvez le résilier à tout moment : les avantages restent actifs jusqu&apos;à la fin de la période déjà payée, puis l&apos;abonnement prend fin. La résiliation immédiate pour justes motifs est réservée. Les changements de prix ne s&apos;appliquent qu&apos;au renouvellement suivant et sont communiqués à l&apos;avance. L&apos;abonnement est personnel. L&apos;abonnement Famille vaut pour les personnes indiquées.</p>
+    <h3>14. Clause de sauvegarde</h3>
+    <p>Si une disposition des présentes conditions n&apos;est pas valable, les autres restent valables. Elle est remplacée par la règle la plus proche de son but.</p>
     <h3>Contact</h3>
     <p><strong>administration@tuttoitalia.ch</strong></p>
   </>),
   en: (<>
-    <p>Version of 19 October 2026.</p>
+    <p>Version of 27 November 2026.</p>
     <h3>1. Operator and scope</h3>
     <p>The website tuttoitalia.ch with its services (articles, events, contests, comments, classifieds, job board, members area) is operated by <strong>TuttoItalia GmbH</strong>, Hermetschloostrasse 77, 8048 Zürich (UID CHE-112.327.968). By using the website or creating an account you accept these terms. Individual services such as contests may be subject to additional rules published on the relevant page: in case of conflict, those rules prevail.</p>
     <h3>2. Member account</h3>
-    <p>The account is free. You can register with email and password or with a Google, Microsoft or Facebook account: in that case we receive only your name and email address from the provider, never your password. Each person may hold only one account. The details you provide must be truthful. You are responsible for keeping your password confidential as well as for everything that happens with your account. If you suspect unauthorised use, write to us immediately.</p>
+    <p>The basic account is free. Paid memberships are governed by section 13. You can register with email and password or with a Google, Microsoft or Facebook account: in that case we receive only your name and email address from the provider, never your password. Each person may hold only one account. The details you provide must be truthful. You are responsible for keeping your password confidential as well as for everything that happens with your account. If you suspect unauthorised use, write to us immediately and change your password. You keep your details up to date. If you let others use your account, their actions are attributed to you as your own. By registering you confirm that you have legal capacity or act with the consent of your legal representative.</p>
     <h3>3. User content</h3>
     <p>Comments, questions, classifieds, event reports, letters and photos you publish remain yours. You are responsible for them. Content that is unlawful, offensive, discriminatory or misleading, unauthorised advertising as well as content infringing the rights of others (copyright, image rights, privacy) is not allowed. By publishing, you grant us the free, non-exclusive right to display and distribute this content on the website, in the newsletter and on our social media channels, also in shortened or translated form. We may moderate, edit for form or remove content that does not comply with these rules.</p>
     <h3>4. Contests</h3>
@@ -403,15 +415,19 @@ const CONDIZIONI_BODY: Record<Lang, React.ReactNode> = {
     <h3>7. Third-party services and links</h3>
     <p>The website links to ticket sellers, organisers as well as other external websites. Ticket purchases and other dealings take place directly with these third parties under their terms. We are not responsible for their content, prices or services.</p>
     <h3>8. Availability and liability</h3>
-    <p>We maintain the website carefully but do not guarantee that it is always available, error-free or complete. Event dates and times may change: the organiser&apos;s information prevails. To the extent permitted by law, we exclude liability for damages arising from the use of the website, except in cases of intent or gross negligence.</p>
+    <p>We maintain the website carefully but do not guarantee that it is always available, error-free or complete. Event dates and times may change: the organiser&apos;s information prevails. To the extent permitted by law, we exclude liability for damages arising from the use of the website, except in cases of intent or gross negligence. Slight negligence, indirect damage, loss of profit and loss of data are excluded in particular. Maintenance interruptions are kept short and, where possible, scheduled at low-traffic times.</p>
     <h3>9. Suspension and deletion</h3>
-    <p>You can delete your account at any time from the «Your account» page. We may suspend or close accounts that breach these terms.</p>
+    <p>You can delete your account at any time from the «Your account» page. We may block an account without notice and at no cost if it breaches these terms, if misuse is suspected or if the security of the website is at risk. To have it unblocked, write to us and identify yourself.</p>
     <h3>10. Data protection</h3>
     <p>The processing of personal data is described in the Privacy policy.</p>
     <h3>11. Changes</h3>
-    <p>We may update these terms. The version published on the website applies. In case of significant changes we inform members by email.</p>
+    <p>We may update these terms. The version published on the website applies. In case of significant changes we inform members by email or at login. If you do not accept a significant change to your disadvantage, you may delete your account. If you keep using it, the change is deemed accepted.</p>
     <h3>12. Applicable law and jurisdiction</h3>
     <p>Swiss law applies. Place of jurisdiction: Zurich, subject to mandatory consumer protection provisions.</p>
+    <h3>13. Paid memberships</h3>
+    <p>The Member, Family and Supporter memberships are paid in advance via Stripe or PayPal. The prices and benefits are those shown on the membership page at the time of purchase. The subscription renews automatically for the same period until you cancel it. You may cancel at any time: the benefits remain active until the end of the period already paid, after which the subscription ends. Termination without notice for good cause is reserved. Price changes apply only from the next renewal and are announced in advance. The membership is personal. The Family membership covers the persons indicated.</p>
+    <h3>14. Severability</h3>
+    <p>If any provision of these terms is invalid, the others remain valid. It is replaced by the rule closest to its purpose.</p>
     <h3>Contact</h3>
     <p><strong>administration@tuttoitalia.ch</strong></p>
   </>),
