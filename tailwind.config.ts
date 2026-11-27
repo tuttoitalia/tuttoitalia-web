@@ -1,6 +1,8 @@
 import type { Config } from 'tailwindcss'
 
 const config: Config = {
+  // Sul telefono il tocco lascia acceso lo stato hover (titoli rossi): hover solo con mouse (27.11.2026)
+  future: { hoverOnlyWhenSupported: true },
   // La variante dark: segue il toggle (data-theme="dark"), non il tema di sistema.
   darkMode: ['selector', '[data-theme="dark"]'],
   // anche lib/: ci sono classi scritte per intero (es. lib/griglia.ts), se no Tailwind non le genera
