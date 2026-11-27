@@ -77,7 +77,7 @@ export function metadataAutore(slug: string, lang: Lang): Metadata {
     title: `${a.nome}${ruolo ? ': ' + ruolo : ''}`,
     description: descrizione,
     alternates: { canonical: urlAutore(slug, lang), languages },
-    openGraph: { title: a.nome, description: descrizione, images: a.picture ? [a.picture] : [], type: 'profile' },
+    openGraph: { title: a.nome, description: descrizione, images: [a.picture || 'https://www.tuttoitalia.ch/og/tuttoitalia.png'], type: 'profile' },
   }
 }
 

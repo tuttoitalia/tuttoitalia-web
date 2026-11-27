@@ -22,7 +22,7 @@ const T: Record<Lang, {
   elenco: TestiElenco
 }> = {
   it: {
-    h1: 'Foto', title: 'Foto degli eventi italiani in Svizzera: tutte le gallerie | TuttoItalia',
+    h1: 'Foto', title: 'Foto degli eventi italiani in Svizzera: tutte le gallerie',
     desc: (g, f, c) => `${g} gallerie e ${f} foto di concerti, spettacoli e serate italiane in ${c} città svizzere: Zurigo, Basilea, Lugano, Ginevra e altre. Cerca per artista, città o anno.`,
     intro: 'Tutte le gallerie fotografiche di TuttoItalia: concerti, spettacoli e serate della comunità italiana in Svizzera.',
     gallerie: 'gallerie di eventi', citta: 'città in Svizzera', foto: 'foto pubblicate', home: 'Home',
@@ -35,7 +35,7 @@ const T: Record<Lang, {
     elenco: { cerca: 'Cerca: artista, evento, città, anno…', cercaLabel: 'Cerca una galleria', tutti: 'Tutti gli anni', una: '1 galleria', molte: '{n} gallerie', nessuna: 'Nessuna galleria trovata', nessunaSub: 'Prova con un’altra parola, per esempio il nome dell’artista o la città.', altre: 'Mostra altre gallerie', foto: 'foto', filtroAnno: 'Filtra per anno', locale: 'it-CH', tutteFoto: 'Mostra tutte le foto', altreFoto: 'Altre foto', apri: 'Apri la galleria', nascoste: 'Ci sono altre {n} gallerie con meno di 10 foto.', indietro: 'Torna indietro', gallerie: 'Gallerie fotografiche', articoli: 'Articoli', articolo: 'Articolo', conGalleria: 'con galleria · {n} foto', altriArticoli: 'Mostra altri articoli', fuoriAnno: 'Nel {anno} non ci sono gallerie con questa parola: ecco quelle di tutti gli anni.', togliAnno: 'Togli il filtro {anno}', cancella: 'Cancella la ricerca', vediTutte: 'Vedi tutte' },
   },
   de: {
-    h1: 'Fotos', title: 'Fotos italienischer Events in der Schweiz: alle Galerien | TuttoItalia',
+    h1: 'Fotos', title: 'Fotos italienischer Events in der Schweiz: alle Galerien',
     desc: (g, f, c) => `${g} Galerien und ${f} Fotos von italienischen Konzerten, Shows und Abenden in ${c} Schweizer Städten: Zürich, Basel, Lugano, Genf und mehr. Suche nach Künstler, Stadt oder Jahr.`,
     intro: 'Alle Fotogalerien von TuttoItalia: Konzerte, Shows und Abende der italienischen Gemeinschaft in der Schweiz.',
     gallerie: 'Event-Galerien', citta: 'Städte in der Schweiz', foto: 'veröffentlichte Fotos', home: 'Home',
@@ -48,7 +48,7 @@ const T: Record<Lang, {
     elenco: { cerca: 'Suche: Künstler, Event, Stadt, Jahr…', cercaLabel: 'Galerie suchen', tutti: 'Alle Jahre', una: '1 Galerie', molte: '{n} Galerien', nessuna: 'Keine Galerie gefunden', nessunaSub: 'Versuch es mit einem anderen Wort, zum Beispiel dem Namen des Künstlers oder der Stadt.', altre: 'Weitere Galerien', foto: 'Fotos', filtroAnno: 'Nach Jahr filtern', locale: 'de-CH', tutteFoto: 'Alle Fotos zeigen', altreFoto: 'Weitere Fotos', apri: 'Galerie öffnen', nascoste: 'Es gibt noch {n} Galerien mit weniger als 10 Fotos.', indietro: 'Zurück', gallerie: 'Fotogalerien', articoli: 'Artikel', articolo: 'Artikel', conGalleria: 'mit Galerie · {n} Fotos', altriArticoli: 'Weitere Artikel', fuoriAnno: 'Im Jahr {anno} gibt es keine Galerie mit diesem Wort. Hier sind die Galerien aller Jahre.', togliAnno: 'Filter {anno} entfernen', cancella: 'Suche löschen', vediTutte: 'Alle ansehen' },
   },
   fr: {
-    h1: 'Photos', title: 'Photos des événements italiens en Suisse : toutes les galeries | TuttoItalia',
+    h1: 'Photos', title: 'Photos des événements italiens en Suisse : toutes les galeries',
     desc: (g, f, c) => `${g} galeries et ${f} photos de concerts, spectacles et soirées italiennes dans ${c} villes suisses : Zurich, Bâle, Lugano, Genève et d’autres. Recherche par artiste, ville ou année.`,
     intro: 'Toutes les galeries photos de TuttoItalia : concerts, spectacles et soirées de la communauté italienne en Suisse.',
     gallerie: 'galeries d’événements', citta: 'villes en Suisse', foto: 'photos publiées', home: 'Accueil',
@@ -61,7 +61,7 @@ const T: Record<Lang, {
     elenco: { cerca: 'Recherche : artiste, événement, ville, année…', cercaLabel: 'Chercher une galerie', tutti: 'Toutes les années', una: '1 galerie', molte: '{n} galeries', nessuna: 'Aucune galerie trouvée', nessunaSub: 'Essaie un autre mot, par exemple le nom de l’artiste ou la ville.', altre: 'Plus de galeries', foto: 'photos', filtroAnno: 'Filtrer par année', locale: 'fr-CH', tutteFoto: 'Afficher toutes les photos', altreFoto: 'Autres photos', apri: 'Ouvrir la galerie', nascoste: 'Il y a encore {n} galeries de moins de 10 photos.', indietro: 'Retour', gallerie: 'Galeries photos', articoli: 'Articles', articolo: 'Article', conGalleria: 'avec galerie · {n} photos', altriArticoli: 'Plus d’articles', fuoriAnno: 'Aucune galerie avec ce mot en {anno} : voici celles de toutes les années.', togliAnno: 'Retirer le filtre {anno}', cancella: 'Effacer la recherche', vediTutte: 'Tout voir' },
   },
   en: {
-    h1: 'Photos', title: 'Photos of Italian events in Switzerland: all galleries | TuttoItalia',
+    h1: 'Photos', title: 'Photos of Italian events in Switzerland: all galleries',
     desc: (g, f, c) => `${g} galleries and ${f} photos of Italian concerts, shows and nights out in ${c} Swiss cities: Zurich, Basel, Lugano, Geneva and more. Search by artist, city or year.`,
     intro: 'All TuttoItalia photo galleries: concerts, shows and evenings of the Italian community in Switzerland.',
     gallerie: 'event galleries', citta: 'cities in Switzerland', foto: 'photos published', home: 'Home',

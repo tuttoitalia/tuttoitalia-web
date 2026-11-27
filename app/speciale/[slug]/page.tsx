@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const sp = specialeBySlug(slug)
   if (!sp) return { title: 'Speciale', robots: { index: false, follow: false } }
   return {
-    title: `${sp.titolo} | TuttoItalia.ch`,
+    title: `${sp.titolo}`,
     description: sp.sottotitolo || `Tutti gli articoli dello speciale ${sp.titolo} su tuttoItalia.ch.`,
     alternates: { canonical: `${SITO}/speciale/${sp.slug}` },
     robots: { index: true, follow: true, 'max-image-preview': 'large' },

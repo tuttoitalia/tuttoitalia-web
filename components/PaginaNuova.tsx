@@ -26,7 +26,7 @@ export function metadataPaginaNuova(lang: Lang, slug: string): Metadata {
   const languages: Record<string, string> = Object.fromEntries((['it', 'de', 'fr', 'en'] as Lang[]).map(l => [HL[l], `${B}${PREF[l]}/pagina/${slug}`]))
   languages['x-default'] = `${B}/pagina/${slug}`
   return {
-    title: `${titoloDi(p, lang)} | TuttoItalia`, description: desc,
+    title: `${titoloDi(p, lang)}`, description: desc,
     alternates: { canonical: `${B}${PREF[lang]}/pagina/${slug}`, languages },
   }
 }

@@ -33,10 +33,10 @@ const OG: Record<Lang, string> = { it: 'it_CH', de: 'de_CH', fr: 'fr_CH', en: 'e
 const HL: Record<Lang, string> = { it: 'it-CH', de: 'de-CH', fr: 'fr-CH', en: 'en' }
 
 const T: Record<Lang, { tutte: string; foto: string; fotoDi: string; articolo: string; evento: string; ilServizio: string; lEvento: string; galleria: string; percorso: string; home: string; titolo: (t: string) => string; desc: (t: string, n: number, dove: string, quando: string) => string }> = {
-  it: { tutte: 'Tutte le foto', foto: 'foto', fotoDi: 'foto di', articolo: 'Leggi l’articolo', evento: 'Vai alla scheda dell’evento', ilServizio: 'Il servizio', lEvento: 'Evento in calendario', galleria: 'Galleria fotografica', percorso: 'Percorso', home: 'Home', titolo: t => `${t}: le foto | TuttoItalia`, desc: (t, n, d, q) => `${n} foto: ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. Galleria fotografica di TuttoItalia.` },
-  de: { tutte: 'Alle Fotos', foto: 'Fotos', fotoDi: 'Fotos von', articolo: 'Artikel lesen', evento: 'Zur Eventseite', ilServizio: 'Der Bericht', lEvento: 'Event im Kalender', galleria: 'Fotogalerie', percorso: 'Pfad', home: 'Home', titolo: t => `${t}: die Fotos | TuttoItalia`, desc: (t, n, d, q) => `${n} Fotos: ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. Fotogalerie von TuttoItalia.` },
-  fr: { tutte: 'Toutes les photos', foto: 'photos', fotoDi: 'photos de', articolo: 'Lire l’article', evento: 'Voir la fiche de l’événement', ilServizio: 'Le reportage', lEvento: 'Événement au calendrier', galleria: 'Galerie photos', percorso: 'Chemin', home: 'Accueil', titolo: t => `${t} : les photos | TuttoItalia`, desc: (t, n, d, q) => `${n} photos : ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. Galerie photos de TuttoItalia.` },
-  en: { tutte: 'All photos', foto: 'photos', fotoDi: 'photos by', articolo: 'Read the article', evento: 'Go to the event page', ilServizio: 'The story', lEvento: 'Event in the calendar', galleria: 'Photo gallery', percorso: 'Breadcrumb', home: 'Home', titolo: t => `${t}: the photos | TuttoItalia`, desc: (t, n, d, q) => `${n} photos: ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. TuttoItalia photo gallery.` },
+  it: { tutte: 'Tutte le foto', foto: 'foto', fotoDi: 'foto di', articolo: 'Leggi l’articolo', evento: 'Vai alla scheda dell’evento', ilServizio: 'Il servizio', lEvento: 'Evento in calendario', galleria: 'Galleria fotografica', percorso: 'Percorso', home: 'Home', titolo: t => `${t}: le foto`, desc: (t, n, d, q) => `${n} foto: ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. Galleria fotografica di TuttoItalia.` },
+  de: { tutte: 'Alle Fotos', foto: 'Fotos', fotoDi: 'Fotos von', articolo: 'Artikel lesen', evento: 'Zur Eventseite', ilServizio: 'Der Bericht', lEvento: 'Event im Kalender', galleria: 'Fotogalerie', percorso: 'Pfad', home: 'Home', titolo: t => `${t}: die Fotos`, desc: (t, n, d, q) => `${n} Fotos: ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. Fotogalerie von TuttoItalia.` },
+  fr: { tutte: 'Toutes les photos', foto: 'photos', fotoDi: 'photos de', articolo: 'Lire l’article', evento: 'Voir la fiche de l’événement', ilServizio: 'Le reportage', lEvento: 'Événement au calendrier', galleria: 'Galerie photos', percorso: 'Chemin', home: 'Accueil', titolo: t => `${t} : les photos`, desc: (t, n, d, q) => `${n} photos : ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. Galerie photos de TuttoItalia.` },
+  en: { tutte: 'All photos', foto: 'photos', fotoDi: 'photos by', articolo: 'Read the article', evento: 'Go to the event page', ilServizio: 'The story', lEvento: 'Event in the calendar', galleria: 'Photo gallery', percorso: 'Breadcrumb', home: 'Home', titolo: t => `${t}: the photos`, desc: (t, n, d, q) => `${n} photos: ${t}${d ? `, ${d}` : ''}${q ? `, ${q}` : ''}. TuttoItalia photo gallery.` },
 }
 
 // firma e riquadro del fotografo in fondo alla galleria
@@ -64,7 +64,7 @@ export function metadataGalleria(lang: Lang, slug: string): Metadata {
   const languages = Object.fromEntries(Object.entries(g.lingue).map(([l, p]) => [HL[l as Lang], `${B}${p}`]))
   if (g.lingue.it) languages['x-default'] = `${B}${g.lingue.it}`
   return {
-    title: g.seo?.titolo ? `${g.seo.titolo} | TuttoItalia` : t.titolo(g.titolo), description: desc, keywords: g.tag.map(x => x.name),
+    title: g.seo?.titolo ? `${g.seo.titolo}` : t.titolo(g.titolo), description: desc, keywords: g.tag.map(x => x.name),
     alternates: { canonical: `${B}${PREF[lang]}/foto/${g.slug}`, languages },
     openGraph: { title: g.titolo, description: desc, url: `${B}${PREF[lang]}/foto/${g.slug}`, type: 'article', locale: OG[lang], images: [{ url: imgW(g.foto[0], 1200) }] },
   }

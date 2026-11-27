@@ -16,7 +16,7 @@ import AnniArchivio from './AnniArchivio'
 
 const TA = {
   it: {
-    title: 'Archivio eventi italiani in Svizzera | TuttoItalia',
+    title: 'Archivio eventi italiani in Svizzera',
     desc: 'Gli eventi italiani in Svizzera già svolti dal 2008 a oggi: concerti, spettacoli e feste della comunità italiana, anno per anno, con data e luogo.',
     og: 'Archivio eventi italiani in Svizzera', ogDesc: 'Concerti, spettacoli e feste della comunità italiana in Svizzera già svolti, anno per anno.',
     keywords: ['archivio eventi italiani', 'concerti italiani Svizzera', 'eventi passati', 'comunità italiana'],
@@ -25,7 +25,7 @@ const TA = {
     calendario: 'calendario', senzaData: 'Senza data', archivio: 'Archivio',
   },
   de: {
-    title: 'Archiv der italienischen Events in der Schweiz | TuttoItalia',
+    title: 'Archiv der italienischen Events in der Schweiz',
     desc: 'Die vergangenen italienischen Events in der Schweiz seit 2008: Konzerte, Shows und Feste der italienischen Gemeinschaft, Jahr für Jahr, mit Datum und Ort.',
     og: 'Archiv der italienischen Events in der Schweiz', ogDesc: 'Vergangene Konzerte, Shows und Feste der italienischen Gemeinschaft in der Schweiz, Jahr für Jahr.',
     keywords: ['Archiv italienische Events', 'italienische Konzerte Schweiz', 'vergangene Events', 'italienische Gemeinschaft'],
@@ -34,7 +34,7 @@ const TA = {
     calendario: 'Kalender', senzaData: 'Ohne Datum', archivio: 'Archiv',
   },
   fr: {
-    title: 'Archives des événements italiens en Suisse | TuttoItalia',
+    title: 'Archives des événements italiens en Suisse',
     desc: 'Les événements italiens en Suisse déjà passés, de 2008 à aujourd’hui : concerts, spectacles et fêtes de la communauté italienne, année par année, avec date et lieu.',
     og: 'Archives des événements italiens en Suisse', ogDesc: 'Concerts, spectacles et fêtes de la communauté italienne en Suisse déjà passés, année par année.',
     keywords: ['archives événements italiens', 'concerts italiens Suisse', 'événements passés', 'communauté italienne'],
@@ -43,7 +43,7 @@ const TA = {
     calendario: 'calendrier', senzaData: 'Sans date', archivio: 'Archives',
   },
   en: {
-    title: 'Archive of Italian events in Switzerland | TuttoItalia',
+    title: 'Archive of Italian events in Switzerland',
     desc: 'Italian events in Switzerland that have already taken place, from 2008 to today: concerts, shows and community celebrations, year by year, with date and venue.',
     og: 'Archive of Italian events in Switzerland', ogDesc: 'Past concerts, shows and celebrations of the Italian community in Switzerland, year by year.',
     keywords: ['Italian events archive', 'Italian concerts Switzerland', 'past events', 'Italian community'],

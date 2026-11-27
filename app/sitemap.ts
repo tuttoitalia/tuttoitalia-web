@@ -217,8 +217,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(e.locandina && /^https?:\/\//i.test(e.locandina) ? { images: [e.locandina] } : {}),
     })),
     ...(eventiArch.length ? [{ url: `${BASE}/eventi/archivio`, changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
-    ...eventiArch.map(e => ({ url: eventoUrl(e.slug), ...(dataValida(e.creato) ? { lastModified: dataValida(e.creato)! } : {}), changeFrequency: 'yearly' as const, priority: 0.4 })),
   ]
+  // Eventi passati: solo la pagina italiana. Le versioni /de|fr|en/eventi/<slug> di un evento in
+  // archivio non vengono generate e l'.htaccess le manda in 301 sull'italiana: in sitemap erano
+  // indirizzi che rimandano altrove (controllo SEO del 27.11.2026).
+  const eventiArchIt: MetadataRoute.Sitemap = eventiArch.map(e => ({ url: eventoUrl(e.slug), ...(dataValida(e.creato) ? { lastModified: dataValida(e.creato)! } : {}), changeFrequency: 'yearly' as const, priority: 0.4 }))
   // Le stesse pagine in tedesco, francese e inglese (/de/eventi/...), ognuna con le sue sorelle
   // nelle altre lingue (hreflang anche nella sitemap, oltre che nell'HTML).
   const EV = `${BASE}/eventi`
@@ -255,7 +258,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       }))
     })
   } catch { artisti = [] }
-  return [...statiche, ...rubriche, ...archivio, ...eventiLingue, ...artisti, ...tag, ...articoli]
+  return [...statiche, ...rubriche, ...archivio, ...eventiLingue, ...eventiArchIt, ...artisti, ...tag, ...articoli]
     .filter(e => !visti.has(e.url) && !!visti.add(e.url))
     .map(e => (e.images ? { ...e, images: e.images.map(xmlSicuro) } : e))
 }
