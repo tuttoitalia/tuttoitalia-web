@@ -39,6 +39,7 @@ type T = {
   qQuandoPassata: (n: string, c: string) => string
   aBigliettiPassata: string
   prossime: (n: string) => string
+  /** titolo per Google: artista, citta', data e biglietti entro i ~60 caratteri visibili (27.11.2026) */
   metaTitolo: (n: string, c: string, d: string) => string
   metaDescr: (n: string, c: string, d: string, sala: string, tour: string | null) => string
 }
@@ -62,7 +63,7 @@ const TT: Record<Lang, T> = {
     qQuandoPassata: (n, c) => `Quando ha cantato ${n} a ${c}?`,
     aBigliettiPassata: 'Il concerto si è già svolto: le prossime date sono nella pagina dell’artista.',
     prossime: n => `Prossime date di ${n}`,
-    metaTitolo: (n, c, d) => `${n} a ${c} il ${d}: sala, orario e biglietti`,
+    metaTitolo: (n, c, d) => `${n} a ${c}, ${d}: biglietti`,
     metaDescr: (n, c, d, s, tour) => `${n} in concerto a ${c} il ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Orario, sala, biglietti ufficiali e tutte le date in Svizzera.`,
   },
   de: {
@@ -83,7 +84,7 @@ const TT: Record<Lang, T> = {
     qQuandoPassata: (n, c) => `Wann trat ${n} in ${c} auf?`,
     aBigliettiPassata: 'Das Konzert hat bereits stattgefunden: Die nächsten Daten stehen auf der Seite des Künstlers.',
     prossime: n => `Nächste Daten von ${n}`,
-    metaTitolo: (n, c, d) => `${n} in ${c} am ${d}: Halle, Zeit und Tickets`,
+    metaTitolo: (n, c, d) => `${n} in ${c}, ${d}: Tickets`,
     metaDescr: (n, c, d, s, tour) => `${n} live in ${c} am ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Zeit, Halle, offizielle Tickets: alle Daten in der Schweiz.`,
   },
   fr: {
@@ -104,7 +105,7 @@ const TT: Record<Lang, T> = {
     qQuandoPassata: (n, c) => `Quand a eu lieu le concert de ${n} à ${c} ?`,
     aBigliettiPassata: 'Le concert a déjà eu lieu : les prochaines dates sont sur la page de l’artiste.',
     prossime: n => `Prochaines dates de ${n}`,
-    metaTitolo: (n, c, d) => `${n} à ${c} le ${d} : salle, horaire et billets`,
+    metaTitolo: (n, c, d) => `${n} à ${c}, ${d} : billets`,
     metaDescr: (n, c, d, s, tour) => `${n} en concert à ${c} le ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Horaire, salle, billets officiels : toutes les dates en Suisse.`,
   },
   en: {
@@ -125,7 +126,7 @@ const TT: Record<Lang, T> = {
     qQuandoPassata: (n, c) => `When did ${n} play ${c}?`,
     aBigliettiPassata: 'The concert has already taken place: the next dates are on the artist page.',
     prossime: n => `Next ${n} dates`,
-    metaTitolo: (n, c, d) => `${n} in ${c} on ${d}: venue, time and tickets`,
+    metaTitolo: (n, c, d) => `${n} in ${c}, ${d}: tickets`,
     metaDescr: (n, c, d, s, tour) => `${n} live in ${c} on ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Time, venue, official tickets: all dates in Switzerland.`,
   },
 }
