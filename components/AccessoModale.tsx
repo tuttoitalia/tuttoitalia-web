@@ -24,6 +24,7 @@ type Testi = {
   accedi: string; registrati: string; dimenticata: string; cambiaEmail: string; oppure: string
   con: (p: string) => string; recupera: string; recuperaSotto: string; inviaLink: string; resetInviato: string
   tornaAccesso: string; errCred: string; errGen: string; mostra: string; nascondi: string; privacy: string
+  flagCond: [string, string, string]; flagPriv: [string, string, string]
   tabAccedi: string; tabRegistrati: string; titoloLogin: string; titoloRegistra: string; giaAccount: string; nonTrovata: string; nlIscritto: string
   attivaTitolo: string; attivaTesto: string; attivaInviato: string
   social: Record<string, string>
@@ -43,6 +44,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     resetInviato: 'Se l\'email è registrata ti abbiamo inviato un link per reimpostare la password.', tornaAccesso: 'Torna all\'accesso',
     errCred: 'Password non corretta.', errGen: 'Qualcosa non ha funzionato, riprova.', mostra: 'Mostra password', nascondi: 'Nascondi password',
     privacy: 'Continuando accetti l\'informativa sulla privacy di tuttoItalia.ch.',
+    flagCond: ['Accetto le ', "condizioni d'uso", ''], flagPriv: ["Prendo atto dell'", 'informativa sulla privacy', ''],
     social: {
       annullato: 'Accesso annullato.', email: 'Il tuo account non ci ha dato un indirizzo email: registrati con l\'email qui sotto.',
       bloccato: 'Questo account è sospeso.', scaduto: 'La richiesta è scaduta, riprova.', provider: 'Questo accesso non è disponibile.', generico: 'Accesso non riuscito, riprova.',
@@ -61,6 +63,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     resetInviato: 'Falls die E-Mail registriert ist, haben wir dir einen Link zum Zurücksetzen geschickt.', tornaAccesso: 'Zurück zur Anmeldung',
     errCred: 'Falsches Passwort.', errGen: 'Etwas ist schiefgelaufen, versuch es erneut.', mostra: 'Passwort anzeigen', nascondi: 'Passwort verbergen',
     privacy: 'Mit dem Fortfahren akzeptierst du die Datenschutzerklärung von tuttoItalia.ch.',
+    flagCond: ['Ich akzeptiere die ', 'Nutzungsbedingungen', ''], flagPriv: ['Ich nehme die ', 'Datenschutzerklärung', ' zur Kenntnis'],
     social: {
       annullato: 'Anmeldung abgebrochen.', email: 'Dein Konto hat uns keine E-Mail-Adresse übermittelt: registriere dich unten mit deiner E-Mail.',
       bloccato: 'Dieses Konto ist gesperrt.', scaduto: 'Die Anfrage ist abgelaufen, versuch es erneut.', provider: 'Diese Anmeldung ist nicht verfügbar.', generico: 'Anmeldung fehlgeschlagen, versuch es erneut.',
@@ -79,6 +82,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     resetInviato: 'Si l\'e-mail est enregistrée, nous vous avons envoyé un lien pour réinitialiser le mot de passe.', tornaAccesso: 'Retour à la connexion',
     errCred: 'Mot de passe incorrect.', errGen: 'Une erreur s\'est produite, réessayez.', mostra: 'Afficher le mot de passe', nascondi: 'Masquer le mot de passe',
     privacy: 'En continuant, vous acceptez la politique de confidentialité de tuttoItalia.ch.',
+    flagCond: ["J'accepte les ", "conditions d'utilisation", ''], flagPriv: ['Je prends acte de la ', 'politique de confidentialité', ''],
     social: {
       annullato: 'Connexion annulée.', email: 'Votre compte ne nous a pas transmis d\'adresse e-mail: inscrivez-vous avec votre e-mail ci-dessous.',
       bloccato: 'Ce compte est suspendu.', scaduto: 'La demande a expiré, réessayez.', provider: 'Cette connexion n\'est pas disponible.', generico: 'Connexion échouée, réessayez.',
@@ -97,6 +101,7 @@ export const TESTI_ACCESSO: Record<Lang, Testi> = {
     resetInviato: 'If the email is registered, we\'ve sent you a link to reset your password.', tornaAccesso: 'Back to sign in',
     errCred: 'Wrong password.', errGen: 'Something went wrong, please try again.', mostra: 'Show password', nascondi: 'Hide password',
     privacy: 'By continuing you accept the tuttoItalia.ch privacy policy.',
+    flagCond: ['I accept the ', 'terms of use', ''], flagPriv: ['I acknowledge the ', 'privacy policy', ''],
     social: {
       annullato: 'Sign-in cancelled.', email: 'Your account did not share an email address with us: register with your email below.',
       bloccato: 'This account is suspended.', scaduto: 'The request expired, please try again.', provider: 'This sign-in is not available.', generico: 'Sign-in failed, please try again.',
@@ -247,6 +252,9 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   const [err, setErr] = useState(erroreIniziale || '')
   const [social, setSocial] = useState<string[]>([])
   const [captcha, setCaptcha] = useState('')
+  // due spunte obbligatorie per registrarsi, come Zurich One (Cirano, 27.11.2026)
+  const [okCond, setOkCond] = useState(false)
+  const [okPriv, setOkPriv] = useState(false)
   const tsRef = useRef<HTMLDivElement | null>(null)
   const tsId = useRef<string | null>(null)
   const ultimoControllo = useRef('')
@@ -352,7 +360,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
     try {
       const r = await fetch(`${ADMIN}/api/pubblico/auth`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: modo === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined, ...(modo === 'registra' ? { origine: origineIscrizione(motivoOrigine), lang } : {}) }),
+        body: JSON.stringify({ action: modo === 'login' ? 'login' : 'register', email: email.trim(), password, nome: nome.trim(), captcha: captcha || undefined, ...(modo === 'registra' ? { origine: origineIscrizione(motivoOrigine), lang, condizioni: okCond, privacy: okPriv } : {}) }),
       })
       const d = await r.json().catch(() => ({}))
       if (!r.ok || !d?.token) {
@@ -376,7 +384,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   const bottone = 'block w-full sm:w-auto sm:min-w-[240px] sm:mx-auto sm:px-12 rounded-xl bg-[#007a3d] text-white font-sans font-semibold text-[16px] py-3.5 hover:bg-[#006532] disabled:opacity-50 transition-colors'
   const emailOk = EMAIL_RE.test(email.trim())
   const pronto = modo === 'reset' ? emailOk
-    : emailOk && password.length >= 8 && (modo === 'login' || nome.trim().length >= 2)
+    : emailOk && password.length >= 8 && (modo === 'login' || (nome.trim().length >= 2 && okCond && okPriv))
 
   // Portale su <body> (30.10.2026): dentro la testata sticky (z-50) il popup restava sotto la barra
   // rossa di lettura (ProgressBar, z-70), che lo tagliava in alto.
@@ -533,6 +541,18 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                   </label>
                   </div>
 
+                  {modo === 'registra' && (
+                    <div className="mt-5 space-y-3">
+                      {([[t.flagCond, '/condizioni', okCond, setOkCond], [t.flagPriv, '/privacy', okPriv, setOkPriv]] as const).map(([[a, link, b], pag, val, set]) => (
+                        <label key={pag} className="flex items-start gap-3 cursor-pointer font-sans text-[15px] leading-[22px] text-[#131313]">
+                          <input type="checkbox" checked={val} onChange={e => set(e.target.checked)} required
+                            className="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#007a3d] cursor-pointer" />
+                          <span>{a}<a href={`${lang === 'it' ? '' : '/' + lang}${pag}`} target="_blank" rel="noopener" className="font-semibold text-[#007a3d] hover:underline">{link}</a>{b} *</span>
+                        </label>
+                      ))}
+                    </div>
+                  )}
+
                   {mostraCaptcha && <div ref={tsRef} className="mt-5 flex justify-center min-h-[65px]" />}
 
                   {err && <p className="font-sans text-[14px] text-[#c30d0d] mt-3">{err}</p>}
@@ -540,7 +560,6 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                   <button type="submit" disabled={invio || !pronto} className={`${bottone} mt-5`}>
                     {modo === 'login' ? t.accedi : t.registrati}
                   </button>
-                  {modo === 'registra' && <p className="font-sans text-[12px] leading-[18px] text-[#62666d] text-center mt-3">{t.privacy}</p>}
                 </form>
               </>
             )}

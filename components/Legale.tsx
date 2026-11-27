@@ -121,12 +121,14 @@ const IMPRESSUM_BODY: Record<Lang, React.ReactNode> = {
 
 const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
   it: (<>
+    <p>Versione del 27 novembre 2026.</p>
     <h3>1. Titolare del trattamento</h3>
     <p>TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (IDI CHE-112.327.968). Contatto per la protezione dei dati: <strong>administration@tuttoitalia.ch</strong>.</p>
     <h3>2. Quali dati trattiamo</h3>
     <ul>
       <li><strong>Dati di contatto</strong> che ci fornisci (nome, e-mail, telefono, azienda) tramite form, richieste, iscrizioni.</li>
-      <li><strong>Dati di iscrizione alla newsletter</strong> (e-mail, lingua, preferenze, data del consenso).</li>
+      <li><strong>Dati dell&apos;account membro</strong>: nome, e-mail, password (salvata solo in forma cifrata, mai leggibile), lingua, data della registrazione e dell&apos;accettazione delle condizioni, partecipazioni ai concorsi, commenti e membership. Se ti registri con Google, Microsoft o Facebook riceviamo dal fornitore solo nome ed e-mail. Se confermi il cellulare trattiamo anche il numero.</li>
+      <li><strong>Dati di iscrizione alla newsletter</strong> (e-mail, lingua, preferenze, data del consenso) e se apri le e-mail o clicchi i link, misurato con un&apos;immagine invisibile. Puoi evitarlo bloccando le immagini nel tuo programma di posta.</li>
       <li><strong>Dati di clienti e fatturazione</strong> (dati aziendali, indirizzo, importi, pagamenti).</li>
       <li><strong>Dati di navigazione</strong> (indirizzo IP, dispositivo, pagine viste) a fini tecnici e statistici.</li>
     </ul>
@@ -144,13 +146,17 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
       <li><strong>Invio e-mail e newsletter</strong>: Amazon SES (Francoforte, UE), Listmonk.</li>
       <li><strong>Produttività e comunicazione</strong>: Google Workspace.</li>
       <li><strong>Statistiche</strong>: Google Analytics; con il consenso anche Microsoft Clarity (mappe dei clic).</li>
-      <li><strong>Pagamenti</strong> (dove previsti): Stripe.</li>
+      <li><strong>Pagamenti</strong> (dove previsti): Stripe, PayPal.</li>
+      <li><strong>Conferma del cellulare via SMS</strong>: Twilio (USA).</li>
+      <li><strong>Protezione dai bot</strong>: Cloudflare Turnstile.</li>
+      <li><strong>Accesso con account esterni</strong>: Google, Microsoft, Facebook, solo se scegli questa via.</li>
     </ul>
     <p>Non vendiamo i dati personali a terzi.</p>
     <h3>5. Trasferimento all&apos;estero</h3>
-    <p>Alcuni fornitori hanno sede o server all&apos;estero (UE, USA). In questi casi assicuriamo garanzie adeguate (clausole contrattuali tipo o Paesi con protezione adeguata).</p>
+    <p>Alcuni fornitori hanno sede o server all&apos;estero (UE, USA). In questi casi assicuriamo garanzie adeguate (clausole contrattuali tipo o Paesi con protezione adeguata). Anche così resta un rischio che autorità straniere accedano ai dati secondo le leggi del loro Paese.</p>
     <h3>6. Durata di conservazione</h3>
-    <p>Conserviamo i dati per il tempo necessario alle finalità: i dati contabili 10 anni per legge; i dati della newsletter fino alla revoca del consenso; gli altri finché serve la relazione.</p>
+    <p>Conserviamo i dati per il tempo necessario alle finalità: i dati contabili 10 anni per legge; i dati della newsletter fino alla revoca del consenso; i dati dell&apos;account finché non lo cancelli, i commenti pubblicati possono restare visibili con il solo nome; gli altri finché serve la relazione.</p>
+    <p>Non prendiamo decisioni automatizzate che abbiano effetti giuridici nei tuoi confronti.</p>
     <h3>7. Sicurezza</h3>
     <p>Adottiamo misure tecniche e organizzative adeguate per proteggere i dati da accessi non autorizzati, perdita o abuso.</p>
     <h3>8. I tuoi diritti</h3>
@@ -159,15 +165,17 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Il sito usa cookie tecnici necessari al funzionamento e Google Analytics per misurare in forma statistica l&apos;uso del sito. Google Analytics installa cookie e può trasferire dati a Google (anche negli USA); l&apos;indirizzo IP è trattato in forma abbreviata dove possibile. Puoi rifiutare questi cookie dal banner e disattivarli in ogni momento; per il funzionamento di base del sito non sono necessari.</p>
     <p>Solo se clicchi «Accetta» usiamo anche Microsoft Clarity: registra in forma anonima clic, scorrimento e movimenti sulle pagine per capire come migliorare il sito. I testi che scrivi nei campi non vengono registrati. Clarity installa cookie e può trasferire dati a Microsoft (anche negli USA).</p>
     <h3>10. Modifiche</h3>
-    <p>Possiamo aggiornare questa informativa; fa fede la versione pubblicata sul sito.</p>
+    <p>Possiamo aggiornare questa informativa; fa fede la versione pubblicata sul sito con la sua data. Delle modifiche importanti avvisiamo i membri per e-mail o all&apos;accesso.</p>
   </>),
   de: (<>
+    <p>Fassung vom 27. November 2026.</p>
     <h3>1. Verantwortlicher</h3>
     <p>TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (UID CHE-112.327.968). Kontakt für den Datenschutz: <strong>administration@tuttoitalia.ch</strong>.</p>
     <h3>2. Welche Daten wir bearbeiten</h3>
     <ul>
       <li><strong>Kontaktdaten</strong>, die Sie uns übermitteln (Name, E-Mail, Telefon, Firma) über Formulare, Anfragen, Anmeldungen.</li>
-      <li><strong>Newsletter-Anmeldedaten</strong> (E-Mail, Sprache, Präferenzen, Zeitpunkt der Einwilligung).</li>
+      <li><strong>Daten des Mitgliederkontos</strong>: Name, E-Mail, Passwort (nur verschlüsselt gespeichert, nie lesbar), Sprache, Datum der Registrierung und der Annahme der Bedingungen, Wettbewerbsteilnahmen, Kommentare und Mitgliedschaften. Bei Registrierung mit Google, Microsoft oder Facebook erhalten wir vom Anbieter nur Name und E-Mail. Bestätigen Sie Ihre Handynummer, bearbeiten wir auch diese.</li>
+      <li><strong>Newsletter-Anmeldedaten</strong> (E-Mail, Sprache, Präferenzen, Zeitpunkt der Einwilligung) sowie, ob Sie E-Mails öffnen oder Links anklicken, gemessen mit einem unsichtbaren Bild. Sie können dies verhindern, indem Sie Bilder in Ihrem E-Mail-Programm blockieren.</li>
       <li><strong>Kunden- und Rechnungsdaten</strong> (Firmendaten, Adresse, Beträge, Zahlungen).</li>
       <li><strong>Nutzungsdaten</strong> (IP-Adresse, Gerät, aufgerufene Seiten) zu technischen und statistischen Zwecken.</li>
     </ul>
@@ -185,13 +193,17 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
       <li><strong>E-Mail- und Newsletter-Versand</strong>: Amazon SES (Frankfurt, EU), Listmonk.</li>
       <li><strong>Produktivität und Kommunikation</strong>: Google Workspace.</li>
       <li><strong>Statistik</strong>: Google Analytics; mit Einwilligung auch Microsoft Clarity (Klick-Heatmaps).</li>
-      <li><strong>Zahlungen</strong> (sofern vorgesehen): Stripe.</li>
+      <li><strong>Zahlungen</strong> (sofern vorgesehen): Stripe, PayPal.</li>
+      <li><strong>Bestätigung der Handynummer per SMS</strong>: Twilio (USA).</li>
+      <li><strong>Schutz vor Bots</strong>: Cloudflare Turnstile.</li>
+      <li><strong>Anmeldung mit externen Konten</strong>: Google, Microsoft, Facebook, nur wenn Sie diesen Weg wählen.</li>
     </ul>
     <p>Wir verkaufen keine Personendaten an Dritte.</p>
     <h3>5. Übermittlung ins Ausland</h3>
-    <p>Einige Dienstleister haben Sitz oder Server im Ausland (EU, USA). In diesen Fällen sorgen wir für angemessene Garantien (Standardvertragsklauseln oder Länder mit angemessenem Schutz).</p>
+    <p>Einige Dienstleister haben Sitz oder Server im Ausland (EU, USA). In diesen Fällen sorgen wir für angemessene Garantien (Standardvertragsklauseln oder Länder mit angemessenem Schutz). Auch so bleibt ein Risiko, dass ausländische Behörden nach dem Recht ihres Landes auf die Daten zugreifen.</p>
     <h3>6. Aufbewahrungsdauer</h3>
-    <p>Wir bewahren Daten so lange auf, wie es für die Zwecke erforderlich ist: Buchhaltungsdaten 10 Jahre; Newsletter-Daten bis zum Widerruf der Einwilligung; übrige Daten für die Dauer der Beziehung.</p>
+    <p>Wir bewahren Daten so lange auf, wie es für die Zwecke erforderlich ist: Buchhaltungsdaten 10 Jahre; Newsletter-Daten bis zum Widerruf der Einwilligung; Kontodaten bis Sie das Konto löschen, veröffentlichte Kommentare können nur mit dem Namen sichtbar bleiben; übrige Daten für die Dauer der Beziehung.</p>
+    <p>Wir treffen keine automatisierten Entscheidungen mit rechtlichen Wirkungen für Sie.</p>
     <h3>7. Sicherheit</h3>
     <p>Wir treffen angemessene technische und organisatorische Massnahmen, um die Daten vor unbefugtem Zugriff, Verlust oder Missbrauch zu schützen.</p>
     <h3>8. Ihre Rechte</h3>
@@ -200,15 +212,17 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Die Website verwendet technisch notwendige Cookies sowie Google Analytics zur statistischen Messung der Nutzung. Google Analytics setzt Cookies und kann Daten an Google (auch in die USA) übermitteln; die IP-Adresse wird wo möglich gekürzt verarbeitet. Sie können diese Cookies über den Banner ablehnen und jederzeit deaktivieren; für den Grundbetrieb der Website sind sie nicht erforderlich.</p>
     <p>Nur wenn Sie auf «Akzeptieren» klicken, verwenden wir zusätzlich Microsoft Clarity: Es zeichnet Klicks, Scrollen und Bewegungen auf den Seiten anonym auf, damit wir die Website verbessern können. Texte, die Sie in Felder eingeben, werden nicht aufgezeichnet. Clarity setzt Cookies und kann Daten an Microsoft (auch in die USA) übermitteln.</p>
     <h3>10. Änderungen</h3>
-    <p>Wir können diese Erklärung anpassen; massgebend ist die auf der Website veröffentlichte Fassung.</p>
+    <p>Wir können diese Erklärung anpassen; massgebend ist die auf der Website veröffentlichte Fassung mit ihrem Datum. Über wesentliche Änderungen informieren wir die Mitglieder per E-Mail oder beim Login.</p>
   </>),
   fr: (<>
+    <p>Version du 27 novembre 2026.</p>
     <h3>1. Responsable du traitement</h3>
     <p>TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (IDE CHE-112.327.968). Contact protection des données : <strong>administration@tuttoitalia.ch</strong>.</p>
     <h3>2. Quelles données nous traitons</h3>
     <ul>
       <li><strong>Données de contact</strong> que vous nous transmettez (nom, e-mail, téléphone, entreprise) via formulaires, demandes, inscriptions.</li>
-      <li><strong>Données d&apos;inscription à la newsletter</strong> (e-mail, langue, préférences, date du consentement).</li>
+      <li><strong>Données du compte membre</strong> : nom, e-mail, mot de passe (enregistré uniquement sous forme chiffrée, jamais lisible), langue, date de l&apos;inscription et de l&apos;acceptation des conditions, participations aux concours, commentaires et abonnements. Si vous vous inscrivez avec Google, Microsoft ou Facebook, nous recevons du fournisseur uniquement le nom et l&apos;e-mail. Si vous confirmez votre portable, nous traitons aussi le numéro.</li>
+      <li><strong>Données d&apos;inscription à la newsletter</strong> (e-mail, langue, préférences, date du consentement) ainsi que l&apos;ouverture des e-mails et les clics sur les liens, mesurés par une image invisible. Vous pouvez l&apos;éviter en bloquant les images dans votre logiciel de messagerie.</li>
       <li><strong>Données clients et de facturation</strong> (données de l&apos;entreprise, adresse, montants, paiements).</li>
       <li><strong>Données de navigation</strong> (adresse IP, appareil, pages consultées) à des fins techniques et statistiques.</li>
     </ul>
@@ -226,13 +240,17 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
       <li><strong>Envoi d&apos;e-mails et de newsletters</strong> : Amazon SES (Francfort, UE), Listmonk.</li>
       <li><strong>Productivité et communication</strong> : Google Workspace.</li>
       <li><strong>Statistiques</strong> : Google Analytics ; avec votre consentement aussi Microsoft Clarity (cartes des clics).</li>
-      <li><strong>Paiements</strong> (le cas échéant) : Stripe.</li>
+      <li><strong>Paiements</strong> (le cas échéant) : Stripe, PayPal.</li>
+      <li><strong>Confirmation du portable par SMS</strong> : Twilio (USA).</li>
+      <li><strong>Protection contre les robots</strong> : Cloudflare Turnstile.</li>
+      <li><strong>Connexion avec des comptes externes</strong> : Google, Microsoft, Facebook, seulement si vous choisissez cette voie.</li>
     </ul>
     <p>Nous ne vendons pas de données personnelles à des tiers.</p>
     <h3>5. Transfert à l&apos;étranger</h3>
-    <p>Certains prestataires ont leur siège ou leurs serveurs à l&apos;étranger (UE, USA). Dans ces cas, nous assurons des garanties adéquates (clauses contractuelles types ou pays offrant une protection adéquate).</p>
+    <p>Certains prestataires ont leur siège ou leurs serveurs à l&apos;étranger (UE, USA). Dans ces cas, nous assurons des garanties adéquates (clauses contractuelles types ou pays offrant une protection adéquate). Même ainsi, un risque subsiste que des autorités étrangères accèdent aux données selon le droit de leur pays.</p>
     <h3>6. Durée de conservation</h3>
-    <p>Nous conservons les données aussi longtemps que nécessaire : données comptables 10 ans ; données de newsletter jusqu&apos;à la révocation du consentement ; autres données pour la durée de la relation.</p>
+    <p>Nous conservons les données aussi longtemps que nécessaire : données comptables 10 ans ; données de newsletter jusqu&apos;à la révocation du consentement ; données du compte jusqu&apos;à sa suppression, les commentaires publiés pouvant rester visibles avec le seul nom ; autres données pour la durée de la relation.</p>
+    <p>Nous ne prenons aucune décision automatisée produisant des effets juridiques à votre égard.</p>
     <h3>7. Sécurité</h3>
     <p>Nous prenons des mesures techniques et organisationnelles adéquates pour protéger les données contre tout accès non autorisé, perte ou abus.</p>
     <h3>8. Vos droits</h3>
@@ -241,15 +259,17 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Le site utilise des cookies techniques nécessaires ainsi que Google Analytics pour mesurer l&apos;utilisation du site de manière statistique. Google Analytics dépose des cookies et peut transférer des données à Google (y compris aux USA) ; l&apos;adresse IP est traitée sous forme abrégée lorsque c&apos;est possible. Vous pouvez refuser ces cookies via la bannière et les désactiver à tout moment ; ils ne sont pas nécessaires au fonctionnement de base du site.</p>
     <p>Seulement si vous cliquez sur «Accepter», nous utilisons aussi Microsoft Clarity : il enregistre de façon anonyme les clics, le défilement et les mouvements sur les pages pour nous aider à améliorer le site. Les textes saisis dans les champs ne sont pas enregistrés. Clarity dépose des cookies et peut transférer des données à Microsoft (y compris aux USA).</p>
     <h3>10. Modifications</h3>
-    <p>Nous pouvons mettre à jour cette déclaration ; la version publiée sur le site fait foi.</p>
+    <p>Nous pouvons mettre à jour cette déclaration ; la version publiée sur le site avec sa date fait foi. Nous informons les membres des modifications importantes par e-mail ou lors de la connexion.</p>
   </>),
   en: (<>
+    <p>Version of 27 November 2026.</p>
     <h3>1. Data controller</h3>
     <p>TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (Business ID CHE-112.327.968). Data protection contact: <strong>administration@tuttoitalia.ch</strong>.</p>
     <h3>2. What data we process</h3>
     <ul>
       <li><strong>Contact data</strong> you provide (name, email, phone, company) via forms, enquiries, sign-ups.</li>
-      <li><strong>Newsletter sign-up data</strong> (email, language, preferences, time of consent).</li>
+      <li><strong>Member account data</strong>: name, email, password (stored only in encrypted form, never readable), language, date of registration and of acceptance of the terms, contest entries, comments and memberships. If you register with Google, Microsoft or Facebook we receive only your name and email from the provider. If you confirm your mobile number we also process it.</li>
+      <li><strong>Newsletter sign-up data</strong> (email, language, preferences, time of consent) and whether you open emails or click links, measured with an invisible image. You can prevent this by blocking images in your email program.</li>
       <li><strong>Customer and billing data</strong> (company details, address, amounts, payments).</li>
       <li><strong>Usage data</strong> (IP address, device, pages viewed) for technical and statistical purposes.</li>
     </ul>
@@ -267,13 +287,17 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
       <li><strong>Email and newsletter delivery</strong>: Amazon SES (Frankfurt, EU), Listmonk.</li>
       <li><strong>Productivity and communication</strong>: Google Workspace.</li>
       <li><strong>Statistics</strong>: Google Analytics; with your consent also Microsoft Clarity (click heatmaps).</li>
-      <li><strong>Payments</strong> (where applicable): Stripe.</li>
+      <li><strong>Payments</strong> (where applicable): Stripe, PayPal.</li>
+      <li><strong>Mobile number confirmation by SMS</strong>: Twilio (USA).</li>
+      <li><strong>Bot protection</strong>: Cloudflare Turnstile.</li>
+      <li><strong>Sign-in with external accounts</strong>: Google, Microsoft, Facebook, only if you choose this option.</li>
     </ul>
     <p>We do not sell personal data to third parties.</p>
     <h3>5. Transfers abroad</h3>
-    <p>Some providers are based or host data abroad (EU, USA). In such cases we ensure appropriate safeguards (standard contractual clauses or countries with adequate protection).</p>
+    <p>Some providers are based or host data abroad (EU, USA). In such cases we ensure appropriate safeguards (standard contractual clauses or countries with adequate protection). Even so, a risk remains that foreign authorities access the data under the laws of their country.</p>
     <h3>6. Retention</h3>
-    <p>We keep data for as long as necessary: accounting data 10 years; newsletter data until consent is withdrawn; other data for the duration of the relationship.</p>
+    <p>We keep data for as long as necessary: accounting data 10 years; newsletter data until consent is withdrawn; account data until you delete the account, published comments may remain visible with your name only; other data for the duration of the relationship.</p>
+    <p>We do not take automated decisions with legal effects concerning you.</p>
     <h3>7. Security</h3>
     <p>We take appropriate technical and organisational measures to protect data against unauthorised access, loss or misuse.</p>
     <h3>8. Your rights</h3>
@@ -282,7 +306,7 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>The website uses technically necessary cookies as well as Google Analytics to measure site usage statistically. Google Analytics sets cookies and may transfer data to Google (including in the USA); the IP address is processed in truncated form where possible. You can refuse these cookies via the banner and disable them at any time; they are not required for the basic operation of the site.</p>
     <p>Only if you click «Accept» do we also use Microsoft Clarity: it records clicks, scrolling and movements on the pages anonymously to help us improve the site. Text you type into fields is not recorded. Clarity sets cookies and may transfer data to Microsoft (including in the USA).</p>
     <h3>10. Changes</h3>
-    <p>We may update this statement; the version published on the website prevails.</p>
+    <p>We may update this statement; the version published on the website with its date prevails. We inform members of significant changes by email or at login.</p>
   </>),
 }
 
