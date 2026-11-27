@@ -6,7 +6,7 @@ import { leggiMembro } from '@/lib/membro'
 import type { Lang } from '@/lib/i18n'
 import type { Periodo } from './testi'
 
-export type Scelta = { azione: 'checkout' | 'regalo'; piano?: string; periodo?: Periodo; metodo?: 'paypal' }
+export type Scelta = { azione: 'checkout' | 'regalo'; piano?: string; periodo?: Periodo; metodo?: 'paypal'; recesso?: boolean }
 const CHIAVE = 'membership-scelta'
 
 /** Ritorna un messaggio d'errore oppure '' (pagina di pagamento aperta o popup di accesso). */

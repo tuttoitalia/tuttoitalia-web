@@ -105,7 +105,7 @@ export default function Piani({ lang }: { lang: Lang }) {
   async function vai(s: Scelta, chiave: string) {
     if (!recesso) { setErr(t.recessoErr); document.getElementById('recesso')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
     setBusy(chiave); setErr('')
-    const e = await paga(s, lang)
+    const e = await paga({ ...s, recesso: true }, lang)
     if (e) { setErr(e); setBusy('') }
     else if (!leggiMembro()) setBusy('')   // si è aperto il popup di registrazione
   }
