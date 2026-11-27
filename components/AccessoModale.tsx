@@ -504,7 +504,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     {/* bottone largo quanto logo e scritta, centrato (Cirano, 19.11.2026) */}
                     <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                       {PROVIDER.filter(p => social.includes(p.id)).map(p => (
-                        <a key={p.id} aria-disabled={!(okCond && okPriv)} onClick={e => { if (!(okCond && okPriv)) e.preventDefault() }} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}`}
+                        <a key={p.id} aria-disabled={!(okCond && okPriv)} onClick={e => { if (!(okCond && okPriv)) e.preventDefault() }} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}&consensi=1`}
                           className={`inline-flex items-center justify-center gap-3 rounded-xl border border-[#d9dde3] bg-white px-6 py-3 font-sans font-medium text-[15px] text-[#131313] transition-colors ${okCond && okPriv ? 'hover:bg-[#f5f6f7]' : 'opacity-50 cursor-not-allowed'}`}>
                           {p.icona}{t.con(p.nome)}
                         </a>
