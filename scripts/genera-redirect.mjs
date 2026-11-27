@@ -92,7 +92,21 @@ async function regoleFoto() {
 // Mai una regola da una pagina che esiste o verso una che non esiste.
 const EVENTO = /^((?:de|fr|en)\/)?eventi\/([a-z0-9-]+)\.html$/
 const DATA_SLUG = /-(\d{2}-[a-z]+-\d{4})$/
-const parole = s => s.replace(DATA_SLUG, '').split('-').filter(w => w.length > 2)
+// La citta' nello slug cambia lingua avanti e indietro (lausanne/losanna, stuttgart/stoccarda,
+// munchen/monaco-di-baviera, wien/vienna, bremen/brema): per il confronto conta una sola forma (27.11.2026).
+const CITTA_MULTI = [['monaco-di-baviera', 'munchen'], ['san-gallo', 'stgallen'], ['st-gallen', 'stgallen'], ['sankt-gallen', 'stgallen'], ['la-chaux-de-fonds', 'chauxdefonds'], ['frankfurt-am-main', 'frankfurt'], ['offenbach-am-main', 'offenbach']]
+const CITTA = Object.fromEntries([
+  ['zurigo', 'zurich'], ['zuerich', 'zurich'], ['ginevra', 'geneve'], ['genf', 'geneve'], ['geneva', 'geneve'], ['basilea', 'basel'], ['bale', 'basel'],
+  ['berna', 'bern'], ['berne', 'bern'], ['lucerna', 'luzern'], ['lucerne', 'luzern'], ['losanna', 'lausanne'], ['zugo', 'zug'], ['bienne', 'biel'], ['bienna', 'biel'],
+  ['stoccarda', 'stuttgart'], ['muenchen', 'munchen'], ['munich', 'munchen'], ['vienna', 'wien'], ['vienne', 'wien'], ['brema', 'bremen'],
+  ['colonia', 'koln'], ['koeln', 'koln'], ['cologne', 'koln'], ['francoforte', 'frankfurt'], ['amburgo', 'hamburg'], ['berlino', 'berlin'], ['norimberga', 'nurnberg'],
+  ['dusseldorf', 'duesseldorf'], ['salisburgo', 'salzburg'], ['bruxelles', 'brussel'], ['brussels', 'brussel'], ['parigi', 'paris'], ['londra', 'london'], ['lione', 'lyon'],
+  ['friburgo', 'fribourg'], ['freiburg', 'fribourg'], ['coira', 'chur'], ['sciaffusa', 'schaffhausen'], ['soletta', 'solothurn'], ['neuchatel', 'neuchatel'], ['neuenburg', 'neuchatel'],
+])
+const normSlug = s => CITTA_MULTI.reduce((x, [da, a]) => x.replace(new RegExp(`(^|-)${da}(?=-|$)`, 'g'), `$1${a}`), s)
+const parole = s => normSlug(s.replace(DATA_SLUG, '')).split('-').filter(w => w.length > 2).map(w => CITTA[w] || w)
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre']
+const giorno = s => { const m = s.match(/-(\d{2})-([a-z]+)-(\d{4})$/); const i = m ? MESI.indexOf(m[2]) : -1; return i < 0 ? null : Date.UTC(+m[3], i, +m[1]) }
 function abbinaEvento(slug, candidati) {
   const d = slug.match(DATA_SLUG)?.[1]
   if (!d) return null
@@ -104,7 +118,17 @@ function abbinaEvento(slug, candidati) {
     const s = tt.filter(w => t.has(w)).length / Math.max(t.size, tt.length, 1)
     if (s > bs) { bs = s; best = c }
   }
-  return bs >= 0.5 ? best : null
+  if (bs >= 0.5) return best
+  // Data spostata (tour rinviati: Eros Ramazzotti da ottobre 2026 a settembre 2027): stessa scheda solo se
+  // titolo e citta' coincidono parola per parola; fra piu' date si prende la piu' vicina (27.11.2026).
+  const g = giorno(slug), chiave = [...t].sort().join('-')
+  let vicino = null, dist = Infinity
+  for (const c of candidati) {
+    if (c === slug || [...new Set(parole(c))].sort().join('-') !== chiave) continue
+    const gc = giorno(c), dd = g != null && gc != null ? Math.abs(gc - g) : Infinity - 1
+    if (dd < dist) { dist = dd; vicino = c }
+  }
+  return vicino
 }
 async function regoleEventi() {
   const man = path.join(ROOT, 'out', '_deploy-manifest.next.json')
@@ -135,6 +159,17 @@ async function regoleEventi() {
   try { manuali = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'redirect-manuali.json'), 'utf8')).redirect || [] } catch {}
   for (const x of manuali) if (x?.da && x?.a) coppie.set(String(x.da).replace(/^\/+/, ''), String(x.a).replace(/^\/+/, ''))
   const ok = s => /^[a-z0-9/-]+$/.test(s)
+  // Una coppia la cui scheda di arrivo ha cambiato indirizzo a sua volta (citta' tornata a un'altra lingua,
+  // data spostata) veniva scartata e il vecchio indirizzo tornava 404: si cerca di nuovo la scheda
+  // attuale, prima a partire dall'arrivo e poi dall'indirizzo vecchio (27.11.2026).
+  for (const [da, a] of coppie) {
+    if (esiste(`${a}.html`)) continue
+    for (const p of [a, da]) {
+      const m = /^((?:de|fr|en)\/)?eventi\/([a-z0-9-]+)$/.exec(p)
+      const nuovo = m && abbinaEvento(m[2], perLingua.get(m[1] || '') || [])
+      if (nuovo) { coppie.set(da, `${m[1] || ''}eventi/${nuovo}`); break }
+    }
+  }
   const righe = [], tenute = []
   for (const [da, a] of [...coppie].sort()) {
     if (!ok(da) || !ok(a) || esiste(`${da}.html`) || !esiste(`${a}.html`)) continue

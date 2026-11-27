@@ -48,10 +48,44 @@ if ($tipo === 'tags') {
   usort($candidati, fn($a, $b) => [$b[1], $a[2], strlen($a[0])] <=> [$a[1], $b[2], strlen($b[0])]);
   foreach (array_slice($candidati, 0, 8) as [$s]) if (indicizzabile($dir . '/' . $s . '.html')) vai($tipo, $s);
   if ($candidati) vai($tipo, $candidati[0][0]);
+  // 3) Tag tolto (27.11.2026, 164 tag in Search Console): prima l'articolo che nell'indirizzo ha tutte le
+  //    parole del tag (caffeonline-suisse -> l'articolo su Caffeonline in francese), fra piu' articoli il
+  //    piu' corto; poi un tag vivo fatto solo di parole del tag tolto, almeno due (serena-brancale-italien
+  //    -> serena-brancale). Una parola sola basta per l'articolo solo se lunga (6 lettere o piu').
+  $mw = array_keys($mie);
+  if ($mw && (count($mw) >= 2 || strlen((string) $mw[0]) >= 6)) {
+    $meglio = null; $lung = PHP_INT_MAX;
+    foreach (elencoDi('news') as $s) {
+      $sue = parole($s);
+      if (count($sue) < $lung && !array_diff_key($mie, $sue)) { $meglio = $s; $lung = count($sue); }
+    }
+    if ($meglio !== null) vai('news', $meglio);
+  }
+  if (count($mw) >= 2) {
+    $meglio = null; $lung = 0;
+    foreach ($elenco as $s) {
+      if ($s === $slug) continue;
+      $sue = parole($s);
+      if (count($sue) >= 2 && count($sue) > $lung && !array_diff_key($sue, $mie)) { $meglio = $s; $lung = count($sue); }
+    }
+    if ($meglio !== null) vai($tipo, $meglio);
+  }
   fine(410);
 }
 fine(404);
 
+function elencoDi(string $tipo): array {
+  $dir = __DIR__ . '/' . $tipo;
+  $cache = sys_get_temp_dir() . '/tuttoitalia-elenco-' . $tipo . '.json';
+  if (is_file($cache) && filemtime($cache) > time() - 3600 && filemtime($cache) > filemtime($dir)) {
+    $e = json_decode((string) file_get_contents($cache), true);
+    if (is_array($e)) return $e;
+  }
+  $e = [];
+  foreach (glob($dir . '/*.html') ?: [] as $f) $e[] = basename($f, '.html');
+  @file_put_contents($cache, json_encode($e));
+  return $e;
+}
 function chiave(string $s): string {
   return str_replace('-', '', strtr($s, ['ue' => 'u', 'oe' => 'o', 'ae' => 'a']));
 }
