@@ -864,3 +864,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .desc-galleria span[style*="background"] { color: #1b1b1b !important; padding: 0 2px; border-radius: 3px; }
 .desc-galleria u { text-underline-offset: 2px; }
 :root[data-theme="dark"] .desc-galleria span[style*="color"]:not([style*="background"]) { filter: brightness(1.9) saturate(.9); }
+
+/* Bottone «Apri in Google Maps» sotto gli indirizzi (lib/indirizzi-maps.ts, 27.11.2026) */
+.article-body a.maps-btn { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 4px; padding: 8px 14px; border: 1.5px solid #0a7343; border-radius: 12px; color: #0a7343; font-weight: 700; font-size: 15px; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.article-body a.maps-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme="dark"] .article-body a.maps-btn { border-color: #3fae74; color: #3fae74; }

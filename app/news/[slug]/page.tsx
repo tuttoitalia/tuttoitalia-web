@@ -46,6 +46,7 @@ import VideoFacebook from '@/components/VideoFacebook'
 import VideoIncorporato from '@/components/VideoIncorporato'
 import { isFacebook } from '@/lib/video-facebook'
 import { nomeCitta } from '@/lib/eventi-i18n'
+import { conBottoneMaps } from '@/lib/indirizzi-maps'
 import { dateACalendario, type EventoRiquadro } from '@/lib/date-calendario' // specchietto date a calendario (Cirano, 13.11.2026)
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -123,7 +124,7 @@ function fontiVideo(url: string) {
 
 function corpoConBanner(htmlOriginale: string, lang: string, eventiRiquadro: EventoRiquadro[] = []) {
   // foto del testo ridimensionate per lo schermo (lib/img.ts)
-  const html = dateACalendario(movConMp4(imgCorpo(ordinaTitoli(htmlOriginale))), lang, eventiRiquadro)
+  const html = conBottoneMaps(dateACalendario(movConMp4(imgCorpo(ordinaTitoli(htmlOriginale))), lang, eventiRiquadro), lang)
   const pezzi = html.split('</p>')
   if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
