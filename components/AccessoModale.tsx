@@ -485,13 +485,27 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     : t.sotto}
                 </p>
 
+                {/* Spunte prima dei bottoni Google/Microsoft/Facebook e della registrazione: valgono per entrambi
+                    (Cirano, 27.11.2026). Nella scheda Accedi compaiono solo se ci sono i bottoni social. */}
+                {(modo === 'registra' || social.length > 0) && (
+                  <div className="mt-4 space-y-3">
+                    {([[t.flagCond, '/condizioni', okCond, setOkCond], [t.flagPriv, '/privacy', okPriv, setOkPriv]] as const).map(([[a, link, b], pag, val, set]) => (
+                      <label key={pag} className="flex items-start gap-3 cursor-pointer font-sans text-[15px] leading-[22px] text-[#131313]">
+                        <input type="checkbox" checked={val} onChange={e => set(e.target.checked)}
+                          className="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#007a3d] cursor-pointer" />
+                        <span>{a}<a href={`${lang === 'it' ? '' : '/' + lang}${pag}`} target="_blank" rel="noopener" className="font-semibold text-[#007a3d] hover:underline">{link}</a>{b} *</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+
                 {social.length > 0 && (
                   <>
                     {/* bottone largo quanto logo e scritta, centrato (Cirano, 19.11.2026) */}
                     <div className="mt-4 flex flex-wrap justify-center gap-2.5">
                       {PROVIDER.filter(p => social.includes(p.id)).map(p => (
-                        <a key={p.id} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}`}
-                          className="inline-flex items-center justify-center gap-3 rounded-xl border border-[#d9dde3] bg-white px-6 py-3 font-sans font-medium text-[15px] text-[#131313] hover:bg-[#f5f6f7] transition-colors">
+                        <a key={p.id} aria-disabled={!(okCond && okPriv)} onClick={e => { if (!(okCond && okPriv)) e.preventDefault() }} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}`}
+                          className={`inline-flex items-center justify-center gap-3 rounded-xl border border-[#d9dde3] bg-white px-6 py-3 font-sans font-medium text-[15px] text-[#131313] transition-colors ${okCond && okPriv ? 'hover:bg-[#f5f6f7]' : 'opacity-50 cursor-not-allowed'}`}>
                           {p.icona}{t.con(p.nome)}
                         </a>
                       ))}
@@ -540,18 +554,6 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     {modo === 'registra' && <span className="block font-sans text-[13px] text-[#62666d] mt-1.5">{t.minimo}</span>}
                   </label>
                   </div>
-
-                  {modo === 'registra' && (
-                    <div className="mt-5 space-y-3">
-                      {([[t.flagCond, '/condizioni', okCond, setOkCond], [t.flagPriv, '/privacy', okPriv, setOkPriv]] as const).map(([[a, link, b], pag, val, set]) => (
-                        <label key={pag} className="flex items-start gap-3 cursor-pointer font-sans text-[15px] leading-[22px] text-[#131313]">
-                          <input type="checkbox" checked={val} onChange={e => set(e.target.checked)} required
-                            className="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#007a3d] cursor-pointer" />
-                          <span>{a}<a href={`${lang === 'it' ? '' : '/' + lang}${pag}`} target="_blank" rel="noopener" className="font-semibold text-[#007a3d] hover:underline">{link}</a>{b} *</span>
-                        </label>
-                      ))}
-                    </div>
-                  )}
 
                   {mostraCaptcha && <div ref={tsRef} className="mt-5 flex justify-center min-h-[65px]" />}
 
