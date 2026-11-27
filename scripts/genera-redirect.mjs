@@ -147,13 +147,21 @@ async function regoleEventi() {
     const r = await fetch('https://www.tuttoitalia.ch/deploy-manifest.json', { signal: AbortSignal.timeout(20000), headers: { 'Cache-Control': 'no-cache' } })
     if (r.ok) online = await r.json()
   } catch { /* niente manifest online */ }
+  // Le schede senza versione tedesca, francese o inglese (artisti non italiani, come Dicht & Ergreifend)
+  // esistono solo in italiano: se nella lingua non c'e' nulla si cerca fra le schede italiane (27.11.2026).
+  const trova = (slug, pref) => {
+    const a = abbinaEvento(slug, perLingua.get(pref) || [])
+    if (a) return `${pref}eventi/${a}`
+    const it = pref ? abbinaEvento(slug, perLingua.get('') || []) : null
+    return it ? `eventi/${it}` : null
+  }
   const coppie = new Map() // percorso vecchio (senza / iniziale, senza .html) -> percorso nuovo
   for (const x of Array.isArray(online?.eventiRimandati) ? online.eventiRimandati : []) if (x?.da && x?.a) coppie.set(x.da, x.a)
   for (const p of Object.keys(online?.file || {})) {
     const m = EVENTO.exec(p)
     if (!m || esiste(p) || coppie.has(p.replace(/\.html$/, ''))) continue
-    const a = abbinaEvento(m[2], perLingua.get(m[1] || '') || [])
-    if (a) coppie.set(p.replace(/\.html$/, ''), `${m[1] || ''}eventi/${a}`)
+    const a = trova(m[2], m[1] || '')
+    if (a) coppie.set(p.replace(/\.html$/, ''), a)
   }
   let manuali = []
   try { manuali = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'redirect-manuali.json'), 'utf8')).redirect || [] } catch {}
@@ -162,16 +170,19 @@ async function regoleEventi() {
   // Una coppia la cui scheda di arrivo ha cambiato indirizzo a sua volta (citta' tornata a un'altra lingua,
   // data spostata) veniva scartata e il vecchio indirizzo tornava 404: si cerca di nuovo la scheda
   // attuale, prima a partire dall'arrivo e poi dall'indirizzo vecchio (27.11.2026).
+  const senzaLingua = a => a.replace(/^(?:de|fr|en)\//, '')
   for (const [da, a] of coppie) {
-    if (esiste(`${a}.html`)) continue
+    if (esiste(`${a}.html`) || esiste(`${senzaLingua(a)}.html`)) continue
     for (const p of [a, da]) {
       const m = /^((?:de|fr|en)\/)?eventi\/([a-z0-9-]+)$/.exec(p)
-      const nuovo = m && abbinaEvento(m[2], perLingua.get(m[1] || '') || [])
-      if (nuovo) { coppie.set(da, `${m[1] || ''}eventi/${nuovo}`); break }
+      const nuovo = m && trova(m[2], m[1] || '')
+      if (nuovo) { coppie.set(da, nuovo); break }
     }
   }
   const righe = [], tenute = []
-  for (const [da, a] of [...coppie].sort()) {
+  for (const [da, a0] of [...coppie].sort()) {
+    // arrivo in una lingua che per quella scheda non c'e': si va alla scheda italiana
+    const a = esiste(`${a0}.html`) ? a0 : senzaLingua(a0)
     if (!ok(da) || !ok(a) || esiste(`${da}.html`) || !esiste(`${a}.html`)) continue
     tenute.push({ da, a })
     righe.push(`RewriteRule ^${da}/?$ /${a} [L,R=301]`)
