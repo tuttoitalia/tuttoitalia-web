@@ -100,8 +100,10 @@ export default function Piani({ lang }: { lang: Lang }) {
   const [pagante, setPagante] = useState(false)
   const [busy, setBusy] = useState<string>('')
   const [err, setErr] = useState('')
+  const [recesso, setRecesso] = useState(false)
 
   async function vai(s: Scelta, chiave: string) {
+    if (!recesso) { setErr(t.recessoErr); document.getElementById('recesso')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
     setBusy(chiave); setErr('')
     const e = await paga(s, lang)
     if (e) { setErr(e); setBusy('') }
@@ -149,6 +151,11 @@ export default function Piani({ lang }: { lang: Lang }) {
             <a href={`${home}account?tab=membership`} className="font-sans font-semibold text-[15px] text-[rgb(var(--ev-verde-testo))] underline underline-offset-2">{t.vaiMembership}</a>
           </div>
         )}
+
+        <label id="recesso" className="mt-8 flex gap-3 items-start max-w-3xl mx-auto rounded-2xl border border-line bg-card p-4 cursor-pointer">
+          <input type="checkbox" checked={recesso} onChange={e => { setRecesso(e.target.checked); if (e.target.checked) setErr('') }} className="mt-1 h-[18px] w-[18px] flex-none accent-[rgb(var(--ev-verde-btn))]" />
+          <span className="font-sans text-[15px] leading-6 text-corpo">{t.recesso} <a href={`${home}condizioni`} target="_blank" rel="noopener" className="font-semibold text-[rgb(var(--ev-verde-testo))] underline underline-offset-2">{t.condizioni}</a></span>
+        </label>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8 items-stretch">
           {PIANI.map(id => {

@@ -31,6 +31,8 @@ type Testi = {
   edizioni: { kicker: string; titolo: string; testo: string; prova: string; sempre: string; account: string; luoghi: Record<'italiana' | 'francese' | 'tedesca', string> }
   aiuto: { titolo: string; testo: string }
   nota: string
+  // spunta obbligatoria prima del pagamento: attivazione immediata e rinuncia al recesso UE (27.11.2026)
+  recesso: string; condizioni: string; recessoErr: string
   tessera: { kicker: string; titolo: string; testo: string; nome: string; dal: string; numero: string; tipo: Record<string, string> }
   partner: { titolo: string; testo: string; cta: string; presto: string }
   regalo: { titolo: string; testo: string; cta: string; accedi: string }
@@ -40,6 +42,7 @@ type Testi = {
 
 export const TM: Record<Lang, Testi> = {
   it: {
+    recesso: "Chiedo l'attivazione immediata della membership. Se abito nell'UE, prendo atto che così perdo il diritto di recesso di 14 giorni.", condizioni: "Condizioni d'uso", recessoErr: "Per continuare conferma la casella sopra i piani.",
     kicker: 'Membership', titolo: 'Le notizie restano gratis. I vantaggi sono per i membri.',
     sub: 'Scegli il piano che fa per te. Disdici quando vuoi, con un clic dal tuo account.',
     mensile: 'Mensile', annuale: 'Annuale', risparmio: 'due mesi in regalo',
@@ -99,6 +102,7 @@ export const TM: Record<Lang, Testi> = {
     ],
   },
   de: {
+    recesso: "Ich verlange die sofortige Aktivierung der Mitgliedschaft. Wohne ich in der EU, nehme ich zur Kenntnis, dass ich damit mein 14-tägiges Widerrufsrecht verliere.", condizioni: "Nutzungsbedingungen", recessoErr: "Bitte bestätige zuerst das Kästchen über den Plänen.",
     kicker: 'Mitgliedschaft', titolo: 'Die Nachrichten bleiben gratis. Die Vorteile sind für Mitglieder.',
     sub: 'Wähle den passenden Plan. Kündigen kannst du jederzeit mit einem Klick in deinem Konto.',
     mensile: 'Monatlich', annuale: 'Jährlich', risparmio: 'zwei Monate geschenkt',
@@ -158,6 +162,7 @@ export const TM: Record<Lang, Testi> = {
     ],
   },
   fr: {
+    recesso: "Je demande l'activation immédiate de l'abonnement. Si j'habite dans l'UE, je prends acte que je perds ainsi mon droit de rétractation de 14 jours.", condizioni: "Conditions d'utilisation", recessoErr: "Pour continuer, cochez la case au-dessus des offres.",
     kicker: 'Adhésion', titolo: 'Les actualités restent gratuites. Les avantages sont pour les membres.',
     sub: "Choisissez l'offre qui vous convient. Résiliez quand vous voulez, en un clic depuis votre compte.",
     mensile: 'Mensuel', annuale: 'Annuel', risparmio: 'deux mois offerts',
@@ -217,6 +222,7 @@ export const TM: Record<Lang, Testi> = {
     ],
   },
   en: {
+    recesso: "I request immediate activation of the membership. If I live in the EU, I acknowledge that I thereby lose my 14-day right of withdrawal.", condizioni: "Terms of use", recessoErr: "To continue, tick the box above the plans.",
     kicker: 'Membership', titolo: 'The news stays free. The benefits are for members.',
     sub: 'Choose the plan that suits you. Cancel any time with one click in your account.',
     mensile: 'Monthly', annuale: 'Yearly', risparmio: 'two months free',
