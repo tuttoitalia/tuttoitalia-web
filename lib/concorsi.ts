@@ -14,10 +14,11 @@
 import fs from 'fs'
 import path from 'path'
 import type { ConcorsoPubblico, DomandaQuiz, DomandaSondaggio, Premio, StatoConcorso, TerminiPubblici, VincitorePubblico } from '@/components/concorsi/tipi'
-import { fmtDataEvento, vincitoriMostrabili, type LangConc } from '@/components/concorsi/formato'
+import { etichettaPremio, fmtData, fmtDataEvento, partiLuogo, vincitoriMostrabili, type LangConc } from '@/components/concorsi/formato'
 import { SITO, PREFISSO_EVENTI } from '@/components/concorsi/lingua'
 import { leggiVociStorico, normalizzaTitolo, unisciStorico } from '@/components/concorsi/storico'
 import { eventiConArchivio, eventoUrl } from '@/lib/eventi'
+import { nomeCitta, nomePaese } from '@/lib/eventi-i18n'
 
 const DIR = path.join(process.cwd(), 'content')
 const STATI_PUBBLICI: StatoConcorso[] = ['pubblicato', 'chiuso', 'estratto']
@@ -126,18 +127,93 @@ export function concorsoBySlug(slug: string): ConcorsoPubblico | undefined {
 }
 
 /**
- * Titolo della pagina per i motori di ricerca: quello SEO scritto nel gestionale, altrimenti il titolo del concorso. Due
- * concorsi con lo stesso titolo (due serate dello stesso artista: nell'archivio di Base44 "Andrea Pucci" ce n'e' due, e restano
- * due anche dopo l'importazione) avrebbero due pagine con lo stesso <title>: in quel caso si aggiunge la data dell'evento,
- * che li distingue. Senza data, o con un titolo SEO scritto a mano, resta il titolo com'e'.
+ * Il titolo SEO l'ha scelto la redazione: c'e' ed e' diverso dal titolo. L'import da Base44 l'ha scritto uguale al titolo in 242
+ * concorsi su 261 (30.11.2026): quello non e' una scelta e vale come assente, anche nel confronto fra omonimi.
  */
-export function titoloPagina(c: ConcorsoPubblico, lang: LangConc = 'it'): string {
-  if (c.seo_title) return c.seo_title
-  const data = fmtDataEvento(c.data_evento, lang)
-  if (!data) return c.titolo
-  const mio = normalizzaTitolo(c.titolo)
-  const omonimo = tuttiConcorsi().some(x => x.slug !== c.slug && !x.seo_title && normalizzaTitolo(x.titolo) === mio)
-  return omonimo ? `${c.titolo} (${data})` : c.titolo
+export function seoTitoloScelto(c: Pick<ConcorsoPubblico, 'titolo' | 'seo_title'>): boolean {
+  return !!c.seo_title && normalizzaTitolo(c.seo_title) !== normalizzaTitolo(c.titolo)
+}
+
+/** Il titolo da cui parte il <title>: quello SEO scelto dalla redazione, altrimenti il titolo del concorso. */
+const titoloBase = (c: ConcorsoPubblico): string => (seoTitoloScelto(c) && c.seo_title ? c.seo_title : c.titolo)
+
+/** La data che distingue due omonimi: quella dell'evento, altrimenti quella dell'estrazione (127 concorsi non hanno la data dell'evento). */
+const dataDistintiva = (c: ConcorsoPubblico, lang: LangConc): string => fmtDataEvento(c.data_evento, lang) || fmtData(c.data_estrazione, lang)
+
+/** Un paese scritto nel luogo («Volkshaus, Zurigo, Svizzera»): ha un nome diverso in almeno un'altra lingua. */
+const ePaese = (p: string): boolean => (['de', 'fr', 'en'] as const).some(l => nomePaese(p, l) !== p)
+
+/** La citta' del concorso nella lingua della pagina: l'ultima parte del luogo che non e' la sala ne' un paese («Kongresshaus, Zurigo»). */
+function cittaDistintiva(c: ConcorsoPubblico, lang: LangConc): string {
+  const sala = normalizzaTitolo(c.venue), paese = normalizzaTitolo(c.paese)
+  const parti = partiLuogo(c.luogo).filter(p => { const k = normalizzaTitolo(p); return k !== sala && k !== paese && !ePaese(p) })
+  const citta = parti[parti.length - 1]
+  return citta ? nomeCitta(citta, lang) : ''
+}
+
+/** Il premio dopo i due punti, con l'iniziale minuscola come vuole l'italiano («Nek: incontro con l'artista»); non nelle sigle («CD») e non in tedesco, dove i nomi sono maiuscoli. */
+function premioNelTitolo(premio: string, lang: LangConc): string {
+  const p = premio.trim()
+  return lang !== 'de' && /^\p{Lu}\p{Ll}/u.test(p) ? p.charAt(0).toLocaleLowerCase(lang) + p.slice(1) : p
+}
+
+/** Cosa si aggiunge al titolo per distinguerlo dagli omonimi: 0 niente, 1 la data, 2 citta' e data, 3 anche il premio. */
+type Livello = 0 | 1 | 2 | 3
+
+/** Il titolo con le aggiunte del livello. `c` e' il concorso originale (italiano), `tr` lo stesso nella lingua della pagina. */
+function componiTitolo(c: ConcorsoPubblico, livello: Livello, lang: LangConc, tr: ConcorsoPubblico = c): string {
+  const base = seoTitoloScelto(c) ? (tr.seo_title || c.seo_title || c.titolo) : tr.titolo
+  if (livello === 0) return base
+  const tra = [livello >= 2 ? cittaDistintiva(c, lang) : '', dataDistintiva(c, lang)].filter(Boolean).join(', ')
+  const premio = livello === 3 ? premioNelTitolo(etichettaPremio(tr), lang) : ''
+  return `${base}${premio ? `: ${premio}` : ''}${tra ? ` (${tra})` : ''}`
+}
+
+const _chiavi = new WeakMap<ConcorsoPubblico, string>()
+/** Titolo base normalizzato, per riconoscere gli omonimi («Gué Pequeno» = «Guè Pequeno»). */
+function chiaveTitolo(c: ConcorsoPubblico): string {
+  let k = _chiavi.get(c)
+  if (k === undefined) { k = normalizzaTitolo(titoloBase(c)); _chiavi.set(c, k) }
+  return k
+}
+
+/**
+ * Il livello che serve perche' nessun omonimo abbia lo stesso titolo: tutti gli omonimi prendono la data, quelli che restano
+ * uguali anche la citta' e quelli ancora uguali il premio (sui dati del 23.11.2026: 122 concorsi con la data, 2 con la citta',
+ * 6 con il premio, nessun doppione). Un titolo SEO scelto dalla redazione resta com'e' ma conta nel confronto. Il calcolo si fa
+ * sui testi italiani: in tutte le lingue gli stessi concorsi hanno le stesse aggiunte.
+ */
+function livelloTitolo(c: ConcorsoPubblico): Livello {
+  if (seoTitoloScelto(c)) return 0
+  const chiave = chiaveTitolo(c)
+  const gruppo = [c, ...tuttiConcorsi().filter(x => x.slug !== c.slug && chiaveTitolo(x) === chiave)]
+  if (gruppo.length === 1) return 0
+  const livelli: Livello[] = gruppo.map(x => (seoTitoloScelto(x) ? 0 : 1))
+  for (let giro = 0; giro < 3; giro++) {
+    const titoli = gruppo.map((x, i) => normalizzaTitolo(componiTitolo(x, livelli[i], 'it')))
+    let cambiato = false
+    titoli.forEach((t, i) => {
+      if (livelli[i] === 0 || livelli[i] === 3 || titoli.indexOf(t) === titoli.lastIndexOf(t)) return
+      livelli[i] = (livelli[i] + 1) as Livello
+      cambiato = true
+    })
+    if (!cambiato) break
+  }
+  return livelli[0]
+}
+
+/**
+ * Titolo della pagina per i motori di ricerca: quello SEO scelto nel gestionale, altrimenti il titolo del concorso. Due concorsi
+ * con lo stesso titolo (due serate dello stesso artista: nell'archivio di Base44 "Andrea Pucci" ce n'e' due e restano due anche
+ * dopo l'importazione) avrebbero due pagine con lo stesso <title>: si aggiunge la data dell'evento o dell'estrazione e, se non
+ * basta, la citta' e il premio (vedi livelloTitolo). Senza nessun dato che li distingua resta il titolo com'e'.
+ *
+ * Search Console, 30.11.2026: il titolo SEO scritto dall'import uguale al titolo bloccava la data, cosi' 129 pagine per lingua
+ * (41 gruppi, per esempio nove «Concorso Gianna Nannini») avevano lo stesso <title>. `tr` e' il concorso nella lingua della pagina
+ * (concorsoInLingua): da li' vengono titolo e premio tradotti, mentre gli omonimi si cercano sempre sui testi italiani.
+ */
+export function titoloPagina(c: ConcorsoPubblico, lang: LangConc = 'it', tr: ConcorsoPubblico = c): string {
+  return componiTitolo(c, livelloTitolo(c), lang, tr)
 }
 
 // ── Stato a una certa ora ─────────────────────────────────────────────────────

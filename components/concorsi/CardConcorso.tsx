@@ -1,8 +1,9 @@
 import Link from '@/components/Link'
 import type { ConcorsoPubblico } from './tipi'
 import type { FaseConcorso, EventoCollegato } from '@/lib/concorsi'
-import { vincitoriMostrabili, etichettaPremio, etichettaOrdine, fmtDataOra, fmtDataEvento, type LangConc } from './formato'
+import { vincitoriConNome, etichettaPremio, etichettaOrdine, fmtDataOra, fmtDataEvento, partiLuogo, type LangConc } from './formato'
 import { TP, percorsoConc } from './lingua'
+import { nomeCitta, nomePaese } from '@/lib/eventi-i18n'
 import ImmagineConcorso from './ImmagineConcorso'
 import { BadgeFase } from './BadgeFase'
 import { BadgeFaseLive, PulsanteCardLive } from './TestataLive'
@@ -21,9 +22,31 @@ export function RigaInfo({ icona, children }: { icona: 'pin' | 'data' | 'ora' | 
   )
 }
 
+const E_LINGUA: Record<LangConc, string> = { it: 'e', de: 'und', fr: 'et', en: 'and' }
+
+/**
+ * Una parte del luogo nella lingua della pagina (30.11.2026): luogo e sala non si traducono con il resto del concorso, quindi
+ * nelle pagine tedesche, francesi e inglesi restavano «Zurigo», «Ginevra», «Berna» (Zurigo 77 volte per lingua). Citta' e paesi
+ * prendono il nome della lingua come negli eventi (nomeCitta, nomePaese di lib/eventi-i18n.ts), anche due citta' unite da
+ * «e» («Montreux e Zurigo»); sale e indirizzi restano come sono.
+ */
+function parteInLingua(p: string, lang: LangConc): string {
+  if (lang === 'it') return p
+  const paese = nomePaese(p, lang)
+  if (paese !== p) return paese
+  const pezzi = p.split(/\s+e\s+/)
+  if (pezzi.length > 1 && pezzi.some(x => nomeCitta(x, lang) !== x)) return pezzi.map(x => nomeCitta(x, lang)).join(` ${E_LINGUA[lang]} `)
+  return nomeCitta(p, lang)
+}
+
+/** Sala e luogo senza parti ripetute (vedi partiLuogo), con citta' e paesi nella lingua della pagina. */
+export function luogoInLingua(lang: LangConc, ...testi: (string | null | undefined)[]): string {
+  return partiLuogo(...testi).map(p => parteInLingua(p, lang)).join(', ')
+}
+
 /** Dove e quando si svolge l'evento del concorso (testi gia' pronti, vuoti se non ci sono dati). */
 export function doveQuando(c: ConcorsoPubblico, evento: EventoCollegato | null, lang: LangConc = 'it') {
-  const luogo = [c.venue || evento?.venue, c.luogo || evento?.citta].filter(Boolean).join(', ')
+  const luogo = luogoInLingua(lang, c.venue || evento?.venue, c.luogo || evento?.citta)
   const quando = fmtDataEvento(c.data_evento || evento?.data, lang, true)
   return { luogo, quando }
 }
@@ -78,7 +101,9 @@ export function CardTerminato({ c, fase, evento, lang = 'it' }: { c: ConcorsoPub
   const href = percorsoConc(lang, c.slug)
   const premio = etichettaPremio(c)
   const { luogo, quando } = doveQuando(c, evento, lang)
-  const vincitori = vincitoriMostrabili(c.vincitori_pubblici)
+  // per nome solo i vincitori veri: i segnaposto «Partecipante» contano in «e altri N» (30.11.2026)
+  const { nomi: vincitori, senzaNome } = vincitoriConNome(c.vincitori_pubblici)
+  const altri = Math.max(0, vincitori.length - MAX_VINCITORI_CARD) + senzaNome
   // la data dell'estrazione si scrive solo se e' ancora futura: un concorso chiuso con la data gia' passata e senza
   // vincitori vuol dire che l'estrazione non e' ancora registrata nel gestionale, e 'in programma' sarebbe falso
   const estrazione = Date.parse(c.data_estrazione ?? '') > Date.now() ? fmtDataOra(c.data_estrazione, lang, true) : ''
@@ -118,11 +143,11 @@ export function CardTerminato({ c, fase, evento, lang = 'it' }: { c: ConcorsoPub
               {vincitori.slice(0, MAX_VINCITORI_CARD).map((v, i) => (
                 <li key={i}><span className="font-semibold text-ink">{v.nome}</span>{v.premio ? `, ${v.premio}` : ''}</li>
               ))}
-              {vincitori.length > MAX_VINCITORI_CARD && <li className="text-meta">{t.altriVincitori(vincitori.length - MAX_VINCITORI_CARD)}</li>}
+              {altri > 0 && <li className="text-meta">{t.altriVincitori(altri)}</li>}
             </ul>
           ) : (
             <p className="mt-1 font-sans text-[15px] leading-[22px] text-corpo">
-              {fase === 'estratto' ? t.estrazioneFatta : estrazione ? t.estrazioneInProgramma(estrazione) : t.chiuseAttesa}
+              {fase === 'estratto' || senzaNome > 0 ? t.estrazioneFatta : estrazione ? t.estrazioneInProgramma(estrazione) : t.chiuseAttesa}
             </p>
           )}
         </div>
