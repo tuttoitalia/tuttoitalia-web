@@ -362,6 +362,41 @@ RewriteCond %{REQUEST_FILENAME} -d
 RewriteCond %{REQUEST_FILENAME}.html !-f
 RewriteRule ^rubrica/[^/]+/pagina/[0-9]+$ - [G]
 
+# 3e-bis) Scheda evento doppia sparita (slug con il suffisso numerico dei doppioni: -2, -3...): se esiste
+#     la scheda senza suffisso, 301 li'. andrea-bocelli-romanza-world-tour-2027-zurigo-22-maggio-2027-2
+#     rispondeva 403 per la cartella rimasta vuota (Search Console, 403 in sitemap, 30.11.2026). Gli slug
+#     veri finiscono con l'anno a quattro cifre, quindi -[0-9]{1,2} prende solo il suffisso del doppione.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteCond %{REQUEST_FILENAME} ^(.+)-[0-9]{1,2}$
+RewriteCond %1.html -f
+RewriteRule ^((?:de/|fr/|en/)?eventi)/(.+)-[0-9]{1,2}$ /$1/$2 [L,R=301]
+
+# 3e-quater) Scheda evento che non esiste con quell'indirizzo (citta' in un'altra lingua, sala o cantone in
+#     piu', link troncato a meta' dell'anno, evento spostato): pagina-persa.php cerca la stessa scheda con
+#     la stessa data e le stesse parole e rimanda con 301, altrimenti 410 (30.11.2026: 36 dei 37 indirizzi
+#     evento rimasti fra i 404 di Search Console ritrovano la loro scheda).
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteRule ^(?:(de|fr|en)/)?eventi/([A-Za-z0-9-]+)$ /pagina-persa.php?t=eventi&l=$1&s=$2 [L]
+
+# 3e-quinquies) Articolo chiesto senza /news/ (vecchi link: /pio-e-amedeo-portiamo-in-svizzera-...): 301
+#     all'articolo, se esiste.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteCond %{REQUEST_FILENAME} ^(.+)/([a-z0-9-]+)$
+RewriteCond %1/news/%2.html -f
+RewriteRule ^([a-z0-9-]{12,})$ /news/$1 [L,R=301]
+
+# 3e-ter) Cartella rimasta senza la sua pagina: il deploy ha tolto x.html ma sul server e' rimasta la
+#     cartella x/ (vuota o coi payload di Next). Con DirectorySlash Off e -Indexes rispondeva 403, che
+#     Search Console segnala come accesso vietato: e' una pagina tolta di proposito, quindi 410.
+#     news e tags non arrivano qui: li gestisce prima pagina-persa.php (3d).
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}.html !-f
+RewriteCond %{REQUEST_FILENAME}/index.html !-f
+RewriteRule ^(?:(?:de|fr|en)/)?(?:eventi|foto|concorsi|concours|contests|wettbewerbe|artisti|fotografi|team|rubrica)/.+$ - [G]
+
 # 4) Pagina 404 personalizzata (anche per i 410 della 3d)
 ErrorDocument 404 /404.html
 ErrorDocument 410 /404.html

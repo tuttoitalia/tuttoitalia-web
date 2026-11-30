@@ -106,7 +106,8 @@ export function metadataSchedaConcorso(slug: string, lang: LangConc): Metadata {
 }
 
 // Il titolo della pagina e' l'unico h1: un h1 dentro il testo scritto nel gestionale diventa h2.
-const declassaH1 = (html: string) => html.replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2')
+// I link scritti senza https:// («www.sito.ch») diventerebbero indirizzi relativi in 404 (30.11.2026).
+const declassaH1 = (html: string) => html.replace(/<(\/?)h1(?=[\s>])/gi, '<$1h2').replace(/href=(["'])www\./gi, 'href=$1https://www.')
 
 // Design compatto (simulazione approvata da Cirano il 23.10.2026): scheda con locandina e dati essenziali,
 // premi e vincitori insieme accanto al testo, termini chiusi in una riga, altri concorsi in card orizzontali.

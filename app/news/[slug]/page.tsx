@@ -122,9 +122,14 @@ function fontiVideo(url: string) {
   return <><source src={`${m[1]}.mp4`} type="video/mp4" /><source src={url} /></>
 }
 
+// Link scritti senza https:// («www.ticketcorner.ch/...»): il browser li legge come indirizzi relativi,
+// /news/www.ticketcorner.ch/..., e Google li trovava in 404 (Search Console, 30.11.2026). Stessa regola
+// delle schede evento (components/eventi/SchedaEvento.tsx, declassaH1).
+const linkConProtocollo = (html: string) => html.replace(/href=(["'])www\./gi, 'href=$1https://www.')
+
 function corpoConBanner(htmlOriginale: string, lang: string, eventiRiquadro: EventoRiquadro[] = []) {
   // foto del testo ridimensionate per lo schermo (lib/img.ts)
-  const html = conBottoneMaps(dateACalendario(movConMp4(imgCorpo(ordinaTitoli(htmlOriginale))), lang, eventiRiquadro), lang)
+  const html = conBottoneMaps(dateACalendario(movConMp4(imgCorpo(ordinaTitoli(linkConProtocollo(htmlOriginale)))), lang, eventiRiquadro), lang)
   const pezzi = html.split('</p>')
   if (pezzi.length < 6) {
     return <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />

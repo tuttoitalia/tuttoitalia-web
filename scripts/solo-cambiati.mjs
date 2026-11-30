@@ -54,6 +54,15 @@ if (PARZIALE && !(online && typeof online === 'object' && online.file)) {
   console.error('solo-cambiati: build parziale senza manifest online, non si pubblica (serve la ricostruzione completa)')
   process.exit(1)
 }
+// Le build parziali non passano da genera-redirect.mjs: l'.htaccess in out/ e' il modello di public/ senza
+// i 301 generati (articoli spostati, schede evento, rinvii manuali, tag di Webflow). Caricarlo cancellava
+// online tutti quei 301 fino alla ricostruzione completa successiva, quindi a ogni articolo o evento
+// pubblicato in fretta i vecchi indirizzi tornavano 404 (30.11.2026: .htaccess online identico al modello,
+// spariti i rinvii del 27.11). Nelle build parziali l'.htaccess resta quello dell'ultima ricostruzione.
+if (PARZIALE) {
+  try { fs.unlinkSync(path.join(OUT, '.htaccess')) } catch { /* non c'era */ }
+  delete nuovo['.htaccess']
+}
 
 const MAI = new Set(['.htaccess'])
 let tolti = 0
