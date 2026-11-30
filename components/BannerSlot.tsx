@@ -67,7 +67,7 @@ async function staIntero(src: string, largo: number, alto: number): Promise<bool
 // non mostrano gli MP4 dentro <img> e lasciavano il riquadro vuoto (Cirano, 24.10.2026, Chrome su iPhone).
 const ALTRO_BROWSER_IOS = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|LinkedInApp|Twitter/
 const SAFARI = () => typeof navigator !== 'undefined' && !ALTRO_BROWSER_IOS.test(navigator.userAgent) && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (/Safari/.test(navigator.userAgent) && !/Chrome|Android/.test(navigator.userAgent)))
-function VideoBanner({ src, className, onMisura }: { src: string; className: string; onMisura?: (w: number, h: number) => void }) {
+function VideoBanner({ src, className, style, onMisura }: { src: string; className: string; style?: React.CSSProperties; onMisura?: (w: number, h: number) => void }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [comeImmagine, setComeImmagine] = useState(() => SAFARI())
   // l'immagine non si e' caricata (browser che non la supporta): si torna al video, una volta sola
@@ -106,11 +106,11 @@ function VideoBanner({ src, className, onMisura }: { src: string; className: str
   }, [src, comeImmagine, soloVideo])
   const torna = () => { setSoloVideo(true); setComeImmagine(false) }
   // eslint-disable-next-line @next/next/no-img-element
-  if (comeImmagine) return <img src={src} alt="" className={`video-banner ${className}`} onError={torna}
+  if (comeImmagine) return <img src={src} alt="" className={`video-banner ${className}`} style={style} onError={torna}
     onLoad={e => { const i = e.currentTarget; if (!i.naturalWidth) { torna(); return } if (onMisura) onMisura(i.naturalWidth, i.naturalHeight) }} />
   return (
     <video ref={ref} src={src} autoPlay muted loop playsInline preload="auto" disablePictureInPicture
-      className={`video-banner ${className}`}
+      className={`video-banner ${className}`} style={style}
       onLoadedMetadata={onMisura ? e => { const v = e.currentTarget; if (v.videoWidth) onMisura(v.videoWidth, v.videoHeight) } : undefined} />
   )
 }
@@ -165,7 +165,8 @@ const MEDIA_CLASS: Record<BannerVariant, string> = {
   // impastato. Ora vale anche sul telefono la regola di tutti gli altri formati: mai
   // oltre i propri pixel, al massimo rimpicciolito per stare nella cornice.
   // sul telefono riempie la cornice in larghezza (richiesta di Cirano, 21.10.2026); da sm come prima
-  leaderboard: 'ad-creativo block w-full sm:w-auto max-w-[calc(100%*min(1,var(--ad-sw,1)))] h-auto max-h-full object-contain mx-auto',
+  // max-sm:[aspect-ratio]: sul telefono l'immagine ha gia' la sua altezza mentre si carica (--lb-img, vedi arStile)
+  leaderboard: 'ad-creativo block w-full sm:w-auto max-w-[calc(100%*min(1,var(--ad-sw,1)))] h-auto max-h-full object-contain mx-auto max-sm:[aspect-ratio:var(--lb-img)]',
   square: 'ad-creativo block w-auto h-auto max-w-[calc(100%*min(1,var(--ad-sw,1)))] max-h-[calc(80vh*var(--ad-sh,1))] mx-auto',
   // Banner SOTTO l'articolo (slot "articolo-banner", l'unico che usa "vertical"): rimpicciolito
   // su richiesta di Cirano (02.11.2026). La creativita' verticale (es. caffeonline) riempiva
@@ -263,11 +264,12 @@ function posizioneDi(slot: string): string {
 // Base e altezza scelte nella Mappa banner per ogni spazio (Cirano, 12.11.2026): percentuali rispetto
 // alla misura di partenza, applicate come --ad-sw / --ad-sh ai limiti del creativo (che resta in proporzione).
 type Misura = { l: number; a: number }
-let misurePromessa: Promise<Record<string, Misura>> | null = null
-function leggiMisure(): Promise<Record<string, Misura>> {
+let misurePromessa: Promise<Record<string, Misura> | null> | null = null
+// null = misure non lette (errore o tempo scaduto): la testata tiene quella della build
+function leggiMisure(): Promise<Record<string, Misura> | null> {
   if (!misurePromessa) misurePromessa = Promise.race([
-    fetch(`${ADMIN}/api/pubblico/banner?action=misure`).then(r => (r.ok ? r.json() : null)).then(d => (d?.misure && typeof d.misure === 'object' ? d.misure : {})).catch(() => ({})),
-    new Promise<Record<string, Misura>>(res => setTimeout(() => res({}), 2000)),
+    fetch(`${ADMIN}/api/pubblico/banner?action=misure`).then(r => (r.ok ? r.json() : null)).then(d => (d?.misure && typeof d.misure === 'object' ? d.misure : null)).catch(() => null),
+    new Promise<null>(res => setTimeout(() => res(null), 2000)),
   ])
   return misurePromessa
 }
@@ -316,6 +318,9 @@ export default function BannerSlot({
   ridotto = false,
   piccolo = false,
   nienteHouse = false,
+  riserva = null,
+  misuraRiserva = null,
+  misureNote,
 }: {
   slot: string
   variant?: BannerVariant
@@ -341,8 +346,19 @@ export default function BannerSlot({
   /** niente house banner "La tua pubblicità qui": se non c'è campagna né segnaposto lo spazio resta
    *  vuoto. Si usa nella sidebar dell'articolo, così il verde non copre gli "Articoli correlati" (Cirano, 03.11.2026) */
   nienteHouse?: boolean
+  /** solo testata: misura del creativo piu' probabile, letta a ogni build (scripts/banner-riserva.mjs).
+   *  Lo spazio nasce gia' con quella misura, invisibile, e la pagina non scende quando arriva il banner
+   *  (Core Web Vitals, CLS sopra 0,1 su 1.778 URL, 30.11.2026). null: nessuna campagna, spazio a zero. */
+  riserva?: { w: number; h: number } | null
+  /** solo testata: base e altezza della Mappa banner lette alla build, valide finche' non arrivano quelle vive */
+  misuraRiserva?: Misura | null
+  /** solo testata: proporzione dei creativi senza misura nel nome del file, lette alla build ("L/A") */
+  misureNote?: Record<string, string>
 }) {
   const [banner, setBanner] = useState<Banner | null>(null)
+  // L'ad-server ha dato una risposta vera (anche vuota)? Fino ad allora la testata tiene lo spazio riservato,
+  // anche per tutta la pagina se non risponde affatto.
+  const [risposta, setRisposta] = useState(false)
   // L'ad-server ha risposto? Finche' non risponde lo spazio resta vuoto (invisibile): prima si
   // vedeva per un attimo il segnaposto (es. Afterhours) e poi la campagna vera (Cirano, 23.10.2026).
   // Se l'ad-server non risponde entro 2,5 secondi esce il segnaposto.
@@ -368,11 +384,13 @@ export default function BannerSlot({
   const [misura, setMisura] = useState<Misura | null | undefined>(undefined)
   useEffect(() => {
     let vivo = true
-    leggiMisure().then(t => { if (vivo) setMisura(t[chiaveMisura(slot)] || null) })
+    leggiMisure().then(t => { if (vivo) setMisura(t ? (t[chiaveMisura(slot)] || null) : (misuraRiserva ?? null)) })
     return () => { vivo = false }
   }, [slot])
-  const sw = misura ? Math.max(0.3, Math.min(3, (Number(misura.l) || 100) / 100)) : 1
-  const sh = misura ? Math.max(0.3, Math.min(3, (Number(misura.a) || 100) / 100)) : 1
+  // finche' la misura viva non e' letta vale quella della build (testata), cosi' la pagina nasce gia' con la cornice giusta
+  const misuraUsata = misura === undefined ? misuraRiserva : misura
+  const sw = misuraUsata ? Math.max(0.3, Math.min(3, (Number(misuraUsata.l) || 100) / 100)) : 1
+  const sh = misuraUsata ? Math.max(0.3, Math.min(3, (Number(misuraUsata.a) || 100) / 100)) : 1
 
   // Segnaposto: finché non c'è una campagna vera dal gestionale, lo spazio mostra
   // un creativo reale (dai banner caricati). Scelta DETERMINISTICA dallo slot, così
@@ -397,12 +415,12 @@ export default function BannerSlot({
 
   useEffect(() => {
     if (!vicino || !pronto) return
-    if (senzaPubblicita()) return   // membership a pagamento: nessuna richiesta all'ad-server
+    if (senzaPubblicita()) { setRisposta(true); return }   // membership a pagamento: nessuna richiesta all'ad-server
     let alive = true
     const posizione = posizioneDi(slot)
     // Cambiando pagina (spazi del layout come la testata, che restano montati) il banner
     // della pagina precedente si toglie: quello giusto lo dice l'ad-server per la pagina nuova.
-    if (paginaFetch.current !== pathname) { paginaFetch.current = pathname; setBanner(null); setDeciso(false) }
+    if (paginaFetch.current !== pathname) { paginaFetch.current = pathname; setBanner(null); setDeciso(false); setRisposta(false) }
     const scadenza = setTimeout(() => { if (alive) setDeciso(true) }, 2500)
     // &pagina=: targeting per pagina e banner fissi decisi nel gestionale (Mappa banner)
     bannerSpazio(posizione, pathname, fotoCampagna())
@@ -410,6 +428,9 @@ export default function BannerSlot({
       .then(async (arr: Banner[] | null) => {
         if (!alive) return
         setDeciso(true)
+        // Risposta vera, anche vuota: lo spazio riservato lascia il posto al banner o, senza campagne, si chiude.
+        // null = ne' istantanea ne' ad-server hanno risposto: lo spazio resta (chiuderlo sposterebbe la pagina).
+        if (Array.isArray(arr)) setRisposta(true)
         if (!Array.isArray(arr) || arr.length === 0) return
         // Rotazione a ogni caricamento, secondo la quota (peso) di ogni campagna;
         // se non esce nessuna campagna resta il banner di riempimento.
@@ -541,7 +562,24 @@ export default function BannerSlot({
     : mezzaAltezza ? MEDIA_CLASS[variant].replace('max-h-[calc(80vh*var(--ad-sh,1))]', 'max-h-[calc(80vh*var(--ad-sh,1))] md:max-h-[calc(40vh*var(--ad-sh,1))]')
     : ridotto ? MEDIA_CLASS[variant].replace('max-h-[calc(80vh*var(--ad-sh,1))]', 'max-h-[calc(80vh*var(--ad-sh,1))] md:max-h-[calc(56vh*var(--ad-sh,1))] md:max-w-[min(100%,calc(70%*var(--ad-sw,1)))]')
     : MEDIA_CLASS[variant]
-  if (banner && banner.tipo === 'codice' && banner.codice) {
+  // Testata in attesa della campagna: lo spazio ha gia' la misura del banner piu' probabile (prop riserva)
+  const inRiserva = variant === 'leaderboard' && !!riserva && !banner && !risposta
+  // Proporzione della cornice in testata: quella del creativo mostrato (vedi LEADER_BOX)
+  let arLeader: string | null = null
+  if (variant === 'leaderboard') {
+    const mostrato = banner?.tipo === 'codice' ? null : banner?.imageUrl || (!banner ? placeholder : null)
+    arLeader = inRiserva ? `${riserva!.w}/${riserva!.h}`
+      : proporzioneDaNome(mostrato) || (mostrato && misurata?.src === mostrato ? misurata.ar : null)
+        // creativo senza misura nel nome: quella letta alla build; se manca, lo spazio riservato finche' non si misura
+        || (mostrato && misureNote?.[mostrato]) || (mostrato && riserva ? `${riserva.w}/${riserva.h}` : null)
+  }
+  // Sul telefono l'immagine della testata ha gia' la sua altezza mentre si carica (poi vale quella del file).
+  // Solo sul telefono: da computer la cornice ha gia' la sua misura e l'immagine vuota mostrerebbe la cornice nera.
+  const arStile = arLeader ? { ['--lb-img' as string]: `auto ${arLeader}` } as React.CSSProperties : undefined
+  if (inRiserva) {
+    // Spazio vuoto e invisibile con la stessa cornice del banner: sul telefono alto come il creativo a tutta larghezza
+    content = <div className={mediaClass} style={{ aspectRatio: arLeader! }} />
+  } else if (banner && banner.tipo === 'codice' && banner.codice) {
     // Rete esterna (Google Ads/AdSense, TradeDoubler, Google Ad Manager, affiliati):
     // lo snippet della rete viene reso ed eseguito. Impression/click li conta la
     // rete stessa; niente wrapper link nostro.
@@ -550,12 +588,12 @@ export default function BannerSlot({
     const isVideo = /\.(mp4|webm)(\?|$)/i.test(banner.imageUrl)
     const src = banner.imageUrl
     const media = isVideo
-      ? <VideoBanner src={src} className={mediaClass}
+      ? <VideoBanner src={src} className={mediaClass} style={arStile}
           onMisura={variant === 'leaderboard' ? (w, h) => setMisurata({ src, ar: `${w}/${h}` }) : undefined} />
       // eslint-disable-next-line @next/next/no-img-element
       // File originale, senza passare dal ridimensionatore: la conversione in WebP con perdita
       // impasta testo e bordi netti dei banner (le foto invece ci guadagnano)
-      : <img src={src} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={mediaClass}
+      : <img src={src} alt={banner.cliente || 'Pubblicità'} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={mediaClass} style={arStile}
           onLoad={variant === 'leaderboard' ? e => { const i = e.currentTarget; if (i.naturalWidth) setMisurata({ src, ar: `${i.naturalWidth}/${i.naturalHeight}` }) } : undefined} />
     // Il link va all'inserzionista (clickUrl); il click viene contato con un beacon
     // separato (?action=click&id=): l'endpoint conta e basta, non redirige.
@@ -568,7 +606,7 @@ export default function BannerSlot({
     // Il riempimento porta alla landing page dell'evento (lib/banner-link.ts)
     const img = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={ph} alt={LABEL[lang] || LABEL.it} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={phClass} />
+      <img src={ph} alt={LABEL[lang] || LABEL.it} loading={variant === 'leaderboard' ? 'eager' : 'lazy'} className={phClass} style={arStile} />
     )
     const href = linkSegnaposto(ph)
     content = img
@@ -598,7 +636,7 @@ export default function BannerSlot({
   // si confondevano con i contenuti del sito. Ogni banner immagine (campagna o
   // segnaposto) ha quindi una cornice nera sottile e sopra la scritta "Pubblicità":
   // si vede subito che è pubblicità. Vale anche per il leaderboard in testata.
-  const incorniciato = !!(banner?.imageUrl || (!banner && placeholder))
+  const incorniciato = !!(banner?.imageUrl || (!banner && placeholder) || inRiserva)
   // Stile 20 Minuten (22.10.2026): niente piu' riquadro grigio con bordo spesso. La scritta sta
   // sopra fra due filetti lunghi quanto lo spazio e il creativo ha solo una cornice nera sottile
   // (.ad-creativo, globals.css). Lo spazio prende tutta la larghezza e il creativo sta al centro
@@ -608,21 +646,19 @@ export default function BannerSlot({
   const boxClass = ''
   const fascia = incorniciato ? (label === 'lato' ? ' ad-fondo px-3 pb-1 sm:p-0' : ' ad-fondo p-3 sm:p-0') : ''
 
-  // Proporzione della cornice in testata sul telefono: quella del creativo mostrato (vedi LEADER_BOX).
+  // Misure della cornice in testata dalla proporzione arLeader (sopra): la stessa per il banner e per lo
+  // spazio riservato, cosi' quando arriva la campagna la cornice non cambia.
   let leaderStyle: React.CSSProperties | undefined
-  if (variant === 'leaderboard') {
-    const mostrato = banner?.tipo === 'codice' ? null : banner?.imageUrl || (!banner ? placeholder : null)
-    const ar = proporzioneDaNome(mostrato) || (mostrato && misurata?.src === mostrato ? misurata.ar : null)
-    if (ar) {
-      const [w, h] = ar.split('/').map(Number)
-      // 970x250 = 3,9; i 1000x220 (4,5) restano a 160. Mai piu' alta del banner stesso: un Leaderboard
-      // 728x90 sta in una fascia alta 90, non 160 con il grigio sopra e sotto (Cirano, 23.10.2026)
-      const tetto = w && h && w / h < 4.2 ? 250 : 160
-      const alto = `${Math.round((h && h < tetto ? h : tetto) * sh)}px`
-      // larghezza del creativo a quell'altezza: la cornice si stringe attorno al banner (21.10.2026)
-      const largo = w && h ? `${Math.round(parseInt(alto) * w / h)}px` : '100%'
-      leaderStyle = { ['--lb-ar' as string]: ar, ['--lb-h' as string]: alto, ['--lb-w' as string]: largo } as React.CSSProperties
-    }
+  if (arLeader) {
+    const ar = arLeader
+    const [w, h] = ar.split('/').map(Number)
+    // 970x250 = 3,9; i 1000x220 (4,5) restano a 160. Mai piu' alta del banner stesso: un Leaderboard
+    // 728x90 sta in una fascia alta 90, non 160 con il grigio sopra e sotto (Cirano, 23.10.2026)
+    const tetto = w && h && w / h < 4.2 ? 250 : 160
+    const alto = `${Math.round((h && h < tetto ? h : tetto) * sh)}px`
+    // larghezza del creativo a quell'altezza: la cornice si stringe attorno al banner (21.10.2026)
+    const largo = w && h ? `${Math.round(parseInt(alto) * w / h)}px` : '100%'
+    leaderStyle = { ['--lb-ar' as string]: ar, ['--lb-h' as string]: alto, ['--lb-w' as string]: largo } as React.CSSProperties
   }
 
   const interno = (
@@ -660,13 +696,13 @@ export default function BannerSlot({
 
   if (paginaSenzaPubblicita(pathname)) return null
   return (
-    <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}
-      style={altezzaMax || misura ? {
+    <div ref={ref} data-banner-slot={slot} data-banner-variant={variant} data-banner-tipo={inRiserva ? 'riserva' : banner?.tipo === 'codice' ? 'codice' : banner?.imageUrl ? 'campagna' : placeholder ? 'segnaposto' : 'vuoto'} className={`w-full ${className}`}
+      style={altezzaMax || misuraUsata ? {
         ...(altezzaMax ? { ['--ad-hmax' as string]: `${altezzaMax}px` } : {}),
-        ...(misura ? { ['--ad-sw' as string]: String(sw), ['--ad-sh' as string]: String(sh) } : {}),
+        ...(misuraUsata ? { ['--ad-sw' as string]: String(sw), ['--ad-sh' as string]: String(sh) } : {}),
       } as React.CSSProperties : undefined}>
       {/* in attesa dell'ad-server (e della misura dello spazio): lo spazio c'e' ma non si vede niente */}
-      {(!banner && !deciso) || misura === undefined ? <div style={{ visibility: 'hidden' }} aria-hidden="true">{box}</div> : box}
+      {inRiserva || (!banner && !deciso) || misura === undefined ? <div style={{ visibility: 'hidden' }} aria-hidden="true">{box}</div> : box}
     </div>
   )
 }

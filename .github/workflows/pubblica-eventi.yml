@@ -86,6 +86,7 @@ jobs:
           node scripts/build-traduzioni.mjs
           node scripts/build-search-index.mjs || echo "::warning::indice di ricerca non rigenerato, proseguo"
           node scripts/link-brevi.mjs
+          node scripts/banner-riserva.mjs
           npx next build --debug-build-paths "app/page.tsx,app/de/page.tsx,app/fr/page.tsx,app/en/page.tsx,app/eventi/page.tsx,app/eventi/[slug]/page.tsx,app/eventi/archivio/page.tsx,app/eventi/citta/[slug]/page.tsx,app/eventi/categoria/[slug]/page.tsx,app/eventi/paese/[slug]/page.tsx,app/de/eventi/page.tsx,app/de/eventi/[slug]/page.tsx,app/de/eventi/archivio/page.tsx,app/de/eventi/citta/[slug]/page.tsx,app/de/eventi/categoria/[slug]/page.tsx,app/de/eventi/paese/[slug]/page.tsx,app/fr/eventi/page.tsx,app/fr/eventi/[slug]/page.tsx,app/fr/eventi/archivio/page.tsx,app/fr/eventi/citta/[slug]/page.tsx,app/fr/eventi/categoria/[slug]/page.tsx,app/fr/eventi/paese/[slug]/page.tsx,app/en/eventi/page.tsx,app/en/eventi/[slug]/page.tsx,app/en/eventi/archivio/page.tsx,app/en/eventi/citta/[slug]/page.tsx,app/en/eventi/categoria/[slug]/page.tsx,app/en/eventi/paese/[slug]/page.tsx,app/artisti/page.tsx,app/artisti/[slug]/page.tsx,app/de/artisti/page.tsx,app/de/artisti/[slug]/page.tsx,app/fr/artisti/page.tsx,app/fr/artisti/[slug]/page.tsx,app/en/artisti/page.tsx,app/en/artisti/[slug]/page.tsx,app/sitemap.ts"
           node scripts/lang-html.mjs
           test -f out/eventi.html || { echo "::error::out/eventi.html non generato"; exit 1; }

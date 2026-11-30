@@ -55,6 +55,7 @@ export function daControllare(): boolean {
 export function segnaPagante(attivo: boolean, fino?: string | null, pubblicita?: boolean) {
   try {
     const d = document.documentElement
+    const prima = d.getAttribute('data-pagante')
     if (attivo) {
       // senza scadenza (attivata a mano): vale fino al prossimo controllo, con margine
       const f = fino ? new Date(fino).getTime() : Date.now() + 7 * 864e5
@@ -64,7 +65,10 @@ export function segnaPagante(attivo: boolean, fino?: string | null, pubblicita?:
       localStorage.setItem(CHIAVE, JSON.stringify({ fino: 0, controllo: Date.now(), pub: false }))
       d.removeAttribute('data-pagante')
     }
-    window.dispatchEvent(new Event('membro-pagante'))
+    // Solo se lo stato cambia davvero: l'evento fa ripescare tutti gli spazi banner, e il controllo periodico
+    // (AccountMenu, ogni 10 minuti) cambiava il banner appena mostrato, con la pagina che si spostava e due
+    // impressioni contate per la stessa visita (30.11.2026)
+    if (d.getAttribute('data-pagante') !== prima) window.dispatchEvent(new Event('membro-pagante'))
   } catch { /* storage non disponibile */ }
 }
 
