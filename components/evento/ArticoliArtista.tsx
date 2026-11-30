@@ -8,6 +8,7 @@ import { TE } from '@/lib/eventi-i18n'
 const WWW = 'https://www.tuttoitalia.ch'
 
 export type ArticoloScheda = {
+  /** Articolo nella lingua della pagina: la traduzione se c'e', altrimenti l'italiano (articoliInLingua, 30.11.2026). */
   slug: string
   title: string
   /** Data gia' scritta ("22 aprile 2026"). */

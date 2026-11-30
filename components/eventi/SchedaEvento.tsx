@@ -3,7 +3,7 @@ import { ISO_PAESE } from '@/lib/bandiere'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import {
-  tuttiEventi, eventiConArchivio, eventoBySlug, eventiCorrelati, testoPiano, eventoOgImage, eventoInLingua, type Evento,
+  tuttiEventi, eventiConArchivio, eventoBySlug, eventiCorrelati, testoPiano, eventoOgImage, eventoInLingua, schedaTradotta, type Evento,
 } from '@/lib/eventi'
 import { fmtData } from '@/lib/content'
 import type { Lang } from '@/lib/i18n'
@@ -14,7 +14,7 @@ import {
 import { TA } from '@/components/artisti/testi-artisti'
 import BannerSlot from '@/components/BannerSlot'
 import AltriEventi from '@/components/evento/AltriEventi'
-import { datiArtista, type DatiArtista, type StatoDataTour } from '@/lib/artista-evento'
+import { datiArtista, articoliInLingua, type DatiArtista, type StatoDataTour } from '@/lib/artista-evento'
 import { fotoScheda, partiData } from '@/lib/evento-vista'
 import TestataEvento from '@/components/evento/TestataEvento'
 import { fraseRisposta } from '@/lib/frase-evento'
@@ -51,9 +51,9 @@ import { concorsoInLingua } from '@/lib/concorsi-lingua'
 // /fr/eventi/<slug>, /en/eventi/<slug>. Le rotte in app/ sono solo il punto d'ingresso:
 // tutto il resto sta qui, cosi' le quattro lingue restano la stessa pagina.
 
-// Le schede d'archivio "brevi" (solo titolo, data e locandina, noindex: 940 su 1009) esistono solo in
-// italiano: tradotte sarebbero tremila pagine vuote in piu' da costruire e caricare.
-export const schedaTradotta = (e: Evento) => !e.breve
+// Le schede d'archivio "brevi" esistono solo in italiano: la regola (schedaTradotta) sta in lib/eventi.ts dal
+// 30.11.2026, perche' la usano anche le pagine che linkano una scheda. Resta esportata anche da qui.
+export { schedaTradotta }
 
 export function paramsSchedaEvento(lang: Lang = 'it') {
   const ok = (e: Evento) => lang === 'it' || schedaTradotta(e)
@@ -349,6 +349,10 @@ const declassaH1 = (html: string) => html
   // link scritti senza https:// («www.tuttoitalia.ch/news/...»): il browser li leggeva come indirizzi relativi,
   // /eventi/www.tuttoitalia.ch/news/..., e Google li trovava in 404 (Search Console, 16.11.2026)
   .replace(/href=(["'])www\./gi, 'href=$1https://www.')
+  // link interni con http:// o con la barra finale (.../news/<slug>/): rispondono 301 verso https e verso
+  // l'indirizzo senza barra (public/.htaccess, regole 1a e 2). 17 nei testi degli eventi, 30.11.2026
+  .replace(/href=(["'])http:\/\/www\.tuttoitalia\.ch/gi, 'href=$1https://www.tuttoitalia.ch')
+  .replace(/href=(["'])(https:\/\/www\.tuttoitalia\.ch\/[^"'?#\s]+?)\/+(?=["'?#])/gi, 'href=$1$2')
 
 const TITOLO_GALLERIA: Record<Lang, string> = { it: 'Galleria fotografica', de: 'Fotogalerie', fr: 'Galerie photos', en: 'Photo gallery' }
 const FOTO: Record<Lang, string> = { it: 'foto', de: 'Fotos', fr: 'photos', en: 'photos' }
@@ -393,7 +397,8 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
     ? (oggi ? `${oggi.giorno} ${oggi.nomeMese} ${oggi.anno}` : '')
     : dataEv(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }), lang)
 
-  const articoli = (d?.articoli ?? []).map(a => ({
+  // nelle schede tradotte la traduzione dell'articolo, se c'e' (prima tutti i link andavano all'italiano, 30.11.2026)
+  const articoli = articoliInLingua(d?.articoli ?? [], lang).map(a => ({
     slug: a.slug, title: a.title, thumb: a.thumb || a.image || null,
     data: dataL(a.date, lang),
     // "Eventi (Italiano)" -> "Eventi": il suffisso lingua della rubrica non serve qui
@@ -535,7 +540,7 @@ export default function SchedaEvento({ slug, lang = 'it' }: { slug: string; lang
           </p>
         )}
         {d && d.passati.length > 0 && (
-          <DatePassate nome={d.nome} eventi={d.passati.filter(x => lang === 'it' || !x.breve).slice(0, 12).map(x => eventoInLingua(x, lang))} lang={lang} />
+          <DatePassate nome={d.nome} eventi={d.passati.filter(x => lang === 'it' || schedaTradotta(x)).slice(0, 12).map(x => eventoInLingua(x, lang))} lang={lang} />
         )}
         {d && articoli.length > 0 && (
           <div id="articoli" className={SCROLL}>

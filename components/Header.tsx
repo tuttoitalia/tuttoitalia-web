@@ -3,7 +3,7 @@
 import LinkCasa from './LinkCasa'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
-import { NAV, UI, HOME_HREF, LETTERE, type Lang } from '@/lib/i18n'
+import { NAV, UI, HOME_HREF, HOME_LINK, LETTERE, type Lang } from '@/lib/i18n'
 import { usePageLang } from '@/lib/usePageLang'
 import { urlInLingua } from '@/lib/urlLingua'
 import ThemeToggle from './ThemeToggle'
@@ -183,7 +183,7 @@ export default function Header() {
       {pillola && (
         <div className="pointer-events-auto px-6 pt-2.5 pb-2">
           <div className="mx-auto max-w-[1400px] h-[50px] flex items-center gap-4 pl-[18px] pr-[7px] rounded-full bg-card/[.86] backdrop-blur-xl backdrop-saturate-150 border border-white/70 dark:border-white/10 shadow-[0_8px_28px_rgba(0,0,0,.18)]">
-            <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex-none flex items-center select-none" aria-label="tuttoItalia.ch: home">
+            <LinkCasa href={HOME_LINK[lang]} esterno={isEventi} className="flex-none flex items-center select-none" aria-label="tuttoItalia.ch: home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo.svg" alt="tuttoItalia.ch" className="h-[23px] w-auto block dark:hidden" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -259,7 +259,8 @@ export default function Header() {
       <div className={`container-tt ${pillola ? 'hidden' : ''}`}>
         {/* Riga logo + controlli (come il sito storico). Si compatta allo scroll. */}
         <div className={`flex items-center sm:items-end justify-between gap-3 transition-all duration-200 ${compact ? 'pt-1.5 pb-1' : 'pt-3 pb-2'}`}>
-          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi} className="flex items-center select-none -translate-y-[3px] sm:translate-y-0" aria-label="tuttoItalia.ch: home">
+          {/* home senza barra finale (HOME_LINK): sulle pagine eventi l'ancora e' assoluta e /de/ faceva un 301 (30.11.2026) */}
+          <LinkCasa href={HOME_LINK[lang]} esterno={isEventi} className="flex items-center select-none -translate-y-[3px] sm:translate-y-0" aria-label="tuttoItalia.ch: home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {/* Sul sottosito eventi il logo e' piccolo come sul calendario di
                 riferimento: li' la testata e' una barra sottile e si vedono
@@ -342,7 +343,7 @@ export default function Header() {
             la classe voce-menu e rimettere "font-cooper font-medium text-[15px] leading-[30px]
             text-ink mr-[17px] hover:text-primary". */}
         <nav className={`menu-segmenti hidden lg:flex items-center flex-wrap transition-all duration-200 ${compact ? 'mb-1' : 'mb-2'}`}>
-          <LinkCasa href={HOME_HREF[lang]} esterno={isEventi}
+          <LinkCasa href={HOME_LINK[lang]} esterno={isEventi}
             className={`voce-menu ${pathname === HOME_HREF[lang] || pathname === HOME_HREF[lang].replace(/\/$/, '') ? 'voce-menu-attiva' : ''}`}>{t.home}</LinkCasa>
           {nav.map(r => {
             const href = r.href ?? `/rubrica/${r.slug}`

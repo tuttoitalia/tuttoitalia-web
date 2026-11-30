@@ -9,8 +9,7 @@ import { notFound } from 'next/navigation'
 import type { Lang } from '@/lib/i18n'
 import { pagineGallerieLingua, paginaGalleria, gallerieDelFotografo } from '@/lib/foto'
 import { tagConPagina } from '@/lib/content'
-import { eventiConArchivio } from '@/lib/eventi'
-import { eventoPathL } from '@/lib/eventi-i18n'
+import { eventiConArchivio, schedaPathL } from '@/lib/eventi'
 import { imgW, imgProps } from '@/lib/img'
 import { nomeCitta } from '@/lib/eventi-i18n'
 import GrigliaFoto from '@/components/gallerie/GrigliaFoto'
@@ -158,7 +157,8 @@ export default function PaginaGalleria({ lang, slug }: { lang: Lang; slug: strin
             </Link>
           )}
           {ev && (
-            <Link href={eventoPathL(ev.slug, lang)} className="group flex gap-4 rounded-2xl border border-line bg-card p-4 hover:border-ink transition-colors">
+            // scheda breve: esiste solo in italiano, il link va li' senza passare dal 301 (30.11.2026)
+            <Link href={schedaPathL(ev, lang)} className="group flex gap-4 rounded-2xl border border-line bg-card p-4 hover:border-ink transition-colors">
               {ev.image && /* eslint-disable-next-line @next/next/no-img-element */
                 <img {...imgProps(ev.image, '120px', [240])} alt="" loading="lazy" className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl object-cover flex-none bg-line/50" />}
               <div className="min-w-0">

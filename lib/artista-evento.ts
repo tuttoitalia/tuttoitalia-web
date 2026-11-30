@@ -1,7 +1,8 @@
 import fs from 'fs'
 import path from 'path'
 import { tuttiEventi, eventiConArchivio, type Evento } from './eventi'
-import { tuttiArticoli, tagBySlug, aliasTag, type Articolo } from './content'
+import { tuttiArticoli, tagBySlug, aliasTag, traduzioniDi, articoloBySlug, type Articolo } from './content'
+import type { Lang } from './i18n'
 import { slugTag } from './tag-artista'
 import { chiaveData, normalizzaCitta } from './tour-chiave'
 import { nomeArtistaDaTitolo, eSpettacoloOmaggio, normNome, contieneFrase, nomeDiUnaParola } from './artista-nome'
@@ -262,6 +263,26 @@ function soggettiDaNome(nome: string, alias: string[]): { norm: string; unaParol
     if (duo.length === 2 && duo.every(p => normNome(p).split(' ').length >= 2)) duo.forEach(p => grafie.add(normNome(p)))
   }
   return [...grafie].map(norm => ({ norm, unaParola: nomeDiUnaParola(norm) }))
+}
+
+/**
+ * Gli articoli sull'artista nella lingua della pagina: al posto di ogni articolo italiano la sua traduzione
+ * (content/traduzioni.json, la stessa degli hreflang), se e' sul sito; altrimenti resta l'italiano.
+ * Fino al 30.11.2026 le pagine artista e le schede evento tradotte linkavano solo gli articoli italiani, anche
+ * quando la traduzione c'era: circa 3.100 link interni che non arrivavano mai alle traduzioni.
+ * Stesso numero di card e stesso ordine: una traduzione gia' usata non si ripete, una senza foto prende quella
+ * dell'originale.
+ */
+export function articoliInLingua(articoli: Articolo[], lang: Lang): Articolo[] {
+  if (lang === 'it') return articoli
+  const usati = new Set<string>()
+  return articoli.map(a => {
+    const s = traduzioniDi(a.slug)?.[lang]
+    const t = s && !usati.has(s) ? articoloBySlug(s) : undefined
+    if (!t || t.lang !== lang) return a
+    usati.add(t.slug)
+    return t.thumb || t.image ? t : { ...t, thumb: a.thumb, image: a.image }
+  })
 }
 
 const _cacheArticoli = new Map<string, ArticoloIx[]>()

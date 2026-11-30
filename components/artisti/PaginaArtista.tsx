@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import type { Lang } from '@/lib/i18n'
 import { fmtData } from '@/lib/content'
-import { eventoInLingua, EVENTI_BASE } from '@/lib/eventi'
-import { schedaArtista, slugArtisti, datePassateTour, type SchedaArtista } from '@/lib/artista-evento'
+import { eventoInLingua, schedaTradotta, EVENTI_BASE } from '@/lib/eventi'
+import { schedaArtista, slugArtisti, datePassateTour, articoliInLingua, type SchedaArtista } from '@/lib/artista-evento'
 import { slugTappa } from '@/lib/tappe'
 import {
   TE, OG_LOCALE, alternatesArtisti, artistiPathL, artistiUrlL, eventiPathL, eventiUrlL, dataEv, nomeCittaFiltro,
@@ -70,10 +70,11 @@ export default function PaginaArtista({ slug, lang = 'it' }: { slug: string; lan
   let passateTour: ReturnType<typeof datePassateTour> = []
   try { passateTour = datePassateTour(a.slug).slice(0, 30) } catch { passateTour = [] }
   // le schede d'archivio "brevi" esistono solo in italiano
-  const passati = a.passati.filter(e => lang === 'it' || !e.breve).slice(0, 8).map(e => eventoInLingua(e, lang))
+  const passati = a.passati.filter(e => lang === 'it' || schedaTradotta(e)).slice(0, 8).map(e => eventoInLingua(e, lang))
   const eventi = a.eventi.map(e => eventoInLingua(e, lang))
   const svizzera = a.date.find(r => r.paese === 'Svizzera' && r.stato !== 'annullata')
-  const articoli = a.articoli.map(x => ({
+  // nelle pagine tradotte la traduzione dell'articolo, se c'e' (prima tutti i link andavano all'italiano, 30.11.2026)
+  const articoli = articoliInLingua(a.articoli, lang).map(x => ({
     slug: x.slug, title: x.title, thumb: x.thumb || x.image || null, data: dataL(x.date, lang),
     rubrica: (x.category_name || '').replace(/\s*\([^)]*\)\s*$/, '').trim(),
   }))
