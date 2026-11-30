@@ -145,6 +145,40 @@ export function vincitoriMostrabili(v: VincitorePubblico[] | null | undefined): 
   return out
 }
 
+// «Partecipante» e' il segnaposto di Base44 per un vincitore di cui non si e' conservato il nome: 160 volte in 60 concorsi
+// dell'archivio (30.11.2026). E' un vincitore vero, quindi resta nei conteggi («9 vincitori estratti», totali dell'archivio),
+// ma non si scrive come se fosse un nome: nelle pagine tedesche, francesi e inglesi era una parola italiana con la «P» nel tondo.
+const SEGNAPOSTO_VINCITORE = /^partecipante$/i
+export const eSegnapostoVincitore = (nome: string): boolean => SEGNAPOSTO_VINCITORE.test(nome.trim())
+
+/** I vincitori da scrivere per nome e quanti sono quelli senza nome (i segnaposto «Partecipante»). */
+export function vincitoriConNome(v: VincitorePubblico[] | null | undefined): { nomi: { nome: string; premio: string }[]; senzaNome: number } {
+  const tutti = vincitoriMostrabili(v)
+  const nomi = tutti.filter(x => !eSegnapostoVincitore(x.nome))
+  return { nomi, senzaNome: tutti.length - nomi.length }
+}
+
+// ── Luogo del concorso ─────────────────────────────────────────────────────────
+
+/** Testo per confrontare le parti di un luogo: minuscolo, senza accenti, solo lettere e cifre («Théâtre du Léman» = «theatre du leman»). */
+const chiaveLuogo = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/**
+ * Sala e luogo in parti, senza ripetizioni (30.11.2026). Il luogo importato da Base44 contiene gia' la sala («Kongresshaus, Zurigo»
+ * con sala «Kongresshaus»): unendo i due campi 90 concorsi mostravano «Théâtre du Léman, Théâtre du Léman, Ginevra». Ogni testo
+ * si divide alle virgole; una parte uguale a una gia' presa, o contenuta per parole intere in un'altra piu' lunga («KKL» dentro
+ * «Konzertsaal KKL»), si toglie. L'ordine resta quello dei testi: prima la sala, poi il luogo.
+ */
+export function partiLuogo(...testi: (string | null | undefined)[]): string[] {
+  const parti = testi.flatMap(t => (t || '').split(',')).map(p => p.trim()).filter(Boolean)
+  const chiavi = parti.map(chiaveLuogo)
+  return parti.filter((_, i) => {
+    const k = chiavi[i]
+    if (!k || chiavi.indexOf(k) < i) return false
+    return !chiavi.some(altra => altra !== k && ` ${altra} `.includes(` ${k} `))
+  })
+}
+
 // ── Orari "fra poco" (pausa fra due iscrizioni, quiz bloccato) ─────────────────
 
 const OGGI: Record<LangConc, string> = { it: 'oggi', de: 'heute', fr: "aujourd'hui", en: 'today' }

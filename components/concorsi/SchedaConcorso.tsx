@@ -12,10 +12,10 @@ import { concorsoInLingua } from '@/lib/concorsi-lingua'
 import { testoPiano } from '@/lib/eventi'
 import { ldJson } from '@/lib/schema'
 import { INTERVALLO_ISCRIZIONI_MINUTI, type ConcorsoPubblico } from './tipi'
-import { etichettaPremio, etichettaOrdine, fmtData, fmtDataEvento, fmtDataOra, vincitoriMostrabili, type LangConc } from './formato'
+import { etichettaPremio, etichettaOrdine, fmtData, fmtDataEvento, fmtDataOra, partiZurigo, vincitoriMostrabili, type LangConc } from './formato'
 import { TP, SITO, percorsoConc, alternateConc, LOCALE_OG } from './lingua'
 import ImmagineConcorso from './ImmagineConcorso'
-import { CardAttuale, doveQuando } from './CardConcorso'
+import { CardAttuale, doveQuando, luogoInLingua } from './CardConcorso'
 import { BadgeFase } from './BadgeFase'
 import { BadgeFaseLive, AncoraPartecipa } from './TestataLive'
 import SoloSeInCorso, { SoloSeRiaperto } from './StatoLive'
@@ -54,8 +54,8 @@ function descrizione(c: ConcorsoPubblico, fase: FaseConcorso, lang: LangConc): s
   const estr = fmtData(c.data_estrazione, lang)
   const entro160 = (s: string) => (s.length > 160 ? s.slice(0, 159).replace(/\s+\S*$/, '') + '…' : s)
   if (fase === 'estratto') {
-    // dove e quando, se si sa: per le voci dell'archivio e' quello che distingue una pagina dall'altra
-    const dove = [c.luogo, fmtDataEvento(c.data_evento, lang)].filter(Boolean).join(', ')
+    // dove e quando, se si sa: per le voci dell'archivio e' quello che distingue una pagina dall'altra (citta' nella lingua, 30.11.2026)
+    const dove = [luogoInLingua(lang, c.luogo), fmtDataEvento(c.data_evento, lang)].filter(Boolean).join(', ')
     return entro160(t.seoConcluso(c.titolo, dove))
   }
   // chiuso (o pubblicato ma scaduto): niente "partecipa gratis" nello snippet di una pagina dove non si puo' piu' partecipare
@@ -69,17 +69,22 @@ const immagineSocial = (c: ConcorsoPubblico, immagineEvento: string | null): str
   return u ? (u.startsWith('/') ? `${SITO}${u}` : u) : null
 }
 
-/** Titolo per i motori nella lingua: come titoloPagina (data in piu' per i titoli doppi) ma con il titolo tradotto. */
+/** Titolo per i motori nella lingua: titoloPagina (omonimi distinti con data, citta' e premio) con i testi tradotti. */
 // Search Console, 29.10.2026: le quattro versioni di un concorso avevano lo stesso <title> («Il Volo») e Google
 // ne teneva una sola («ha scelto una pagina canonica diversa»). La parola della lingua davanti le distingue.
+// Dal 30.11.2026 anche davanti ai titoli SEO scritti a mano: «Nek», «Ligabue», «Eros Ramazzotti», «Marco Mengoni» e «La Grazia»
+// erano uguali nelle 4 lingue. Non serve se il titolo dice gia' che e' un concorso («Concorso Laura Pausini a Ginevra»,
+// «Gewinne Tickets für Angelo Branduardi», «Tuttoitalia-Wettbewerb»): «Gewinnspiel Gewinne Tickets» non si legge.
 const PAROLA_CONCORSO: Record<LangConc, string> = { it: 'Concorso', de: 'Gewinnspiel', fr: 'Concours', en: 'Contest' }
+const DICE_CONCORSO: Record<LangConc, RegExp> = {
+  it: /^vinc(i|ete|ere)\b|concors[oi]/i,
+  de: /^gewinne[nt]?\b|gewinnspiel|wettbewerb|verlosung/i,
+  fr: /^gagne[rz]?\b|concours/i,
+  en: /^win\b|contest|competition|giveaway/i,
+}
 function titoloInLingua(it: ConcorsoPubblico, c: ConcorsoPubblico, lang: LangConc): string {
-  // un seo_title uguale al titolo (import da Base44: «Il Volo») non e' una scelta della redazione
-  if (c.seo_title && c.seo_title.trim().toLowerCase() !== c.titolo.trim().toLowerCase()) return c.seo_title
-  const base = titoloPagina({ ...it, seo_title: null }, lang)
-  const t = base === it.titolo ? c.titolo : base.replace(it.titolo, c.titolo)
-  const parola = PAROLA_CONCORSO[lang]
-  return t.toLowerCase().includes(parola.toLowerCase()) ? t : `${parola} ${t}`
+  const t = titoloPagina(it, lang, c)
+  return DICE_CONCORSO[lang].test(t) ? t : `${PAROLA_CONCORSO[lang]} ${t}`
 }
 
 export function metadataSchedaConcorso(slug: string, lang: LangConc): Metadata {
@@ -103,6 +108,14 @@ export function metadataSchedaConcorso(slug: string, lang: LangConc): Metadata {
     },
     twitter: { card: 'summary_large_image', title: titolo, description: descr, images: [img || '/og/tuttoitalia.png'] },
   }
+}
+
+// Pagine d'archivio (concorsi datati): l'anno accanto al titolo (Search Console, 30.11.2026: 133 h1 uguali per lingua, nove
+// «Gianna Nannini» e otto «Nek»). Anno dell'evento, altrimenti dell'estrazione; niente se il titolo ha gia' un anno.
+function annoArchivio(it: ConcorsoPubblico, titolo: string): string {
+  if (!it.datato || /\b(19|20)\d{2}\b/.test(titolo)) return ''
+  const anno = /^(\d{4})-\d{2}-\d{2}/.exec(it.data_evento || '')?.[1] || partiZurigo(it.data_estrazione)?.y
+  return anno ? String(anno) : ''
 }
 
 // Il titolo della pagina e' l'unico h1: un h1 dentro il testo scritto nel gestionale diventa h2.
@@ -183,6 +196,7 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
   const PT = PREMIO_T[lang]
   const sfondo = c.immagine_url || evento?.immagine || null
   const totVincitori = c.premi.reduce((s, p) => s + (p.vincitori || 1), 0)
+  const anno = annoArchivio(it, c.titolo)
 
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -218,7 +232,9 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
           </div>
           <div className="min-w-0">
             <p className="font-cooper text-[14px] font-bold uppercase tracking-[.14em] text-[#8a6400] dark:text-[#f2c84b]">★ {PT.kicker}</p>
-            <h1 className="mt-2.5 font-cooper text-[38px] font-bold uppercase leading-[.92] text-ink sm:text-[60px]">{c.titolo}</h1>
+            <h1 className="mt-2.5 font-cooper text-[38px] font-bold uppercase leading-[.92] text-ink sm:text-[60px]">
+              {c.titolo}{anno && <> <span className="text-[#8a6400] dark:text-[#f2c84b]">{anno}</span></>}
+            </h1>
             {(premio || totVincitori > 0) && (
               <p className="mt-4 inline-flex rounded-full bg-gradient-to-br from-[#f2c84b] to-[#c98f0e] px-4 py-2 font-cooper text-[19px] font-bold leading-none text-[#241800]">
                 ★ {[premio, totVincitori > 0 ? PT.vincitori(totVincitori) : ''].filter(Boolean).join(' · ')}
@@ -347,8 +363,10 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
         </SoloSeRiaperto>
       )}
 
-      {/* ===== Termini e condizioni (anche senza JavaScript); un concorso datato non ha iscrizioni, quindi niente termini ===== */}
-      {termini && !c.datato && (
+      {/* ===== Termini e condizioni (anche senza JavaScript): solo dove c'e' il modulo per iscriversi. Search Console, 30.11.2026:
+          i 4.100 caratteri del regolamento, uguali per tutti, restavano anche nei concorsi conclusi e le loro pagine italiane si
+          somigliavano fino a 0,88. In un concorso finito non ci si iscrive piu' e il regolamento non serve. ===== */}
+      {termini && conModulo && (
         <section id="termini" aria-label={t.terminiCondizioni} className="mt-4 scroll-mt-24">
           {lang === 'it' ? (
             <details className="rounded-[14px] border border-line bg-card">

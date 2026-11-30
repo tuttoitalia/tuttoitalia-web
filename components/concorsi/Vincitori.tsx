@@ -1,6 +1,15 @@
 import type { ConcorsoPubblico } from './tipi'
-import { vincitoriMostrabili, type LangConc } from './formato'
+import { vincitoriConNome, type LangConc } from './formato'
 import { TP } from './lingua'
+
+// I vincitori rimasti senza nome nell'archivio di Base44 (segnaposto «Partecipante», 30.11.2026) non si scrivono uno per uno:
+// dopo i nomi veri una riga sola. Senza nessun nome vero resta il fatto che l'estrazione c'e' stata.
+const ALTRI: Record<LangConc, (n: number) => string> = {
+  it: n => (n === 1 ? 'e un altro vincitore' : `e altri ${n} vincitori`),
+  de: n => (n === 1 ? 'und ein weiterer Gewinner' : `und ${n} weitere Gewinner`),
+  fr: n => (n === 1 ? 'et un autre gagnant' : `et ${n} autres gagnants`),
+  en: n => (n === 1 ? 'and one more winner' : `and ${n} more winners`),
+}
 
 /**
  * Vincitori di un concorso: solo nome e iniziale del cognome ("Laura F."), con il premio. Mai email,
@@ -9,7 +18,8 @@ import { TP } from './lingua'
  */
 export default function Vincitori({ c, estratto, lang = 'it', compatto = false }: { c: ConcorsoPubblico; estratto: boolean; lang?: LangConc; compatto?: boolean }) {
   const t = TP[lang]
-  const lista = vincitoriMostrabili(c.vincitori_pubblici)
+  const { nomi: lista, senzaNome } = vincitoriConNome(c.vincitori_pubblici)
+  const senzaLista = senzaNome > 0 ? t.estrazioneFatta : estratto ? t.estrattoSenzaLista : t.vincitoriDopo
   // Dentro il riquadro «Premi e vincitori» della pagina concorso: pillole con l'iniziale (23.10.2026)
   if (compatto) {
     return lista.length > 0 ? (
@@ -21,11 +31,12 @@ export default function Vincitori({ c, estratto, lang = 'it', compatto = false }
               <span className="font-cooper text-[18px] font-bold leading-none text-ink">{v.nome}</span>
             </li>
           ))}
+          {senzaNome > 0 && <li className="inline-flex items-center py-1.5 font-sans text-[15px] leading-none text-corpo">{ALTRI[lang](senzaNome)}</li>}
         </ul>
         <p className="mt-2.5 font-sans text-[12.5px] leading-5 text-meta">{t.privacy}</p>
       </div>
     ) : (
-      <p className="mt-3 font-sans text-[15px] leading-6 text-corpo">{estratto ? t.estrattoSenzaLista : t.vincitoriDopo}</p>
+      <p className="mt-3 font-sans text-[15px] leading-6 text-corpo">{senzaLista}</p>
     )
   }
   return (
@@ -41,11 +52,12 @@ export default function Vincitori({ c, estratto, lang = 'it', compatto = false }
               </li>
             ))}
           </ul>
+          {senzaNome > 0 && <p className="mt-3 font-sans text-[15px] leading-6 text-corpo">{ALTRI[lang](senzaNome)}</p>}
           <p className="mt-3 font-sans text-[13px] leading-5 text-meta">{t.privacy}</p>
         </>
       ) : (
         <p className="font-sans text-[16px] leading-6 text-corpo">
-          {estratto ? t.estrattoSenzaLista : t.vincitoriDopo}
+          {senzaLista}
         </p>
       )}
     </section>
