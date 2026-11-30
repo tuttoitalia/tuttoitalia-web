@@ -52,7 +52,10 @@ estrai_elenco() {
   split -l "$n" "$elenco" "$tmp/p."
   local pids=()
   for p in "$tmp"/p.*; do
-    php "$(dirname "$0")/deploy-estrai-parte.php" "$zip" "$p" "$SITO" &
+    # Priorita' bassa: durante l'estrazione le pagine servite da PHP (tag e articoli mancanti, pagina-persa.php)
+    # rispondevano 503 e Search Console le contava fra gli errori del server (30.11.2026). Con nice le richieste
+    # dei lettori e di Googlebot passano avanti; l'estrazione dura poco di piu'.
+    nice -n 10 php "$(dirname "$0")/deploy-estrai-parte.php" "$zip" "$p" "$SITO" &
     pids+=($!)
   done
   for pid in "${pids[@]}"; do wait "$pid" || fallito=1; done
