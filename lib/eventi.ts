@@ -4,6 +4,7 @@ import path from 'path'
 import { senzaTrattinoDeep } from './senza-trattino.mjs'
 import { improntaEvento } from './eventi-impronta.mjs'
 import type { Lang } from './i18n'
+import { eventoPathL } from './eventi-i18n'
 
 // Gli eventi stanno sul sito principale: www.tuttoitalia.ch/eventi/<slug>, senza barra
 // finale come il resto del sito. Fino al 14.10.2026 vivevano sul sottodominio
@@ -70,6 +71,15 @@ export type Evento = {
   headerPos?: { x: number; y: number; mx?: number; my?: number } | null  // posizione della foto di testa scelta a mano nel gestionale (object-position in %)
   headerFocus?: Focus | null     // idem per headerImage (la foto d'artista in testa alla scheda, ritaglio 2:1)
 }
+
+// Le schede d'archivio "brevi" (solo titolo, data e locandina) esistono solo in italiano: tradotte sarebbero
+// tremila pagine vuote in piu' da costruire e caricare. Stava in components/eventi/SchedaEvento.tsx: e' qui dal
+// 30.11.2026 perche' serve anche alle pagine che linkano una scheda (gallerie, pagine artista).
+export const schedaTradotta = (e: Evento) => !e.breve
+/** Percorso della scheda nella lingua della pagina, o di quella italiana se la traduzione non esiste.
+ *  /de/eventi/<scheda breve> risponde 301 verso /eventi/<slug> (public/.htaccess, regola 3c-ter): le gallerie
+ *  de/fr/en linkavano 177 indirizzi in reindirizzamento, che Google riscopriva a ogni passaggio (30.11.2026). */
+export const schedaPathL = (e: Evento, lang: Lang) => eventoPathL(e.slug, schedaTradotta(e) ? lang : 'it')
 
 const FILE = path.join(process.cwd(), 'content', 'eventi.json')
 const FILE_ARCHIVIO = path.join(process.cwd(), 'content', 'eventi-archivio.json')

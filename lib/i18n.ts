@@ -142,6 +142,11 @@ export const diAutore = (a: { category_slug?: string | null; lang: Lang }): stri
 
 // Home di ciascuna lingua
 export const HOME_HREF: Record<Lang, string> = { it: '/', de: '/de/', fr: '/fr/', en: '/en/' }
+// Indirizzo da linkare per la home stessa (logo, voce Home): senza la barra finale, che fuori dalla radice costa
+// un 301 (/de/ verso /de, regola 2 di public/.htaccess). Il <Link> di Next la toglieva da solo, l'ancora assoluta
+// delle pagine eventi (LinkCasa) no: 2 link in 301 su ogni pagina eventi de/fr/en (30.11.2026). HOME_HREF resta
+// con la barra perche' fa da prefisso (`${HOME_HREF[lang]}foto`).
+export const HOME_LINK: Record<Lang, string> = { it: '/', de: '/de', fr: '/fr', en: '/en' }
 // Pagina Pubblicità con l'indirizzo nella lingua del lettore (dal 22.10.2026). I vecchi
 // /de|fr|en/pubblicita fanno 301 verso questi (public/.htaccess).
 export const PUBBLICITA_HREF: Record<Lang, string> = { it: '/pubblicita', de: '/de/werbung', fr: '/fr/publicite', en: '/en/advertising' }
