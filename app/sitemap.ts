@@ -8,7 +8,7 @@ import { pagineExtra, hrefPagina, articoliRubrica } from '@/lib/rubrica-pagine'
 import { offerteStatiche, lingueOfferta, urlOfferta } from '@/lib/lavoro-dati'
 import { LAVORO_PUBBLICO } from '@/lib/lavoro-lancio'
 import { anniArchivio } from '@/lib/archivio'
-import { tuttiEventi, eventiArchivio, eventoUrl } from '@/lib/eventi'
+import { tuttiEventi, eventiArchivio, eventoUrl, type Evento } from '@/lib/eventi'
 import { tuttiHub, eventiDelHub, hubUrl } from '@/lib/eventi-hub'
 import { elencoArtisti, schedaArtista } from '@/lib/artista-evento'
 import { artistiUrlL } from '@/lib/eventi-i18n'
@@ -25,13 +25,32 @@ const BASE = 'https://www.tuttoitalia.ch'
 export const dynamic = 'force-static'
 
 // Eventi: dal 14.10.2026 stanno qui (www.tuttoitalia.ch/eventi), non piu' sul sottodominio
-// eventi.tuttoitalia.ch. Stessa scelta della vecchia sitemap del sottosito: hub solo se
-// oggi hanno eventi (gli altri sono noindex), schede in archivio solo se non "brevi".
+// eventi.tuttoitalia.ch. Hub solo se oggi hanno eventi (gli altri sono noindex). Schede future
+// nelle quattro lingue; schede d'archivio tutte in italiano (indicizzabili anche le brevi dal
+// 13.11.2026) e in de/fr/en solo quelle non brevi, le uniche che hanno la pagina tradotta.
 
 // data per <lastmod>: solo se leggibile e non nel futuro
 const dataValida = (v: string | null | undefined): Date | null => {
   const t = v ? Date.parse(v) : NaN
   return Number.isFinite(t) && t <= Date.now() ? new Date(t) : null
+}
+
+// <lastmod> quando contano piu' date: la piu' recente fra quelle valide, null se nessuna lo e'.
+// Mai la data della build: una sitemap che dice «tutto cambiato oggi» Google smette di crederla.
+const piuRecente = (...date: (string | null | undefined)[]): Date | null =>
+  date.reduce<Date | null>((m, v) => { const d = dataValida(v); return d && (!m || d > m) ? d : m }, null)
+
+// 13.11.2026 (commit d1abac5): le schede evento d'archivio brevi passano da noindex a index e la soglia
+// dei tag scende da 3 a 2 articoli. Quelle pagine sono cambiate davvero quel giorno, ma in sitemap
+// tenevano una data precedente (creazione della scheda, ultimo articolo del tag): Google non aveva motivo
+// di ripassarci e le ricordava noindex. Il loro <lastmod> non va prima di questo giorno (30.11.2026).
+const PASSATE_A_INDEX = '2026-11-13'
+
+// Giorno dopo una data YYYY-MM-DD, in UTC come il taglio di scripts/export-eventi.mjs (data < oggi = archivio):
+// e' il giorno in cui una scheda passa in archivio e la pagina cambia (titolo e descrizione senza biglietti).
+const giornoDopo = (d: string | null | undefined): string | null => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '')
+  return m ? new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + 1)).toISOString() : null
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -59,6 +78,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { url: `${BASE}/rubrica/${slug}/guida`, changeFrequency: 'weekly' as const, priority: 0.7, images: fotoSitemap() },
       ...DISPONIBILI.map(c => ({ url: `${BASE}/rubrica/${slug}/guida/${c.k}`, changeFrequency: 'weekly' as const, priority: 0.7, images: fotoSitemap(c.k) })),
     ]),
+    // mappa dei locali italiani nel mondo (app/gastronomia/mappa, solo in italiano): index con canonical
+    // propria ma assente dalla sitemap fino al controllo SEO del 30.11.2026
+    { url: `${BASE}/gastronomia/mappa`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE}/chiedi`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE}/de/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE}/fr/chiedi`, changeFrequency: 'monthly', priority: 0.5 },
@@ -127,6 +149,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/de/beauty`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${BASE}/fr/beauty`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${BASE}/en/beauty`, changeFrequency: 'daily', priority: 0.6 },
+    // Segnala un evento nelle 4 lingue (app/segnala-evento, app/de|fr|en/segnala-evento): index con canonical
+    // propria e hreflang, ma assenti dalla sitemap fino al controllo SEO del 30.11.2026
+    ...['', '/de', '/fr', '/en'].map(p => ({ url: `${BASE}${p}/segnala-evento`, changeFrequency: 'weekly' as const, priority: 0.5 })),
     { url: `${BASE}/contatti`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/de/contatti`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${BASE}/fr/contatti`, changeFrequency: 'yearly', priority: 0.4 },
@@ -187,16 +212,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // pagine che hanno davvero contenuti nuovi.
     .map(({ t, arts }) => {
       const ultima = arts.reduce((m, a) => (a.date && a.date > m ? a.date : m), '')
-      return { url: `${BASE}/tags/${t.slug}`, ...(ultima ? { lastModified: ultima } : {}), changeFrequency: 'weekly' as const, priority: 0.5 }
+      // Tag con 2 articoli: indicizzabili dal 13.11.2026, quando SOGLIA_TAG_INDEX (lib/tag.ts) e' scesa da 3
+      // a 2. Quel giorno la pagina e' passata da noindex a index anche se l'ultimo articolo e' di prima
+      // (30.11.2026). Solo il <lastmod>: quali tag vanno in sitemap resta deciso da tagIndicizzabile().
+      const mod = arts.length === 2 ? piuRecente(ultima, PASSATE_A_INDEX) : ultima
+      return { url: `${BASE}/tags/${t.slug}`, ...(mod ? { lastModified: mod } : {}), changeFrequency: 'weekly' as const, priority: 0.5 }
     })
   // Ogni articolo porta con sé le sue foto (hero + galleria) come <image:image>
   // nella sitemap: è il modo con cui Google Immagini scopre e indicizza TUTTE le
   // foto del sito (massima copertura). Solo URL http(s), deduplicati, max 1000/pagina.
+  // <lastmod> = la data piu' recente fra pubblicazione e ultima modifica vera (modified, scritto da
+  // scripts/sync_nuovo_sito.mjs solo per gli articoli nati nel gestionale, senza import Webflow ne'
+  // modifiche di massa): la stessa del dateModified della pagina (app/news/[slug]/page.tsx). Fino al
+  // 30.11.2026 c'era solo la pubblicazione e le correzioni fatte dopo non arrivavano a Google.
   const articoli: MetadataRoute.Sitemap = tuttiArticoli().map(a => {
     const imgs = [...new Set([a.image, ...(a.gallery || [])].filter((u): u is string => !!u && /^https?:\/\//i.test(u)))].slice(0, 1000)
+    const mod = piuRecente(a.date, (a as { modified?: string | null }).modified)
     return {
       url: `${BASE}/news/${a.slug}`,
-      lastModified: a.date ? new Date(a.date) : undefined,
+      ...(mod ? { lastModified: mod } : {}),
       changeFrequency: 'weekly' as const,
       priority: 0.8,
       ...(imgs.length ? { images: imgs } : {}),
@@ -207,6 +241,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // articolo comparivano due volte nella sitemap.
   const visti = new Set<string>()
   const eventiArch = eventiArchivio()
+  // Schede d'archivio. <lastmod> = la data piu' recente fra la creazione della scheda, il giorno in cui
+  // e' passata in archivio (giornoDopo) e, per le brevi, il 13.11.2026 (PASSATE_A_INDEX). Le non brevi
+  // erano gia' index e in sitemap prima del 13.11: per loro quel giorno non e' una modifica.
+  const voceArchivio = (e: Evento) => {
+    const mod = piuRecente(e.creato, giornoDopo(e.date), e.breve ? PASSATE_A_INDEX : null)
+    return { url: eventoUrl(e.slug), ...(mod ? { lastModified: mod } : {}), changeFrequency: 'yearly' as const, priority: 0.4 }
+  }
   const eventi: MetadataRoute.Sitemap = [
     { url: `${BASE}/eventi`, changeFrequency: 'daily', priority: 0.9 },
     ...tuttiHub().filter(h => eventiDelHub(h).length > 0)
@@ -217,11 +258,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...(e.locandina && /^https?:\/\//i.test(e.locandina) ? { images: [e.locandina] } : {}),
     })),
     ...(eventiArch.length ? [{ url: `${BASE}/eventi/archivio`, changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
+    // Schede d'archivio non brevi: hanno la pagina in tutte e quattro le lingue (schedaTradotta in
+    // components/eventi/SchedaEvento.tsx, stessa regola !breve), 200 e index con gli hreflang. Il 27.11
+    // erano uscite dalla sitemap insieme alle traduzioni delle brevi, che invece non esistono: 243 pagine
+    // vere che Google trovava solo dagli hreflang. Tornano come le future, con le sorelle (30.11.2026).
+    ...eventiArch.filter(e => !e.breve).map(voceArchivio),
   ]
-  // Eventi passati: solo la pagina italiana. Le versioni /de|fr|en/eventi/<slug> di un evento in
-  // archivio non vengono generate e l'.htaccess le manda in 301 sull'italiana: in sitemap erano
-  // indirizzi che rimandano altrove (controllo SEO del 27.11.2026).
-  const eventiArchIt: MetadataRoute.Sitemap = eventiArch.map(e => ({ url: eventoUrl(e.slug), ...(dataValida(e.creato) ? { lastModified: dataValida(e.creato)! } : {}), changeFrequency: 'yearly' as const, priority: 0.4 }))
+  // Schede d'archivio brevi: solo la pagina italiana, senza hreflang come nell'HTML. Le versioni
+  // /de|fr|en/eventi/<slug> non vengono generate e l'.htaccess (3c-ter) le manda in 301 sull'italiana:
+  // in sitemap sarebbero indirizzi che rimandano altrove (controllo SEO del 27.11.2026).
+  const eventiArchIt: MetadataRoute.Sitemap = eventiArch.filter(e => e.breve).map(voceArchivio)
   // Le stesse pagine in tedesco, francese e inglese (/de/eventi/...), ognuna con le sue sorelle
   // nelle altre lingue (hreflang anche nella sitemap, oltre che nell'HTML).
   const EV = `${BASE}/eventi`
