@@ -12,7 +12,7 @@ import { concorsoInLingua } from '@/lib/concorsi-lingua'
 import { testoPiano } from '@/lib/eventi'
 import { ldJson } from '@/lib/schema'
 import { INTERVALLO_ISCRIZIONI_MINUTI, type ConcorsoPubblico } from './tipi'
-import { etichettaPremio, etichettaOrdine, fmtData, fmtDataEvento, fmtDataOra, partiZurigo, vincitoriMostrabili, type LangConc } from './formato'
+import { etichettaPremio, etichettaOrdine, fmtData, fmtDataEvento, fmtDataOra, vincitoriMostrabili, type LangConc } from './formato'
 import { TP, SITO, percorsoConc, alternateConc, LOCALE_OG } from './lingua'
 import ImmagineConcorso from './ImmagineConcorso'
 import { CardAttuale, doveQuando, luogoInLingua } from './CardConcorso'
@@ -110,13 +110,6 @@ export function metadataSchedaConcorso(slug: string, lang: LangConc): Metadata {
   }
 }
 
-// Pagine d'archivio (concorsi datati): l'anno accanto al titolo (Search Console, 30.11.2026: 133 h1 uguali per lingua, nove
-// «Gianna Nannini» e otto «Nek»). Anno dell'evento, altrimenti dell'estrazione; niente se il titolo ha gia' un anno.
-function annoArchivio(it: ConcorsoPubblico, titolo: string): string {
-  if (!it.datato || /\b(19|20)\d{2}\b/.test(titolo)) return ''
-  const anno = /^(\d{4})-\d{2}-\d{2}/.exec(it.data_evento || '')?.[1] || partiZurigo(it.data_estrazione)?.y
-  return anno ? String(anno) : ''
-}
 
 // Il titolo della pagina e' l'unico h1: un h1 dentro il testo scritto nel gestionale diventa h2.
 // I link scritti senza https:// («www.sito.ch») diventerebbero indirizzi relativi in 404 (30.11.2026).
@@ -196,7 +189,6 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
   const PT = PREMIO_T[lang]
   const sfondo = c.immagine_url || evento?.immagine || null
   const totVincitori = c.premi.reduce((s, p) => s + (p.vincitori || 1), 0)
-  const anno = annoArchivio(it, c.titolo)
 
   const breadcrumb = {
     '@context': 'https://schema.org',
@@ -233,7 +225,7 @@ export default function SchedaConcorso({ slug, lang }: { slug: string; lang: Lan
           <div className="min-w-0">
             <p className="font-cooper text-[14px] font-bold uppercase tracking-[.14em] text-[#8a6400] dark:text-[#f2c84b]">★ {PT.kicker}</p>
             <h1 className="mt-2.5 font-cooper text-[38px] font-bold uppercase leading-[.92] text-ink sm:text-[60px]">
-              {c.titolo}{anno && <> <span className="text-[#8a6400] dark:text-[#f2c84b]">{anno}</span></>}
+              {c.titolo}
             </h1>
             {(premio || totVincitori > 0) && (
               <p className="mt-4 inline-flex rounded-full bg-gradient-to-br from-[#f2c84b] to-[#c98f0e] px-4 py-2 font-cooper text-[19px] font-bold leading-none text-[#241800]">
