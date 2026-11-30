@@ -396,20 +396,17 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
       {/* sempre centrato; se lo schermo è più basso del popup resta lo scorrimento (19.11.2026) */}
       <div className="min-h-full flex items-center justify-center px-4 py-4">
         <div role="dialog" aria-modal="true" aria-label={t.area}
-          className="notte-auto w-full max-w-[740px] rounded-3xl overflow-hidden shadow-2xl bg-white" onClick={e => e.stopPropagation()}>
-          <div className="relative px-6 pt-5 pb-4 text-center" style={{ background: 'linear-gradient(135deg, #0b5e30 0%, #007a3d 100%)' }}>
-            <button type="button" onClick={onChiudi} aria-label="×"
-              className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-            </button>
-            <span className="inline-block bg-white rounded-2xl shadow-md px-5 py-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.svg" alt="tuttoItalia.ch" width={170} height={38} className="h-[30px] w-auto" />
-            </span>
-            <div className="mt-2 font-sans font-semibold uppercase tracking-[.12em] text-[13px] text-white/90">{t.area}</div>
+          className="notte-auto relative w-full max-w-[410px] rounded-3xl shadow-2xl bg-white" onClick={e => e.stopPropagation()}>
+          {/* finestra bianca come la simulazione approvata (Cirano, 30.11.2026): logo in alto, X grigia rotonda */}
+          <button type="button" onClick={onChiudi} aria-label="×"
+            className="absolute top-3.5 right-3.5 w-[34px] h-[34px] rounded-full bg-[#f5f7f5] flex items-center justify-center text-[#4a524c] hover:text-[#141814] z-10">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+          <div className="pt-8 text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="tuttoItalia.ch" width={150} height={34} className="inline-block h-[28px] w-auto" />
           </div>
-
-          <div className="px-6 sm:px-8 pt-5 pb-5">
+          <div className="px-[30px] pt-4 pb-6">
             {modo === 'reset' || modo === 'reset-ok' ? (
               <>
                 <h2 className="font-sans font-bold text-[22px] text-[#131313]">{attivazione ? t.attivaTitolo : t.recupera}</h2>
@@ -481,7 +478,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
               </>
             )}
 
-            <div className="mt-5 pt-4 border-t border-[#eceef0] flex justify-center gap-1.5">
+            <div className="mt-4 flex justify-center gap-1.5">
               {(['it', 'de', 'fr', 'en'] as Lang[]).map(l => (
                 <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}
                   className={`min-w-[40px] rounded-lg px-2.5 py-1 font-sans font-semibold text-[13px] uppercase transition-colors ${lang === l ? 'bg-[#007a3d] text-white' : 'text-[#62666d] hover:text-[#131313]'}`}>{l}</button>

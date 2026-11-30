@@ -144,7 +144,7 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
     let vivo = true
     function render() {
       if (!vivo || !tsRef.current || tsId.current || !window.turnstile) return
-      tsId.current = window.turnstile.render(tsRef.current, { sitekey: TURNSTILE_SITE_KEY, language: lang, theme: 'light', size: 'flexible',
+      tsId.current = window.turnstile.render(tsRef.current, { sitekey: TURNSTILE_SITE_KEY, language: lang, theme: 'light', size: 'flexible', appearance: 'interaction-only',
         callback: (tk: string) => setCaptcha(tk), 'expired-callback': () => setCaptcha(''), 'error-callback': () => setCaptcha('') })
     }
     if (window.turnstile) render()
@@ -243,9 +243,9 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
       <form onSubmit={e => { e.preventDefault(); inviaEmail() }} noValidate>
         <label className={etichetta} htmlFor="acc-email">{t.email}</label>
         <input id="acc-email" value={email} onChange={e => { setEmail(e.target.value); setErr('') }} type="email" autoComplete="email" placeholder={t.phEmail} className={campo} autoFocus />
-        <div ref={tsRef} className="mt-4 flex justify-center min-h-[65px]" />
+        <div ref={tsRef} className="flex justify-center [&:not(:empty)]:mt-3" />
         {errore}
-        <button type="submit" disabled={!EMAIL_RE.test(email.trim()) || invio} className={`${cta} mt-4`}>{invio ? spin : null}{t.ricevi}</button>
+        <button type="submit" disabled={invio} className={`${cta} mt-4`}>{invio ? spin : null}{t.ricevi}</button>
       </form>
       {social.length > 0 && <>
         <div className="flex items-center gap-3 my-4 font-sans text-[13px] text-[#4a524c]"><span className="h-px flex-1 bg-[#dfe4df]" />{t.oppure}<span className="h-px flex-1 bg-[#dfe4df]" /></div>
@@ -271,7 +271,7 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
           <input id="acc-pw" value={pw} onChange={e => { setPw(e.target.value); setErr('') }} type={vedi ? 'text' : 'password'} autoComplete="current-password" className={`${campo} pr-24 ${err ? '!border-[#b42318]' : ''}`} autoFocus />
           <button type="button" onClick={() => setVedi(v => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-2 font-sans text-[13.5px] font-semibold text-[#0e8a4b]">{vedi ? t.nascondi : t.mostra}</button>
         </div>
-        <div ref={tsRef} className="mt-4 flex justify-center min-h-[65px]" />
+        <div ref={tsRef} className="flex justify-center [&:not(:empty)]:mt-3" />
         {errore}
         <button type="submit" disabled={!pw || invio} className={`${cta} mt-4`}>{invio ? spin : null}{t.accedi}</button>
       </form>
