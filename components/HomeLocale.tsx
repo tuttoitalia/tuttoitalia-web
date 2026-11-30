@@ -355,7 +355,8 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
     const pos = posTitolo ? { x: Math.max(0, Math.min(60, posTitolo.x)), y: Math.max(0, Math.min(85, posTitolo.y)) } : null
     const pD = posManuale(a, 'rubrica_ev'), pM = posManuale(a, 'rubrica_ev_m') || pD
     const zD = zoomPosto(a, 'rubrica_ev'), zM = zoomPosto(a, 'rubrica_ev_m')
-    const hD = a.altezza_posti?.rubrica_ev, hM = a.altezza_posti?.rubrica_ev_m
+    // senza scelta: 400 px computer, 404 px telefono (Cirano, 01.12.2026; stessi valori in PostiFoto.tsx del gestionale)
+    const hD = a.altezza_posti?.rubrica_ev || 400, hM = a.altezza_posti?.rubrica_ev_m || 404
     const cls = pD || pM || zD || zM || hD || hM ? `rev-${String(a.id || a.slug).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}` : ''
     // regole in un <style>: !important perche' globals.css ha `.zoom-foto img { object-position: center 18% }`
     const foto_ = (p: string | null, z: number | null) => `.${cls} img.rev-f{object-position:${p || 'center'}!important;transform-origin:${p || 'center'};scale:${z || 1}}`
