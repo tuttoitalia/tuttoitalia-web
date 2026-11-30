@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { origineIscrizione, tracciaIscrizione } from '@/lib/origine-iscrizione'
 import { createPortal } from 'react-dom'
 import { salvaMembro } from '@/lib/membro'
+import FlussoCodice from '@/components/accesso/FlussoCodice'
 
 // Popup «Area membri» (accesso e registrazione), sul modello di my.tuttoitalia.ch/portal/login:
 // testata verde col logo, verifica Cloudflare Turnstile, 4 lingue. Si scrive prima l'email:
@@ -252,6 +253,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   const [err, setErr] = useState(erroreIniziale || '')
   const [social, setSocial] = useState<string[]>([])
   const [captcha, setCaptcha] = useState('')
+  const [passoFlusso, setPassoFlusso] = useState('email')
   // due spunte obbligatorie per registrarsi, come Zurich One (Cirano, 27.11.2026)
   const [okCond, setOkCond] = useState(false)
   const [okPriv, setOkPriv] = useState(false)
@@ -282,7 +284,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   }, [])
 
   // Cloudflare Turnstile sotto il modulo di accesso/registrazione, nella lingua scelta.
-  const mostraCaptcha = modo === 'login' || modo === 'registra'
+  const mostraCaptcha = false
   useEffect(() => {
     if (!mostraCaptcha) return
     let vivo = true
@@ -427,7 +429,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
               </>
             ) : (
               <>
-                {motivo?.tipo === 'avvisa' && (
+                {passoFlusso === 'email' && motivo?.tipo === 'avvisa' && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
@@ -438,7 +440,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     </div>
                   </div>
                 )}
-                {motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] && (
+                {passoFlusso === 'email' && motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
@@ -452,7 +454,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     </div>
                   </div>
                 )}
-                {motivo?.tipo === 'salva' && (
+                {passoFlusso === 'email' && motivo?.tipo === 'salva' && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
@@ -467,102 +469,15 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#eef1ef] p-1" role="tablist">
-                  {(['login', 'registra'] as const).map(m => (
-                    <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => vaiA(m)}
-                      className={`rounded-lg py-2.5 font-sans font-semibold text-[15px] transition-colors ${modo === m ? 'bg-white text-[#131313] shadow-sm' : 'text-[#62666d] hover:text-[#131313]'}`}>
-                      {m === 'login' ? t.tabAccedi : t.tabRegistrati}
-                    </button>
-                  ))}
-                </div>
-
-                <h2 className="font-sans font-bold text-[22px] text-[#131313] mt-4">{modo === 'registra' ? t.titoloRegistra : t.titoloLogin}</h2>
-                <p className="font-sans text-[15px] text-[#62666d] mt-1">
-                  {motivo?.tipo === 'avvisa'
-                    ? (modo === 'registra' ? TESTI_AVVISA[lang].reg : TESTI_AVVISA[lang].login)
-                    : motivo?.tipo === 'salva'
-                    ? (modo === 'registra' ? (motivo.lettera ? ts.regLet : ts.regArt) : (motivo.lettera ? ts.loginLet : ts.loginArt))
-                    : t.sotto}
-                </p>
-
-                {/* Spunte prima dei bottoni Google/Microsoft/Facebook e della registrazione: valgono per entrambi
-                    (Cirano, 27.11.2026). Nella scheda Accedi compaiono solo se ci sono i bottoni social. */}
-                {(modo === 'registra' || social.length > 0) && (
-                  <div className="mt-4 space-y-3">
-                    {([[t.flagCond, '/condizioni', okCond, setOkCond], [t.flagPriv, '/privacy', okPriv, setOkPriv]] as const).map(([[a, link, b], pag, val, set]) => (
-                      <label key={pag} className="flex items-start gap-3 cursor-pointer font-sans text-[15px] leading-[22px] text-[#131313]">
-                        <input type="checkbox" checked={val} onChange={e => set(e.target.checked)}
-                          className="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#007a3d] cursor-pointer" />
-                        <span>{a}<a href={`${lang === 'it' ? '' : '/' + lang}${pag}`} target="_blank" rel="noopener" className="font-semibold text-[#007a3d] hover:underline">{link}</a>{b} *</span>
-                      </label>
-                    ))}
-                  </div>
-                )}
-
-                {social.length > 0 && (
-                  <>
-                    {/* bottone largo quanto logo e scritta, centrato (Cirano, 19.11.2026) */}
-                    <div className="mt-4 flex flex-wrap justify-center gap-2.5">
-                      {PROVIDER.filter(p => social.includes(p.id)).map(p => (
-                        <a key={p.id} aria-disabled={!(okCond && okPriv)} onClick={e => { if (!(okCond && okPriv)) e.preventDefault() }} href={`${ADMIN}/api/pubblico/auth/oauth/${p.id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}&consensi=1`}
-                          className={`inline-flex items-center justify-center gap-3 rounded-xl border border-[#d9dde3] bg-white px-6 py-3 font-sans font-medium text-[15px] text-[#131313] transition-colors ${okCond && okPriv ? 'hover:bg-[#f5f6f7]' : 'opacity-50 cursor-not-allowed'}`}>
-                          {p.icona}{t.con(p.nome)}
-                        </a>
-                      ))}
-                    </div>
-                    <div className="flex items-center gap-3 mt-4 font-sans text-[13px] text-[#62666d]">
-                      <span className="h-px flex-1 bg-[#e3e5e8]" />{t.oppure}<span className="h-px flex-1 bg-[#e3e5e8]" />
-                    </div>
-                  </>
-                )}
-
-                <form onSubmit={e => { e.preventDefault(); invia() }} className="mt-4">
-                  {nota && <p className="font-sans text-[14px] leading-5 text-[#0b5e30] bg-[#e8f4ec] rounded-lg px-3 py-2.5 mb-4">{nota}</p>}
-
-                  {/* Due campi per riga da tablet in su (Cirano, 19.11.2026), così il popup sta tutto nello schermo:
-                      Accedi = email | password; Registrati = nome e cognome | email, sotto la password */}
-                  <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
-                  {modo === 'registra' && (
-                    <label className="block min-w-0"><span className={etichetta}>{t.nome}</span>
-                      <input value={nome} onChange={e => setNome(e.target.value)} className={campo} autoComplete="name" />
-                    </label>
-                  )}
-                  <label className="block min-w-0"><span className={etichetta}>{t.email}</span>
-                    <div className="relative">
-                      <input value={email} onChange={e => { setEmail(e.target.value); setErr('') }} onBlur={() => verificaEmail(email)}
-                        type="email" className={campo} autoComplete="email" placeholder={t.segnapostoEmail} />
-                      {controllo && <span className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border-2 border-[#007a3d] border-t-transparent animate-spin" aria-hidden />}
-                    </div>
-                  </label>
-
-                  <label className="block min-w-0">
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className={etichetta}>{modo === 'login' ? t.password : t.nuovaPassword}</span>
-                      {modo === 'login' && <button type="button" onClick={() => vaiA('reset')} className="font-sans text-[13px] font-medium text-[#007a3d] hover:underline">{t.dimenticata}</button>}
-                    </span>
-                    <div className="relative">
-                      <input value={password} onChange={e => setPassword(e.target.value)} type={vedi ? 'text' : 'password'} className={`${campo} pr-12`}
-                        autoComplete={modo === 'login' ? 'current-password' : 'new-password'} />
-                      <button type="button" onClick={() => setVedi(v => !v)} aria-label={vedi ? t.nascondi : t.mostra}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#8a9099] hover:text-[#131313]">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" />
-                          {vedi && <path d="M3 3l18 18" />}
-                        </svg>
-                      </button>
-                    </div>
-                    {modo === 'registra' && <span className="block font-sans text-[13px] text-[#62666d] mt-1.5">{t.minimo}</span>}
-                  </label>
-                  </div>
-
-                  {mostraCaptcha && <div ref={tsRef} className="mt-5 flex justify-center min-h-[65px]" />}
-
-                  {err && <p className="font-sans text-[14px] text-[#c30d0d] mt-3">{err}</p>}
-
-                  <button type="submit" disabled={invio || !pronto} className={`${bottone} mt-5`}>
-                    {modo === 'login' ? t.accedi : t.registrati}
-                  </button>
-                </form>
+                {/* Accesso e registrazione a passi con codice via email (30.11.2026): components/accesso/FlussoCodice.tsx */}
+                <FlussoCodice lang={lang} origine={origineIscrizione(motivoOrigine)} social={social} iconeSocial={PROVIDER} onChiudi={onChiudi}
+                  linkSocial={id => `${ADMIN}/api/pubblico/auth/oauth/${id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}&consensi=1`}
+                  onCodice={p => setPassoFlusso(p)}
+                  onEntrato={(token, n, nuovo) => {
+                    if (nuovo) tracciaIscrizione('account', motivoOrigine)
+                    salvaMembro({ token, nome: n || email.trim() })
+                    if (!nuovo) onChiudi()
+                  }} />
               </>
             )}
 
