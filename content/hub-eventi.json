@@ -16,6 +16,11 @@
   },
   {
     "tipo": "categoria",
+    "slug": "musica-classica",
+    "nome": "Musica classica"
+  },
+  {
+    "tipo": "categoria",
     "slug": "opera-lirica",
     "nome": "Opera lirica"
   },
