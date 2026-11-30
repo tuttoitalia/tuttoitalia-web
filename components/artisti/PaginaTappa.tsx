@@ -42,6 +42,9 @@ type T = {
   /** titolo per Google: artista, citta', data e biglietti entro i ~60 caratteri visibili (27.11.2026) */
   metaTitolo: (n: string, c: string, d: string) => string
   metaDescr: (n: string, c: string, d: string, sala: string, tour: string | null) => string
+  /** tappe gia' passate: al passato e senza biglietti, che non si vendono piu' (30.11.2026, 32 pagine) */
+  metaTitoloPassata: (n: string, c: string, d: string) => string
+  metaDescrPassata: (n: string, c: string, d: string, sala: string, tour: string | null) => string
 }
 
 const TT: Record<Lang, T> = {
@@ -65,6 +68,8 @@ const TT: Record<Lang, T> = {
     prossime: n => `Prossime date di ${n}`,
     metaTitolo: (n, c, d) => `${n} a ${c}, ${d}: biglietti`,
     metaDescr: (n, c, d, s, tour) => `${n} in concerto a ${c} il ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Orario, sala, biglietti ufficiali e tutte le date in Svizzera.`,
+    metaTitoloPassata: (n, c, d) => `${n} a ${c}, ${d}: il concerto`,
+    metaDescrPassata: (n, c, d, s, tour) => `${n} ha suonato a ${c} il ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. La tappa e le prossime date del tour in Svizzera.`,
   },
   de: {
     artisti: 'Künstler',
@@ -86,6 +91,8 @@ const TT: Record<Lang, T> = {
     prossime: n => `Nächste Daten von ${n}`,
     metaTitolo: (n, c, d) => `${n} in ${c}, ${d}: Tickets`,
     metaDescr: (n, c, d, s, tour) => `${n} live in ${c} am ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Zeit, Halle, offizielle Tickets: alle Daten in der Schweiz.`,
+    metaTitoloPassata: (n, c, d) => `${n} in ${c}, ${d}: das Konzert`,
+    metaDescrPassata: (n, c, d, s, tour) => `${n} spielte am ${d} in ${c}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Das Konzert und die nächsten Tourdaten in der Schweiz.`,
   },
   fr: {
     artisti: 'Artistes',
@@ -107,6 +114,8 @@ const TT: Record<Lang, T> = {
     prossime: n => `Prochaines dates de ${n}`,
     metaTitolo: (n, c, d) => `${n} à ${c}, ${d} : billets`,
     metaDescr: (n, c, d, s, tour) => `${n} en concert à ${c} le ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Horaire, salle, billets officiels : toutes les dates en Suisse.`,
+    metaTitoloPassata: (n, c, d) => `${n} à ${c}, ${d} : le concert`,
+    metaDescrPassata: (n, c, d, s, tour) => `${n} a joué à ${c} le ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Le concert et les prochaines dates de la tournée en Suisse.`,
   },
   en: {
     artisti: 'Artists',
@@ -128,6 +137,8 @@ const TT: Record<Lang, T> = {
     prossime: n => `Next ${n} dates`,
     metaTitolo: (n, c, d) => `${n} in ${c}, ${d}: tickets`,
     metaDescr: (n, c, d, s, tour) => `${n} live in ${c} on ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. Time, venue, official tickets: all dates in Switzerland.`,
+    metaTitoloPassata: (n, c, d) => `${n} in ${c}, ${d}: the concert`,
+    metaDescrPassata: (n, c, d, s, tour) => `${n} played in ${c} on ${d}${s ? ` (${s})` : ''}${tour ? `, ${tour}` : ''}. The concert and the next tour dates in Switzerland.`,
   },
 }
 
@@ -148,8 +159,8 @@ export function metadataTappa(slugArtista: string, slugT: string, lang: Lang = '
   const t = tappa(slugArtista, slugT)
   if (!t) return { title: TT[lang].artisti, robots: { index: false } }
   const s = TT[lang], r = t.riga, n = t.artista.nome, c = nomeCittaFiltro(r.citta, lang)
-  const title = s.metaTitolo(n, c, dataEv(r.data, lang))
-  const description = s.metaDescr(n, c, dataEv(r.data, lang), r.venue || '', r.tour || t.artista.tour?.nome || null)
+  const title = (t.passata ? s.metaTitoloPassata : s.metaTitolo)(n, c, dataEv(r.data, lang))
+  const description = (t.passata ? s.metaDescrPassata : s.metaDescr)(n, c, dataEv(r.data, lang), r.venue || '', r.tour || t.artista.tour?.nome || null)
   const resto = `/${t.artista.slug}/${t.slug}`
   const img = t.artista.foto || undefined
   return {

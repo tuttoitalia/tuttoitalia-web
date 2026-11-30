@@ -17,7 +17,7 @@ import { AzioniTestata, IstruzioniConcorsi } from './InvitoAccount'
 import type { ConcorsoPubblico } from './tipi'
 import type { FaseConcorso, EventoCollegato } from '@/lib/concorsi'
 import ArchivioConcorsi, { type RigaArchivio } from './ArchivioConcorsi'
-import { vincitoriMostrabili, etichettaPremio, fmtData, fmtDataOra } from './formato'
+import { vincitoriMostrabili, vincitoriConNome, etichettaPremio, fmtData, fmtDataOra } from './formato'
 import { ldJson } from '@/lib/schema'
 import type { LangConc } from './formato'
 import { TP, SITO, percorsoConc, alternateConc, LOCALE_OG, PREFISSO_EVENTI } from './lingua'
@@ -230,7 +230,8 @@ export default function ElencoConcorsi({ lang }: { lang: LangConc }) {
     const c = tr(c0)
     const evento = eventoDelConcorso(c0, lang)
     const { luogo, quando } = doveQuando(c, evento, lang)
-    const vincitori = vincitoriMostrabili(c.vincitori_pubblici).map(v => v.nome)
+    // solo i nomi veri: i segnaposto «Partecipante» dell'import non si mostrano (30.11.2026, come in Vincitori.tsx)
+    const vincitori = vincitoriConNome(c.vincitori_pubblici).nomi.map(v => v.nome)
     return {
       id: c.id, href: percorsoConc(lang, c.slug), titolo: c.titolo,
       anno: (c.data_evento || evento?.data || c.data_estrazione || '').slice(0, 4) || null,

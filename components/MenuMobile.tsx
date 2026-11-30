@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import LinkCasa from './LinkCasa'
-import { NAV, UI, HOME_HREF, LETTERE, type Lang } from '@/lib/i18n'
+import { NAV, UI, HOME_HREF, HOME_LINK, LETTERE, type Lang } from '@/lib/i18n'
 import { urlInLingua } from '@/lib/urlLingua'
 import { leggiMembro, type Membro } from '@/lib/membro'
 import { ACCESSO_MEMBRI } from '@/lib/flags'
@@ -86,7 +86,8 @@ export default function MenuMobile({ lang, pathname, isEventi, onClose }: { lang
       {/* barra fissa: logo e X, sotto la tacca dei telefoni (safe area) */}
       <div className="sticky top-0 z-10 border-b border-line bg-[rgb(var(--bg)/.94)] backdrop-blur pt-[env(safe-area-inset-top,0px)]">
         <div className="mx-auto flex max-w-[640px] items-center justify-between gap-3 px-4 py-3">
-          <LinkCasa href={casa} esterno={isEventi} onClick={onClose} className="block min-w-0">
+          {/* HOME_LINK senza barra finale: /de/ risponde 301 verso /de (30.11.2026); casa resta il prefisso dei link */}
+          <LinkCasa href={HOME_LINK[lang]} esterno={isEventi} onClick={onClose} className="block min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.svg" alt="tuttoItalia.ch" className="h-[clamp(28px,8.5vw,36px)] w-auto block dark:hidden" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -148,7 +149,7 @@ export default function MenuMobile({ lang, pathname, isEventi, onClose }: { lang
         <div>
           <p className={ETI}>{m.rubriche}</p>
           <div className="overflow-hidden rounded-[18px] border border-line bg-card">
-            {[{ href: casa, label: t.home, slug: 'home' }, ...nav.map(r => ({ href: r.href ?? `/rubrica/${r.slug}`, label: r.label, slug: r.slug }))].map((r, i) => {
+            {[{ href: HOME_LINK[lang], label: t.home, slug: 'home' }, ...nav.map(r => ({ href: r.href ?? `/rubrica/${r.slug}`, label: r.label, slug: r.slug }))].map((r, i) => {
               const on = r.slug === 'home' ? (pathname === casa || pathname === casa.replace(/\/$/, '')) : attiva(r.href)
               return (
                 <LinkCasa key={r.slug + i} href={r.href} esterno={isEventi} onClick={onClose} aria-current={on ? 'page' : undefined}
