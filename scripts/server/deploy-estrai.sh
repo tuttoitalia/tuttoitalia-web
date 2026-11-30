@@ -1,7 +1,10 @@
 #!/usr/local/bin/bash
 # Estrazione del pacchetto di deploy di www.tuttoitalia.ch SUL SERVER Hostpoint (account rofipade).
-# Copia di /home/rofipade/bin/deploy-estrai.sh: se lo modifichi qui, ricaricalo con
-#   scp scripts/server/deploy-estrai.sh fd-hostpoint:bin/deploy-estrai.sh
+# Copia di /home/rofipade/bin/deploy-estrai.sh: se lo modifichi qui, ricaricalo con gli a capo LF.
+# Su Windows git puo' lasciare questo file con CRLF e con CRLF bash sul server non parte piu'
+# (30.11.2026): si carica la versione del commit con un nome provvisorio, poi un rename, cosi'
+# un'estrazione che parte in quel momento non legge mai un file scritto a meta':
+#   git show HEAD:scripts/server/deploy-estrai.sh | ssh fd-hostpoint 'cat > bin/deploy-estrai.sh.nuovo && chmod 755 bin/deploy-estrai.sh.nuovo && mv -f bin/deploy-estrai.sh.nuovo bin/deploy-estrai.sh'
 #
 # Perche': unzip.php estraeva a lotti di 1000 file e il runner GitHub restava ad aspettare
 # (circa 17 minuti per un deploy completo da 100.000 file, minuti di Actions pagati). Il limite
@@ -24,7 +27,8 @@
 # vicine se lo sovrascrivevano (19.10.2026). Per i file non contenuti nel pacchetto resta
 # l'impronta del manifest online, cioe' quella del file davvero presente sul server. Le pubblicazioni si
 # estraggono una alla volta, nell'ordine in cui sono arrivate. Dopo le pagine si tolgono le pagine
-# d'archivio elencate in deploy-<run>-<tentativo>-elimina.txt (scripts/solo-cambiati.mjs).
+# d'archivio elencate in deploy-<run>-<tentativo>-elimina.txt (scripts/solo-cambiati.mjs) e le
+# cartelle che restano vuote.
 set -u
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin
 
@@ -57,7 +61,7 @@ estrai_elenco() {
 }
 
 estrai() {
-  local nome=$1 zip="$SITO/$1.zip" st="$STATO/$1" t0 nomi file dir ris pag tolti=0
+  local nome=$1 zip="$SITO/$1.zip" st="$STATO/$1" t0 nomi file dir ris pag tolti=0 vuote=0
   t0=$(date +%s)
   echo "IN_CORSO" > "$st.stato"
   [ -f "$zip" ] || { echo "ERRORE NO_ZIP" > "$st.stato"; return; }
@@ -91,16 +95,34 @@ estrai() {
   fi
   # Pagine d'archivio che la build non ha piu': solo percorsi relativi, mai fuori dal sito.
   if [ -f "$SITO/$nome-elimina.txt" ]; then
+    : > "$st.cartelle"
     while IFS= read -r p || [ -n "$p" ]; do
       p=${p%$'\r'}
       [ -z "$p" ] && continue
       case "$p" in /*|*..*) continue ;; esac
       [ -f "$SITO/$p" ] && rm -f "$SITO/$p" && tolti=$((tolti + 1))
+      case "$p" in */*) printf '%s\n' "${p%/*}" >> "$st.cartelle" ;; esac
     done < "$SITO/$nome-elimina.txt"
     rm -f "$SITO/$nome-elimina.txt"
+    # Cartelle rimaste vuote (30.11.2026). rm -f toglie i file ma lascia la cartella della pagina
+    # (eventi/<slug>/ con i suoi __next.*.txt, lo stesso per concorsi e rubriche): Apache, senza
+    # indice, risponde 403 e Search Console la segnala come accesso vietato (13 cartelle il 30.11,
+    # per esempio la scheda di Bocelli con -2 nelle quattro lingue). ftps_elimina.py le toglie con
+    # RMD, ma gira solo quando l'estrazione non passa da SSH. rmdir toglie solo cartelle vuote: si
+    # risale di cartella in cartella finche' sono vuote (anche le sottocartelle __next.* annidate) e
+    # ci si ferma alla prima che ha ancora dei file. I percorsi sono relativi a $SITO: non si esce
+    # mai dal sito. Si provano anche le cartelle dei file gia' assenti, cosi' il secondo tentativo
+    # di pagine-da-togliere.mjs ripulisce anche quelle. Il conto va nello stato del deploy.
+    vuote=$(cd "$SITO" && sort -u "$st.cartelle" | while IFS= read -r d; do
+      while [ -n "$d" ] && rmdir -- "$d" 2>/dev/null; do
+        printf '%s\n' "$d"
+        case "$d" in */*) d=${d%/*} ;; *) d= ;; esac
+      done
+    done | wc -l | tr -d ' ')
+    rm -f "$st.cartelle"
   fi
   rm -f "$zip" "$nomi" "$nomi.file" "$nomi.dir" "$nomi.ris" "$nomi.pag" "$st.man"
-  echo "OK $((ris + pag)) file in $(( $(date +%s) - t0 )) s, $tolti pagine d'archivio tolte" > "$st.stato"
+  echo "OK $((ris + pag)) file in $(( $(date +%s) - t0 )) s, $tolti pagine d'archivio tolte, ${vuote:-0} cartelle vuote tolte" > "$st.stato"
   echo "$(ora) $(cat "$st.stato")" >> "$st.log"
   svuota_cloudflare "$st.log"
 }
