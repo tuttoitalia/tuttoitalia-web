@@ -339,7 +339,6 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
   const { objectPosition: posD, transformOrigin: origD, ...restoEv } = (stileEv || {}) as React.CSSProperties
   const stileEvVar = { ...restoEv, '--pd': posD || '50% 50%', '--od': origD || posD || '50% 50%', ...(manL ? { '--pl': manL } : {}) } as React.CSSProperties
   // Le scritte vanno dal lato opposto ai volti (su schermo largo; su mobile stanno in basso a tutta larghezza)
-  const destra = latoTesto(focusImg, 2.57) === 'destra'
   // Nelle rubriche («A tutto schermo», riquadro) la scheda e' identica all'anteprima della Regia del
   // sito nel gestionale (Cirano, 06.11.2026): foto centrata a copertura, sfumatura scura dal basso,
   // etichetta piccola in maiuscolo in alto, titolo grande in basso. Niente targhetta gialla,
@@ -386,8 +385,8 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
   return (
     // Su fondo chiaro niente nero dietro la foto: con gli angoli arrotondati restavano quattro spigoli neri e,
     // sotto l'immagine, una riga nera sottile (Cirano, 05.11.2026). Niente anello grigio: la foto e' a tutta larghezza.
-    <section className={riquadro ? 'container-tt' : suChiaro ? 'pb-0' : 'bg-night pb-0'}>
-      <Link href={`/news/${a.slug}`} className={`block relative zoom-foto ${riquadro ? 'rounded-2xl overflow-hidden bg-night' : suChiaro ? '!shadow-none' : ''}`}>
+    <section className={riquadro ? 'container-tt' : suChiaro ? 'pb-0 mb-[30px]' : 'bg-night pb-0'}>
+      <Link href={`/news/${a.slug}`} className={`block relative zoom-foto ${riquadro ? 'rounded-2xl overflow-hidden bg-night' : suChiaro ? '!shadow-none' : '!rounded-none !shadow-none'}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img {...imgProps(img, riquadro ? '(min-width: 1320px) 1260px, 100vw' : '100vw', [640, 960, 1200, 1600, 2000])} alt={a.title} loading="lazy" className={`block w-full object-cover ![object-position:var(--pd)] [transform-origin:var(--od)] ${classeW} ${manL && !classeW ? 'min-[1680px]:![object-position:var(--pl)] min-[1680px]:[transform-origin:var(--pl)]' : ''} ${riquadro ? 'h-[420px] sm:h-[480px]' : 'h-[420px] sm:h-[560px] max-h-[650px]'}`} style={stileEvVar} />
         {cssW && <style dangerouslySetInnerHTML={{ __html: cssW }} />}
@@ -403,13 +402,14 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
           <div className={`${fascia} ${riquadro ? 'pb-7 sm:pb-9' : 'pb-8 sm:pb-14'}`}>
             {/* A destra si sposta il BLOCCO (volto a sinistra), ma il testo resta allineato a sinistra: si legge meglio.
                 Nel riquadro delle rubriche il blocco sta sempre a sinistra, allineato all'etichetta gialla (Cirano, 05.11.2026). */}
-            {/* in home col testo a sinistra il titolo si allarga e sta su due righe (Cirano, 05.11.2026); a destra resta stretto per non coprire il volto */}
-            <div className={`${!riquadro && !destra ? 'max-w-[1120px]' : 'max-w-3xl'} ${destra && !riquadro ? 'sm:ml-auto' : ''}`}>
+            {/* in home il titolo e' sempre largo, a sinistra, su due righe (Cirano, 05.11.2026 e 01.12.2026). Sul nero gli angoli
+                sono dritti (arrotondati lasciavano vedere il nero); su fondo chiaro restano tondi, con 30 px d'aria sotto (Cirano, 01.12.2026). */}
+            <div className={!riquadro ? 'max-w-[1120px]' : 'max-w-3xl'}>
               <span className="font-cooper font-bold text-[12px] tracking-[.1em] uppercase text-white">{a.category_name?.replace(/\s*\([^)]*\)\s*$/, '')}</span>
               {a.author && !genericoReda(a.author) && <div className="text-white/80 font-sans text-[14px] mt-1">{diAutore(a)} {a.author.replace(/\s*\([^)]*\)\s*$/, '')}</div>}
               {/* nel riquadro delle rubriche il titolo sta su 2 righe a corpo normale: a 45 px andava su tre
                   e copriva la foto (Cirano, 04.11.2026). In home a tutto schermo resta grande. */}
-              <h2 className={`font-cooper font-bold text-white mt-2 mb-3 ${riquadro ? 'text-[22px] leading-[1.25] sm:text-[30px] sm:leading-[1.2] line-clamp-2 [text-wrap:balance]' : `text-[28px] leading-8 sm:text-[45px] sm:leading-[52px]${destra ? '' : ' [text-wrap:balance]'}`}`}>{a.title}</h2>
+              <h2 className={`font-cooper font-bold text-white mt-2 mb-3 ${riquadro ? 'text-[22px] leading-[1.25] sm:text-[30px] sm:leading-[1.2] line-clamp-2 [text-wrap:balance]' : `text-[28px] leading-8 sm:text-[45px] sm:leading-[52px] [text-wrap:balance]`}`}>{a.title}</h2>
               <span className="inline-block font-cooper font-semibold text-[15px] text-white underline underline-offset-4 decoration-1">
                 {leggiDi(a)}
               </span>
