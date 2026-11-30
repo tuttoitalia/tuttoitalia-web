@@ -98,6 +98,16 @@ RewriteRule ^eventi/(.+)-(\d{4})-12-(\d{2})(-\d+)?/?$ /eventi/$1-$3-dicembre-$2$
 RewriteRule ^dettaglioevento/?$ /eventi? [NC,L,R=301]
 RewriteRule ^partecipa/?$ /concorsi? [NC,L,R=301]
 RewriteRule ^(preferiti|avvisi)/?$ /account? [NC,L,R=301]
+# 2c-sexies) Pagine citta' degli eventi rimaste dal 21.10.2026 col nome italiano: la citta' oggi e' stuttgart e wien,
+#     ma i file eventi/citta/stoccarda.html e vienna.html (anche de, fr, en) sono ancora sul server e la #3 li serviva
+#     in 200, indicizzabili, con gli eventi di ottobre: doppioni delle pagine vere (30.11.2026). 301 solo se la pagina
+#     di arrivo c'e'; stanno prima della #3 perche' i file vecchi esistono.
+RewriteCond %{REQUEST_FILENAME} ^(.+)/eventi/citta/stoccarda$
+RewriteCond %1/eventi/citta/stuttgart.html -f
+RewriteRule ^((?:de|fr|en)/)?eventi/citta/stoccarda/?$ /$1eventi/citta/stuttgart [L,R=301]
+RewriteCond %{REQUEST_FILENAME} ^(.+)/eventi/citta/vienna$
+RewriteCond %1/eventi/citta/wien.html -f
+RewriteRule ^((?:de|fr|en)/)?eventi/citta/vienna/?$ /$1eventi/citta/wien [L,R=301]
 
 # 2d) UNA pagina, UN indirizzo: /news/slug.html -> /news/slug.
 #     La #3 piu' sotto serve il file .html sull'indirizzo senza estensione, ma il file
@@ -279,8 +289,10 @@ RewriteRule ^tags/zucchero-konzert-zuerich/?$ /tags/zucchero-konzert-zurich [L,R
 #     trasferisce il posizionamento alla pagina nuova.
 # intervista a Rosaria Genovese, versione tedesca (Search Console 404, 10.10.2026)
 RewriteRule ^news/chancen-und-herausforderungen-der-italienischen-sprache-in-der-schweiz-interview-mit-der-schulleiterin-rosaria-genovese/?$ /news/was-sind-die-kurse-fuer-italienische-sprache-und-kultur [L,R=301]
-# evento tolto dal calendario, ancora cercato da Google: va agli eventi della citta' (16.11.2026)
-RewriteRule ^((?:de|fr|en)/)?eventi/the-best-of-ennio-morricone-stoccarda-29-marzo-2027/?$ /$1eventi/citta/stoccarda [L,R=301]
+# evento tolto dal calendario, ancora cercato da Google: va agli eventi della citta' (16.11.2026). Dal 30.11.2026 la
+# scheda e' di nuovo online col nome tedesco della citta' (anche de, fr, en): il 301 va li', non piu' alla pagina citta'
+# stoccarda, che e' un doppione rimasto sul server (vedi 2c-sexies)
+RewriteRule ^((?:de|fr|en)/)?eventi/the-best-of-ennio-morricone-stoccarda-29-marzo-2027/?$ /$1eventi/the-best-of-ennio-morricone-stuttgart-29-marzo-2027 [L,R=301]
 # link senza https:// letti come relativi (/eventi/www.tuttoitalia.ch/news/...) e vecchio feed /rubrica/rss.xml (Search Console, 16.11.2026)
 RewriteRule ^(?:(?:de|fr|en)/)?[a-z-]+/www\.tuttoitalia\.ch/(.+)$ /$1 [L,R=301,NE]
 RewriteRule ^rubrica/rss\.xml$ /rss.xml [L,R=301]
@@ -450,4 +462,21 @@ ErrorDocument 410 /404.html
   <If "%{REQUEST_URI} =~ m#^/_next/static/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </If>
+
+  # === PDF delle condizioni generali ===
+  # /agb/tuttoitalia-agb-<lingua>.pdf ha lo stesso testo della pagina /condizioni-generali della sua lingua, che lo
+  # linka. Senza indicazioni Google poteva scegliere il PDF come versione principale (Search Console: /de/condizioni-generali
+  # fra le duplicate, 30.11.2026): il canonical nell'intestazione lo manda alla pagina HTML.
+  <Files "tuttoitalia-agb-it.pdf">
+    Header set Link "<https://www.tuttoitalia.ch/condizioni-generali>; rel=\"canonical\""
+  </Files>
+  <Files "tuttoitalia-agb-de.pdf">
+    Header set Link "<https://www.tuttoitalia.ch/de/condizioni-generali>; rel=\"canonical\""
+  </Files>
+  <Files "tuttoitalia-agb-fr.pdf">
+    Header set Link "<https://www.tuttoitalia.ch/fr/condizioni-generali>; rel=\"canonical\""
+  </Files>
+  <Files "tuttoitalia-agb-en.pdf">
+    Header set Link "<https://www.tuttoitalia.ch/en/condizioni-generali>; rel=\"canonical\""
+  </Files>
 </IfModule>

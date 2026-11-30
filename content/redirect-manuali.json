@@ -1,5 +1,5 @@
 {
- "_nota": "Indirizzi segnalati 404 da Search Console il 13.11.2026 con la pagina attuale corrispondente (stessa data e stesso artista, o stesso articolo). Li legge scripts/genera-redirect.mjs: la regola salta se la pagina vecchia esiste ancora o se la nuova non esiste.",
+ "_nota": "Indirizzi segnalati 404 da Search Console il 13.11.2026 con la pagina attuale corrispondente (stessa data e stesso artista, o stesso articolo). Li legge scripts/genera-redirect.mjs: la regola salta se la pagina vecchia esiste ancora o se la nuova non esiste. Dal 30.11.2026 anche: gallerie /foto tolte dalla build e ancora online in 200, verso il loro articolo; copie vecchie di articoli ancora in 200; traduzioni doppie nella stessa lingua, verso quella indicata dalla pagina italiana (scattano solo quando il doppione esce dal gestionale); versioni de/fr/en e schede evento che la ricerca di public/pagina-persa.php non trova.",
  "redirect": [
   {
    "da": "/eventi/pippo-pollina-zugo-28-maggio-2010",
@@ -316,6 +316,1374 @@
   {
    "da": "/news/lazza-in-concerto-a-zurigo-il-rapper-italiano-porta-il-suo-locura-european-tour-alla-halle-622",
    "a": "/news/riprogrammata-la-data-di-lazza-a-zurigo-concerto-rimandato-al-5-maggio-2025"
+  },
+  {
+   "da": "/de/foto/agata-christian-delitto-sulle-nevi-im-kino",
+   "a": "/news/agata-christian-delitto-sulle-nevi-im-kino"
+  },
+  {
+   "da": "/de/foto/allesauto-ch-die-italienische-werkstatt-in-spreitenbach-wo-kein-kunde-ein-nein-zu-horen-bekommt",
+   "a": "/news/allesauto-ch-die-italienische-werkstatt-in-spreitenbach-wo-kein-kunde-ein-nein-zu-horen-bekommt"
+  },
+  {
+   "da": "/de/foto/amalfi-dinnershow-party-bringt-zurich-zum-strahlen-mit-antonio-medugno-als-star-des-abends",
+   "a": "/news/amalfi-dinnershow-party-bringt-zurich-zum-strahlen-mit-antonio-medugno-als-star-des-abends"
+  },
+  {
+   "da": "/de/foto/andrea-pucci-bringt-30-anni-e-non-sentirli-in-die-schweiz",
+   "a": "/news/andrea-pucci-bringt-30-anni-e-non-sentirli-in-die-schweiz"
+  },
+  {
+   "da": "/de/foto/angelo-duro-kehrt-mit-ho-tre-belle-notizie-ans-theater-zurueck-in-lugano-und-zuerich",
+   "a": "/news/angelo-duro-kehrt-mit-ho-tre-belle-notizie-ans-theater-zurueck-in-lugano-und-zuerich"
+  },
+  {
+   "da": "/de/foto/angelo-pintus-kehrt-mit-seiner-neuen-show-bau-in-die-schweiz-zurueck",
+   "a": "/news/angelo-pintus-kehrt-mit-seiner-neuen-show-bau-in-die-schweiz-zurueck"
+  },
+  {
+   "da": "/de/foto/anmeldungen-offen-fuer-die-zweite-ausgabe-des-trofeo-coni-invernale-vom-15-bis-17-dezember-2023-im-piemont",
+   "a": "/news/anmeldungen-offen-fuer-die-zweite-ausgabe-des-trofeo-coni-invernale-vom-15-bis-17-dezember-2023-im-piemont"
+  },
+  {
+   "da": "/de/foto/avis-feiert-60-jahre-solidaritaet-und-selbstlosigkeit-bei-der-blutspende",
+   "a": "/news/avis-feiert-60-jahre-solidaritaet-und-selbstlosigkeit-bei-der-blutspende"
+  },
+  {
+   "da": "/de/foto/bei-einrichtung-design-mit-stil-outlet-luxusmoebel-zu-fabrikpreisen-in-winterthur",
+   "a": "/news/bei-einrichtung-design-mit-stil-outlet-luxusmoebel-zu-fabrikpreisen-in-winterthur"
+  },
+  {
+   "da": "/de/foto/bella-zio-kommt-nach-basel-mit-showcase-und-grossem-trap-konzert-mit-knall-in-zuerich",
+   "a": "/news/bella-zio-kommt-nach-basel-mit-showcase-und-grossem-trap-konzert-mit-knall-in-zuerich"
+  },
+  {
+   "da": "/de/foto/benji-ist-zuruck-als-b3n-mit-sein-debutalbum-california",
+   "a": "/news/benji-ist-zuruck-als-b3n-mit-sein-debutalbum-california"
+  },
+  {
+   "da": "/de/foto/berlinguer-la-grande-ambizione-von-andrea-segre-im-kino",
+   "a": "/news/berlinguer-la-grande-ambizione-von-andrea-segre-im-kino"
+  },
+  {
+   "da": "/de/foto/bocellis-grossartige-ruckkehr-in-die-schweiz-gewinnen-sie-letzte-tickets-mit-tuttoitalia",
+   "a": "/news/bocellis-grossartige-ruckkehr-in-die-schweiz-gewinnen-sie-letzte-tickets-mit-tuttoitalia"
+  },
+  {
+   "da": "/de/foto/bolgheri-weindegustation-in-zuerich",
+   "a": "/news/bolgheri-weindegustation-in-zuerich"
+  },
+  {
+   "da": "/de/foto/borgoterra-das-albergo-diffuso-im-herzen-der-grecia-salentina",
+   "a": "/news/borgoterra-das-albergo-diffuso-im-herzen-der-grecia-salentina"
+  },
+  {
+   "da": "/de/foto/cecchetto-stellt-die-neue-kaffeemaschine-faber-diabolik-limited-edition-vor",
+   "a": "/news/cecchetto-stellt-die-neue-kaffeemaschine-faber-diabolik-limited-edition-vor"
+  },
+  {
+   "da": "/de/foto/conclave-im-kino-intrigen-im-vatikan-und-glaubenszweifel-im-thriller-nach-dem-roman-von-robert-harris",
+   "a": "/news/conclave-im-kino-intrigen-im-vatikan-und-glaubenszweifel-im-thriller-nach-dem-roman-von-robert-harris"
+  },
+  {
+   "da": "/de/foto/coni-trophae-2026-anmeldungen-geoffnet-sechs-platze-fur-italienisch-schweizerische-jugendliche",
+   "a": "/news/coni-trophae-2026-anmeldungen-geoffnet-sechs-platze-fur-italienisch-schweizerische-jugendliche"
+  },
+  {
+   "da": "/de/foto/damiano-davids-erste-welttournee-als-solokuenstler-macht-in-zuerich-halt-gewinnen-sie-2x2-tickets",
+   "a": "/news/damiano-davids-erste-welttournee-als-solokuenstler-macht-in-zuerich-halt-gewinnen-sie-2x2-tickets"
+  },
+  {
+   "da": "/de/foto/das-herz-des-sudens-im-zentrum-der-stadt-bern",
+   "a": "/news/das-herz-des-sudens-im-zentrum-der-stadt-bern"
+  },
+  {
+   "da": "/de/foto/der-adventskalender-von-acqua-di-parma",
+   "a": "/news/der-adventskalender-von-acqua-di-parma"
+  },
+  {
+   "da": "/de/foto/der-sonnengesang-der-die-zeit-durchquert-davide-rondoni-erzaehlt-die-poesie-des-heiligen-franziskus",
+   "a": "/news/der-sonnengesang-der-die-zeit-durchquert-davide-rondoni-erzaehlt-die-poesie-des-heiligen-franziskus"
+  },
+  {
+   "da": "/de/foto/die-afterhours-kommen-nach-zuerich-am-26-januar-im-volkshaus-mit-der-quello-che-non-c-e-tour-2027",
+   "a": "/news/die-afterhours-kommen-nach-zuerich-am-26-januar-im-volkshaus-mit-der-quello-che-non-c-e-tour-2027"
+  },
+  {
+   "da": "/de/foto/die-aprilia-racers-days-2022-starten-in-ganz-europa",
+   "a": "/news/die-aprilia-racers-days-2022-starten-in-ganz-europa"
+  },
+  {
+   "da": "/de/foto/die-pioniere-des-italienischen-rock-die-litfiba-kommen-nach-zuerich",
+   "a": "/news/die-pioniere-des-italienischen-rock-die-litfiba-kommen-nach-zuerich"
+  },
+  {
+   "da": "/de/foto/die-sieben-wunder-des-val-di-fiemme-im-trentino-suedtirol",
+   "a": "/news/die-sieben-wunder-des-val-di-fiemme-im-trentino-suedtirol"
+  },
+  {
+   "da": "/de/foto/die-sonderserie-500-dolcevita-feiert-den-62-jahrestag-der-fiat-ikone",
+   "a": "/news/die-sonderserie-500-dolcevita-feiert-den-62-jahrestag-der-fiat-ikone"
+  },
+  {
+   "da": "/de/foto/ennio-morricone-il-maestro-im-kino",
+   "a": "/news/ennio-morricone-il-maestro-im-kino"
+  },
+  {
+   "da": "/de/foto/enrico-brignano-bringt-bello-di-mamma-in-die-schweiz-die-termine-in-bern-und-zurich",
+   "a": "/news/enrico-brignano-bringt-bello-di-mamma-in-die-schweiz-die-termine-in-bern-und-zurich"
+  },
+  {
+   "da": "/de/foto/eros-ramazzotti-kuendigt-weiteres-schweiz-konzert-2027-mit-una-storia-importante-an",
+   "a": "/news/eros-ramazzotti-kuendigt-weiteres-schweiz-konzert-2027-mit-una-storia-importante-an"
+  },
+  {
+   "da": "/de/foto/eros-ramazzotti-macht-weiter-zwei-neue-konzerte-in-der-schweiz-mit-einem-besonderen-stopp-in-lausanne",
+   "a": "/news/eros-ramazzotti-macht-weiter-zwei-neue-konzerte-in-der-schweiz-mit-einem-besonderen-stopp-in-lausanne"
+  },
+  {
+   "da": "/de/foto/eros-ramazzotti-verschiebt-die-welttournee-auf-2027-2028-die-schweiz-wartet-auf-zurich-und-lausanne",
+   "a": "/news/eros-ramazzotti-verschiebt-die-welttournee-auf-2027-2028-die-schweiz-wartet-auf-zurich-und-lausanne"
+  },
+  {
+   "da": "/de/foto/erste-ausgabe-des-festivals-der-italienischen-kuche-in-der-schweiz-koche-und-pizzaioli-auf-tour-im-jahr-der-unesco-anerkennung",
+   "a": "/news/erste-ausgabe-des-festivals-der-italienischen-kuche-in-der-schweiz-koche-und-pizzaioli-auf-tour-im-jahr-der-unesco-anerkennung"
+  },
+  {
+   "da": "/de/foto/fabrizio-corona-biografie",
+   "a": "/news/fabrizio-corona-biografie"
+  },
+  {
+   "da": "/de/foto/festa-pi-tutti-ein-abend-kalabrischer-kultur-und-tradition-in-henggart",
+   "a": "/news/festa-pi-tutti-ein-abend-kalabrischer-kultur-und-tradition-in-henggart"
+  },
+  {
+   "da": "/de/foto/festival-der-italienischen-kuche-in-der-schweiz-erste-ausgabe-in-lugano-beendet-wiedersehen-2027",
+   "a": "/news/festival-der-italienischen-kuche-in-der-schweiz-erste-ausgabe-in-lugano-beendet-wiedersehen-2027"
+  },
+  {
+   "da": "/de/foto/festival-der-italienischen-kuche-in-der-schweiz-erste-ausgabe-in-lugano-zu-ende-wiedersehen-2027",
+   "a": "/news/festival-der-italienischen-kuche-in-der-schweiz-erste-ausgabe-in-lugano-beendet-wiedersehen-2027"
+  },
+  {
+   "da": "/de/foto/francos-zero-im-konzert-im-ristorante-fiorello-in-erlenbach-ein-abend-italienischer-musik-am-zurichsee",
+   "a": "/news/francos-zero-im-konzert-im-ristorante-fiorello-in-erlenbach-ein-abend-italienischer-musik-am-zurichsee"
+  },
+  {
+   "da": "/de/foto/gianna-verzaubert-wieder-mit-ihren-melismatischen-toenen",
+   "a": "/news/gianna-verzaubert-wieder-mit-ihren-melismatischen-toenen"
+  },
+  {
+   "da": "/de/foto/giovanni-rana-qualitaet-macht-die-dinge-einfach-und-aussergewoehnlich",
+   "a": "/news/giovanni-rana-qualitaet-macht-die-dinge-einfach-und-aussergewoehnlich"
+  },
+  {
+   "da": "/de/foto/grand-opening-von-leo-ristorante-bar-in-zurich",
+   "a": "/news/grand-opening-von-leo-ristorante-bar-in-zurich"
+  },
+  {
+   "da": "/de/foto/grosse-stimmen-fuer-einen-grossen-abend-in-genf-placido-domingo-und-andrea-bocelli-zusammen-auf-der-buehne",
+   "a": "/news/grosse-stimmen-fuer-einen-grossen-abend-in-genf-placido-domingo-und-andrea-bocelli-zusammen-auf-der-buehne"
+  },
+  {
+   "da": "/de/foto/herzlichen-glueckwunsch-nek-heute-feierst-du-50-jahre-und-30-jahre-karriere",
+   "a": "/news/herzlichen-glueckwunsch-nek-heute-feierst-du-50-jahre-und-30-jahre-karriere"
+  },
+  {
+   "da": "/de/foto/historische-lokale-italiens-samstag-3-oktober-offnen-sich-die-turen-der-geschichte",
+   "a": "/news/historische-lokale-italiens-samstag-3-oktober-offnen-sich-die-turen-der-geschichte"
+  },
+  {
+   "da": "/de/foto/il-volo-kehrt-im-dezember-mit-neuer-welttournee-nach-zuerich-zurueck",
+   "a": "/news/il-volo-kehrt-im-dezember-mit-neuer-welttournee-nach-zuerich-zurueck"
+  },
+  {
+   "da": "/de/foto/ilaria-cosmetic-nails-jeder-kundin-die-richtige-zeit-und-die-richtige-aufmerksamkeit-widmen",
+   "a": "/news/ilaria-cosmetic-nails-jeder-kundin-die-richtige-zeit-und-die-richtige-aufmerksamkeit-widmen"
+  },
+  {
+   "da": "/de/foto/interview-mit-ghali-der-heute-abend-in-zuerich-auftritt",
+   "a": "/news/interview-mit-ghali-der-heute-abend-in-zuerich-auftritt"
+  },
+  {
+   "da": "/de/foto/italienische-kuechen-bis-zu-60-guenstiger-angebot-auf-die-ausstellungskuechen-nutzen",
+   "a": "/news/italienische-kuechen-bis-zu-60-guenstiger-angebot-auf-die-ausstellungskuechen-nutzen"
+  },
+  {
+   "da": "/de/foto/iva-zanicchi-the-italian-tenors-und-die-legendaren-new-trolls-live-in-biel",
+   "a": "/news/iva-zanicchi-the-italian-tenors-und-die-legendaren-new-trolls-live-in-biel"
+  },
+  {
+   "da": "/de/foto/jazz-paolo-fresu-omar-sosa-live-im-alhambra-in-genf",
+   "a": "/news/jazz-paolo-fresu-omar-sosa-live-im-alhambra-in-genf"
+  },
+  {
+   "da": "/de/foto/jeep-fiat-und-abarth-kehren-ins-aargau-zuruck-in-wurenlos-gibt-es-ein-neues-zuhause-fur-ihre-lieblingsmarken",
+   "a": "/news/jeep-fiat-und-abarth-kehren-ins-aargau-zuruck-in-wurenlos-gibt-es-ein-neues-zuhause-fur-ihre-lieblingsmarken"
+  },
+  {
+   "da": "/de/foto/justin-bieber-fuer-vespa-italian-style-meets-california-cool",
+   "a": "/news/justin-bieber-fuer-vespa-italian-style-meets-california-cool"
+  },
+  {
+   "da": "/de/foto/kueche-musik-und-tanz-das-restaurant-fiorello-feiert-die-italienische-lebensart",
+   "a": "/news/kueche-musik-und-tanz-das-restaurant-fiorello-feiert-die-italienische-lebensart"
+  },
+  {
+   "da": "/de/foto/la-grazia-des-zweifels-im-neuen-kino-von-paolo-sorrentino",
+   "a": "/news/la-grazia-des-zweifels-im-neuen-kino-von-paolo-sorrentino"
+  },
+  {
+   "da": "/de/foto/la-vita-va-cosi-der-neue-film-von-riccardo-milani-zwischen-land-erinnerung-und-moderne",
+   "a": "/news/la-vita-va-cosi-der-neue-film-von-riccardo-milani-zwischen-land-erinnerung-und-moderne"
+  },
+  {
+   "da": "/de/foto/lazza-spielt-neu-am-05-mai-2025-in-der-halle-622-in-zurich-bereits-gekaufte-tickets-behalten-ihre-gultigkeit",
+   "a": "/news/lazza-spielt-neu-am-05-mai-2025-in-der-halle-622-in-zurich-bereits-gekaufte-tickets-behalten-ihre-gultigkeit"
+  },
+  {
+   "da": "/de/foto/lorenzo-jovanotti-bei-der-60-ausgabe-des-montreux-jazz-festival-6d9e9",
+   "a": "/news/lorenzo-jovanotti-bei-der-60-ausgabe-des-montreux-jazz-festival-6d9e9"
+  },
+  {
+   "da": "/de/foto/marco-mengoni-wird-sein-naechstes-konzert-im-hallenstadion-in-zurich-geben",
+   "a": "/news/marco-mengoni-wird-sein-naechstes-konzert-im-hallenstadion-in-zurich-geben"
+  },
+  {
+   "da": "/de/foto/max-pezzali-zum-ersten-mal-live-in-genf-und-zuerich",
+   "a": "/news/max-pezzali-zum-ersten-mal-live-in-genf-und-zuerich"
+  },
+  {
+   "da": "/de/foto/moto-guzzi-eroffnet-in-mandello-neu-neue-fabrik-von-greg-lynn-zu-den-weltfesttagen-2026",
+   "a": "/news/moto-guzzi-eroffnet-in-mandello-neu-neue-fabrik-von-greg-lynn-zu-den-weltfesttagen-2026"
+  },
+  {
+   "da": "/de/foto/nathan-personal-trainer-vips-interview-zuerich",
+   "a": "/news/nathan-personal-trainer-vips-interview-zuerich"
+  },
+  {
+   "da": "/de/foto/neuer-jeep-avenger-tag-der-offenen-tuer-am-samstag-22-april-in-der-city-garage-wettingen",
+   "a": "/news/neuer-jeep-avenger-tag-der-offenen-tuer-am-samstag-22-april-in-der-city-garage-wettingen"
+  },
+  {
+   "da": "/de/foto/neueroeffnung-eines-moebelgeschaefts-made-in-italy-in-winterthur",
+   "a": "/news/neueroeffnung-eines-moebelgeschaefts-made-in-italy-in-winterthur"
+  },
+  {
+   "da": "/de/foto/rom-ruft-zurich-drei-italo-schweizerische-jugendliche-fliegen-ins-stadio-dei-marmi",
+   "a": "/news/rom-ruft-zurich-drei-italo-schweizerische-jugendliche-fliegen-ins-stadio-dei-marmi"
+  },
+  {
+   "da": "/de/foto/romeo-faehrt-fuer-zwei",
+   "a": "/news/romeo-faehrt-fuer-zwei"
+  },
+  {
+   "da": "/de/foto/ronaldinho-friends-vs-del-piero-friends",
+   "a": "/news/del-piero-gegen-ronaldinho-in-zurich-legenden-im-letzigrund-am-6-november"
+  },
+  {
+   "da": "/de/foto/salmo-und-madame-live-im-konzert-am-lac-in-lugano",
+   "a": "/news/salmo-und-madame-live-im-konzert-am-lac-in-lugano"
+  },
+  {
+   "da": "/de/foto/sfera-ebbasta-special-guest-des-deutschen-saengers-luciano-in-zuerich-gewinne-2x2-tickets",
+   "a": "/news/sfera-ebbasta-special-guest-des-deutschen-saengers-luciano-in-zuerich-gewinne-2x2-tickets"
+  },
+  {
+   "da": "/de/foto/sizilien-in-zuerich-weinverkostung-von-assovini-sicilia-in-zuerich",
+   "a": "/news/sizilien-in-zuerich-weinverkostung-von-assovini-sicilia-in-zuerich"
+  },
+  {
+   "da": "/de/foto/sportdiplomatie-die-farnesina-fordert-das-sistema-italia-weltweit-von-coni-delegierten-bis-zu-den-konsulaten",
+   "a": "/news/sportdiplomatie-die-farnesina-fordert-das-sistema-italia-weltweit-von-coni-delegierten-bis-zu-den-konsulaten"
+  },
+  {
+   "da": "/de/foto/tananai-der-star-der-neuen-italienischen-generation-zum-ersten-mal-in-der-schweiz-mit-der-calmocobra-european-tour",
+   "a": "/news/tananai-der-star-der-neuen-italienischen-generation-zum-ersten-mal-in-der-schweiz-mit-der-calmocobra-european-tour"
+  },
+  {
+   "da": "/de/foto/technogym-bringt-das-wellness-nach-zuerich",
+   "a": "/news/technogym-bringt-das-wellness-nach-zuerich"
+  },
+  {
+   "da": "/de/foto/triple-x-fitness-die-italienische-wette-auf-hochwertige-nahrungsergaenzungsmittel-in-zurich",
+   "a": "/news/triple-x-fitness-die-italienische-wette-auf-hochwertige-nahrungsergaenzungsmittel-in-zurich"
+  },
+  {
+   "da": "/de/foto/uccio-de-santis-bringt-seine-comedy-in-die-schweiz-nach-bern-und-basel",
+   "a": "/news/uccio-de-santis-bringt-seine-comedy-in-die-schweiz-nach-bern-und-basel"
+  },
+  {
+   "da": "/de/foto/umberto-tozzi-kehrt-mit-der-gloria-forever-tour-zuruck-in-die-schweiz",
+   "a": "/news/umberto-tozzi-kehrt-mit-der-gloria-forever-tour-zuruck-in-die-schweiz"
+  },
+  {
+   "da": "/de/foto/vom-zucchero-konzert-ins-herz-des-salento-der-wettbewerb-der-den-gewinner-nach-borgoterra-in-die-ferien-schickt",
+   "a": "/news/vom-zucchero-konzert-ins-herz-des-salento-der-wettbewerb-der-den-gewinner-nach-borgoterra-in-die-ferien-schickt"
+  },
+  {
+   "da": "/de/foto/zurich-wine-festival-2026-sieben-tage-wein-zwischen-papiersaal-rioja-und-dem-ersten-wine-brunch-der-stadt",
+   "a": "/news/zurich-wine-festival-2026-sieben-tage-wein-zwischen-papiersaal-rioja-und-dem-ersten-wine-brunch-der-stadt"
+  },
+  {
+   "da": "/en/foto/afterhours-arrive-in-zurich-26-january-at-the-volkshaus-for-the-quello-che-non-c-e-tour-2027",
+   "a": "/news/afterhours-arrive-in-zurich-26-january-at-the-volkshaus-for-the-quello-che-non-c-e-tour-2027"
+  },
+  {
+   "da": "/en/foto/agata-christian-delitto-sulle-nevi-at-the-cinema",
+   "a": "/news/agata-christian-delitto-sulle-nevi-at-the-cinema"
+  },
+  {
+   "da": "/en/foto/allesauto-ch-the-italian-garage-in-spreitenbach-where-no-customer-is-ever-told-no",
+   "a": "/news/allesauto-ch-the-italian-garage-in-spreitenbach-where-no-customer-is-ever-told-no"
+  },
+  {
+   "da": "/en/foto/amalfi-dinnershow-party-lights-up-zurich-with-antonio-medugno-starring-in-the-evening",
+   "a": "/news/amalfi-dinnershow-party-lights-up-zurich-with-antonio-medugno-starring-in-the-evening"
+  },
+  {
+   "da": "/en/foto/andrea-pucci-brings-30-anni-e-non-sentirli-to-switzerland",
+   "a": "/news/andrea-pucci-brings-30-anni-e-non-sentirli-to-switzerland"
+  },
+  {
+   "da": "/en/foto/angelo-duro-returns-to-the-theatre-with-ho-tre-belle-notizie-in-lugano-and-zurich",
+   "a": "/news/angelo-duro-returns-to-the-theatre-with-ho-tre-belle-notizie-in-lugano-and-zurich"
+  },
+  {
+   "da": "/en/foto/angelo-pintus-returns-to-switzerland-with-his-new-show-bau",
+   "a": "/news/angelo-pintus-returns-to-switzerland-with-his-new-show-bau"
+  },
+  {
+   "da": "/en/foto/at-einrichtung-design-mit-stil-outlet-luxury-furniture-at-factory-prices-in-winterthur",
+   "a": "/news/at-einrichtung-design-mit-stil-outlet-luxury-furniture-at-factory-prices-in-winterthur"
+  },
+  {
+   "da": "/en/foto/avis-celebrates-60-years-of-solidarity-and-altruism-in-blood-donation",
+   "a": "/news/avis-celebrates-60-years-of-solidarity-and-altruism-in-blood-donation"
+  },
+  {
+   "da": "/en/foto/bella-zio-comes-to-basel-with-a-showcase-and-a-big-trap-concert-with-a-bang-in-zurich",
+   "a": "/news/bella-zio-comes-to-basel-with-a-showcase-and-a-big-trap-concert-with-a-bang-in-zurich"
+  },
+  {
+   "da": "/en/foto/benji-is-back-as-b3n-with-his-debut-album-california",
+   "a": "/news/benji-is-back-as-b3n-with-his-debut-album-california"
+  },
+  {
+   "da": "/en/foto/berlinguer-la-grande-ambizione-by-andrea-segre-in-cinemas",
+   "a": "/news/berlinguer-la-grande-ambizione-by-andrea-segre-in-cinemas"
+  },
+  {
+   "da": "/en/foto/bocelli-s-great-return-to-switzerland-win-the-last-tickets-with-tuttoitalia",
+   "a": "/news/bocelli-s-great-return-to-switzerland-win-the-last-tickets-with-tuttoitalia"
+  },
+  {
+   "da": "/en/foto/bolgheri-wine-tasting-in-zurich",
+   "a": "/news/bolgheri-wine-tasting-in-zurich"
+  },
+  {
+   "da": "/en/foto/borgoterra-a-scattered-hotel-in-the-heart-of-grecia-salentina",
+   "a": "/news/borgoterra-a-scattered-hotel-in-the-heart-of-grecia-salentina"
+  },
+  {
+   "da": "/en/foto/cecchetto-introduces-the-new-faber-diabolik-r-limited-edition-coffee-machine",
+   "a": "/news/cecchetto-introduces-the-new-faber-diabolik-r-limited-edition-coffee-machine"
+  },
+  {
+   "da": "/en/foto/conclave-in-cinemas-vatican-intrigue-and-doubts-of-faith-in-the-thriller-based-on-robert-harris-s-novel",
+   "a": "/news/conclave-in-cinemas-vatican-intrigue-and-doubts-of-faith-in-the-thriller-based-on-robert-harris-s-novel"
+  },
+  {
+   "da": "/en/foto/coni-trophy-2026-registrations-open-six-places-for-italian-swiss-youngsters",
+   "a": "/news/coni-trophy-2026-registrations-open-six-places-for-italian-swiss-youngsters"
+  },
+  {
+   "da": "/en/foto/damiano-davids-first-solo-world-tour-stops-in-zurich-win-2x2-tickets",
+   "a": "/news/damiano-davids-first-solo-world-tour-stops-in-zurich-win-2x2-tickets"
+  },
+  {
+   "da": "/en/foto/ennio-morricone-the-maestro-at-the-cinema",
+   "a": "/news/ennio-morricone-the-maestro-at-the-cinema"
+  },
+  {
+   "da": "/en/foto/enrico-brignano-brings-bello-di-mamma-to-switzerland-the-bern-and-zurich-dates",
+   "a": "/news/enrico-brignano-brings-bello-di-mamma-to-switzerland-the-bern-and-zurich-dates"
+  },
+  {
+   "da": "/en/foto/eros-ramazzotti-announces-additional-switzerland-date-in-2027-with-una-storia-importante",
+   "a": "/news/eros-ramazzotti-announces-additional-switzerland-date-in-2027-with-una-storia-importante"
+  },
+  {
+   "da": "/en/foto/eros-ramazzotti-keeps-going-two-new-concerts-in-switzerland-with-a-special-stop-in-lausanne",
+   "a": "/news/eros-ramazzotti-keeps-going-two-new-concerts-in-switzerland-with-a-special-stop-in-lausanne"
+  },
+  {
+   "da": "/en/foto/eros-ramazzotti-postpones-world-tour-to-2027-2028-switzerland-awaits-zurich-and-lausanne",
+   "a": "/news/eros-ramazzotti-postpones-world-tour-to-2027-2028-switzerland-awaits-zurich-and-lausanne"
+  },
+  {
+   "da": "/en/foto/fabrizio-corona-biography",
+   "a": "/news/fabrizio-corona-biography"
+  },
+  {
+   "da": "/en/foto/festa-pi-tutti-an-evening-of-calabrian-culture-and-tradition-in-henggart",
+   "a": "/news/festa-pi-tutti-an-evening-of-calabrian-culture-and-tradition-in-henggart"
+  },
+  {
+   "da": "/en/foto/first-italian-cuisine-festival-in-switzerland-chefs-and-pizza-makers-on-tour-in-unesco-recognition-year",
+   "a": "/news/first-italian-cuisine-festival-in-switzerland-chefs-and-pizza-makers-on-tour-in-unesco-recognition-year"
+  },
+  {
+   "da": "/en/foto/food-music-and-dancing-restaurant-fiorello-celebrates-italian-spirit",
+   "a": "/news/food-music-and-dancing-restaurant-fiorello-celebrates-italian-spirit"
+  },
+  {
+   "da": "/en/foto/francos-zero-in-concert-at-ristorante-fiorello-in-erlenbach-an-evening-of-italian-music-on-lake-zurich",
+   "a": "/news/francos-zero-in-concert-at-ristorante-fiorello-in-erlenbach-an-evening-of-italian-music-on-lake-zurich"
+  },
+  {
+   "da": "/en/foto/from-zucchero-s-concert-to-the-heart-of-salento-the-contest-that-takes-the-winner-on-holiday-to-borgoterra",
+   "a": "/news/from-zucchero-s-concert-to-the-heart-of-salento-the-contest-that-takes-the-winner-on-holiday-to-borgoterra"
+  },
+  {
+   "da": "/en/foto/gianna-returns-to-enchant-with-her-melismatic-notes",
+   "a": "/news/gianna-returns-to-enchant-with-her-melismatic-notes"
+  },
+  {
+   "da": "/en/foto/giovanni-rana-quality-makes-things-simple-and-extraordinary",
+   "a": "/news/giovanni-rana-quality-makes-things-simple-and-extraordinary"
+  },
+  {
+   "da": "/en/foto/great-voices-for-a-great-evening-in-geneva-placido-domingo-and-andrea-bocelli-together-on-stage",
+   "a": "/news/great-voices-for-a-great-evening-in-geneva-placido-domingo-and-andrea-bocelli-together-on-stage"
+  },
+  {
+   "da": "/en/foto/happy-birthday-nek-today-you-turn-50-with-30-years-of-career",
+   "a": "/news/happy-birthday-nek-today-you-turn-50-with-30-years-of-career"
+  },
+  {
+   "da": "/en/foto/historic-italian-venues-open-their-doors-on-saturday-3-october",
+   "a": "/news/historic-italian-venues-open-their-doors-on-saturday-3-october"
+  },
+  {
+   "da": "/en/foto/il-volo-returns-to-zurich-in-december-with-a-new-world-tour",
+   "a": "/news/il-volo-returns-to-zurich-in-december-with-a-new-world-tour"
+  },
+  {
+   "da": "/en/foto/ilaria-cosmetic-nails-giving-every-client-the-right-time-and-the-right-attention",
+   "a": "/news/ilaria-cosmetic-nails-giving-every-client-the-right-time-and-the-right-attention"
+  },
+  {
+   "da": "/en/foto/interview-with-ghali-in-concert-in-zurich-tonight",
+   "a": "/news/interview-with-ghali-in-concert-in-zurich-tonight"
+  },
+  {
+   "da": "/en/foto/italian-cuisine-festival-in-switzerland-2026-review",
+   "a": "/news/italian-cuisine-festival-in-switzerland-closes-first-edition-in-lugano-see-you-in-2027"
+  },
+  {
+   "da": "/en/foto/italian-cuisine-festival-in-switzerland-closes-first-edition-in-lugano-see-you-in-2027",
+   "a": "/news/italian-cuisine-festival-in-switzerland-closes-first-edition-in-lugano-see-you-in-2027"
+  },
+  {
+   "da": "/en/foto/italian-kitchens-up-to-60-off-take-advantage-of-the-offer-on-the-display-kitchens",
+   "a": "/news/italian-kitchens-up-to-60-off-take-advantage-of-the-offer-on-the-display-kitchens"
+  },
+  {
+   "da": "/en/foto/iva-zanicchi-the-italian-tenors-and-the-legendary-new-trolls-live-in-biel",
+   "a": "/news/iva-zanicchi-the-italian-tenors-and-the-legendary-new-trolls-live-in-biel"
+  },
+  {
+   "da": "/en/foto/jazz-paolo-fresu-omar-sosa-in-concert-at-the-alhambra-in-geneva",
+   "a": "/news/jazz-paolo-fresu-omar-sosa-in-concert-at-the-alhambra-in-geneva"
+  },
+  {
+   "da": "/en/foto/jeep-fiat-and-abarth-return-to-aargau-the-neue-centrum-garage-in-wuerenlos-opens-its-doors-to-the-italian-brands",
+   "a": "/news/jeep-fiat-and-abarth-return-to-aargau-the-neue-centrum-garage-in-wuerenlos-opens-its-doors-to-the-italian-brands"
+  },
+  {
+   "da": "/en/foto/justin-bieber-for-vespa-italian-style-meets-california-cool",
+   "a": "/news/justin-bieber-for-vespa-italian-style-meets-california-cool"
+  },
+  {
+   "da": "/en/foto/la-grazia-of-doubt-in-paolo-sorrentino-s-new-cinema",
+   "a": "/news/la-grazia-of-doubt-in-paolo-sorrentino-s-new-cinema"
+  },
+  {
+   "da": "/en/foto/la-vita-va-cosi-riccardo-milanis-new-film-between-land-memory-and-modernity",
+   "a": "/news/la-vita-va-cosi-riccardo-milanis-new-film-between-land-memory-and-modernity"
+  },
+  {
+   "da": "/en/foto/lazza-s-zurich-date-rescheduled-concert-postponed-to-5-may-2025",
+   "a": "/news/lazza-s-zurich-date-rescheduled-concert-postponed-to-5-may-2025"
+  },
+  {
+   "da": "/en/foto/lorenzo-jovanotti-at-the-60th-edition-of-the-montreux-jazz-festival",
+   "a": "/news/lorenzo-jovanotti-at-the-60th-edition-of-the-montreux-jazz-festival"
+  },
+  {
+   "da": "/en/foto/marco-mengoni-arrives-at-the-hallenstadion-in-zurich",
+   "a": "/news/marco-mengoni-arrives-at-the-hallenstadion-in-zurich"
+  },
+  {
+   "da": "/en/foto/max-pezzali-in-concert-for-the-first-time-in-geneva-and-zurich",
+   "a": "/news/max-pezzali-in-concert-for-the-first-time-in-geneva-and-zurich"
+  },
+  {
+   "da": "/en/foto/moto-guzzi-reopens-in-mandello-new-greg-lynn-designed-factory-unveiled-for-the-2026-world-days",
+   "a": "/news/moto-guzzi-reopens-in-mandello-new-greg-lynn-designed-factory-unveiled-for-the-2026-world-days"
+  },
+  {
+   "da": "/en/foto/nathan-personal-trainer-vips-interview-zurich",
+   "a": "/news/nathan-personal-trainer-vips-interview-zurich"
+  },
+  {
+   "da": "/en/foto/new-jeep-avenger-open-day-on-saturday-22-april-at-the-city-garage-wettingen",
+   "a": "/news/new-jeep-avenger-open-day-on-saturday-22-april-at-the-city-garage-wettingen"
+  },
+  {
+   "da": "/en/foto/new-opening-of-a-made-in-italy-furniture-store-in-winterthur",
+   "a": "/news/new-opening-of-a-made-in-italy-furniture-store-in-winterthur"
+  },
+  {
+   "da": "/en/foto/registrations-open-for-the-second-edition-of-the-trofeo-coni-invernale-from-15-to-17-december-2023-in-piedmont",
+   "a": "/news/registrations-open-for-the-second-edition-of-the-trofeo-coni-invernale-from-15-to-17-december-2023-in-piedmont"
+  },
+  {
+   "da": "/en/foto/rome-calls-zurich-three-young-italian-swiss-athletes-fly-to-the-stadio-dei-marmi",
+   "a": "/news/rome-calls-zurich-three-young-italian-swiss-athletes-fly-to-the-stadio-dei-marmi"
+  },
+  {
+   "da": "/en/foto/romeo-races-for-two",
+   "a": "/news/romeo-races-for-two"
+  },
+  {
+   "da": "/en/foto/salmo-and-madame-live-in-concert-at-the-lac-in-lugano",
+   "a": "/news/salmo-and-madame-live-in-concert-at-the-lac-in-lugano"
+  },
+  {
+   "da": "/en/foto/sfera-ebbasta-special-guest-of-german-singer-luciano-in-zurich-win-2x2-tickets",
+   "a": "/news/sfera-ebbasta-special-guest-of-german-singer-luciano-in-zurich-win-2x2-tickets"
+  },
+  {
+   "da": "/en/foto/sicily-in-zurich-assovini-sicilia-wine-tasting-in-zurich",
+   "a": "/news/sicily-in-zurich-assovini-sicilia-wine-tasting-in-zurich"
+  },
+  {
+   "da": "/en/foto/sports-diplomacy-the-farnesina-promotes-the-italian-system-worldwide-from-coni-delegates-to-consulates",
+   "a": "/news/sports-diplomacy-the-farnesina-promotes-the-italian-system-worldwide-from-coni-delegates-to-consulates"
+  },
+  {
+   "da": "/en/foto/tananai-the-star-of-the-new-italian-generation-in-switzerland-for-the-first-time-with-the-calmocobra-european-tour",
+   "a": "/news/tananai-the-star-of-the-new-italian-generation-in-switzerland-for-the-first-time-with-the-calmocobra-european-tour"
+  },
+  {
+   "da": "/en/foto/technogym-brings-wellness-to-zurich",
+   "a": "/news/technogym-brings-wellness-to-zurich"
+  },
+  {
+   "da": "/en/foto/the-500-dolcevita-special-series-celebrates-the-fiat-icon-s-62nd-anniversary",
+   "a": "/news/the-500-dolcevita-special-series-celebrates-the-fiat-icon-s-62nd-anniversary"
+  },
+  {
+   "da": "/en/foto/the-advent-calendar-by-acqua-di-parma",
+   "a": "/news/the-advent-calendar-by-acqua-di-parma"
+  },
+  {
+   "da": "/en/foto/the-aprilia-racers-days-kick-off-across-europe",
+   "a": "/news/the-aprilia-racers-days-kick-off-across-europe"
+  },
+  {
+   "da": "/en/foto/the-canticle-that-crosses-time-davide-rondoni-recounts-the-poetry-of-saint-francis",
+   "a": "/news/the-canticle-that-crosses-time-davide-rondoni-recounts-the-poetry-of-saint-francis"
+  },
+  {
+   "da": "/en/foto/the-grand-opening-of-leo-ristorante-bar",
+   "a": "/news/the-grand-opening-of-leo-ristorante-bar"
+  },
+  {
+   "da": "/en/foto/the-heart-of-south-italy-in-the-centre-of-the-city-of-bern",
+   "a": "/news/the-heart-of-south-italy-in-the-centre-of-the-city-of-bern"
+  },
+  {
+   "da": "/en/foto/the-pioneers-of-italian-rock-litfiba-arrive-in-zurich",
+   "a": "/news/the-pioneers-of-italian-rock-litfiba-arrive-in-zurich"
+  },
+  {
+   "da": "/en/foto/the-seven-wonders-of-val-di-fiemme-in-trentino-alto-adige",
+   "a": "/news/the-seven-wonders-of-val-di-fiemme-in-trentino-alto-adige"
+  },
+  {
+   "da": "/en/foto/triple-x-fitness-the-italian-bet-on-quality-supplements-in-zurich",
+   "a": "/news/triple-x-fitness-the-italian-bet-on-quality-supplements-in-zurich"
+  },
+  {
+   "da": "/en/foto/uccio-de-santis-brings-his-comedy-to-switzerland-in-bern-and-basel",
+   "a": "/news/uccio-de-santis-brings-his-comedy-to-switzerland-in-bern-and-basel"
+  },
+  {
+   "da": "/en/foto/umberto-tozzi-returns-with-the-u201cgloria-forever-tour-u201d",
+   "a": "/news/umberto-tozzi-returns-with-the-u201cgloria-forever-tour-u201d"
+  },
+  {
+   "da": "/en/foto/zurich-wine-festival-2026-seven-days-of-wine-at-the-papiersaal-rioja-and-the-city-s-first-wine-brunch",
+   "a": "/news/zurich-wine-festival-2026-seven-days-of-wine-at-the-papiersaal-rioja-and-the-city-s-first-wine-brunch"
+  },
+  {
+   "da": "/foto/agata-christian---delitto-sulle-nevi-al-cinema",
+   "a": "/news/agata-christian---delitto-sulle-nevi-al-cinema"
+  },
+  {
+   "da": "/foto/allesauto-ch-lofficina-italiana-di-spreitenbach-dove-nessun-cliente-si-sente-dire-di-no",
+   "a": "/news/allesauto-ch-lofficina-italiana-di-spreitenbach-dove-nessun-cliente-si-sente-dire-di-no"
+  },
+  {
+   "da": "/foto/amalfi-accende-zurigo-con-antonio-medugno-protagonista-della-serata",
+   "a": "/news/amalfi-accende-zurigo-con-antonio-medugno-protagonista-della-serata"
+  },
+  {
+   "da": "/foto/andrea-pucci-porta-in-svizzera-30-anni-e-non-sentirli",
+   "a": "/news/andrea-pucci-porta-in-svizzera-30-anni-e-non-sentirli"
+  },
+  {
+   "da": "/foto/angelo-duro-torna-a-teatro-con-ho-tre-belle-notizie-a-lugano-e-zurigo",
+   "a": "/news/angelo-duro-torna-a-teatro-con-ho-tre-belle-notizie-a-lugano-e-zurigo"
+  },
+  {
+   "da": "/foto/angelo-pintus-torna-in-svizzera-con-il-suo-nuovo-spettacolo-bau",
+   "a": "/news/angelo-pintus-torna-in-svizzera-con-il-suo-nuovo-spettacolo-bau"
+  },
+  {
+   "da": "/foto/aperte-iscrizioni-alla-seconda-edizione-del-trofeo-coni-invernale-dal-15-al-17-dicembre-2023-in-piemonte",
+   "a": "/news/aperte-iscrizioni-alla-seconda-edizione-del-trofeo-coni-invernale-dal-15-al-17-dicembre-2023-in-piemonte"
+  },
+  {
+   "da": "/foto/arrivano-a-zurigo-i-pionieri-del-rock-italiano-i-litfiba",
+   "a": "/news/arrivano-a-zurigo-i-pionieri-del-rock-italiano-i-litfiba"
+  },
+  {
+   "da": "/foto/avis-festeggia-60-anni-di-solidarieta-e-altruismo-nella-donazione-di-sangue",
+   "a": "/news/avis-festeggia-60-anni-di-solidarieta-e-altruismo-nella-donazione-di-sangue"
+  },
+  {
+   "da": "/foto/bella-zio-arriva-a-basilea-con-showcase-e-concertone-trap-col-botto-a-zurigo",
+   "a": "/news/bella-zio-arriva-a-basilea-con-showcase-e-concertone-trap-col-botto-a-zurigo"
+  },
+  {
+   "da": "/foto/benji-ricomincio-da-me-esce-il-nuovo-album-california",
+   "a": "/news/benji-ricomincio-da-me-esce-il-nuovo-album-california"
+  },
+  {
+   "da": "/foto/berlinguer-la-grande-ambizione-di-andrea-segre-al-cinema",
+   "a": "/news/berlinguer-la-grande-ambizione-di-andrea-segre-al-cinema"
+  },
+  {
+   "da": "/foto/borgoterra-lalbergo-diffuso-nel-cuore-della-grecia-salentina",
+   "a": "/news/borgoterra-lalbergo-diffuso-nel-cuore-della-grecia-salentina"
+  },
+  {
+   "da": "/foto/buon-compleanno-nek-oggi-festeggi-50-anni-e-30-di-carriera",
+   "a": "/news/buon-compleanno-nek-oggi-festeggi-50-anni-e-30-di-carriera"
+  },
+  {
+   "da": "/foto/calendario-dellavvento-firmato-acqua-di-parma",
+   "a": "/news/calendario-dellavvento-firmato-acqua-di-parma"
+  },
+  {
+   "da": "/foto/cecchetto-introduce-la-nuova-macchina-da-caffe-faber-diabolik-limited-edition",
+   "a": "/news/cecchetto-introduce-la-nuova-macchina-da-caffe-faber-diabolik-limited-edition"
+  },
+  {
+   "da": "/foto/coi-vip-sono-severo-ma-giusto-intervista-con-nathan-il-personal-trainer-e-motivatore-dei-vip-italiani",
+   "a": "/news/coi-vip-sono-severo-ma-giusto-intervista-con-nathan-il-personal-trainer-e-motivatore-dei-vip-italiani"
+  },
+  {
+   "da": "/foto/conclave-al-cinema-intrighi-vaticani-e-dubbi-di-fede-nel-thriller-tratto-dal-romanzo-di-robert-harris",
+   "a": "/news/conclave-al-cinema-intrighi-vaticani-e-dubbi-di-fede-nel-thriller-tratto-dal-romanzo-di-robert-harris"
+  },
+  {
+   "da": "/foto/cucina-musica-e-ballo-al-ristorante-fiorello-si-esalta-litalianita",
+   "a": "/news/cucina-musica-e-ballo-al-ristorante-fiorello-si-esalta-litalianita"
+  },
+  {
+   "da": "/foto/cucine-italiane-fino-a-60-di-sconto-approfitta-dellofferta-sulle-cucine-in-esposizione",
+   "a": "/news/cucine-italiane-fino-a-60-di-sconto-approfitta-dellofferta-sulle-cucine-in-esposizione"
+  },
+  {
+   "da": "/foto/da-einrichtung-design-mit-stil-outlet-mobili-di-lusso-a-prezzi-di-fabbrica-a-winterthur",
+   "a": "/news/da-einrichtung-design-mit-stil-outlet-mobili-di-lusso-a-prezzi-di-fabbrica-a-winterthur"
+  },
+  {
+   "da": "/foto/dal-concerto-di-zucchero-al-cuore-del-salento-il-concorso-che-porta-il-fortunato-in-vacanza-a-borgoterra",
+   "a": "/news/dal-concerto-di-zucchero-al-cuore-del-salento-il-concorso-che-porta-il-fortunato-in-vacanza-a-borgoterra"
+  },
+  {
+   "da": "/foto/degustazione-di-vini-bolgheri-a-zurigo",
+   "a": "/news/degustazione-di-vini-bolgheri-a-zurigo"
+  },
+  {
+   "da": "/foto/diplomazia-dello-sport-la-farnesina-promuove-il-sistema-italia-nel-mondo-dai-delegati-coni-ai-consolati",
+   "a": "/news/diplomazia-dello-sport-la-farnesina-promuove-il-sistema-italia-nel-mondo-dai-delegati-coni-ai-consolati"
+  },
+  {
+   "da": "/foto/ennio-morricone-il-maestro-al-cinema",
+   "a": "/news/ennio-morricone-il-maestro-al-cinema"
+  },
+  {
+   "da": "/foto/enrico-brignano-porta-bello-di-mamma-in-svizzera-le-date-di-berna-e-zurigo",
+   "a": "/news/enrico-brignano-porta-bello-di-mamma-in-svizzera-le-date-di-berna-e-zurigo"
+  },
+  {
+   "da": "/foto/eros-ramazzotti-annuncia-ulteriore-data-in-svizzera-nel-2027-con-una-storia-importante",
+   "a": "/news/eros-ramazzotti-annuncia-ulteriore-data-in-svizzera-nel-2027-con-una-storia-importante"
+  },
+  {
+   "da": "/foto/eros-ramazzotti-non-si-ferma-due-nuove-date-in-svizzera-con-una-tappa-speciale-a-losanna",
+   "a": "/news/eros-ramazzotti-non-si-ferma-due-nuove-date-in-svizzera-con-una-tappa-speciale-a-losanna"
+  },
+  {
+   "da": "/foto/eros-ramazzotti-rinvia-il-tour-mondiale-al-2027-2028-la-svizzera-aspetta-zurigo-e-losanna",
+   "a": "/news/eros-ramazzotti-rinvia-il-tour-mondiale-al-2027-2028-la-svizzera-aspetta-zurigo-e-losanna"
+  },
+  {
+   "da": "/foto/fabrizio-corona-biografia",
+   "a": "/news/fabrizio-corona-biografia"
+  },
+  {
+   "da": "/foto/festa-pi-tutti-una-serata-di-cultura-e-tradizione-calabrese-a-henggart",
+   "a": "/news/festa-pi-tutti-una-serata-di-cultura-e-tradizione-calabrese-a-henggart"
+  },
+  {
+   "da": "/foto/festival-della-cucina-italiana-in-svizzera-chiusa-a-lugano-la-prima-edizione-appuntamento-al-2027",
+   "a": "/news/festival-della-cucina-italiana-in-svizzera-chiusa-a-lugano-la-prima-edizione-appuntamento-al-2027"
+  },
+  {
+   "da": "/foto/francos-zero-in-concerto-al-ristorante-fiorello-di-erlenbach-una-serata-di-musica-italiana-sul-lago-di-zurigo",
+   "a": "/news/francos-zero-in-concerto-al-ristorante-fiorello-di-erlenbach-una-serata-di-musica-italiana-sul-lago-di-zurigo"
+  },
+  {
+   "da": "/foto/gianna-ritorna-a-incantare-con-le-sue-note-melismatiche",
+   "a": "/news/gianna-ritorna-a-incantare-con-le-sue-note-melismatiche"
+  },
+  {
+   "da": "/foto/giovanni-rana-la-qualita-rende-le-cose-semplici-e-straordinarie",
+   "a": "/news/giovanni-rana-la-qualita-rende-le-cose-semplici-e-straordinarie"
+  },
+  {
+   "da": "/foto/gli-afterhours-arrivano-a-zurigo-il-26-gennaio-2027-al-volkshaus-per-il-quello-che-non-ce---tour-2027",
+   "a": "/news/gli-afterhours-arrivano-a-zurigo-il-26-gennaio-2027-al-volkshaus-per-il-quello-che-non-ce---tour-2027"
+  },
+  {
+   "da": "/foto/grande-apertura-di-leo-ristorante-bar-a-zurigo",
+   "a": "/news/grande-apertura-di-leo-ristorante-bar-a-zurigo"
+  },
+  {
+   "da": "/foto/grande-ritorno-di-bocelli-in-svizzera-vinci-ultimi-biglietti-con-tuttoitalia",
+   "a": "/news/grande-ritorno-di-bocelli-in-svizzera-vinci-ultimi-biglietti-con-tuttoitalia"
+  },
+  {
+   "da": "/foto/grandi-voci-per-una-grande-serata-a-ginevra-placido-domingo-e-andrea-bocelli-insieme-sul-palco",
+   "a": "/news/grandi-voci-per-una-grande-serata-a-ginevra-placido-domingo-e-andrea-bocelli-insieme-sul-palco"
+  },
+  {
+   "da": "/foto/il-cantico-che-attraversa-il-tempo-davide-rondoni-racconta-la-poesia-di-san-francesco",
+   "a": "/news/il-cantico-che-attraversa-il-tempo-davide-rondoni-racconta-la-poesia-di-san-francesco"
+  },
+  {
+   "da": "/foto/il-cuore-del-sud-italia-nel-centro-della-citta-di-berna",
+   "a": "/news/il-cuore-del-sud-italia-nel-centro-della-citta-di-berna"
+  },
+  {
+   "da": "/foto/il-volo-torna-a-zurigo-a-dicembre-con-un-nuovo-tour-mondiale",
+   "a": "/news/il-volo-torna-a-zurigo-a-dicembre-con-un-nuovo-tour-mondiale"
+  },
+  {
+   "da": "/foto/ilaria-cosmetic-nails-dedicare-ad-ogni-cliente-il-giusto-tempo-e-le-giuste-attenzioni",
+   "a": "/news/ilaria-cosmetic-nails-dedicare-ad-ogni-cliente-il-giusto-tempo-e-le-giuste-attenzioni"
+  },
+  {
+   "da": "/foto/intervista-con-ghali-in-concerto-a-zurigo-questa-sera",
+   "a": "/news/intervista-con-ghali-in-concerto-a-zurigo-questa-sera"
+  },
+  {
+   "da": "/foto/iva-zanicchi-the-italian-tenors-e-i-leggendari-new-trolls-in-concerto-a-biel",
+   "a": "/news/iva-zanicchi-the-italian-tenors-e-i-leggendari-new-trolls-in-concerto-a-biel"
+  },
+  {
+   "da": "/foto/jazz-paolo-fresu-omar-sosa-in-concerto-allalhambra-di-ginevra",
+   "a": "/news/jazz-paolo-fresu-omar-sosa-in-concerto-allalhambra-di-ginevra"
+  },
+  {
+   "da": "/foto/jeep-fiat-e-abarth-tornano-in-argovia-il-neue-centrum-garage-di-wurenlos-apre-le-porte-ai-marchi-italiani",
+   "a": "/news/jeep-fiat-e-abarth-tornano-in-argovia-il-neue-centrum-garage-di-wurenlos-apre-le-porte-ai-marchi-italiani"
+  },
+  {
+   "da": "/foto/justin-bieber-per-vespa-italian-style-meets-california-cool",
+   "a": "/news/justin-bieber-per-vespa-italian-style-meets-california-cool"
+  },
+  {
+   "da": "/foto/la-grazia-del-dubbio-nel-nuovo-cinema-di-paolo-sorrentino",
+   "a": "/news/la-grazia-del-dubbio-nel-nuovo-cinema-di-paolo-sorrentino"
+  },
+  {
+   "da": "/foto/la-prima-tournee-mondiale-da-solista-di-damiano-david-passa-per-zurigo-vinci-2x2-biglietti",
+   "a": "/news/la-prima-tournee-mondiale-da-solista-di-damiano-david-passa-per-zurigo-vinci-2x2-biglietti"
+  },
+  {
+   "da": "/foto/la-serie-speciale-500-dolcevita-celebra-il-62deg-anniversario-dellicona-fiat",
+   "a": "/news/la-serie-speciale-500-dolcevita-celebra-il-62deg-anniversario-dellicona-fiat"
+  },
+  {
+   "da": "/foto/la-sicilia-a-zurigo-degustazione-vini-assovini-sicilia-a-zurigo",
+   "a": "/news/la-sicilia-a-zurigo-degustazione-vini-assovini-sicilia-a-zurigo"
+  },
+  {
+   "da": "/foto/la-star-della-nuova-generazione-italiana-per-la-prima-volta-in-svizzera-con-calmocobra-european-tour",
+   "a": "/news/la-star-della-nuova-generazione-italiana-per-la-prima-volta-in-svizzera-con-calmocobra-european-tour"
+  },
+  {
+   "da": "/foto/la-vita-va-cosi-il-nuovo-film-di-riccardo-milani-tra-terra-memoria-e-modernita",
+   "a": "/news/la-vita-va-cosi-il-nuovo-film-di-riccardo-milani-tra-terra-memoria-e-modernita"
+  },
+  {
+   "da": "/foto/le-sette-meraviglie-della-val-di-fiemme-in-trentino-alto-adige",
+   "a": "/news/le-sette-meraviglie-della-val-di-fiemme-in-trentino-alto-adige"
+  },
+  {
+   "da": "/foto/locali-storici-d-italia-sabato-3-ottobre-si-aprono-le-porte-della-storia",
+   "a": "/news/locali-storici-d-italia-sabato-3-ottobre-si-aprono-le-porte-della-storia"
+  },
+  {
+   "da": "/foto/lorenzo-jovanotti-alla-60esima-edizione-del-montreux-jazz-festival",
+   "a": "/news/lorenzo-jovanotti-alla-60esima-edizione-del-montreux-jazz-festival"
+  },
+  {
+   "da": "/foto/marco-mengoni-arriva-allhallenstadion-di-zurigo",
+   "a": "/news/marco-mengoni-arriva-allhallenstadion-di-zurigo"
+  },
+  {
+   "da": "/foto/max-pezzali-per-la-prima-volta-in-concerto-a-ginevra-e-zurigo",
+   "a": "/news/max-pezzali-per-la-prima-volta-in-concerto-a-ginevra-e-zurigo"
+  },
+  {
+   "da": "/foto/moto-guzzi-rinaugura-a-mandello-nuova-fabbrica-firmata-greg-lynn-per-le-giornate-mondiali-2026",
+   "a": "/news/moto-guzzi-rinaugura-a-mandello-nuova-fabbrica-firmata-greg-lynn-per-le-giornate-mondiali-2026"
+  },
+  {
+   "da": "/foto/nuova-apertura-di-negozio-di-mobili-made-in-italy-a-winterthur",
+   "a": "/news/nuova-apertura-di-negozio-di-mobili-made-in-italy-a-winterthur"
+  },
+  {
+   "da": "/foto/nuova-jeep-r-avenger-porte-aperte-sabato-22-aprile-al-city-garage-wettingen",
+   "a": "/news/nuova-jeep-r-avenger-porte-aperte-sabato-22-aprile-al-city-garage-wettingen"
+  },
+  {
+   "da": "/foto/partono-gli-aprilia-racers-days-2022-in-tutta-europa",
+   "a": "/news/partono-gli-aprilia-racers-days-2022-in-tutta-europa"
+  },
+  {
+   "da": "/foto/prima-edizione-del-festival-della-cucina-italiana-in-svizzera-chef-e-pizzaioli-in-tour-nell-anno-del-riconoscimento-dell-unesco",
+   "a": "/news/prima-edizione-del-festival-della-cucina-italiana-in-svizzera-chef-e-pizzaioli-in-tour-nell-anno-del-riconoscimento-dell-unesco"
+  },
+  {
+   "da": "/foto/riprogrammata-la-data-di-lazza-a-zurigo-concerto-rimandato-al-5-maggio-2025",
+   "a": "/news/riprogrammata-la-data-di-lazza-a-zurigo-concerto-rimandato-al-5-maggio-2025"
+  },
+  {
+   "da": "/foto/roma-chiama-zurigo-tre-giovani-italo-svizzeri-volano-allo-stadio-dei-marmi",
+   "a": "/news/roma-chiama-zurigo-tre-giovani-italo-svizzeri-volano-allo-stadio-dei-marmi"
+  },
+  {
+   "da": "/foto/romeo-corre-per-due",
+   "a": "/news/romeo-corre-per-due"
+  },
+  {
+   "da": "/foto/salmo-e-madame-live-in-concerto-al-lac-di-lugano",
+   "a": "/news/salmo-e-madame-live-in-concerto-al-lac-di-lugano"
+  },
+  {
+   "da": "/foto/sfera-ebbasta-special-guest-del-cantante-tedesco-luciano-a-zurigo-vinci-2x2-biglietti",
+   "a": "/news/sfera-ebbasta-special-guest-del-cantante-tedesco-luciano-a-zurigo-vinci-2x2-biglietti"
+  },
+  {
+   "da": "/foto/technogym-porta-il-wellness-a-zurigo",
+   "a": "/news/technogym-porta-il-wellness-a-zurigo"
+  },
+  {
+   "da": "/foto/triple-x-fitness-la-scommessa-italiana-sugli-integratori-di-qualita-a-zurigo",
+   "a": "/news/triple-x-fitness-la-scommessa-italiana-sugli-integratori-di-qualita-a-zurigo"
+  },
+  {
+   "da": "/foto/trofeo-coni-2026-aperte-le-iscrizioni-sei-posti-per-i-giovani-italo-svizzeri",
+   "a": "/news/trofeo-coni-2026-aperte-le-iscrizioni-sei-posti-per-i-giovani-italo-svizzeri"
+  },
+  {
+   "da": "/foto/uccio-de-santis-porta-la-sua-comicita-in-svizzera-a-berna-e-basilea",
+   "a": "/news/uccio-de-santis-porta-la-sua-comicita-in-svizzera-a-berna-e-basilea"
+  },
+  {
+   "da": "/foto/umberto-tozzi-torna-con-il-gloria-forever-tour",
+   "a": "/news/umberto-tozzi-torna-con-il-gloria-forever-tour"
+  },
+  {
+   "da": "/foto/zurich-wine-festival-2026-sette-giorni-di-vino-tra-papiersaal-rioja-e-il-primo-wine-brunch-della-citta",
+   "a": "/news/zurich-wine-festival-2026-sette-giorni-di-vino-tra-papiersaal-rioja-e-il-primo-wine-brunch-della-citta"
+  },
+  {
+   "da": "/fr/foto/agata-christian-delitto-sulle-nevi-au-cinema",
+   "a": "/news/agata-christian-delitto-sulle-nevi-au-cinema"
+  },
+  {
+   "da": "/fr/foto/allesauto-ch-le-garage-italien-de-spreitenbach-ou-aucun-client-ne-s-entend-dire-non",
+   "a": "/news/allesauto-ch-le-garage-italien-de-spreitenbach-ou-aucun-client-ne-s-entend-dire-non"
+  },
+  {
+   "da": "/fr/foto/amalfi-dinnershow-party-enflamme-zurich-avec-antonio-medugno-en-vedette-de-la-soiree",
+   "a": "/news/amalfi-dinnershow-party-enflamme-zurich-avec-antonio-medugno-en-vedette-de-la-soiree"
+  },
+  {
+   "da": "/fr/foto/andrea-pucci-apporte-30-anni-e-non-sentirli-en-suisse",
+   "a": "/news/andrea-pucci-apporte-30-anni-e-non-sentirli-en-suisse"
+  },
+  {
+   "da": "/fr/foto/angelo-duro-revient-au-theatre-avec-ho-tre-belle-notizie-a-lugano-et-zurich",
+   "a": "/news/angelo-duro-revient-au-theatre-avec-ho-tre-belle-notizie-a-lugano-et-zurich"
+  },
+  {
+   "da": "/fr/foto/angelo-pintus-revient-en-suisse-avec-son-nouveau-spectacle-bau",
+   "a": "/news/angelo-pintus-revient-en-suisse-avec-son-nouveau-spectacle-bau"
+  },
+  {
+   "da": "/fr/foto/bella-zio-arrive-a-bale-avec-un-showcase-et-un-grand-concert-trap-explosif-a-zurich",
+   "a": "/news/bella-zio-arrive-a-bale-avec-un-showcase-et-un-grand-concert-trap-explosif-a-zurich"
+  },
+  {
+   "da": "/fr/foto/benji-est-de-retour-en-tant-que-b3n-avec-son-premier-album-california",
+   "a": "/news/benji-est-de-retour-en-tant-que-b3n-avec-son-premier-album-california"
+  },
+  {
+   "da": "/fr/foto/berlinguer-la-grande-ambizione-dandrea-segre-au-cinema",
+   "a": "/news/berlinguer-la-grande-ambizione-dandrea-segre-au-cinema"
+  },
+  {
+   "da": "/fr/foto/biographie-de-fabrizio-corona",
+   "a": "/news/biographie-de-fabrizio-corona"
+  },
+  {
+   "da": "/fr/foto/borgoterra-l-hotel-diffus-au-c-ur-de-la-grecia-salentina",
+   "a": "/news/borgoterra-l-hotel-diffus-au-c-ur-de-la-grecia-salentina"
+  },
+  {
+   "da": "/fr/foto/cecchetto-presente-la-nouvelle-machine-a-cafe-faber-diabolik-limited-edition",
+   "a": "/news/cecchetto-presente-la-nouvelle-machine-a-cafe-faber-diabolik-limited-edition"
+  },
+  {
+   "da": "/fr/foto/chez-einrichtung-design-mit-stil-outlet-meubles-de-luxe-a-prix-d-usine-a-winterthur",
+   "a": "/news/chez-einrichtung-design-mit-stil-outlet-meubles-de-luxe-a-prix-d-usine-a-winterthur"
+  },
+  {
+   "da": "/fr/foto/conclave-au-cinema-intrigues-vaticanes-et-doutes-de-foi-dans-le-thriller-tire-du-roman-de-robert-harris",
+   "a": "/news/conclave-au-cinema-intrigues-vaticanes-et-doutes-de-foi-dans-le-thriller-tire-du-roman-de-robert-harris"
+  },
+  {
+   "da": "/fr/foto/cuisine-musique-et-danse-le-restaurant-fiorello-exalte-l-esprit-italien",
+   "a": "/news/cuisine-musique-et-danse-le-restaurant-fiorello-exalte-l-esprit-italien"
+  },
+  {
+   "da": "/fr/foto/cuisines-italiennes-jusqu-a-60-moins-cheres-profitez-de-l-offre-sur-les-cuisines-d-exposition",
+   "a": "/news/cuisines-italiennes-jusqu-a-60-moins-cheres-profitez-de-l-offre-sur-les-cuisines-d-exposition"
+  },
+  {
+   "da": "/fr/foto/date-de-lazza-a-zurich-reprogrammee-concert-reporte-au-5-mai-2025",
+   "a": "/news/date-de-lazza-a-zurich-reprogrammee-concert-reporte-au-5-mai-2025"
+  },
+  {
+   "da": "/fr/foto/degustation-de-vins-bolgheri-a-zurich",
+   "a": "/news/degustation-de-vins-bolgheri-a-zurich"
+  },
+  {
+   "da": "/fr/foto/diplomatie-du-sport-la-farnesina-promeut-le-systeme-italie-dans-le-monde-des-delegues-coni-aux-consulats",
+   "a": "/news/diplomatie-du-sport-la-farnesina-promeut-le-systeme-italie-dans-le-monde-des-delegues-coni-aux-consulats"
+  },
+  {
+   "da": "/fr/foto/du-concert-de-zucchero-au-c-ur-du-salento-le-concours-qui-emmene-l-heureux-gagnant-en-vacances-a-borgoterra",
+   "a": "/news/du-concert-de-zucchero-au-c-ur-du-salento-le-concours-qui-emmene-l-heureux-gagnant-en-vacances-a-borgoterra"
+  },
+  {
+   "da": "/fr/foto/ennio-morricone-le-maestro-au-cinema",
+   "a": "/news/ennio-morricone-le-maestro-au-cinema"
+  },
+  {
+   "da": "/fr/foto/enrico-brignano-amene-bello-di-mamma-en-suisse-les-dates-de-berne-et-zurich",
+   "a": "/news/enrico-brignano-amene-bello-di-mamma-en-suisse-les-dates-de-berne-et-zurich"
+  },
+  {
+   "da": "/fr/foto/entretien-avec-ghali-en-concert-a-zurich-ce-soir",
+   "a": "/news/entretien-avec-ghali-en-concert-a-zurich-ce-soir"
+  },
+  {
+   "da": "/fr/foto/eros-ramazzotti-annonce-une-date-supplementaire-en-suisse-en-2027-avec-una-storia-importante",
+   "a": "/news/eros-ramazzotti-annonce-une-date-supplementaire-en-suisse-en-2027-avec-una-storia-importante"
+  },
+  {
+   "da": "/fr/foto/eros-ramazzotti-ne-sarrete-pas-deux-nouvelles-dates-en-suisse-avec-une-etape-speciale-a-lausanne",
+   "a": "/news/eros-ramazzotti-ne-sarrete-pas-deux-nouvelles-dates-en-suisse-avec-une-etape-speciale-a-lausanne"
+  },
+  {
+   "da": "/fr/foto/eros-ramazzotti-reporte-sa-tournee-mondiale-a-2027-2028-la-suisse-attend-zurich-et-lausanne",
+   "a": "/news/eros-ramazzotti-reporte-sa-tournee-mondiale-a-2027-2028-la-suisse-attend-zurich-et-lausanne"
+  },
+  {
+   "da": "/fr/foto/festa-pi-tutti-une-soiree-de-culture-et-de-tradition-calabraises-a-henggart",
+   "a": "/news/festa-pi-tutti-une-soiree-de-culture-et-de-tradition-calabraises-a-henggart"
+  },
+  {
+   "da": "/fr/foto/festival-de-la-cuisine-italienne-en-suisse-bilan-2026",
+   "a": "/news/festival-de-la-cuisine-italienne-en-suisse-clap-de-fin-a-lugano-pour-la-premiere-edition-rendez-vous-en-2027"
+  },
+  {
+   "da": "/fr/foto/festival-de-la-cuisine-italienne-en-suisse-clap-de-fin-a-lugano-pour-la-premiere-edition-rendez-vous-en-2027",
+   "a": "/news/festival-de-la-cuisine-italienne-en-suisse-clap-de-fin-a-lugano-pour-la-premiere-edition-rendez-vous-en-2027"
+  },
+  {
+   "da": "/fr/foto/francos-zero-en-concert-au-ristorante-fiorello-derlenbach-une-soiree-de-musique-italienne-sur-le-lac-de-zurich",
+   "a": "/news/francos-zero-en-concert-au-ristorante-fiorello-derlenbach-une-soiree-de-musique-italienne-sur-le-lac-de-zurich"
+  },
+  {
+   "da": "/fr/foto/gianna-revient-enchanter-avec-ses-notes-melismatiques",
+   "a": "/news/gianna-revient-enchanter-avec-ses-notes-melismatiques"
+  },
+  {
+   "da": "/fr/foto/giovanni-rana-la-qualite-rend-les-choses-simples-et-extraordinaires",
+   "a": "/news/giovanni-rana-la-qualite-rend-les-choses-simples-et-extraordinaires"
+  },
+  {
+   "da": "/fr/foto/grand-retour-de-bocelli-en-suisse-gagne-les-derniers-billets-avec-tuttoitalia",
+   "a": "/news/grand-retour-de-bocelli-en-suisse-gagne-les-derniers-billets-avec-tuttoitalia"
+  },
+  {
+   "da": "/fr/foto/grande-ouverture-de-leo-ristorante-bar-a-zurich",
+   "a": "/news/grande-ouverture-de-leo-ristorante-bar-a-zurich"
+  },
+  {
+   "da": "/fr/foto/grandes-voix-pour-une-grande-soiree-a-geneve-placido-domingo-et-andrea-bocelli-ensemble-sur-scene",
+   "a": "/news/grandes-voix-pour-une-grande-soiree-a-geneve-placido-domingo-et-andrea-bocelli-ensemble-sur-scene"
+  },
+  {
+   "da": "/fr/foto/il-volo-revient-a-zurich-en-decembre-avec-une-nouvelle-tournee-mondiale",
+   "a": "/news/il-volo-revient-a-zurich-en-decembre-avec-une-nouvelle-tournee-mondiale"
+  },
+  {
+   "da": "/fr/foto/ilaria-cosmetic-nails-consacrer-a-chaque-cliente-le-juste-temps-et-la-juste-attention",
+   "a": "/news/ilaria-cosmetic-nails-consacrer-a-chaque-cliente-le-juste-temps-et-la-juste-attention"
+  },
+  {
+   "da": "/fr/foto/inscriptions-ouvertes-pour-la-deuxieme-edition-du-trofeo-coni-invernale-du-15-au-17-decembre-2023-dans-le-piemont",
+   "a": "/news/inscriptions-ouvertes-pour-la-deuxieme-edition-du-trofeo-coni-invernale-du-15-au-17-decembre-2023-dans-le-piemont"
+  },
+  {
+   "da": "/fr/foto/iva-zanicchi-the-italian-tenors-et-les-legendaires-new-trolls-en-concert-a-bienne",
+   "a": "/news/iva-zanicchi-the-italian-tenors-et-les-legendaires-new-trolls-en-concert-a-bienne"
+  },
+  {
+   "da": "/fr/foto/jazz-paolo-fresu-omar-sosa-en-concert-a-l-alhambra-de-geneve",
+   "a": "/news/jazz-paolo-fresu-omar-sosa-en-concert-a-l-alhambra-de-geneve"
+  },
+  {
+   "da": "/fr/foto/jeep-fiat-et-abarth-reviennent-en-argovie-le-neue-centrum-garage-de-wuerenlos-ouvre-ses-portes-aux-marques-italiennes",
+   "a": "/news/jeep-fiat-et-abarth-reviennent-en-argovie-le-neue-centrum-garage-de-wuerenlos-ouvre-ses-portes-aux-marques-italiennes"
+  },
+  {
+   "da": "/fr/foto/joyeux-anniversaire-nek-aujourd-hui-tu-fetes-50-ans-et-30-ans-de-carriere",
+   "a": "/news/joyeux-anniversaire-nek-aujourd-hui-tu-fetes-50-ans-et-30-ans-de-carriere"
+  },
+  {
+   "da": "/fr/foto/justin-bieber-pour-vespa-italian-style-meets-california-cool",
+   "a": "/news/justin-bieber-pour-vespa-italian-style-meets-california-cool"
+  },
+  {
+   "da": "/fr/foto/la-grazia-du-doute-dans-le-nouveau-cinema-de-paolo-sorrentino",
+   "a": "/news/la-grazia-du-doute-dans-le-nouveau-cinema-de-paolo-sorrentino"
+  },
+  {
+   "da": "/fr/foto/la-premiere-tournee-mondiale-en-solo-de-damiano-david-passe-par-zurich-gagnez-2x2-billets",
+   "a": "/news/la-premiere-tournee-mondiale-en-solo-de-damiano-david-passe-par-zurich-gagnez-2x2-billets"
+  },
+  {
+   "da": "/fr/foto/la-serie-speciale-500-dolcevita-celebre-le-62e-anniversaire-de-l-icone-fiat",
+   "a": "/news/la-serie-speciale-500-dolcevita-celebre-le-62e-anniversaire-de-l-icone-fiat"
+  },
+  {
+   "da": "/fr/foto/la-sicile-a-zurich-degustation-de-vins-assovini-sicilia-a-zurich",
+   "a": "/news/la-sicile-a-zurich-degustation-de-vins-assovini-sicilia-a-zurich"
+  },
+  {
+   "da": "/fr/foto/la-vita-va-cosi-le-nouveau-film-de-riccardo-milani-entre-terre-memoire-et-modernite",
+   "a": "/news/la-vita-va-cosi-le-nouveau-film-de-riccardo-milani-entre-terre-memoire-et-modernite"
+  },
+  {
+   "da": "/fr/foto/lavis-fete-60-ans-de-solidarite-et-daltruisme-dans-le-don-du-sang",
+   "a": "/news/lavis-fete-60-ans-de-solidarite-et-daltruisme-dans-le-don-du-sang"
+  },
+  {
+   "da": "/fr/foto/le-calendrier-de-l-avent-signe-acqua-di-parma",
+   "a": "/news/le-calendrier-de-l-avent-signe-acqua-di-parma"
+  },
+  {
+   "da": "/fr/foto/le-cantique-qui-traverse-le-temps-davide-rondoni-raconte-la-poesie-de-saint-francois",
+   "a": "/news/le-cantique-qui-traverse-le-temps-davide-rondoni-raconte-la-poesie-de-saint-francois"
+  },
+  {
+   "da": "/fr/foto/le-coeur-du-sud-italie-au-centre-de-la-ville-de-berne",
+   "a": "/news/le-coeur-du-sud-italie-au-centre-de-la-ville-de-berne"
+  },
+  {
+   "da": "/fr/foto/les-afterhours-arrivent-a-zurich-le-26-janvier-au-volkshaus-pour-le-quello-che-non-c-e-tour-2027",
+   "a": "/news/les-afterhours-arrivent-a-zurich-le-26-janvier-au-volkshaus-pour-le-quello-che-non-c-e-tour-2027"
+  },
+  {
+   "da": "/fr/foto/les-aprilia-racers-days-2022-commencent-dans-toute-leurope",
+   "a": "/news/les-aprilia-racers-days-2022-commencent-dans-toute-leurope"
+  },
+  {
+   "da": "/fr/foto/les-pionniers-du-rock-italien-les-litfiba-arrivent-a-zurich",
+   "a": "/news/les-pionniers-du-rock-italien-les-litfiba-arrivent-a-zurich"
+  },
+  {
+   "da": "/fr/foto/les-sept-merveilles-du-val-di-fiemme-dans-le-trentin-haut-adige",
+   "a": "/news/les-sept-merveilles-du-val-di-fiemme-dans-le-trentin-haut-adige"
+  },
+  {
+   "da": "/fr/foto/locaux-historiques-d-italie-samedi-3-octobre-les-portes-de-l-histoire-s-ouvrent",
+   "a": "/news/locaux-historiques-d-italie-samedi-3-octobre-les-portes-de-l-histoire-s-ouvrent"
+  },
+  {
+   "da": "/fr/foto/lorenzo-jovanotti-au-60e-anniversaire-du-montreux-jazz-festival",
+   "a": "/news/lorenzo-jovanotti-au-60e-anniversaire-du-montreux-jazz-festival"
+  },
+  {
+   "da": "/fr/foto/marco-mengoni-arrive-au-hallenstadion-de-zurich",
+   "a": "/news/marco-mengoni-arrive-au-hallenstadion-de-zurich"
+  },
+  {
+   "da": "/fr/foto/max-pezzali-pour-la-premiere-fois-en-concert-a-geneve-et-zurich",
+   "a": "/news/max-pezzali-pour-la-premiere-fois-en-concert-a-geneve-et-zurich"
+  },
+  {
+   "da": "/fr/foto/moto-guzzi-rouvre-a-mandello-nouvelle-usine-signee-greg-lynn-pour-les-journees-mondiales-2026",
+   "a": "/news/moto-guzzi-rouvre-a-mandello-nouvelle-usine-signee-greg-lynn-pour-les-journees-mondiales-2026"
+  },
+  {
+   "da": "/fr/foto/nathan-coach-sportif-vip-interview-zurich",
+   "a": "/news/nathan-coach-sportif-vip-interview-zurich"
+  },
+  {
+   "da": "/fr/foto/nouvelle-jeep-avenger-portes-ouvertes-le-samedi-22-avril-au-city-garage-wettingen",
+   "a": "/news/nouvelle-jeep-avenger-portes-ouvertes-le-samedi-22-avril-au-city-garage-wettingen"
+  },
+  {
+   "da": "/fr/foto/nouvelle-ouverture-d-un-magasin-de-meubles-made-in-italy-a-winterthur",
+   "a": "/news/nouvelle-ouverture-d-un-magasin-de-meubles-made-in-italy-a-winterthur"
+  },
+  {
+   "da": "/fr/foto/premiere-edition-du-festival-de-la-cuisine-italienne-en-suisse-chefs-et-pizzaiolos-en-tournee-l-annee-de-la-reconnaissance-de-l-unesco",
+   "a": "/news/premiere-edition-du-festival-de-la-cuisine-italienne-en-suisse-chefs-et-pizzaiolos-en-tournee-l-annee-de-la-reconnaissance-de-l-unesco"
+  },
+  {
+   "da": "/fr/foto/rome-appelle-zurich-trois-jeunes-italo-suisses-senvolent-vers-le-stadio-dei-marmi",
+   "a": "/news/rome-appelle-zurich-trois-jeunes-italo-suisses-senvolent-vers-le-stadio-dei-marmi"
+  },
+  {
+   "da": "/fr/foto/romeo-court-pour-deux",
+   "a": "/news/romeo-court-pour-deux"
+  },
+  {
+   "da": "/fr/foto/salmo-et-madame-en-concert-live-au-lac-de-lugano",
+   "a": "/news/salmo-et-madame-en-concert-live-au-lac-de-lugano"
+  },
+  {
+   "da": "/fr/foto/sfera-ebbasta-special-guest-du-chanteur-allemand-luciano-a-zurich-gagnez-2x2-billets",
+   "a": "/news/sfera-ebbasta-special-guest-du-chanteur-allemand-luciano-a-zurich-gagnez-2x2-billets"
+  },
+  {
+   "da": "/fr/foto/tananai-la-star-de-la-nouvelle-generation-italienne-pour-la-premiere-fois-en-suisse-avec-la-calmocobra-european-tour",
+   "a": "/news/tananai-la-star-de-la-nouvelle-generation-italienne-pour-la-premiere-fois-en-suisse-avec-la-calmocobra-european-tour"
+  },
+  {
+   "da": "/fr/foto/technogym-apporte-le-wellness-a-zurich",
+   "a": "/news/technogym-apporte-le-wellness-a-zurich"
+  },
+  {
+   "da": "/fr/foto/triple-x-fitness-le-pari-italien-sur-les-complements-alimentaires-de-qualite-a-zurich",
+   "a": "/news/triple-x-fitness-le-pari-italien-sur-les-complements-alimentaires-de-qualite-a-zurich"
+  },
+  {
+   "da": "/fr/foto/trophee-coni-2026-inscriptions-ouvertes-six-places-pour-les-jeunes-italo-suisses",
+   "a": "/news/trophee-coni-2026-inscriptions-ouvertes-six-places-pour-les-jeunes-italo-suisses"
+  },
+  {
+   "da": "/fr/foto/uccio-de-santis-apporte-son-humour-en-suisse-a-berne-et-bale",
+   "a": "/news/uccio-de-santis-apporte-son-humour-en-suisse-a-berne-et-bale"
+  },
+  {
+   "da": "/fr/foto/umberto-tozzi-revient-avec-le-gloria-forever-tour",
+   "a": "/news/umberto-tozzi-revient-avec-le-gloria-forever-tour"
+  },
+  {
+   "da": "/fr/foto/zurich-wine-festival-2026-sept-jours-de-vin-entre-papiersaal-rioja-et-le-premier-wine-brunch-de-la-ville",
+   "a": "/news/zurich-wine-festival-2026-sept-jours-de-vin-entre-papiersaal-rioja-et-le-premier-wine-brunch-de-la-ville"
+  },
+  {
+   "da": "/news/quand-je-rentre-au-village-cest-toujours-la-fete-la-nostalgie-qui-devient-economie",
+   "a": "/news/quand-je-rentre-chez-moi-c-est-toujours-la-fete-la-nostalgie-qui-devient-economie"
+  },
+  {
+   "da": "/news/wenn-ich-in-mein-dorf-komme-ist-immer-fest-die-nostalgie-die-zur-wirtschaft-wird",
+   "a": "/news/wenn-ich-in-mein-dorf-zuruckkehre-ist-immer-fest-nostalgie-wird-zu-wirtschaft"
+  },
+  {
+   "da": "/news/when-i-go-back-to-my-hometown-its-always-a-celebration-the-nostalgia-that-becomes-big-business",
+   "a": "/news/when-i-return-to-my-village-it-s-always-a-celebration-nostalgia-becomes-economy"
+  },
+  {
+   "da": "/news/sportdiplomatie-die-farnesina-foerdert-das-sistema-italia-in-der-welt-von-den-coni-delegierten-bis-zu-den-konsulaten",
+   "a": "/news/sportdiplomatie-die-farnesina-fordert-das-sistema-italia-weltweit-von-coni-delegierten-bis-zu-den-konsulaten"
+  },
+  {
+   "da": "/news/sports-diplomacy-the-farnesina-promotes-the-sistema-italia-worldwide-from-coni-delegates-to-consulates",
+   "a": "/news/sports-diplomacy-the-farnesina-promotes-the-italian-system-worldwide-from-coni-delegates-to-consulates"
+  },
+  {
+   "da": "/news/dal-concerto-di-zucchero-al-cuore-del-salento-il-concorso-che-porta-il-fortunato-in-vacanz",
+   "a": "/news/dal-concerto-di-zucchero-al-cuore-del-salento-il-concorso-che-porta-il-fortunato-in-vacanza-a-borgoterra"
+  },
+  {
+   "da": "/news/opportunites-et-defis-de-la-langue-italienne-en-suisse-entretien-avec-la-directrice-scolaire-rosaria-genovese",
+   "a": "/news/que-sont-les-cours-de-langue-et-culture-italiennes"
+  },
+  {
+   "da": "/de/foto/eine-aufregende-testfahrt-durch-die-gipfel-von-livigno-mit-dem-neuen-jeep-grand-cherokee",
+   "a": "/de/foto/eine-packende-testfahrt-in-den-bergen-von-livigno-mit-dem-neuen-jeep-grand-cherokee"
+  },
+  {
+   "da": "/de/foto/technogym-eroffnet-pop-up-store-in-basel-und-startet-instagram-kanal-in-der-schweiz",
+   "a": "/de/foto/technogym-eroffnet-pop-up-store-in-basel-und-startet-instagram-seite-fur-die-schweiz"
+  },
+  {
+   "da": "/en/foto/a-thrilling-test-drive-among-the-peaks-of-livigno-with-the-new-jeep-grand-cherokee",
+   "a": "/en/foto/a-thrilling-test-drive-among-the-livigno-peaks-with-the-new-jeep-grand-cherokee"
+  },
+  {
+   "da": "/en/foto/technogym-opens-pop-up-store-in-basel-and-launches-instagram-channel-in-switzerland",
+   "a": "/en/foto/technogym-opens-its-pop-up-store-in-basel-and-launches-its-swiss-instagram-page"
+  },
+  {
+   "da": "/fr/foto/essai-palpitant-dans-les-hauteurs-de-livigno-avec-le-nouveau-jeep-grand-cherokee",
+   "a": "/fr/foto/un-essai-passionnant-au-c-ur-des-sommets-de-livigno-avec-la-nouvelle-jeep-grand-cherokee"
+  },
+  {
+   "da": "/fr/foto/technogym-ouvre-un-pop-up-store-a-bale-et-lance-son-compte-instagram-en-suisse",
+   "a": "/fr/foto/technogym-ouvre-son-pop-up-store-a-bale-et-lance-la-page-instagram-suisse"
+  },
+  {
+   "da": "/news/a-thrilling-test-drive-among-the-peaks-of-livigno-with-the-new-jeep-grand-cherokee",
+   "a": "/news/a-thrilling-test-drive-among-the-livigno-peaks-with-the-new-jeep-grand-cherokee"
+  },
+  {
+   "da": "/news/allesauto-ch-die-italienische-autowerkstatt-in-spreitenbach-in-der-kein-kunde-ein-nein-zu-horen-bekommt",
+   "a": "/news/allesauto-ch-die-italienische-werkstatt-in-spreitenbach-wo-kein-kunde-ein-nein-zu-horen-bekommt"
+  },
+  {
+   "da": "/news/borgoterra-lalbergo-diffuso-au-coeur-de-la-grecia-salentina",
+   "a": "/news/borgoterra-l-hotel-diffus-au-c-ur-de-la-grecia-salentina"
+  },
+  {
+   "da": "/news/borgoterra-the-albergo-diffuso-in-the-heart-of-grecia-salentina",
+   "a": "/news/borgoterra-a-scattered-hotel-in-the-heart-of-grecia-salentina"
+  },
+  {
+   "da": "/news/die-farnesina-mit-wirtschaftlichem-antrieb-die-neue-generaldirektion-fur-wachstum-und-die-forderung-italiens-in-der-schweiz",
+   "a": "/news/die-farnesina-mit-wirtschaftlichem-antrieb-die-neue-direktion-fur-wachstum-und-die-forderung-italiens-in-der-schweiz"
+  },
+  {
+   "da": "/news/eine-aufregende-testfahrt-durch-die-gipfel-von-livigno-mit-dem-neuen-jeep-grand-cherokee",
+   "a": "/news/eine-packende-testfahrt-in-den-bergen-von-livigno-mit-dem-neuen-jeep-grand-cherokee"
+  },
+  {
+   "da": "/news/enrico-brignano-amene-bello-di-mamma-en-suisse-les-dates-de-berne-et-zurich",
+   "a": "/news/enrico-brignano-apporte-bello-di-mamma-en-suisse-les-dates-de-berne-et-zurich"
+  },
+  {
+   "da": "/news/enrico-brignano-brings-bello-di-mamma-to-switzerland-the-bern-and-zurich-dates",
+   "a": "/news/enrico-brignano-brings-bello-di-mamma-to-switzerland-dates-in-bern-and-zurich"
+  },
+  {
+   "da": "/news/enrico-brignano-bringt-bello-di-mamma-in-die-schweiz-die-termine-in-bern-und-zurich",
+   "a": "/news/enrico-brignano-in-bern-und-zurich-2027"
+  },
+  {
+   "da": "/news/essai-palpitant-dans-les-hauteurs-de-livigno-avec-le-nouveau-jeep-grand-cherokee",
+   "a": "/news/un-essai-passionnant-au-c-ur-des-sommets-de-livigno-avec-la-nouvelle-jeep-grand-cherokee"
+  },
+  {
+   "da": "/news/geneva-pays-tribute-to-pavarotti-opera-gala-with-placido-domingo-and-vittorio-grigolo",
+   "a": "/news/pavarotti-tribute-in-geneva-2026-with-domingo"
+  },
+  {
+   "da": "/news/geneve-rend-hommage-a-pavarotti-gala-lyrique-avec-placido-domingo-et-vittorio-grigolo",
+   "a": "/news/hommage-a-pavarotti-a-geneve-en-2026-avec-domingo"
+  },
+  {
+   "da": "/news/genf-ehrt-pavarotti-operngala-mit-placido-domingo-und-vittorio-grigolo",
+   "a": "/news/pavarotti-hommage-in-genf-2026-mit-domingo"
+  },
+  {
+   "da": "/news/la-farnesina-a-traction-economique-la-nouvelle-direction-generale-pour-la-croissance-et-la-promotion-de-litalie-en-suisse",
+   "a": "/news/le-farnesina-a-traction-economique-la-nouvelle-direction-pour-la-croissance-et-la-promotion-de-l-italie-en-suisse"
+  },
+  {
+   "da": "/news/technogym-eroffnet-pop-up-store-in-basel-und-startet-instagram-kanal-in-der-schweiz",
+   "a": "/news/technogym-eroffnet-pop-up-store-in-basel-und-startet-instagram-seite-fur-die-schweiz"
+  },
+  {
+   "da": "/news/technogym-opens-pop-up-store-in-basel-and-launches-instagram-channel-in-switzerland",
+   "a": "/news/technogym-opens-its-pop-up-store-in-basel-and-launches-its-swiss-instagram-page"
+  },
+  {
+   "da": "/news/technogym-ouvre-un-pop-up-store-a-bale-et-lance-son-compte-instagram-en-suisse",
+   "a": "/news/technogym-ouvre-son-pop-up-store-a-bale-et-lance-la-page-instagram-suisse"
+  },
+  {
+   "da": "/news/the-farnesina-with-an-economic-drive-the-new-directorate-general-for-growth-and-the-promotion-of-italy-in-switzerland",
+   "a": "/news/the-farnesina-driven-by-the-economy-the-new-directorate-for-growth-and-the-promotion-of-italy-in-switzerland"
+  },
+  {
+   "da": "/de/eventi/eros-ramazzotti-monaco-di-baviera-16-aprile-2027",
+   "a": "/de/eventi/eros-ramazzotti-monaco-17-marzo-2028"
+  },
+  {
+   "da": "/fr/eventi/eros-ramazzotti-monaco-di-baviera-16-aprile-2027",
+   "a": "/fr/eventi/eros-ramazzotti-monaco-17-marzo-2028"
+  },
+  {
+   "da": "/en/eventi/eros-ramazzotti-monaco-di-baviera-16-aprile-2027",
+   "a": "/en/eventi/eros-ramazzotti-monaco-17-marzo-2028"
+  },
+  {
+   "da": "/eventi/ligabue-lugano-06-settembre-2017",
+   "a": "/eventi/ligabue-resega-06-settembre-2017"
+  },
+  {
+   "da": "/de/eventi/ligabue-lugano-06-settembre-2017",
+   "a": "/de/eventi/ligabue-resega-06-settembre-2017"
+  },
+  {
+   "da": "/fr/eventi/ligabue-lugano-06-settembre-2017",
+   "a": "/fr/eventi/ligabue-resega-06-settembre-2017"
+  },
+  {
+   "da": "/en/eventi/ligabue-lugano-06-settembre-2017",
+   "a": "/en/eventi/ligabue-resega-06-settembre-2017"
   }
  ]
 }

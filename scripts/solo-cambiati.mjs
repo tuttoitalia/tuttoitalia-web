@@ -88,10 +88,13 @@ if (online && typeof online === 'object' && online.file) {
 }
 const manifest = PARZIALE ? { ...online.file, ...nuovo } : nuovo
 // fotoRimandate (genera-redirect.mjs): nelle build parziali, che non rigenerano i redirect, si tiene quello online
-const fotoRimandate = PARZIALE && Array.isArray(online.fotoRimandate) ? online.fotoRimandate : []
 // Stessa cosa per eventiRimandati: senza, ogni pubblicazione veloce cancellava le coppie vecchio->nuovo
 // delle schede evento e alla rebuild dopo quei 301 sparivano, tornando 404 (27.11.2026).
-const eventiRimandati = PARZIALE && Array.isArray(online.eventiRimandati) ? online.eventiRimandati : []
+// Dal 30.11.2026 si copiano anche nelle ricostruzioni complete: genera-redirect.mjs le riscrive comunque, ma se li' il
+// manifest online non si legge parte da queste invece che da un elenco vuoto (fotoRimandate online era vuoto e 300
+// gallerie tolte dalla build rispondevano ancora 200 senza 301).
+const fotoRimandate = Array.isArray(online?.fotoRimandate) ? online.fotoRimandate : []
+const eventiRimandati = Array.isArray(online?.eventiRimandati) ? online.eventiRimandati : []
 fs.writeFileSync(path.join(OUT, '_deploy-manifest.next.json'), JSON.stringify({ creato: new Date().toISOString(), file: manifest, daTogliere: riprova, fotoRimandate, eventiRimandati }))
 fs.writeFileSync(path.join(ROOT, 'da-eliminare.txt'), daEliminare.join('\n'))
 console.log(online ? `solo-cambiati: ${totale - tolti} file da caricare su ${totale} (${tolti} identici a quelli online), ${daEliminare.length} file di archivio rubriche o di concorsi da togliere` : `solo-cambiati: manifest online assente, deploy completo di ${totale} file`)
