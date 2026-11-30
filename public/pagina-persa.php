@@ -25,6 +25,17 @@ $slug = strtolower(trim((string) ($_GET['s'] ?? ''), '/'));
 if (!in_array($tipo, ['news', 'tags', 'eventi'], true) || !preg_match('/^[a-z0-9-]{1,200}$/', $slug)) fine(404);
 if ($tipo === 'eventi') cercaEvento($slug, (string) ($_GET['l'] ?? ''));
 
+// 0) Tag di Webflow tolti che erano legati a un articolo ancora online (30.11.2026: 39 dei 106 tag Webflow in 410 di
+//    Search Console, per esempio alberghi-diffusi -> l'articolo su Borgoterra): la mappa content/tag-rimandati.json,
+//    copiata qui da scripts/genera-redirect.mjs, li manda al loro articolo, gia' scelto nella lingua del tag. Viene
+//    prima della ricerca per parole perche' e' l'articolo a cui il tag era legato davvero. Un tag che ha la sua pagina
+//    non arriva qui (.htaccess serve il file), quindi la mappa vale solo per indirizzi gia' morti.
+if ($tipo === 'tags') {
+  $mappa = json_decode((string) @file_get_contents(__DIR__ . '/tag-rimandati.json'), true);
+  $art = is_array($mappa) ? ($mappa[$slug] ?? null) : null;
+  if (is_string($art) && preg_match('/^[a-z0-9-]{1,200}$/', $art) && is_file(__DIR__ . '/news/' . $art . '.html')) vai('news', $art);
+}
+
 $dir = __DIR__ . '/' . $tipo;
 $cache = sys_get_temp_dir() . '/tuttoitalia-elenco-' . $tipo . '.json';
 $elenco = null;
@@ -135,12 +146,19 @@ function cercaEvento(string $slug, string $lang): void {
     $conDue = count(array_filter($cand, fn($c) => $c[2] >= 2));
     if ($p >= 0.5 || ($comuni >= 2 && $conDue === 1)) vaiEvento($lang, $v);
   }
-  if (count($q['parole']) >= 2) {
+  // Evento spostato: solo con la data intera e verso una data vicina, al massimo due mesi prima o 400 giorni dopo
+  // (le date rinviate di Eros Ramazzotti si sono spostate di undici mesi). Senza limite i concerti tolti del 2015-2017
+  // finivano su un concerto diverso dello stesso artista nella stessa citta' (Massimo Ranieri Zurigo 2015 sul 2009,
+  // Ligabue Lugano 2017 sul 2011, Giovanni Allevi Zurigo 2017 sul 2024) e senza data su una data qualsiasi; Google
+  // tratta un 301 verso una pagina diversa come un 404 (30.11.2026). Stessa regola in scripts/genera-redirect.mjs.
+  if (count($q['parole']) >= 2 && $q['data'] !== null) {
     $meglio = null; $dist = PHP_INT_MAX;
-    $t0 = $q['data'] !== null ? strtotime($q['data']) : null;
+    $t0 = strtotime($q['data']);
     foreach ($vivi as $v => $e) {
       if ($e['parole'] != $q['parole']) continue;
-      $d = $t0 === null ? 0 : abs(strtotime($e['data']) - $t0);
+      $t = strtotime($e['data']);
+      if ($t < $t0 - 62 * 86400 || $t > $t0 + 400 * 86400) continue;
+      $d = abs($t - $t0);
       if ($d < $dist) { $dist = $d; $meglio = $v; }
     }
     if ($meglio !== null) vaiEvento($lang, $meglio);
