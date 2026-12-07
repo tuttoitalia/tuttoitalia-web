@@ -51,6 +51,7 @@ export const STILE_GUIDA = `
 .gg-voci span{flex:none;font-size:12.5px;color:rgb(var(--corpo));font-variant-numeric:tabular-nums;white-space:nowrap}
 .gg-comandi{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .gg-comandi .gg-menu{flex:none}
+.gg-scelta{flex:1 1 150px;min-width:0}.gg-scelta .gg-menu{cursor:text}.gg-comandi .gg-scelta{flex:none}
 .gg-btn{min-height:40px;border:1px solid var(--gg-linea);border-radius:99px;background:var(--gg-tess);color:rgb(var(--ink));font-size:14px;font-weight:600}
 .gg-btn:hover{background:var(--gg-sopra)}
 .gg-ridotta .gg-cornice{grid-template-columns:minmax(0,1fr) 300px;grid-template-areas:"lato bar" "lato mappa";background:linear-gradient(to left,var(--gg-col) 300px,rgb(var(--bg)) 300px)}

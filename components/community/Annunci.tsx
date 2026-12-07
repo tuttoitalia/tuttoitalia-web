@@ -1,5 +1,6 @@
 'use client'
 
+import CampoScelta, { Tendina } from '@/components/CampoScelta'
 import { useCallback, useEffect, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
@@ -280,10 +281,7 @@ function Lista({ tipo, tipi, onTipo, lang, t, v, onApri, sospesa }: {
               </select></label>
           )}
           <label className={`${campoBox} lg:flex-1`}><span className={etichettaCampo}>{t.regione}</span>
-            <select value={regione} onChange={e => setRegione(e.target.value)} className={input} disabled={!regioni.length}>
-              <option value="">{t.tutte}</option>
-              {regioni.map(r => <option key={r} value={r}>{r}</option>)}
-            </select></label>
+            <CampoScelta voci={regioni.map(r => ({ id: r, nome: r }))} valore={regione} onScegli={setRegione} placeholder={t.tutte} className={input} disabled={!regioni.length} /></label>
           {conPrezzo && (
             <div className={`${campoBox} lg:flex-[1.2]`}><span className={etichettaCampo}>{v.budget}</span>
               <div className="flex gap-2">
@@ -806,10 +804,7 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
         ) : (
           <div className="space-y-4">
             <label className="block"><span className={etichetta}>{t.categoria}</span>
-              <select value={categoria} onChange={e => setCategoria(e.target.value)} className={campo}>
-                <option value="">…</option>
-                {Object.entries(t.tipi[tipo].categorie).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select></label>
+              <Tendina voci={Object.entries(t.tipi[tipo].categorie).map(([k, v]) => ({ id: k, nome: v }))} valore={categoria} onScegli={setCategoria} placeholder="…" className={campo} /></label>
             <label className="block"><span className={etichetta}>{t.titolo}</span>
               <input value={titolo} onChange={e => setTitolo(e.target.value)} maxLength={120} className={campo} /></label>
             <label className="block"><span className={etichetta}>{t.descrizione}</span>
@@ -861,10 +856,7 @@ export function FormAnnuncio({ tipo: tipoIniziale, lang, t, onChiudi, esistente,
                   </select></label>
               )}
               <label className="block"><span className={etichetta}>{t.regione}</span>
-                <select value={regione} onChange={e => setRegione(e.target.value)} className={campo}>
-                  <option value="">…</option>
-                  {regioni.map(r => <option key={r} value={r}>{r}</option>)}
-                </select></label>
+                <CampoScelta voci={regioni.map(r => ({ id: r, nome: r }))} valore={regione} onScegli={setRegione} placeholder="…" className={campo} /></label>
               <div className={`block ${conPaese ? '' : 'sm:col-span-2'}`}><label htmlFor="an-localita" className={etichetta}>{t.localita}</label>
                 {/* suggerimenti mentre si scrive (17.11.2026): scelta la località, regione o cantone si compilano da soli */}
                 <CampoSuggerito<LuogoTrovato> id="an-localita" valore={localita} onChange={setLocalita} maxLength={80}

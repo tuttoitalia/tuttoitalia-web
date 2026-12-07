@@ -1,5 +1,6 @@
 'use client'
 
+import { Tendina } from '@/components/CampoScelta'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
@@ -219,11 +220,7 @@ export function ClassificaLettori({ lang, guida }: { lang: Lang; guida: { area: 
         <h2 className="font-cooper text-[28px] font-semibold leading-tight text-ink sm:text-[32px]">{t.classifica}</h2>
         <label className="font-sans text-[14px] text-corpo">
           <span className="sr-only">{t.tutte}</span>
-          <select value={citta} onChange={e => { setCitta(e.target.value); setQuanti(30) }}
-            className="min-h-10 max-w-[70vw] rounded-[10px] border border-line bg-card px-2.5 font-sans text-[15px] text-ink">
-            <option value="">{t.tutte}</option>
-            {elencoCitta.map(c => <option key={c} value={c}>{c}</option>)}
-          </select>
+          <Tendina voci={elencoCitta.map(c => ({ id: c, nome: c }))} valore={citta} onScegli={v => { setCitta(v); setQuanti(30) }} placeholder={t.tutte} className="min-h-10 max-w-[70vw] rounded-[10px] border border-line bg-card px-2.5 font-sans text-[15px] text-ink" />
         </label>
       </div>
       <p className="max-w-[70ch] font-sans text-[15px] leading-[1.55] text-corpo">{t.introClassifica(SONDAGGIO.persone)}</p>

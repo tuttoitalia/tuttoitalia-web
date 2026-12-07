@@ -1,5 +1,6 @@
 'use client'
 
+import CampoScelta from '@/components/CampoScelta'
 import '@/lib/primo-del-mese'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { usePathname } from 'next/navigation'
@@ -326,11 +327,7 @@ export default function SegnalaEvento({ eventi = [] }: { eventi?: EventoControll
                 </div>
                 <div>
                   <label className={etichetta} htmlFor="se-ora">{t.orario}</label>
-                  <select id="se-ora" className={campo} value={f.orario} onChange={e => set('orario', e.target.value)}>
-                    <option value="">{t.scegliOrario}</option>
-                    <option value={NON_LO_SO}>{t.nonLoSo}</option>
-                    {ORARI.map(o => <option key={o} value={o}>{o}</option>)}
-                  </select>
+                  <CampoScelta id="se-ora" className={campo} voci={[{ id: NON_LO_SO, nome: t.nonLoSo }, ...ORARI.map(o => ({ id: o, nome: o }))]} valore={f.orario} onScegli={v => set('orario', v)} placeholder={t.scegliOrario} />
                 </div>
                 <div>
                   <label className={etichetta} htmlFor="se-paese">{t.paese} *</label>

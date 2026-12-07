@@ -5,6 +5,7 @@
 // sezione Account a righe come le impostazioni di Google/Apple. Le funzioni delle schede sono
 // quelle di prima; ?tab=<id> apre ancora una scheda (link dalle email e dalla community).
 
+import CampoScelta from '@/components/CampoScelta'
 import '@/lib/primo-del-mese'
 import MieiEventi, { ETICHETTA_MIEI_EVENTI } from '@/components/account/MieiEventi'
 import FotoArtista from '@/components/account/FotoArtista'
@@ -816,10 +817,7 @@ function Newsletter({ t, n, lang, auth }: { t: Tt; n: Tt; lang: Lang; auth: Auth
               </fieldset>
               <div className="grid sm:grid-cols-2 gap-3">
                 <label className="block"><span className="block font-sans text-[14px] text-meta mb-1.5">{A.regione}</span>
-                  <select value={p.regione || ''} onChange={e => setP({ ...p, regione: e.target.value })} className={campo}>
-                    <option value="">{A.regioneNo}</option>
-                    {REGIONI_IT.map(r => <option key={r} value={r}>{r}</option>)}
-                  </select></label>
+                  <CampoScelta voci={REGIONI_IT.map(r => ({ id: r, nome: r }))} valore={p.regione || ''} onScegli={v => setP({ ...p, regione: v })} placeholder={A.regioneNo} className={campo} /></label>
                 <label className="block"><span className="block font-sans text-[14px] text-meta mb-1.5">{t.comune}</span>
                   <input value={p.comune} onChange={e => setP({ ...p, comune: e.target.value })} className={campo} /></label>
               </div>
@@ -836,10 +834,7 @@ function Newsletter({ t, n, lang, auth }: { t: Tt; n: Tt; lang: Lang; auth: Auth
             <input value={p.cap || ''} inputMode="numeric" maxLength={4}
               onChange={e => setP({ ...p, cap: e.target.value.replace(/\D/g, '').slice(0, 4) })} className={campo} /></label>
           <label className="block flex-1"><span className="block font-sans text-[14px] text-meta mb-1.5">{R.cantone}</span>
-            <select value={p.cantone || ''} onChange={e => setP({ ...p, cantone: e.target.value })} className={campo}>
-              <option value="">-</option>
-              {CANTONI_CH.map(c => <option key={c} value={c}>{c}</option>)}
-            </select></label>
+            <CampoScelta voci={CANTONI_CH.map(c => ({ id: c, nome: c }))} valore={p.cantone || ''} onScegli={v => setP({ ...p, cantone: v })} className={campo} /></label>
         </div>
       </section>
 

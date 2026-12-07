@@ -1,5 +1,6 @@
 'use client'
 
+import { Tendina } from '@/components/CampoScelta'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { imgW } from '@/lib/img'
@@ -309,9 +310,7 @@ export default function CandidaturaPassi({ lang, ev, ruoli, biglietti, profilo, 
             </div>
             {compenso === 'biglietto' && (
               <label><span className={etichetta}>{t.qualeEvento}</span>
-                <select value={biglietto} onChange={e => setBiglietto(e.target.value)} className={campo}>
-                  {biglietti.map(b => <option key={b.id} value={b.id}>{b.title}{b.date ? ` · ${b.date.slice(0, 10).split('-').reverse().join('.')}` : ''}</option>)}
-                </select>
+                <Tendina voci={biglietti.map(b => ({ id: b.id, nome: b.title, sotto: b.date ? b.date.slice(0, 10).split('-').reverse().join('.') : null }))} valore={biglietto} onScegli={setBiglietto} obbligatorio className={campo} />
               </label>
             )}
           </>}

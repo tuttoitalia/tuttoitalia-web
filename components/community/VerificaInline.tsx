@@ -3,6 +3,7 @@
 // «Conferma la tua identità» dentro i moduli (Cirano, 17.11.2026): prefisso del paese (+41 di partenza,
 // tutti i paesi selezionabili) e numero, poi il codice SMS nella stessa riga. Niente finestra separata.
 // Stato e invio: /api/pubblico/community/telefono (gestionale, Twilio Verify).
+import CampoScelta from '@/components/CampoScelta'
 import { useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { api, ADMIN } from '@/lib/community'
@@ -167,9 +168,7 @@ export default function VerificaInline({ lang, stato, onCambio }: { lang: Lang; 
           <div>
             <label htmlFor="vi-numero" className="meta-text block mb-1">{t.numero}</label>
             <div className="flex gap-2">
-              <select aria-label={t.prefisso} value={paese} onChange={e => setPaese(e.target.value)} className={`${campo} !w-[124px] shrink-0 text-[16px]`}>
-                {paesi.map(p => <option key={p.cc} value={p.cc}>{p.cc} +{PREFISSI[p.cc]}</option>)}
-              </select>
+              <CampoScelta ariaLabel={t.prefisso} voci={paesi.map(p => ({ id: p.cc, nome: `${p.cc} +${PREFISSI[p.cc]}` }))} valore={paese} onScegli={setPaese} obbligatorio contenitore="w-[124px] shrink-0" className={`${campo} !w-full text-[16px]`} />
               <input id="vi-numero" type="tel" inputMode="tel" autoComplete="tel-national" value={numero} placeholder={paese === 'CH' ? '79 123 45 67' : ''}
                 onChange={e => setNumero(e.target.value.replace(/[^\d\s]/g, '').slice(0, 18))} className={`${campo} text-[16px]`}
                 onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (numero.replace(/\D/g, '').length >= 6 && !busy) chiama({ azione: 'invia', telefono: completo, lang }).then(ok => { if (ok) setFase('codice') }) } }} />

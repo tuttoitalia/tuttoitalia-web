@@ -17,6 +17,7 @@
 // Quale schermata si vede (nell'ordine): concorso inesistente, chiuso, estratto o non ancora aperto · invito
 // all'accesso · gia' partecipato · senza termini attivi non si partecipa · pausa di 24 ore · quiz a passi (bloccato,
 // da fare, superato) · modulo con tutti i dati obbligatori.
+import { Tendina } from '@/components/CampoScelta'
 import '@/lib/primo-del-mese'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import Link from '@/components/Link'
@@ -626,11 +627,10 @@ function Modulo({ p: p0, T, stato, focusIniziale, quizSuperato, onFatto, onServe
     paesi.length ? (
       <div>
         <label htmlFor={idc('nazione')} className="conc-label">{T.nazione}<span aria-hidden="true"> *</span></label>
-        <select id={idc('nazione')} name="nazione" data-campo="nazione" className="conc-campo mt-1" value={v.nazione}
-          onChange={e => imposta('nazione')(e.target.value)} aria-required="true" autoComplete="country-name"
-          aria-invalid={err.nazione ? true : undefined} aria-describedby={err.nazione ? idc('nazione-e') : undefined}>
-          {paesi.map(x => <option key={x} value={x}>{x}</option>)}
-        </select>
+        <Tendina id={idc('nazione')} name="nazione" data-campo="nazione" className="conc-campo mt-1" valore={v.nazione} obbligatorio
+          onScegli={imposta('nazione')} aria-required="true" autoComplete="country-name"
+          aria-invalid={err.nazione ? true : undefined} aria-describedby={err.nazione ? idc('nazione-e') : undefined}
+          voci={paesi.map(x => ({ id: x, nome: x }))} />
         {err.nazione && <p id={idc('nazione-e')} className="conc-err">{err.nazione}</p>}
       </div>
     ) : (
@@ -799,13 +799,12 @@ function Modulo({ p: p0, T, stato, focusIniziale, quizSuperato, onFatto, onServe
                   blocco = (
                     <div>
                       <label htmlFor={idc(k)} className="conc-domanda-testo">{d.testo}{segno}</label>
-                      <select id={idc(k)} data-campo={k} className="conc-campo mt-2"
+                      <Tendina id={idc(k)} data-campo={k} className="conc-campo mt-2"
                         aria-required={obbl ? true : undefined} aria-invalid={err[k] ? true : undefined} aria-describedby={descr}
-                        value={typeof sond[d.id] === 'string' ? (sond[d.id] as string) : ''}
-                        onChange={e => { setSond(s => ({ ...s, [d.id]: e.target.value })); togliErr(k) }}>
-                        <option value="">{obbl ? T.scegliRisposta : T.nessunaRisposta}</option>
-                        {d.opzioni.map((o, i) => <option key={o} value={o}>{d.etichette?.[i] ?? o}</option>)}
-                      </select>
+                        valore={typeof sond[d.id] === 'string' ? (sond[d.id] as string) : ''}
+                        onScegli={x => { setSond(s => ({ ...s, [d.id]: x })); togliErr(k) }}
+                        placeholder={obbl ? T.scegliRisposta : T.nessunaRisposta}
+                        voci={d.opzioni.map((o, i) => ({ id: o, nome: d.etichette?.[i] ?? o }))} />
                       {errore}
                     </div>
                   )

@@ -1,5 +1,6 @@
 'use client'
 
+import CampoScelta from '@/components/CampoScelta'
 import { type ReactNode, useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import CartinaSvizzera from '@/components/CartinaSvizzera'
 import { CANTONI, type Cantone, datiCantone } from '@/lib/cartina-svizzera'
@@ -82,10 +83,7 @@ export default function CartinaGuida({ lang, perCantone, totali, scelto, conta, 
   })
 
   const menu = (id: string, prima: string) => (
-    <select id={id} aria-label={t.tutti} value={classifica ? '' : scelto || ''} onChange={e => scegli((e.target.value || null) as Cantone | null)} className="gg-menu font-sans">
-      <option value="">{prima}</option>
-      {ordine.map(x => <option key={x.k} value={x.k}>{x.nome[lang]}{quanti(x.k) ? ` (${quanti(x.k)})` : ''}</option>)}
-    </select>
+    <CampoScelta id={id} ariaLabel={t.tutti} contenitore="gg-scelta" className="gg-menu font-sans" placeholder={prima} valore={classifica ? '' : scelto || ''} onScegli={v => scegli((v || null) as Cantone | null)} voci={ordine.map(x => ({ id: x.k, nome: `${x.nome[lang]}${quanti(x.k) ? ` (${quanti(x.k)})` : ''}` }))} />
   )
   return (
     <div className={`gg ${grande ? '' : 'gg-ridotta'}`}>

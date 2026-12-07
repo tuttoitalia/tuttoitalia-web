@@ -1,5 +1,6 @@
 'use client'
 
+import CampoScelta from '@/components/CampoScelta'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
@@ -142,20 +143,14 @@ function Profili({ lang, t, mioApprovato }: { lang: Lang; t: TestiCommunity; mio
           <option value="">{i.cercaL}: {i.cerca.tutti}</option>
           {Object.entries(i.generi).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <select value={regione} onChange={e => setRegione(e.target.value)} className={sel} aria-label={TL[lang].dove}>
-          <option value="">{TL[lang].dove}: {TL[lang].tutti}</option>
-          <optgroup label={nomePaese('CH', lang)}>
-            <option value="CH">{nomePaese('CH', lang)}</option>
-            {CANTONI_CH.map(c => <option key={c} value={`CH-${c}`}>{TL[lang].cantone} {c}</option>)}
-          </optgroup>
-          <optgroup label={nomePaese('IT', lang)}>
-            <option value="IT">{nomePaese('IT', lang)}</option>
-            {PROVINCE_IT.map(([s, n]) => <option key={s} value={`IT-${s}`}>{n} ({s})</option>)}
-          </optgroup>
-          <optgroup label={TL[lang].altriPaesi}>
-            {PAESI_FILTRO.map(c => <option key={c} value={c}>{nomePaese(c, lang)}</option>)}
-          </optgroup>
-        </select>
+        <CampoScelta valore={regione} onScegli={setRegione} placeholder={`${TL[lang].dove}: ${TL[lang].tutti}`} ariaLabel={TL[lang].dove} className={sel}
+          voci={[
+            { id: 'CH', nome: nomePaese('CH', lang) },
+            ...CANTONI_CH.map(c => ({ id: `CH-${c}`, nome: `${TL[lang].cantone} ${c}`, sotto: nomePaese('CH', lang) })),
+            { id: 'IT', nome: nomePaese('IT', lang) },
+            ...PROVINCE_IT.map(([s, n]) => ({ id: `IT-${s}`, nome: `${n} (${s})`, sotto: nomePaese('IT', lang) })),
+            ...PAESI_FILTRO.map(c => ({ id: c, nome: nomePaese(c, lang) })),
+          ]} />
         <input value={etaMin} onChange={e => setEtaMin(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" placeholder={`${i.etaMin} 18`} className={sel} aria-label={i.etaMin} />
         <input value={etaMax} onChange={e => setEtaMax(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" placeholder={`${i.etaMax} 99`} className={sel} aria-label={i.etaMax} />
       </div>
@@ -310,15 +305,15 @@ function FormProfilo({ lang, t, esistente, onChiudi, onSalvato }: { lang: Lang; 
               <label className="block"><span className={etichetta}>{i.cercaL}</span>
                 <select value={cerca} onChange={e => setCerca(e.target.value)} className={campo}>{Object.entries(i.cerca).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
               <label className="block"><span className={etichetta}>{tl.paese}</span>
-                <select value={paese} onChange={e => { setPaese(e.target.value); setZona('') }} className={campo}>{paesi.map(p => <option key={p.cc} value={p.cc}>{p.nome}</option>)}</select></label>
+                <CampoScelta voci={paesi.map(p => ({ id: p.cc, nome: p.nome }))} valore={paese} onScegli={v => { setPaese(v); setZona('') }} className={campo} obbligatorio /></label>
               <div className="block"><label htmlFor="pr-citta" className={etichetta}>{tl.citta}</label>
                 <CampoSuggerito<LuogoTrovato> id="pr-citta" valore={citta} onChange={setCitta} maxLength={60} cerca={trovaCitta}
                   testoDi={l => l.etichetta} onScegli={l => { setCitta(l.citta); setPaese(l.paese); setZona(l.zona) }} /></div>
               <label className="block sm:col-span-2"><span className={etichetta}>{paese === 'CH' ? tl.cantone : paese === 'IT' ? tl.provincia : tl.regioneStato}</span>
                 {paese === 'CH'
-                  ? <select value={zona} onChange={e => setZona(e.target.value)} className={campo}><option value="">…</option>{CANTONI_CH.map(c => <option key={c} value={c}>{c}</option>)}</select>
+                  ? <CampoScelta voci={CANTONI_CH.map(c => ({ id: c, nome: c }))} valore={zona} onScegli={setZona} placeholder="…" className={campo} />
                   : paese === 'IT'
-                    ? <select value={zona} onChange={e => setZona(e.target.value)} className={campo}><option value="">…</option>{PROVINCE_IT.map(([s, n]) => <option key={s} value={s}>{n} ({s})</option>)}</select>
+                    ? <CampoScelta voci={PROVINCE_IT.map(([s, n]) => ({ id: s, nome: `${n} (${s})` }))} valore={zona} onScegli={setZona} placeholder="…" className={campo} />
                     : <input value={zona} onChange={e => setZona(e.target.value)} maxLength={50} className={campo} />}
               </label>
               <div className="block sm:col-span-2"><label htmlFor="pr-origine" className={etichetta}>{paese === 'IT' ? tl.origineLocale : tl.origineEstero}</label>

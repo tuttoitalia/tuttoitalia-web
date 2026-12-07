@@ -1,5 +1,6 @@
 'use client'
 
+import CampoScelta from '@/components/CampoScelta'
 import { useEffect, useRef, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { leggiMembro } from '@/lib/membro'
@@ -164,9 +165,7 @@ export default function Pubblica({ lang, modifica, onFatto }: { lang: Lang; modi
             </div></div>
           <div className="grid grid-cols-[120px_1fr] gap-2">
             <div><label className={eti} htmlFor="p-cantone">{t.pCantone}</label>
-              <select id="p-cantone" value={v.cantone} onChange={e => set('cantone', e.target.value)} className={campo + bordo('cantone')}>
-                <option value="">–</option>{CANTONI.map(c => <option key={c}>{c}</option>)}
-              </select></div>
+              <CampoScelta id="p-cantone" voci={CANTONI.map(c => ({ id: c, nome: c }))} valore={v.cantone} onScegli={x => set('cantone', x)} className={campo + bordo('cantone')} /></div>
             <div><label className={eti} htmlFor="p-loc">{t.pLocalita}</label>
               <input id="p-loc" value={v.localita} onChange={e => set('localita', e.target.value)} className={campo} autoComplete="address-level2" /></div>
           </div>

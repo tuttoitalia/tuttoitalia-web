@@ -5,6 +5,7 @@
 // qui lo fanno con account registrato, prezzo mai sopra l'originale, annunci controllati
 // dalla redazione e contatto coi messaggi del sito. tuttoItalia non vende né garantisce nulla.
 // Dati: API my.tuttoitalia.ch /api/pubblico/community/biglietti (righe di community_annunci).
+import { Tendina } from '@/components/CampoScelta'
 import { nomeCitta } from '@/lib/eventi-i18n'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
@@ -133,10 +134,7 @@ export default function BachecaBiglietti({ lang, eventi: tutti }: { lang: Lang; 
           <div className={`rounded-[20px] border border-line bg-card p-3.5 mb-6 flex flex-col sm:flex-row gap-3 sm:items-center ${ombra}`}>
             <label className="flex-1 min-w-0">
               <span className="sr-only">{t.filtroEvento}</span>
-              <select value={filtroEv} onChange={e => setFiltroEv(e.target.value)} className={campo}>
-                <option value="">{t.tuttiEventi}</option>
-                {conAnnunci.map(e => <option key={e.id} value={e.id}>{e.titolo} · {dataBreve(e.data, lang)}{e.n ? ` (${e.n})` : ''}</option>)}
-              </select>
+              <Tendina voci={conAnnunci.map(e => ({ id: e.id, nome: e.titolo, sotto: `${dataBreve(e.data, lang)}${e.n ? ` (${e.n})` : ''}` }))} valore={filtroEv} onScegli={setFiltroEv} placeholder={t.tuttiEventi} className={campo} />
             </label>
             <div className="flex gap-1.5">
               {([['', t.tutti], ['vendo', t.vendo], ['cerco', t.cerco]] as const).map(([k, l]) => (

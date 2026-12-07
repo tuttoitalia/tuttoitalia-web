@@ -1,5 +1,6 @@
 'use client'
 
+import CampoScelta from '@/components/CampoScelta'
 import { useCallback, useEffect, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { api, apriAccesso, CANTONI } from '@/lib/community'
@@ -44,14 +45,8 @@ export default function ClubSportivi({ lang }: { lang: Lang }) {
       </div>
 
       <div className="rounded-2xl border border-line bg-card p-4 grid gap-3 sm:grid-cols-2 mb-6 max-w-2xl">
-        <select value={sport} onChange={e => setSport(e.target.value)} className={sel} aria-label={c.sportL}>
-          <option value="">{c.sportL}: {t.tutte}</option>
-          {Object.entries(c.sport).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <select value={regione} onChange={e => setRegione(e.target.value)} className={sel} aria-label={t.inc.cantone}>
-          <option value="">{t.inc.cantone}: {t.tutte}</option>
-          {CANTONI.map(x => <option key={x} value={x}>{x}</option>)}
-        </select>
+        <CampoScelta voci={Object.entries(c.sport).map(([k, v]) => ({ id: k, nome: v }))} valore={sport} onScegli={setSport} placeholder={`${c.sportL}: ${t.tutte}`} ariaLabel={c.sportL} className={sel} />
+        <CampoScelta voci={CANTONI.map(x => ({ id: x, nome: x }))} valore={regione} onScegli={setRegione} placeholder={`${t.inc.cantone}: ${t.tutte}`} ariaLabel={t.inc.cantone} className={sel} />
       </div>
 
       {!attivo && <div className="rounded-xl border border-line bg-card p-4 mb-5 font-sans text-[15px] text-corpo">{t.inArrivo}</div>}
@@ -107,9 +102,9 @@ function FormClub({ t, onChiudi }: { t: TestiCommunity; onChiudi: () => void }) 
             <div className="grid sm:grid-cols-2 gap-4">
               <label className="block sm:col-span-2"><span className={etichetta}>{c.nome}</span><input value={nome} onChange={e => setNome(e.target.value)} maxLength={100} className={campo} /></label>
               <label className="block"><span className={etichetta}>{c.sportL}</span>
-                <select value={sport} onChange={e => setSport(e.target.value)} className={campo}><option value="">…</option>{Object.entries(c.sport).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+                <CampoScelta voci={Object.entries(c.sport).map(([k, v]) => ({ id: k, nome: v }))} valore={sport} onScegli={setSport} placeholder="…" className={campo} /></label>
               <label className="block"><span className={etichetta}>{t.inc.cantone}</span>
-                <select value={regione} onChange={e => setRegione(e.target.value)} className={campo}><option value="">…</option>{CANTONI.map(x => <option key={x} value={x}>{x}</option>)}</select></label>
+                <CampoScelta voci={CANTONI.map(x => ({ id: x, nome: x }))} valore={regione} onScegli={setRegione} placeholder="…" className={campo} /></label>
               <label className="block"><span className={etichetta}>{t.inc.citta}</span><input value={citta} onChange={e => setCitta(e.target.value)} maxLength={60} className={campo} /></label>
               <label className="block"><span className={etichetta}>{c.sito}</span><input value={sito} onChange={e => setSito(e.target.value)} type="url" placeholder="https://" className={campo} /></label>
               <label className="block sm:col-span-2"><span className={etichetta}>{c.emailL}</span><input value={email} onChange={e => setEmail(e.target.value)} type="email" className={campo} /></label>

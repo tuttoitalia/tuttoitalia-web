@@ -3,6 +3,7 @@
 // di annunci (variante B2 della simulazione «Lavoro: varianti premium», scelta da Cirano il 30.10.2026):
 // barra con ricerca, tipo di annuncio, luogo e «Inserisci annuncio»; categorie a schede; fondo grigio
 // chiaro, filtri a sinistra in un riquadro bianco e annunci a schede su tre colonne.
+import { Tendina } from '@/components/CampoScelta'
 import { useState, type ReactNode } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { PREF } from '@/lib/lavoro'
@@ -94,10 +95,7 @@ export function BarraAnnunci({ lang, attiva, q, onQ, onInvio, luogo, inserisci, 
           <label className="flex flex-[1.6] items-center gap-2 px-3 min-h-[48px] border-t sm:border-t-0 sm:border-l border-line">
             {spillo}
             <span className="sr-only">{l.cantone}</span>
-            <select value={luogo.valore} onChange={e => luogo.onCambia(e.target.value)} className="w-full min-w-0 cursor-pointer bg-transparent font-sans text-[15px] text-ink focus:outline-none">
-              <option value="">{l.tutta}</option>
-              {luogo.opzioni.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-            </select>
+            <Tendina voci={luogo.opzioni.map(([v, t]) => ({ id: v, nome: t }))} valore={luogo.valore} onScegli={luogo.onCambia} placeholder={l.tutta} contenitore="flex-1 min-w-0" className="w-full min-w-0 cursor-pointer bg-transparent font-sans text-[15px] text-ink focus:outline-none" />
           </label>
           <button type="submit" aria-label={l.cerca} className="flex items-center justify-center gap-2 bg-ink text-page min-h-[48px] sm:w-[58px] font-cooper font-bold text-[15px] hover:bg-primary transition-colors">
             {lente}<span className="sm:sr-only">{l.cerca}</span>
