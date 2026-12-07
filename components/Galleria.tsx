@@ -33,7 +33,7 @@ const PRECEDENTE: Record<string, string> = { it: 'Foto precedente', de: 'Vorheri
 const DI: Record<string, string> = { it: 'di', de: 'von', fr: 'sur', en: 'of' }
 const INGRANDISCI: Record<string, string> = { it: 'Schermo intero', de: 'Vollbild', fr: 'Plein écran', en: 'Full screen' }
 
-export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista = 'griglia', lang = 'it' }: { images: string[]; titolo: string; soggetto?: string; alts?: (string | null)[]; fuochi?: (string | null)[]; vista?: VistaGalleria; lang?: string }) {
+export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista = 'carosello', lang = 'it' }: { images: string[]; titolo: string; soggetto?: string; alts?: (string | null)[]; fuochi?: (string | null)[]; vista?: VistaGalleria; lang?: string }) {
   // Per l'alt (SEO immagini) usa il titolo dell'articolo, non l'etichetta "Galleria".
   const base = soggetto || titolo
   // descrizione della singola foto (lib/foto-meta.ts) se c'e', altrimenti titolo + numero

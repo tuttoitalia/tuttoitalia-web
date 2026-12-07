@@ -118,7 +118,7 @@ function convert(r) {
     // NON deve far sparire le foto (prima gate-ava e 24 gallerie su 28 non uscivano).
     gallery: Array.isArray(r.foto_gallery) ? r.foto_gallery.filter(u => typeof u === 'string' && u) : [],
     // come mostrare la galleria (editor: «Come mostrare le foto», 28.10.2026): chiave solo se scelta
-    ...(['mosaico', 'carosello'].includes(r.foto_meta?.galleria_vista) ? { galleria_vista: r.foto_meta.galleria_vista } : {}),
+    ...(['griglia', 'mosaico', 'carosello'].includes(r.foto_meta?.galleria_vista) ? { galleria_vista: r.foto_meta.galleria_vista } : {}),
     ...(r.foto_meta?.galleria_sempre === true ? { galleria_sempre: true } : {}),
     // «Non far comparire le foto nella galleria» (03.11.2026): fuori da /foto, /foto/<slug> e fotografi
     ...(r.foto_meta?.galleria_nascosta === true ? { galleria_nascosta: true } : {}),

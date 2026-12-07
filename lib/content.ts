@@ -74,7 +74,7 @@ export type Articolo = {
   /** Scelto per la sezione «Video della settimana» della home (gestionale). */
   video_settimana?: boolean
   /** Galleria: 'mosaico' | 'carosello' (assente = griglia), components/Galleria.tsx */
-  galleria_vista?: 'mosaico' | 'carosello'
+  galleria_vista?: 'griglia' | 'mosaico' | 'carosello'
   /** pagina /foto: la galleria esce anche con meno di 10 foto (spunta nel gestionale, 02.11.2026) */
   galleria_sempre?: boolean
   /** pagina /foto: la galleria non esce mai (spunta nel gestionale, 03.11.2026); nell'articolo le foto restano */

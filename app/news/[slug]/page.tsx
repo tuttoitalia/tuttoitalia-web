@@ -738,7 +738,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               )}
               {galleria.length > 0 && (
                 <Galleria images={galleria} titolo={t.galleria} soggetto={a.title} alts={galleria.map(u => altFoto(u, a.lang) || altGalleriaCollegata(a, u))} fuochi={galleria.map(fuocoFoto)} lang={a.lang}
-                  vista={a.galleria_vista || (a.lang !== 'it' && traduzioniDi(a.slug)?.it ? articoloBySlug(traduzioniDi(a.slug)!.it!)?.galleria_vista : undefined) || 'griglia'} />
+                  vista={a.galleria_vista || (a.lang !== 'it' && traduzioniDi(a.slug)?.it ? articoloBySlug(traduzioniDi(a.slug)!.it!)?.galleria_vista : undefined) || 'carosello'} />
               )}
 
               {/* fotografi dell'articolo (gestionale, editor > Fotografi): foto, nome, luogo e pagina con tutte le foto */}
