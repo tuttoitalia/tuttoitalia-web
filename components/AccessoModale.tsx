@@ -426,7 +426,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
               </>
             ) : (
               <>
-                {passoFlusso === 'email' && motivo?.tipo === 'avvisa' && (
+                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'avvisa' && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
@@ -437,7 +437,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     </div>
                   </div>
                 )}
-                {passoFlusso === 'email' && motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] && (
+                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
@@ -451,7 +451,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     </div>
                   </div>
                 )}
-                {passoFlusso === 'email' && motivo?.tipo === 'salva' && (
+                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'salva' && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>

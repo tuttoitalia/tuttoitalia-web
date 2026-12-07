@@ -4,6 +4,10 @@
 // email → (password se l'account ce l'ha, oppure codice) → nome e cognome → data di nascita (16 anni) → Paese e CAP
 // → password → tessera. Il codice conferma anche l'email. API: tuttoitalia-platform src/app/api/pubblico/auth/route.ts
 // (check-email, codice-invia, codice-verifica, registra-codice, login).
+// «Ultimo usato» (Cirano, 7.12.2026, dalla simulazione approvata): il browser ricorda email, nome e l'ultimo modo di
+// entrare (codice, password, Google...). Chi torna vede «Bentornato» con i modi di entrare e il suo ultimo in cima.
+// «Mandami il codice» manda sempre il codice (prima, con un account con password, apriva la password senza dirlo).
+// Prove: ?prova-accesso=nuovo|codice|password|google (con &email=…&nome=…) imposta il ricordo e apre lo scenario.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Lang } from '@/components/AccessoModale'
 
@@ -11,60 +15,64 @@ const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAEMjaYuHeHghXFjP'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-type Passo = 'email' | 'login' | 'codice' | 'nome' | 'data' | 'luogo' | 'password' | 'tessera'
+type Passo = 'email' | 'torna' | 'login' | 'codice' | 'nome' | 'data' | 'luogo' | 'password' | 'tessera'
 const PREC: Partial<Record<Passo, Passo>> = { data: 'nome', luogo: 'data', password: 'luogo' }
 
 const T = {
   it: {
-    h1: 'Accedi o registrati', s1: 'Ti mandiamo un codice via email.', email: 'Email', phEmail: 'nome@esempio.ch', ricevi: 'Ricevi il codice', oppure: 'oppure', con: (p: string) => `Continua con ${p}`,
+    h1: 'Accedi o registrati', s1: 'Senza password: ti mandiamo un codice.', email: 'Email', phEmail: 'nome@esempio.ch', ricevi: 'Mandami il codice', oppure: 'oppure', con: (p: string) => `Continua con ${p}`,
     legale: ['Continuando accetti le ', "condizioni d'uso", " e prendi atto dell'", 'informativa sulla privacy', '.'],
     bentornato: 'Bentornato', cambia: 'Cambia', password: 'Password', mostra: 'Mostra', nascondi: 'Nascondi', accedi: 'Accedi', usaCodice: 'Entra invece con un codice via email', pwErr: 'Password non corretta.',
-    h2: 'Controlla la posta', s2: 'Abbiamo mandato un codice di 6 cifre a', entra: 'Entra', nonArr: 'Non è arrivato?', rimanda: 'Rimanda il codice', cambiaEmail: 'Cambia email', inviato: 'Nuovo codice inviato.', verifica: 'Verifica in corso…', corretto: 'Codice corretto',
+    h2: 'Controlla la posta', s2: 'Codice inviato a', entra: 'Entra', nonArr: 'Non è arrivato?', rimanda: 'Rimanda il codice', cambiaEmail: 'Cambia email', inviato: 'Nuovo codice inviato.', verifica: 'Verifica in corso…', corretto: 'Codice corretto',
     h3: 'Benvenuto in tuttoItalia', s3: 'Email confermata. Come ti chiami?', nome: 'Nome', cognome: 'Cognome', continua: 'Continua',
     h4: 'Quando sei nato?', s4: 'Devi avere almeno 16 anni.', cond: "Condizioni d'uso", nascita: 'Data di nascita', gg: 'GG', mm: 'MM', aa: 'AAAA', dataNo: 'Inserisci una data valida.', minore: 'Per iscriverti devi avere almeno 16 anni.',
     h5: 'Dove ti trovi?', s5: 'Così ti mostriamo eventi e notizie della tua zona.', paese: 'Paese', altro: 'Altro…', cap: 'CAP',
     h6: 'Scegli una password', s6: 'La prossima volta potrai entrare con la password o con un codice via email.', minimo: 'Almeno 8 caratteri', crea: 'Crea account',
     ciao: (n: string) => `Ciao ${n}, sei dentro`, attivo: 'Il tuo account è attivo: concorsi, commenti, preferiti e annunci.', diventa: (p: string) => `Diventa ${p.toLowerCase()}, il primo mese costa CHF 1`, poi: (c: string) => `Poi CHF ${c} al mese. Disdici quando vuoi.`, dopo: 'Più tardi, vai al sito', dal: 'dal',
     liv: { bronzo: ['Membro', 'Leggi senza pubblicità e ricevi la tessera con il tuo nome.'], argento: ['Famiglia', 'Il pacchetto Membro per tutta la famiglia, una tessera per ognuno.'], oro: ['Sostenitore', 'Sostieni il giornale: niente pubblicità e il tuo nome tra i sostenitori.'] },
+    oppureEmail: 'oppure con la tua email', haiPw: 'Hai una password?', entraPw: 'Entra con la password', bentornatoNome: (n: string) => `Bentornato, ${n}`, mandaCodiceEmail: 'Mandami un codice via email', ultimo: 'Ultimo usato', notaCodice: 'Il codice arriva in pochi secondi: niente password.', dimenticata: 'Password dimenticata?', riceviCodice: 'Entra con un codice',
     errGen: 'Qualcosa non ha funzionato, riprova.', indietro: 'Indietro', passo: (a: number) => `Passo ${a} di 4`,
   },
   de: {
-    h1: 'Anmelden oder registrieren', s1: 'Wir senden dir einen Code per E-Mail.', email: 'E-Mail', phEmail: 'name@beispiel.ch', ricevi: 'Code erhalten', oppure: 'oder', con: (p: string) => `Weiter mit ${p}`,
+    h1: 'Anmelden oder registrieren', s1: 'Ohne Passwort: Wir senden dir einen Code.', email: 'E-Mail', phEmail: 'name@beispiel.ch', ricevi: 'Code senden', oppure: 'oder', con: (p: string) => `Weiter mit ${p}`,
     legale: ['Mit dem Fortfahren akzeptierst du die ', 'Nutzungsbedingungen', ' und nimmst die ', 'Datenschutzerklärung', ' zur Kenntnis.'],
     bentornato: 'Willkommen zurück', cambia: 'Ändern', password: 'Passwort', mostra: 'Anzeigen', nascondi: 'Verbergen', accedi: 'Anmelden', usaCodice: 'Stattdessen mit Code per E-Mail anmelden', pwErr: 'Passwort nicht korrekt.',
-    h2: 'Prüfe dein Postfach', s2: 'Wir haben einen 6-stelligen Code gesendet an', entra: 'Weiter', nonArr: 'Nicht angekommen?', rimanda: 'Code erneut senden', cambiaEmail: 'E-Mail ändern', inviato: 'Neuer Code gesendet.', verifica: 'Wird geprüft…', corretto: 'Code korrekt',
+    h2: 'Prüfe dein Postfach', s2: 'Code gesendet an', entra: 'Weiter', nonArr: 'Nicht angekommen?', rimanda: 'Code erneut senden', cambiaEmail: 'E-Mail ändern', inviato: 'Neuer Code gesendet.', verifica: 'Wird geprüft…', corretto: 'Code korrekt',
     h3: 'Willkommen bei tuttoItalia', s3: 'E-Mail bestätigt. Wie heisst du?', nome: 'Vorname', cognome: 'Name', continua: 'Weiter',
     h4: 'Wann bist du geboren?', s4: 'Du musst mindestens 16 Jahre alt sein.', cond: 'Nutzungsbedingungen', nascita: 'Geburtsdatum', gg: 'TT', mm: 'MM', aa: 'JJJJ', dataNo: 'Gib ein gültiges Datum ein.', minore: 'Für die Registrierung musst du mindestens 16 Jahre alt sein.',
     h5: 'Wo wohnst du?', s5: 'So zeigen wir dir Events und News aus deiner Region.', paese: 'Land', altro: 'Andere…', cap: 'PLZ',
     h6: 'Wähle ein Passwort', s6: 'Beim nächsten Mal meldest du dich mit Passwort oder mit einem Code per E-Mail an.', minimo: 'Mindestens 8 Zeichen', crea: 'Konto erstellen',
     ciao: (n: string) => `Hallo ${n}, du bist dabei`, attivo: 'Dein Konto ist aktiv: Wettbewerbe, Kommentare, Favoriten und Inserate.', diventa: (p: string) => `${p} werden: Der erste Monat kostet CHF 1`, poi: (c: string) => `Danach CHF ${c} pro Monat. Jederzeit kündbar.`, dopo: 'Später, weiter zur Seite', dal: 'seit',
     liv: { bronzo: ['Mitglied', 'Ohne Werbung lesen und die Mitgliederkarte mit deinem Namen erhalten.'], argento: ['Familie', 'Das Mitgliederpaket für die ganze Familie, eine Karte für jede Person.'], oro: ['Gönner', 'Unterstütze die Zeitung: keine Werbung und dein Name bei den Gönnern.'] },
+    oppureEmail: 'oder mit deiner E-Mail', haiPw: 'Du hast ein Passwort?', entraPw: 'Mit Passwort anmelden', bentornatoNome: (n: string) => `Willkommen zurück, ${n}`, mandaCodiceEmail: 'Code per E-Mail senden', ultimo: 'Zuletzt verwendet', notaCodice: 'Der Code kommt in Sekunden: kein Passwort nötig.', dimenticata: 'Passwort vergessen?', riceviCodice: 'Mit Code anmelden',
     errGen: 'Etwas ist schiefgelaufen, versuch es erneut.', indietro: 'Zurück', passo: (a: number) => `Schritt ${a} von 4`,
   },
   fr: {
-    h1: "Se connecter ou s'inscrire", s1: 'Nous vous envoyons un code par e-mail.', email: 'E-mail', phEmail: 'nom@exemple.ch', ricevi: 'Recevoir le code', oppure: 'ou', con: (p: string) => `Continuer avec ${p}`,
+    h1: "Se connecter ou s'inscrire", s1: 'Sans mot de passe : nous vous envoyons un code.', email: 'E-mail', phEmail: 'nom@exemple.ch', ricevi: 'Envoyez-moi le code', oppure: 'ou', con: (p: string) => `Continuer avec ${p}`,
     legale: ['En continuant, vous acceptez les ', "conditions d'utilisation", ' et prenez connaissance de la ', 'politique de confidentialité', '.'],
     bentornato: 'Bon retour', cambia: 'Modifier', password: 'Mot de passe', mostra: 'Afficher', nascondi: 'Masquer', accedi: 'Se connecter', usaCodice: 'Se connecter plutôt avec un code par e-mail', pwErr: 'Mot de passe incorrect.',
-    h2: 'Vérifiez votre boîte mail', s2: 'Nous avons envoyé un code à 6 chiffres à', entra: 'Entrer', nonArr: 'Pas reçu ?', rimanda: 'Renvoyer le code', cambiaEmail: "Changer d'e-mail", inviato: 'Nouveau code envoyé.', verifica: 'Vérification…', corretto: 'Code correct',
+    h2: 'Vérifiez votre boîte mail', s2: 'Code envoyé à', entra: 'Entrer', nonArr: 'Pas reçu ?', rimanda: 'Renvoyer le code', cambiaEmail: "Changer d'e-mail", inviato: 'Nouveau code envoyé.', verifica: 'Vérification…', corretto: 'Code correct',
     h3: 'Bienvenue sur tuttoItalia', s3: 'E-mail confirmé. Comment vous appelez-vous ?', nome: 'Prénom', cognome: 'Nom', continua: 'Continuer',
     h4: 'Quelle est votre date de naissance ?', s4: 'Vous devez avoir au moins 16 ans.', cond: "Conditions d'utilisation", nascita: 'Date de naissance', gg: 'JJ', mm: 'MM', aa: 'AAAA', dataNo: 'Saisissez une date valide.', minore: 'Vous devez avoir au moins 16 ans pour vous inscrire.',
     h5: 'Où habitez-vous ?', s5: 'Pour vous montrer les événements et les nouvelles de votre région.', paese: 'Pays', altro: 'Autre…', cap: 'NPA',
     h6: 'Choisissez un mot de passe', s6: 'La prochaine fois, vous pourrez vous connecter avec le mot de passe ou avec un code par e-mail.', minimo: 'Au moins 8 caractères', crea: 'Créer le compte',
     ciao: (n: string) => `Bonjour ${n}, vous y êtes`, attivo: 'Votre compte est actif : concours, commentaires, favoris et annonces.', diventa: (p: string) => `Devenir ${p.toLowerCase()} : le premier mois coûte CHF 1`, poi: (c: string) => `Ensuite CHF ${c} par mois. Résiliable à tout moment.`, dopo: 'Plus tard, aller au site', dal: 'depuis',
     liv: { bronzo: ['Membre', 'Lisez sans publicité et recevez la carte à votre nom.'], argento: ['Famille', 'Le pack Membre pour toute la famille, une carte pour chacun.'], oro: ['Soutien', 'Soutenez le journal : sans publicité et votre nom parmi les soutiens.'] },
+    oppureEmail: 'ou avec votre e-mail', haiPw: 'Vous avez un mot de passe ?', entraPw: 'Se connecter avec le mot de passe', bentornatoNome: (n: string) => `Bon retour, ${n}`, mandaCodiceEmail: 'Recevoir un code par e-mail', ultimo: 'Dernier utilisé', notaCodice: 'Le code arrive en quelques secondes : sans mot de passe.', dimenticata: 'Mot de passe oublié ?', riceviCodice: 'Recevoir un code',
     errGen: "Une erreur s'est produite, réessayez.", indietro: 'Retour', passo: (a: number) => `Étape ${a} sur 4`,
   },
   en: {
-    h1: 'Sign in or sign up', s1: "We'll email you a code.", email: 'Email', phEmail: 'name@example.com', ricevi: 'Get the code', oppure: 'or', con: (p: string) => `Continue with ${p}`,
+    h1: 'Sign in or sign up', s1: "No password: we'll email you a code.", email: 'Email', phEmail: 'name@example.com', ricevi: 'Send me the code', oppure: 'or', con: (p: string) => `Continue with ${p}`,
     legale: ['By continuing you accept the ', 'terms of use', ' and acknowledge the ', 'privacy policy', '.'],
     bentornato: 'Welcome back', cambia: 'Change', password: 'Password', mostra: 'Show', nascondi: 'Hide', accedi: 'Sign in', usaCodice: 'Sign in with an email code instead', pwErr: 'Wrong password.',
-    h2: 'Check your inbox', s2: 'We sent a 6-digit code to', entra: 'Continue', nonArr: "Didn't get it?", rimanda: 'Resend code', cambiaEmail: 'Change email', inviato: 'New code sent.', verifica: 'Checking…', corretto: 'Code correct',
+    h2: 'Check your inbox', s2: 'Code sent to', entra: 'Continue', nonArr: "Didn't get it?", rimanda: 'Resend code', cambiaEmail: 'Change email', inviato: 'New code sent.', verifica: 'Checking…', corretto: 'Code correct',
     h3: 'Welcome to tuttoItalia', s3: "Email confirmed. What's your name?", nome: 'First name', cognome: 'Last name', continua: 'Continue',
     h4: 'When were you born?', s4: 'You must be at least 16.', cond: 'Terms of use', nascita: 'Date of birth', gg: 'DD', mm: 'MM', aa: 'YYYY', dataNo: 'Enter a valid date.', minore: 'You must be at least 16 to sign up.',
     h5: 'Where are you based?', s5: 'So we can show you events and news near you.', paese: 'Country', altro: 'Other…', cap: 'Postcode',
     h6: 'Choose a password', s6: 'Next time you can sign in with your password or with a code by email.', minimo: 'At least 8 characters', crea: 'Create account',
     ciao: (n: string) => `Hi ${n}, you're in`, attivo: 'Your account is active: competitions, comments, favourites and ads.', diventa: (p: string) => `Become a ${p.toLowerCase()}: the first month costs CHF 1`, poi: (c: string) => `Then CHF ${c} a month. Cancel anytime.`, dopo: 'Later, go to the site', dal: 'since',
     liv: { bronzo: ['Member', 'Read without ads and get a member card with your name.'], argento: ['Family', 'The Member package for the whole family, one card each.'], oro: ['Supporter', 'Support the paper: no ads and your name among the supporters.'] },
+    oppureEmail: 'or with your email', haiPw: 'Have a password?', entraPw: 'Sign in with password', bentornatoNome: (n: string) => `Welcome back, ${n}`, mandaCodiceEmail: 'Email me a code', ultimo: 'Last used', notaCodice: 'The code arrives in seconds: no password needed.', dimenticata: 'Forgot your password?', riceviCodice: 'Use a code',
     errGen: 'Something went wrong, please try again.', indietro: 'Back', passo: (a: number) => `Step ${a} of 4`,
   },
 }
@@ -105,6 +113,15 @@ function etaStato(g: number, m: number, a: number): 'nv' | 'min' | 'ok' {
   if (!(a > 1900 && d.getFullYear() === a && d.getMonth() === m - 1 && d.getDate() === g && d < o)) return 'nv'
   return d > new Date(o.getFullYear() - 16, o.getMonth(), o.getDate()) ? 'min' : 'ok'
 }
+type Ricordo = { email?: string; nome?: string; metodo: string }
+const CHIAVE_RICORDO = 'ti_ultimo_accesso'
+function leggiRicordo(): Ricordo | null {
+  try { const r = JSON.parse(localStorage.getItem(CHIAVE_RICORDO) || 'null'); return r && typeof r.metodo === 'string' ? r : null } catch { return null }
+}
+function scriviRicordo(r: Ricordo) { try { localStorage.setItem(CHIAVE_RICORDO, JSON.stringify(r)) } catch { /* modalita' privata */ } }
+const icMail = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 7-10 6L2 7" /></svg>
+const icLucchetto = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+
 async function api(body: Record<string, unknown>) {
   const r = await fetch(`${ADMIN}/api/pubblico/auth`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   return { ok: r.ok, status: r.status, d: await r.json().catch(() => ({})) as Record<string, unknown> }
@@ -137,8 +154,26 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
 
   useEffect(() => { onCodice?.(passo); setErr(''); setInfo('') }, [passo]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // «Ultimo usato»: chi torna trova la sua email e il suo ultimo modo di entrare (7.12.2026)
+  const [ricordo, setRicordo] = useState<Ricordo | null>(null)
+  useEffect(() => {
+    let r = leggiRicordo()
+    try {
+      const q = new URLSearchParams(window.location.search)
+      const prova = q.get('prova-accesso')
+      if (prova === 'nuovo') { localStorage.removeItem(CHIAVE_RICORDO); r = null }
+      else if (prova && /^[a-z]{3,12}$/.test(prova)) { r = { email: q.get('email') || r?.email || '', nome: q.get('nome') || r?.nome || '', metodo: prova }; scriviRicordo(r) }
+    } catch { /* */ }
+    setRicordo(r)
+    if (r?.email && EMAIL_RE.test(r.email)) { setEmail(r.email); setPasso('torna') }
+  }, [])
+  const ricorda = (metodo: string, n?: string) => {
+    const r = { email: email.trim() || ricordo?.email || '', nome: (n || '').trim() || ricordo?.nome || '', metodo }
+    scriviRicordo(r); setRicordo(r)
+  }
+
   // Cloudflare Turnstile solo dove partono codici o password
-  const conCaptcha = passo === 'email' || passo === 'login'
+  const conCaptcha = passo === 'email' || passo === 'login' || passo === 'torna'
   useEffect(() => {
     if (!conCaptcha) return
     let vivo = true
@@ -168,10 +203,7 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
   }
   async function inviaEmail() {
     if (!EMAIL_RE.test(email.trim()) || invio) return
-    setInvio(true); setErr('')
-    const r = await api({ action: 'check-email', email: email.trim() }).catch(() => null)
-    setInvio(false)
-    if (r?.ok && r.d.esiste && r.d.password) { setPasso('login'); return }
+    // il bottone dice «Mandami il codice» e manda sempre il codice: la password ha il suo link sotto (7.12.2026)
     await mandaCodice()
   }
   async function accedi() {
@@ -180,6 +212,7 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
     const r = await api({ action: 'login', email: email.trim(), password: pw, captcha: captcha || undefined }).catch(() => null)
     setInvio(false); rinnovaCaptcha()
     if (!r?.ok || !r.d.token) { setErr(r?.status === 401 ? t.pwErr : String(r?.d?.error || t.errGen)); return }
+    ricorda('password', String(r.d.nome || ''))
     onEntrato(String(r.d.token), String(r.d.nome || ''), false)
   }
   async function verifica(valori = cifre) {
@@ -190,7 +223,7 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
     if (!r?.ok) { setStato('no'); setErr(String(r?.d?.error || t.errGen)); return }
     setStato('ok')
     setTimeout(() => {
-      if (r.d.token) onEntrato(String(r.d.token), String(r.d.nome || ''), false)
+      if (r.d.token) { ricorda('codice', String(r.d.nome || '')); onEntrato(String(r.d.token), String(r.d.nome || ''), false) }
       else { setBiglietto(String(r.d.biglietto || '')); setPasso('nome') }
     }, 800)
   }
@@ -210,6 +243,7 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
     const r = await api({ action: 'registra-codice', biglietto, nome: nome.trim(), cognome: cognome.trim(), nascita: nascitaIso, paese, cap: cap.trim(), password: pw, lang, origine }).catch(() => null)
     setInvio(false)
     if (!r?.ok || !r.d.token) { setErr(String(r?.d?.error || t.errGen)); return }
+    ricorda('codice', `${nome.trim()} ${cognome.trim()}`)
     onEntrato(String(r.d.token), String(r.d.nome || ''), true)
     setPasso('tessera')
   }
@@ -236,54 +270,95 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
     </button>
   ) : null
 
+  // «Ultimo usato» a cavallo del bordo in alto a destra (come Vercel e Supabase): la scritta del bottone resta su una riga anche sul telefono
+  const etichettaUltimo = <span className="absolute -top-2.5 right-3 rounded-full bg-[#0b6b3a] px-2 py-0.5 font-sans text-[10.5px] font-bold uppercase tracking-[.06em] text-white whitespace-nowrap shadow-sm">{t.ultimo}</span>
+  const bottoneSocial = (p: { id: string; nome: string; icona: React.ReactNode }, ultimo: boolean) => (
+    <a key={p.id} href={linkSocial(p.id)} onClick={() => ricorda(p.id)}
+      className={`relative flex min-w-0 items-center gap-3 h-[52px] rounded-xl bg-white px-4 font-sans font-semibold text-[15px] text-[#141814] hover:bg-[#f5f7f5] ${ultimo ? 'border-2 border-[#0b6b3a]' : 'border border-[#dfe4df]'}`}>
+      {p.icona}<span className="min-w-0 flex-1 truncate text-left whitespace-nowrap">{t.con(p.nome)}</span>{ultimo && etichettaUltimo}
+    </a>
+  )
+  const legale = (
+    <p className="font-sans text-[12.5px] leading-5 text-center text-[#4a524c] mt-4">
+      {t.legale[0]}<a href={`${pre}/condizioni`} target="_blank" rel="noopener" className="font-semibold text-[#0e8a4b]">{t.legale[1]}</a>{t.legale[2]}<a href={`${pre}/privacy`} target="_blank" rel="noopener" className="font-semibold text-[#0e8a4b]">{t.legale[3]}</a>{t.legale[4]}
+    </p>
+  )
+
   if (passo === 'email') return (
     <div>
       <h2 className={titolo}>{t.h1}</h2>
       <p className={sotto}>{t.s1}</p>
+      {social.length > 0 && <>
+        <div className="grid grid-cols-1 gap-3 pt-1">
+          {iconeSocial.filter(p => social.includes(p.id)).map(p => bottoneSocial(p, ricordo?.metodo === p.id))}
+        </div>
+        <div className="flex items-center gap-3 my-4 font-sans text-[13px] text-[#4a524c] whitespace-nowrap"><span className="h-px flex-1 bg-[#dfe4df]" />{t.oppureEmail}<span className="h-px flex-1 bg-[#dfe4df]" /></div>
+      </>}
       <form onSubmit={e => { e.preventDefault(); inviaEmail() }} noValidate>
         <label className={etichetta} htmlFor="acc-email">{t.email}</label>
         <input id="acc-email" value={email} onChange={e => { setEmail(e.target.value); setErr('') }} type="email" autoComplete="email" placeholder={t.phEmail} className={campo} autoFocus />
         <div ref={tsRef} className="flex justify-center [&:not(:empty)]:mt-3" />
         {errore}
-        <button type="submit" disabled={invio} className={`${cta} mt-4`}>{invio ? spin : null}{t.ricevi}</button>
+        <button type="submit" disabled={invio || !EMAIL_RE.test(email.trim())} className={`${cta} mt-4`}>{invio ? spin : null}{t.ricevi}</button>
       </form>
-      {social.length > 0 && <>
-        <div className="flex items-center gap-3 my-4 font-sans text-[13px] text-[#4a524c]"><span className="h-px flex-1 bg-[#dfe4df]" />{t.oppure}<span className="h-px flex-1 bg-[#dfe4df]" /></div>
-        <div className="grid gap-2.5">
-          {iconeSocial.filter(p => social.includes(p.id)).map(p => (
-            <a key={p.id} href={linkSocial(p.id)} className="flex items-center justify-center gap-3 h-[50px] rounded-xl border border-[#dfe4df] bg-white font-sans font-semibold text-[15px] text-[#141814] hover:bg-[#f5f7f5]">{p.icona}{t.con(p.nome)}</a>
-          ))}
-        </div>
-      </>}
-      <p className="font-sans text-[12.5px] leading-5 text-center text-[#4a524c] mt-4">
-        {t.legale[0]}<a href={`${pre}/condizioni`} target="_blank" rel="noopener" className="font-semibold text-[#0e8a4b]">{t.legale[1]}</a>{t.legale[2]}<a href={`${pre}/privacy`} target="_blank" rel="noopener" className="font-semibold text-[#0e8a4b]">{t.legale[3]}</a>{t.legale[4]}
-      </p>
+      <p className="font-sans text-[14px] text-center text-[#4a524c] mt-4 whitespace-nowrap">{t.haiPw} <button type="button" onClick={() => setPasso('login')} className="font-semibold text-[#0e8a4b]">{t.entraPw}</button></p>
+      {legale}
     </div>
   )
 
+  if (passo === 'torna') {
+    // Chi torna: email ricordata e i modi di entrare, l'ultimo usato in cima con il bordo e l'etichetta
+    type Metodo = { id: string; el: (ultimo: boolean) => React.ReactNode }
+    const voce = 'relative flex w-full min-w-0 items-center gap-3 h-[52px] rounded-xl bg-white px-4 font-sans font-semibold text-[15px] text-[#141814] hover:bg-[#f5f7f5] disabled:opacity-50'
+    const metodi: Metodo[] = [
+      { id: 'codice', el: u => <button key="codice" type="button" disabled={invio} onClick={() => mandaCodice()} className={`${voce} ${u ? 'border-2 border-[#0b6b3a]' : 'border border-[#dfe4df]'}`}>{icMail}<span className="min-w-0 flex-1 truncate text-left whitespace-nowrap">{t.mandaCodiceEmail}</span>{u && etichettaUltimo}</button> },
+      ...iconeSocial.filter(p => social.includes(p.id)).map(p => ({ id: p.id, el: (u: boolean) => bottoneSocial(p, u) })),
+      { id: 'password', el: u => <button key="password" type="button" onClick={() => setPasso('login')} className={`${voce} ${u ? 'border-2 border-[#0b6b3a]' : 'border border-[#dfe4df]'}`}>{icLucchetto}<span className="min-w-0 flex-1 truncate text-left whitespace-nowrap">{t.entraPw}</span>{u && etichettaUltimo}</button> },
+    ]
+    const primo = metodi.find(m => m.id === ricordo?.metodo)
+    const ordinati = primo ? [primo, ...metodi.filter(m => m !== primo)] : metodi
+    const nomeBreve = (ricordo?.nome || '').trim().split(/\s+/)[0]
+    return (
+      <div>
+        <h2 className={titolo}>{nomeBreve ? t.bentornatoNome(nomeBreve) : t.bentornato}</h2>
+        <div className="text-center mt-3 mb-4"><span className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#f5f7f5] pl-3.5 pr-1.5 py-1.5 font-sans text-[14px] text-[#141814]"><span className="min-w-0 truncate">{email.trim()}</span><button type="button" onClick={() => { setEmail(''); setPasso('email') }} className="shrink-0 font-semibold text-[#0e8a4b] px-2">{t.cambia}</button></span></div>
+        <div className="grid grid-cols-1 gap-3 pt-1">{ordinati.map(m => m.el(m === primo))}</div>
+        <div ref={tsRef} className="flex justify-center [&:not(:empty)]:mt-3" />
+        {errore}
+        <p className="font-sans text-[13px] text-center text-[#4a524c] mt-4">{t.notaCodice}</p>
+      </div>
+    )
+  }
+
   if (passo === 'login') return (
     <div>
-      <h2 className={titolo}>{t.bentornato}</h2>
-      <div className="text-center mt-3 mb-4"><span className="inline-flex items-center gap-2 rounded-full bg-[#f5f7f5] pl-3.5 pr-1.5 py-1.5 font-sans text-[14px] text-[#141814]">{email.trim()}<button type="button" onClick={() => setPasso('email')} className="font-semibold text-[#0e8a4b] px-2">{t.cambia}</button></span></div>
-      <form onSubmit={e => { e.preventDefault(); accedi() }} noValidate>
+      <h2 className={titolo}>{t.entraPw}</h2>
+      <form onSubmit={e => { e.preventDefault(); accedi() }} noValidate className="mt-4">
+        {ricordo?.email && email.trim() === ricordo.email ? (
+          <div className="text-center mb-4"><span className="inline-flex max-w-full items-center gap-2 rounded-full bg-[#f5f7f5] pl-3.5 pr-1.5 py-1.5 font-sans text-[14px] text-[#141814]"><span className="min-w-0 truncate">{email.trim()}</span><button type="button" onClick={() => { setEmail(''); setPasso('email') }} className="shrink-0 font-semibold text-[#0e8a4b] px-2">{t.cambia}</button></span></div>
+        ) : (
+          <div className="mb-3">
+            <label className={etichetta} htmlFor="acc-email-pw">{t.email}</label>
+            <input id="acc-email-pw" value={email} onChange={e => { setEmail(e.target.value); setErr('') }} type="email" autoComplete="email" placeholder={t.phEmail} className={campo} autoFocus={!email} />
+          </div>
+        )}
         <label className={etichetta} htmlFor="acc-pw">{t.password}</label>
         <div className="relative">
-          <input id="acc-pw" value={pw} onChange={e => { setPw(e.target.value); setErr('') }} type={vedi ? 'text' : 'password'} autoComplete="current-password" className={`${campo} pr-24 ${err ? '!border-[#b42318]' : ''}`} autoFocus />
+          <input id="acc-pw" value={pw} onChange={e => { setPw(e.target.value); setErr('') }} type={vedi ? 'text' : 'password'} autoComplete="current-password" className={`${campo} pr-24 ${err ? '!border-[#b42318]' : ''}`} autoFocus={!!email} />
           <button type="button" onClick={() => setVedi(v => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-2 font-sans text-[13.5px] font-semibold text-[#0e8a4b]">{vedi ? t.nascondi : t.mostra}</button>
         </div>
         <div ref={tsRef} className="flex justify-center [&:not(:empty)]:mt-3" />
         {errore}
-        <button type="submit" disabled={!pw || invio} className={`${cta} mt-4`}>{invio ? spin : null}{t.accedi}</button>
+        <button type="submit" disabled={!pw || !EMAIL_RE.test(email.trim()) || invio} className={`${cta} mt-4`}>{invio ? spin : null}{t.accedi}</button>
       </form>
-      <div className="flex items-center gap-3 my-4 font-sans text-[13px] text-[#4a524c]"><span className="h-px flex-1 bg-[#dfe4df]" />{t.oppure}<span className="h-px flex-1 bg-[#dfe4df]" /></div>
-      <button type="button" disabled={invio} onClick={() => mandaCodice()} className="w-full h-[50px] rounded-xl border border-[#dfe4df] bg-white font-sans font-semibold text-[15px] text-[#141814] hover:bg-[#f5f7f5]">{t.usaCodice}</button>
+      <p className="font-sans text-[14px] text-center text-[#4a524c] mt-4 whitespace-nowrap">{t.dimenticata} <button type="button" disabled={invio || !EMAIL_RE.test(email.trim())} onClick={() => mandaCodice()} className="font-semibold text-[#0e8a4b] disabled:opacity-50">{t.riceviCodice}</button></p>
     </div>
   )
 
   if (passo === 'codice') return (
     <div>
       <h2 className={titolo}>{t.h2}</h2>
-      <p className={sotto}>{t.s2}<br /><b className="text-[#141814]">{email.trim()}</b></p>
+      <p className={sotto}>{t.s2} <b className="text-[#141814] break-all">{email.trim()}</b></p>
       <div className="flex justify-center gap-2">
         {cifre.map((c, i) => (
           <input key={i} ref={el => { refCifre.current[i] = el }} value={c} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} maxLength={i === 0 ? 6 : 1} aria-label={`${i + 1}`}
@@ -298,7 +373,7 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
       <button type="button" onClick={() => verifica()} disabled={cifre.join('').length !== 6 || stato === 'carica' || stato === 'ok'} className={`${cta} mt-4 ${stato === 'carica' ? '!bg-[#0e8a4b] !text-white' : stato === 'ok' ? '!bg-[#0b6b3a] !text-white' : ''}`}>
         {stato === 'carica' ? <>{spin}{t.verifica}</> : stato === 'ok' ? <>{spunta}{t.corretto}</> : t.entra}
       </button>
-      <p className="font-sans text-[13px] text-center text-[#4a524c] mt-4">{t.nonArr} <button type="button" disabled={invio} onClick={() => setPasso('email')} className="font-semibold text-[#0e8a4b]">{t.rimanda}</button> · <button type="button" onClick={() => setPasso('email')} className="font-semibold text-[#0e8a4b]">{t.cambiaEmail}</button></p>
+      <p className="font-sans text-[13px] text-center text-[#4a524c] mt-4">{t.nonArr} <button type="button" disabled={invio} onClick={() => mandaCodice(true)} className="font-semibold text-[#0e8a4b]">{t.rimanda}</button> · <button type="button" onClick={() => setPasso('email')} className="font-semibold text-[#0e8a4b]">{t.cambiaEmail}</button></p>
     </div>
   )
 
