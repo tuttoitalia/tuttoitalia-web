@@ -71,7 +71,6 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # Traduzione dei testi degli eventi nuovi (scripts/traduci-eventi.mjs): senza il secret
           # gli eventi nuovi restano in italiano nelle pagine /de /fr /en, il resto funziona.
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           NEXT_PUBLIC_ADMIN_URL: https://my.tuttoitalia.ch
           NEXT_PUBLIC_GA_ID: G-EHRWQYQJLF,G-QN9N03MQL4
           NEXT_PUBLIC_ADSENSE_CLIENT: ca-pub-8957876484257067
