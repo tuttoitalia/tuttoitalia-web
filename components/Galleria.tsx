@@ -174,7 +174,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
           </div>
           <div className="relative flex h-[520px] items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...imgProps(images[cur], '(min-width: 1024px) 760px, 100vw', [640, 960, 1200])} alt={altDi(cur)} className="max-h-full max-w-full object-contain" />
+            <Media u={images[cur]} {...imgProps(images[cur], '(min-width: 1024px) 760px, 100vw', [640, 960, 1200])} alt={altDi(cur)} className="max-h-full max-w-full object-contain" />
             <button type="button" onClick={() => setAperta(cur)} aria-label={INGRANDISCI[lang] || INGRANDISCI.it}
               className="absolute right-3.5 top-3.5 flex h-10 w-10 items-center justify-center rounded-[10px] bg-black/55 text-white">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg>
@@ -186,7 +186,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
                 <button key={i} type="button" onClick={() => setCur(i)} aria-label={`${titolo} ${i + 1}`}
                   className={`h-[64px] w-[96px] flex-none overflow-hidden rounded-md border-2 transition-opacity ${i === cur ? 'border-white opacity-100' : 'border-transparent opacity-60 hover:opacity-100'}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps(g, '100px', [160, 240])} alt="" loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="h-full w-full object-cover" />
+                  <Media u={g} {...imgProps(g, '100px', [160, 240])} alt="" loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -199,7 +199,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
               <button key={i} type="button" onClick={() => setAperta(i)} aria-label={`${titolo} ${i + 1}`}
                 className="flex h-[440px] w-[82vw] max-w-[340px] flex-none snap-start items-center justify-center overflow-hidden rounded-2xl bg-[#15110F]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img {...imgProps(g, '82vw', [480, 640, 960])} alt={altDi(i)} loading={i < 2 ? 'eager' : 'lazy'} className="max-h-full max-w-full object-contain" />
+                <Media u={g} {...imgProps(g, '82vw', [480, 640, 960])} alt={altDi(i)} loading={i < 2 ? 'eager' : 'lazy'} className="max-h-full max-w-full object-contain" />
               </button>
             ))}
           </div>
@@ -210,7 +210,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
                 <button key={i} type="button" onClick={() => vaiSuPista(i)} aria-label={`${titolo} ${i + 1}`} aria-current={i === cur}
                   className={`h-[46px] w-[46px] flex-none overflow-hidden rounded-[10px] transition-opacity ${i === cur ? 'opacity-100 outline outline-[2.5px] outline-offset-2 outline-primary' : 'opacity-55'}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img {...imgProps(g, '46px', [120])} alt="" loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="h-full w-full object-cover" />
+                  <Media u={g} {...imgProps(g, '46px', [120])} alt="" loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -223,7 +223,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
             <button key={i} type="button" onClick={() => setAperta(i)} aria-label={`${titolo} ${i + 1}`}
               className="mb-2 block w-full break-inside-avoid overflow-hidden rounded-xl bg-line/40 zoom-foto cursor-zoom-in sm:mb-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...imgProps(g, '(min-width: 768px) 250px, 50vw', [240, 320, 480, 640])} alt={altDi(i)} loading="lazy" className="block h-auto w-full" />
+              <Media u={g} {...imgProps(g, '(min-width: 768px) 250px, 50vw', [240, 320, 480, 640])} alt={altDi(i)} loading="lazy" className="block h-auto w-full" />
             </button>
           ))}
         </div>
@@ -234,7 +234,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
             className="block zoom-foto cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-primary"
             aria-label={`${titolo} ${i + 1}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...imgProps(g, '(min-width: 768px) 240px, 33vw', [240, 320, 480])} alt={altDi(i)} loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="w-full h-40 object-cover" />
+            <Media u={g} {...imgProps(g, '(min-width: 768px) 240px, 33vw', [240, 320, 480])} alt={altDi(i)} loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="w-full h-40 object-cover" />
           </button>
         ))}
       </div>
@@ -270,7 +270,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
               </div>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img {...imgProps(images[aperta], '100vw', [960, 1600, 2000])} alt={altDi(aperta)} className="max-h-full max-w-full object-contain select-none" />
+              <Media u={images[aperta]} {...imgProps(images[aperta], '100vw', [960, 1600, 2000])} alt={altDi(aperta)} className="max-h-full max-w-full object-contain select-none" />
             )}
             {images.length > 1 && (
               <button type="button" onClick={() => naviga(1)} aria-label="Successiva"
@@ -288,7 +288,7 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
                   <button key={i} type="button" onClick={() => { setAd(null); vaiA(i) }} aria-label={`Foto ${i + 1}`}
                     className={`flex-none w-[74px] h-[54px] overflow-hidden rounded-sm transition-opacity ${i === aperta ? 'ring-2 ring-white opacity-100' : 'opacity-50 hover:opacity-90'}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img {...imgProps(g, '120px', [160, 240])} alt={altDi(i)} loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="w-full h-full object-cover" />
+                    <Media u={g} {...imgProps(g, '120px', [160, 240])} alt={altDi(i)} loading="lazy" style={{ objectPosition: fuochi?.[i] || FUOCO_BASE }} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -298,4 +298,13 @@ export default function Galleria({ images, titolo, soggetto, alts, fuochi, vista
       )}
     </div>
   )
+}
+
+// Le gallerie possono contenere anche video (Cirano, 07.12.2026): stesse classi della foto,
+// con i comandi del lettore solo nelle viste grandi.
+const eVideo = (u: string) => /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u)
+function Media({ u, ...img }: React.ImgHTMLAttributes<HTMLImageElement> & { u: string }) {
+  if (!eVideo(u)) return <img {...img} alt={img.alt ?? ''} /> // eslint-disable-line @next/next/no-img-element
+  const grande = /object-contain/.test(img.className || '')
+  return <video src={`${u}#t=0.1`} className={img.className} style={img.style} muted={!grande} playsInline preload="metadata" controls={grande} />
 }
