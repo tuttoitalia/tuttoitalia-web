@@ -69,6 +69,15 @@ if ($opParam === 'complete') {
   if (!@rename($part, $dest)) jfail(500, 'Spostamento fallito');
   @chmod($dest, 0644);
   if (is_file($doneFile)) @unlink($doneFile);
+  // Foto HEIC dell'iPhone (07.12.2026): arrivano originali, senza la lenta conversione sul telefono,
+  // e diventano JPEG qui. Il gestionale usa lo stesso indirizzo con .jpg.
+  if ($area === 'foto' && preg_match('#\.(heic|heif)$#i', $dest)) {
+    $jpg = preg_replace('#\.(heic|heif)$#i', '.jpg', $dest);
+    @shell_exec('magick ' . escapeshellarg($dest) . ' -auto-orient -quality 92 ' . escapeshellarg($jpg) . ' 2>&1');
+    if (!is_file($jpg) || filesize($jpg) < 100) jfail(500, 'Conversione HEIC fallita');
+    @chmod($jpg, 0644);
+    @unlink($dest);
+  }
   echo json_encode(['ok' => true, 'done' => true, 'bytes' => $final]);
   exit;
 }
@@ -224,6 +233,15 @@ if ($last) {
   if (!@rename($part, $dest)) { @unlink($part); jfail(500, 'Spostamento fallito'); }
   @chmod($dest, 0644);
   if (is_file($doneFile)) @unlink($doneFile);
+  // Foto HEIC dell'iPhone (07.12.2026): arrivano originali, senza la lenta conversione sul telefono,
+  // e diventano JPEG qui. Il gestionale usa lo stesso indirizzo con .jpg.
+  if ($area === 'foto' && preg_match('#\.(heic|heif)$#i', $dest)) {
+    $jpg = preg_replace('#\.(heic|heif)$#i', '.jpg', $dest);
+    @shell_exec('magick ' . escapeshellarg($dest) . ' -auto-orient -quality 92 ' . escapeshellarg($jpg) . ' 2>&1');
+    if (!is_file($jpg) || filesize($jpg) < 100) jfail(500, 'Conversione HEIC fallita');
+    @chmod($jpg, 0644);
+    @unlink($dest);
+  }
   echo json_encode(['ok' => true, 'done' => true, 'bytes' => $final]);
   exit;
 }
