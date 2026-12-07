@@ -54,6 +54,9 @@ function v_ctype($ext) {
 function v_path_ok($rel) {
   if (!is_string($rel) || $rel === '' || strpos($rel, '..') !== false) return false;
   if (preg_match('#^(pub|prot)/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.(mp4|webm|mov|m4v|avi|mkv|wmv|mpg|mpeg|3gp|ogv|flv)$#', $rel)) return true;
+  // Area 'foto' (07.12.2026): foto caricate dal telefono senza compressione nel browser (Safari
+  // si bloccava), rimpicciolite poi dal gestionale. Pubbliche come 'pub', solo estensioni immagine.
+  if (preg_match('#^foto/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.(jpg|jpeg|png|webp|gif|heic|heif|avif)$#', $rel)) return true;
   // Area 'audio' (13.11.2026): registrazioni delle interviste da trascrivere. Protetta come
   // 'prot' (mai servita da Apache, solo via stream.php con ticket), estensioni audio e video.
   return (bool) preg_match('#^audio/[A-Za-z0-9][A-Za-z0-9_-]{0,127}\.(m4a|mp3|wav|aac|ogg|oga|opus|flac|weba|amr|aif|aiff|caf|wma|mp4|webm|mov|m4v|3gp|mkv|avi|mpg|mpeg)$#', $rel);
