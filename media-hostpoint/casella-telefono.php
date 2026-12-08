@@ -13,6 +13,8 @@ header('Access-Control-Allow-Origin: *');
 header('Cache-Control: no-store');
 
 function esci($code, $dati) { http_response_code($code); echo json_encode($dati); exit; }
+// Copia ridotta (circa 200 KB) preparata all'arrivo, in una sottocartella nascosta all'elenco
+function ridotta($dir, $nome) { return $dir . '/.ridotte/' . preg_replace('#\.[a-z0-9]+$#', '', $nome) . '.jpg'; }
 
 if ($VIDEO_SIGN_SECRET === '' || strlen($VIDEO_SIGN_SECRET) < 16) esci(500, ['error' => 'Chiave non configurata']);
 $chiave = substr(hash_hmac('sha256', 'casella-telefono', $VIDEO_SIGN_SECRET), 0, 32);
@@ -36,9 +38,30 @@ if ($op === 'togli') {
   $b = json_decode(file_get_contents('php://input'), true);
   $n = 0;
   foreach ((array)($b['nomi'] ?? []) as $nome) {
-    if (preg_match('#^[0-9a-z-]+\.(jpg|png|mov|mp4)$#', (string)$nome) && is_file("$dir/$nome")) { @unlink("$dir/$nome"); $n++; }
+    if (preg_match('#^[0-9a-z-]+\.(jpg|png|mov|mp4)$#', (string)$nome) && is_file("$dir/$nome")) { @unlink("$dir/$nome"); @unlink(ridotta($dir, $nome)); $n++; }
   }
   esci(200, ['ok' => true, 'tolti' => $n]);
+}
+
+// Importazione in blocco (08.12.2026): corpo JSON {"nomi":[...],"ridotte":true}. Ogni file esce dalla casella
+// e va tra i file degli articoli; con ridotte=true per le foto si prende la copia gia' ridotta all'arrivo.
+if ($op === 'importa') {
+  $b = json_decode(file_get_contents('php://input'), true);
+  $fotoDir = $VIDEO_BASE_DIR . '/foto';
+  if (!is_dir($fotoDir)) @mkdir($fotoDir, 0755, true);
+  $urls = [];
+  foreach ((array)($b['nomi'] ?? []) as $nome) {
+    $nome = (string)$nome;
+    if (!preg_match('#^[0-9a-z-]+\.(jpg|png|mov|mp4)$#', $nome) || !is_file("$dir/$nome")) continue;
+    $r = ridotta($dir, $nome);
+    if (!empty($b['ridotte']) && is_file($r)) {
+      $dest = preg_replace('#\.[a-z0-9]+$#', '', $nome) . '-200kb.jpg';
+      if (@rename($r, "$fotoDir/$dest")) { @unlink("$dir/$nome"); $urls[$nome] = $VIDEO_BASE_URL . '/foto/' . $dest; continue; }
+    }
+    @unlink($r);
+    if (@rename("$dir/$nome", "$fotoDir/$nome")) $urls[$nome] = $VIDEO_BASE_URL . '/foto/' . $nome;
+  }
+  esci(200, ['ok' => true, 'url' => $urls]);
 }
 
 // I video importati escono dalla casella e restano su media come file dell'articolo
@@ -89,4 +112,10 @@ if ($ext === 'heic') {
   @unlink($tmp);
 }
 @chmod($dest, 0644);
+if ($ext !== 'mov' && $ext !== 'mp4') {
+  if (!is_dir("$dir/.ridotte")) @mkdir("$dir/.ridotte", 0755, true);
+  $r = ridotta($dir, basename($dest));
+  @shell_exec('magick ' . escapeshellarg($dest) . ' -auto-orient -resize 2400x2400\> -strip -define jpeg:extent=200kb ' . escapeshellarg($r) . ' 2>&1');
+  if (is_file($r)) @chmod($r, 0644);
+}
 esci(200, ['ok' => true, 'nome' => basename($dest)]);
