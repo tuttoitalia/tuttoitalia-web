@@ -284,17 +284,17 @@ export default function Header() {
             <MembriOnline lang={lang} />
             <AccountMenu lang={lang} />
 
-            {/* selettore lingua con bandierine: mostra la lingua corrente */}
-            <div className="relative" ref={langRef}>
-              <button onClick={() => setLangOpen(v => !v)} className={`group flex items-center gap-1.5 rounded-full border px-3 py-1 text-ink hover:border-primary hover:text-primary transition-colors ${langOpen ? 'border-primary text-primary' : 'border-transparent'}`} aria-label={cur.label} aria-expanded={langOpen}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={cur.flag} alt="" className="w-5 h-5 rounded-full object-cover" />
-                <span className="hidden sm:inline font-cooper text-[14px] text-ink group-hover:text-primary transition-colors">{cur.label}</span>
-                <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" /></svg>
+            {/* selettore lingua stile TikTok for Developers (Cirano, 08.12.2026): globo + sigla, si apre al passaggio del mouse */}
+            <div className="relative" ref={langRef} onMouseEnter={() => setLangOpen(true)} onMouseLeave={() => setLangOpen(false)}>
+              <button onClick={() => setLangOpen(v => !v)} className={`flex items-center gap-1.5 h-9 px-2.5 rounded-md text-ink font-semibold text-[15px] transition-colors hover:bg-ink/5 ${langOpen ? 'bg-ink/5' : ''}`} aria-label={cur.label} aria-expanded={langOpen}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c2.6 2.8 3.8 6 3.8 9.5s-1.2 6.7-3.8 9.5c-2.6-2.8-3.8-6-3.8-9.5S9.4 5.3 12 2.5z" /></svg>
+                <span>{cur.code.toUpperCase()}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`transition-transform ${langOpen ? 'rotate-180' : ''}`} aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
               </button>
               {langOpen && (
-                <div ref={dentroSchermo} className="absolute right-0 top-full mt-2 z-50 bg-card border border-line shadow-lg py-1 min-w-[150px]">
-                  {LANGS.map(l => (
+                <div className="absolute right-0 top-full pt-1 z-50">
+                <div ref={dentroSchermo} className="w-[150px] bg-card rounded-lg shadow-[0_2px_12px_rgba(0,0,0,.12)] p-2">
+                  {['it', 'de', 'fr', 'en'].map(c => LANGS.find(x => x.code === c)!).map(l => (
                     // Stessa pagina nell'altra lingua, subito e senza ricaricare: porta con se' la ricerca,
                     // i filtri e la posizione (?q=..., #...), 21.10.2026
                     <LinkCasa key={l.code} href={urlInLingua(pathname || '/', l.code)} esterno={false}
@@ -304,12 +304,12 @@ export default function Header() {
                         ev.preventDefault()
                         router.push(urlInLingua(pathname || '/', l.code) + window.location.search + window.location.hash, { scroll: false })
                       }}
-                      className={`flex items-center gap-2 px-4 py-2 hover:bg-gray-50 font-cooper text-[14px] ${l.code === lang ? 'text-primary font-semibold' : 'text-ink'}`}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={l.flag} alt="" className="w-5 h-5 rounded-full object-cover" />
+                      className={`relative flex items-center h-9 pl-[34px] pr-3 rounded-md hover:bg-ink/5 text-[15px] text-ink ${l.code === lang ? 'font-bold' : 'font-medium'}`}>
+                      {l.code === lang && <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="absolute left-3" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
                       {l.label}
                     </LinkCasa>
                   ))}
+                </div>
                 </div>
               )}
             </div>
