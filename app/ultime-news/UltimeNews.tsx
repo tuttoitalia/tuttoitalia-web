@@ -74,9 +74,12 @@ function Foto({ a, sizes, larghezze, className, eager, ratio, posto = 'card', ma
   const pos = posManuale(a, manuale) || auto // punto scelto a mano nella finestra Foto e video (02.11.2026)
   if (!src) return null
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img {...imgProps(src, sizes, larghezze)} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'}
-      className={className} style={conZoom(a, manuale === 'un16' || manuale === 'un1' ? manuale : 'card', stileFotoNonIngrandita(src === x.thumb ? x.focus_thumb : x.focus_image, { objectPosition: pos || '50% 50%' }))} />
+    // riquadro che taglia lo zoom: senza, le foto ingrandite uscivano dalle card (Cirano, 9.12.2026)
+    <span className={`relative block overflow-hidden ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img {...imgProps(src, sizes, larghezze)} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'}
+        className="absolute inset-0 block w-full h-full object-cover" style={conZoom(a, manuale === 'un16' || manuale === 'un1' ? manuale : 'card', stileFotoNonIngrandita(src === x.thumb ? x.focus_thumb : x.focus_image, { objectPosition: pos || '50% 50%' }))} />
+    </span>
   )
 }
 
