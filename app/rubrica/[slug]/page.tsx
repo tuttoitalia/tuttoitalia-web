@@ -95,9 +95,12 @@ function NotizieSottoApertura({ articoli }: { articoli: Articolo[] }) {
           <li key={a.id} className="border-b border-line py-4">
             <Link href={`/news/${a.slug}`} className="flex gap-4 group">
               {img && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img {...imgProps(img, '140px', [160, 280, 320])} alt="" loading="lazy" className="w-[120px] h-[80px] flex-none rounded object-cover"
-                  style={conZoom(a, 'rubrica', stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || posizioneAutomatica(a, img, 1.5) }, 240))} />
+                // riquadro che taglia lo zoom della foto: senza, le foto ingrandite uscivano dai bordi (Cirano, 8.12.2026)
+                <span className="block w-[120px] h-[80px] flex-none overflow-hidden rounded">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img {...imgProps(img, '140px', [160, 280, 320])} alt="" loading="lazy" className="w-full h-full object-cover"
+                    style={conZoom(a, 'rubrica', stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || posizioneAutomatica(a, img, 1.5) }, 240))} />
+                </span>
               )}
               <span className="min-w-0">
                 <span className="mt-1 block font-cooper font-semibold text-ink text-[17px] leading-[22px] line-clamp-3 group-hover:text-primary transition-colors">{a.title}</span>
