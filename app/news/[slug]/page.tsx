@@ -489,7 +489,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               il suo bordo inferiore specchiato e sfocato riempie lo spazio, come «Dalla tua regione» */}
           <div className="absolute inset-0" style={alzaMob ? { transform: `translateY(-${alzaMob}%)` } : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...imgProps(srcMob!, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={conZoom(a, 'articolo_m', { objectPosition: posMob }, posMob)} />
+            <img {...imgProps(srcMob!, '100vw', [480, 640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={conZoom(a, 'articolo_m', { objectPosition: posMob }, posMob, srcMob)} />
             {alzaMob > 0 && (
               // eslint-disable-next-line @next/next/no-img-element
               <img {...imgProps(srcMob!, '100vw', [480, 640])} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute left-0 h-full w-full object-cover"

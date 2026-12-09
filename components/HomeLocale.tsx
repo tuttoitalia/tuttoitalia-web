@@ -201,7 +201,10 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const rM = aperturaMobile()
   const posM = posManuale(art, 'apertura_m') ?? pos(rM)
   // da 80% a 300% (sotto il 100% dal 05.11.2026: l'inquadratura si rimpicciolisce e i bordi mostrano la foto sfocata)
-  const zoomM = art.apertura_zoom_m && art.apertura_zoom_m !== 1 ? Math.max(0.8, Math.min(3, art.apertura_zoom_m)) : null
+  const zoomM = art.apertura_zoom_m && art.apertura_zoom_m !== 1 ? Math.max(0.5, Math.min(3, art.apertura_zoom_m)) : null
+  // foto intera rimpicciolita sul telefono (09.12.2026): contain piu' scale, sfondo sfocato
+  const sM0 = Number((art.zoom_posti as Record<string, number> | undefined)?.apertura_m_s)
+  const interaM = zoomM && zoomM < 1 && sM0 >= 1 ? Math.min(4, sM0) : null
   // da tablet in su: ingrandimento (foto_meta.zoom_posti.apertura) e riquadro 150 px piu' alto (05.11.2026)
   const zoomD = zoomPosto(art, 'apertura')
   // foto intera rimpicciolita da tablet in su (09.12.2026): contain piu' scale, sfondo sfocato intorno
@@ -221,13 +224,13 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
           // object-position piu' scale con lo stesso punto come origine); da tablet in su niente zoom
           <>
           {/* zoom sotto il 100% (05.11.2026): dietro la foto rimpicciolita la stessa foto sfocata riempie i bordi */}
-          {zoomM && zoomM < 1 && (
+          {zoomM && zoomM < 1 && !interaM && (
             // eslint-disable-next-line @next/next/no-img-element
             <img {...imgProps(src, '100vw', [640])} alt="" aria-hidden loading="eager"
               className="md:hidden absolute inset-0 w-full h-full object-cover scale-110 blur-[14px]" style={{ objectPosition: posM }} />
           )}
-          <span className={`block relative [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none] ${zoomM && zoomM < 1 ? 'overflow-hidden rounded-[14px] md:rounded-none' : ''} ${alzaM ? 'max-md:[translate:0_var(--alzam)]' : ''}`}
-            style={{ '--pm': posM, ...(zoomM ? { '--zm': `scale(${zoomM})` } : {}), ...(alzaM ? { '--alzam': `-${alzaM}%` } : {}) } as CSSProperties}>
+          <span className={`block relative [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none] ${zoomM && zoomM < 1 && !interaM ? 'overflow-hidden rounded-[14px] md:rounded-none' : ''} ${alzaM ? 'max-md:[translate:0_var(--alzam)]' : ''}`}
+            style={{ '--pm': posM, ...(zoomM && !interaM ? { '--zm': `scale(${zoomM})` } : {}), ...(alzaM ? { '--alzam': `-${alzaM}%` } : {}) } as CSSProperties}>
             {alzaM > 0 && (
               // eslint-disable-next-line @next/next/no-img-element
               <img {...imgProps(src, '100vw', [480, 640])} alt="" aria-hidden="true" loading="lazy" decoding="async"
@@ -235,8 +238,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''} ${interaD && src ? 'md:!object-contain md:bg-cover md:bg-center md:[background-image:var(--sf)]' : ''}`}
-              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 700 / (525 + alta) : 4 / 3), objectPosition: 'var(--po)', ...(alta ? { '--alta': alta + 'px' } : {}), ...(zoomD ? { '--zd': String(interaD ?? zoomD) } : {}), ...(interaD && src ? { '--sf': sfondoSfocato(src) } : {}) } as CSSProperties} />
+              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''} ${interaD && src ? 'md:!object-contain md:bg-cover md:bg-center md:[background-image:var(--sf)]' : ''} ${interaM && src ? 'max-md:!object-contain max-md:bg-cover max-md:bg-center max-md:[background-image:var(--sf)] max-md:[scale:var(--sm)] max-md:[transform-origin:var(--pm)]' : ''}`}
+              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 700 / (525 + alta) : 4 / 3), objectPosition: 'var(--po)', ...(alta ? { '--alta': alta + 'px' } : {}), ...(zoomD ? { '--zd': String(interaD ?? zoomD) } : {}), ...((interaD || interaM) && src ? { '--sf': sfondoSfocato(src) } : {}), ...(interaM ? { '--sm': String(interaM) } : {}) } as CSSProperties} />
           </span>
           </>
         ) : <span className="block w-full aspect-[var(--arm)] md:aspect-[4/3] bg-night" style={{ '--arm': rM.toFixed(4) } as CSSProperties} />}
@@ -357,17 +360,19 @@ export function FullscreenHero({ a, label, lang, riquadro, suChiaro, posTitolo }
     const pos = posTitolo ? { x: Math.max(0, Math.min(60, posTitolo.x)), y: Math.max(0, Math.min(85, posTitolo.y)) } : null
     const pD = posManuale(a, 'rubrica_ev'), pM = posManuale(a, 'rubrica_ev_m') || pD
     const zD = zoomPosto(a, 'rubrica_ev'), zM = zoomPosto(a, 'rubrica_ev_m')
+    const sD = scalaIntera(a, 'rubrica_ev'), sM = scalaIntera(a, 'rubrica_ev_m')
     // senza scelta: 400 px computer, 404 px telefono (Cirano, 01.12.2026; stessi valori in PostiFoto.tsx del gestionale)
     const hD = a.altezza_posti?.rubrica_ev || 400, hM = a.altezza_posti?.rubrica_ev_m || 404
     const cls = pD || pM || zD || zM || hD || hM ? `rev-${String(a.id || a.slug).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}` : ''
     // regole in un <style>: !important perche' globals.css ha `.zoom-foto img { object-position: center 18% }`
-    const foto_ = (p: string | null, z: number | null) => `.${cls} img.rev-f{object-position:${p || 'center'}!important;transform-origin:${p || 'center'};scale:${z || 1}}`
+    // s: foto intera rimpicciolita (09.12.2026), contain piu' scale con lo sfondo sfocato
+    const foto_ = (p: string | null, z: number | null, s: number | null) => `.${cls} img.rev-f{object-position:${p || 'center'}!important;transform-origin:${p || 'center'};scale:${s || z || 1};${s ? `object-fit:contain!important;background:${sfondoSfocato(foto)} center/cover` : 'object-fit:cover!important;background:none'}}`
     // riquadro alzato (Cirano, 11.11.2026): il titolo scende in fondo alla scheda; senza altezza scelta resta 64 px sotto l'etichetta
     // col titolo spostato nella Regia (pos) il titolo e' assoluto da 640 px: li' margine 0
     const basso = (si: boolean) => si
       ? `.${cls}{display:flex!important;flex-direction:column}.${cls} .rev-t{flex:1;display:flex;flex-direction:column}.${cls} .rev-t h2{margin-top:auto!important;padding-top:40px}`
       : `.${cls}{display:block!important}.${cls} .rev-t{display:block}.${cls} .rev-t h2{margin-top:${pos ? '0' : '4rem'}!important;padding-top:0}`
-    const css = cls ? `${foto_(pM, zM)}${hM ? `.${cls}{height:${hM}px!important}${basso(true)}` : ''}@media (min-width:640px){${foto_(pD, zD)}.${cls}{height:${hD ? `${hD}px` : pos ? '220px' : 'auto'}!important}${basso(!!hD && !pos)}}` : ''
+    const css = cls ? `${foto_(pM, zM, sM)}${hM ? `.${cls}{height:${hM}px!important}${basso(true)}` : ''}@media (min-width:640px){${foto_(pD, zD, sD)}.${cls}{height:${hD ? `${hD}px` : pos ? '220px' : 'auto'}!important}${basso(!!hD && !pos)}}` : ''
     return (
       <section className="container-tt">
         <Link href={`/news/${a.slug}`} className={`group block relative rounded-xl overflow-hidden bg-night min-h-[220px] p-5 zoom-foto ${pos ? 'sm:h-[220px]' : ''} ${cls}`}>
