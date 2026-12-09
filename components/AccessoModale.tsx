@@ -387,7 +387,13 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   const ritorno = typeof window !== 'undefined' ? window.location.href.split('#')[0] : ''
   // perché si è aperto il popup, per le statistiche delle iscrizioni (lib/origine-iscrizione.ts)
   // testata colorata solo sul primo passo e solo per i servizi (per ora il voto degli eventi)
-  const conTestata = passoFlusso === 'email' && motivo?.tipo === 'servizio' && motivo.s === 'voto' && modo !== 'reset' && modo !== 'reset-ok'
+  // testata colorata per ogni servizio riservato ai membri, avvisi e salvataggi compresi (Cirano, 09.12.2026)
+  const testata: { titolo: string; dettaglio?: string; icona: 'stella' | 'campana' | 'segnalibro' | 'lucchetto' } | null =
+    motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] ? { titolo: motivo.s === 'voto' ? TESTATA_VOTO[lang] : SERVIZI[lang][motivo.s], icona: motivo.s === 'voto' ? 'stella' : 'lucchetto' }
+    : motivo?.tipo === 'avvisa' ? { titolo: TESTI_AVVISA[lang].titolo, dettaglio: motivo.argomenti.join(' · ') || undefined, icona: 'campana' }
+    : motivo?.tipo === 'salva' ? { titolo: motivo.lettera ? ts.let : ts.art, dettaglio: motivo.titolo || undefined, icona: 'segnalibro' }
+    : null
+  const conTestata = passoFlusso === 'email' && !!testata && modo !== 'reset' && modo !== 'reset-ok'
   const motivoOrigine = motivo?.tipo === 'servizio' ? motivo.s : motivo?.tipo === 'salva' ? (motivo.lettera ? 'salva_lettera' : 'salva') : motivo?.tipo === 'avvisa' ? 'avvisa' : 'menu'
   const campo = 'w-full rounded-xl border border-[#d9dde3] bg-white px-4 py-3 font-sans text-[16px] text-[#131313] placeholder:text-[#8a9099] focus:outline-none focus:border-[#007a3d] focus:ring-2 focus:ring-[#007a3d]/15'
   const etichetta = 'block font-sans text-[14px] font-medium text-[#131313] mb-1.5'
@@ -414,9 +420,13 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
           {conTestata ? (
             <div className="rounded-t-3xl border-b border-[#eef0ec] bg-[linear-gradient(160deg,#f3faf6,#fbf8f1)] px-[30px] pt-7 pb-6">
               <span className="w-11 h-11 rounded-[14px] bg-white text-[#0a7343] flex items-center justify-center shadow-[0_4px_12px_-4px_rgba(10,115,67,.25)]" aria-hidden>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+                {testata?.icona === 'stella' ? <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+                  : testata?.icona === 'campana' ? <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+                  : testata?.icona === 'segnalibro' ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+                  : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>}
               </span>
-              <h2 className="mt-3.5 font-cooper font-bold text-[24px] leading-tight tracking-[-.01em] text-[#16181d] [text-wrap:balance]">{TESTATA_VOTO[lang]}</h2>
+              <h2 className="mt-3.5 font-cooper font-bold text-[24px] leading-tight tracking-[-.01em] text-[#16181d] [text-wrap:balance]">{testata?.titolo}</h2>
+              {testata?.dettaglio && <p className="mt-1 font-sans text-[14px] font-medium leading-[1.45] text-[#0a7343] line-clamp-2">{testata.dettaglio}</p>}
               <p className="mt-1.5 font-sans text-[14px] leading-[1.45] text-[#4b5563]">{TESTATA_SOTTO[lang]}</p>
             </div>
           ) : (
@@ -445,7 +455,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
               </>
             ) : (
               <>
-                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'avvisa' && (
+                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'avvisa' && !conTestata && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
@@ -470,7 +480,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     </div>
                   </div>
                 )}
-                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'salva' && (
+                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'salva' && !conTestata && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
