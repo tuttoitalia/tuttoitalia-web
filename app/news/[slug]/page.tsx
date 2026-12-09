@@ -10,7 +10,6 @@ import PulsantiApertura from '@/components/articolo/PulsantiApertura'
 import AzioniArticolo from '@/components/articolo/AzioniArticolo'
 import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
-import InvitoArticolo from '@/components/membership/InvitoArticolo'
 import type { Lang } from '@/lib/i18n'
 import BackgroundBanner from '@/components/BackgroundBanner'
 import ProgressBar from '@/components/ProgressBar'
@@ -162,13 +161,12 @@ function corpoConBanner(htmlOriginale: string, lang: string, eventiRiquadro: Eve
     } else if (!invito && messi > 0 && i + 1 >= totParagrafi / 2 && par >= 2 && restano >= 2 && !vicinoFoto) {
       // invito alla membership una volta, oltre metà articolo e lontano dai banner (components/membership/InvitoArticolo)
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
-      out.push(<InvitoArticolo key="invito-membro" lang={lang as Lang} />)
+      // riquadro «Ti piace questo articolo?» tolto dagli articoli (Cirano, 09.12.2026)
       buf = ''; par = 0; car = 0; invito = true
     }
   })
   if (buf.trim()) out.push(<div key="fine" className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
   // testo troppo corto per metterlo in mezzo: l'invito va in fondo
-  if (!invito && messi > 0) out.push(<InvitoArticolo key="invito-membro" lang={lang as Lang} />)
   return <>{out}</>
 }
 
