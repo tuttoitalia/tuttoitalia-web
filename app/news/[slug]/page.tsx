@@ -2,12 +2,13 @@ import Link from '@/components/Link'
 import ProssimiConcerti from '@/components/ProssimiConcerti'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { titoloStretto, avvisaSimili } from '@/lib/impostazioni' // titoli brevi anche negli articoli correlati (Cirano, 28.10.2026)
+import { titoloStretto, avvisaSimili, invitoMembro } from '@/lib/impostazioni' // titoli brevi anche negli articoli correlati (Cirano, 28.10.2026)
 import { type BoxCtaDati, tuttiArticoli, articoloBySlug, correlati, fmtData, tagConPagina, tutteTag, LEGGI, leggiDi, eLettera, TESTI_LETTERA, UI, traduzioniDi, autoreSlug, autoreBySlug } from '@/lib/content'
 import { tagVisibili } from '@/lib/tag'
 import { posizioneVerticale, stileFoto, stileFotoCentrata } from '@/lib/foto-focus'
 import PulsantiApertura from '@/components/articolo/PulsantiApertura'
 import AzioniArticolo from '@/components/articolo/AzioniArticolo'
+import InvitoArticolo from '@/components/membership/InvitoArticolo'
 import { tagArtistaCitta } from '@/lib/tag-artista'
 import BannerSlot from '@/components/BannerSlot'
 import type { Lang } from '@/lib/i18n'
@@ -161,11 +162,13 @@ function corpoConBanner(htmlOriginale: string, lang: string, eventiRiquadro: Eve
     } else if (!invito && messi > 0 && i + 1 >= totParagrafi / 2 && par >= 2 && restano >= 2 && !vicinoFoto) {
       // invito alla membership una volta, oltre metà articolo e lontano dai banner (components/membership/InvitoArticolo)
       out.push(<div key={'t' + i} className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
-      // riquadro «Ti piace questo articolo?» tolto dagli articoli (Cirano, 09.12.2026)
+      // riquadro «Ti piace questo articolo?» solo se acceso in Regia (Cirano, 09.12.2026)
+      if (invitoMembro()) out.push(<InvitoArticolo key="invito-membro" lang={lang as Lang} />)
       buf = ''; par = 0; car = 0; invito = true
     }
   })
   if (buf.trim()) out.push(<div key="fine" className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
+  if (!invito && messi > 0 && invitoMembro()) out.push(<InvitoArticolo key="invito-membro" lang={lang as Lang} />)
   // testo troppo corto per metterlo in mezzo: l'invito va in fondo
   return <>{out}</>
 }

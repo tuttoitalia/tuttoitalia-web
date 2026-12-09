@@ -110,6 +110,11 @@ export function quantitaHome(): QuantitaHome {
  *  (scheda Prima pagina). Se manca l'impostazione restano accesi. */
 /** Box «Avvisami su articoli simili» in fondo all'articolo (03.11.2026): la scelta dell'articolo
  *  ('si' / 'no', editor del gestionale) vince; senza, la regola della Regia (home.avvisaSimili, assente = acceso). */
+/** Riquadro verde della membership a metà articolo (Regia > interruttore, home.invitoMembro): assente = spento (Cirano, 09.12.2026). */
+export function invitoMembro(): boolean {
+  return (I.home as { invitoMembro?: boolean } | undefined)?.invitoMembro === true
+}
+
 export function avvisaSimili(a: { avvisa?: 'si' | 'no' }): boolean {
   if (a.avvisa === 'si') return true
   if (a.avvisa === 'no') return false
