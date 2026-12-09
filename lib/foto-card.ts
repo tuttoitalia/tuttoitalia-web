@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Articolo } from './content'
 import { posizioneVerticale, type Focus } from './foto-focus'
+import { imgW } from './img'
 
 // Quale foto mettere in una card (Cirano, 20.10.2026: «devi mettere a fuoco le foto, usa gli
 // originali che sono foto grandi»). La copertina (thumb) e' spesso piccola, 600-900 px: allargata
@@ -23,13 +24,31 @@ export type PostoZoom = 'articolo_m' | 'apertura' | 'regione' | 'riga' | 'mini' 
 export const zoomPosto = (a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom): number | null => {
   const z = Number(a.zoom_posti?.[k])
   // da 0,8 a 3: sotto 1 solo dove il gestionale lo permette (Continua con la lettura, 05.11.2026)
-  return z > 0 && z !== 1 ? Math.max(0.8, Math.min(3, z)) : null
+  return z > 0 && z !== 1 ? Math.max(0.5, Math.min(3, z)) : null
 }
+/** Foto intera rimpicciolita (Cirano, 09.12.2026): scala della foto «contain» salvata dal gestionale in
+ *  zoom_posti.<posto>_s (PostiFoto scalaIntera). Senza, resta il vecchio zoom attorno al punto. */
+export const scalaIntera = (a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom): number | null => {
+  const z = zoomPosto(a, k)
+  const s = Number((a.zoom_posti as Record<string, number> | undefined)?.[`${k}_s`])
+  return z && z < 1 && s >= 1 ? Math.min(4, s) : null
+}
+/** Sfondo sfocato dietro la foto intera: la stessa foto piccolissima, allargata dal browser. */
+export const sfondoSfocato = (src: string) => `url("${imgW(src, 40)}")`
 /** Aggiunge l'ingrandimento allo stile della foto: proprieta' CSS `scale` (si somma al transform del
  *  passaggio del mouse) con origine nel punto della foto, come l'anteprima del gestionale (Quadro in PostiFoto.tsx). */
-export function conZoom<T extends CSSProperties | undefined>(a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom, stile: T, pos?: string | null): T {
+export function conZoom<T extends CSSProperties | undefined>(a: Partial<Pick<Articolo, 'zoom_posti'>>, k: PostoZoom, stile: T, pos?: string | null, src?: string | null): T {
   const z = zoomPosto(a, k)
   if (!z) return stile
+  const s = scalaIntera(a, k)
+  if (s) {
+    // foto intera: contain piu' scale(s) con origine nel punto scelto da' lo stesso taglio dell'anteprima
+    const st = (stile || {}) as CSSProperties
+    const origine = pos || (st.objectPosition as string) || (st.backgroundPosition as string) || '50% 50%'
+    const fondo = src ? sfondoSfocato(src) : null
+    if (st.backgroundImage) return { ...st, backgroundImage: fondo ? `${st.backgroundImage}, ${fondo}` : st.backgroundImage, backgroundSize: fondo ? 'contain, cover' : 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: fondo ? `${st.backgroundPosition || origine}, center` : st.backgroundPosition, scale: String(s), transformOrigin: origine } as T
+    return { ...st, objectFit: 'contain', scale: String(s), transformOrigin: origine, ...(fondo ? { backgroundImage: fondo, backgroundSize: 'cover', backgroundPosition: 'center' } : {}) } as T
+  }
   return { ...(stile || {}), scale: String(z), transformOrigin: pos || ((stile as CSSProperties | undefined)?.objectPosition as string) || '50% 50%' } as T
 }
 

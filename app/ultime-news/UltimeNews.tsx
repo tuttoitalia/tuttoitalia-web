@@ -78,7 +78,7 @@ function Foto({ a, sizes, larghezze, className, eager, ratio, posto = 'card', ma
     <span className={`relative block overflow-hidden ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img {...imgProps(src, sizes, larghezze)} alt={a.title} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'}
-        className="absolute inset-0 block w-full h-full object-cover" style={conZoom(a, manuale === 'un16' || manuale === 'un1' ? manuale : 'card', stileFotoNonIngrandita(src === x.thumb ? x.focus_thumb : x.focus_image, { objectPosition: pos || '50% 50%' }))} />
+        className="absolute inset-0 block w-full h-full object-cover" style={conZoom(a, manuale === 'un16' || manuale === 'un1' ? manuale : 'card', stileFotoNonIngrandita(src === x.thumb ? x.focus_thumb : x.focus_image, { objectPosition: pos || '50% 50%' }), undefined, src)} />
     </span>
   )
 }

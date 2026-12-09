@@ -99,7 +99,7 @@ function NotizieSottoApertura({ articoli }: { articoli: Articolo[] }) {
                 <span className="block w-[120px] h-[80px] flex-none overflow-hidden rounded">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img {...imgProps(img, '140px', [160, 280, 320])} alt="" loading="lazy" className="w-full h-full object-cover"
-                    style={conZoom(a, 'rubrica', stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || posizioneAutomatica(a, img, 1.5) }, 240))} />
+                    style={conZoom(a, 'rubrica', stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || posizioneAutomatica(a, img, 1.5) }, 240), undefined, img)} />
                 </span>
               )}
               <span className="min-w-0">
@@ -178,7 +178,7 @@ function Apertura({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1024px) 900px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" style={conZoom(a, 'rubrica_ap', { objectPosition: posManuale(a, 'rubrica_ap') || a.rubrica_pos || posizioneAutomatica(a, img, 16 / 9) })} />
+          <img {...imgProps(img, '(min-width: 1024px) 900px, 100vw', [480, 640, 960, 1200, 1600])} alt={a.title} loading="eager" fetchPriority="high" className="w-full aspect-[16/9] object-cover" style={conZoom(a, 'rubrica_ap', { objectPosition: posManuale(a, 'rubrica_ap') || a.rubrica_pos || posizioneAutomatica(a, img, 16 / 9) }, undefined, img)} />
         )}
       </Link>
       <div className="mt-3">{testo}</div>
@@ -197,7 +197,7 @@ function CardCompatta({ a }: { a: Articolo }) {
       <Link href={`/news/${a.slug}`} className="block zoom-foto">
         {img && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" style={conZoom(a, 'rubrica', stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || posizioneAutomatica(a, img, 16 / 10) }))} />
+          <img {...imgProps(img, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw', [320, 480, 640, 960, 1200])} alt={a.title} loading="lazy" className="w-full aspect-[16/10] object-cover" style={conZoom(a, 'rubrica', stileFotoNonIngrandita(img === a.image ? a.focus_image : a.focus_thumb, { objectPosition: a.rubrica_pos || posizioneAutomatica(a, img, 16 / 10) }), undefined, img)} />
         )}
       </Link>
       {mp && <div className="mt-2.5 flex items-center gap-2 flex-wrap"><BadgeMediaPartner /></div>}

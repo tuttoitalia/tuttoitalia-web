@@ -20,7 +20,7 @@ import NewsletterForm from '@/components/NewsletterForm'
 import { rubricheHome, blocchiHome, quantitaHome, titoloStretto, evidenzaRegione, esclusiRegione, schermoRubrica, aperturaMobile, homeEventi } from '@/lib/impostazioni'
 import { imgProps, sizesCover } from '@/lib/img'
 import { colonneGriglia } from '@/lib/griglia'
-import { conFotoPosto, posManuale, conZoom, zoomPosto } from '@/lib/foto-card'
+import { conFotoPosto, posManuale, conZoom, zoomPosto, scalaIntera, sfondoSfocato } from '@/lib/foto-card'
 import { dateNelTesto } from '@/lib/scadenze'
 
 // «Dalla tua regione», annunci di eventi (Cirano, 09.11.2026): la rubrica Eventi nelle 4 lingue.
@@ -166,7 +166,7 @@ function fotoCardScelta(a: Articolo, ratio: number): { src: string; pos: string 
 function fotoMini(art: Articolo, ratio: number): { src: string; pos?: CSSProperties } | null {
   const r = fotoMini0(art, ratio)
   // ingrandimento scelto con + e − nella finestra Foto e video (05.11.2026)
-  return r ? { ...r, pos: conZoom(art, ratio === 1 ? 'mini' : 'riga', r.pos) } : null
+  return r ? { ...r, pos: conZoom(art, ratio === 1 ? 'mini' : 'riga', r.pos, undefined, r.src) } : null
 }
 function fotoMini0(art: Articolo, ratio: number): { src: string; pos?: { objectPosition: string } } | null {
   const a = conFotoPosto(art, ratio === 1 ? 'mini' : 'riga') // foto scelta nel gestionale per la miniatura o la riga
@@ -204,6 +204,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const zoomM = art.apertura_zoom_m && art.apertura_zoom_m !== 1 ? Math.max(0.8, Math.min(3, art.apertura_zoom_m)) : null
   // da tablet in su: ingrandimento (foto_meta.zoom_posti.apertura) e riquadro 150 px piu' alto (05.11.2026)
   const zoomD = zoomPosto(art, 'apertura')
+  // foto intera rimpicciolita da tablet in su (09.12.2026): contain piu' scale, sfondo sfocato intorno
+  const interaD = scalaIntera(art, 'apertura')
   // pixel in piu' da 1 a 150 (barra verde nel gestionale, 05.11.2026); true dei primi articoli = 150
   const alta = art.apertura_alta === true ? 150 : Math.max(0, Math.min(150, Number(art.apertura_alta) || 0))
   // foto alzata sul telefono (foto_meta.alza_posti.apertura_m, Cirano 11.11.2026): sale fino al 40% e sotto il suo
@@ -233,8 +235,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
             )}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''}`}
-              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 700 / (525 + alta) : 4 / 3), objectPosition: 'var(--po)', ...(alta ? { '--alta': alta + 'px' } : {}), ...(zoomD ? { '--zd': String(zoomD) } : {}) } as CSSProperties} />
+              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''} ${interaD && src ? 'md:!object-contain md:bg-cover md:bg-center md:[background-image:var(--sf)]' : ''}`}
+              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 700 / (525 + alta) : 4 / 3), objectPosition: 'var(--po)', ...(alta ? { '--alta': alta + 'px' } : {}), ...(zoomD ? { '--zd': String(interaD ?? zoomD) } : {}), ...(interaD && src ? { '--sf': sfondoSfocato(src) } : {}) } as CSSProperties} />
           </span>
           </>
         ) : <span className="block w-full aspect-[var(--arm)] md:aspect-[4/3] bg-night" style={{ '--arm': rM.toFixed(4) } as CSSProperties} />}
