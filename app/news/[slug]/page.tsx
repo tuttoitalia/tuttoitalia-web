@@ -168,8 +168,8 @@ function corpoConBanner(htmlOriginale: string, lang: string, eventiRiquadro: Eve
     }
   })
   if (buf.trim()) out.push(<div key="fine" className="article-body" dangerouslySetInnerHTML={{ __html: buf }} />)
-  if (!invito && messi > 0 && invitoMembro()) out.push(<InvitoArticolo key="invito-membro" lang={lang as Lang} />)
   // testo troppo corto per metterlo in mezzo: l'invito va in fondo
+  if (!invito && messi > 0 && invitoMembro()) out.push(<InvitoArticolo key="invito-membro" lang={lang as Lang} />)
   return <>{out}</>
 }
 

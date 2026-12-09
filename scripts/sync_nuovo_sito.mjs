@@ -404,7 +404,9 @@ await syncTabellaTag('impostazioni', 'valore&chiave=eq.fotografi', 'fotografi.js
 // pagina perche' lo stato era «pubblicato». Qualunque stato abbia, un articolo (e ogni sua traduzione,
 // che ha la stessa data) resta fuori dalla build finche' la sua data non arriva. All'ora giusta il cron
 // pubblica-programmati del gestionale mette in coda la ricostruzione che lo porta online.
-const ORA_BUILD = new Date().toISOString()
+// ORA_BUILD da fuori: uscita programmata al minuto (rebuild-nuovo-sito.yml input «alle», 09.12.2026), la build parte
+// prima e include gli articoli fino a quell'ora; il workflow li mette online solo a quell'ora. Mai piu' di 40 minuti avanti.
+const ORA_BUILD = (() => { const t = Date.parse(process.env.ORA_BUILD || ''); return Number.isFinite(t) && t > Date.now() && t - Date.now() < 40 * 60_000 ? new Date(t).toISOString() : new Date().toISOString() })()
 const FILTRO = `pubblica_nuovo_sito=eq.true&stato=eq.pubblicato&or=(data.is.null,data.lte.${encodeURIComponent(ORA_BUILD)})`
 async function getJson(q) {
   const res = await fetch(`${url}/rest/v1/${q}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } })

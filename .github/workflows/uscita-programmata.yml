@@ -1,0 +1,37 @@
+name: Uscita programmata
+
+# Articolo programmato al minuto (Cirano, 09.12.2026: «se dico 15.00, alle 15.00 deve uscire»). Il gestionale
+# (lib/pubblica-ora.ts armaUscita) avvia questo workflow fino a 40 minuti prima: aspetta fino a 14 minuti prima
+# dell'ora, poi avvia la ricostruzione con alle=<ora>, che costruisce il sito con gli articoli fino a quell'ora
+# e lo mette online esattamente a quell'ora (passo «Aspetta l'ora dell'uscita programmata»).
+
+on:
+  workflow_dispatch:
+    inputs:
+      alle:
+        description: "Ora dell'uscita (ISO UTC, es. 2026-12-09T14:00:00Z)"
+        required: true
+
+concurrency:
+  group: uscita-${{ inputs.alle }}
+  cancel-in-progress: true
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  attendi-e-avvia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Aspetta e avvia la ricostruzione
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ALLE: ${{ inputs.alle }}
+        run: |
+          t=$(date -u -d "$ALLE" +%s) || { echo "::error::Ora non valida: $ALLE"; exit 1; }
+          n=$(date -u +%s); w=$((t - 14 * 60 - n))
+          echo "Uscita alle $ALLE: la ricostruzione parte fra $w secondi"
+          if [ "$w" -gt 0 ]; then sleep "$w"; fi
+          gh workflow run rebuild-nuovo-sito.yml -R "$GITHUB_REPOSITORY" -f subito=1 -f alle="$ALLE"

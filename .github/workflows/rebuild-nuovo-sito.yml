@@ -13,6 +13,10 @@ on:
         description: "1 = parte anche se un'altra ricostruzione e' girata da meno di 30 minuti (bottone Pubblica ora)"
         required: false
         default: ''
+      alle:
+        description: "Uscita programmata (ISO, es. 2026-12-09T14:00:00Z): la build include gli articoli fino a quell'ora e li mette online esattamente a quell'ora (avviata da uscita-programmata.yml)"
+        required: false
+        default: ''
   repository_dispatch:
     types: [pubblica-nuovo-sito]
   schedule:
@@ -29,7 +33,7 @@ permissions:
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25   # se qualcosa si appende, fallisce in fretta invece di restare ore
+    timeout-minutes: 40   # 25 di lavoro + l'attesa di un'uscita programmata; se qualcosa si appende, fallisce in fretta invece di restare ore
     steps:
       # FRENO (09.11.2026): a novembre 149 ricostruzioni in 9 giorni, 93 a meno di 30 minuti dalla
       # precedente (sessioni di lavoro e pulsanti), e i 2'000 minuti gratis di GitHub finiti in 9 giorni.
@@ -86,6 +90,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SYNC_COMPLETO: ${{ github.event_name == 'schedule' && '1' || '' }}
+          ORA_BUILD: ${{ inputs.alle || '' }}
         run: |
           echo "INIZIO_DATI=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
           node scripts/foto-focus.mjs || echo 'foto-focus non riuscito: si usa il taglio al centro'
@@ -152,6 +157,17 @@ jobs:
       # Estrazione sul server in background, in coda con le pubblicazioni veloci: vedi
       # scripts/estrai-server.sh. Prima il runner aspettava qui circa 17 minuti (unzip.php a
       # lotti) e i deploy completi superavano i 25 minuti del timeout (19.10.2026).
+      # Uscita programmata al minuto (Cirano, 09.12.2026): la build parte prima, qui si aspetta l'ora esatta
+      # e solo allora il sito nuovo va online (l'estrazione sul server dura pochi secondi).
+      - name: Aspetta l'ora dell'uscita programmata
+        if: inputs.alle != ''
+        env:
+          ALLE: ${{ inputs.alle }}
+        run: |
+          t=$(date -u -d "$ALLE" +%s); n=$(date -u +%s); w=$((t - n))
+          echo "Uscita alle $ALLE, mancano $w secondi"
+          if [ "$w" -gt 0 ] && [ "$w" -lt 1800 ]; then sleep "$w"; fi
+
       - name: Estrai server-side e ripulisci
         id: estrai
         env:
