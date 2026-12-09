@@ -823,6 +823,12 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 :root[data-theme="dark"] .notte-auto :is(.border-\[\#d9dde3\], .border-\[\#eceef0\], .border-black\/10) { border-color: rgb(var(--line)); }
 /* scheda attiva delle due linguette (Accedi / Registrati) */
 :root[data-theme="dark"] .notte-auto [role="tab"][aria-selected="true"].bg-white { background-color: #3a3e46; }
+/* colori del nuovo stile della finestra di accesso nel tema scuro (09.12.2026) */
+:root[data-theme="dark"] .notte-auto :is(.text-\[\#16181d\], .text-\[\#374151\]) { color: rgb(var(--ink)); }
+:root[data-theme="dark"] .notte-auto :is(.text-\[\#4b5563\], .text-\[\#6b7280\]) { color: rgb(var(--meta)); }
+:root[data-theme="dark"] .notte-auto :is(.border-\[\#e5e7eb\], .bg-\[\#e5e7eb\]) { border-color: rgb(var(--line)); }
+:root[data-theme="dark"] .notte-auto .bg-\[\#e5e7eb\] { background-color: rgb(var(--line)); }
+:root[data-theme="dark"] .notte-auto .hover\:bg-\[\#f9fafb\]:hover { background-color: rgb(255 255 255 / .06); }
 /* testata colorata della finestra di accesso nel tema scuro (Cirano, 09.12.2026) */
 :root[data-theme="dark"] .testata-accesso { background: linear-gradient(160deg, rgb(84 205 150 / .14), rgb(255 255 255 / .03)); border-color: rgb(var(--line)); }
 :root[data-theme="dark"] .testata-accesso h2 { color: rgb(var(--ink)); }
