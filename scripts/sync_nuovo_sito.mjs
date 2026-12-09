@@ -241,6 +241,22 @@ function convert(r) {
         // sotto il 100% fino al 50% (foto intera, 09.12.2026)
         if (Number(v) > 0 && Number(v) !== 1) o[k] = Math.round(Math.max(0.5, Math.min(3, Number(v))) * 100) / 100
       }
+      // Zoom sotto il 100% senza la scala della foto intera (<posto>_s, arrivata il 09.12.2026: gli zoom messi prima ne
+      // sono senza): il sito ingrandiva e tagliava la foto invece di mostrarla intera come l'anteprima del gestionale
+      // (Cirano, 09.12.2026, Cinepanettone). La si calcola qui dalle misure della foto (FOCUS w/h), come PostiFoto scalaIntera.
+      const R = { apertura: 4 / 3, regione: 1, riga: 4 / 3, rubrica_ap: 16 / 9, rubrica: 16 / 10, card: 4 / 3, continua: 4 / 3, tag: 617 / 350, mini: 1, un16: 16 / 9, un1: 1 }
+      const altaAp = r.foto_meta?.apertura_alta === true ? 150 : Math.max(0, Math.min(150, Number(r.foto_meta?.apertura_alta) || 0))
+      for (const [k, rk] of Object.entries(R)) {
+        const z = Number(o[k])
+        if (!(z > 0 && z < 1) || o[k + '_s']) continue
+        const v = r.foto_meta?.foto_posti?.[k]
+        const u = v === 'grande' ? r.foto_grande : (typeof v === 'string' && /^https:\/\//.test(v) ? v : r.foto_piccola || r.foto_grande)
+        const fc = u && FOCUS[u]
+        const ar = fc && fc.w && fc.h ? fc.w / fc.h : null
+        if (!ar) continue
+        const rr = k === 'apertura' && altaAp ? 700 / (525 + altaAp) : rk
+        o[k + '_s'] = Math.round(Math.min(4, Math.max(1, z * Math.max(ar / rr, rr / ar))) * 10000) / 10000
+      }
       // apertura sul telefono: lo zoom e' in foto_meta.piccola.zoom_m, la scala della foto intera viaggia qui (09.12.2026)
       if (Number(r.foto_meta?.piccola?.zoom_m) < 1 && Number(r.foto_meta?.piccola?.zoom_m_s) >= 1) o.apertura_m_s = Math.round(Math.min(4, Number(r.foto_meta.piccola.zoom_m_s)) * 10000) / 10000
       return Object.keys(o).length ? { zoom_posti: o } : {}
