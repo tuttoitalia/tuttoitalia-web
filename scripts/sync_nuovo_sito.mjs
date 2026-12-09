@@ -173,7 +173,7 @@ function convert(r) {
         ['continua', r.foto_meta?.card?.foto_continua]]
       // Foto di un solo posto (foto_meta.foto_posti, 06.11.2026): vince sulle scelte di prima. Posto del
       // gestionale -> chiave del sito (lib/foto-card.ts sceltaPosto)
-      const SITO_DI = { articolo_m: 'articolo_m', apertura: 'apertura', regione: 'regione', riga: 'riga', mini: 'mini', card: 'correlati', continua: 'continua', rubrica: 'rubrica', rubrica_ap: 'rubrica_ap', tag: 'tag', un16: 'un16', un1: 'un1', evidenza: 'evidenza', rubrica_ev: 'rubrica_ev' }
+      const SITO_DI = { articolo_m: 'articolo_m', apertura: 'apertura', apertura_m: 'apertura_m', regione: 'regione', riga: 'riga', mini: 'mini', card: 'correlati', continua: 'continua', rubrica: 'rubrica', rubrica_ap: 'rubrica_ap', tag: 'tag', un16: 'un16', un1: 'un1', evidenza: 'evidenza', rubrica_ev: 'rubrica_ev' }
       for (const [k, v] of Object.entries(r.foto_meta?.foto_posti || {})) if (SITO_DI[k] && v) scelte.push([SITO_DI[k], v])
       for (const [k, v] of scelte) {
         const u = v === 'grande' ? r.foto_grande : (typeof v === 'string' && /^https:\/\//.test(v) ? v : null)

@@ -199,7 +199,11 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
   const man = posManuale(art, 'apertura') // punto scelto a mano nella finestra Foto e video (02.11.2026)
   const pos = (r: number) => man ?? posFoto(a, src, r)?.objectPosition ?? 'center 18%'
   const rM = aperturaMobile()
-  const posM = posManuale(art, 'apertura_m') ?? pos(rM)
+  // foto sua sul telefono (foto_meta.foto_posti.apertura_m, 09.12.2026): senza, la stessa del computer
+  const aM = conFotoPosto(art, 'apertura_m')
+  const srcM = aM.thumb || aM.image || src
+  const diversaM = !!srcM && srcM !== src
+  const posM = posManuale(art, 'apertura_m') ?? (diversaM ? posFoto(aM, srcM, rM)?.objectPosition ?? 'center 18%' : pos(rM))
   // da 80% a 300% (sotto il 100% dal 05.11.2026: l'inquadratura si rimpicciolisce e i bordi mostrano la foto sfocata)
   const zoomM = art.apertura_zoom_m && art.apertura_zoom_m !== 1 ? Math.max(0.5, Math.min(3, art.apertura_zoom_m)) : null
   // foto intera rimpicciolita sul telefono (09.12.2026): contain piu' scale, sfondo sfocato
@@ -226,20 +230,23 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
           {/* zoom sotto il 100% (05.11.2026): dietro la foto rimpicciolita la stessa foto sfocata riempie i bordi */}
           {zoomM && zoomM < 1 && !interaM && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img {...imgProps(src, '100vw', [640])} alt="" aria-hidden loading="eager"
+            <img {...imgProps(srcM, '100vw', [640])} alt="" aria-hidden loading="eager"
               className="md:hidden absolute inset-0 w-full h-full object-cover scale-110 blur-[14px]" style={{ objectPosition: posM }} />
           )}
           <span className={`block relative [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none] ${zoomM && zoomM < 1 && !interaM ? 'overflow-hidden rounded-[14px] md:rounded-none' : ''} ${alzaM ? 'max-md:[translate:0_var(--alzam)]' : ''}`}
             style={{ '--pm': posM, ...(zoomM && !interaM ? { '--zm': `scale(${zoomM})` } : {}), ...(alzaM ? { '--alzam': `-${alzaM}%` } : {}) } as CSSProperties}>
             {alzaM > 0 && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img {...imgProps(src, '100vw', [480, 640])} alt="" aria-hidden="true" loading="lazy" decoding="async"
+              <img {...imgProps(srcM, '100vw', [480, 640])} alt="" aria-hidden="true" loading="lazy" decoding="async"
                 className="md:hidden absolute left-0 top-full w-full h-full object-cover" style={{ objectPosition: posM, transform: 'scaleY(-1)', filter: 'blur(6px)' }} />
             )}
+            <picture className="contents">
+            {diversaM && <source media="(max-width: 767px)" srcSet={imgProps(srcM, '100vw', [640, 960, 1200]).srcSet || srcM!} sizes="100vw" />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img {...imgProps(src, sizes, [640, 960, 1200, 1600, 2000])} alt={a.title} fetchPriority="high"
-              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''} ${interaD && src ? 'md:!object-contain md:bg-cover md:bg-center md:[background-image:var(--sf)]' : ''} ${interaM && src ? 'max-md:!object-contain max-md:bg-cover max-md:bg-center max-md:[background-image:var(--sf)] max-md:[scale:var(--sm)] max-md:[transform-origin:var(--pm)]' : ''}`}
-              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 700 / (525 + alta) : 4 / 3), objectPosition: 'var(--po)', ...(alta ? { '--alta': alta + 'px' } : {}), ...(zoomD ? { '--zd': String(interaD ?? zoomD) } : {}), ...((interaD || interaM) && src ? { '--sf': sfondoSfocato(src) } : {}), ...(interaM ? { '--sm': String(interaM) } : {}) } as CSSProperties} />
+              className={`w-full aspect-[var(--arm)] object-cover block bg-line [--po:var(--pm)] md:[--po:var(--pd)] ${alta ? 'md:aspect-auto md:h-[calc(75cqw+var(--alta))]' : 'md:aspect-[4/3]'} ${zoomD ? 'md:[scale:var(--zd)] md:[transform-origin:var(--pd)]' : ''} ${interaD && src ? 'md:!object-contain md:bg-cover md:bg-center md:[background-image:var(--sf)]' : ''} ${interaM && src ? 'max-md:!object-contain max-md:bg-cover max-md:bg-center max-md:[background-image:var(--sfm)] max-md:[scale:var(--sm)] max-md:[transform-origin:var(--pm)]' : ''}`}
+              style={{ '--arm': rM.toFixed(4), '--pm': posM, '--pd': man ?? pos(alta ? 700 / (525 + alta) : 4 / 3), objectPosition: 'var(--po)', ...(alta ? { '--alta': alta + 'px' } : {}), ...(zoomD ? { '--zd': String(interaD ?? zoomD) } : {}), ...((interaD || interaM) && src ? { '--sf': sfondoSfocato(src), '--sfm': sfondoSfocato(srcM || src) } : {}), ...(interaM ? { '--sm': String(interaM) } : {}) } as CSSProperties} />
+            </picture>
           </span>
           </>
         ) : <span className="block w-full aspect-[var(--arm)] md:aspect-[4/3] bg-night" style={{ '--arm': rM.toFixed(4) } as CSSProperties} />}

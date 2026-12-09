@@ -53,7 +53,7 @@ export function conZoom<T extends CSSProperties | undefined>(a: Partial<Pick<Art
 }
 
 // articolo_m: la foto in cima alla notizia sul telefono (06.11.2026), di serie la copertina
-export type PostoFoto = 'articolo_m' | 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'regione' | 'rubrica_ap' | 'un16' | 'un1'
+export type PostoFoto = 'articolo_m' | 'apertura' | 'apertura_m' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'regione' | 'rubrica_ap' | 'un16' | 'un1'
 
 // Foto scelta per ogni formato (gestionale, Foto e video): copertina di serie, oppure la hero o una foto
 // qualsiasi dell'articolo (02.11.2026). Miniatura, riga notizie e correlati seguono la foto delle card
@@ -61,7 +61,8 @@ export type PostoFoto = 'articolo_m' | 'apertura' | 'card' | 'rubrica' | 'tag' |
 // Dal 06.11.2026 ogni posto puo' avere la sua foto (gestionale foto_meta.foto_posti, Cirano: «cambio la foto
 // di Dalla tua regione, viene cambiata solo la'»): senza una sua, segue quella del posto indicato qui.
 // La stessa catena e' nel gestionale (ArticoloEditor, sceltaSito): se cambia qui, va cambiata anche li'.
-const RIPIEGO: Partial<Record<PostoFoto, PostoFoto>> = { mini: 'card', riga: 'card', correlati: 'card', regione: 'card', un16: 'card', un1: 'mini', rubrica_ap: 'rubrica' }
+// apertura_m: foto della prima pagina sul telefono, senza scelta quella su computer (09.12.2026)
+const RIPIEGO: Partial<Record<PostoFoto, PostoFoto>> = { apertura_m: 'apertura', mini: 'card', riga: 'card', correlati: 'card', regione: 'card', un16: 'card', un1: 'mini', rubrica_ap: 'rubrica' }
 function sceltaPosto(a: ConFoto, posto: PostoFoto): string | undefined {
   const r = RIPIEGO[posto]
   return a.foto_posto?.[posto] || (r ? sceltaPosto(a, r) : undefined)

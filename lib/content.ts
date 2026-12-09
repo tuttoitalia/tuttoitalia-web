@@ -26,7 +26,7 @@ export type Articolo = {
   lang: Lang
   title: string
   /** posti dove usare la foto hero al posto della copertina (gestionale, foto_meta.<posto>.foto) */
-  foto_posto?: Partial<Record<'articolo_m' | 'apertura' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'continua' | 'regione' | 'rubrica_ap' | 'un16' | 'un1' | 'evidenza' | 'rubrica_ev', string>>
+  foto_posto?: Partial<Record<'articolo_m' | 'apertura' | 'apertura_m' | 'card' | 'rubrica' | 'tag' | 'mini' | 'riga' | 'correlati' | 'continua' | 'regione' | 'rubrica_ap' | 'un16' | 'un1' | 'evidenza' | 'rubrica_ev', string>>
   /** volti delle foto scelte per un formato che non sono ne' hero ne' copertina (indirizzo -> focus) */
   foto_posto_focus?: Record<string, Focus>
   /** titolo breve per i posti stretti della prima pagina (gestionale, foto_meta.titolo_breve) */
