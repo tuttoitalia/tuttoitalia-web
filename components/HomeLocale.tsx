@@ -156,7 +156,9 @@ function fotoCard45(art: Articolo): { src: string | null; pos: string | null; po
     return { src: scelta.src, pos: man ?? scelta.pos, posM: manSuCornice(man, fotoCardScelta(a, rM)?.pos ?? scelta.pos, f, rM), arM: rM.toFixed(4), pos43: manSuCornice(man, fotoCardScelta(a, 4 / 3)?.pos ?? scelta.pos, f, 4 / 3) }
   }
   // Nelle card la copertina, la grande solo se manca (Cirano, 23.10.2026; lib/foto-card.ts)
-  const usaGrande = !a.thumb && !!a.image
+  // copertina uguale alla grande: valgono le misure della grande; quelle della copertina possono essere
+  // rimaste di una foto vecchia (Del Piero, 09.12.2026: misure orizzontali su una foto verticale)
+  const usaGrande = !!a.image && (!a.thumb || a.thumb === a.image)
   const src = usaGrande ? a.image! : (a.thumb || null)
   if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4), pos43: null }
   const rM = ratioMobile(usaGrande ? a.focus_image : a.focus_thumb)
