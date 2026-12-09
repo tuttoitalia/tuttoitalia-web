@@ -126,6 +126,21 @@ function ratioMobile(f: Focus | null | undefined): number {
   return Math.max(R45, Math.min(R_MOB, f.w / (f.h * chNecessario)))
 }
 
+// Punto scelto a mano nella finestra 4:5 del gestionale, portato su una cornice diversa (Cirano, 09.12.2026:
+// la foto con Del Piero, verticale 3:4, nel 4:5 si vede quasi intera e l'altezza scelta non conta; sul
+// telefono la card e' orizzontale, prendeva l'84% e tagliava le teste). Se nel 4:5 un lato era tagliato
+// meno del 12% il punto su quel lato non e' una scelta vera: vale il taglio automatico sui volti.
+function manSuCornice(man: string | null, auto: string | null, f: Focus | null | undefined, r: number): string | null {
+  if (!man) return auto
+  if (!auto || !f?.w || !f?.h) return man
+  const ph = f.w / f.h
+  const [mx, my] = man.split(' '), [ax, ay] = auto.split(' ')
+  const tagliaV = ph < R45 ? 1 - ph / R45 : 0, tagliaH = ph > R45 ? 1 - R45 / ph : 0
+  const y = ph < r && tagliaV < 0.12 ? ay : my
+  const x = ph > r && tagliaH < 0.12 ? ax : mx
+  return `${x} ${y}`
+}
+
 // pos43: taglio per la foto 4:3 del carosello sul telefono (28.10.2026: usava quello del 4:5 e tagliava le teste)
 function fotoCard45(art: Articolo): { src: string | null; pos: string | null; posM: string | null; arM: string; pos43: string | null } {
   const a = conFotoPosto(art, 'regione') // foto di «Dalla tua regione» scelta nel gestionale (se no quella delle card)
@@ -137,14 +152,15 @@ function fotoCard45(art: Articolo): { src: string | null; pos: string | null; po
   if (scelta) {
     const f = scelta.src === a.image ? a.focus_image : a.focus_thumb
     const rM = ratioMobile(f)
-    return { src: scelta.src, pos: man ?? scelta.pos, posM: man ?? fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4), pos43: man ?? fotoCardScelta(a, 4 / 3)?.pos ?? scelta.pos }
+    return { src: scelta.src, pos: man ?? scelta.pos, posM: manSuCornice(man, fotoCardScelta(a, rM)?.pos ?? scelta.pos, f, rM), arM: rM.toFixed(4), pos43: manSuCornice(man, fotoCardScelta(a, 4 / 3)?.pos ?? scelta.pos, f, 4 / 3) }
   }
   // Nelle card la copertina, la grande solo se manca (Cirano, 23.10.2026; lib/foto-card.ts)
   const usaGrande = !a.thumb && !!a.image
   const src = usaGrande ? a.image! : (a.thumb || null)
   if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4), pos43: null }
   const rM = ratioMobile(usaGrande ? a.focus_image : a.focus_thumb)
-  return { src, pos: man ?? posCard(a, usaGrande, R_CARD), posM: man ?? posCard(a, usaGrande, rM), arM: rM.toFixed(4), pos43: man ?? posCard(a, usaGrande, 4 / 3) }
+  const fF = usaGrande ? a.focus_image : a.focus_thumb
+  return { src, pos: man ?? posCard(a, usaGrande, R_CARD), posM: manSuCornice(man, posCard(a, usaGrande, rM), fF, rM), arM: rM.toFixed(4), pos43: manSuCornice(man, posCard(a, usaGrande, 4 / 3), fF, 4 / 3) }
 }
 
 // Punto focale scelto a mano nel gestionale (foto_meta.card, sulla foto grande) -> object-position
