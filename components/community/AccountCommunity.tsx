@@ -11,6 +11,8 @@ import Avatar from '@/components/Avatar'
 import { leggiMembro } from '@/lib/membro'
 import { presenzaDi, testoStato, type Presenza } from '@/lib/presenza'
 import { FormAnnuncio, Segnala, campo, btnPieno, btnVuoto, type Annuncio } from './Annunci'
+import Promozione, { type StatoPromo } from './Promozione'
+import { TP } from '@/lib/promozione-testi'
 
 const box = 'rounded-2xl border border-line bg-card p-5 sm:p-6'
 const PAGINA_TIPO: Record<string, string> = { lavoro: 'lavoro/cerco', mercatino: 'mercatino', immobiliare: 'immobiliare', casa_vacanza: 'immobiliare' }
@@ -20,9 +22,26 @@ export function MieiAnnunci({ lang }: { lang: Lang }) {
   const [lista, setLista] = useState<Annuncio[] | null>(null)
   const [modifica, setModifica] = useState<Annuncio | null>(null)
   const [msg, setMsg] = useState('')
+  // promozione a pagamento (components/community/Promozione.tsx): offerte, evidenze attive, ritorno da Stripe
+  const tp = TP[lang] || TP.it
+  const [promo, setPromo] = useState<StatoPromo | null>(null)
+  const [promuovi, setPromuovi] = useState<Annuncio | null>(null)
 
   const carica = useCallback(() => { api('annunci?miei=1').then(r => setLista(r.dati.annunci || [])).catch(() => setLista([])) }, [])
   useEffect(() => { carica() }, [carica])
+  useEffect(() => {
+    let sid = ''
+    try { sid = new URLSearchParams(window.location.search).get('session_id') || '' } catch { /* */ }
+    const conSessione = /^cs_[A-Za-z0-9_]+$/.test(sid)
+    api(`promozione${conSessione ? `?session_id=${sid}` : ''}`).then(r => {
+      if (!r.ok) return
+      setPromo(r.dati)
+      if (conSessione) {
+        if (r.dati.attivata) { setMsg(tp.attivata); carica() }
+        try { const u = new URL(window.location.href); u.searchParams.delete('session_id'); history.replaceState(null, '', u.toString()) } catch { /* */ }
+      }
+    }).catch(() => {})
+  }, [carica, tp.attivata])
 
   async function apriModifica(a: Annuncio) {
     const r = await api(`annunci?id=${a.id}`).catch(() => null)
@@ -46,6 +65,7 @@ export function MieiAnnunci({ lang }: { lang: Lang }) {
         {(['lavoro', 'mercatino', 'immobiliare'] as const).map(k => (
           <a key={k} href={`${home}${k}`} className={btnVuoto}>+ {t.tipi[k].titolo}</a>
         ))}
+        <a href={`${home}case-vacanza`} className={btnVuoto}>+ {tp.casaVacanza}</a>
       </div>
       {msg && <p className="text-[13px] text-green-600">{msg}</p>}
       {!lista.length && <div className={box}><p className="text-corpo">{t.acc.nessunAnnuncio}</p></div>}
@@ -59,6 +79,7 @@ export function MieiAnnunci({ lang }: { lang: Lang }) {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={`text-[12px] font-cooper font-semibold px-2.5 py-1 rounded-full ${colore}`}>{t.stati[stato]}</span>
+                {promo?.evidenza?.[a.id] && stato === 'pubblicato' && <span className="text-[12px] font-cooper font-semibold px-2.5 py-1 rounded-full bg-[#fde8ec] text-primary dark:bg-primary/20">{tp.evidenzaFino} {dataBreve(promo.evidenza[a.id], lang)}</span>}
                 <span className="meta-text !text-[12px]">{t.tipi[a.tipo].titolo}</span>
               </div>
               <a href={`${home}${PAGINA_TIPO[a.tipo]}?id=${a.id}`} className="block font-cooper font-semibold text-ink text-[16px] leading-snug hover:text-primary mt-1.5">{a.titolo}</a>
@@ -67,6 +88,7 @@ export function MieiAnnunci({ lang }: { lang: Lang }) {
               </div>
               {a.nota_moderazione && <p className="font-sans text-[13px] text-primary mt-1">{t.acc.nota}: {a.nota_moderazione}</p>}
               <div className="flex flex-wrap gap-4 mt-2 font-sans text-[13px]">
+                {stato === 'pubblicato' && promo?.disponibile && <button type="button" onClick={() => setPromuovi(a)} className="rounded-xl bg-primary text-white font-semibold px-3 py-1 hover:bg-primary/90">{tp.metti}</button>}
                 <button type="button" onClick={() => apriModifica(a)} className="text-primary hover:underline">{t.modifica}</button>
                 {(stato === 'pubblicato' || stato === 'scaduto') && <button type="button" onClick={() => rinnova(a)} className="text-primary hover:underline">{t.rinnova}</button>}
                 <button type="button" onClick={() => ritira(a)} className="text-meta hover:text-primary">{t.ritira}</button>
@@ -75,6 +97,7 @@ export function MieiAnnunci({ lang }: { lang: Lang }) {
           </div>
         )
       })}
+      {promuovi && promo && <Promozione annuncio={promuovi} offerte={promo.offerte} lang={lang} onChiudi={() => setPromuovi(null)} />}
       {modifica && <FormAnnuncio tipo={modifica.tipo} lang={lang} t={t} esistente={modifica} onChiudi={() => setModifica(null)} onSalvato={carica} />}
     </div>
   )

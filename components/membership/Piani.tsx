@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { Lang } from '@/lib/i18n'
 import { HOME_HREF } from '@/lib/i18n'
+import { TP } from '@/lib/promozione-testi'
 import { leggiMembro, type Membro } from '@/lib/membro'
 import { ePagante } from '@/lib/pagante'
 import { TM, PREZZI, chf, type PianoId, type Periodo } from './testi'
@@ -204,6 +205,8 @@ export default function Piani({ lang }: { lang: Lang }) {
           })}
         </div>
         {err && <p className="font-sans text-[14px] text-primary text-center mt-4">{err}</p>}
+        {/* chi cerca un abbonamento per i propri annunci finisce qui (richiesta del 01.12.2026): rimando alla promozione */}
+        <p className="font-sans text-[14px] leading-6 text-corpo text-center mt-6">{(TP[lang] || TP.it).membership} <a href={`${home}account?tab=annunci`} className="text-primary font-semibold hover:underline whitespace-nowrap">{(TP[lang] || TP.it).vaiAnnunci}</a></p>
 
         {/* Tutto incluso: una card illustrata per vantaggio (idea dalla pagina abbonati di QN, 05.11.2026) */}
         <div className="mt-14 border-t border-line pt-10">

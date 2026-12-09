@@ -11,6 +11,7 @@ import { CampoSuggerito } from './CampiProfilo'
 import { cercaCitta, regioneItalia, type LuogoTrovato } from '@/lib/luoghi'
 import { TC, type TipoAnnuncio, type TestiCommunity } from '@/lib/community-testi'
 import { TV, type TestiVetrina } from '@/lib/annunci-vetrina-testi'
+import { TP } from '@/lib/promozione-testi'
 import CercoLavoro from '@/components/lavoro/CercoLavoro'
 import { CartinaRegioni, CartinaZoom, CartinaContesto, chiaveRegione, useCoordinate } from '@/components/community/CartinaItalia'
 
@@ -19,7 +20,7 @@ export type Annuncio = {
   prezzo: number | null; valuta: string; prezzo_unita: string | null; paese: string; regione: string | null; localita: string | null
   dettagli: Record<string, string | number>; foto: string[]; pubblicato_at: string | null
   autore?: string | null; email?: string | null; telefono?: string | null; mio?: boolean; visite?: number
-  stato?: string; nota_moderazione?: string | null; scade_at?: string | null; mostra_email?: boolean
+  evidenza?: boolean; stato?: string; nota_moderazione?: string | null; scade_at?: string | null; mostra_email?: boolean
 }
 
 // campi extra per tipo (le chiavi coincidono con l'API)
@@ -401,7 +402,10 @@ function Card({ a, t, v, lang, onApri }: { a: Annuncio; t: TestiCommunity; v: Te
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={foto[i]} alt="" loading="lazy" className="w-full h-full object-cover" />
           </button>
-          <span className="absolute top-3 left-3 rounded-full bg-card text-ink font-cooper font-semibold text-[13px] px-3 py-1">{t.tipi[a.tipo].categorie[a.categoria] || a.categoria}</span>
+          <span className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+            <span className="rounded-full bg-card text-ink font-cooper font-semibold text-[13px] px-3 py-1">{t.tipi[a.tipo].categorie[a.categoria] || a.categoria}</span>
+            {a.evidenza && <span className="rounded-full bg-[#fde8ec] text-primary font-cooper font-semibold text-[13px] px-3 py-1">{(TP[lang] || TP.it).etichetta}</span>}
+          </span>
           {foto.length > 1 && (
             <>
               <div className="absolute inset-x-2 top-1/2 -translate-y-1/2 flex justify-between sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
