@@ -30,7 +30,7 @@ const T = {
     h6: 'Scegli una password', s6: 'La prossima volta potrai entrare con la password o con un codice via email.', minimo: 'Almeno 8 caratteri', crea: 'Crea account',
     ciao: (n: string) => `Ciao ${n}, sei dentro`, attivo: 'Il tuo account è attivo: concorsi, commenti, preferiti e annunci.', diventa: (p: string) => `Diventa ${p.toLowerCase()}, il primo mese costa CHF 1`, poi: (c: string) => `Poi CHF ${c} al mese. Disdici quando vuoi.`, dopo: 'Più tardi, vai al sito', dal: 'dal',
     liv: { bronzo: ['Membro', 'Leggi senza pubblicità e ricevi la tessera con il tuo nome.'], argento: ['Famiglia', 'Il pacchetto Membro per tutta la famiglia, una tessera per ognuno.'], oro: ['Sostenitore', 'Sostieni il giornale: niente pubblicità e il tuo nome tra i sostenitori.'] },
-    oppureEmail: 'oppure con la tua email', haiPw: 'Hai una password?', entraPw: 'Entra con la password', bentornatoNome: (n: string) => `Bentornato, ${n}`, mandaCodiceEmail: 'Mandami un codice via email', ultimo: 'Ultimo usato', notaCodice: 'Il codice arriva in pochi secondi: niente password.', dimenticata: 'Password dimenticata?', riceviCodice: 'Entra con un codice',
+    oppureEmail: 'oppure con la tua email', haiPw: 'Hai una password?', giaPw: 'Ho già una password', entraPw: 'Entra con la password', bentornatoNome: (n: string) => `Bentornato, ${n}`, mandaCodiceEmail: 'Mandami un codice via email', ultimo: 'Ultimo usato', notaCodice: 'Il codice arriva in pochi secondi: niente password.', dimenticata: 'Password dimenticata?', riceviCodice: 'Entra con un codice',
     errGen: 'Qualcosa non ha funzionato, riprova.', indietro: 'Indietro', passo: (a: number) => `Passo ${a} di 4`,
   },
   de: {
@@ -44,7 +44,7 @@ const T = {
     h6: 'Wähle ein Passwort', s6: 'Beim nächsten Mal meldest du dich mit Passwort oder mit einem Code per E-Mail an.', minimo: 'Mindestens 8 Zeichen', crea: 'Konto erstellen',
     ciao: (n: string) => `Hallo ${n}, du bist dabei`, attivo: 'Dein Konto ist aktiv: Wettbewerbe, Kommentare, Favoriten und Inserate.', diventa: (p: string) => `${p} werden: Der erste Monat kostet CHF 1`, poi: (c: string) => `Danach CHF ${c} pro Monat. Jederzeit kündbar.`, dopo: 'Später, weiter zur Seite', dal: 'seit',
     liv: { bronzo: ['Mitglied', 'Ohne Werbung lesen und die Mitgliederkarte mit deinem Namen erhalten.'], argento: ['Familie', 'Das Mitgliederpaket für die ganze Familie, eine Karte für jede Person.'], oro: ['Gönner', 'Unterstütze die Zeitung: keine Werbung und dein Name bei den Gönnern.'] },
-    oppureEmail: 'oder mit deiner E-Mail', haiPw: 'Du hast ein Passwort?', entraPw: 'Mit Passwort anmelden', bentornatoNome: (n: string) => `Willkommen zurück, ${n}`, mandaCodiceEmail: 'Code per E-Mail senden', ultimo: 'Zuletzt verwendet', notaCodice: 'Der Code kommt in Sekunden: kein Passwort nötig.', dimenticata: 'Passwort vergessen?', riceviCodice: 'Mit Code anmelden',
+    oppureEmail: 'oder mit deiner E-Mail', haiPw: 'Du hast ein Passwort?', giaPw: 'Ich habe schon ein Passwort', entraPw: 'Mit Passwort anmelden', bentornatoNome: (n: string) => `Willkommen zurück, ${n}`, mandaCodiceEmail: 'Code per E-Mail senden', ultimo: 'Zuletzt verwendet', notaCodice: 'Der Code kommt in Sekunden: kein Passwort nötig.', dimenticata: 'Passwort vergessen?', riceviCodice: 'Mit Code anmelden',
     errGen: 'Etwas ist schiefgelaufen, versuch es erneut.', indietro: 'Zurück', passo: (a: number) => `Schritt ${a} von 4`,
   },
   fr: {
@@ -58,7 +58,7 @@ const T = {
     h6: 'Choisissez un mot de passe', s6: 'La prochaine fois, vous pourrez vous connecter avec le mot de passe ou avec un code par e-mail.', minimo: 'Au moins 8 caractères', crea: 'Créer le compte',
     ciao: (n: string) => `Bonjour ${n}, vous y êtes`, attivo: 'Votre compte est actif : concours, commentaires, favoris et annonces.', diventa: (p: string) => `Devenir ${p.toLowerCase()} : le premier mois coûte CHF 1`, poi: (c: string) => `Ensuite CHF ${c} par mois. Résiliable à tout moment.`, dopo: 'Plus tard, aller au site', dal: 'depuis',
     liv: { bronzo: ['Membre', 'Lisez sans publicité et recevez la carte à votre nom.'], argento: ['Famille', 'Le pack Membre pour toute la famille, une carte pour chacun.'], oro: ['Soutien', 'Soutenez le journal : sans publicité et votre nom parmi les soutiens.'] },
-    oppureEmail: 'ou avec votre e-mail', haiPw: 'Vous avez un mot de passe ?', entraPw: 'Se connecter avec le mot de passe', bentornatoNome: (n: string) => `Bon retour, ${n}`, mandaCodiceEmail: 'Recevoir un code par e-mail', ultimo: 'Dernier utilisé', notaCodice: 'Le code arrive en quelques secondes : sans mot de passe.', dimenticata: 'Mot de passe oublié ?', riceviCodice: 'Recevoir un code',
+    oppureEmail: 'ou avec votre e-mail', haiPw: 'Vous avez un mot de passe ?', giaPw: "J'ai déjà un mot de passe", entraPw: 'Se connecter avec le mot de passe', bentornatoNome: (n: string) => `Bon retour, ${n}`, mandaCodiceEmail: 'Recevoir un code par e-mail', ultimo: 'Dernier utilisé', notaCodice: 'Le code arrive en quelques secondes : sans mot de passe.', dimenticata: 'Mot de passe oublié ?', riceviCodice: 'Recevoir un code',
     errGen: "Une erreur s'est produite, réessayez.", indietro: 'Retour', passo: (a: number) => `Étape ${a} sur 4`,
   },
   en: {
@@ -72,7 +72,7 @@ const T = {
     h6: 'Choose a password', s6: 'Next time you can sign in with your password or with a code by email.', minimo: 'At least 8 characters', crea: 'Create account',
     ciao: (n: string) => `Hi ${n}, you're in`, attivo: 'Your account is active: competitions, comments, favourites and ads.', diventa: (p: string) => `Become a ${p.toLowerCase()}: the first month costs CHF 1`, poi: (c: string) => `Then CHF ${c} a month. Cancel anytime.`, dopo: 'Later, go to the site', dal: 'since',
     liv: { bronzo: ['Member', 'Read without ads and get a member card with your name.'], argento: ['Family', 'The Member package for the whole family, one card each.'], oro: ['Supporter', 'Support the paper: no ads and your name among the supporters.'] },
-    oppureEmail: 'or with your email', haiPw: 'Have a password?', entraPw: 'Sign in with password', bentornatoNome: (n: string) => `Welcome back, ${n}`, mandaCodiceEmail: 'Email me a code', ultimo: 'Last used', notaCodice: 'The code arrives in seconds: no password needed.', dimenticata: 'Forgot your password?', riceviCodice: 'Use a code',
+    oppureEmail: 'or with your email', haiPw: 'Have a password?', giaPw: 'I already have a password', entraPw: 'Sign in with password', bentornatoNome: (n: string) => `Welcome back, ${n}`, mandaCodiceEmail: 'Email me a code', ultimo: 'Last used', notaCodice: 'The code arrives in seconds: no password needed.', dimenticata: 'Forgot your password?', riceviCodice: 'Use a code',
     errGen: 'Something went wrong, please try again.', indietro: 'Back', passo: (a: number) => `Step ${a} of 4`,
   },
 }
@@ -127,11 +127,13 @@ async function api(body: Record<string, unknown>) {
   return { ok: r.ok, status: r.status, d: await r.json().catch(() => ({})) as Record<string, unknown> }
 }
 
-export default function FlussoCodice({ lang, origine, social, iconeSocial, linkSocial, onEntrato, onChiudi, onCodice }: {
+export default function FlussoCodice({ lang, origine, social, iconeSocial, linkSocial, onEntrato, onChiudi, onCodice, senzaTitolo }: {
   lang: Lang; origine: string; social: string[]; iconeSocial: { id: string; nome: string; icona: React.ReactNode }[]
   linkSocial: (id: string) => string; onEntrato: (token: string, nome: string, nuovo: boolean) => void; onChiudi: () => void
   /** dice al popup se mostrare la testata con le schede (solo sul primo passo) */
   onCodice?: (passo: string) => void
+  /** il popup mostra gia' la sua testata (es. «Vota questo evento»): niente «Accedi o registrati» sul primo passo */
+  senzaTitolo?: boolean
 }) {
   const t = T[lang]
   const pre = lang === 'it' ? '' : '/' + lang
@@ -251,11 +253,12 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
   const fissi = ['CH', 'DE', 'IT']
   const altroScelto = !fissi.includes(paese)
 
-  const campo = 'w-full rounded-xl border-[1.5px] border-[#dfe4df] bg-[#f5f7f5] px-4 h-[52px] font-sans text-[16px] text-[#141814] placeholder:text-[#8a9099] focus:outline-none focus:border-[#0e8a4b] focus:bg-white'
-  const etichetta = 'block font-sans text-[14px] font-semibold text-[#141814] mb-1.5'
-  const cta = 'w-full h-[52px] rounded-xl font-sans font-bold text-[16px] flex items-center justify-center gap-2.5 transition-colors bg-[#0b6b3a] text-white hover:bg-[#0e8a4b] disabled:bg-[#dfe4df] disabled:text-[#4a524c] disabled:cursor-not-allowed'
-  const titolo = 'font-sans font-bold text-[25px] leading-tight text-center text-[#141814] [text-wrap:balance]'
-  const sotto = 'font-sans text-[15px] leading-6 text-center text-[#4a524c] mt-1.5 mb-5'
+  // stile A «Morbido» (Cirano, 09.12.2026): bordo sottile, bordo menta al clic, tre grandezze di testo
+  const campo = 'w-full rounded-xl border border-[#e5e7eb] bg-white px-4 h-12 font-sans text-[16px] text-[#16181d] placeholder:text-[#8a9099] transition-shadow focus:outline-none focus:border-[#22d3a0] focus:shadow-[0_0_0_4px_rgba(34,211,160,.15)]'
+  const etichetta = 'block font-sans text-[13px] font-medium text-[#374151] mb-1.5'
+  const cta = 'w-full h-12 rounded-xl font-sans font-medium text-[15px] flex items-center justify-center gap-2.5 transition-colors bg-[#0a7343] text-white hover:bg-[#085f37] disabled:bg-[#dfe4df] disabled:text-[#4a524c] disabled:cursor-not-allowed'
+  const titolo = 'font-cooper font-bold text-[24px] leading-tight tracking-[-.01em] text-center text-[#16181d] [text-wrap:balance]'
+  const sotto = 'font-sans text-[14px] leading-[1.45] text-center text-[#4b5563] mt-1.5 mb-5'
   const errore = err ? <p className="font-sans text-[14px] text-center text-[#b42318] mt-3" role="alert">{err}</p> : null
   const spin = <span className="w-[18px] h-[18px] rounded-full border-[2.5px] border-white/35 border-t-white animate-spin" aria-hidden />
   const spunta = <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden><path d="M5 10l3 3 7-7" fill="none" stroke="#fff" strokeWidth="2.6" /></svg>
@@ -274,34 +277,35 @@ export default function FlussoCodice({ lang, origine, social, iconeSocial, linkS
   const etichettaUltimo = <span className="absolute -top-2.5 right-3 rounded-full bg-[#0b6b3a] px-2 py-0.5 font-sans text-[10.5px] font-bold uppercase tracking-[.06em] text-white whitespace-nowrap shadow-sm">{t.ultimo}</span>
   const bottoneSocial = (p: { id: string; nome: string; icona: React.ReactNode }, ultimo: boolean) => (
     <a key={p.id} href={linkSocial(p.id)} onClick={() => ricorda(p.id)}
-      className={`relative flex min-w-0 items-center gap-3 h-[52px] rounded-xl bg-white px-4 font-sans font-semibold text-[15px] text-[#141814] hover:bg-[#f5f7f5] ${ultimo ? 'border-2 border-[#0b6b3a]' : 'border border-[#dfe4df]'}`}>
+      className={`relative flex min-w-0 items-center gap-3 h-12 rounded-xl bg-white px-4 font-sans font-medium text-[15px] text-[#16181d] hover:bg-[#f9fafb] ${ultimo ? 'border-2 border-[#0a7343]' : 'border border-[#e5e7eb]'}`}>
       {p.icona}<span className="min-w-0 flex-1 truncate text-left whitespace-nowrap">{t.con(p.nome)}</span>{ultimo && etichettaUltimo}
     </a>
   )
   const legale = (
-    <p className="font-sans text-[12.5px] leading-5 text-center text-[#4a524c] mt-4">
-      {t.legale[0]}<a href={`${pre}/condizioni`} target="_blank" rel="noopener" className="font-semibold text-[#0e8a4b]">{t.legale[1]}</a>{t.legale[2]}<a href={`${pre}/privacy`} target="_blank" rel="noopener" className="font-semibold text-[#0e8a4b]">{t.legale[3]}</a>{t.legale[4]}
+    <p className="font-sans text-[12px] leading-5 text-center text-[#6b7280] mt-5">
+      {t.legale[0]}<a href={`${pre}/condizioni`} target="_blank" rel="noopener" className="text-[#374151] underline underline-offset-2">{t.legale[1]}</a>{t.legale[2]}<a href={`${pre}/privacy`} target="_blank" rel="noopener" className="text-[#374151] underline underline-offset-2">{t.legale[3]}</a>{t.legale[4]}
     </p>
   )
 
   if (passo === 'email') return (
     <div>
-      <h2 className={titolo}>{t.h1}</h2>
-      <p className={sotto}>{t.s1}</p>
+      {!senzaTitolo && <><h2 className={titolo}>{t.h1}</h2>
+      <p className={sotto}>{t.s1}</p></>}
       {social.length > 0 && <>
         <div className="grid grid-cols-1 gap-3 pt-1">
           {iconeSocial.filter(p => social.includes(p.id)).map(p => bottoneSocial(p, ricordo?.metodo === p.id))}
         </div>
-        <div className="flex items-center gap-3 my-4 font-sans text-[13px] text-[#4a524c] whitespace-nowrap"><span className="h-px flex-1 bg-[#dfe4df]" />{t.oppureEmail}<span className="h-px flex-1 bg-[#dfe4df]" /></div>
+        <div className="flex items-center gap-3 my-5 font-sans text-[13px] text-[#6b7280] whitespace-nowrap"><span className="h-px flex-1 bg-[#e5e7eb]" />{t.oppure}<span className="h-px flex-1 bg-[#e5e7eb]" /></div>
       </>}
       <form onSubmit={e => { e.preventDefault(); inviaEmail() }} noValidate>
         <label className={etichetta} htmlFor="acc-email">{t.email}</label>
         <input id="acc-email" value={email} onChange={e => { setEmail(e.target.value); setErr('') }} type="email" autoComplete="email" placeholder={t.phEmail} className={campo} autoFocus />
         <div ref={tsRef} className="flex justify-center [&:not(:empty)]:mt-3" />
         {errore}
-        <button type="submit" disabled={invio || !EMAIL_RE.test(email.trim())} className={`${cta} mt-4`}>{invio ? spin : null}{t.ricevi}</button>
+        <button type="submit" disabled={invio || !EMAIL_RE.test(email.trim())} className={`${cta} mt-2`}>{invio ? spin : null}{t.ricevi}</button>
       </form>
-      <p className="font-sans text-[14px] text-center text-[#4a524c] mt-4 whitespace-nowrap">{t.haiPw} <button type="button" onClick={() => setPasso('login')} className="font-semibold text-[#0e8a4b]">{t.entraPw}</button></p>
+      {/* la password come secondo bottone, si vede subito (stile A, 09.12.2026) */}
+      <button type="button" onClick={() => setPasso('login')} className="mt-5 w-full h-12 rounded-xl border border-[#e5e7eb] bg-white font-sans font-medium text-[15px] text-[#16181d] hover:bg-[#f9fafb]">{t.giaPw}</button>
       {legale}
     </div>
   )

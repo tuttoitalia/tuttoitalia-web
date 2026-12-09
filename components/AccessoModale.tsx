@@ -174,6 +174,13 @@ const SERVIZI: Record<Lang, Record<ServizioMembri, string>> = {
     concorso: 'Enter the competitions', commento: 'Comment on articles', voto: 'Rate the event', segnala: 'Report an event',
   },
 }
+// Testata colorata della finestra quando si arriva da un servizio per membri (stile D, Cirano 09.12.2026)
+const TESTATA_VOTO: Record<Lang, string> = { it: 'Vota questo evento', de: 'Dieses Event bewerten', fr: 'Votez pour cet événement', en: 'Rate this event' }
+const TESTATA_SOTTO: Record<Lang, string> = {
+  it: 'Accedi o crea il tuo account gratuito di tuttoItalia.', de: 'Melde dich an oder erstelle dein kostenloses tuttoItalia-Konto.',
+  fr: 'Connectez-vous ou créez votre compte tuttoItalia gratuit.', en: 'Sign in or create your free tuttoItalia account.',
+}
+
 const RISERVATO: Record<Lang, string> = {
   it: 'È riservato ai membri di tuttoItalia. L’iscrizione è gratuita.',
   de: 'Das ist Mitgliedern von tuttoItalia vorbehalten. Die Anmeldung ist kostenlos.',
@@ -379,6 +386,8 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
 
   const ritorno = typeof window !== 'undefined' ? window.location.href.split('#')[0] : ''
   // perché si è aperto il popup, per le statistiche delle iscrizioni (lib/origine-iscrizione.ts)
+  // testata colorata solo sul primo passo e solo per i servizi (per ora il voto degli eventi)
+  const conTestata = passoFlusso === 'email' && motivo?.tipo === 'servizio' && motivo.s === 'voto' && modo !== 'reset' && modo !== 'reset-ok'
   const motivoOrigine = motivo?.tipo === 'servizio' ? motivo.s : motivo?.tipo === 'salva' ? (motivo.lettera ? 'salva_lettera' : 'salva') : motivo?.tipo === 'avvisa' ? 'avvisa' : 'menu'
   const campo = 'w-full rounded-xl border border-[#d9dde3] bg-white px-4 py-3 font-sans text-[16px] text-[#131313] placeholder:text-[#8a9099] focus:outline-none focus:border-[#007a3d] focus:ring-2 focus:ring-[#007a3d]/15'
   const etichetta = 'block font-sans text-[14px] font-medium text-[#131313] mb-1.5'
@@ -402,11 +411,21 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
             className="absolute top-3.5 right-3.5 w-[34px] h-[34px] rounded-full bg-[#f5f7f5] flex items-center justify-center text-[#4a524c] hover:text-[#141814] z-10">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
           </button>
+          {conTestata ? (
+            <div className="rounded-t-3xl border-b border-[#eef0ec] bg-[linear-gradient(160deg,#f3faf6,#fbf8f1)] px-[30px] pt-7 pb-6">
+              <span className="w-11 h-11 rounded-[14px] bg-white text-[#0a7343] flex items-center justify-center shadow-[0_4px_12px_-4px_rgba(10,115,67,.25)]" aria-hidden>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
+              </span>
+              <h2 className="mt-3.5 font-cooper font-bold text-[24px] leading-tight tracking-[-.01em] text-[#16181d] [text-wrap:balance]">{TESTATA_VOTO[lang]}</h2>
+              <p className="mt-1.5 font-sans text-[14px] leading-[1.45] text-[#4b5563]">{TESTATA_SOTTO[lang]}</p>
+            </div>
+          ) : (
           <div className="pt-8 text-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.svg" alt="tuttoItalia.ch" width={150} height={34} className="inline-block h-[28px] w-auto" />
           </div>
-          <div className="px-[30px] pt-4 pb-6">
+          )}
+          <div className={`px-[30px] ${conTestata ? 'pt-6' : 'pt-4'} pb-6`}>
             {modo === 'reset' || modo === 'reset-ok' ? (
               <>
                 <h2 className="font-sans font-bold text-[22px] text-[#131313]">{attivazione ? t.attivaTitolo : t.recupera}</h2>
@@ -437,7 +456,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                     </div>
                   </div>
                 )}
-                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] && (
+                {(passoFlusso === 'email' || passoFlusso === 'torna') && motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] && !conTestata && (
                   <div className="mb-4 flex items-start gap-3 rounded-xl bg-[#e8f4ec] px-4 py-3">
                     <span className="shrink-0 w-9 h-9 rounded-full bg-white text-[#007a3d] shadow-sm flex items-center justify-center" aria-hidden>
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
@@ -469,7 +488,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                 {/* Accesso e registrazione a passi con codice via email (30.11.2026): components/accesso/FlussoCodice.tsx */}
                 <FlussoCodice lang={lang} origine={origineIscrizione(motivoOrigine)} social={social} iconeSocial={PROVIDER} onChiudi={onChiudi}
                   linkSocial={id => `${ADMIN}/api/pubblico/auth/oauth/${id}?ritorno=${encodeURIComponent(ritorno)}&origine=${encodeURIComponent(origineIscrizione(motivoOrigine))}&consensi=1`}
-                  onCodice={p => setPassoFlusso(p)}
+                  onCodice={p => setPassoFlusso(p)} senzaTitolo={conTestata}
                   onEntrato={(token, n, nuovo) => {
                     if (nuovo) tracciaIscrizione('account', motivoOrigine)
                     salvaMembro({ token, nome: n || email.trim() })
@@ -481,7 +500,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
             <div className="mt-4 flex justify-center gap-1.5">
               {(['it', 'de', 'fr', 'en'] as Lang[]).map(l => (
                 <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}
-                  className={`min-w-[40px] rounded-lg px-2.5 py-1 font-sans font-semibold text-[13px] uppercase transition-colors ${lang === l ? 'bg-[#007a3d] text-white' : 'text-[#62666d] hover:text-[#131313]'}`}>{l}</button>
+                  className={`min-w-[40px] rounded-full px-2.5 py-1 font-sans font-medium text-[12px] uppercase transition-colors ${lang === l ? 'bg-[#16181d] text-white' : 'text-[#4b5563] hover:text-[#16181d]'}`}>{l}</button>
               ))}
             </div>
           </div>
