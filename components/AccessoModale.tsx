@@ -418,7 +418,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
           </button>
           {conTestata ? (
-            <div className="rounded-t-3xl border-b border-[#eef0ec] bg-[linear-gradient(160deg,#f3faf6,#fbf8f1)] px-[30px] pt-7 pb-6">
+            <div className="testata-accesso rounded-t-3xl border-b border-[#eef0ec] bg-[linear-gradient(160deg,#f3faf6,#fbf8f1)] px-[30px] pt-7 pb-6">
               <span className="w-11 h-11 rounded-[14px] bg-white text-[#0a7343] flex items-center justify-center shadow-[0_4px_12px_-4px_rgba(10,115,67,.25)]" aria-hidden>
                 {testata?.icona === 'stella' ? <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>
                   : testata?.icona === 'campana' ? <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>

@@ -823,6 +823,12 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 :root[data-theme="dark"] .notte-auto :is(.border-\[\#d9dde3\], .border-\[\#eceef0\], .border-black\/10) { border-color: rgb(var(--line)); }
 /* scheda attiva delle due linguette (Accedi / Registrati) */
 :root[data-theme="dark"] .notte-auto [role="tab"][aria-selected="true"].bg-white { background-color: #3a3e46; }
+/* testata colorata della finestra di accesso nel tema scuro (Cirano, 09.12.2026) */
+:root[data-theme="dark"] .testata-accesso { background: linear-gradient(160deg, rgb(84 205 150 / .14), rgb(255 255 255 / .03)); border-color: rgb(var(--line)); }
+:root[data-theme="dark"] .testata-accesso h2 { color: rgb(var(--ink)); }
+:root[data-theme="dark"] .testata-accesso p { color: rgb(var(--corpo)); }
+:root[data-theme="dark"] .testata-accesso p.text-[#0a7343] { color: rgb(var(--ev-verde-testo)); }
+:root[data-theme="dark"] .testata-accesso > span { background-color: #24272d; color: rgb(var(--ev-verde-testo)); box-shadow: none; }
 /* Banner agganciato (11.11.2026): prende i clic SOLO il creativo che si vede (immagine, segnaposto, codice),
    mai la fascia larga quanto la pagina attorno; svanito (data-spento) non prende niente. Prima la fascia
    copriva le notizie correlate e il clic portava a /pubblicita. */
