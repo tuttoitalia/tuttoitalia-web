@@ -136,7 +136,8 @@ function manSuCornice(man: string | null, auto: string | null, f: Focus | null |
   const ph = f.w / f.h
   const [mx, my] = man.split(' '), [ax, ay] = auto.split(' ')
   const tagliaV = ph < R45 ? 1 - ph / R45 : 0, tagliaH = ph > R45 ? 1 - R45 / ph : 0
-  const y = ph < r && tagliaV < 0.12 ? ay : my
+  // il rilevamento dei volti a volte ne trova uno solo: nelle foto verticali le teste stanno nella meta' alta
+  const y = ph < r && tagliaV < 0.12 ? (ph < 1 ? `${Math.min(parseFloat(ay) || 45, 45)}%` : ay) : my
   const x = ph > r && tagliaH < 0.12 ? ax : mx
   return `${x} ${y}`
 }
