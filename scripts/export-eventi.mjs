@@ -599,14 +599,31 @@ try {
   const pacchetti = grezzi.filter(e => PACCHETTO.test(e.title))
   let tutti = grezzi.filter(e => !PACCHETTO.test(e.title))
 
-  // 2) via i doppioni: dello stesso concerto ne resta uno solo
+  // 2) via i doppioni: dello stesso concerto ne resta uno solo.
+  // Due spettacoli nello stesso giorno e nella stessa sala (Siani al Volkshaus
+  // alle 17 e alle 20, 07.02.2027) non sono doppioni: se le righe di una chiave
+  // hanno orari diversi, l'orario entra nella chiave. Una riga senza orario va
+  // col primo spettacolo della giornata.
+  const orariPerChiave = new Map()
+  for (const e of tutti) {
+    if (!e.time) continue
+    const k = chiaveDoppione(e)
+    if (!orariPerChiave.has(k)) orariPerChiave.set(k, new Set())
+    orariPerChiave.get(k).add(e.time)
+  }
+  const chiave = e => {
+    const k = chiaveDoppione(e)
+    const orari = orariPerChiave.get(k)
+    if (!orari || orari.size < 2) return k
+    return `${k}|${e.time || [...orari].sort()[0]}`
+  }
   const perChiave = new Map()
   for (const e of tutti) {
-    const k = chiaveDoppione(e)
+    const k = chiave(e)
     const gia = perChiave.get(k)
     if (!gia || punteggio(e) > punteggio(gia)) perChiave.set(k, e)
   }
-  const scartati = tutti.filter(e => perChiave.get(chiaveDoppione(e)) !== e)
+  const scartati = tutti.filter(e => perChiave.get(chiave(e)) !== e)
   tutti = assegnaSlug([...perChiave.values()].sort((a, b) => (a.date || '').localeCompare(b.date || '')))
 
   if (pacchetti.length || scartati.length) {
