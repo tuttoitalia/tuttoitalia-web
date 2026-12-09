@@ -728,7 +728,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                 </div>
               )}
               {/* telefono e tablet: il banner di testa dell'articolo arriva qui, dopo «In breve» (06.11.2026) */}
-              <div className="lg:hidden mt-9 mb-9 w-full">
+              <div className="lg:hidden mt-9 mb-9 w-full [&:has(>[data-banner-slot]:empty)]:hidden">
                 <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed lazy />
               </div>
               {a.body && corpoConBanner(a.body, a.lang, (evScelti.length ? evScelti : evAuto).map(e => ({ date: e.date, time: e.time, doors: e.doors, city: nomeCitta(e.city, a.lang as Lang), venue: e.venue, ticketUrl: e.ticketUrl, concerto: /concert|konzert/i.test(e.category || '') })))}
