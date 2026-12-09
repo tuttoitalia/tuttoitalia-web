@@ -550,7 +550,7 @@ export default function HomeLocale({ lang }: { lang: Lang }) {
   const slimCard = (a: Articolo): CardRegione => {
     const { src, pos, posM, arM, pos43 } = fotoCard45(a)
     const f = src === a.image ? a.focus_image : a.focus_thumb
-    return { id: a.id, slug: a.slug, title: titoloStretto(a), thumb: src, zoom: zoomPosto(a, 'regione'), category_name: a.category_name, pos, posM, arM, pos43, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
+    return { id: a.id, slug: a.slug, title: titoloStretto(a), thumb: src, zoom: zoomPosto(a, 'regione'), intera: scalaIntera(a, 'regione'), category_name: a.category_name, pos, posM, arM, pos43, alza: a.card_alza ?? null, geo: coordArticolo(a.title, a.subtitle),
       // per il carosello su telefono: data e luogo citato (sulla foto)
       data: a.date ? dataEv(a.date, lang) : null, luogo: (() => { const l = luogoArticolo(a.title, a.subtitle); return l ? nomeCittaFiltro(l, lang) : null })(), fr: f && f.w && f.h ? Math.round(f.w / f.h * 100) / 100 : null }
   }
