@@ -26,6 +26,10 @@ import { linguaDaPercorsoConc, BASE_CONC } from '@/components/concorsi/lingua'
 const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'ricerca', 'team', 'linee-editoriali', 'lavora-con-noi', 'ultime-news', 'archivio', 'tags',
   'segnala-evento', 'foto', 'membri', 'condizioni', 'condizioni-generali', 'mercatino', 'biglietti', 'incontri', 'immobiliare', 'case-vacanza', 'alimentazione', 'beauty', 'benessere', 'sport-coni', 'media-partner']
 
+const OFFERTE_GUIDA: Record<Lang, string> = {
+  it: '/guida-ristoranti/offerte', de: '/de/restaurantfuehrer/angebote', fr: '/fr/guide-restaurants/offres', en: '/en/restaurant-guide/offers',
+}
+
 const ISCRIZIONE_GUIDA: Record<Lang, string> = {
   it: '/guida-ristoranti/iscrizione', de: '/de/restaurantfuehrer/eintrag', fr: '/fr/guide-restaurants/inscription', en: '/en/restaurant-guide/listing',
 }
@@ -53,6 +57,8 @@ export function urlInLingua(pathname: string, target: Lang): string {
 
   // Iscrizione dei ristoranti alla guida (10.12.2026): indirizzo diverso in ogni lingua, il ?t= resta (lo riaggiunge Header).
   if (/^(?:\/guida-ristoranti\/iscrizione|\/de\/restaurantfuehrer\/eintrag|\/fr\/guide-restaurants\/inscription|\/en\/restaurant-guide\/listing)$/.test(p)) return ISCRIZIONE_GUIDA[target]
+  // Pagina «Mehr Infos» delle offerte della guida (10.12.2026).
+  if (/^(?:\/guida-ristoranti\/offerte|\/de\/restaurantfuehrer\/angebote|\/fr\/guide-restaurants\/offres|\/en\/restaurant-guide\/offers)$/.test(p)) return OFFERTE_GUIDA[target]
 
   // Articolo: la traduzione e' appesa al documento dalla pagina stessa.
   if (p.startsWith('/news/')) {

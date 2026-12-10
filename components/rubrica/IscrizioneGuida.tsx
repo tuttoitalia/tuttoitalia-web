@@ -3,6 +3,8 @@
 // dalla mail deve restare su tuttoitalia.ch, con banner, menu e piè di pagina del layout).
 // Dati e pagamenti: my.tuttoitalia.ch/api/pubblico/guida (token opaco nella query ?t=).
 // Bianco, nero e rosso tuttoItalia (scelta di Cirano, 10.12.2026). Testi in 4 lingue.
+import GuidaVicini from './GuidaVicini'
+const OFFERTE: Record<'it' | 'de' | 'fr' | 'en', string> = { it: '/guida-ristoranti/offerte', de: '/de/restaurantfuehrer/angebote', fr: '/fr/guide-restaurants/offres', en: '/en/restaurant-guide/offers' }
 import { useEffect, useRef, useState } from 'react'
 
 export type Lingua = 'it' | 'de' | 'fr' | 'en'
@@ -11,6 +13,7 @@ type Locale = {
   nome: string; categoria: string | null; indirizzo: string | null; cap: string | null; citta: string | null
   telefono: string | null; sito: string | null; lingua: string; stato: string; descrizione: string | null
   orari: string | null; menu_url: string | null; foto: string[]; referente: string | null; offerta: string | null; evidenza_fino: string | null
+  lat?: number | null; lon?: number | null
 }
 
 const GUIDA: Record<Lingua, string> = {
@@ -22,11 +25,11 @@ const GUIDA: Record<Lingua, string> = {
 
 const T: Record<Lingua, Record<string, any>> = {
   it: {
-    nuovoTitolo: 'Inserisci il tuo ristorante', nuovoSotto: 'Ristoranti, pizzerie e gelaterie italiane in Svizzera', locale: 'Il vostro locale', nomeLocale: 'Nome del locale', tipo: 'Tipo di locale', tipi: ['Ristorante italiano', 'Pizzeria', 'Gelateria'], via: 'Indirizzo', cap: 'NPA', citta: 'Località', email: 'E-mail', sotto: 'La guida ai ristoranti, alle pizzerie e alle gelaterie in Svizzera', vedi: 'Vedi la guida', scheda: 'La scheda del vostro locale',
+    nuovoTitolo: 'Inserisci il tuo ristorante', nuovoSotto: 'Ristoranti, pizzerie e gelaterie italiane in Svizzera', locale: 'Il vostro locale', nomeLocale: 'Nome del locale', tipo: 'Tipo di locale', tipi: ['Ristorante italiano', 'Pizzeria', 'Gelateria', 'Bar', 'Altro'], altroTipo: 'Che tipo di locale?', via: 'Indirizzo', cap: 'NPA', citta: 'Località', email: 'E-mail', sotto: 'La guida ai ristoranti, alle pizzerie e alle gelaterie in Svizzera', vedi: 'Vedi la guida', scheda: 'La scheda del vostro locale',
     gratis: 'Inserimento gratuito', referente: 'Persona di contatto', telefono: 'Telefono', sito: 'Sito web', menu: 'Link al menù',
     orari: 'Orari di apertura', descrizione: 'Descrizione del locale', foto: 'Foto del locale e dei piatti', aggiungi: 'Aggiungi foto', togli: 'Togli',
     conferma: 'Conferma l’inserimento gratuito', salva: 'Salva', mancano: 'Compilate tutti i campi obbligatori.', obbligatorio: 'Campo obbligatorio', dalSito: 'Compila dal sito', sitoTrovati: 'Dati inseriti: controllateli.', sitoNiente: 'Nessun dato trovato sul sito.', aggiorna: 'Aggiorna la scheda', salvata: 'Grazie! La scheda è salvata: la redazione la pubblica nei prossimi giorni.',
-    visibilita: 'Più visibilità per il vostro locale', prenota: 'Prenota e paga', unaTantum: 'una tantum, 12 mesi', scelta: 'Consigliato', gratis100: '100% gratuito', gratisTitolo: 'L’inserimento nella guida è gratuito.', spunte: ['Nessun costo', 'Nessun abbonamento', 'Nessun impegno'], facoltativo: 'Facoltativo', domanda: 'Volete più visibilità per il vostro locale?', ecco: 'Ecco le offerte che abbiamo creato per voi.',
+    visibilita: 'Più visibilità per il vostro locale', prenota: 'Prenota e paga', piuInfo: 'Maggiori informazioni', unaTantum: 'una tantum, 12 mesi', scelta: 'Consigliato', gratis100: '100% gratuito', gratisTitolo: 'L’inserimento nella guida è gratuito.', spunte: ['Nessun costo', 'Nessun abbonamento', 'Nessun impegno'], facoltativo: 'Facoltativo', domanda: 'Volete più visibilità per il vostro locale?', ecco: 'Ecco le offerte che abbiamo creato per voi.',
     pagato: 'Grazie! Il pagamento è arrivato: la vostra offerta è attiva.', attiva: 'Offerta attiva fino al', no: 'Non desideriamo essere inseriti nella guida',
     noFatto: 'Va bene: non vi scriveremo più per la guida.', errore: 'Qualcosa non ha funzionato. Riprovate tra poco.', attendi: 'Un momento…', nonValido: 'Link non valido',
     offerte: {
@@ -36,11 +39,11 @@ const T: Record<Lingua, Record<string, any>> = {
     },
   },
   de: {
-    nuovoTitolo: 'Ihr Restaurant eintragen', nuovoSotto: 'Italienische Restaurants, Pizzerias und Gelaterias in der Schweiz', locale: 'Ihr Lokal', nomeLocale: 'Name des Lokals', tipo: 'Art des Lokals', tipi: ['Italienisches Restaurant', 'Pizzeria', 'Gelateria'], via: 'Adresse', cap: 'PLZ', citta: 'Ort', email: 'E-Mail', sotto: 'Der Führer zu italienischen Restaurants und Pizzerias in der Schweiz', vedi: 'Zum Restaurantführer', scheda: 'Das Profil Ihres Lokals',
+    nuovoTitolo: 'Ihr Restaurant eintragen', nuovoSotto: 'Italienische Restaurants, Pizzerias und Gelaterias in der Schweiz', locale: 'Ihr Lokal', nomeLocale: 'Name des Lokals', tipo: 'Art des Lokals', tipi: ['Italienisches Restaurant', 'Pizzeria', 'Gelateria', 'Bar', 'Andere'], altroTipo: 'Welche Art von Lokal?', via: 'Adresse', cap: 'PLZ', citta: 'Ort', email: 'E-Mail', sotto: 'Der Führer zu italienischen Restaurants und Pizzerias in der Schweiz', vedi: 'Zum Restaurantführer', scheda: 'Das Profil Ihres Lokals',
     gratis: 'Kostenloser Eintrag', referente: 'Kontaktperson', telefono: 'Telefon', sito: 'Website', menu: 'Link zur Speisekarte',
     orari: 'Öffnungszeiten', descrizione: 'Beschreibung des Lokals', foto: 'Fotos des Lokals und der Gerichte', aggiungi: 'Fotos hinzufügen', togli: 'Entfernen',
     conferma: 'Kostenlosen Eintrag bestätigen', salva: 'Speichern', mancano: 'Bitte füllen Sie alle Pflichtfelder aus.', obbligatorio: 'Pflichtfeld', dalSito: 'Von der Website übernehmen', sitoTrovati: 'Daten übernommen: bitte prüfen.', sitoNiente: 'Auf der Website wurden keine Daten gefunden.', aggiorna: 'Profil aktualisieren', salvata: 'Danke! Das Profil ist gespeichert: Die Redaktion veröffentlicht es in den nächsten Tagen.',
-    visibilita: 'Mehr Sichtbarkeit für Ihr Lokal', prenota: 'Buchen und bezahlen', unaTantum: 'einmalig, 12 Monate', scelta: 'Empfohlen', gratis100: '100% kostenlos', gratisTitolo: 'Der Eintrag im Führer ist kostenlos.', spunte: ['Keine Kosten', 'Kein Abonnement', 'Keine Verpflichtung'], facoltativo: 'Freiwillig', domanda: 'Möchten Sie mehr Sichtbarkeit für Ihr Lokal?', ecco: 'Diese Angebote haben wir für Sie zusammengestellt.',
+    visibilita: 'Mehr Sichtbarkeit für Ihr Lokal', prenota: 'Buchen und bezahlen', piuInfo: 'Mehr Infos', unaTantum: 'einmalig, 12 Monate', scelta: 'Empfohlen', gratis100: '100% kostenlos', gratisTitolo: 'Der Eintrag im Führer ist kostenlos.', spunte: ['Keine Kosten', 'Kein Abonnement', 'Keine Verpflichtung'], facoltativo: 'Freiwillig', domanda: 'Möchten Sie mehr Sichtbarkeit für Ihr Lokal?', ecco: 'Diese Angebote haben wir für Sie zusammengestellt.',
     pagato: 'Danke! Die Zahlung ist eingegangen: Ihr Angebot ist aktiv.', attiva: 'Angebot aktiv bis', no: 'Wir möchten nicht in den Führer aufgenommen werden',
     noFatto: 'In Ordnung: Wir schreiben Ihnen wegen des Führers nicht mehr.', errore: 'Etwas hat nicht funktioniert. Bitte versuchen Sie es gleich noch einmal.', attendi: 'Einen Moment…', nonValido: 'Ungültiger Link',
     offerte: {
@@ -50,11 +53,11 @@ const T: Record<Lingua, Record<string, any>> = {
     },
   },
   fr: {
-    nuovoTitolo: 'Inscrire votre restaurant', nuovoSotto: 'Restaurants, pizzerias et gelaterias italiens en Suisse', locale: 'Votre établissement', nomeLocale: 'Nom de l’établissement', tipo: 'Type d’établissement', tipi: ['Restaurant italien', 'Pizzeria', 'Gelateria'], via: 'Adresse', cap: 'NPA', citta: 'Localité', email: 'E-mail', sotto: 'Le guide des restaurants et pizzerias italiens en Suisse', vedi: 'Voir le guide', scheda: 'La fiche de votre établissement',
+    nuovoTitolo: 'Inscrire votre restaurant', nuovoSotto: 'Restaurants, pizzerias et gelaterias italiens en Suisse', locale: 'Votre établissement', nomeLocale: 'Nom de l’établissement', tipo: 'Type d’établissement', tipi: ['Restaurant italien', 'Pizzeria', 'Gelateria', 'Bar', 'Autre'], altroTipo: 'Quel type d’établissement ?', via: 'Adresse', cap: 'NPA', citta: 'Localité', email: 'E-mail', sotto: 'Le guide des restaurants et pizzerias italiens en Suisse', vedi: 'Voir le guide', scheda: 'La fiche de votre établissement',
     gratis: 'Inscription gratuite', referente: 'Personne de contact', telefono: 'Téléphone', sito: 'Site web', menu: 'Lien vers le menu',
     orari: 'Horaires d’ouverture', descrizione: 'Description de l’établissement', foto: 'Photos de l’établissement et des plats', aggiungi: 'Ajouter des photos', togli: 'Retirer',
     conferma: 'Confirmer l’inscription gratuite', salva: 'Enregistrer', mancano: 'Veuillez remplir tous les champs obligatoires.', obbligatorio: 'Champ obligatoire', dalSito: 'Remplir depuis le site', sitoTrovati: 'Données reprises : merci de les vérifier.', sitoNiente: 'Aucune donnée trouvée sur le site.', aggiorna: 'Mettre à jour la fiche', salvata: 'Merci ! La fiche est enregistrée : la rédaction la publie dans les prochains jours.',
-    visibilita: 'Plus de visibilité pour votre établissement', prenota: 'Réserver et payer', unaTantum: 'paiement unique, 12 mois', scelta: 'Recommandé', gratis100: '100% gratuit', gratisTitolo: 'L’inscription dans le guide est gratuite.', spunte: ['Aucun frais', 'Aucun abonnement', 'Aucun engagement'], facoltativo: 'Facultatif', domanda: 'Souhaitez-vous plus de visibilité pour votre établissement ?', ecco: 'Voici les offres que nous avons créées pour vous.',
+    visibilita: 'Plus de visibilité pour votre établissement', prenota: 'Réserver et payer', piuInfo: 'Plus d’infos', unaTantum: 'paiement unique, 12 mois', scelta: 'Recommandé', gratis100: '100% gratuit', gratisTitolo: 'L’inscription dans le guide est gratuite.', spunte: ['Aucun frais', 'Aucun abonnement', 'Aucun engagement'], facoltativo: 'Facultatif', domanda: 'Souhaitez-vous plus de visibilité pour votre établissement ?', ecco: 'Voici les offres que nous avons créées pour vous.',
     pagato: 'Merci ! Le paiement est arrivé : votre offre est active.', attiva: 'Offre active jusqu’au', no: 'Nous ne souhaitons pas figurer dans le guide',
     noFatto: 'D’accord : nous ne vous écrirons plus au sujet du guide.', errore: 'Une erreur s’est produite. Veuillez réessayer dans un instant.', attendi: 'Un instant…', nonValido: 'Lien non valide',
     offerte: {
@@ -64,11 +67,11 @@ const T: Record<Lingua, Record<string, any>> = {
     },
   },
   en: {
-    nuovoTitolo: 'Add your restaurant', nuovoSotto: 'Italian restaurants, pizzerias and gelaterias in Switzerland', locale: 'Your restaurant', nomeLocale: 'Restaurant name', tipo: 'Type', tipi: ['Italian restaurant', 'Pizzeria', 'Gelateria'], via: 'Address', cap: 'Postcode', citta: 'Town', email: 'Email', sotto: 'The guide to Italian restaurants and pizzerias in Switzerland', vedi: 'See the guide', scheda: 'Your restaurant’s profile',
+    nuovoTitolo: 'Add your restaurant', nuovoSotto: 'Italian restaurants, pizzerias and gelaterias in Switzerland', locale: 'Your restaurant', nomeLocale: 'Restaurant name', tipo: 'Type', tipi: ['Italian restaurant', 'Pizzeria', 'Gelateria', 'Bar', 'Other'], altroTipo: 'What kind of place?', via: 'Address', cap: 'Postcode', citta: 'Town', email: 'Email', sotto: 'The guide to Italian restaurants and pizzerias in Switzerland', vedi: 'See the guide', scheda: 'Your restaurant’s profile',
     gratis: 'Free listing', referente: 'Contact person', telefono: 'Phone', sito: 'Website', menu: 'Link to the menu',
     orari: 'Opening hours', descrizione: 'Description of the restaurant', foto: 'Photos of the restaurant and dishes', aggiungi: 'Add photos', togli: 'Remove',
     conferma: 'Confirm the free listing', salva: 'Save', mancano: 'Please fill in all required fields.', obbligatorio: 'Required field', dalSito: 'Fill in from the website', sitoTrovati: 'Details added: please check them.', sitoNiente: 'No details found on the website.', aggiorna: 'Update the profile', salvata: 'Thank you! The profile is saved: our editors will publish it in the coming days.',
-    visibilita: 'More visibility for your restaurant', prenota: 'Book and pay', unaTantum: 'one-off, 12 months', scelta: 'Recommended', gratis100: '100% free', gratisTitolo: 'Being listed in the guide is free.', spunte: ['No cost', 'No subscription', 'No commitment'], facoltativo: 'Optional', domanda: 'Would you like more visibility for your restaurant?', ecco: 'Here are the offers we have created for you.',
+    visibilita: 'More visibility for your restaurant', prenota: 'Book and pay', piuInfo: 'More info', unaTantum: 'one-off, 12 months', scelta: 'Recommended', gratis100: '100% free', gratisTitolo: 'Being listed in the guide is free.', spunte: ['No cost', 'No subscription', 'No commitment'], facoltativo: 'Optional', domanda: 'Would you like more visibility for your restaurant?', ecco: 'Here are the offers we have created for you.',
     pagato: 'Thank you! The payment has arrived: your offer is active.', attiva: 'Offer active until', no: 'We do not wish to be listed in the guide',
     noFatto: 'Understood: we will not write to you about the guide again.', errore: 'Something went wrong. Please try again shortly.', attendi: 'One moment…', nonValido: 'Invalid link',
     offerte: {
@@ -83,7 +86,8 @@ const chf = (c: number) => `CHF ${(c / 100).toLocaleString('de-CH')}.–`
 const data = (iso: string) => new Date(iso).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 const API = 'https://my.tuttoitalia.ch/api/pubblico/guida'
-const CATEGORIE = ['Ristorante italiano', 'Pizzeria', 'Gelateria']
+// Bar e «Altro» (scritto a mano) aggiunti il 10.12.2026 (Cirano). L'ultima voce dei tipi è sempre «Altro».
+const CATEGORIE = ['Ristorante italiano', 'Pizzeria', 'Gelateria', 'Bar']
 const OBBLIGATORI = ['referente', 'telefono', 'orari', 'descrizione'] as const
 
 export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
@@ -93,7 +97,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   const [pagamenti, setPagamenti] = useState(false)
   const [l, setL] = useState<Locale | null>(null)
   const [nuovo, setNuovo] = useState(false)
-  const [n, setN] = useState({ nome: '', tipo: 0, indirizzo: '', cap: '', citta: '', email: '' })
+  const [n, setN] = useState({ nome: '', tipo: 0, altro: '', indirizzo: '', cap: '', citta: '', email: '' })
   const [f, setF] = useState({ referente: '', telefono: '', sito: '', menu_url: '', orari: '', descrizione: '' })
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   // Campi obbligatori rimasti vuoti dopo Salva: bordo rosso e «Campo obbligatorio» sotto (soluzione A, Cirano 10.12.2026).
@@ -133,6 +137,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
     const vuoti: string[] = []
     if (nuovo) {
       for (const k of ['nome', 'indirizzo', 'cap', 'citta'] as const) if (!n[k].trim()) vuoti.push(k)
+      if (!CATEGORIE[n.tipo] && !n.altro.trim()) vuoti.push('altro')
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n.email.trim())) vuoti.push('email')
     }
     for (const k of OBBLIGATORI) if (!f[k].trim()) vuoti.push(k)
@@ -146,7 +151,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
     if (nuovo) {
       setOccupato('conferma'); setMsg(null)
       try {
-        const d = await invia({ azione: 'nuovo', ...n, categoria: CATEGORIE[n.tipo], ...f, lang })
+        const d = await invia({ azione: 'nuovo', ...n, categoria: CATEGORIE[n.tipo] || n.altro.trim(), ...f, lang })
         const x = await fetch(`${API}?t=${encodeURIComponent(d.token)}`).then(r => r.json())
         history.replaceState(null, '', `${location.pathname}?t=${encodeURIComponent(d.token)}`)
         setToken(d.token); setL(x.locale); setOfferte(x.offerte || []); setPagamenti(!!x.pagamenti); setNuovo(false)
@@ -206,7 +211,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   const avviso = (k: string) => errori.includes(k) && (
     <span style={S.obbligatorio}><span style={S.punto} aria-hidden="true">!</span>{t.obbligatorio}</span>
   )
-  const campoN = (k: 'nome' | 'indirizzo' | 'cap' | 'citta' | 'email', etichetta: string, tipo = 'text') => (
+  const campoN = (k: 'nome' | 'altro' | 'indirizzo' | 'cap' | 'citta' | 'email', etichetta: string, tipo = 'text') => (
     <label style={S.label}><span>{etichetta}<span style={{ color: ROSSO }} aria-hidden="true"> *</span></span>
       <input type={tipo} value={n[k]} required data-campo={k} aria-invalid={errori.includes(k)} onChange={e => { setN({ ...n, [k]: e.target.value }); togliErrore(k) }} style={stile(k)} />
       {avviso(k)}
@@ -242,6 +247,8 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
           {l && l.stato === 'pagato' && l.evidenza_fino && !msg && <p style={{ ...S.msg, ...S.ok }}>{t.attiva} {data(l.evidenza_fino)}</p>}
         </div>
 
+        {l && <div className="tv-vicini-posto"><GuidaVicini lang={lang} nome={l.nome} indirizzo={indirizzo} lat={l.lat} lon={l.lon} citta={l.citta} /></div>}
+
         <aside className="tv-gratis" style={S.nero}>
           <span style={S.pillola}>{t.gratis100}</span>
           <div style={S.neroTitolo}>{t.gratisTitolo}</div>
@@ -255,6 +262,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
               <label style={S.label}><span>{t.tipo}</span>
                 <select value={n.tipo} onChange={e => setN({ ...n, tipo: Number(e.target.value) })} style={S.input}>{t.tipi.map((x: string, i: number) => <option key={x} value={i}>{x}</option>)}</select>
               </label>
+              {!CATEGORIE[n.tipo] && campoN('altro', t.altroTipo)}
             </div>
             {campoN('indirizzo', t.via)}
             <div className="tv-due">{campoN('cap', t.cap)}{campoN('citta', t.citta)}</div>
@@ -306,9 +314,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
                   </div>
                   <div style={S.prezzoRiga}><span style={S.prezzo}>{chf(o.prezzo)}</span><span style={S.piccolo}>{t.unaTantum}</span></div>
                   <div style={S.voci}>{t.offerte[o.codice].voci.map((v: string) => <div key={v} style={S.spunta}>{spunta(ROSSO)}{v}</div>)}</div>
-                  <button onClick={() => paga(o.codice)} disabled={!!occupato} style={S.bottoneRosso}>
-                    {occupato === o.codice ? t.attendi : t.prenota}
-                  </button>
+                  <a href={`${OFFERTE[lang]}?t=${encodeURIComponent(token)}&o=${o.codice}`} style={{ ...S.bottoneRosso, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>{t.piuInfo}</a>
                 </div>
               ))}
             </div>
@@ -329,14 +335,15 @@ const CSS = `
 .tv-largo{max-width:1120px;margin:0 auto;padding:0 20px;box-sizing:border-box}
 .tv-griglia{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:56px;padding-top:44px;padding-bottom:56px;align-items:start}
 .tv-titolo{grid-column:1;grid-row:1}
-.tv-scheda{grid-column:1;grid-row:2}
-.tv-gratis{grid-column:2;grid-row:1 / span 2;position:sticky;top:20px}
+.tv-vicini-posto{grid-column:1;grid-row:2}
+.tv-scheda{grid-column:1;grid-row:3}
+.tv-gratis{grid-column:2;grid-row:1 / span 3;position:sticky;top:20px}
 .tv-due{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .tv-tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .tv-solo-stretto{display:none}
 @media(max-width:860px){
 .tv-griglia{grid-template-columns:1fr;padding-top:26px;padding-bottom:36px}
-.tv-titolo,.tv-scheda,.tv-gratis{grid-column:1;grid-row:auto;position:static}
+.tv-titolo,.tv-vicini-posto,.tv-scheda,.tv-gratis{grid-column:1;grid-row:auto;position:static}
 .tv-gratis{margin:4px 0 30px}
 .tv-due,.tv-tre{grid-template-columns:1fr}
 .tv-solo-largo{display:none}

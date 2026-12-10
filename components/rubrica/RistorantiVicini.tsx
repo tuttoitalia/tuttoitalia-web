@@ -11,11 +11,11 @@ import { usePosizioneLettore } from './posizione-lettore'
 // (posizione-lettore.ts) e «Cambia», poi il link alla guida completa (/rubrica/<slug>/guida).
 // Qui il permesso di posizione non si chiede all'apertura: si usa solo se c'e' gia' o se il
 // lettore tocca «Usa la mia posizione».
-const T: Record<Lang, { titolo: string; ristoranti: string; pizzerie: string; scopri: string }> = {
-  it: { titolo: 'Il meglio vicino a te', ristoranti: 'Ristoranti italiani', pizzerie: 'Pizzerie', scopri: 'Tutta la guida vicino a te' },
-  de: { titolo: 'Das Beste in deiner Nähe', ristoranti: 'Italienische Restaurants', pizzerie: 'Pizzerien', scopri: 'Der ganze Führer in deiner Nähe' },
-  fr: { titolo: 'Le meilleur près de toi', ristoranti: 'Restaurants italiens', pizzerie: 'Pizzerias', scopri: 'Tout le guide près de toi' },
-  en: { titolo: 'The best near you', ristoranti: 'Italian restaurants', pizzerie: 'Pizzerias', scopri: 'The whole guide near you' },
+const T: Record<Lang, { titolo: string; ristoranti: string; pizzerie: string; scopri: string; iscrivi: string; iscriviHref: string }> = {
+  it: { titolo: 'Il meglio vicino a te', ristoranti: 'Ristoranti italiani', pizzerie: 'Pizzerie', scopri: 'Tutta la guida vicino a te', iscrivi: 'Inserisci il tuo locale', iscriviHref: '/guida-ristoranti/iscrizione' },
+  de: { titolo: 'Das Beste in deiner Nähe', ristoranti: 'Italienische Restaurants', pizzerie: 'Pizzerien', scopri: 'Der ganze Führer in deiner Nähe', iscrivi: 'Ihr Lokal eintragen', iscriviHref: '/de/restaurantfuehrer/eintrag' },
+  fr: { titolo: 'Le meilleur près de toi', ristoranti: 'Restaurants italiens', pizzerie: 'Pizzerias', scopri: 'Tout le guide près de toi', iscrivi: 'Inscrire votre établissement', iscriviHref: '/fr/guide-restaurants/inscription' },
+  en: { titolo: 'The best near you', ristoranti: 'Italian restaurants', pizzerie: 'Pizzerias', scopri: 'The whole guide near you', iscrivi: 'Add your restaurant', iscriviHref: '/en/restaurant-guide/listing' },
 }
 
 function Lista({ titolo, locali }: { titolo: string; locali: LocaleVicino[] }) {
@@ -58,6 +58,10 @@ export default function RistorantiVicini({ lang, slug }: { lang: Lang; slug: str
         {t.scopri}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true" className="shrink-0"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
       </Link>
+      {/* Bottone rosso per l'iscrizione dei locali (Cirano, 10.12.2026), come nella guida. */}
+      <a href={t.iscriviHref} className="mt-4 flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-[#CE2B37] text-white font-bold text-[15px] no-underline hover:opacity-90">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{t.iscrivi}
+      </a>
     </section>
   )
 }
