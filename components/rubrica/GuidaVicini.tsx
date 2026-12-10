@@ -65,7 +65,7 @@ export default function GuidaVicini({ lang, nome, indirizzo, lat, lon, citta }: 
   if (!lista.length) return null
   const t = T[lang]
   return (
-    <section className="tv-vicini" style={{ background: '#fff', border: '1px solid #ece6da', borderRadius: 20, padding: '22px 22px 16px', marginBottom: 28 }}>
+    <section className="tv-vicini" style={{ color: '#1a1a1a', background: '#fff', border: '1px solid #ece6da', borderRadius: 20, padding: '22px 22px 16px', marginBottom: 28 }}>
       <h2 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 4px' }}>{t.titolo}</h2>
       {lista.map((x, i) => (
         <Scheda key={x.nome} nome={x.nome} indirizzo={`${x.indirizzo}, ${x.cap} ${x.localita}`} fonte={x.fonte} nota={(lang !== 'it' && x.note?.[lang]) || x.nota} foto={x.foto} ultima={i === lista.length - 1} />
