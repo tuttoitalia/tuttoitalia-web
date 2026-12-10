@@ -44,9 +44,12 @@ export const T: Record<Lang, Testi> = {
 export type LocaleVicino = Locale & { area: Citta; tipo: 'ristoranti' | 'pizzerie'; km?: number }
 export const TUTTI: LocaleVicino[] = DISPONIBILI.flatMap(c => (['ristoranti', 'pizzerie'] as const).flatMap(tipo =>
   (ELENCHI[c.k]?.[tipo] || []).map(l => ({ ...l, area: c.k, tipo }))))
+// Locali con l'offerta «In evidenza» pagata (guida-adesioni, 10.12.2026): in cima quando sono entro EVIDENZA_KM dal lettore
+export const EVIDENZA_KM = 25
+const primo = (l: LocaleVicino) => (l.evidenza && l.km! <= EVIDENZA_KM ? 0 : 1)
 export const piuVicini = (p: Coord, tipo?: LocaleVicino['tipo']): LocaleVicino[] =>
   TUTTI.filter(l => (!tipo || l.tipo === tipo) && Number.isFinite(l.lat) && Number.isFinite(l.lon))
-    .map(l => ({ ...l, km: distanzaKm(p, [l.lat!, l.lon!]) })).sort((a, b) => a.km! - b.km!)
+    .map(l => ({ ...l, km: distanzaKm(p, [l.lat!, l.lon!]) })).sort((a, b) => primo(a) - primo(b) || a.km! - b.km!)
 
 // Distanza per il lettore: «3 km», sotto 1 km «800 m» (in linea d'aria).
 export const distanza = (km: number) => (km < 1 ? `${Math.max(100, Math.round(km * 10) * 100)} m` : `${Math.round(km)} km`)
@@ -122,22 +125,26 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
   const [aperta, setAperta] = useState(false)
   const indirizzo = `${l.indirizzo}, ${l.cap} ${l.localita}`
   const mappa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, ${indirizzo}`)}`
-  const secondaria = /fonte secondaria/i.test(l.fonte)
+  const secondaria = !!l.scheda || /fonte secondaria/i.test(l.fonte)
   const link = 'border-b-[1.5px] border-[#E9C77B] pb-px font-sans text-[13px] font-semibold text-ink hover:border-primary hover:text-primary dark:hover:border-[#F3DCA4] dark:hover:text-[#F3DCA4]'
   const arco = 'block h-[104px] w-[84px] overflow-hidden rounded-b rounded-t-[42px] bg-[#EFE6D8] dark:bg-[#2b2926]'
   return (
     <article id={idLocale(l)} className="flex min-w-0 scroll-mt-28 gap-[14px] border-b border-line py-[13px]">
       <div className="flex min-w-0 flex-1 flex-col">
+        {l.evidenza && <span className="mb-1 self-start rounded-full bg-[#FDE2E4] px-2.5 py-0.5 font-sans text-[12px] font-bold text-[#B00020]">{SCHEDA[lang].evidenza}</span>}
         <h3 className="font-cooper text-[19px] font-semibold leading-[1.15] text-ink">{l.nome}{l.km != null && <span className="ml-2 whitespace-nowrap font-sans text-[13px] font-semibold tabular-nums text-primary dark:text-[#E9C77B]">{distanza(l.km)}</span>}</h3>
         <p className="mt-0.5 font-sans text-[13px] leading-[18px] text-corpo">{indirizzo}</p>
         <p className={`mt-[5px] font-sans text-[12.5px] font-medium leading-[1.35] ${secondaria ? 'text-corpo' : 'text-[#7A5A12] dark:text-[#E9C77B]'}`}>
-          {l.fonteUrl
+          {l.scheda ? SCHEDA[lang].fonte : l.fonteUrl
             ? <a href={l.fonteUrl} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">{l.fonte}</a>
             : l.fonte}
         </p>
         {notaLocale(l, lang) && <p className="mt-[5px] font-sans text-[14px] leading-[1.45] text-ink">{notaLocale(l, lang)}</p>}
+        {l.orari && <p className="mt-[5px] whitespace-pre-line font-sans text-[13px] leading-[1.4] text-corpo"><b className="text-ink">{SCHEDA[lang].orari}:</b> {l.orari}</p>}
         <div className="mt-[7px] flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
           {l.sito && <a href={l.sito} target="_blank" rel="noopener noreferrer" className={link}>{t.sito}</a>}
+          {l.menu && <a href={l.menu} target="_blank" rel="noopener noreferrer" className={link}>{SCHEDA[lang].menu}</a>}
+          {l.telefono && <a href={'tel:' + l.telefono.replace(/[^+0-9]/g, '')} className={link}>{l.telefono}</a>}
           <a href={mappa} target="_blank" rel="noopener noreferrer" className={link}>{t.mappa}</a>
           {/* Voti dei lettori: sondaggio e stelle dei membri (VotiGuida.tsx); fuori dalla guida non compare */}
           <div className="gg-voto"><VotiLocale chiave={chiaveGuida(l.area, l.nome)} nome={l.nome} lang={lang} /></div>
@@ -180,6 +187,12 @@ function SchedaLocale({ l, i, lang }: { l: LocaleVicino; i: number; lang: Lang }
       )}
     </article>
   )
+}
+const SCHEDA: Record<Lang, { evidenza: string; fonte: string; menu: string; orari: string }> = {
+  it: { evidenza: 'In evidenza', fonte: 'Scheda inviata dal locale', menu: 'Menù', orari: 'Orari' },
+  de: { evidenza: 'Hervorgehoben', fonte: 'Vom Lokal eingereichtes Profil', menu: 'Speisekarte', orari: 'Öffnungszeiten' },
+  fr: { evidenza: 'En vedette', fonte: 'Fiche envoyée par l’établissement', menu: 'Menu', orari: 'Horaires' },
+  en: { evidenza: 'Featured', fonte: 'Profile sent by the venue', menu: 'Menu', orari: 'Opening hours' },
 }
 const APRI_FOTO: Record<Lang, string> = { it: 'apri la foto', de: 'Foto öffnen', fr: 'ouvrir la photo', en: 'open the photo' }
 

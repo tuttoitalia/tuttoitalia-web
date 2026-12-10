@@ -23,15 +23,17 @@ export function fotoCitta(k?: Citta): string | undefined {
 }
 
 const elenco = (ls: Locale[], quanti = 4) => ls.slice(0, quanti).map(l => l.nome).join(', ')
+// Nomi per i testi: prima la selezione della redazione, poi le schede inviate dai locali; mai elenchi vuoti
+const nomi = (p: Locale[], r: Locale[]) => [elenco([...p.filter(l => !l.scheda), ...p.filter(l => l.scheda)], 3), elenco([...r.filter(l => !l.scheda), ...r.filter(l => l.scheda)], 3)].filter(Boolean).join(', ')
 
 export function descrizioneCitta(lang: Lang, k: Citta): string {
   const c = datiCitta(k), { ristoranti, pizzerie } = localiDi(k)
   const a = c.a[lang]
   const d: Record<Lang, string> = {
-    it: `I migliori ristoranti italiani e le migliori pizzerie ${a}: ${elenco(pizzerie, 3)}, ${elenco(ristoranti, 3)}. Selezione di tuttoItalia.ch da Gambero Rosso, 50 Top Pizza, Michelin e Gault&Millau, con indirizzo e mappa.`,
-    de: `Die besten italienischen Restaurants und Pizzerien ${a}: ${elenco(pizzerie, 3)}, ${elenco(ristoranti, 3)}. Auswahl von tuttoItalia.ch nach Gambero Rosso, 50 Top Pizza, Michelin und Gault&Millau, mit Adresse und Karte.`,
-    fr: `Les meilleurs restaurants italiens et pizzerias ${a} : ${elenco(pizzerie, 3)}, ${elenco(ristoranti, 3)}. Sélection de tuttoItalia.ch selon Gambero Rosso, 50 Top Pizza, Michelin et Gault&Millau, avec adresse et carte.`,
-    en: `The best Italian restaurants and pizzerias ${a}: ${elenco(pizzerie, 3)}, ${elenco(ristoranti, 3)}. Selected by tuttoItalia.ch from Gambero Rosso, 50 Top Pizza, Michelin and Gault&Millau, with address and map.`,
+    it: `I migliori ristoranti italiani e le migliori pizzerie ${a}: ${nomi(pizzerie, ristoranti)}. Selezione di tuttoItalia.ch da Gambero Rosso, 50 Top Pizza, Michelin e Gault&Millau, con indirizzo e mappa.`,
+    de: `Die besten italienischen Restaurants und Pizzerien ${a}: ${nomi(pizzerie, ristoranti)}. Auswahl von tuttoItalia.ch nach Gambero Rosso, 50 Top Pizza, Michelin und Gault&Millau, mit Adresse und Karte.`,
+    fr: `Les meilleurs restaurants italiens et pizzerias ${a} : ${nomi(pizzerie, ristoranti)}. Sélection de tuttoItalia.ch selon Gambero Rosso, 50 Top Pizza, Michelin et Gault&Millau, avec adresse et carte.`,
+    en: `The best Italian restaurants and pizzerias ${a}: ${nomi(pizzerie, ristoranti)}. Selected by tuttoItalia.ch from Gambero Rosso, 50 Top Pizza, Michelin and Gault&Millau, with address and map.`,
   }
   return d[lang]
 }
@@ -58,7 +60,9 @@ export function paroleChiave(lang: Lang, k?: Citta): string[] {
 // Domande frequenti delle pagine di una citta: visibili sulla pagina e uguali nel JSON-LD
 export function domandeCitta(lang: Lang, k: Citta): { d: string; r: string }[] {
   const c = datiCitta(k), a = c.a[lang], { ristoranti, pizzerie } = localiDi(k)
-  const conFonte = (ls: Locale[]) => ls.map(l => `${l.nome} (${l.indirizzo}, ${l.cap} ${l.localita}; ${fonte(l)})`).join('; ')
+  const conFonte = (ls: Locale[]) => [...ls.filter(l => !l.scheda), ...ls.filter(l => l.scheda)].slice(0, 12).map(l => `${l.nome} (${l.indirizzo}, ${l.cap} ${l.localita}${l.scheda ? '' : `; ${fonte(l)}`})`).join('; ')
+  const schede = [...ristoranti, ...pizzerie].some(l => l.scheda)
+  const ANCHE: Record<Lang, string> = { it: ' La guida accoglie anche le schede inviate dai locali, indicate come tali.', de: ' Der Führer nimmt auch Profile auf, die von den Lokalen eingereicht und als solche gekennzeichnet sind.', fr: ' Le guide accueille aussi les fiches envoyées par les établissements, signalées comme telles.', en: ' The guide also includes profiles sent in by the venues, marked as such.' }
   const q: Record<Lang, { d: string; r: string }[]> = {
     it: [
       { d: `Quali sono le migliori pizzerie ${a}?`, r: `Nella guida di tuttoItalia.ch: ${conFonte(pizzerie)}.` },
@@ -81,7 +85,7 @@ export function domandeCitta(lang: Lang, k: Citta): { d: string; r: string }[] {
       { d: 'How are the places chosen?', r: 'The tuttoItalia.ch editors only list places recommended by recognised guides: Gambero Rosso Top Italian Restaurants, 50 Top Pizza, the Michelin Guide and Gault&Millau. Each name shows its source. Where no major guide applies, the source is marked as secondary.' },
     ],
   }
-  return q[lang].filter((x, i) => i === 2 || (i === 0 ? pizzerie.length : ristoranti.length))
+  return q[lang].filter((x, i) => i === 2 || (i === 0 ? pizzerie.length : ristoranti.length)).map((x, i, tutte) => (schede && i === tutte.length - 1 ? { ...x, r: x.r + ANCHE[lang] } : x))
 }
 
 const TIPO: Record<Lang, { r: string; p: string }> = {
@@ -101,7 +105,7 @@ function ristorante(l: Locale, lang: Lang, pizzeria: boolean) {
     ...(l.sito ? { url: l.sito, sameAs: l.sito } : {}),
     ...(foto.length ? { image: foto } : {}),
     hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome}, ${l.indirizzo}, ${l.cap} ${l.localita}`)}`,
-    award: fonte(l),
+    ...(l.scheda ? {} : { award: fonte(l) }),
   }
 }
 

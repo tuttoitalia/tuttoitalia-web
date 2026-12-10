@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3005",
-    "build": "node scripts/genera-notte-css.mjs && node scripts/export-eventi.mjs && node scripts/traduci-eventi.mjs && node scripts/traduci-lavoro.mjs && node scripts/gallerie-gestionale.mjs && node scripts/export-concorsi.mjs && node scripts/traduci-concorsi.mjs && node scripts/aggiorna-hub.mjs && node scripts/build-traduzioni.mjs && node scripts/build-search-index.mjs && node scripts/link-brevi.mjs && node scripts/banner-riserva.mjs && next build && node scripts/lang-html.mjs && node scripts/llms-txt.mjs && node scripts/indexnow.mjs && node scripts/solo-cambiati.mjs",
+    "build": "node scripts/genera-notte-css.mjs && node scripts/export-eventi.mjs && node scripts/guida-adesioni.mjs && node scripts/traduci-eventi.mjs && node scripts/traduci-lavoro.mjs && node scripts/gallerie-gestionale.mjs && node scripts/export-concorsi.mjs && node scripts/traduci-concorsi.mjs && node scripts/aggiorna-hub.mjs && node scripts/build-traduzioni.mjs && node scripts/build-search-index.mjs && node scripts/link-brevi.mjs && node scripts/banner-riserva.mjs && next build && node scripts/lang-html.mjs && node scripts/llms-txt.mjs && node scripts/indexnow.mjs && node scripts/solo-cambiati.mjs",
     "start": "next start -p 3005",
     "export": "next build"
   },
