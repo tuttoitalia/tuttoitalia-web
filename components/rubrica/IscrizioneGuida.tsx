@@ -4,7 +4,7 @@
 // Dati e pagamenti: my.tuttoitalia.ch/api/pubblico/guida (token opaco nella query ?t=).
 // Bianco, nero e rosso tuttoItalia (scelta di Cirano, 10.12.2026). Testi in 4 lingue.
 import GuidaVicini from './GuidaVicini'
-import { PostInstagram, cifreGuida } from './OfferteGuida'
+import { PostInstagram, SchedaEvidenza, cifreGuida } from './OfferteGuida'
 const F = '/img/guida-offerte/'
 const OFFERTE: Record<'it' | 'de' | 'fr' | 'en', string> = { it: '/guida-ristoranti/offerte', de: '/de/restaurantfuehrer/angebote', fr: '/fr/guide-restaurants/offres', en: '/en/restaurant-guide/offers' }
 import { useEffect, useRef, useState } from 'react'
@@ -236,30 +236,46 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={colore} strokeWidth="3" aria-hidden="true" style={{ flex: 'none', marginTop: 3 }}><path d="M5 12l5 5 9-10" /></svg>
   )
 
+  const x = X[lang]
+  const check = (titolo: string, sotto?: string) => (
+    <div key={titolo} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <span aria-hidden="true" style={S.cerchio}>✓</span>
+      <div><div style={{ fontSize: 16, fontWeight: 700 }}>{titolo}</div>{sotto && <div style={{ fontSize: 14, color: GRIGIO }}>{sotto}</div>}</div>
+    </div>
+  )
+  const nomeLocale = l ? l.nome : t.locale
+
+  // Design 2 «Divisa con anteprima» scelto da Cirano il 10.12.2026: chiaro, fasce grigio caldo, foto vere e anteprime.
   return (
     <div style={S.pagina}>
       <style>{CSS}</style>
 
-      <div className="tv-largo tv-griglia">
-        <div className="tv-titolo">
-          <div style={S.sopra}><span style={S.pillola}>{t.gratis100}</span></div>
-          <div style={S.sopra}><a href={GUIDA[lang]} style={S.torna}>tuttoItalia <span style={{ color: ROSSO }}>in tavola</span></a></div>
+      <section className="tv-largo tv-hero">
+        <div>
+          <span style={S.pillola}>{t.gratis100}</span>
+          <div style={{ margin: '16px 0 4px' }}><a href={GUIDA[lang]} style={S.torna}>tuttoItalia <span style={{ color: ROSSO }}>in tavola</span></a></div>
           <h1 style={S.nome}>{l ? l.nome : t.nuovoTitolo}</h1>
           <p style={S.indirizzo}>{l ? [l.categoria, indirizzo].filter(Boolean).join(' · ') : t.nuovoSotto}</p>
           {msg && msg.t === t.pagato && <p style={{ ...S.msg, ...S.ok }}>{msg.t}</p>}
           {l && l.stato === 'pagato' && l.evidenza_fino && !msg && <p style={{ ...S.msg, ...S.ok }}>{t.attiva} {data(l.evidenza_fino)}</p>}
-          <div className="tv-collage"><img src={`${F}intro-folla.webp`} alt="" /><img src={`${F}volantini.webp`} alt="" /><img src={`${F}intro-team.webp`} alt="" /></div>
-          <div className="tv-cifre">{cifreGuida(lang).map(([c, x]) => <div key={x}><div style={S.cifra}>{c}</div><div style={S.cifraTesto}>{x}</div></div>)}</div>
+          <div style={{ display: 'grid', gap: 14 }}>{t.spunte.map((s: string, i: number) => check(s, x.spunteSotto[i]))}</div>
+          <a href="#tv-scheda" style={S.bottoneVerdeLink}>{x.completa}</a>
         </div>
+        <div className="tv-hero-foto">
+          <img src={`${F}intro-folla.webp`} alt="" />
+          <div className="tv-hero-ig"><PostInstagram lang={lang} nome={nomeLocale} citta={l?.citta || ''} foto={l?.foto?.[0]} /></div>
+        </div>
+      </section>
 
-        {l && <div className="tv-vicini-posto"><GuidaVicini lang={lang} nome={l.nome} indirizzo={indirizzo} lat={l.lat} lon={l.lon} citta={l.citta} /></div>}
+      <section style={S.caldo}>
+        <div className="tv-largo">
+          <div className="tv-cifre">{cifreGuida(lang).map(([c, d]) => <div key={d}><div style={S.cifra}>{c}</div><div style={S.cifraTesto}>{d}</div></div>)}</div>
+          {l && <div style={{ marginTop: 44 }}><GuidaVicini archi lang={lang} nome={l.nome} indirizzo={indirizzo} lat={l.lat} lon={l.lon} citta={l.citta} /></div>}
+        </div>
+      </section>
 
-        <aside className="tv-gratis" style={S.nero}>
-          <div style={S.neroTitolo}>{t.gratisTitolo}</div>
-          <div style={S.spunte}>{t.spunte.map((s: string) => <div key={s} style={S.spunta}>{spunta('#ff6b75')}{s}</div>)}</div>
-        </aside>
-
-        <form id="tv-scheda" onSubmit={conferma} noValidate className="tv-scheda" style={S.form}>
+      <div className="tv-largo tv-modulo">
+        <form id="tv-scheda" onSubmit={conferma} noValidate style={S.form}>
           {nuovo && <>
             <h2 style={S.h2}>{t.locale}</h2>
             <div className="tv-due">{campoN('nome', t.nomeLocale)}
@@ -301,22 +317,27 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
           </button>
           {msg && <p role="status" style={{ ...S.msg, ...(msg.ok ? S.ok : S.ko), margin: 0 }}>{msg.t}</p>}
         </form>
+        <div className="tv-fotocard">
+          <img src={`${F}intro-team.webp`} alt="" />
+          <span>{x.team}</span>
+        </div>
       </div>
 
-      {/* Fascia «Mehr Sichtbarkeit» della versione 1 (Cirano, 10.12.2026): foto vere, anteprima Instagram e bottone verso «Mehr Infos». */}
       {(nuovo || (pagamenti && l)) && (
-        <section id="angebote" style={S.fascia}>
+        <section id="angebote" style={S.caldo}>
           <div className="tv-largo tv-fascia">
             <div>
               <div style={S.facoltativo}>{t.facoltativo}</div>
-              <h2 style={S.domanda}>{t.domanda}</h2>
-              <p style={S.ecco}>{t.canali}</p>
-              <div className="tv-foto2"><img src={`${F}volantini.webp`} alt="" /><img src={`${F}intro-team.webp`} alt="" /></div>
+              <h2 style={S.domanda}>{l ? x.vis(l.nome) : t.domanda}</h2>
+              <div style={{ display: 'grid', gap: 14, margin: '6px 0 26px' }}>{x.vantaggi.map(([a, b]: string[]) => check(a, b))}</div>
               {l
-                ? <a href={`${OFFERTE[lang]}?t=${encodeURIComponent(token)}`} style={S.bottoneRosso}>{t.piuInfo}</a>
-                : <a href="#tv-scheda" style={S.bottoneRosso}>{t.nuovoTitolo}</a>}
+                ? <a href={`${OFFERTE[lang]}?t=${encodeURIComponent(token)}`} style={{ ...S.bottoneRosso, maxWidth: 320 }}>{t.piuInfo}</a>
+                : <a href="#tv-scheda" style={{ ...S.bottoneRosso, maxWidth: 320 }}>{t.nuovoTitolo}</a>}
             </div>
-            <PostInstagram lang={lang} nome={l ? l.nome : t.locale} citta={l?.citta || ''} foto={l?.foto?.[0]} />
+            <div className="tv-anteprime">
+              <PostInstagram lang={lang} nome={nomeLocale} citta={l?.citta || ''} foto={l?.foto?.[0]} />
+              <div className="tv-ant-scheda"><SchedaEvidenza lang={lang} nome={nomeLocale} indirizzo={l ? indirizzo : ''} citta={l?.citta || ''} foto={l?.foto?.[0]} /></div>
+            </div>
           </div>
         </section>
       )}
@@ -328,50 +349,80 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   )
 }
 
-// Design scelto da Cirano il 10.12.2026: riquadro nero «100% gratuito» in alto, offerte su fascia nera con bottoni rossi.
-const NERO = '#111111', ROSSO = '#CE2B37', LINEA = '#d6d6d6', GRIGIO = '#555555'
+// Testi del design 2 (10.12.2026).
+const X: Record<Lingua, { spunteSotto: string[]; completa: string; team: string; vis: (n: string) => string; vantaggi: string[][] }> = {
+  it: {
+    spunteSotto: ['L’inserimento nella guida è gratuito', 'Non pagate nulla, né ora né dopo', 'Potete togliere la scheda quando volete'],
+    completa: 'Completa la scheda', team: 'Il nostro team distribuisce tuttoItalia agli eventi in tutta la Svizzera.', vis: n => `Più visibilità per ${n}?`,
+    vantaggi: [['In cima alla guida della vostra città', '12 mesi, con etichetta e foto grandi'], ['Post su Facebook e Instagram', 'Da tuttoItalia, per la nostra community'], ['Segnalazione nella newsletter', 'Direttamente nella casella dei nostri lettori']],
+  },
+  de: {
+    spunteSotto: ['Der Eintrag im Führer ist kostenlos', 'Sie zahlen nichts, weder jetzt noch später', 'Sie können den Eintrag jederzeit entfernen'],
+    completa: 'Profil ergänzen', team: 'Unser Team verteilt tuttoItalia an Events in der ganzen Schweiz.', vis: n => `Mehr Sichtbarkeit für ${n}?`,
+    vantaggi: [['Zuoberst im Führer Ihrer Stadt', '12 Monate, mit Label und grossen Fotos'], ['Post auf Facebook und Instagram', 'Von tuttoItalia, für unsere Community'], ['Hinweis in unserem Newsletter', 'Direkt in die Mailbox unserer Leser']],
+  },
+  fr: {
+    spunteSotto: ['L’inscription dans le guide est gratuite', 'Vous ne payez rien, ni maintenant ni plus tard', 'Vous pouvez retirer votre fiche à tout moment'],
+    completa: 'Compléter la fiche', team: 'Notre équipe distribue tuttoItalia lors d’événements dans toute la Suisse.', vis: n => `Plus de visibilité pour ${n} ?`,
+    vantaggi: [['En tête du guide de votre ville', '12 mois, avec étiquette et grandes photos'], ['Publication sur Facebook et Instagram', 'Par tuttoItalia, pour notre communauté'], ['Mention dans notre newsletter', 'Directement dans la boîte de nos lecteurs']],
+  },
+  en: {
+    spunteSotto: ['Being listed in the guide is free', 'You pay nothing, now or later', 'You can remove your listing at any time'],
+    completa: 'Complete your profile', team: 'Our team hands out tuttoItalia at events all over Switzerland.', vis: n => `More visibility for ${n}?`,
+    vantaggi: [['At the top of your city’s guide', '12 months, with label and large photos'], ['Post on Facebook and Instagram', 'By tuttoItalia, for our community'], ['Mention in our newsletter', 'Straight to our readers’ inbox']],
+  },
+}
+
+const NERO = '#111111', ROSSO = '#CE2B37', LINEA = '#d6d6d6', GRIGIO = '#555555', CALDO = '#f6f4f0'
 const CSS = `
-.tv-largo{max-width:1120px;margin:0 auto;padding:0 20px;box-sizing:border-box}
-.tv-griglia{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:56px;padding-top:44px;padding-bottom:56px;align-items:start}
-.tv-titolo{grid-column:1;grid-row:1}
-.tv-vicini-posto{grid-column:1;grid-row:2}
-.tv-scheda{grid-column:1;grid-row:3}
-.tv-gratis{grid-column:2;grid-row:1 / span 3;position:sticky;top:20px}
+.tv-largo{max-width:1160px;margin:0 auto;padding:0 20px;box-sizing:border-box}
+.tv-hero{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding-top:48px;padding-bottom:52px}
+.tv-hero-foto{position:relative;min-height:480px}
+.tv-hero-foto>img{position:absolute;right:0;top:0;width:86%;height:410px;object-fit:cover;border-radius:24px;display:block}
+.tv-hero-ig{position:absolute;left:0;top:120px}
+.tv-cifre{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tv-cifre>div{background:#fff;border-radius:16px;padding:16px 8px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.tv-archi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tv-modulo{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:44px;padding-top:52px;padding-bottom:60px;align-items:start}
+.tv-fotocard{position:sticky;top:90px;border-radius:20px;overflow:hidden;height:420px}
+.tv-fotocard img{width:100%;height:100%;object-fit:cover;display:block}
+.tv-fotocard:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0) 55%)}
+.tv-fotocard span{position:absolute;left:20px;right:20px;bottom:18px;z-index:1;color:#fff;font-size:20px;font-weight:700;line-height:26px}
 .tv-due{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.tv-tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.tv-solo-stretto{display:none}
-.tv-collage{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:150px 150px;gap:8px}
-.tv-collage img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
-.tv-collage img:first-child{grid-row:span 2}
-.tv-cifre{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 30px}
-.tv-cifre>div{background:#1c1c1c;border-radius:14px;padding:14px 8px;text-align:center}
-.tv-fascia{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:center}
-.tv-foto2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
-.tv-foto2 img{width:100%;height:190px;object-fit:cover;border-radius:14px;display:block}
+.tv-fascia{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.tv-anteprime{position:relative;min-height:450px}
+.tv-anteprime>div:first-child{position:absolute;left:20px;top:0;margin:0}
+.tv-ant-scheda{position:absolute;left:250px;top:70px;width:270px}
 @media(max-width:860px){
-.tv-griglia{grid-template-columns:1fr;padding-top:26px;padding-bottom:36px}
-.tv-titolo,.tv-vicini-posto,.tv-scheda,.tv-gratis{grid-column:1;grid-row:auto;position:static}
-.tv-gratis{margin:4px 0 30px}
-.tv-due,.tv-tre,.tv-fascia{grid-template-columns:1fr}
-.tv-collage{grid-template-rows:110px 110px}
-.tv-foto2 img{height:120px}
-.tv-solo-largo{display:none}
-.tv-solo-stretto{display:block}
+.tv-hero{grid-template-columns:1fr;gap:30px;padding-top:28px;padding-bottom:36px}
+.tv-hero-foto{min-height:0}
+.tv-hero-foto>img{position:static;width:100%;height:240px}
+.tv-hero-ig{position:static;margin-top:-70px;display:flex;justify-content:center}
+.tv-archi{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv-modulo{grid-template-columns:1fr;padding-top:32px;padding-bottom:40px}
+.tv-fotocard{position:relative;top:0;height:260px}
+.tv-due,.tv-fascia{grid-template-columns:1fr}
+.tv-anteprime{min-height:0}
+.tv-anteprime>div:first-child{position:static}
+.tv-ant-scheda{display:none}
 }
 input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid ${ROSSO};outline-offset:2px}
 `
 const S: Record<string, React.CSSProperties> = {
-  pagina: { color: '#fff', background: '#0c0c0c', fontSize: 16, lineHeight: 1.5 },
+  pagina: { color: '#1a1a1a', background: '#fff', fontSize: 16, lineHeight: 1.5 },
+  caldo: { background: CALDO, padding: '48px 0 56px', scrollMarginTop: 80 },
+  cerchio: { flex: 'none', width: 30, height: 30, borderRadius: '50%', background: '#FFECEE', color: ROSSO, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 },
+  bottoneVerdeLink: { marginTop: 26, display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 28px', borderRadius: 12, background: '#0B5132', color: '#fff', fontWeight: 700, fontSize: 16, textDecoration: 'none' },
   vuoto: { minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   sopra: { marginBottom: 10 },
-  torna: { fontSize: 15, fontWeight: 800, color: '#fff', textDecoration: 'none' },
+  torna: { fontSize: 15, fontWeight: 800, color: '#1a1a1a', textDecoration: 'none' },
   cifra: { fontSize: 28, fontWeight: 800, color: ROSSO, lineHeight: 1.2 },
-  cifraTesto: { fontSize: 13, lineHeight: '17px', color: '#bbb' },
+  cifraTesto: { fontSize: 13, lineHeight: '17px', color: GRIGIO },
   riga: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, paddingBottom: 16 },
   marchio: { fontSize: 18, fontWeight: 800, color: '#1a1a1a', textDecoration: 'none', letterSpacing: -0.2 },
   lingue: { display: 'flex', gap: 4 },
   nome: { fontSize: 'clamp(30px, 4.5vw, 44px)', lineHeight: 1.12, margin: 0, fontWeight: 800, letterSpacing: -0.8 },
-  indirizzo: { margin: '8px 0 22px', color: '#bbb', fontSize: 16 },
+  indirizzo: { margin: '8px 0 26px', color: GRIGIO, fontSize: 16 },
   msg: { borderRadius: 12, padding: '12px 16px', fontWeight: 600, margin: '0 0 20px' },
   ok: { background: '#e7f4ea', color: '#14532d', border: '1px solid #b7dfc1' },
   ko: { background: '#fdecea', color: '#8a1c12', border: '1px solid #f3c2bc' },
@@ -396,7 +447,7 @@ const S: Record<string, React.CSSProperties> = {
   bottoneVerde: { marginTop: 8, width: '100%', minHeight: 56, borderRadius: 12, border: 0, background: '#0B5132', color: '#fff', fontWeight: 700, fontSize: 17, fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 },
   bottoneNero: { marginTop: 6, width: '100%', minHeight: 54, borderRadius: 12, border: 0, background: '#1a1a1a', color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
   fascia: { background: '#000', borderTop: '1px solid #222', color: '#fff', padding: '56px 0 64px', scrollMarginTop: 0 },
-  facoltativo: { fontSize: 12, fontWeight: 700, letterSpacing: 1.2, textTransform: 'uppercase', color: '#ff6b75' },
+  facoltativo: { fontSize: 13, fontWeight: 700, letterSpacing: 1.5, textTransform: 'uppercase', color: ROSSO },
   domanda: { margin: '10px 0 8px', fontSize: 'clamp(26px, 3.6vw, 36px)', lineHeight: 1.18, fontWeight: 800 },
   ecco: { margin: '0 0 30px', fontSize: 18, color: '#cfcfcf' },
   offerta: { background: '#fff', color: '#1a1a1a', borderRadius: 18, padding: '26px 24px', display: 'flex', flexDirection: 'column', border: '3px solid #fff' },
@@ -409,6 +460,6 @@ const S: Record<string, React.CSSProperties> = {
   piccolo: { fontSize: 14, color: GRIGIO },
   voci: { margin: '16px 0 22px', display: 'grid', gap: 10, fontSize: 16, lineHeight: 1.4, flexGrow: 1, alignContent: 'start' },
   bottoneRosso: { display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxSizing: 'border-box', width: '100%', minHeight: 52, borderRadius: 12, border: 0, background: ROSSO, color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
-  no: { background: 'none', border: 0, color: '#aaa', textDecoration: 'underline', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer', minHeight: 44, padding: 0 },
-  piede: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', fontSize: 14, color: '#aaa', paddingTop: 24, paddingBottom: 32 },
+  no: { background: 'none', border: 0, color: GRIGIO, textDecoration: 'underline', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer', minHeight: 44, padding: 0 },
+  piede: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', fontSize: 14, color: GRIGIO, paddingTop: 24, paddingBottom: 32 },
 }

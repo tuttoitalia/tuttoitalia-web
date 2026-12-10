@@ -60,10 +60,34 @@ function Scheda({ nome, indirizzo, fonte, nota, foto, lettera, ultima }: { nome:
   )
 }
 
-export default function GuidaVicini({ lang, nome, indirizzo, lat, lon, citta }: { lang: Lingua; nome: string; indirizzo: string; lat?: number | null; lon?: number | null; citta?: string | null }) {
+// Archi in fila (pagina di iscrizione, design 2 scelto da Cirano il 10.12.2026): tre locali vicini e l'arco tratteggiato.
+const QUI: Record<Lingua, string> = { it: 'Il vostro locale qui', de: 'Ihr Lokal hier', fr: 'Votre établissement ici', en: 'Your restaurant here' }
+function Archi({ lang, nome, lista }: { lang: Lingua; nome: string; lista: LocaleGuida[] }) {
+  return (
+    <section className="tv-vicini" style={{ color: '#1a1a1a' }}>
+      <h2 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 18px' }}>{T[lang].titolo}</h2>
+      <div className="tv-archi">
+        {lista.map(x => (
+          <div key={x.nome} style={{ textAlign: 'center', minWidth: 0 }}>
+            <img src={x.foto} alt="" style={{ width: '100%', aspectRatio: '4 / 5', objectFit: 'cover', borderRadius: '999px 999px 14px 14px', display: 'block' }} />
+            <div className="font-cooper" style={{ fontSize: 17, fontWeight: 700, marginTop: 10, lineHeight: 1.2 }}>{x.nome}</div>
+            <div style={{ fontSize: 13, color: '#555' }}>{x.localita}</div>
+          </div>
+        ))}
+        <div style={{ textAlign: 'center', minWidth: 0 }}>
+          <div style={{ width: '100%', aspectRatio: '4 / 5', border: `2px dashed ${ROSSO}`, borderRadius: '999px 999px 14px 14px', background: '#fff7f7', color: ROSSO, fontWeight: 800, fontSize: 16, lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 12px', boxSizing: 'border-box' }}>{QUI[lang]}</div>
+          <div className="font-cooper" style={{ fontSize: 17, fontWeight: 700, marginTop: 10, lineHeight: 1.2, color: ROSSO }}>{nome}</div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function GuidaVicini({ lang, nome, indirizzo, lat, lon, citta, archi }: { lang: Lingua; nome: string; indirizzo: string; lat?: number | null; lon?: number | null; citta?: string | null; archi?: boolean }) {
   const lista = vicini(lat, lon, citta)
   if (!lista.length) return null
   const t = T[lang]
+  if (archi) return <Archi lang={lang} nome={nome} lista={lista} />
   return (
     <section className="tv-vicini" style={{ color: '#1a1a1a', background: '#fff', border: '1px solid #ece6da', borderRadius: 20, padding: '22px 22px 16px', marginBottom: 28 }}>
       <h2 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 4px' }}>{t.titolo}</h2>

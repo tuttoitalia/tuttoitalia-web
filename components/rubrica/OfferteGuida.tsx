@@ -90,6 +90,22 @@ export function PostInstagram({ lang, nome, citta, foto }: { lang: Lingua; nome:
   )
 }
 
+// Anteprima della scheda «In evidenza» nella guida, usata anche nella pagina di iscrizione (10.12.2026).
+export function SchedaEvidenza({ lang, nome, indirizzo, citta, foto }: { lang: Lingua; nome: string; indirizzo: string; citta: string; foto?: string }) {
+  const t = T[lang]
+  return (
+    <div style={{ background: '#fff', border: `2px solid ${ORO}`, borderRadius: 16, padding: 14, color: '#1a1a1a', boxShadow: '0 10px 28px rgba(0,0,0,.14)' }}>
+      <span style={{ display: 'inline-block', background: ORO, color: '#fff', fontSize: 11, fontWeight: 700, letterSpacing: 1, padding: '3px 10px', borderRadius: 999, marginBottom: 8 }}>{t.evid}</span>
+      {foto
+        ? <img src={foto} alt="" style={{ width: '100%', height: 150, objectFit: 'cover', borderRadius: 12, display: 'block' }} />
+        : <div aria-hidden="true" className="font-cooper" style={{ height: 150, borderRadius: 12, background: '#efe6d6', color: '#8a6a1f', fontSize: 48, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{(nome.trim()[0] || '?').toUpperCase()}</div>}
+      <div className="font-cooper" style={{ fontSize: 19, fontWeight: 700, marginTop: 10, lineHeight: 1.2 }}>{nome}</div>
+      {indirizzo && <div style={{ fontSize: 13, color: '#555' }}>{indirizzo}</div>}
+      {citta && <div style={{ fontSize: 13, color: '#8a6a1f', marginTop: 2 }}>{t.inCima(citta)}</div>}
+    </div>
+  )
+}
+
 export const cifreGuida = (lang: Lingua): string[][] => T[lang].cifre
 
 const chf = (c: number) => `CHF ${(c / 100).toLocaleString('de-CH')}.–`
@@ -128,117 +144,101 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
     } catch { setErrore(t.errore); setOccupato(null) }
   }
 
-  if (!caricata) return <div style={{ minHeight: '60vh', background: '#0c0c0c' }} aria-busy="true" />
+  if (!caricata) return <div style={{ minHeight: '60vh' }} aria-busy="true" />
   if (!l || !pagamenti) return <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><h1 style={{ fontSize: 22 }}>{t.nonValido}</h1></div>
 
   const nome = l.nome
   const citta = l.citta || ''
   const foto = l.foto?.[0]
   const indirizzo = [l.indirizzo, [l.cap, l.citta].filter(Boolean).join(' ')].filter(Boolean).join(', ')
-  const quadro = (h: number, raggio: string) => foto
-    ? <img src={foto} alt="" style={{ width: '100%', height: h, objectFit: 'cover', borderRadius: raggio, display: 'block' }} />
-    : <div aria-hidden="true" className="font-cooper" style={{ width: '100%', height: h, borderRadius: raggio, background: '#efe6d6', color: '#8a6a1f', fontSize: 54, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{(nome.trim()[0] || '?').toUpperCase()}</div>
+  const v = V[lang]
+  const check = (titolo: string, sotto: string) => (
+    <div key={titolo} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+      <span aria-hidden="true" style={{ flex: 'none', width: 30, height: 30, borderRadius: '50%', background: '#FFECEE', color: R, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>✓</span>
+      <div><div style={{ fontSize: 16, fontWeight: 700 }}>{titolo}</div><div style={{ fontSize: 14, color: '#555' }}>{sotto}</div></div>
+    </div>
+  )
 
-  const scheda = (
-    <div style={{ background: '#fff', border: `2px solid ${ORO}`, borderRadius: 16, padding: 16, color: '#1a1a1a', maxWidth: 420 }}>
-      <span style={{ display: 'inline-block', background: ORO, color: '#fff', fontSize: 11, fontWeight: 700, letterSpacing: 1, padding: '3px 10px', borderRadius: 999, marginBottom: 10 }}>{t.evid}</span>
-      {quadro(180, '12px')}
-      <div className="font-cooper" style={{ fontSize: 20, fontWeight: 700, marginTop: 10 }}>{nome}</div>
-      <div style={{ fontSize: 13, color: '#555' }}>{indirizzo}</div>
-      <div style={{ fontSize: 13, color: '#8a6a1f', marginTop: 2 }}>{t.inCima(citta)}</div>
-    </div>
-  )
-  const instagram = <PostInstagram lang={lang} nome={nome} citta={citta} foto={foto} />
-  const newsletter = (
-    <div style={{ background: '#fff', borderRadius: 14, overflow: 'hidden', color: '#1a1a1a', maxWidth: 420 }}>
-      <div style={{ background: '#f4f4f2', padding: '8px 14px', fontSize: 12, color: '#666' }}>{t.nl}</div>
-      <div style={{ padding: 14 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: R }}>{t.nuovo}</div>
-        <div style={{ display: 'flex', gap: 12, marginTop: 8, alignItems: 'center' }}>
-          <div style={{ width: 64, flex: 'none' }}>{quadro(64, '10px')}</div>
-          <div><div className="font-cooper" style={{ fontSize: 16, fontWeight: 700 }}>{nome}</div><div style={{ fontSize: 12, color: '#555' }}>{[citta, l.categoria].filter(Boolean).join(' · ')}</div></div>
-        </div>
-      </div>
-    </div>
-  )
-  const articolo = (
-    <div style={{ background: '#fff', borderRadius: 14, overflow: 'hidden', color: '#1a1a1a', maxWidth: 420 }}>
-      {quadro(150, '0')}
-      <div style={{ padding: '12px 14px 14px' }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, color: R }}>{t.gastro}</div>
-        <div className="font-cooper" style={{ fontSize: 18, lineHeight: '23px', fontWeight: 700, marginTop: 4 }}>{t.art(nome)}</div>
-        <div style={{ display: 'flex', gap: 6, marginTop: 10 }}>{['IT', 'DE', 'FR', 'EN'].map(x => <span key={x} style={{ fontSize: 11, fontWeight: 700, border: '1px solid #ccc', borderRadius: 6, padding: '1px 6px' }}>{x}</span>)}</div>
-      </div>
-    </div>
-  )
-  const vantaggi: [string, string, React.ReactNode][] = [['01', t.v1, scheda], ['02', t.v2, instagram], ['03', t.v3, newsletter], ['04', t.v4, articolo]]
-
+  // Design B «Foto grande e tre pacchetti» scelto da Cirano il 10.12.2026: chiaro, foto vera in apertura, anteprime, pacchetti bianchi.
   return (
-    <div style={{ background: '#0c0c0c', color: '#fff' }}>
+    <div style={{ background: '#fff', color: '#1a1a1a' }}>
       <style>{CSS}</style>
-      <div className="og-largo" style={{ paddingTop: 40 }}>
-        <a href={`${ISCRIZIONE[lang]}?t=${encodeURIComponent(token)}`} style={{ color: '#bbb', fontSize: 14, textDecoration: 'none' }}>← {t.torna}</a>
-        <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.5, color: R, marginTop: 18, textTransform: 'uppercase' }}>{t.sopra}</div>
-        <h1 style={{ fontSize: 'clamp(30px,5vw,48px)', lineHeight: 1.12, fontWeight: 800, margin: '10px 0 0', maxWidth: 760 }}>{t.titolo}</h1>
-        <div className="og-collage">
-          <img src={`${F}intro-folla.webp`} alt="" />
-          <img src={`${F}volantini.webp`} alt="" />
-          <img src={`${F}intro-team.webp`} alt="" />
+      <section className="og-hero" style={{ backgroundImage: `url(${F}intro-folla.webp)` }}>
+        <div className="og-largo og-hero-testo">
+          <a href={`${ISCRIZIONE[lang]}?t=${encodeURIComponent(token)}`} style={{ color: '#fff', fontSize: 14, textDecoration: 'none', opacity: 0.9 }}>← {t.torna}</a>
+          <div style={{ marginTop: 18 }}><span style={{ display: 'inline-block', background: R, color: '#fff', fontSize: 12, fontWeight: 800, letterSpacing: 1.2, padding: '6px 13px', borderRadius: 999, textTransform: 'uppercase' }}>{t.sopra}</span></div>
+          <h1 style={{ fontSize: 'clamp(30px,4.6vw,48px)', lineHeight: 1.12, fontWeight: 800, margin: '14px 0 0', maxWidth: 640, color: '#fff' }}>{t.titolo}</h1>
         </div>
-        <div className="og-cifre">{t.cifre.map(([n, x]: string[]) => <div key={x}><div style={{ fontSize: 30, fontWeight: 800, color: R }}>{n}</div><div style={{ fontSize: 13, lineHeight: '17px', color: '#bbb' }}>{x}</div></div>)}</div>
+      </section>
 
-        <div className="og-vantaggi">
-          {vantaggi.map(([n, titolo, vista]) => (
-            <section key={n}>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 16 }}><span style={{ fontSize: 15, fontWeight: 800, color: R }}>{n}</span><h2 style={{ fontSize: 24, fontWeight: 800, margin: 0 }}>{titolo}</h2></div>
-              {vista}
-            </section>
-          ))}
-        </div>
-
-        <div className="og-stand" style={{ backgroundImage: `url(${F}stand-fiera.webp)` }}><span>{t.stand}</span></div>
-
-        <section id="angebote" style={{ padding: '44px 0 56px' }}>
-          <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 22px' }}>{t.prenota}</h2>
-          <div className="og-tre">
-            {offerte.map(o => {
-              const top = o.codice === 'social'
-              return (
-                <div key={o.codice} style={{ background: '#1c1c1c', border: top ? `2px solid ${R}` : '1px solid #333', borderRadius: 18, padding: 22, position: 'relative', display: 'flex', flexDirection: 'column' }}>
-                  {top && <span style={{ position: 'absolute', top: -12, right: 16, background: R, color: '#fff', fontSize: 11, fontWeight: 700, letterSpacing: 1, padding: '4px 10px', borderRadius: 999 }}>{t.consigliata}</span>}
-                  <div style={{ fontSize: 17, fontWeight: 700 }}>{t.offerte[o.codice].nome}</div>
-                  <div style={{ fontSize: 34, fontWeight: 800, margin: '6px 0 2px' }}>{chf(o.prezzo)}</div>
-                  <div style={{ fontSize: 13, color: '#aaa', marginBottom: 14 }}>{t.unaTantum}</div>
-                  <div style={{ flex: 1 }}>{t.offerte[o.codice].voci.map((v: string) => <div key={v} style={{ display: 'flex', gap: 8, fontSize: 15, lineHeight: '21px', marginBottom: 8 }}><span style={{ color: R, fontWeight: 700 }}>✓</span><span>{v}</span></div>)}</div>
-                  <button onClick={() => paga(o.codice)} disabled={!!occupato || l.stato === 'pagato'} style={{ marginTop: 14, minHeight: 52, border: 0, borderRadius: 12, background: R, color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' }}>
-                    {occupato === o.codice ? t.attendi : t.scegli}
-                  </button>
-                </div>
-              )
-            })}
+      <section style={{ background: CALDO, paddingBottom: 56 }}>
+        <div className="og-largo">
+          <div className="og-cifre">{t.cifre.map(([n, x]: string[]) => <div key={x}><div style={{ fontSize: 32, fontWeight: 800, color: R }}>{n}</div><div style={{ fontSize: 13, lineHeight: '17px', color: '#555' }}>{x}</div></div>)}</div>
+          <div className="og-due">
+            <div className="og-anteprime">
+              <PostInstagram lang={lang} nome={nome} citta={citta} foto={foto} />
+              <div className="og-ant-scheda"><SchedaEvidenza lang={lang} nome={nome} indirizzo={indirizzo} citta={citta} foto={foto} /></div>
+            </div>
+            <div>
+              <h2 style={{ fontSize: 30, lineHeight: 1.2, fontWeight: 800, margin: '0 0 22px' }}>{v.cosi(nome)}</h2>
+              <div style={{ display: 'grid', gap: 14 }}>{v.vantaggi.map(([a, b]) => check(a, b))}</div>
+            </div>
           </div>
-          {errore && <p role="status" style={{ marginTop: 16, color: '#ff8a92' }}>{errore}</p>}
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <section id="angebote" className="og-largo" style={{ paddingTop: 52, paddingBottom: 64, scrollMarginTop: 80 }}>
+        <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 24px' }}>{t.prenota}</h2>
+        <div className="og-tre">
+          {offerte.map(o => {
+            const top = o.codice === 'social'
+            return (
+              <div key={o.codice} style={{ background: '#fff', border: top ? `2px solid ${R}` : '1px solid #e5e5e5', borderRadius: 18, padding: 22, position: 'relative', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 30px rgba(0,0,0,.06)' }}>
+                {top && <span style={{ position: 'absolute', top: -12, right: 16, background: R, color: '#fff', fontSize: 11, fontWeight: 700, letterSpacing: 1, padding: '4px 10px', borderRadius: 999 }}>{t.consigliata}</span>}
+                <div style={{ fontSize: 17, fontWeight: 700 }}>{t.offerte[o.codice].nome}</div>
+                <div style={{ fontSize: 34, fontWeight: 800, margin: '6px 0 2px' }}>{chf(o.prezzo)}</div>
+                <div style={{ fontSize: 13, color: '#666', marginBottom: 14 }}>{t.unaTantum}</div>
+                <div style={{ flex: 1 }}>{t.offerte[o.codice].voci.map((x: string) => <div key={x} style={{ display: 'flex', gap: 8, fontSize: 15, lineHeight: '21px', marginBottom: 8 }}><span style={{ color: R, fontWeight: 700 }}>✓</span><span>{x}</span></div>)}</div>
+                <button onClick={() => paga(o.codice)} disabled={!!occupato || l.stato === 'pagato'} style={{ marginTop: 14, minHeight: 52, border: 0, borderRadius: 12, background: R, color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' }}>
+                  {occupato === o.codice ? t.attendi : t.scegli}
+                </button>
+              </div>
+            )
+          })}
+        </div>
+        {errore && <p role="status" style={{ marginTop: 16, color: '#B3141F', fontWeight: 600 }}>{errore}</p>}
+      </section>
     </div>
   )
 }
 
+// Testi del design B (10.12.2026).
+const V: Record<Lingua, { cosi: (n: string) => string; vantaggi: [string, string][] }> = {
+  it: { cosi: n => `Così vedranno ${n}`, vantaggi: [['In cima alla guida della vostra città', '12 mesi, con etichetta e foto grandi'], ['Post su Facebook e Instagram', 'Da tuttoItalia, per la nostra community'], ['Segnalazione nella newsletter', 'Direttamente nella casella dei nostri lettori'], ['Articolo in 4 lingue', 'Scritto dalla nostra redazione']] },
+  de: { cosi: n => `So wird ${n} gesehen`, vantaggi: [['Zuoberst im Führer Ihrer Stadt', '12 Monate, mit Label und grossen Fotos'], ['Post auf Facebook und Instagram', 'Von tuttoItalia, für unsere Community'], ['Hinweis in unserem Newsletter', 'Direkt in die Mailbox unserer Leser'], ['Artikel in 4 Sprachen', 'Von unserer Redaktion geschrieben']] },
+  fr: { cosi: n => `Voici comment on verra ${n}`, vantaggi: [['En tête du guide de votre ville', '12 mois, avec étiquette et grandes photos'], ['Publication sur Facebook et Instagram', 'Par tuttoItalia, pour notre communauté'], ['Mention dans notre newsletter', 'Directement dans la boîte de nos lecteurs'], ['Article en 4 langues', 'Rédigé par notre rédaction']] },
+  en: { cosi: n => `How ${n} will be seen`, vantaggi: [['At the top of your city’s guide', '12 months, with label and large photos'], ['Post on Facebook and Instagram', 'By tuttoItalia, for our community'], ['Mention in our newsletter', 'Straight to our readers’ inbox'], ['Article in 4 languages', 'Written by our editorial team']] },
+}
+
+const CALDO = '#f6f4f0'
 const CSS = `
-.og-largo{max-width:1120px;margin:0 auto;padding:0 20px;box-sizing:border-box}
-.og-collage{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:180px 180px;gap:8px;margin-top:26px}
-.og-collage img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
-.og-collage img:first-child{grid-row:span 2}
-.og-cifre{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-.og-cifre>div{background:#1c1c1c;border-radius:14px;padding:14px 8px;text-align:center}
-.og-vantaggi{display:grid;grid-template-columns:1fr 1fr;gap:44px 40px;margin-top:44px}
-.og-stand{margin-top:44px;height:240px;border-radius:18px;background-size:cover;background-position:center;position:relative;overflow:hidden;display:flex;align-items:flex-end}
-.og-stand:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85),rgba(0,0,0,0))}
-.og-stand span{position:relative;padding:18px;font-size:19px;font-weight:700;line-height:25px}
-.og-tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.og-largo{max-width:1160px;margin:0 auto;padding-left:20px;padding-right:20px;box-sizing:border-box}
+.og-hero{position:relative;height:400px;background-size:cover;background-position:center;display:flex;align-items:flex-end}
+.og-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.12))}
+.og-hero-testo{position:relative;width:100%;padding-bottom:70px}
+.og-cifre{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative;top:-40px}
+.og-cifre>div{background:#fff;border-radius:16px;padding:16px 8px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.og-due{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.og-anteprime{position:relative;min-height:450px}
+.og-anteprime>div:first-child{position:absolute;left:10px;top:0;margin:0}
+.og-ant-scheda{position:absolute;left:240px;top:70px;width:270px}
+.og-tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media(max-width:860px){
-.og-collage{grid-template-rows:120px 120px}
-.og-vantaggi,.og-tre{grid-template-columns:1fr}
-.og-stand{height:200px}
+.og-hero{height:340px}
+.og-hero-testo{padding-bottom:60px}
+.og-due,.og-tre{grid-template-columns:1fr}
+.og-anteprime{min-height:0}
+.og-anteprime>div:first-child{position:static;margin:0 auto}
+.og-ant-scheda{display:none}
 }
 `
