@@ -224,7 +224,7 @@ function convert(r) {
       const o = {}, n = v => Math.max(0, Math.min(100, Math.round(Number(v))))
       for (const [k, v] of Object.entries(r.foto_meta?.posti || {})) {
         // evidenza_<px>: «News in evidenza» con un punto per larghezza dello schermo (09.11.2026)
-        if (!['articolo_m', 'apertura', 'apertura_m', 'regione', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'evidenza', 'evidenza_l', 'rubrica_ev', 'rubrica_ev_m'].includes(k) && !/^evidenza_\d{3,4}$/.test(k)) continue
+        if (!['articolo_m', 'apertura', 'apertura_m', 'regione', 'regione_m', 'riga', 'mini', 'card', 'continua', 'un16', 'un1', 'rubrica_ap', 'evidenza', 'evidenza_l', 'rubrica_ev', 'rubrica_ev_m'].includes(k) && !/^evidenza_\d{3,4}$/.test(k)) continue
         if (v && Number.isFinite(Number(v.x)) && Number.isFinite(Number(v.y)) && v.x !== null && v.y !== null) o[k] = `${n(v.x)}% ${n(v.y)}%`
       }
       return Object.keys(o).length ? { foto_posti: o } : {}

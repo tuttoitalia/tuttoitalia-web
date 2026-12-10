@@ -131,20 +131,22 @@ function fotoCard45(art: Articolo): { src: string | null; pos: string | null; po
   const a = conFotoPosto(art, 'regione') // foto di «Dalla tua regione» scelta nel gestionale (se no quella delle card)
   // punto scelto a mano per «Dalla tua regione» nella finestra Foto e video (02.11.2026): vale per tutte le cornici
   const man = posManuale(art, 'regione')
+  // punto scelto nel riquadro «Sul telefono» (foto_meta.posti.regione_m, 10.12.2026): solo per il carosello del telefono
+  const manM = posManuale(art, 'regione_m') ?? man
   // La foto si sceglie una volta sola, sul 4:5 che e' il ritaglio piu' esigente in
   // altezza: la stessa immagine serve bene anche la cornice piu' bassa del telefono.
   const scelta = fotoCardScelta(a, R_CARD)
   if (scelta) {
     const f = scelta.src === a.image ? a.focus_image : a.focus_thumb
     const rM = ratioMobile(f)
-    return { src: scelta.src, pos: man ?? scelta.pos, posM: man ?? fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4), pos43: man ?? fotoCardScelta(a, 4 / 3)?.pos ?? scelta.pos }
+    return { src: scelta.src, pos: man ?? scelta.pos, posM: manM ?? fotoCardScelta(a, rM)?.pos ?? scelta.pos, arM: rM.toFixed(4), pos43: manM ?? fotoCardScelta(a, 4 / 3)?.pos ?? scelta.pos }
   }
   // Nelle card la copertina, la grande solo se manca (Cirano, 23.10.2026; lib/foto-card.ts)
   const usaGrande = !a.thumb && !!a.image
   const src = usaGrande ? a.image! : (a.thumb || null)
   if (!src) return { src: null, pos: null, posM: null, arM: R_MOB.toFixed(4), pos43: null }
   const rM = ratioMobile(usaGrande ? a.focus_image : a.focus_thumb)
-  return { src, pos: man ?? posCard(a, usaGrande, R_CARD), posM: man ?? posCard(a, usaGrande, rM), arM: rM.toFixed(4), pos43: man ?? posCard(a, usaGrande, 4 / 3) }
+  return { src, pos: man ?? posCard(a, usaGrande, R_CARD), posM: manM ?? posCard(a, usaGrande, rM), arM: rM.toFixed(4), pos43: manM ?? posCard(a, usaGrande, 4 / 3) }
 }
 
 // Punto focale scelto a mano nel gestionale (foto_meta.card, sulla foto grande) -> object-position

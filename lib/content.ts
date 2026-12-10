@@ -110,7 +110,7 @@ export type Articolo = {
   card_pos_mini?: number | null
   card_pos_riga?: number | null
   /** punto scelto per ogni posto nella finestra «Foto e video» del gestionale (object-position, 02.11.2026): lib/foto-card.ts posManuale */
-  foto_posti?: Partial<Record<'articolo_m' | 'apertura' | 'apertura_m' | 'regione' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'evidenza' | 'evidenza_l' | 'rubrica_ev' | 'rubrica_ev_m', string>> & { [k: `evidenza_${number}`]: string | undefined }
+  foto_posti?: Partial<Record<'articolo_m' | 'apertura' | 'apertura_m' | 'regione' | 'regione_m' | 'riga' | 'mini' | 'card' | 'continua' | 'un16' | 'un1' | 'rubrica_ap' | 'evidenza' | 'evidenza_l' | 'rubrica_ev' | 'rubrica_ev_m', string>> & { [k: `evidenza_${number}`]: string | undefined }
   /** notizia d'apertura sul telefono ingrandita nel gestionale (1-3, 03.11.2026): components/HomeLocale.tsx */
   apertura_zoom_m?: number | null
   /** ingrandimento scelto per ogni posto nella finestra «Foto e video» (1-3, 05.11.2026): lib/foto-card.ts zoomPosto */
