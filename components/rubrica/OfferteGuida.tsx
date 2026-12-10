@@ -11,6 +11,9 @@ type Locale = { nome: string; indirizzo: string | null; cap: string | null; citt
 
 const API = 'https://my.tuttoitalia.ch/api/pubblico/guida'
 export const ISCRIZIONE: Record<Lingua, string> = { it: '/guida-ristoranti/iscrizione', de: '/de/restaurantfuehrer/eintrag', fr: '/fr/guide-restaurants/inscription', en: '/en/restaurant-guide/listing' }
+// Senza token (pagina aperta dal sito, non dalla mail): offerte con questi prezzi, la scelta passa prima dalla scheda.
+const PREZZI: { codice: Codice; prezzo: number }[] = [{ codice: 'evidenza', prezzo: 19000 }, { codice: 'social', prezzo: 39000 }, { codice: 'articolo', prezzo: 69000 }]
+const GENERICO: Record<Lingua, string> = { it: 'Il vostro locale', de: 'Ihr Lokal', fr: 'Votre établissement', en: 'Your restaurant' }
 const R = '#CE2B37', ORO = '#B8892B'
 const F = '/img/guida-offerte/'
 
@@ -108,6 +111,7 @@ export function SchedaEvidenza({ lang, nome, indirizzo, citta, foto }: { lang: L
 
 export const cifreGuida = (lang: Lingua): string[][] => T[lang].cifre
 
+const BOTTONE: React.CSSProperties = { marginTop: 14, minHeight: 52, border: 0, borderRadius: 12, background: R, color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' }
 const chf = (c: number) => `CHF ${(c / 100).toLocaleString('de-CH')}.–`
 
 export default function OfferteGuida({ lang }: { lang: Lingua }) {
@@ -145,12 +149,13 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
   }
 
   if (!caricata) return <div style={{ minHeight: '60vh' }} aria-busy="true" />
-  if (!l || !pagamenti) return <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><h1 style={{ fontSize: 22 }}>{t.nonValido}</h1></div>
+  if (token && (!l || !pagamenti)) return <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><h1 style={{ fontSize: 22 }}>{t.nonValido}</h1></div>
 
-  const nome = l.nome
-  const citta = l.citta || ''
-  const foto = l.foto?.[0]
-  const indirizzo = [l.indirizzo, [l.cap, l.citta].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+  const nome = l ? l.nome : GENERICO[lang]
+  const citta = l?.citta || ''
+  const foto = l?.foto?.[0]
+  const indirizzo = l ? [l.indirizzo, [l.cap, l.citta].filter(Boolean).join(' ')].filter(Boolean).join(', ') : ''
+  const lista = l ? offerte : PREZZI
   const v = V[lang]
   const check = (titolo: string, sotto: string) => (
     <div key={titolo} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
@@ -165,7 +170,7 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
       <style>{CSS}</style>
       <section className="og-hero" style={{ backgroundImage: `url(${F}intro-folla.webp)` }}>
         <div className="og-largo og-hero-testo">
-          <a href={`${ISCRIZIONE[lang]}?t=${encodeURIComponent(token)}`} style={{ color: '#fff', fontSize: 14, textDecoration: 'none', opacity: 0.9 }}>← {t.torna}</a>
+          <a href={token ? `${ISCRIZIONE[lang]}?t=${encodeURIComponent(token)}` : ISCRIZIONE[lang]} style={{ color: '#fff', fontSize: 14, textDecoration: 'none', opacity: 0.9 }}>← {t.torna}</a>
           <div style={{ marginTop: 18 }}><span style={{ display: 'inline-block', background: R, color: '#fff', fontSize: 12, fontWeight: 800, letterSpacing: 1.2, padding: '6px 13px', borderRadius: 999, textTransform: 'uppercase' }}>{t.sopra}</span></div>
           <h1 style={{ fontSize: 'clamp(30px,4.6vw,48px)', lineHeight: 1.12, fontWeight: 800, margin: '14px 0 0', maxWidth: 640, color: '#fff' }}>{t.titolo}</h1>
         </div>
@@ -190,7 +195,7 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
       <section id="angebote" className="og-largo" style={{ paddingTop: 52, paddingBottom: 64, scrollMarginTop: 80 }}>
         <h2 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 24px' }}>{t.prenota}</h2>
         <div className="og-tre">
-          {offerte.map(o => {
+          {lista.map(o => {
             const top = o.codice === 'social'
             return (
               <div key={o.codice} style={{ background: '#fff', border: top ? `2px solid ${R}` : '1px solid #e5e5e5', borderRadius: 18, padding: 22, position: 'relative', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 30px rgba(0,0,0,.06)' }}>
@@ -199,9 +204,9 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
                 <div style={{ fontSize: 34, fontWeight: 800, margin: '6px 0 2px' }}>{chf(o.prezzo)}</div>
                 <div style={{ fontSize: 13, color: '#666', marginBottom: 14 }}>{t.unaTantum}</div>
                 <div style={{ flex: 1 }}>{t.offerte[o.codice].voci.map((x: string) => <div key={x} style={{ display: 'flex', gap: 8, fontSize: 15, lineHeight: '21px', marginBottom: 8 }}><span style={{ color: R, fontWeight: 700 }}>✓</span><span>{x}</span></div>)}</div>
-                <button onClick={() => paga(o.codice)} disabled={!!occupato || l.stato === 'pagato'} style={{ marginTop: 14, minHeight: 52, border: 0, borderRadius: 12, background: R, color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' }}>
-                  {occupato === o.codice ? t.attendi : t.scegli}
-                </button>
+                {l
+                  ? <button onClick={() => paga(o.codice)} disabled={!!occupato || l.stato === 'pagato'} style={BOTTONE}>{occupato === o.codice ? t.attendi : t.scegli}</button>
+                  : <a href={`${ISCRIZIONE[lang]}?o=${o.codice}#tv-scheda`} style={{ ...BOTTONE, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>{t.scegli}</a>}
               </div>
             )
           })}

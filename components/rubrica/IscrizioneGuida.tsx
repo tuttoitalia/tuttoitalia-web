@@ -156,6 +156,8 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
         const d = await invia({ azione: 'nuovo', ...n, categoria: CATEGORIE[n.tipo] || n.altro.trim(), ...f, lang })
         const x = await fetch(`${API}?t=${encodeURIComponent(d.token)}`).then(r => r.json())
         history.replaceState(null, '', `${location.pathname}?t=${encodeURIComponent(d.token)}`)
+        const scelta = new URLSearchParams(location.search).get('o')
+        if (scelta && x.pagamenti) { location.href = `${OFFERTE[lang]}?t=${encodeURIComponent(d.token)}&o=${encodeURIComponent(scelta)}`; return }
         setToken(d.token); setL(x.locale); setOfferte(x.offerte || []); setPagamenti(!!x.pagamenti); setNuovo(false)
         setMsg({ ok: true, t: t.salvata })
       } catch { setMsg({ ok: false, t: t.errore }) } finally { setOccupato(null) }
@@ -332,7 +334,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
               <div style={{ display: 'grid', gap: 14, margin: '6px 0 26px' }}>{x.vantaggi.map(([a, b]: string[]) => check(a, b))}</div>
               {l
                 ? <a href={`${OFFERTE[lang]}?t=${encodeURIComponent(token)}`} style={{ ...S.bottoneRosso, maxWidth: 320 }}>{t.piuInfo}</a>
-                : <a href="#tv-scheda" style={{ ...S.bottoneRosso, maxWidth: 320 }}>{t.nuovoTitolo}</a>}
+                : <a href={OFFERTE[lang]} style={{ ...S.bottoneRosso, maxWidth: 320 }}>{t.piuInfo}</a>}
             </div>
             <div className="tv-anteprime">
               <PostInstagram lang={lang} nome={nomeLocale} citta={l?.citta || ''} foto={l?.foto?.[0]} />
@@ -342,9 +344,11 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
         </section>
       )}
 
-      <footer className="tv-largo" style={S.piede}>
-        {l && l.stato !== 'pagato' && l.stato !== 'rifiutato' ? <button onClick={rifiuta} disabled={!!occupato} style={S.no}>{t.no}</button> : <span />}
-      </footer>
+      {l && l.stato !== 'pagato' && l.stato !== 'rifiutato' && (
+        <div style={{ background: pagamenti ? CALDO : undefined }}>
+          <footer className="tv-largo" style={{ ...S.piede, paddingTop: 0 }}><button onClick={rifiuta} disabled={!!occupato} style={S.no}>{t.no}</button></footer>
+        </div>
+      )}
     </div>
   )
 }
