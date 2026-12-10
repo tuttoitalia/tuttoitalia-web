@@ -26,7 +26,11 @@ import { linguaDaPercorsoConc, BASE_CONC } from '@/components/concorsi/lingua'
 const PAGINE_TRADOTTE = ['account', 'chi-siamo', 'chiedi', 'contatti', 'impressum', 'privacy', 'ricerca', 'team', 'linee-editoriali', 'lavora-con-noi', 'ultime-news', 'archivio', 'tags',
   'segnala-evento', 'foto', 'membri', 'condizioni', 'condizioni-generali', 'mercatino', 'biglietti', 'incontri', 'immobiliare', 'case-vacanza', 'alimentazione', 'beauty', 'benessere', 'sport-coni', 'media-partner']
 
-const PREFISSI: Record<Lang, string> = { it: '', de: '/de', fr: '/fr', en: '/en' }
+const ISCRIZIONE_GUIDA: Record<Lang, string> = {
+  it: '/guida-ristoranti/iscrizione', de: '/de/restaurantfuehrer/eintrag', fr: '/fr/guide-restaurants/inscription', en: '/en/restaurant-guide/listing',
+}
+
+const PREFISSI: Record<Lang, string> ={ it: '', de: '/de', fr: '/fr', en: '/en' }
 
 /** Toglie il prefisso di lingua da un percorso: /de/contatti -> contatti */
 function senzaPrefisso(p: string): string {
@@ -46,6 +50,9 @@ export function urlInLingua(pathname: string, target: Lang): string {
 
   // Pubblicità: indirizzo diverso in ogni lingua (/pubblicita, /de/werbung, /fr/publicite, /en/advertising).
   if (/^(?:\/(?:de|fr|en))?\/(?:pubblicita|werbung|publicite|advertising)$/.test(p)) return PUBBLICITA_HREF[target]
+
+  // Iscrizione dei ristoranti alla guida (10.12.2026): indirizzo diverso in ogni lingua, il ?t= resta (lo riaggiunge Header).
+  if (/^(?:\/guida-ristoranti\/iscrizione|\/de\/restaurantfuehrer\/eintrag|\/fr\/guide-restaurants\/inscription|\/en\/restaurant-guide\/listing)$/.test(p)) return ISCRIZIONE_GUIDA[target]
 
   // Articolo: la traduzione e' appesa al documento dalla pagina stessa.
   if (p.startsWith('/news/')) {
