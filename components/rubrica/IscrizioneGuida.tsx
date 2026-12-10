@@ -4,6 +4,8 @@
 // Dati e pagamenti: my.tuttoitalia.ch/api/pubblico/guida (token opaco nella query ?t=).
 // Bianco, nero e rosso tuttoItalia (scelta di Cirano, 10.12.2026). Testi in 4 lingue.
 import GuidaVicini from './GuidaVicini'
+import { PostInstagram, cifreGuida } from './OfferteGuida'
+const F = '/img/guida-offerte/'
 const OFFERTE: Record<'it' | 'de' | 'fr' | 'en', string> = { it: '/guida-ristoranti/offerte', de: '/de/restaurantfuehrer/angebote', fr: '/fr/guide-restaurants/offres', en: '/en/restaurant-guide/offers' }
 import { useEffect, useRef, useState } from 'react'
 
@@ -29,7 +31,7 @@ const T: Record<Lingua, Record<string, any>> = {
     gratis: 'Inserimento gratuito', referente: 'Persona di contatto', telefono: 'Telefono', sito: 'Sito web', menu: 'Link al menù',
     orari: 'Orari di apertura', descrizione: 'Descrizione del locale', foto: 'Foto del locale e dei piatti', aggiungi: 'Aggiungi foto', togli: 'Togli',
     conferma: 'Conferma l’inserimento gratuito', salva: 'Salva', mancano: 'Compilate tutti i campi obbligatori.', obbligatorio: 'Campo obbligatorio', dalSito: 'Compila dal sito', sitoTrovati: 'Dati inseriti: controllateli.', sitoNiente: 'Nessun dato trovato sul sito.', aggiorna: 'Aggiorna la scheda', salvata: 'Grazie! La scheda è salvata: la redazione la pubblica nei prossimi giorni.',
-    visibilita: 'Più visibilità per il vostro locale', prenota: 'Prenota e paga', piuInfo: 'Maggiori informazioni', unaTantum: 'una tantum, 12 mesi', scelta: 'Consigliato', gratis100: '100% gratuito', gratisTitolo: 'L’inserimento nella guida è gratuito.', spunte: ['Nessun costo', 'Nessun abbonamento', 'Nessun impegno'], facoltativo: 'Facoltativo', domanda: 'Volete più visibilità per il vostro locale?', ecco: 'Ecco le offerte che abbiamo creato per voi.',
+    visibilita: 'Più visibilità per il vostro locale', prenota: 'Prenota e paga', piuInfo: 'Maggiori informazioni', unaTantum: 'una tantum, 12 mesi', scelta: 'Consigliato', gratis100: '100% gratuito', gratisTitolo: 'L’inserimento nella guida è gratuito.', spunte: ['Nessun costo', 'Nessun abbonamento', 'Nessun impegno'], facoltativo: 'Facoltativo', canali: 'Post su Instagram e Facebook, newsletter e articolo in 4 lingue.', domanda: 'Volete più visibilità per il vostro locale?', ecco: 'Ecco le offerte che abbiamo creato per voi.',
     pagato: 'Grazie! Il pagamento è arrivato: la vostra offerta è attiva.', attiva: 'Offerta attiva fino al', no: 'Non desideriamo essere inseriti nella guida',
     noFatto: 'Va bene: non vi scriveremo più per la guida.', errore: 'Qualcosa non ha funzionato. Riprovate tra poco.', attendi: 'Un momento…', nonValido: 'Link non valido',
     offerte: {
@@ -43,7 +45,7 @@ const T: Record<Lingua, Record<string, any>> = {
     gratis: 'Kostenloser Eintrag', referente: 'Kontaktperson', telefono: 'Telefon', sito: 'Website', menu: 'Link zur Speisekarte',
     orari: 'Öffnungszeiten', descrizione: 'Beschreibung des Lokals', foto: 'Fotos des Lokals und der Gerichte', aggiungi: 'Fotos hinzufügen', togli: 'Entfernen',
     conferma: 'Kostenlosen Eintrag bestätigen', salva: 'Speichern', mancano: 'Bitte füllen Sie alle Pflichtfelder aus.', obbligatorio: 'Pflichtfeld', dalSito: 'Von der Website übernehmen', sitoTrovati: 'Daten übernommen: bitte prüfen.', sitoNiente: 'Auf der Website wurden keine Daten gefunden.', aggiorna: 'Profil aktualisieren', salvata: 'Danke! Das Profil ist gespeichert: Die Redaktion veröffentlicht es in den nächsten Tagen.',
-    visibilita: 'Mehr Sichtbarkeit für Ihr Lokal', prenota: 'Buchen und bezahlen', piuInfo: 'Mehr Infos', unaTantum: 'einmalig, 12 Monate', scelta: 'Empfohlen', gratis100: '100% kostenlos', gratisTitolo: 'Der Eintrag im Führer ist kostenlos.', spunte: ['Keine Kosten', 'Kein Abonnement', 'Keine Verpflichtung'], facoltativo: 'Freiwillig', domanda: 'Möchten Sie mehr Sichtbarkeit für Ihr Lokal?', ecco: 'Diese Angebote haben wir für Sie zusammengestellt.',
+    visibilita: 'Mehr Sichtbarkeit für Ihr Lokal', prenota: 'Buchen und bezahlen', piuInfo: 'Mehr Infos', unaTantum: 'einmalig, 12 Monate', scelta: 'Empfohlen', gratis100: '100% kostenlos', gratisTitolo: 'Der Eintrag im Führer ist kostenlos.', spunte: ['Keine Kosten', 'Kein Abonnement', 'Keine Verpflichtung'], facoltativo: 'Freiwillig', canali: 'Post auf Instagram und Facebook, Newsletter und Artikel in 4 Sprachen.', domanda: 'Möchten Sie mehr Sichtbarkeit für Ihr Lokal?', ecco: 'Diese Angebote haben wir für Sie zusammengestellt.',
     pagato: 'Danke! Die Zahlung ist eingegangen: Ihr Angebot ist aktiv.', attiva: 'Angebot aktiv bis', no: 'Wir möchten nicht in den Führer aufgenommen werden',
     noFatto: 'In Ordnung: Wir schreiben Ihnen wegen des Führers nicht mehr.', errore: 'Etwas hat nicht funktioniert. Bitte versuchen Sie es gleich noch einmal.', attendi: 'Einen Moment…', nonValido: 'Ungültiger Link',
     offerte: {
@@ -57,7 +59,7 @@ const T: Record<Lingua, Record<string, any>> = {
     gratis: 'Inscription gratuite', referente: 'Personne de contact', telefono: 'Téléphone', sito: 'Site web', menu: 'Lien vers le menu',
     orari: 'Horaires d’ouverture', descrizione: 'Description de l’établissement', foto: 'Photos de l’établissement et des plats', aggiungi: 'Ajouter des photos', togli: 'Retirer',
     conferma: 'Confirmer l’inscription gratuite', salva: 'Enregistrer', mancano: 'Veuillez remplir tous les champs obligatoires.', obbligatorio: 'Champ obligatoire', dalSito: 'Remplir depuis le site', sitoTrovati: 'Données reprises : merci de les vérifier.', sitoNiente: 'Aucune donnée trouvée sur le site.', aggiorna: 'Mettre à jour la fiche', salvata: 'Merci ! La fiche est enregistrée : la rédaction la publie dans les prochains jours.',
-    visibilita: 'Plus de visibilité pour votre établissement', prenota: 'Réserver et payer', piuInfo: 'Plus d’infos', unaTantum: 'paiement unique, 12 mois', scelta: 'Recommandé', gratis100: '100% gratuit', gratisTitolo: 'L’inscription dans le guide est gratuite.', spunte: ['Aucun frais', 'Aucun abonnement', 'Aucun engagement'], facoltativo: 'Facultatif', domanda: 'Souhaitez-vous plus de visibilité pour votre établissement ?', ecco: 'Voici les offres que nous avons créées pour vous.',
+    visibilita: 'Plus de visibilité pour votre établissement', prenota: 'Réserver et payer', piuInfo: 'Plus d’infos', unaTantum: 'paiement unique, 12 mois', scelta: 'Recommandé', gratis100: '100% gratuit', gratisTitolo: 'L’inscription dans le guide est gratuite.', spunte: ['Aucun frais', 'Aucun abonnement', 'Aucun engagement'], facoltativo: 'Facultatif', canali: 'Publication sur Instagram et Facebook, newsletter et article en 4 langues.', domanda: 'Souhaitez-vous plus de visibilité pour votre établissement ?', ecco: 'Voici les offres que nous avons créées pour vous.',
     pagato: 'Merci ! Le paiement est arrivé : votre offre est active.', attiva: 'Offre active jusqu’au', no: 'Nous ne souhaitons pas figurer dans le guide',
     noFatto: 'D’accord : nous ne vous écrirons plus au sujet du guide.', errore: 'Une erreur s’est produite. Veuillez réessayer dans un instant.', attendi: 'Un instant…', nonValido: 'Lien non valide',
     offerte: {
@@ -71,7 +73,7 @@ const T: Record<Lingua, Record<string, any>> = {
     gratis: 'Free listing', referente: 'Contact person', telefono: 'Phone', sito: 'Website', menu: 'Link to the menu',
     orari: 'Opening hours', descrizione: 'Description of the restaurant', foto: 'Photos of the restaurant and dishes', aggiungi: 'Add photos', togli: 'Remove',
     conferma: 'Confirm the free listing', salva: 'Save', mancano: 'Please fill in all required fields.', obbligatorio: 'Required field', dalSito: 'Fill in from the website', sitoTrovati: 'Details added: please check them.', sitoNiente: 'No details found on the website.', aggiorna: 'Update the profile', salvata: 'Thank you! The profile is saved: our editors will publish it in the coming days.',
-    visibilita: 'More visibility for your restaurant', prenota: 'Book and pay', piuInfo: 'More info', unaTantum: 'one-off, 12 months', scelta: 'Recommended', gratis100: '100% free', gratisTitolo: 'Being listed in the guide is free.', spunte: ['No cost', 'No subscription', 'No commitment'], facoltativo: 'Optional', domanda: 'Would you like more visibility for your restaurant?', ecco: 'Here are the offers we have created for you.',
+    visibilita: 'More visibility for your restaurant', prenota: 'Book and pay', piuInfo: 'More info', unaTantum: 'one-off, 12 months', scelta: 'Recommended', gratis100: '100% free', gratisTitolo: 'Being listed in the guide is free.', spunte: ['No cost', 'No subscription', 'No commitment'], facoltativo: 'Optional', canali: 'Post on Instagram and Facebook, newsletter and article in 4 languages.', domanda: 'Would you like more visibility for your restaurant?', ecco: 'Here are the offers we have created for you.',
     pagato: 'Thank you! The payment has arrived: your offer is active.', attiva: 'Offer active until', no: 'We do not wish to be listed in the guide',
     noFatto: 'Understood: we will not write to you about the guide again.', errore: 'Something went wrong. Please try again shortly.', attendi: 'One moment…', nonValido: 'Invalid link',
     offerte: {
@@ -240,17 +242,19 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
 
       <div className="tv-largo tv-griglia">
         <div className="tv-titolo">
+          <div style={S.sopra}><span style={S.pillola}>{t.gratis100}</span></div>
           <div style={S.sopra}><a href={GUIDA[lang]} style={S.torna}>tuttoItalia <span style={{ color: ROSSO }}>in tavola</span></a></div>
           <h1 style={S.nome}>{l ? l.nome : t.nuovoTitolo}</h1>
           <p style={S.indirizzo}>{l ? [l.categoria, indirizzo].filter(Boolean).join(' · ') : t.nuovoSotto}</p>
           {msg && msg.t === t.pagato && <p style={{ ...S.msg, ...S.ok }}>{msg.t}</p>}
           {l && l.stato === 'pagato' && l.evidenza_fino && !msg && <p style={{ ...S.msg, ...S.ok }}>{t.attiva} {data(l.evidenza_fino)}</p>}
+          <div className="tv-collage"><img src={`${F}intro-folla.webp`} alt="" /><img src={`${F}volantini.webp`} alt="" /><img src={`${F}intro-team.webp`} alt="" /></div>
+          <div className="tv-cifre">{cifreGuida(lang).map(([c, x]) => <div key={x}><div style={S.cifra}>{c}</div><div style={S.cifraTesto}>{x}</div></div>)}</div>
         </div>
 
         {l && <div className="tv-vicini-posto"><GuidaVicini lang={lang} nome={l.nome} indirizzo={indirizzo} lat={l.lat} lon={l.lon} citta={l.citta} /></div>}
 
         <aside className="tv-gratis" style={S.nero}>
-          <span style={S.pillola}>{t.gratis100}</span>
           <div style={S.neroTitolo}>{t.gratisTitolo}</div>
           <div style={S.spunte}>{t.spunte.map((s: string) => <div key={s} style={S.spunta}>{spunta('#ff6b75')}{s}</div>)}</div>
         </aside>
@@ -299,25 +303,20 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
         </form>
       </div>
 
-      {pagamenti && l && (
+      {/* Fascia «Mehr Sichtbarkeit» della versione 1 (Cirano, 10.12.2026): foto vere, anteprima Instagram e bottone verso «Mehr Infos». */}
+      {(nuovo || (pagamenti && l)) && (
         <section id="angebote" style={S.fascia}>
-          <div className="tv-largo">
-            <div style={S.facoltativo}>{t.facoltativo}</div>
-            <h2 style={S.domanda}>{t.domanda}</h2>
-            <p style={S.ecco}>{t.ecco}</p>
-            <div className="tv-tre">
-              {offerte.map(o => (
-                <div key={o.codice} style={{ ...S.offerta, ...(o.codice === 'social' ? S.consigliata : {}) }}>
-                  <div style={S.oTesta}>
-                    <div style={S.oNome}>{t.offerte[o.codice].nome}</div>
-                    {o.codice === 'social' && <span style={S.badge}>{t.scelta}</span>}
-                  </div>
-                  <div style={S.prezzoRiga}><span style={S.prezzo}>{chf(o.prezzo)}</span><span style={S.piccolo}>{t.unaTantum}</span></div>
-                  <div style={S.voci}>{t.offerte[o.codice].voci.map((v: string) => <div key={v} style={S.spunta}>{spunta(ROSSO)}{v}</div>)}</div>
-                  <a href={`${OFFERTE[lang]}?t=${encodeURIComponent(token)}&o=${o.codice}`} style={{ ...S.bottoneRosso, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' }}>{t.piuInfo}</a>
-                </div>
-              ))}
+          <div className="tv-largo tv-fascia">
+            <div>
+              <div style={S.facoltativo}>{t.facoltativo}</div>
+              <h2 style={S.domanda}>{t.domanda}</h2>
+              <p style={S.ecco}>{t.canali}</p>
+              <div className="tv-foto2"><img src={`${F}volantini.webp`} alt="" /><img src={`${F}intro-team.webp`} alt="" /></div>
+              {l
+                ? <a href={`${OFFERTE[lang]}?t=${encodeURIComponent(token)}`} style={S.bottoneRosso}>{t.piuInfo}</a>
+                : <a href="#tv-scheda" style={S.bottoneRosso}>{t.nuovoTitolo}</a>}
             </div>
+            <PostInstagram lang={lang} nome={l ? l.nome : t.locale} citta={l?.citta || ''} foto={l?.foto?.[0]} />
           </div>
         </section>
       )}
@@ -341,36 +340,48 @@ const CSS = `
 .tv-due{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .tv-tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .tv-solo-stretto{display:none}
+.tv-collage{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:150px 150px;gap:8px}
+.tv-collage img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block}
+.tv-collage img:first-child{grid-row:span 2}
+.tv-cifre{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 30px}
+.tv-cifre>div{background:#1c1c1c;border-radius:14px;padding:14px 8px;text-align:center}
+.tv-fascia{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:center}
+.tv-foto2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+.tv-foto2 img{width:100%;height:190px;object-fit:cover;border-radius:14px;display:block}
 @media(max-width:860px){
 .tv-griglia{grid-template-columns:1fr;padding-top:26px;padding-bottom:36px}
 .tv-titolo,.tv-vicini-posto,.tv-scheda,.tv-gratis{grid-column:1;grid-row:auto;position:static}
 .tv-gratis{margin:4px 0 30px}
-.tv-due,.tv-tre{grid-template-columns:1fr}
+.tv-due,.tv-tre,.tv-fascia{grid-template-columns:1fr}
+.tv-collage{grid-template-rows:110px 110px}
+.tv-foto2 img{height:120px}
 .tv-solo-largo{display:none}
 .tv-solo-stretto{display:block}
 }
 input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid ${ROSSO};outline-offset:2px}
 `
 const S: Record<string, React.CSSProperties> = {
-  pagina: { color: '#1a1a1a', fontSize: 16, lineHeight: 1.5 },
+  pagina: { color: '#fff', background: '#0c0c0c', fontSize: 16, lineHeight: 1.5 },
   vuoto: { minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   sopra: { marginBottom: 10 },
-  torna: { fontSize: 15, fontWeight: 800, color: '#1a1a1a', textDecoration: 'none' },
+  torna: { fontSize: 15, fontWeight: 800, color: '#fff', textDecoration: 'none' },
+  cifra: { fontSize: 28, fontWeight: 800, color: ROSSO, lineHeight: 1.2 },
+  cifraTesto: { fontSize: 13, lineHeight: '17px', color: '#bbb' },
   riga: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, paddingBottom: 16 },
   marchio: { fontSize: 18, fontWeight: 800, color: '#1a1a1a', textDecoration: 'none', letterSpacing: -0.2 },
   lingue: { display: 'flex', gap: 4 },
   nome: { fontSize: 'clamp(30px, 4.5vw, 44px)', lineHeight: 1.12, margin: 0, fontWeight: 800, letterSpacing: -0.8 },
-  indirizzo: { margin: '8px 0 26px', color: GRIGIO, fontSize: 16 },
+  indirizzo: { margin: '8px 0 22px', color: '#bbb', fontSize: 16 },
   msg: { borderRadius: 12, padding: '12px 16px', fontWeight: 600, margin: '0 0 20px' },
   ok: { background: '#e7f4ea', color: '#14532d', border: '1px solid #b7dfc1' },
   ko: { background: '#fdecea', color: '#8a1c12', border: '1px solid #f3c2bc' },
-  nero: { background: NERO, color: '#fff', borderRadius: 20, padding: '28px 26px', boxSizing: 'border-box' },
+  nero: { background: '#1c1c1c', border: '1px solid #2c2c2c', color: '#fff', borderRadius: 20, padding: '28px 26px', boxSizing: 'border-box' },
   pillola: { display: 'inline-block', background: ROSSO, color: '#fff', borderRadius: 99, padding: '6px 14px', fontSize: 12, fontWeight: 700, letterSpacing: 1.2, textTransform: 'uppercase' },
-  neroTitolo: { marginTop: 14, fontSize: 28, lineHeight: 1.2, fontWeight: 800 },
+  neroTitolo: { marginTop: 0, fontSize: 28, lineHeight: 1.2, fontWeight: 800 },
   spunte: { marginTop: 18, display: 'grid', gap: 10, fontSize: 17, fontWeight: 500 },
   spunta: { display: 'flex', gap: 10, alignItems: 'flex-start' },
   bottoneBianco: { marginTop: 26, width: '100%', minHeight: 54, borderRadius: 12, border: 0, background: '#fff', color: NERO, fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
-  form: { display: 'grid', gap: 18, background: '#fff', border: '1px solid #e8e8e8', borderRadius: 20, padding: 'clamp(20px, 3vw, 32px)', boxShadow: '0 12px 32px rgba(17,17,17,.07)' },
+  form: { display: 'grid', gap: 18, color: '#1a1a1a', background: '#fff', border: '1px solid #e8e8e8', borderRadius: 20, padding: 'clamp(20px, 3vw, 32px)', boxShadow: '0 12px 32px rgba(17,17,17,.07)' },
   h2: { fontSize: 22, fontWeight: 800, margin: '0 0 2px' },
   label: { display: 'grid', gap: 6, fontSize: 14, fontWeight: 600 },
   bottoneSito: { minHeight: 44, padding: '0 16px', borderRadius: 12, border: '1.5px solid #1a1a1a', background: '#fff', color: '#1a1a1a', fontWeight: 600, fontSize: 15, fontFamily: 'inherit', cursor: 'pointer' },
@@ -384,7 +395,7 @@ const S: Record<string, React.CSSProperties> = {
   piu: { width: 130, height: 98, borderRadius: 12, border: '1.5px dashed #9a9a9a', background: '#fafafa', color: '#1a1a1a', fontWeight: 600, fontSize: 14, fontFamily: 'inherit', cursor: 'pointer' },
   bottoneVerde: { marginTop: 8, width: '100%', minHeight: 56, borderRadius: 12, border: 0, background: '#0B5132', color: '#fff', fontWeight: 700, fontSize: 17, fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 },
   bottoneNero: { marginTop: 6, width: '100%', minHeight: 54, borderRadius: 12, border: 0, background: '#1a1a1a', color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
-  fascia: { background: '#1a1a1a', color: '#fff', padding: '56px 0 64px', scrollMarginTop: 0 },
+  fascia: { background: '#000', borderTop: '1px solid #222', color: '#fff', padding: '56px 0 64px', scrollMarginTop: 0 },
   facoltativo: { fontSize: 12, fontWeight: 700, letterSpacing: 1.2, textTransform: 'uppercase', color: '#ff6b75' },
   domanda: { margin: '10px 0 8px', fontSize: 'clamp(26px, 3.6vw, 36px)', lineHeight: 1.18, fontWeight: 800 },
   ecco: { margin: '0 0 30px', fontSize: 18, color: '#cfcfcf' },
@@ -397,7 +408,7 @@ const S: Record<string, React.CSSProperties> = {
   prezzo: { fontSize: 36, fontWeight: 800, letterSpacing: -1, whiteSpace: 'nowrap' },
   piccolo: { fontSize: 14, color: GRIGIO },
   voci: { margin: '16px 0 22px', display: 'grid', gap: 10, fontSize: 16, lineHeight: 1.4, flexGrow: 1, alignContent: 'start' },
-  bottoneRosso: { width: '100%', minHeight: 50, borderRadius: 12, border: 0, background: ROSSO, color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
-  no: { background: 'none', border: 0, color: GRIGIO, textDecoration: 'underline', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer', minHeight: 44, padding: 0 },
-  piede: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', fontSize: 14, color: GRIGIO, paddingTop: 24, paddingBottom: 32 },
+  bottoneRosso: { display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', boxSizing: 'border-box', width: '100%', minHeight: 52, borderRadius: 12, border: 0, background: ROSSO, color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
+  no: { background: 'none', border: 0, color: '#aaa', textDecoration: 'underline', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer', minHeight: 44, padding: 0 },
+  piede: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', fontSize: 14, color: '#aaa', paddingTop: 24, paddingBottom: 32 },
 }

@@ -73,6 +73,25 @@ const T: Record<Lingua, Record<string, any>> = {
   },
 }
 
+// Anteprima del post Instagram, usata anche nella pagina di iscrizione (fascia «Mehr Sichtbarkeit», 10.12.2026).
+export function PostInstagram({ lang, nome, citta, foto }: { lang: Lingua; nome: string; citta: string; foto?: string }) {
+  const t = T[lang]
+  return (
+    <div style={{ width: 270, background: '#fff', borderRadius: 32, border: '8px solid #1a1a1a', overflow: 'hidden', color: '#1a1a1a', margin: '0 auto' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px 8px' }}>
+        <span style={{ width: 30, height: 30, borderRadius: '50%', background: 'linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)', padding: 2, boxSizing: 'border-box', display: 'inline-flex' }}><span style={{ flex: 1, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: '#0B5132' }}>tI</span></span>
+        <b style={{ fontSize: 12 }}>tuttoitalia.ch</b><span style={{ marginLeft: 'auto' }}>···</span>
+      </div>
+      {foto
+        ? <img src={foto} alt="" style={{ width: '100%', height: 254, objectFit: 'cover', display: 'block' }} />
+        : <div aria-hidden="true" className="font-cooper" style={{ height: 254, background: '#efe6d6', color: '#8a6a1f', fontSize: 54, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{(nome.trim()[0] || '?').toUpperCase()}</div>}
+      <div style={{ padding: '8px 12px 14px', fontSize: 12, lineHeight: '16px' }}><div style={{ fontSize: 18, letterSpacing: 6, marginBottom: 4 }} aria-hidden="true">♡ ◯ ➤</div><b>tuttoitalia.ch</b> {t.post(nome, citta)}</div>
+    </div>
+  )
+}
+
+export const cifreGuida = (lang: Lingua): string[][] => T[lang].cifre
+
 const chf = (c: number) => `CHF ${(c / 100).toLocaleString('de-CH')}.–`
 
 export default function OfferteGuida({ lang }: { lang: Lingua }) {
@@ -129,16 +148,7 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
       <div style={{ fontSize: 13, color: '#8a6a1f', marginTop: 2 }}>{t.inCima(citta)}</div>
     </div>
   )
-  const instagram = (
-    <div style={{ width: 270, background: '#fff', borderRadius: 32, border: '8px solid #1a1a1a', overflow: 'hidden', color: '#1a1a1a', margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px 8px' }}>
-        <span style={{ width: 30, height: 30, borderRadius: '50%', background: 'linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)', padding: 2, boxSizing: 'border-box', display: 'inline-flex' }}><span style={{ flex: 1, borderRadius: '50%', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: '#0B5132' }}>tI</span></span>
-        <b style={{ fontSize: 12 }}>tuttoitalia.ch</b><span style={{ marginLeft: 'auto' }}>···</span>
-      </div>
-      {quadro(254, '0')}
-      <div style={{ padding: '8px 12px 14px', fontSize: 12, lineHeight: '16px' }}><div style={{ fontSize: 18, letterSpacing: 6, marginBottom: 4 }} aria-hidden="true">♡ ◯ ➤</div><b>tuttoitalia.ch</b> {t.post(nome, citta)}</div>
-    </div>
-  )
+  const instagram = <PostInstagram lang={lang} nome={nome} citta={citta} foto={foto} />
   const newsletter = (
     <div style={{ background: '#fff', borderRadius: 14, overflow: 'hidden', color: '#1a1a1a', maxWidth: 420 }}>
       <div style={{ background: '#f4f4f2', padding: '8px 14px', fontSize: 12, color: '#666' }}>{t.nl}</div>
