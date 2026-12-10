@@ -25,7 +25,7 @@ const T: Record<Lingua, Record<string, any>> = {
     sotto: 'La guida ai ristoranti, alle pizzerie e alle gelaterie in Svizzera', vedi: 'Vedi la guida', scheda: 'La scheda del vostro locale',
     gratis: 'Inserimento gratuito', referente: 'Persona di contatto', telefono: 'Telefono', sito: 'Sito web', menu: 'Link al menù',
     orari: 'Orari di apertura', descrizione: 'Descrizione del locale', foto: 'Foto del locale e dei piatti', aggiungi: 'Aggiungi foto', togli: 'Togli',
-    conferma: 'Conferma l’inserimento gratuito', aggiorna: 'Aggiorna la scheda', salvata: 'Grazie! La scheda è salvata: la redazione la pubblica nei prossimi giorni.',
+    conferma: 'Conferma l’inserimento gratuito', salva: 'Salva', mancano: 'Compilate tutti i campi obbligatori.', aggiorna: 'Aggiorna la scheda', salvata: 'Grazie! La scheda è salvata: la redazione la pubblica nei prossimi giorni.',
     visibilita: 'Più visibilità per il vostro locale', prenota: 'Prenota e paga', unaTantum: 'una tantum, 12 mesi', scelta: 'Consigliato', gratis100: '100% gratuito', gratisTitolo: 'L’inserimento nella guida è gratuito.', spunte: ['Nessun costo', 'Nessun abbonamento', 'Nessun impegno'], facoltativo: 'Facoltativo', domanda: 'Volete più visibilità per il vostro locale?', ecco: 'Ecco le offerte che abbiamo creato per voi.',
     pagato: 'Grazie! Il pagamento è arrivato: la vostra offerta è attiva.', attiva: 'Offerta attiva fino al', no: 'Non desideriamo essere inseriti nella guida',
     noFatto: 'Va bene: non vi scriveremo più per la guida.', errore: 'Qualcosa non ha funzionato. Riprovate tra poco.', attendi: 'Un momento…', nonValido: 'Link non valido',
@@ -39,7 +39,7 @@ const T: Record<Lingua, Record<string, any>> = {
     sotto: 'Der Führer zu italienischen Restaurants und Pizzerias in der Schweiz', vedi: 'Zum Restaurantführer', scheda: 'Das Profil Ihres Lokals',
     gratis: 'Kostenloser Eintrag', referente: 'Kontaktperson', telefono: 'Telefon', sito: 'Website', menu: 'Link zur Speisekarte',
     orari: 'Öffnungszeiten', descrizione: 'Beschreibung des Lokals', foto: 'Fotos des Lokals und der Gerichte', aggiungi: 'Fotos hinzufügen', togli: 'Entfernen',
-    conferma: 'Kostenlosen Eintrag bestätigen', aggiorna: 'Profil aktualisieren', salvata: 'Danke! Das Profil ist gespeichert: Die Redaktion veröffentlicht es in den nächsten Tagen.',
+    conferma: 'Kostenlosen Eintrag bestätigen', salva: 'Speichern', mancano: 'Bitte füllen Sie alle Pflichtfelder aus.', aggiorna: 'Profil aktualisieren', salvata: 'Danke! Das Profil ist gespeichert: Die Redaktion veröffentlicht es in den nächsten Tagen.',
     visibilita: 'Mehr Sichtbarkeit für Ihr Lokal', prenota: 'Buchen und bezahlen', unaTantum: 'einmalig, 12 Monate', scelta: 'Empfohlen', gratis100: '100% kostenlos', gratisTitolo: 'Der Eintrag im Führer ist kostenlos.', spunte: ['Keine Kosten', 'Kein Abonnement', 'Keine Verpflichtung'], facoltativo: 'Freiwillig', domanda: 'Möchten Sie mehr Sichtbarkeit für Ihr Lokal?', ecco: 'Diese Angebote haben wir für Sie zusammengestellt.',
     pagato: 'Danke! Die Zahlung ist eingegangen: Ihr Angebot ist aktiv.', attiva: 'Angebot aktiv bis', no: 'Wir möchten nicht in den Führer aufgenommen werden',
     noFatto: 'In Ordnung: Wir schreiben Ihnen wegen des Führers nicht mehr.', errore: 'Etwas hat nicht funktioniert. Bitte versuchen Sie es gleich noch einmal.', attendi: 'Einen Moment…', nonValido: 'Ungültiger Link',
@@ -53,7 +53,7 @@ const T: Record<Lingua, Record<string, any>> = {
     sotto: 'Le guide des restaurants et pizzerias italiens en Suisse', vedi: 'Voir le guide', scheda: 'La fiche de votre établissement',
     gratis: 'Inscription gratuite', referente: 'Personne de contact', telefono: 'Téléphone', sito: 'Site web', menu: 'Lien vers le menu',
     orari: 'Horaires d’ouverture', descrizione: 'Description de l’établissement', foto: 'Photos de l’établissement et des plats', aggiungi: 'Ajouter des photos', togli: 'Retirer',
-    conferma: 'Confirmer l’inscription gratuite', aggiorna: 'Mettre à jour la fiche', salvata: 'Merci ! La fiche est enregistrée : la rédaction la publie dans les prochains jours.',
+    conferma: 'Confirmer l’inscription gratuite', salva: 'Enregistrer', mancano: 'Veuillez remplir tous les champs obligatoires.', aggiorna: 'Mettre à jour la fiche', salvata: 'Merci ! La fiche est enregistrée : la rédaction la publie dans les prochains jours.',
     visibilita: 'Plus de visibilité pour votre établissement', prenota: 'Réserver et payer', unaTantum: 'paiement unique, 12 mois', scelta: 'Recommandé', gratis100: '100% gratuit', gratisTitolo: 'L’inscription dans le guide est gratuite.', spunte: ['Aucun frais', 'Aucun abonnement', 'Aucun engagement'], facoltativo: 'Facultatif', domanda: 'Souhaitez-vous plus de visibilité pour votre établissement ?', ecco: 'Voici les offres que nous avons créées pour vous.',
     pagato: 'Merci ! Le paiement est arrivé : votre offre est active.', attiva: 'Offre active jusqu’au', no: 'Nous ne souhaitons pas figurer dans le guide',
     noFatto: 'D’accord : nous ne vous écrirons plus au sujet du guide.', errore: 'Une erreur s’est produite. Veuillez réessayer dans un instant.', attendi: 'Un instant…', nonValido: 'Lien non valide',
@@ -67,7 +67,7 @@ const T: Record<Lingua, Record<string, any>> = {
     sotto: 'The guide to Italian restaurants and pizzerias in Switzerland', vedi: 'See the guide', scheda: 'Your restaurant’s profile',
     gratis: 'Free listing', referente: 'Contact person', telefono: 'Phone', sito: 'Website', menu: 'Link to the menu',
     orari: 'Opening hours', descrizione: 'Description of the restaurant', foto: 'Photos of the restaurant and dishes', aggiungi: 'Add photos', togli: 'Remove',
-    conferma: 'Confirm the free listing', aggiorna: 'Update the profile', salvata: 'Thank you! The profile is saved: our editors will publish it in the coming days.',
+    conferma: 'Confirm the free listing', salva: 'Save', mancano: 'Please fill in all required fields.', aggiorna: 'Update the profile', salvata: 'Thank you! The profile is saved: our editors will publish it in the coming days.',
     visibilita: 'More visibility for your restaurant', prenota: 'Book and pay', unaTantum: 'one-off, 12 months', scelta: 'Recommended', gratis100: '100% free', gratisTitolo: 'Being listed in the guide is free.', spunte: ['No cost', 'No subscription', 'No commitment'], facoltativo: 'Optional', domanda: 'Would you like more visibility for your restaurant?', ecco: 'Here are the offers we have created for you.',
     pagato: 'Thank you! The payment has arrived: your offer is active.', attiva: 'Offer active until', no: 'We do not wish to be listed in the guide',
     noFatto: 'Understood: we will not write to you about the guide again.', errore: 'Something went wrong. Please try again shortly.', attendi: 'One moment…', nonValido: 'Invalid link',
@@ -83,6 +83,7 @@ const chf = (c: number) => `CHF ${(c / 100).toLocaleString('de-CH')}.–`
 const data = (iso: string) => new Date(iso).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 const API = 'https://my.tuttoitalia.ch/api/pubblico/guida'
+const OBBLIGATORI = ['referente', 'telefono', 'orari', 'descrizione'] as const
 
 export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   const [token, setToken] = useState('')
@@ -122,7 +123,9 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
     return d
   }
   async function conferma(e: React.FormEvent) {
-    e.preventDefault(); setOccupato('conferma'); setMsg(null)
+    e.preventDefault()
+    if (OBBLIGATORI.some(k => !f[k].trim())) { setMsg({ ok: false, t: t.mancano }); return }
+    setOccupato('conferma'); setMsg(null)
     try { await invia({ azione: 'conferma', ...f }); setL({ ...l!, ...f, stato: l!.stato === 'pagato' ? 'pagato' : 'confermato' }); setMsg({ ok: true, t: t.salvata }) }
     catch { setMsg({ ok: false, t: t.errore }) } finally { setOccupato(null) }
   }
@@ -156,18 +159,20 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   }
 
   const indirizzo = [l.indirizzo, [l.cap, l.citta].filter(Boolean).join(' ')].filter(Boolean).join(', ')
-  const campo = (k: keyof typeof f, etichetta: string, tipo = 'text', area = false) => (
-    <label style={S.label}>{etichetta}
+  const campo = (k: keyof typeof f, etichetta: string, tipo = 'text', area = false) => {
+    const obbl = (OBBLIGATORI as readonly string[]).includes(k)
+    return (
+    <label style={S.label}><span>{etichetta}{obbl && <span style={{ color: ROSSO }} aria-hidden="true"> *</span>}</span>
       {area
-        ? <textarea value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} rows={k === 'descrizione' ? 5 : 3} style={S.input} />
-        : <input type={tipo} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} style={S.input} />}
+        ? <textarea value={f[k]} required={obbl} onChange={e => setF({ ...f, [k]: e.target.value })} rows={5} style={S.input} />
+        : <input type={tipo} value={f[k]} required={obbl} onChange={e => setF({ ...f, [k]: e.target.value })} style={S.input} />}
     </label>
-  )
+    )
+  }
 
   const spunta = (colore: string) => (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={colore} strokeWidth="3" aria-hidden="true" style={{ flex: 'none', marginTop: 3 }}><path d="M5 12l5 5 9-10" /></svg>
   )
-  const testoConferma = occupato === 'conferma' ? t.attendi : (l.stato === 'invitato' || l.stato === 'rifiutato' ? t.conferma : t.aggiorna)
 
   return (
     <div style={S.pagina}>
@@ -178,7 +183,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
           <div style={S.sopra}><a href={GUIDA[lang]} style={S.torna}>tuttoItalia <span style={{ color: ROSSO }}>in tavola</span></a></div>
           <h1 style={S.nome}>{l.nome}</h1>
           <p style={S.indirizzo}>{[l.categoria, indirizzo].filter(Boolean).join(' · ')}</p>
-          {msg && <p style={{ ...S.msg, ...(msg.ok ? S.ok : S.ko) }}>{msg.t}</p>}
+          {msg && msg.t === t.pagato && <p style={{ ...S.msg, ...S.ok }}>{msg.t}</p>}
           {l.stato === 'pagato' && l.evidenza_fino && !msg && <p style={{ ...S.msg, ...S.ok }}>{t.attiva} {data(l.evidenza_fino)}</p>}
         </div>
 
@@ -186,10 +191,9 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
           <span style={S.pillola}>{t.gratis100}</span>
           <div style={S.neroTitolo}>{t.gratisTitolo}</div>
           <div style={S.spunte}>{t.spunte.map((s: string) => <div key={s} style={S.spunta}>{spunta('#ff6b75')}{s}</div>)}</div>
-          <button type="submit" form="tv-scheda" disabled={!!occupato} className="tv-solo-largo" style={S.bottoneBianco}>{testoConferma}</button>
         </aside>
 
-        <form id="tv-scheda" onSubmit={conferma} className="tv-scheda" style={S.form}>
+        <form id="tv-scheda" onSubmit={conferma} noValidate className="tv-scheda" style={S.form}>
           <h2 style={S.h2}>{t.scheda}</h2>
           <div className="tv-due">{campo('referente', t.referente)}{campo('telefono', t.telefono, 'tel')}</div>
           <div className="tv-due">{campo('sito', t.sito, 'url')}{campo('menu_url', t.menu, 'url')}</div>
@@ -210,7 +214,9 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
             </div>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={e => caricaFoto(e.target.files)} />
           </div>
-          <button type="submit" disabled={!!occupato} className="tv-solo-stretto" style={S.bottoneNero}>{testoConferma}</button>
+          <button type="submit" disabled={!!occupato} style={S.bottoneVerde}>
+            {occupato === 'conferma' ? t.attendi : <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t.salva}</>}
+          </button>
           {msg && <p role="status" style={{ ...S.msg, ...(msg.ok ? S.ok : S.ko), margin: 0 }}>{msg.t}</p>}
         </form>
       </div>
@@ -287,7 +293,7 @@ const S: Record<string, React.CSSProperties> = {
   spunte: { marginTop: 18, display: 'grid', gap: 10, fontSize: 17, fontWeight: 500 },
   spunta: { display: 'flex', gap: 10, alignItems: 'flex-start' },
   bottoneBianco: { marginTop: 26, width: '100%', minHeight: 54, borderRadius: 12, border: 0, background: '#fff', color: NERO, fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
-  form: { display: 'grid', gap: 16 },
+  form: { display: 'grid', gap: 18, background: '#fff', border: '1px solid #e8e8e8', borderRadius: 20, padding: 'clamp(20px, 3vw, 32px)', boxShadow: '0 12px 32px rgba(17,17,17,.07)' },
   h2: { fontSize: 22, fontWeight: 800, margin: '0 0 2px' },
   label: { display: 'grid', gap: 6, fontSize: 14, fontWeight: 600 },
   input: { font: 'inherit', fontSize: 16, padding: '12px 14px', borderRadius: 12, border: `1px solid ${LINEA}`, background: '#fff', color: '#1a1a1a', width: '100%', boxSizing: 'border-box' },
@@ -296,6 +302,7 @@ const S: Record<string, React.CSSProperties> = {
   img: { width: 130, height: 98, objectFit: 'cover', borderRadius: 12, border: `1px solid ${LINEA}` },
   togli: { fontWeight: 600, fontSize: 13, fontFamily: 'inherit', color: ROSSO, background: 'none', border: 0, cursor: 'pointer', padding: 4 },
   piu: { width: 130, height: 98, borderRadius: 12, border: '1.5px dashed #9a9a9a', background: '#fafafa', color: '#1a1a1a', fontWeight: 600, fontSize: 14, fontFamily: 'inherit', cursor: 'pointer' },
+  bottoneVerde: { marginTop: 8, width: '100%', minHeight: 56, borderRadius: 12, border: 0, background: '#0B5132', color: '#fff', fontWeight: 700, fontSize: 17, fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 },
   bottoneNero: { marginTop: 6, width: '100%', minHeight: 54, borderRadius: 12, border: 0, background: '#1a1a1a', color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
   fascia: { background: '#1a1a1a', color: '#fff', padding: '56px 0 64px', scrollMarginTop: 0 },
   facoltativo: { fontSize: 12, fontWeight: 700, letterSpacing: 1.2, textTransform: 'uppercase', color: '#ff6b75' },
