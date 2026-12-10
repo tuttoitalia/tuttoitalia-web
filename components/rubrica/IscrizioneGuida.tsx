@@ -25,7 +25,7 @@ const T: Record<Lingua, Record<string, any>> = {
     nuovoTitolo: 'Inserisci il tuo ristorante', nuovoSotto: 'Ristoranti, pizzerie e gelaterie italiane in Svizzera', locale: 'Il vostro locale', nomeLocale: 'Nome del locale', tipo: 'Tipo di locale', tipi: ['Ristorante italiano', 'Pizzeria', 'Gelateria'], via: 'Indirizzo', cap: 'NPA', citta: 'Località', email: 'E-mail', sotto: 'La guida ai ristoranti, alle pizzerie e alle gelaterie in Svizzera', vedi: 'Vedi la guida', scheda: 'La scheda del vostro locale',
     gratis: 'Inserimento gratuito', referente: 'Persona di contatto', telefono: 'Telefono', sito: 'Sito web', menu: 'Link al menù',
     orari: 'Orari di apertura', descrizione: 'Descrizione del locale', foto: 'Foto del locale e dei piatti', aggiungi: 'Aggiungi foto', togli: 'Togli',
-    conferma: 'Conferma l’inserimento gratuito', salva: 'Salva', mancano: 'Compilate tutti i campi obbligatori.', obbligatorio: 'Campo obbligatorio', aggiorna: 'Aggiorna la scheda', salvata: 'Grazie! La scheda è salvata: la redazione la pubblica nei prossimi giorni.',
+    conferma: 'Conferma l’inserimento gratuito', salva: 'Salva', mancano: 'Compilate tutti i campi obbligatori.', obbligatorio: 'Campo obbligatorio', dalSito: 'Compila dal sito', sitoTrovati: 'Dati inseriti: controllateli.', sitoNiente: 'Nessun dato trovato sul sito.', aggiorna: 'Aggiorna la scheda', salvata: 'Grazie! La scheda è salvata: la redazione la pubblica nei prossimi giorni.',
     visibilita: 'Più visibilità per il vostro locale', prenota: 'Prenota e paga', unaTantum: 'una tantum, 12 mesi', scelta: 'Consigliato', gratis100: '100% gratuito', gratisTitolo: 'L’inserimento nella guida è gratuito.', spunte: ['Nessun costo', 'Nessun abbonamento', 'Nessun impegno'], facoltativo: 'Facoltativo', domanda: 'Volete più visibilità per il vostro locale?', ecco: 'Ecco le offerte che abbiamo creato per voi.',
     pagato: 'Grazie! Il pagamento è arrivato: la vostra offerta è attiva.', attiva: 'Offerta attiva fino al', no: 'Non desideriamo essere inseriti nella guida',
     noFatto: 'Va bene: non vi scriveremo più per la guida.', errore: 'Qualcosa non ha funzionato. Riprovate tra poco.', attendi: 'Un momento…', nonValido: 'Link non valido',
@@ -39,7 +39,7 @@ const T: Record<Lingua, Record<string, any>> = {
     nuovoTitolo: 'Ihr Restaurant eintragen', nuovoSotto: 'Italienische Restaurants, Pizzerias und Gelaterias in der Schweiz', locale: 'Ihr Lokal', nomeLocale: 'Name des Lokals', tipo: 'Art des Lokals', tipi: ['Italienisches Restaurant', 'Pizzeria', 'Gelateria'], via: 'Adresse', cap: 'PLZ', citta: 'Ort', email: 'E-Mail', sotto: 'Der Führer zu italienischen Restaurants und Pizzerias in der Schweiz', vedi: 'Zum Restaurantführer', scheda: 'Das Profil Ihres Lokals',
     gratis: 'Kostenloser Eintrag', referente: 'Kontaktperson', telefono: 'Telefon', sito: 'Website', menu: 'Link zur Speisekarte',
     orari: 'Öffnungszeiten', descrizione: 'Beschreibung des Lokals', foto: 'Fotos des Lokals und der Gerichte', aggiungi: 'Fotos hinzufügen', togli: 'Entfernen',
-    conferma: 'Kostenlosen Eintrag bestätigen', salva: 'Speichern', mancano: 'Bitte füllen Sie alle Pflichtfelder aus.', obbligatorio: 'Pflichtfeld', aggiorna: 'Profil aktualisieren', salvata: 'Danke! Das Profil ist gespeichert: Die Redaktion veröffentlicht es in den nächsten Tagen.',
+    conferma: 'Kostenlosen Eintrag bestätigen', salva: 'Speichern', mancano: 'Bitte füllen Sie alle Pflichtfelder aus.', obbligatorio: 'Pflichtfeld', dalSito: 'Von der Website übernehmen', sitoTrovati: 'Daten übernommen: bitte prüfen.', sitoNiente: 'Auf der Website wurden keine Daten gefunden.', aggiorna: 'Profil aktualisieren', salvata: 'Danke! Das Profil ist gespeichert: Die Redaktion veröffentlicht es in den nächsten Tagen.',
     visibilita: 'Mehr Sichtbarkeit für Ihr Lokal', prenota: 'Buchen und bezahlen', unaTantum: 'einmalig, 12 Monate', scelta: 'Empfohlen', gratis100: '100% kostenlos', gratisTitolo: 'Der Eintrag im Führer ist kostenlos.', spunte: ['Keine Kosten', 'Kein Abonnement', 'Keine Verpflichtung'], facoltativo: 'Freiwillig', domanda: 'Möchten Sie mehr Sichtbarkeit für Ihr Lokal?', ecco: 'Diese Angebote haben wir für Sie zusammengestellt.',
     pagato: 'Danke! Die Zahlung ist eingegangen: Ihr Angebot ist aktiv.', attiva: 'Angebot aktiv bis', no: 'Wir möchten nicht in den Führer aufgenommen werden',
     noFatto: 'In Ordnung: Wir schreiben Ihnen wegen des Führers nicht mehr.', errore: 'Etwas hat nicht funktioniert. Bitte versuchen Sie es gleich noch einmal.', attendi: 'Einen Moment…', nonValido: 'Ungültiger Link',
@@ -53,7 +53,7 @@ const T: Record<Lingua, Record<string, any>> = {
     nuovoTitolo: 'Inscrire votre restaurant', nuovoSotto: 'Restaurants, pizzerias et gelaterias italiens en Suisse', locale: 'Votre établissement', nomeLocale: 'Nom de l’établissement', tipo: 'Type d’établissement', tipi: ['Restaurant italien', 'Pizzeria', 'Gelateria'], via: 'Adresse', cap: 'NPA', citta: 'Localité', email: 'E-mail', sotto: 'Le guide des restaurants et pizzerias italiens en Suisse', vedi: 'Voir le guide', scheda: 'La fiche de votre établissement',
     gratis: 'Inscription gratuite', referente: 'Personne de contact', telefono: 'Téléphone', sito: 'Site web', menu: 'Lien vers le menu',
     orari: 'Horaires d’ouverture', descrizione: 'Description de l’établissement', foto: 'Photos de l’établissement et des plats', aggiungi: 'Ajouter des photos', togli: 'Retirer',
-    conferma: 'Confirmer l’inscription gratuite', salva: 'Enregistrer', mancano: 'Veuillez remplir tous les champs obligatoires.', obbligatorio: 'Champ obligatoire', aggiorna: 'Mettre à jour la fiche', salvata: 'Merci ! La fiche est enregistrée : la rédaction la publie dans les prochains jours.',
+    conferma: 'Confirmer l’inscription gratuite', salva: 'Enregistrer', mancano: 'Veuillez remplir tous les champs obligatoires.', obbligatorio: 'Champ obligatoire', dalSito: 'Remplir depuis le site', sitoTrovati: 'Données reprises : merci de les vérifier.', sitoNiente: 'Aucune donnée trouvée sur le site.', aggiorna: 'Mettre à jour la fiche', salvata: 'Merci ! La fiche est enregistrée : la rédaction la publie dans les prochains jours.',
     visibilita: 'Plus de visibilité pour votre établissement', prenota: 'Réserver et payer', unaTantum: 'paiement unique, 12 mois', scelta: 'Recommandé', gratis100: '100% gratuit', gratisTitolo: 'L’inscription dans le guide est gratuite.', spunte: ['Aucun frais', 'Aucun abonnement', 'Aucun engagement'], facoltativo: 'Facultatif', domanda: 'Souhaitez-vous plus de visibilité pour votre établissement ?', ecco: 'Voici les offres que nous avons créées pour vous.',
     pagato: 'Merci ! Le paiement est arrivé : votre offre est active.', attiva: 'Offre active jusqu’au', no: 'Nous ne souhaitons pas figurer dans le guide',
     noFatto: 'D’accord : nous ne vous écrirons plus au sujet du guide.', errore: 'Une erreur s’est produite. Veuillez réessayer dans un instant.', attendi: 'Un instant…', nonValido: 'Lien non valide',
@@ -67,7 +67,7 @@ const T: Record<Lingua, Record<string, any>> = {
     nuovoTitolo: 'Add your restaurant', nuovoSotto: 'Italian restaurants, pizzerias and gelaterias in Switzerland', locale: 'Your restaurant', nomeLocale: 'Restaurant name', tipo: 'Type', tipi: ['Italian restaurant', 'Pizzeria', 'Gelateria'], via: 'Address', cap: 'Postcode', citta: 'Town', email: 'Email', sotto: 'The guide to Italian restaurants and pizzerias in Switzerland', vedi: 'See the guide', scheda: 'Your restaurant’s profile',
     gratis: 'Free listing', referente: 'Contact person', telefono: 'Phone', sito: 'Website', menu: 'Link to the menu',
     orari: 'Opening hours', descrizione: 'Description of the restaurant', foto: 'Photos of the restaurant and dishes', aggiungi: 'Add photos', togli: 'Remove',
-    conferma: 'Confirm the free listing', salva: 'Save', mancano: 'Please fill in all required fields.', obbligatorio: 'Required field', aggiorna: 'Update the profile', salvata: 'Thank you! The profile is saved: our editors will publish it in the coming days.',
+    conferma: 'Confirm the free listing', salva: 'Save', mancano: 'Please fill in all required fields.', obbligatorio: 'Required field', dalSito: 'Fill in from the website', sitoTrovati: 'Details added: please check them.', sitoNiente: 'No details found on the website.', aggiorna: 'Update the profile', salvata: 'Thank you! The profile is saved: our editors will publish it in the coming days.',
     visibilita: 'More visibility for your restaurant', prenota: 'Book and pay', unaTantum: 'one-off, 12 months', scelta: 'Recommended', gratis100: '100% free', gratisTitolo: 'Being listed in the guide is free.', spunte: ['No cost', 'No subscription', 'No commitment'], facoltativo: 'Optional', domanda: 'Would you like more visibility for your restaurant?', ecco: 'Here are the offers we have created for you.',
     pagato: 'Thank you! The payment has arrived: your offer is active.', attiva: 'Offer active until', no: 'We do not wish to be listed in the guide',
     noFatto: 'Understood: we will not write to you about the guide again.', errore: 'Something went wrong. Please try again shortly.', attendi: 'One moment…', nonValido: 'Invalid link',
@@ -98,6 +98,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   // Campi obbligatori rimasti vuoti dopo Salva: bordo rosso e «Campo obbligatorio» sotto (soluzione A, Cirano 10.12.2026).
   const [errori, setErrori] = useState<string[]>([])
+  const [esitoSito, setEsitoSito] = useState('')
   const [occupato, setOccupato] = useState<string | null>(null)
   const file = useRef<HTMLInputElement>(null)
   const t = T[lang]
@@ -156,6 +157,19 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
     setOccupato('conferma'); setMsg(null)
     try { await invia({ azione: 'conferma', ...f }); setL({ ...l!, ...f, stato: l!.stato === 'pagato' ? 'pagato' : 'confermato' }); setMsg({ ok: true, t: t.salvata }) }
     catch { setMsg({ ok: false, t: t.errore }) } finally { setOccupato(null) }
+  }
+  // «Compila dal sito»: riempie solo i campi ancora vuoti con telefono, descrizione e menù letti dal sito.
+  async function compilaDalSito() {
+    setOccupato('sito'); setEsitoSito('')
+    try {
+      const d = await invia({ azione: 'dalsito', sito: f.sito })
+      const x = d.dati || {}
+      const nuovi = { ...f }
+      let quanti = 0
+      for (const k of ['telefono', 'descrizione', 'menu_url'] as const) if (x[k] && !f[k].trim()) { nuovi[k] = x[k]; quanti++ }
+      setF(nuovi); setErrori(errori.filter(k => !(k in x)))
+      setEsitoSito(quanti ? t.sitoTrovati : t.sitoNiente)
+    } catch { setEsitoSito(t.sitoNiente) } finally { setOccupato(null) }
   }
   async function paga(codice: Codice) {
     setOccupato(codice); setMsg(null)
@@ -249,6 +263,10 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
           <h2 style={S.h2}>{t.scheda}</h2>
           <div className="tv-due">{campo('referente', t.referente)}{campo('telefono', t.telefono, 'tel')}</div>
           <div className="tv-due">{campo('sito', t.sito, 'url')}{campo('menu_url', t.menu, 'url')}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <button type="button" onClick={compilaDalSito} disabled={!f.sito.trim() || !!occupato} style={{ ...S.bottoneSito, opacity: f.sito.trim() ? 1 : 0.5 }}>{occupato === 'sito' ? '…' : t.dalSito}</button>
+            {esitoSito && <span style={{ fontSize: 14, color: '#555' }}>{esitoSito}</span>}
+          </div>
           <div className="tv-due">{campo('orari', t.orari, 'text', true)}{campo('descrizione', t.descrizione, 'text', true)}</div>
           {l && <div style={S.label}>{t.foto}
             <div style={S.foto}>
@@ -348,6 +366,7 @@ const S: Record<string, React.CSSProperties> = {
   form: { display: 'grid', gap: 18, background: '#fff', border: '1px solid #e8e8e8', borderRadius: 20, padding: 'clamp(20px, 3vw, 32px)', boxShadow: '0 12px 32px rgba(17,17,17,.07)' },
   h2: { fontSize: 22, fontWeight: 800, margin: '0 0 2px' },
   label: { display: 'grid', gap: 6, fontSize: 14, fontWeight: 600 },
+  bottoneSito: { minHeight: 44, padding: '0 16px', borderRadius: 12, border: '1.5px solid #1a1a1a', background: '#fff', color: '#1a1a1a', fontWeight: 600, fontSize: 15, fontFamily: 'inherit', cursor: 'pointer' },
   obbligatorio: { display: 'flex', alignItems: 'center', gap: 6, color: '#B3141F', fontSize: 14, fontWeight: 600 },
   punto: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: '50%', background: ROSSO, color: '#fff', fontSize: 12, fontWeight: 700, flex: 'none' },
   input: { font: 'inherit', fontSize: 16, padding: '12px 14px', borderRadius: 12, border: `1px solid ${LINEA}`, background: '#fff', color: '#1a1a1a', width: '100%', boxSizing: 'border-box' },
