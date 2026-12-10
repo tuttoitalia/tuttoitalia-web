@@ -47,6 +47,7 @@ import VideoIncorporato from '@/components/VideoIncorporato'
 import { isFacebook } from '@/lib/video-facebook'
 import { nomeCitta } from '@/lib/eventi-i18n'
 import { conBottoneMaps } from '@/lib/indirizzi-maps'
+import ContoPrevendita from '@/components/ContoPrevendita' // conto alla rovescia della prevendita (10.12.2026)
 import { dateACalendario, type EventoRiquadro } from '@/lib/date-calendario' // specchietto date a calendario (Cirano, 13.11.2026)
 
 // Inserisce spazi banner DENTRO l'articolo spezzando il testo sui paragrafi
@@ -732,6 +733,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
               <div className="lg:hidden mt-9 mb-9 w-full [&:has(>[data-banner-slot]:empty)]:hidden">
                 <BannerSlot slot="articolo-top" variant="leaderboard" lang={a.lang} label="bottom" boxed lazy />
               </div>
+              {a.body && <ContoPrevendita />}
               {a.body && corpoConBanner(a.body, a.lang, (evScelti.length ? evScelti : evAuto).map(e => ({ date: e.date, time: e.time, doors: e.doors, city: nomeCitta(e.city, a.lang as Lang), venue: e.venue, ticketUrl: e.ticketUrl, concerto: /concert|konzert/i.test(e.category || '') })))}
 
               {galleria.length > 0 && (

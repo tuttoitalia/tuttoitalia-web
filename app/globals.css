@@ -870,6 +870,13 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .article-body .cal-bigl:hover { background: rgb(var(--primary)); color: #fff; }
 :root[data-theme="dark"] .article-body .cal-bigl { border-color: #e5334e; color: #ff7a8c; }
 :root[data-theme="dark"] .article-body .cal-bigl:hover { background: #e5334e; color: #fff; }
+/* Prevendita non ancora aperta: conto alla rovescia (variante C, Cirano 10.12.2026) */
+.article-body .cal-bigl.cal-attesa { border-style: dashed; background: #fdf1f3; font-variant-numeric: tabular-nums; }
+.article-body .cal-bigl.cal-attesa:hover { background: #fbe3e7; color: rgb(var(--primary)); }
+.article-body .cal-bigl .cal-ico { flex: none; }
+:root[data-theme="dark"] .article-body .cal-bigl.cal-attesa { background: rgba(229,51,78,.12); }
+:root[data-theme="dark"] .article-body .cal-bigl.cal-attesa:hover { background: rgba(229,51,78,.2); color: #ff7a8c; }
+@media (max-width: 479px) { .article-body .cal-bigl.cal-attesa { font-size: 13px; padding: 6px 11px; } .article-body .cal-top:has(.cal-attesa) { flex-wrap: wrap; row-gap: 6px; } }
 @media (max-width: 479px) { .article-body .cal-riga { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; } .article-body .cal-n { font-size: 27px; } .article-body .cal-citta { font-size: 23px; } .article-body .cal-info { font-size: 13.5px; } .article-body .cal-bigl { font-size: 13.5px; padding: 6px 11px; } }
 
 /* Descrizione delle gallerie scritta nel gestionale (13.11.2026): evidenziato sempre leggibile, colori schiariti col tema scuro */

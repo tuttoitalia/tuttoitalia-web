@@ -66,6 +66,14 @@ const MESI_CORTI: Record<Lingua, string[]> = {
 const INIZIO_PREVENDITA = /^(prevendita|vorverkauf|pr[ée]vente|presale|pre-sale|biglietti|tickets?|billets?|billetterie)\b/i
 const PRIMA_DELLA_DATA = /\b(da|dal|dalle|dai|ab|d[èe]s|partir|from|starting|on sale)\b/i
 const MESI_RE = [...NUM_MESE.keys()].join('|')
+// ora svizzera esatta, con l'ora legale (prima era sempre UTC+1: d'estate la prevendita «apriva» un'ora dopo)
+function oraZurigo(y: number, mo: number, d: number, h: number, mi: number): number {
+  const ipotesi = Date.UTC(y, mo, d, h, mi)
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    .formatToParts(new Date(ipotesi)).map(x => [x.type, x.value]))
+  const locale = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute)
+  return ipotesi - (locale - ipotesi)
+}
 function dataPrevendita(t: string): Date | null {
   const s = senzaAccenti(t)
   let g = 0, mese: number | undefined, anno = 0, pos = -1
@@ -85,8 +93,7 @@ function dataPrevendita(t: string): Date | null {
     // senza anno: una data a più di sei mesi nel futuro è dell'anno scorso
     if (Date.UTC(anno, mese, g) - adesso.getTime() > 183 * 864e5) anno--
   }
-  // ora svizzera, approssimata a UTC+1
-  const d = new Date(Date.UTC(anno, mese, g, h - 1, min))
+  const d = new Date(oraZurigo(anno, mese, g, h, min))
   return isNaN(d.getTime()) ? null : d
 }
 const prevenditaPassata = (p: string) => {
@@ -106,12 +113,28 @@ function togliPrevenditaPassata(html: string): string {
   return nuova === sezione ? html : html.slice(0, inizio) + nuova + (k >= 0 ? resto.slice(k) : '')
 }
 
-function disegna(tour: string, date: Data[], linkUnico: string, l: Lingua, linkDi?: (i: number) => string): string {
+// Prevendita non ancora aperta (Cirano, 10.12.2026, variante C): il bottone mostra il conto alla rovescia
+// (components/ContoPrevendita.tsx) e all'ora di apertura diventa «Biglietti →». Senza JavaScript resta la data.
+const ATTESA: Record<Lingua, (g: string, o: string) => string> = {
+  it: (g, o) => `Prevendita ${/^(1|8|11)\./.test(g) ? 'dall’' : 'dal '}${g}, ore ${o}`,
+  de: (g, o) => `Vorverkauf ab ${g}, ${o} Uhr`,
+  fr: (g, o) => `Prévente dès le ${g} à ${o}`,
+  en: (g, o) => `Presale from ${g}, ${o}`,
+}
+const CLESSIDRA = '<svg class="cal-ico" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M6 4v2a6 6 0 1 0 12 0V4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/></svg>'
+function bottoneAttesa(link: string, apre: Date, l: Lingua): string {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Zurich', hourCycle: 'h23', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }).formatToParts(apre).map(x => [x.type, x.value]))
+  const g = `${+p.day}.${+p.month}.`, o = `${p.hour}.${p.minute}`
+  const href = link ? ` href="${esc(link).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer"` : ''
+  return `<a class="cal-bigl cal-attesa" data-apre="${apre.toISOString()}" data-lang="${l}" data-dopo="${ETICHETTA[l]}"${href}>${CLESSIDRA}<span class="cal-cd">${esc(ATTESA[l](g, o))}</span></a>`
+}
+
+function disegna(tour: string, date: Data[], linkUnico: string, l: Lingua, linkDi?: (i: number) => string, apre?: Date | null): string {
   const righeHtml = date.map((x, i) => {
     const link = linkDi ? linkDi(i) : linkUnico
     const info = [x.luogo, ...x.info].filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('')
     return `<div class="cal-riga"><div class="cal-foglio"><span class="cal-m">${esc(MESI_CORTI[l][x.d.getUTCMonth()])}</span><span class="cal-n">${x.d.getUTCDate()}</span><span class="cal-g">${esc(GIORNI[l][x.d.getUTCDay()])} ${x.d.getUTCFullYear()}</span></div>`
-      + `<div class="cal-testo"><div class="cal-top"><div class="cal-citta">${esc(x.citta)}</div>${link ? `<a class="cal-bigl" href="${esc(link).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${ETICHETTA[l]} <span aria-hidden="true">→</span></a>` : ''}</div>${info ? `<div class="cal-info">${info}</div>` : ''}</div></div>`
+      + `<div class="cal-testo"><div class="cal-top"><div class="cal-citta">${esc(x.citta)}</div>${apre ? bottoneAttesa(link, apre, l) : link ? `<a class="cal-bigl" href="${esc(link).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">${ETICHETTA[l]} <span aria-hidden="true">→</span></a>` : ''}</div>${info ? `<div class="cal-info">${info}</div>` : ''}</div></div>`
   }).join('')
   return (tour ? `<p class="cal-tour"><strong>${esc(tour)}</strong></p>` : '') + `<div class="info-calendario">${righeHtml}</div>`
 }
@@ -190,6 +213,7 @@ function calendario(html: string, lang: string): string {
   const righe: string[] = []
   let m: RegExpExecArray | null
   let link = '', fineBiglietti = -1
+  let apre: Date | null = null
   while ((m = re.exec(html))) {
     if (eBiglietti(m[0].trim())) {
       const p = m[0].trim()
@@ -197,6 +221,7 @@ function calendario(html: string, lang: string): string {
       const href = a ? hrefDi(a[0]) : ''
       if (/^https?:\/\//i.test(href)) { link = href; if (SOLO_LINK.test(p)) fineBiglietti = re.lastIndex }
       if (prevenditaPassata(p)) fineBiglietti = re.lastIndex
+      else if (INIZIO_PREVENDITA.test(testo(p))) { const d = dataPrevendita(testo(p)); if (d && d.getTime() > Date.now()) apre = d }
       break
     }
     for (const r of m[1].split(/<br\s*\/?>/i)) {
@@ -226,6 +251,6 @@ function calendario(html: string, lang: string): string {
   }
   if (!date.length || date.some(x => !x.citta || x.citta.length > 40)) return html
 
-  const blocco = disegna(tour, date, link, l)
+  const blocco = disegna(tour, date, link, l, undefined, apre)
   return html.slice(0, inizio) + blocco + html.slice(fineBiglietti > 0 ? fineBiglietti : fine)
 }
