@@ -60,13 +60,17 @@ function Scheda({ nome, indirizzo, fonte, nota, foto, lettera, ultima }: { nome:
   )
 }
 
-// Archi in fila (pagina di iscrizione, design 2 scelto da Cirano il 10.12.2026): tre locali vicini e l'arco tratteggiato.
+// Archi in fila (pagina di iscrizione, design 2 scelto da Cirano il 10.12.2026): l'arco tratteggiato a sinistra (Cirano, 10.12.2026), poi tre locali vicini.
 const QUI: Record<Lingua, string> = { it: 'Il vostro locale qui', de: 'Ihr Lokal hier', fr: 'Votre établissement ici', en: 'Your restaurant here' }
 function Archi({ lang, nome, lista }: { lang: Lingua; nome: string; lista: LocaleGuida[] }) {
   return (
     <section className="tv-vicini" style={{ color: '#1a1a1a' }}>
       <h2 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 18px' }}>{T[lang].titolo}</h2>
       <div className="tv-archi">
+        <div style={{ textAlign: 'center', minWidth: 0 }}>
+          <div style={{ width: '100%', aspectRatio: '4 / 5', border: `2px dashed ${ROSSO}`, borderRadius: '999px 999px 14px 14px', background: '#fff7f7', color: ROSSO, fontWeight: 800, fontSize: 16, lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 12px', boxSizing: 'border-box' }}>{QUI[lang]}</div>
+          <div className="font-cooper" style={{ fontSize: 17, fontWeight: 700, marginTop: 10, lineHeight: 1.2, color: ROSSO }}>{nome}</div>
+        </div>
         {lista.map(x => (
           <div key={x.nome} style={{ textAlign: 'center', minWidth: 0 }}>
             <img src={x.foto} alt="" style={{ width: '100%', aspectRatio: '4 / 5', objectFit: 'cover', borderRadius: '999px 999px 14px 14px', display: 'block' }} />
@@ -74,10 +78,6 @@ function Archi({ lang, nome, lista }: { lang: Lingua; nome: string; lista: Local
             <div style={{ fontSize: 13, color: '#555' }}>{x.localita}</div>
           </div>
         ))}
-        <div style={{ textAlign: 'center', minWidth: 0 }}>
-          <div style={{ width: '100%', aspectRatio: '4 / 5', border: `2px dashed ${ROSSO}`, borderRadius: '999px 999px 14px 14px', background: '#fff7f7', color: ROSSO, fontWeight: 800, fontSize: 16, lineHeight: 1.3, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 12px', boxSizing: 'border-box' }}>{QUI[lang]}</div>
-          <div className="font-cooper" style={{ fontSize: 17, fontWeight: 700, marginTop: 10, lineHeight: 1.2, color: ROSSO }}>{nome}</div>
-        </div>
       </div>
     </section>
   )
