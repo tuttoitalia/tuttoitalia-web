@@ -211,7 +211,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
 
   const indirizzo = l ? [l.indirizzo, [l.cap, l.citta].filter(Boolean).join(' ')].filter(Boolean).join(', ') : ''
   const togliErrore = (k: string) => { if (errori.includes(k)) setErrori(errori.filter(x => x !== k)) }
-  const stile = (k: string) => errori.includes(k) ? { ...S.input, border: `2px solid ${ROSSO}`, background: '#FFF5F5' } : S.input
+  const stile = (k: string) => errori.includes(k) ? { ...S.input, border: `2px solid ${ROSSO}`, background: 'var(--tv-rosa)' } : S.input
   const avviso = (k: string) => errori.includes(k) && (
     <span style={S.obbligatorio}><span style={S.punto} aria-hidden="true">!</span>{t.obbligatorio}</span>
   )
@@ -249,7 +249,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
 
   // Design 2 «Divisa con anteprima» scelto da Cirano il 10.12.2026: chiaro, fasce grigio caldo, foto vere e anteprime.
   return (
-    <div style={S.pagina}>
+    <div className="tv-pag" style={S.pagina}>
       <style>{CSS}</style>
 
       <section className="tv-largo tv-hero">
@@ -295,7 +295,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
           <div className="tv-due">{campo('sito', t.sito, 'url')}{campo('menu_url', t.menu, 'url')}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <button type="button" onClick={compilaDalSito} disabled={!f.sito.trim() || !!occupato} style={{ ...S.bottoneSito, opacity: f.sito.trim() ? 1 : 0.5 }}>{occupato === 'sito' ? '…' : t.dalSito}</button>
-            {esitoSito && <span style={{ fontSize: 14, color: '#555' }}>{esitoSito}</span>}
+            {esitoSito && <span style={{ fontSize: 14, color: GRIGIO }}>{esitoSito}</span>}
           </div>
           <div className="tv-due">{campo('orari', t.orari, 'text', true)}{campo('descrizione', t.descrizione, 'text', true)}</div>
           {l && <div style={S.label}>{t.foto}
@@ -377,7 +377,7 @@ const X: Record<Lingua, { spunteSotto: string[]; completa: string; team: string;
   },
 }
 
-const NERO = '#111111', ROSSO = '#CE2B37', LINEA = '#d6d6d6', GRIGIO = '#555555', CALDO = '#f6f4f0'
+const NERO = '#111111', ROSSO = '#CE2B37', LINEA = 'var(--tv-linea)', GRIGIO = 'var(--tv-grigio)', CALDO = 'var(--tv-caldo)'
 const CSS = `
 .tv-largo{max-width:1160px;margin:0 auto;padding:0 20px;box-sizing:border-box}
 .tv-hero{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding-top:48px;padding-bottom:52px}
@@ -385,7 +385,7 @@ const CSS = `
 .tv-hero-foto>img{position:absolute;right:0;top:0;width:86%;height:410px;object-fit:cover;border-radius:24px;display:block}
 .tv-hero-ig{position:absolute;left:0;top:120px}
 .tv-cifre{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.tv-cifre>div{background:#fff;border-radius:16px;padding:16px 8px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.tv-cifre>div{background:var(--tv-card);border-radius:16px;padding:16px 8px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.07)}
 .tv-archi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .tv-modulo{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:44px;padding-top:52px;padding-bottom:60px;align-items:start}
 .tv-fotocard{position:sticky;top:90px;border-radius:20px;overflow:hidden;height:420px}
@@ -413,17 +413,17 @@ const CSS = `
 input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid ${ROSSO};outline-offset:2px}
 `
 const S: Record<string, React.CSSProperties> = {
-  pagina: { color: '#1a1a1a', background: '#fff', fontSize: 16, lineHeight: 1.5 },
+  pagina: { color: 'var(--tv-testo)', background: 'var(--tv-fondo)', fontSize: 16, lineHeight: 1.5 },
   caldo: { background: CALDO, padding: '48px 0 56px', scrollMarginTop: 80 },
-  cerchio: { flex: 'none', width: 30, height: 30, borderRadius: '50%', background: '#FFECEE', color: ROSSO, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 },
+  cerchio: { flex: 'none', width: 30, height: 30, borderRadius: '50%', background: 'var(--tv-rosa)', color: ROSSO, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 },
   bottoneVerdeLink: { marginTop: 26, display: 'inline-flex', alignItems: 'center', minHeight: 54, padding: '0 28px', borderRadius: 12, background: '#0B5132', color: '#fff', fontWeight: 700, fontSize: 16, textDecoration: 'none' },
   vuoto: { minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' },
   sopra: { marginBottom: 10 },
-  torna: { fontSize: 15, fontWeight: 800, color: '#1a1a1a', textDecoration: 'none' },
+  torna: { fontSize: 15, fontWeight: 800, color: 'var(--tv-testo)', textDecoration: 'none' },
   cifra: { fontSize: 28, fontWeight: 800, color: ROSSO, lineHeight: 1.2 },
   cifraTesto: { fontSize: 13, lineHeight: '17px', color: GRIGIO },
   riga: { display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, paddingBottom: 16 },
-  marchio: { fontSize: 18, fontWeight: 800, color: '#1a1a1a', textDecoration: 'none', letterSpacing: -0.2 },
+  marchio: { fontSize: 18, fontWeight: 800, color: 'var(--tv-testo)', textDecoration: 'none', letterSpacing: -0.2 },
   lingue: { display: 'flex', gap: 4 },
   nome: { fontSize: 'clamp(30px, 4.5vw, 44px)', lineHeight: 1.12, margin: 0, fontWeight: 800, letterSpacing: -0.8 },
   indirizzo: { margin: '8px 0 26px', color: GRIGIO, fontSize: 16 },
@@ -436,18 +436,18 @@ const S: Record<string, React.CSSProperties> = {
   spunte: { marginTop: 18, display: 'grid', gap: 10, fontSize: 17, fontWeight: 500 },
   spunta: { display: 'flex', gap: 10, alignItems: 'flex-start' },
   bottoneBianco: { marginTop: 26, width: '100%', minHeight: 54, borderRadius: 12, border: 0, background: '#fff', color: NERO, fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
-  form: { display: 'grid', gap: 18, color: '#1a1a1a', background: '#fff', border: '1px solid #e8e8e8', borderRadius: 20, padding: 'clamp(20px, 3vw, 32px)', boxShadow: '0 12px 32px rgba(17,17,17,.07)' },
+  form: { display: 'grid', gap: 18, color: 'var(--tv-testo)', background: 'var(--tv-card)', border: '1px solid var(--tv-bordo)', borderRadius: 20, padding: 'clamp(20px, 3vw, 32px)', boxShadow: '0 12px 32px rgba(17,17,17,.07)' },
   h2: { fontSize: 22, fontWeight: 800, margin: '0 0 2px' },
   label: { display: 'grid', gap: 6, fontSize: 14, fontWeight: 600 },
-  bottoneSito: { minHeight: 44, padding: '0 16px', borderRadius: 12, border: '1.5px solid #1a1a1a', background: '#fff', color: '#1a1a1a', fontWeight: 600, fontSize: 15, fontFamily: 'inherit', cursor: 'pointer' },
-  obbligatorio: { display: 'flex', alignItems: 'center', gap: 6, color: '#B3141F', fontSize: 14, fontWeight: 600 },
+  bottoneSito: { minHeight: 44, padding: '0 16px', borderRadius: 12, border: '1.5px solid var(--tv-testo)', background: 'var(--tv-card)', color: 'var(--tv-testo)', fontWeight: 600, fontSize: 15, fontFamily: 'inherit', cursor: 'pointer' },
+  obbligatorio: { display: 'flex', alignItems: 'center', gap: 6, color: 'var(--tv-rossotesto)', fontSize: 14, fontWeight: 600 },
   punto: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: '50%', background: ROSSO, color: '#fff', fontSize: 12, fontWeight: 700, flex: 'none' },
-  input: { font: 'inherit', fontSize: 16, padding: '12px 14px', borderRadius: 12, border: `1px solid ${LINEA}`, background: '#fff', color: '#1a1a1a', width: '100%', boxSizing: 'border-box' },
+  input: { font: 'inherit', fontSize: 16, padding: '12px 14px', borderRadius: 12, border: `1px solid ${LINEA}`, background: 'var(--tv-input)', color: 'var(--tv-testo)', width: '100%', boxSizing: 'border-box' },
   foto: { display: 'flex', flexWrap: 'wrap', gap: 12 },
   fig: { margin: 0, width: 130, display: 'grid', gap: 4 },
   img: { width: 130, height: 98, objectFit: 'cover', borderRadius: 12, border: `1px solid ${LINEA}` },
   togli: { fontWeight: 600, fontSize: 13, fontFamily: 'inherit', color: ROSSO, background: 'none', border: 0, cursor: 'pointer', padding: 4 },
-  piu: { width: 130, height: 98, borderRadius: 12, border: '1.5px dashed #9a9a9a', background: '#fafafa', color: '#1a1a1a', fontWeight: 600, fontSize: 14, fontFamily: 'inherit', cursor: 'pointer' },
+  piu: { width: 130, height: 98, borderRadius: 12, border: '1.5px dashed #9a9a9a', background: 'var(--tv-tenue)', color: 'var(--tv-testo)', fontWeight: 600, fontSize: 14, fontFamily: 'inherit', cursor: 'pointer' },
   bottoneVerde: { marginTop: 8, width: '100%', minHeight: 56, borderRadius: 12, border: 0, background: '#0B5132', color: '#fff', fontWeight: 700, fontSize: 17, fontFamily: 'inherit', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 },
   bottoneNero: { marginTop: 6, width: '100%', minHeight: 54, borderRadius: 12, border: 0, background: '#1a1a1a', color: '#fff', fontWeight: 700, fontSize: 16, fontFamily: 'inherit', cursor: 'pointer' },
   fascia: { background: '#000', borderTop: '1px solid #222', color: '#fff', padding: '56px 0 64px', scrollMarginTop: 0 },

@@ -888,3 +888,8 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 .article-body a.maps-btn { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 4px; padding: 8px 14px; border: 1.5px solid #0a7343; border-radius: 12px; color: #0a7343; font-weight: 700; font-size: 15px; line-height: 1.2; text-decoration: none; white-space: nowrap; }
 .article-body a.maps-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 [data-theme="dark"] .article-body a.maps-btn { border-color: #3fae74; color: #3fae74; }
+
+/* Pagine della guida «tuttoitalia in tavola» (iscrizione e offerte): colori chiari e scuri (Cirano, 10.12.2026).
+   Le anteprime (post Instagram, scheda in evidenza) restano bianche come sul telefono. */
+.tv-pag{--tv-fondo:#fff;--tv-testo:#1a1a1a;--tv-grigio:#555;--tv-caldo:#f6f4f0;--tv-card:#fff;--tv-input:#fff;--tv-linea:#d6d6d6;--tv-bordo:#e8e8e8;--tv-tenue:#fafafa;--tv-rosa:#ffecee;--tv-rossotesto:#b3141f}
+:root[data-theme="dark"] .tv-pag{--tv-fondo:rgb(18 19 22);--tv-testo:rgb(214 218 224);--tv-grigio:rgb(160 166 176);--tv-caldo:rgb(27 29 34);--tv-card:rgb(36 39 45);--tv-input:rgb(27 29 34);--tv-linea:rgb(66 70 79);--tv-bordo:rgb(52 56 64);--tv-tenue:rgb(30 32 37);--tv-rosa:rgb(62 30 34);--tv-rossotesto:rgb(255 140 140)}

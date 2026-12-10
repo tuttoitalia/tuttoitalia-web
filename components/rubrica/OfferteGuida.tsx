@@ -159,14 +159,14 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
   const v = V[lang]
   const check = (titolo: string, sotto: string) => (
     <div key={titolo} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-      <span aria-hidden="true" style={{ flex: 'none', width: 30, height: 30, borderRadius: '50%', background: '#FFECEE', color: R, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>✓</span>
-      <div><div style={{ fontSize: 16, fontWeight: 700 }}>{titolo}</div><div style={{ fontSize: 14, color: '#555' }}>{sotto}</div></div>
+      <span aria-hidden="true" style={{ flex: 'none', width: 30, height: 30, borderRadius: '50%', background: 'var(--tv-rosa)', color: R, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800 }}>✓</span>
+      <div><div style={{ fontSize: 16, fontWeight: 700 }}>{titolo}</div><div style={{ fontSize: 14, color: 'var(--tv-grigio)' }}>{sotto}</div></div>
     </div>
   )
 
   // Design B «Foto grande e tre pacchetti» scelto da Cirano il 10.12.2026: chiaro, foto vera in apertura, anteprime, pacchetti bianchi.
   return (
-    <div style={{ background: '#fff', color: '#1a1a1a' }}>
+    <div className="tv-pag" style={{ background: 'var(--tv-fondo)', color: 'var(--tv-testo)' }}>
       <style>{CSS}</style>
       <section className="og-hero" style={{ backgroundImage: `url(${F}intro-folla.webp)` }}>
         <div className="og-largo og-hero-testo">
@@ -178,7 +178,7 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
 
       <section style={{ background: CALDO, paddingBottom: 56 }}>
         <div className="og-largo">
-          <div className="og-cifre">{t.cifre.map(([n, x]: string[]) => <div key={x}><div style={{ fontSize: 32, fontWeight: 800, color: R }}>{n}</div><div style={{ fontSize: 13, lineHeight: '17px', color: '#555' }}>{x}</div></div>)}</div>
+          <div className="og-cifre">{t.cifre.map(([n, x]: string[]) => <div key={x}><div style={{ fontSize: 32, fontWeight: 800, color: R }}>{n}</div><div style={{ fontSize: 13, lineHeight: '17px', color: 'var(--tv-grigio)' }}>{x}</div></div>)}</div>
           <div className="og-due">
             <div className="og-anteprime">
               <PostInstagram lang={lang} nome={nome} citta={citta} foto={foto} />
@@ -198,11 +198,11 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
           {lista.map(o => {
             const top = o.codice === 'social'
             return (
-              <div key={o.codice} style={{ background: '#fff', border: top ? `2px solid ${R}` : '1px solid #e5e5e5', borderRadius: 18, padding: 22, position: 'relative', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 30px rgba(0,0,0,.06)' }}>
+              <div key={o.codice} style={{ background: 'var(--tv-card)', border: top ? `2px solid ${R}` : '1px solid var(--tv-bordo)', borderRadius: 18, padding: 22, position: 'relative', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 30px rgba(0,0,0,.06)' }}>
                 {top && <span style={{ position: 'absolute', top: -12, right: 16, background: R, color: '#fff', fontSize: 11, fontWeight: 700, letterSpacing: 1, padding: '4px 10px', borderRadius: 999 }}>{t.consigliata}</span>}
                 <div style={{ fontSize: 17, fontWeight: 700 }}>{t.offerte[o.codice].nome}</div>
                 <div style={{ fontSize: 34, fontWeight: 800, margin: '6px 0 2px' }}>{chf(o.prezzo)}</div>
-                <div style={{ fontSize: 13, color: '#666', marginBottom: 14 }}>{t.unaTantum}</div>
+                <div style={{ fontSize: 13, color: 'var(--tv-grigio)', marginBottom: 14 }}>{t.unaTantum}</div>
                 <div style={{ flex: 1 }}>{t.offerte[o.codice].voci.map((x: string) => <div key={x} style={{ display: 'flex', gap: 8, fontSize: 15, lineHeight: '21px', marginBottom: 8 }}><span style={{ color: R, fontWeight: 700 }}>✓</span><span>{x}</span></div>)}</div>
                 {l
                   ? <button onClick={() => paga(o.codice)} disabled={!!occupato || l.stato === 'pagato'} style={BOTTONE}>{occupato === o.codice ? t.attendi : t.scegli}</button>
@@ -211,7 +211,7 @@ export default function OfferteGuida({ lang }: { lang: Lingua }) {
             )
           })}
         </div>
-        {errore && <p role="status" style={{ marginTop: 16, color: '#B3141F', fontWeight: 600 }}>{errore}</p>}
+        {errore && <p role="status" style={{ marginTop: 16, color: 'var(--tv-rossotesto)', fontWeight: 600 }}>{errore}</p>}
       </section>
     </div>
   )
@@ -225,14 +225,14 @@ const V: Record<Lingua, { cosi: (n: string) => string; vantaggi: [string, string
   en: { cosi: n => `How ${n} will be seen`, vantaggi: [['At the top of your city’s guide', '12 months, with label and large photos'], ['Post on Facebook and Instagram', 'By tuttoItalia, for our community'], ['Mention in our newsletter', 'Straight to our readers’ inbox'], ['Article in 4 languages', 'Written by our editorial team']] },
 }
 
-const CALDO = '#f6f4f0'
+const CALDO = 'var(--tv-caldo)'
 const CSS = `
 .og-largo{max-width:1160px;margin:0 auto;padding-left:20px;padding-right:20px;box-sizing:border-box}
 .og-hero{position:relative;height:400px;background-size:cover;background-position:center;display:flex;align-items:flex-end}
 .og-hero:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.12))}
 .og-hero-testo{position:relative;width:100%;padding-bottom:70px}
 .og-cifre{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;position:relative;top:-40px}
-.og-cifre>div{background:#fff;border-radius:16px;padding:16px 8px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.og-cifre>div{background:var(--tv-card);border-radius:16px;padding:16px 8px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.08)}
 .og-due{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 .og-anteprime{position:relative;min-height:450px}
 .og-anteprime>div:first-child{position:absolute;left:10px;top:0;margin:0}
