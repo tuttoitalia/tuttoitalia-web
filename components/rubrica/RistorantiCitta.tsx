@@ -325,6 +325,13 @@ export const GUIDE_CITTA: Record<Lang, string> = { it: 'La guida città per citt
 // citta; un CAP, la posizione del dispositivo o quella automatica portano alla guida generale.
 // Dal 25.11.2026 ha i colori della cartina (guida-stile.ts): colonna accanto alla cartina nella guida
 // generale, barra orizzontale nelle pagine delle citta. La posizione trovata e' in RigaPosizione.
+// Bottone per l'iscrizione dei ristoranti (Cirano, 10.12.2026): stessa pagina delle mail, senza link personale.
+const ISCRIVI: Record<Lang, { testo: string; href: string }> = {
+  it: { testo: 'Inserisci il tuo ristorante', href: '/guida-ristoranti/iscrizione' },
+  de: { testo: 'Ihr Restaurant eintragen', href: '/de/restaurantfuehrer/eintrag' },
+  fr: { testo: 'Inscrire votre restaurant', href: '/fr/guide-restaurants/inscription' },
+  en: { testo: 'Add your restaurant', href: '/en/restaurant-guide/listing' },
+}
 const B: Record<Lang, { altro: string; vicinoMe: string; auto: string; quando: string; sotto: string; annulla: string }> = {
   it: { altro: 'Altro CAP o località…', vicinoMe: 'Vicino a me', auto: 'Posizione automatica', quando: 'Guida di ottobre 2026', sotto: 'I ristoranti italiani da visitare per davvero in Svizzera', annulla: 'Torna al menu delle città' },
   de: { altro: 'Andere PLZ oder Ort…', vicinoMe: 'In meiner Nähe', auto: 'Automatischer Standort', quando: 'Führer vom Oktober 2026', sotto: 'Die italienischen Restaurants, die sich in der Schweiz wirklich lohnen', annulla: 'Zurück zur Städteliste' },
@@ -394,6 +401,9 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
   return (
     <header className="gg-bar font-sans">
       <h1 className="font-cooper">{titolo}<small className="font-sans">{citta ? `${NOME_GUIDA} · ${b.quando}` : b.sotto}</small></h1>
+      <a href={ISCRIVI[lang].href} className="gg-iscrivi" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, padding: '0 18px', borderRadius: 12, background: '#CE2B37', color: '#fff', fontWeight: 700, fontSize: 15, textDecoration: 'none' }}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{ISCRIVI[lang].testo}
+      </a>
       {scrivi ? (
         <form onSubmit={conferma} className="gg-campo">
           {pin}

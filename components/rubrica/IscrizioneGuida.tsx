@@ -22,7 +22,7 @@ const GUIDA: Record<Lingua, string> = {
 
 const T: Record<Lingua, Record<string, any>> = {
   it: {
-    sotto: 'La guida ai ristoranti, alle pizzerie e alle gelaterie in Svizzera', vedi: 'Vedi la guida', scheda: 'La scheda del vostro locale',
+    nuovoTitolo: 'Inserisci il tuo ristorante', nuovoSotto: 'Ristoranti, pizzerie e gelaterie italiane in Svizzera', locale: 'Il vostro locale', nomeLocale: 'Nome del locale', tipo: 'Tipo di locale', tipi: ['Ristorante italiano', 'Pizzeria', 'Gelateria'], via: 'Indirizzo', cap: 'NPA', citta: 'Località', email: 'E-mail', sotto: 'La guida ai ristoranti, alle pizzerie e alle gelaterie in Svizzera', vedi: 'Vedi la guida', scheda: 'La scheda del vostro locale',
     gratis: 'Inserimento gratuito', referente: 'Persona di contatto', telefono: 'Telefono', sito: 'Sito web', menu: 'Link al menù',
     orari: 'Orari di apertura', descrizione: 'Descrizione del locale', foto: 'Foto del locale e dei piatti', aggiungi: 'Aggiungi foto', togli: 'Togli',
     conferma: 'Conferma l’inserimento gratuito', salva: 'Salva', mancano: 'Compilate tutti i campi obbligatori.', aggiorna: 'Aggiorna la scheda', salvata: 'Grazie! La scheda è salvata: la redazione la pubblica nei prossimi giorni.',
@@ -36,7 +36,7 @@ const T: Record<Lingua, Record<string, any>> = {
     },
   },
   de: {
-    sotto: 'Der Führer zu italienischen Restaurants und Pizzerias in der Schweiz', vedi: 'Zum Restaurantführer', scheda: 'Das Profil Ihres Lokals',
+    nuovoTitolo: 'Ihr Restaurant eintragen', nuovoSotto: 'Italienische Restaurants, Pizzerias und Gelaterias in der Schweiz', locale: 'Ihr Lokal', nomeLocale: 'Name des Lokals', tipo: 'Art des Lokals', tipi: ['Italienisches Restaurant', 'Pizzeria', 'Gelateria'], via: 'Adresse', cap: 'PLZ', citta: 'Ort', email: 'E-Mail', sotto: 'Der Führer zu italienischen Restaurants und Pizzerias in der Schweiz', vedi: 'Zum Restaurantführer', scheda: 'Das Profil Ihres Lokals',
     gratis: 'Kostenloser Eintrag', referente: 'Kontaktperson', telefono: 'Telefon', sito: 'Website', menu: 'Link zur Speisekarte',
     orari: 'Öffnungszeiten', descrizione: 'Beschreibung des Lokals', foto: 'Fotos des Lokals und der Gerichte', aggiungi: 'Fotos hinzufügen', togli: 'Entfernen',
     conferma: 'Kostenlosen Eintrag bestätigen', salva: 'Speichern', mancano: 'Bitte füllen Sie alle Pflichtfelder aus.', aggiorna: 'Profil aktualisieren', salvata: 'Danke! Das Profil ist gespeichert: Die Redaktion veröffentlicht es in den nächsten Tagen.',
@@ -50,7 +50,7 @@ const T: Record<Lingua, Record<string, any>> = {
     },
   },
   fr: {
-    sotto: 'Le guide des restaurants et pizzerias italiens en Suisse', vedi: 'Voir le guide', scheda: 'La fiche de votre établissement',
+    nuovoTitolo: 'Inscrire votre restaurant', nuovoSotto: 'Restaurants, pizzerias et gelaterias italiens en Suisse', locale: 'Votre établissement', nomeLocale: 'Nom de l’établissement', tipo: 'Type d’établissement', tipi: ['Restaurant italien', 'Pizzeria', 'Gelateria'], via: 'Adresse', cap: 'NPA', citta: 'Localité', email: 'E-mail', sotto: 'Le guide des restaurants et pizzerias italiens en Suisse', vedi: 'Voir le guide', scheda: 'La fiche de votre établissement',
     gratis: 'Inscription gratuite', referente: 'Personne de contact', telefono: 'Téléphone', sito: 'Site web', menu: 'Lien vers le menu',
     orari: 'Horaires d’ouverture', descrizione: 'Description de l’établissement', foto: 'Photos de l’établissement et des plats', aggiungi: 'Ajouter des photos', togli: 'Retirer',
     conferma: 'Confirmer l’inscription gratuite', salva: 'Enregistrer', mancano: 'Veuillez remplir tous les champs obligatoires.', aggiorna: 'Mettre à jour la fiche', salvata: 'Merci ! La fiche est enregistrée : la rédaction la publie dans les prochains jours.',
@@ -64,7 +64,7 @@ const T: Record<Lingua, Record<string, any>> = {
     },
   },
   en: {
-    sotto: 'The guide to Italian restaurants and pizzerias in Switzerland', vedi: 'See the guide', scheda: 'Your restaurant’s profile',
+    nuovoTitolo: 'Add your restaurant', nuovoSotto: 'Italian restaurants, pizzerias and gelaterias in Switzerland', locale: 'Your restaurant', nomeLocale: 'Restaurant name', tipo: 'Type', tipi: ['Italian restaurant', 'Pizzeria', 'Gelateria'], via: 'Address', cap: 'Postcode', citta: 'Town', email: 'Email', sotto: 'The guide to Italian restaurants and pizzerias in Switzerland', vedi: 'See the guide', scheda: 'Your restaurant’s profile',
     gratis: 'Free listing', referente: 'Contact person', telefono: 'Phone', sito: 'Website', menu: 'Link to the menu',
     orari: 'Opening hours', descrizione: 'Description of the restaurant', foto: 'Photos of the restaurant and dishes', aggiungi: 'Add photos', togli: 'Remove',
     conferma: 'Confirm the free listing', salva: 'Save', mancano: 'Please fill in all required fields.', aggiorna: 'Update the profile', salvata: 'Thank you! The profile is saved: our editors will publish it in the coming days.',
@@ -83,6 +83,7 @@ const chf = (c: number) => `CHF ${(c / 100).toLocaleString('de-CH')}.–`
 const data = (iso: string) => new Date(iso).toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 const API = 'https://my.tuttoitalia.ch/api/pubblico/guida'
+const CATEGORIE = ['Ristorante italiano', 'Pizzeria', 'Gelateria']
 const OBBLIGATORI = ['referente', 'telefono', 'orari', 'descrizione'] as const
 
 export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
@@ -91,6 +92,8 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   const [offerte, setOfferte] = useState<{ codice: Codice; prezzo: number }[]>([])
   const [pagamenti, setPagamenti] = useState(false)
   const [l, setL] = useState<Locale | null>(null)
+  const [nuovo, setNuovo] = useState(false)
+  const [n, setN] = useState({ nome: '', tipo: 0, indirizzo: '', cap: '', citta: '', email: '' })
   const [f, setF] = useState({ referente: '', telefono: '', sito: '', menu_url: '', orari: '', descrizione: '' })
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null)
   const [occupato, setOccupato] = useState<string | null>(null)
@@ -101,7 +104,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
     const q = new URLSearchParams(location.search)
     const tk = q.get('t') || '', sid = q.get('session_id')
     setToken(tk)
-    if (!tk) { setCaricata(true); return }
+    if (!tk) { setNuovo(true); setCaricata(true); return }
     fetch(`${API}?t=${encodeURIComponent(tk)}${sid ? '&session_id=' + encodeURIComponent(sid) : ''}`).then(r => r.json()).then(d => {
       if (d.locale) {
         const x = d.locale as Locale
@@ -114,7 +117,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!caricata) return <div style={S.vuoto} aria-busy="true" />
-  if (!l) return <div style={S.vuoto}><h1 style={{ fontSize: 22 }}>{t.nonValido}</h1></div>
+  if (!l && !nuovo) return <div style={S.vuoto}><h1 style={{ fontSize: 22 }}>{t.nonValido}</h1></div>
 
   async function invia(corpo: Record<string, unknown>) {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: token, ...corpo }) })
@@ -125,6 +128,18 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
   async function conferma(e: React.FormEvent) {
     e.preventDefault()
     if (OBBLIGATORI.some(k => !f[k].trim())) { setMsg({ ok: false, t: t.mancano }); return }
+    if (nuovo) {
+      if (!n.nome.trim() || !n.indirizzo.trim() || !n.cap.trim() || !n.citta.trim() || !/^[^s@]+@[^s@]+.[^s@]+$/.test(n.email.trim())) { setMsg({ ok: false, t: t.mancano }); return }
+      setOccupato('conferma'); setMsg(null)
+      try {
+        const d = await invia({ azione: 'nuovo', ...n, categoria: CATEGORIE[n.tipo], ...f, lang })
+        const x = await fetch(`${API}?t=${encodeURIComponent(d.token)}`).then(r => r.json())
+        history.replaceState(null, '', `${location.pathname}?t=${encodeURIComponent(d.token)}`)
+        setToken(d.token); setL(x.locale); setOfferte(x.offerte || []); setPagamenti(!!x.pagamenti); setNuovo(false)
+        setMsg({ ok: true, t: t.salvata })
+      } catch { setMsg({ ok: false, t: t.errore }) } finally { setOccupato(null) }
+      return
+    }
     setOccupato('conferma'); setMsg(null)
     try { await invia({ azione: 'conferma', ...f }); setL({ ...l!, ...f, stato: l!.stato === 'pagato' ? 'pagato' : 'confermato' }); setMsg({ ok: true, t: t.salvata }) }
     catch { setMsg({ ok: false, t: t.errore }) } finally { setOccupato(null) }
@@ -158,7 +173,12 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
     if (r.ok) setL(p => p ? { ...p, foto: d.foto } : p)
   }
 
-  const indirizzo = [l.indirizzo, [l.cap, l.citta].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+  const indirizzo = l ? [l.indirizzo, [l.cap, l.citta].filter(Boolean).join(' ')].filter(Boolean).join(', ') : ''
+  const campoN = (k: 'nome' | 'indirizzo' | 'cap' | 'citta' | 'email', etichetta: string, tipo = 'text') => (
+    <label style={S.label}><span>{etichetta}<span style={{ color: ROSSO }} aria-hidden="true"> *</span></span>
+      <input type={tipo} value={n[k]} required onChange={e => setN({ ...n, [k]: e.target.value })} style={S.input} />
+    </label>
+  )
   const campo = (k: keyof typeof f, etichetta: string, tipo = 'text', area = false) => {
     const obbl = (OBBLIGATORI as readonly string[]).includes(k)
     return (
@@ -181,10 +201,10 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
       <div className="tv-largo tv-griglia">
         <div className="tv-titolo">
           <div style={S.sopra}><a href={GUIDA[lang]} style={S.torna}>tuttoItalia <span style={{ color: ROSSO }}>in tavola</span></a></div>
-          <h1 style={S.nome}>{l.nome}</h1>
-          <p style={S.indirizzo}>{[l.categoria, indirizzo].filter(Boolean).join(' · ')}</p>
+          <h1 style={S.nome}>{l ? l.nome : t.nuovoTitolo}</h1>
+          <p style={S.indirizzo}>{l ? [l.categoria, indirizzo].filter(Boolean).join(' · ') : t.nuovoSotto}</p>
           {msg && msg.t === t.pagato && <p style={{ ...S.msg, ...S.ok }}>{msg.t}</p>}
-          {l.stato === 'pagato' && l.evidenza_fino && !msg && <p style={{ ...S.msg, ...S.ok }}>{t.attiva} {data(l.evidenza_fino)}</p>}
+          {l && l.stato === 'pagato' && l.evidenza_fino && !msg && <p style={{ ...S.msg, ...S.ok }}>{t.attiva} {data(l.evidenza_fino)}</p>}
         </div>
 
         <aside className="tv-gratis" style={S.nero}>
@@ -194,11 +214,22 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
         </aside>
 
         <form id="tv-scheda" onSubmit={conferma} noValidate className="tv-scheda" style={S.form}>
+          {nuovo && <>
+            <h2 style={S.h2}>{t.locale}</h2>
+            <div className="tv-due">{campoN('nome', t.nomeLocale)}
+              <label style={S.label}><span>{t.tipo}</span>
+                <select value={n.tipo} onChange={e => setN({ ...n, tipo: Number(e.target.value) })} style={S.input}>{t.tipi.map((x: string, i: number) => <option key={x} value={i}>{x}</option>)}</select>
+              </label>
+            </div>
+            {campoN('indirizzo', t.via)}
+            <div className="tv-due">{campoN('cap', t.cap)}{campoN('citta', t.citta)}</div>
+            {campoN('email', t.email, 'email')}
+          </>}
           <h2 style={S.h2}>{t.scheda}</h2>
           <div className="tv-due">{campo('referente', t.referente)}{campo('telefono', t.telefono, 'tel')}</div>
           <div className="tv-due">{campo('sito', t.sito, 'url')}{campo('menu_url', t.menu, 'url')}</div>
           <div className="tv-due">{campo('orari', t.orari, 'text', true)}{campo('descrizione', t.descrizione, 'text', true)}</div>
-          <div style={S.label}>{t.foto}
+          {l && <div style={S.label}>{t.foto}
             <div style={S.foto}>
               {l.foto.map(u => (
                 <figure key={u} style={S.fig}>
@@ -213,7 +244,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
               )}
             </div>
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={e => caricaFoto(e.target.files)} />
-          </div>
+          </div>}
           <button type="submit" disabled={!!occupato} style={S.bottoneVerde}>
             {occupato === 'conferma' ? t.attendi : <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t.salva}</>}
           </button>
@@ -221,7 +252,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
         </form>
       </div>
 
-      {pagamenti && (
+      {pagamenti && l && (
         <section id="angebote" style={S.fascia}>
           <div className="tv-largo">
             <div style={S.facoltativo}>{t.facoltativo}</div>
@@ -247,7 +278,7 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
       )}
 
       <footer className="tv-largo" style={S.piede}>
-        {l.stato !== 'pagato' && l.stato !== 'rifiutato' ? <button onClick={rifiuta} disabled={!!occupato} style={S.no}>{t.no}</button> : <span />}
+        {l && l.stato !== 'pagato' && l.stato !== 'rifiutato' ? <button onClick={rifiuta} disabled={!!occupato} style={S.no}>{t.no}</button> : <span />}
       </footer>
     </div>
   )
