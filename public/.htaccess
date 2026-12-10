@@ -33,6 +33,12 @@ RewriteRule ^(n|e)/([0-9a-zA-Z-]{3,60})/?$ link-breve.php?t=$1&c=$2 [END]
 # Link brevi delle ricerche nel calendario eventi (28.10.2026): tuttoitalia.ch/r/<nome>, dati e foto
 #     dell'anteprima dal gestionale (Regia del sito > Link brevi), vedi link-ricerca.php.
 RewriteRule ^r/([0-9a-zA-Z-]{1,60})/?$ link-ricerca.php?c=$1 [END]
+# Guida ristoranti «tuttoItalia in tavola» (10.12.2026, Cirano): tuttoitalia.ch/guida-ristoranti in 4 lingue,
+#     per le mail ai ristoranti. 302 e non 301: la pagina di arrivo potrebbe cambiare.
+RewriteRule ^guida-ristoranti/?$ https://www.tuttoitalia.ch/rubrica/gastronomia/guida [R=302,END]
+RewriteRule ^guida-ristoranti-de/?$ https://www.tuttoitalia.ch/rubrica/gastronomie-german/guida [R=302,END]
+RewriteRule ^guida-ristoranti-fr/?$ https://www.tuttoitalia.ch/rubrica/gastronomie-french/guida [R=302,END]
+RewriteRule ^guida-ristoranti-en/?$ https://www.tuttoitalia.ch/rubrica/gastronomy/guida [R=302,END]
 
 # 1b) Forza www SOLO dall'apex tuttoitalia.ch (NON dai sottodomini come anteprima,
 #     altrimenti l'anteprima verrebbe rimbalzata al vecchio sito Webflow).
