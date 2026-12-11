@@ -14,11 +14,11 @@ import {
   distanza, idLocale, nomePos, partenza, piuVicini, zurigo, type Citta, type LocaleVicino, type Posizione,
 } from './RistorantiCitta'
 
-const CL: Record<Lang, { campo: string; nessuno: string; trovati: (n: number) => string }> = {
-  it: { campo: 'Cerca locale', nessuno: 'Nessun locale con questo nome.', trovati: n => (n === 1 ? '1 locale trovato' : `${n} locali trovati`) },
-  de: { campo: 'Lokal suchen', nessuno: 'Kein Lokal mit diesem Namen.', trovati: n => (n === 1 ? '1 Lokal gefunden' : `${n} Lokale gefunden`) },
-  fr: { campo: 'Chercher une adresse', nessuno: 'Aucune adresse avec ce nom.', trovati: n => (n === 1 ? '1 adresse trouvée' : `${n} adresses trouvées`) },
-  en: { campo: 'Search a place', nessuno: 'No place with this name.', trovati: n => (n === 1 ? '1 place found' : `${n} places found`) },
+const CL: Record<Lang, { nessuno: string; trovati: (n: number) => string }> = {
+  it: { nessuno: 'Nessun locale con questo nome.', trovati: n => (n === 1 ? '1 locale trovato' : `${n} locali trovati`) },
+  de: { nessuno: 'Kein Lokal mit diesem Namen.', trovati: n => (n === 1 ? '1 Lokal gefunden' : `${n} Lokale gefunden`) },
+  fr: { nessuno: 'Aucune adresse avec ce nom.', trovati: n => (n === 1 ? '1 adresse trouvée' : `${n} adresses trouvées`) },
+  en: { nessuno: 'No place with this name.', trovati: n => (n === 1 ? '1 place found' : `${n} places found`) },
 }
 
 // Pagina della guida ristoranti (generale e delle citta). Sta in un file suo perche' la cartina con i
@@ -110,19 +110,12 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
   const piano = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   const q = piano(nome.trim())
   const trovati = q.length >= 2 ? TUTTI.filter(l => piano(`${l.nome} ${l.localita}`).includes(q)) : null
-  const campoNome = (
-    <label className="gg-cerca font-sans">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-      <input type="search" value={nome} onChange={e => { setNome(e.target.value); setCantone(null); setClassifica(false); setRicerca(false) }}
-        onKeyDown={e => { if (e.key === 'Escape') setNome('') }} placeholder={CL[lang].campo} aria-label={CL[lang].campo} autoComplete="off" />
-    </label>
-  )
   const risultati = trovati && (
     trovati.length
       ? <div className="gg-elenchi"><ListaLocali titolo={CL[lang].trovati(trovati.length)} sotto="" locali={trovati.slice(0, 40)} lang={lang} largo /></div>
       : <p aria-live="polite" className="rounded-[10px] bg-[#F3EFE8] px-3.5 py-2.5 font-sans text-[14px] text-[#2B2B2B] dark:bg-[#2b2926] dark:text-ink">{CL[lang].nessuno}</p>
   )
-  const testata = <BarraGuida lang={lang} p={barra} titolo={titolo || NOME_GUIDA} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} />
+  const testata = <BarraGuida lang={lang} p={barra} titolo={titolo || NOME_GUIDA} citta={citta} slug={slug} tipo={tipo} setTipo={setTipo} nome={fissa ? undefined : { testo: nome, onTesto: v => { setNome(v); setCantone(null); setClassifica(false); setRicerca(false) }, trovati }} />
   const bottone = <BottoneClassifica attiva={classifica} onCambia={() => setClassifica(c => !c)} testo={classifica ? TV[lang].guida : TV[lang].classifica} />
   const lettori = <ClassificaLettori lang={lang} guida={TUTTI.filter(l => !fissa || l.area === fissa.k)} />
 
@@ -143,7 +136,7 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
         <>
           <CartinaGuida lang={lang} perCantone={perCantone} totali={totali} scelto={cantone} classifica={classifica} barra={testata} bottoneClassifica={bottone}
             conta={{ ristoranti: vediR ? r.length : 0, pizzerie: vediP ? pz.length : 0, lettori: conLettori && cantone ? LETTORI.filter(l => l.cantone === cantone).length : 0 }}
-            ricerca={trovati ? { nome: `«${nome.trim()}»`, zona: null } : ricerca && !cantone ? { nome: nomePos(p.pos, lang), zona } : null} cercaLocale={campoNome}
+            ricerca={trovati ? { nome: `«${nome.trim()}»`, zona: null } : ricerca && !cantone ? { nome: nomePos(p.pos, lang), zona } : null}
             onScegli={k => { setNome(''); setCantone(k); setClassifica(false); setRicerca(false); setQuanti(PASSO) }}>
             {trovati ? risultati : classifica ? lettori : cantone ? tuttiLocali : ricerca && <>{avviso}{tuttiLocali}</>}
           </CartinaGuida>

@@ -339,8 +339,16 @@ const B: Record<Lang, { altro: string; vicinoMe: string; auto: string; quando: s
   en: { altro: 'Other postcode or place…', vicinoMe: 'Near me', auto: 'Automatic location', quando: 'Guide of October 2026', sotto: 'The Italian restaurants truly worth visiting in Switzerland', annulla: 'Back to the list of cities' },
 }
 
-export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
-  lang: Lang; p: Posizione; titolo: string; citta?: Citta; slug?: string
+// «Cerca locale» nel campo in alto (proposta A, Cirano 11.12.2026): scelta «Località | Nome del locale»
+const NL: Record<Lang, { dove: string; nome: string; campo: string }> = {
+  it: { dove: 'Località', nome: 'Nome del locale', campo: 'Cerca locale' },
+  de: { dove: 'Ort', nome: 'Name des Lokals', campo: 'Lokal suchen' },
+  fr: { dove: 'Localité', nome: "Nom de l'adresse", campo: 'Chercher une adresse' },
+  en: { dove: 'Place', nome: 'Name of the place', campo: 'Search a place' },
+}
+export type CercaNome = { testo: string; onTesto: (s: string) => void; trovati: LocaleVicino[] | null }
+export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo, nome }: {
+  lang: Lang; p: Posizione; titolo: string; citta?: Citta; slug?: string; nome?: CercaNome
   tipo: 'tutti' | 'ristoranti' | 'pizzerie'; setTipo: (t: 'tutti' | 'ristoranti' | 'pizzerie') => void
 }) {
   const t = T[lang], tp = P[lang], b = B[lang]
@@ -349,6 +357,9 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
   // nel campo solo con il mouse, per non aprire la tastiera del telefono. Anche con una zona o un
   // luogo gia' scelti la pagina si apre con il campo: i locali restano ordinati attorno a quel luogo.
   const [scrivi, setScrivi] = useState(!citta)
+  const [modo, setModo] = useState<'dove' | 'nome'>('dove')
+  const [tendina, setTendina] = useState(false)
+  const nl = NL[lang]
   const [daMenu, setDaMenu] = useState(false)
   const campo = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -404,7 +415,36 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo }: {
       <a href={ISCRIVI[lang].href} className="gg-iscrivi" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44, padding: '0 18px', borderRadius: 12, background: '#CE2B37', color: '#fff', fontWeight: 700, fontSize: 15, textDecoration: 'none' }}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{ISCRIVI[lang].testo}
       </a>
-      {scrivi ? (
+      {nome && (
+        <div role="group" className="gg-seg">
+          {(['dove', 'nome'] as const).map(m => <button key={m} type="button" aria-pressed={modo === m} onClick={() => { setModo(m); if (m === 'dove') nome.onTesto(''); setErrore('') }}>{m === 'dove' ? nl.dove : nl.nome}</button>)}
+        </div>
+      )}
+      {nome && modo === 'nome' ? (
+        <div className="gg-dove">
+          <form onSubmit={e => { e.preventDefault(); setTendina(false) }} className="gg-campo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+            <input autoFocus value={nome.testo} onChange={e => { nome.onTesto(e.target.value); setTendina(true) }} onFocus={() => setTendina(true)} onBlur={() => setTimeout(() => setTendina(false), 150)}
+              placeholder={nl.campo} aria-label={nl.campo} autoComplete="off" onKeyDown={e => { if (e.key === 'Escape') { nome.onTesto(''); setTendina(false) } }} />
+            {nome.testo && <button type="button" aria-label={b.annulla} onClick={() => nome.onTesto('')} className="gg-x">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>}
+            <button type="submit" className="gg-cerca">{tp.cerca}</button>
+          </form>
+          {tendina && nome.trovati && nome.trovati.length > 0 && (
+            <ul className="gg-tendina">
+              {nome.trovati.slice(0, 6).map(l => (
+                <li key={`${l.nome}-${l.area}`}>
+                  <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => { nome.onTesto(l.nome); setTendina(false) }}>
+                    {l.foto ? <img src={l.foto} alt="" /> : <i />}
+                    <span className="min-w-0"><b>{l.nome}</b><small>{l.localita}</small></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : scrivi ? (
         <form onSubmit={conferma} className="gg-campo">
           {pin}
           <input ref={campo} autoFocus={daMenu} value={testo} onChange={e => setTesto(e.target.value)} placeholder={tp.campo} aria-label={tp.campo} autoComplete="postal-code"
