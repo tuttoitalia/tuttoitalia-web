@@ -97,7 +97,7 @@ export function MieiAnnunci({ lang }: { lang: Lang }) {
           </div>
         )
       })}
-      {promuovi && promo && <Promozione annuncio={promuovi} offerte={promo.offerte} lang={lang} onChiudi={() => setPromuovi(null)} />}
+      {promuovi && promo && <Promozione annuncio={promuovi} offerte={promo.offerte} fasce={promo.newsletter} lang={lang} onChiudi={() => setPromuovi(null)} />}
       {modifica && <FormAnnuncio tipo={modifica.tipo} lang={lang} t={t} esistente={modifica} onChiudi={() => setModifica(null)} onSalvato={carica} />}
     </div>
   )
