@@ -50,8 +50,9 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
     if (!h.startsWith('locale-')) return
     const pos = Math.max(...(['ristoranti', 'pizzerie'] as const).map(tp => piuVicini(iniziale.c, tp).findIndex(l => idLocale(l) === h)))
     if (pos >= PASSO) setQuanti(pos + 1)
-    const vai = () => document.getElementById(h)?.scrollIntoView({ block: 'start' })
-    setTimeout(vai, 50); setTimeout(vai, 600)
+    // al centro: in alto la barra fissa la copriva; ripetuto perche' cartina e foto spostano la pagina mentre caricano
+    const vai = () => document.getElementById(h)?.scrollIntoView({ block: 'center' })
+    for (const ms of [50, 600, 1500]) setTimeout(vai, ms)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const perCantone = useMemo(() => {
