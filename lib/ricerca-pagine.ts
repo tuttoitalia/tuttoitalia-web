@@ -15,7 +15,7 @@ import { eAttivo, tuttiConcorsi } from '@/lib/concorsi'
 import { concorsoInLingua } from '@/lib/concorsi-lingua'
 import { percorsoConc } from '@/components/concorsi/lingua'
 import { GASTRONOMIA } from '@/components/rubrica/testi'
-import { DISPONIBILI, TITOLO_CITTA } from '@/lib/guida-citta'
+import { DISPONIBILI, ELENCHI, TITOLO_CITTA, idLocaleDi } from '@/lib/guida-citta'
 import { FISSE, type Gruppo } from '@/lib/ricerca-pagine-fisse'
 
 export type PaginaRicerca = { u: string; t: string; d: string; g: Gruppo; k: string }
@@ -90,6 +90,13 @@ export function pagineRicerca(lang: Lang): PaginaRicerca[] {
   const gast = GASTRONOMIA[LINGUE.indexOf(lang)]
   metti('guida', `/rubrica/${gast}/guida`, T.guidaT, T.guida, T.parole.guida)
   for (const c of DISPONIBILI) metti('guida', `/rubrica/${gast}/guida/${c.k}`, TITOLO_CITTA[lang](c.a[lang]), T.guida, `${T.parole.guida} ${c.nome[lang]} ${c.nome.it}`)
+  // Ogni locale della guida, anche quelli iscritti dal gestionale (Cirano, 11.12.2026: cercando «Sattler» deve uscire il locale)
+  for (const c of DISPONIBILI) for (const tipo of ['ristoranti', 'pizzerie'] as const) for (const l of ELENCHI[c.k]?.[tipo] || []) {
+    const dove = [l.indirizzo, [l.cap, l.localita].filter(Boolean).join(' ')].filter(Boolean).join(', ')
+    const nota = (lang === 'it' ? l.nota : l.note?.[lang]) || ''
+    metti('guida', `/rubrica/${gast}/guida/${c.k}#${idLocaleDi(tipo, l.nome, l.localita)}`, l.nome, [dove, nota].filter(Boolean).join(' · '),
+      `${l.localita} ${l.indirizzo} ${c.nome[lang]} ${c.nome.it} ${tipo === 'pizzerie' ? 'pizzeria pizza' : 'ristorante restaurant'}`)
+  }
 
   prova(() => tuttiConcorsi().filter(c => eAttivo(c)).forEach(c0 => {
     const c = concorsoInLingua(c0, lang)

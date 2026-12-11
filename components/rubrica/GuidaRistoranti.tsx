@@ -44,6 +44,16 @@ export default function GuidaRistoranti({ lang, citta, slug, titolo }: { lang: L
     if (fissa) return
     try { if (sessionStorage.getItem(SS_RICERCA)) { sessionStorage.removeItem(SS_RICERCA); setRicerca(true) } } catch { /* storage non disponibile */ }
   }, [fissa])
+  // Link della Ricerca del sito a un locale (#locale-…, Cirano 11.12.2026): allunga l'elenco fino a lui e ci scorre
+  useEffect(() => {
+    const h = decodeURIComponent(window.location.hash.slice(1))
+    if (!h.startsWith('locale-')) return
+    const pos = Math.max(...(['ristoranti', 'pizzerie'] as const).map(tp => piuVicini(iniziale.c, tp).findIndex(l => idLocale(l) === h)))
+    if (pos >= PASSO) setQuanti(pos + 1)
+    const vai = () => document.getElementById(h)?.scrollIntoView({ block: 'start' })
+    setTimeout(vai, 50); setTimeout(vai, 600)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const perCantone = useMemo(() => {
     const m = new Map<Cantone, LocaleVicino[]>()
     if (fissa) return m

@@ -1,7 +1,7 @@
 'use client'
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { CITTA, DISPONIBILI, ELENCHI, NOME_GUIDA, TITOLO_CITTA, type Citta, type Locale } from '@/lib/guida-citta'
+import { CITTA, DISPONIBILI, ELENCHI, NOME_GUIDA, TITOLO_CITTA, idLocaleDi, type Citta, type Locale } from '@/lib/guida-citta'
 import type { Lang } from '@/lib/i18n'
 import { type Coord, distanzaKm } from '@/lib/luoghi-coord'
 export { CITTA, DISPONIBILI, ELENCHI, TITOLO_CITTA }
@@ -112,8 +112,7 @@ export const altFoto = (l: LocaleVicino, lang: Lang) => `${l.nome}, ${TIPO_ALT[l
 export const notaLocale = (l: Locale, lang: Lang) => (lang === 'it' ? l.nota : l.note?.[lang]) || ''
 
 // Ancora della scheda di un locale: ci portano i nomi accanto alla cartina
-export const idLocale = (l: LocaleVicino) =>
-  `locale-${`${l.tipo} ${l.nome} ${l.localita}`.normalize('NFD').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ +/g, '-')}`
+export const idLocale = (l: LocaleVicino) => idLocaleDi(l.tipo, l.nome, l.localita)
 
 // Scheda di un locale come la carta di un ristorante (soluzione «Avorio», Cirano 25.11.2026): nome, distanza,
 // indirizzo, fonte (oro = guida principale, grigio = fonte secondaria), nota, voti dei lettori, link al sito

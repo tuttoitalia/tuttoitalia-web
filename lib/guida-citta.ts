@@ -66,6 +66,9 @@ function unisci(base: Partial<Record<Citta, Elenco>>, schede: Scheda[]): Partial
   return out
 }
 export const ELENCHI = unisci((dati as { citta: Partial<Record<Citta, Elenco>> }).citta, (adesioni as { schede: Scheda[] }).schede || [])
+// Ancora della scheda di un locale nella pagina della sua citta' (usata anche dalla Ricerca del sito)
+export const idLocaleDi = (tipo: string, nome: string, localita: string) =>
+  `locale-${`${tipo} ${nome} ${localita}`.normalize('NFD').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ +/g, '-')}`
 export const DISPONIBILI = CITTA.filter(c => (ELENCHI[c.k]?.ristoranti?.length || 0) + (ELENCHI[c.k]?.pizzerie?.length || 0) > 0)
 
 // Titolo delle pagine di una citta, usato anche per i link in fondo alla guida e per i metadati
