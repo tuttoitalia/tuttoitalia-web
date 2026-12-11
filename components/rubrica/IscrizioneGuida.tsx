@@ -315,9 +315,9 @@ export default function IscrizioneGuida({ lang }: { lang: Lingua }) {
             <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={e => caricaFoto(e.target.files)} />
           </div>}
           <button type="submit" disabled={!!occupato} style={S.bottoneVerde}>
-            {occupato === 'conferma' ? t.attendi : <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{t.salva}</>}
+            {occupato === 'conferma' ? t.attendi : <><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>{l && l.stato !== 'invitato' && l.stato !== 'rifiutato' ? t.aggiorna : t.salva}</>}
           </button>
-          {msg && <p role="status" style={{ ...S.msg, ...(msg.ok ? S.ok : S.ko), margin: 0 }}>{msg.t}</p>}
+          {msg && <p role="status" ref={el => { if (el && msg.ok) el.scrollIntoView({ behavior: 'smooth', block: 'center' }) }} style={{ ...S.msg, ...(msg.ok ? S.ok : S.ko), margin: 0, ...(msg.ok ? { fontSize: 18, fontWeight: 700, padding: '18px 20px' } : {}) }}>{msg.t}</p>}
         </form>
         <div className="tv-fotocard">
           <img src={`${F}intro-team.webp`} alt="" />
