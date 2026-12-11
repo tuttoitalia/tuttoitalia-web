@@ -122,7 +122,7 @@ const scaduti = new Set(arts.filter(a => a.slug && articoloScaduto({ title: a.ti
 console.log(`continua: ${scaduti.size} notizie scadute escluse`)
 for (const l of ['it', 'de', 'fr', 'en']) {
   const lista = index.filter(v => v.l === l && !scaduti.has(v.s)).sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 400)
-    .map(({ k, ...v }) => { const c = continuaMan.get(v.s); return c ? { ...v, ...(c.p ? { p: c.p } : {}), ...(c.z ? { z: c.z } : {}), ...(c.i ? { i: c.i, fr: undefined } : {}) } : v })
+    .map(({ k, ...v }) => { const c = continuaMan.get(v.s); return c ? { ...v, ...(c.p ? { p: c.p } : {}), ...(c.z ? { z: c.z } : {}), ...(c.s ? { sc: c.s } : {}), ...(c.i ? { i: c.i, fr: undefined } : {}) } : v })
   fs.writeFileSync(path.join(root, 'public', `continua-${l}.json`), JSON.stringify(lista))
 }
 console.log('continua-<lingua>.json: elenco leggero per Continua con la lettura')
