@@ -416,7 +416,7 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo, nome }
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>{ISCRIVI[lang].testo}
       </a>
       {nome && (
-        <div role="group" className="gg-seg">
+        <div role="group" className="gg-tipi">
           {(['dove', 'nome'] as const).map(m => <button key={m} type="button" aria-pressed={modo === m} onClick={() => { setModo(m); if (m === 'dove') nome.onTesto(''); setErrore('') }}>{m === 'dove' ? nl.dove : nl.nome}</button>)}
         </div>
       )}
