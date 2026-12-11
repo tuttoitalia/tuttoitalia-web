@@ -404,6 +404,8 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo, nome }
     setCerca(false)
     if (ok) alla(generale); else setErrore(tp.noGps)
   }
+  const nomeQui = valore === 'qui' && p.pronta ? nomePos(p.pos, lang).trim().toLowerCase() : ''
+  const doppia = nomeQui ? DISPONIBILI.find(c => c.nome[lang].toLowerCase() === nomeQui) : undefined
   const pin = (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" />
@@ -458,8 +460,8 @@ export function BarraGuida({ lang, p, titolo, citta, slug, tipo, setTipo, nome }
         <label className="gg-campo">
           {pin}
           <span className="sr-only">{t.scegli}</span>
-          <select value={valore} onChange={e => scelta(e.target.value)}>
-            {valore === 'qui' && <option value="qui">{p.pronta ? nomePos(p.pos, lang) : tp.cerco}</option>}
+          <select value={doppia ? doppia.k : valore} onChange={e => scelta(e.target.value)}>
+            {valore === 'qui' && !doppia && <option value="qui">{p.pronta ? nomePos(p.pos, lang) : tp.cerco}</option>}
             {DISPONIBILI.map(c => <option key={c.k} value={c.k}>{c.nome[lang]}</option>)}
             <option value="altro">{b.altro}</option>
             {p.manuale && <option value="auto">{b.auto}</option>}
