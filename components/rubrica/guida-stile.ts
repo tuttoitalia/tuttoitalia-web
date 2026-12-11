@@ -32,6 +32,7 @@ export const STILE_GUIDA = `
 .gg-mappa>div:first-child{max-width:700px;margin:0 auto}
 .gg-lato{grid-area:lato;min-width:0;background:var(--gg-col);padding:14px 20px 18px}
 .gg-azioni{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
+.gg-cerca{position:relative;display:block}.gg-cerca svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8a7a62;pointer-events:none}.gg-cerca input{width:100%;height:40px;border:1.5px solid var(--gg-linea);border-radius:99px;background:var(--gg-tess);color:rgb(var(--ink));padding:0 14px 0 36px;font-size:16px;font-weight:500}.gg-cerca input:focus{outline:none;border-color:rgb(var(--ink))}.gg-azioni .gg-cerca{flex:1 1 100%;margin-bottom:9px}
 .gg-menu{flex:1 1 150px;min-width:0;width:100%;min-height:40px;border:1.5px solid var(--gg-linea);border-radius:99px;background:var(--gg-tess);color:rgb(var(--ink));padding:0 12px;font-size:16px;font-weight:500;cursor:pointer}
 .gg-classifica{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid #c9961a;background:var(--gg-tess,#fff);color:rgb(var(--ink));font-size:13.5px;font-weight:700;white-space:nowrap}
 .gg-classifica svg{color:#a87a0c}

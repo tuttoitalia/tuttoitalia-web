@@ -23,7 +23,7 @@ const T: Record<Lang, {
 }
 const useLayout = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
-export default function CartinaGuida({ lang, perCantone, totali, scelto, conta, onScegli, barra, classifica, ricerca, bottoneClassifica, children }: {
+export default function CartinaGuida({ lang, perCantone, totali, scelto, conta, onScegli, barra, classifica, ricerca, bottoneClassifica, cercaLocale, children }: {
   lang: Lang
   /** Selezione della redazione */
   perCantone: Map<Cantone, LocaleVicino[]>
@@ -40,6 +40,8 @@ export default function CartinaGuida({ lang, perCantone, totali, scelto, conta, 
   /** Luogo appena cercato e il suo cantone (null = fuori dalla Svizzera): cartina in miniatura, zona in rosso */
   ricerca: { nome: string; zona: Cantone | null } | null
   bottoneClassifica: ReactNode
+  /** Campo «Cerca locale» (Cirano, 11.12.2026) */
+  cercaLocale?: ReactNode
   /** Elenco dei locali del cantone scelto, o la classifica */
   children?: ReactNode
 }) {
@@ -96,6 +98,7 @@ export default function CartinaGuida({ lang, perCantone, totali, scelto, conta, 
           </div>
           {!grande && (
             <div className="gg-comandi">
+              {cercaLocale}
               {menu('cantone-mini', ricerca ? t.tutti : t.tutta)}
               <button type="button" onClick={() => scegli(null)} className="gg-btn font-sans">{t.tutta}</button>
               <div className="grid" onClickCapture={ricorda}>{bottoneClassifica}</div>
@@ -128,6 +131,7 @@ export default function CartinaGuida({ lang, perCantone, totali, scelto, conta, 
                 <span className="contents" onClickCapture={ricorda}>{bottoneClassifica}</span>
                 {menu('cantone-grande', t.tutti)}
               </div>
+              {cercaLocale}
               <ul className="gg-voci font-sans">
                 {conLocali.map(([k, l]) => (
                   <li key={k}>
