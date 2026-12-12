@@ -121,14 +121,14 @@ const IMPRESSUM_BODY: Record<Lang, React.ReactNode> = {
 
 const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
   it: (<>
-    <p>Versione del 27 novembre 2026.</p>
+    <p>Versione del 12 dicembre 2026.</p>
     <h3>1. Titolare del trattamento</h3>
     <p>TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (IDI CHE-112.327.968). Contatto per la protezione dei dati: <strong>administration@tuttoitalia.ch</strong>.</p>
     <h3>2. Quali dati trattiamo</h3>
     <ul>
       <li><strong>Dati di contatto</strong> che ci fornisci (nome, e-mail, telefono, azienda) tramite form, richieste, iscrizioni.</li>
       <li><strong>Dati dell&apos;account membro</strong>: nome, e-mail, password (salvata solo in forma cifrata, mai leggibile), lingua, data della registrazione e dell&apos;accettazione delle condizioni, partecipazioni ai concorsi, commenti e membership. Se ti registri con Google, Microsoft o Facebook riceviamo dal fornitore solo nome ed e-mail. Se confermi il cellulare trattiamo anche il numero.</li>
-      <li><strong>Dati di iscrizione alla newsletter</strong> (e-mail, lingua, preferenze, data del consenso) e se apri le e-mail o clicchi i link, misurato con un&apos;immagine invisibile. Puoi evitarlo bloccando le immagini nel tuo programma di posta.</li>
+      <li><strong>Dati di iscrizione alla newsletter</strong> (e-mail, lingua, preferenze, data del consenso) e se apri le e-mail o clicchi i link, misurato con un&apos;immagine invisibile e collegato al tuo indirizzo e-mail. Puoi evitarlo bloccando le immagini nel tuo programma di posta.</li>
       <li><strong>Dati di clienti e fatturazione</strong> (dati aziendali, indirizzo, importi, pagamenti).</li>
       <li><strong>Dati di navigazione</strong> (indirizzo IP, dispositivo, pagine viste) a fini tecnici e statistici.</li>
     </ul>
@@ -168,14 +168,14 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Possiamo aggiornare questa informativa; fa fede la versione pubblicata sul sito con la sua data. Delle modifiche importanti avvisiamo i membri per e-mail o all&apos;accesso.</p>
   </>),
   de: (<>
-    <p>Fassung vom 27. November 2026.</p>
+    <p>Fassung vom 12. Dezember 2026.</p>
     <h3>1. Verantwortlicher</h3>
     <p>TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (UID CHE-112.327.968). Kontakt für den Datenschutz: <strong>administration@tuttoitalia.ch</strong>.</p>
     <h3>2. Welche Daten wir bearbeiten</h3>
     <ul>
       <li><strong>Kontaktdaten</strong>, die Sie uns übermitteln (Name, E-Mail, Telefon, Firma) über Formulare, Anfragen, Anmeldungen.</li>
       <li><strong>Daten des Mitgliederkontos</strong>: Name, E-Mail, Passwort (nur verschlüsselt gespeichert, nie lesbar), Sprache, Datum der Registrierung und der Annahme der Bedingungen, Wettbewerbsteilnahmen, Kommentare und Mitgliedschaften. Bei Registrierung mit Google, Microsoft oder Facebook erhalten wir vom Anbieter nur Name und E-Mail. Bestätigen Sie Ihre Handynummer, bearbeiten wir auch diese.</li>
-      <li><strong>Newsletter-Anmeldedaten</strong> (E-Mail, Sprache, Präferenzen, Zeitpunkt der Einwilligung) sowie, ob Sie E-Mails öffnen oder Links anklicken, gemessen mit einem unsichtbaren Bild. Sie können dies verhindern, indem Sie Bilder in Ihrem E-Mail-Programm blockieren.</li>
+      <li><strong>Newsletter-Anmeldedaten</strong> (E-Mail, Sprache, Präferenzen, Zeitpunkt der Einwilligung) sowie, ob Sie E-Mails öffnen oder Links anklicken, gemessen mit einem unsichtbaren Bild und Ihrer E-Mail-Adresse zugeordnet. Sie können dies verhindern, indem Sie Bilder in Ihrem E-Mail-Programm blockieren.</li>
       <li><strong>Kunden- und Rechnungsdaten</strong> (Firmendaten, Adresse, Beträge, Zahlungen).</li>
       <li><strong>Nutzungsdaten</strong> (IP-Adresse, Gerät, aufgerufene Seiten) zu technischen und statistischen Zwecken.</li>
     </ul>
@@ -215,14 +215,14 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Wir können diese Erklärung anpassen; massgebend ist die auf der Website veröffentlichte Fassung mit ihrem Datum. Über wesentliche Änderungen informieren wir die Mitglieder per E-Mail oder beim Login.</p>
   </>),
   fr: (<>
-    <p>Version du 27 novembre 2026.</p>
+    <p>Version du 12 décembre 2026.</p>
     <h3>1. Responsable du traitement</h3>
     <p>TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (IDE CHE-112.327.968). Contact protection des données : <strong>administration@tuttoitalia.ch</strong>.</p>
     <h3>2. Quelles données nous traitons</h3>
     <ul>
       <li><strong>Données de contact</strong> que vous nous transmettez (nom, e-mail, téléphone, entreprise) via formulaires, demandes, inscriptions.</li>
       <li><strong>Données du compte membre</strong> : nom, e-mail, mot de passe (enregistré uniquement sous forme chiffrée, jamais lisible), langue, date de l&apos;inscription et de l&apos;acceptation des conditions, participations aux concours, commentaires et abonnements. Si vous vous inscrivez avec Google, Microsoft ou Facebook, nous recevons du fournisseur uniquement le nom et l&apos;e-mail. Si vous confirmez votre portable, nous traitons aussi le numéro.</li>
-      <li><strong>Données d&apos;inscription à la newsletter</strong> (e-mail, langue, préférences, date du consentement) ainsi que l&apos;ouverture des e-mails et les clics sur les liens, mesurés par une image invisible. Vous pouvez l&apos;éviter en bloquant les images dans votre logiciel de messagerie.</li>
+      <li><strong>Données d&apos;inscription à la newsletter</strong> (e-mail, langue, préférences, date du consentement) ainsi que l&apos;ouverture des e-mails et les clics sur les liens, mesurés par une image invisible et rattachés à votre adresse e-mail. Vous pouvez l&apos;éviter en bloquant les images dans votre logiciel de messagerie.</li>
       <li><strong>Données clients et de facturation</strong> (données de l&apos;entreprise, adresse, montants, paiements).</li>
       <li><strong>Données de navigation</strong> (adresse IP, appareil, pages consultées) à des fins techniques et statistiques.</li>
     </ul>
@@ -262,14 +262,14 @@ const PRIVACY_BODY: Record<Lang, React.ReactNode> = {
     <p>Nous pouvons mettre à jour cette déclaration ; la version publiée sur le site avec sa date fait foi. Nous informons les membres des modifications importantes par e-mail ou lors de la connexion.</p>
   </>),
   en: (<>
-    <p>Version of 27 November 2026.</p>
+    <p>Version of 12 December 2026.</p>
     <h3>1. Data controller</h3>
     <p>TuttoItalia GmbH, Hermetschloostrasse 77, 8048 Zürich (Business ID CHE-112.327.968). Data protection contact: <strong>administration@tuttoitalia.ch</strong>.</p>
     <h3>2. What data we process</h3>
     <ul>
       <li><strong>Contact data</strong> you provide (name, email, phone, company) via forms, enquiries, sign-ups.</li>
       <li><strong>Member account data</strong>: name, email, password (stored only in encrypted form, never readable), language, date of registration and of acceptance of the terms, contest entries, comments and memberships. If you register with Google, Microsoft or Facebook we receive only your name and email from the provider. If you confirm your mobile number we also process it.</li>
-      <li><strong>Newsletter sign-up data</strong> (email, language, preferences, time of consent) and whether you open emails or click links, measured with an invisible image. You can prevent this by blocking images in your email program.</li>
+      <li><strong>Newsletter sign-up data</strong> (email, language, preferences, time of consent) and whether you open emails or click links, measured with an invisible image and linked to your email address. You can prevent this by blocking images in your email program.</li>
       <li><strong>Customer and billing data</strong> (company details, address, amounts, payments).</li>
       <li><strong>Usage data</strong> (IP address, device, pages viewed) for technical and statistical purposes.</li>
     </ul>
