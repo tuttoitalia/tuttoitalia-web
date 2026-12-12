@@ -409,7 +409,10 @@ export default function BannerSlot({
     const io = new IntersectionObserver(es => {
       if (es.some(e => e.isIntersecting)) { setVicino(true); io.disconnect() }
     }, { rootMargin: '900px 0px' })
-    io.observe(ref.current)
+    // Spazio ancora alto 0 px (testa dell'articolo dentro BannerAgganciato, che ritaglia): l'osservatore non
+    // lo vedeva mai e la richiesta non partiva. Si osserva il contenitore (Cirano, 12.12.2026).
+    const el = ref.current
+    io.observe(el.offsetHeight > 0 || !el.parentElement ? el : el.parentElement)
     return () => io.disconnect()
   }, [lazy, vicino])
 
