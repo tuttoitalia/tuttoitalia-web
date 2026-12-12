@@ -448,6 +448,9 @@ export default function BannerSlot({
         // pagina (es. CaffeOnline in testa all'articolo e nella fascia dopo i commenti), invece del
         // segnaposto esce una loro creativita' diversa. La stessa immagine non si ripete mai.
         if (liberi.length === 0) liberi = adatti.filter(x => !stessaCreativita(x))
+        // Se resta solo una creativita' gia' uscita (es. Pathe' in testata e in testa all'articolo) esce lo stesso:
+        // la scelta della Mappa banner vince, meglio due volte che lo spazio vuoto (Cirano, 12.12.2026).
+        if (liberi.length === 0) liberi = adatti
         if (liberi.length === 0) return
         // Quote riproporzionate (Cirano, 22.11.2026, rubrica Eventi): le campagne gia' uscite in un altro spazio
         // della pagina si scartano, ma la quota che lasciano va alle campagne rimaste, non al segnaposto.
