@@ -43,15 +43,16 @@ export default function AgendaEventi({ eventi, lang }: { eventi: EventoAgenda[];
   return (
     <div className="mb-8 space-y-5">
       {/* Riquadro verso il calendario completo, sopra il calendario (Cirano, 18.11.2026): ha preso il posto della pillola verde in fondo */}
-      <a href={eventiPathL(lang)} className="group flex items-center gap-3.5 rounded-2xl bg-[#e8f4ec] hover:bg-[#dcefe3] dark:bg-[#16301f] dark:hover:bg-[#1b3a26] py-3.5 pl-3.5 pr-[18px] transition-colors">
-        <span aria-hidden className="flex-none w-11 h-11 rounded-xl bg-[#0a7343] text-white flex items-center justify-center">
+      {/* Colori (Cirano, 14.12.2026): di giorno bianco con bordo rosso arancio, di notte rosso arancio pieno */}
+      <a href={eventiPathL(lang)} className="group flex items-center gap-3.5 rounded-2xl border-2 border-[#d9411e] bg-white hover:bg-[#fff4ef] dark:border-transparent dark:bg-[#c93e1a] dark:hover:bg-[#b33515] py-3 pl-3 pr-4 transition-colors">
+        <span aria-hidden className="flex-none w-11 h-11 rounded-xl bg-[#d9411e] text-white dark:bg-white dark:text-[#c93e1a] flex items-center justify-center">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-sans font-bold text-[16px] leading-5 text-ink">{t.concerti}</span>
-          <span className="block font-sans text-[13px] leading-[18px] text-corpo">{t.date}</span>
+          <span className="block font-sans font-bold text-[16px] leading-5 text-ink dark:text-white">{t.concerti}</span>
+          <span className="block font-sans text-[13px] leading-[18px] text-corpo dark:text-[#ffe3da]">{t.date}</span>
         </span>
-        <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-[#0e8a55] dark:text-[#2fb97c] transition-transform group-hover:translate-x-[3px]"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
+        <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="flex-none text-[#d9411e] dark:text-white transition-transform group-hover:translate-x-[3px]"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
       </a>
 
       <div ref={box} className="relative" onMouseLeave={chiudi}>
