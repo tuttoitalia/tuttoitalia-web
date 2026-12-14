@@ -86,6 +86,8 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
       const u = new URLSearchParams(window.location.search)
       const lista = (k: string) => (u.get(k) || '').split('|').filter(Boolean)
       if (u.has('q')) setQ(u.get('q') || '')
+      // Una ricerca nell'indirizzo senza filtri scelti cerca in tutto il calendario (Cirano, 14.12.2026)
+      if ((u.get('q') || '').trim()) { if (!u.has('cat')) setCats([]); if (!u.has('paese')) setPaesiSel([]) }
       if (u.has('cat')) setCats(lista('cat'))
       if (u.has('paese')) setPaesiSel(lista('paese'))
       if (u.has('citta')) setCittaSel(lista('citta'))
@@ -135,6 +137,13 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
     } catch { /* */ }
   }, [letto, partenza, q, cats, paesiSel, cittaSel, vista, soloMP, soloNuovi])
   const attivo = !!(cats.length || cittaSel.length || paesiSel.length || soloNuovi || soloMP || q.trim())
+  // Chi comincia a scrivere con i filtri di partenza (Svizzera e categorie iniziali) cerca in tutto
+  // il calendario: «geo» deve trovare anche Geolier in Germania (Cirano, 14.12.2026). I filtri
+  // scelti dal lettore invece restano e si sommano alla ricerca (regola del 28.10.2026).
+  const scrivi = (v: string) => {
+    if (!q.trim() && v.trim() && cats.join('|') === partenza.cats && paesiSel.join('|') === partenza.paesi) { setCats([]); setPaesiSel([]) }
+    setQ(v)
+  }
   const azzera = () => { setCats([]); setCittaSel([]); setPaesiSel([]); setSoloNuovi(false); setSoloMP(false); setQ('') }
   // filtri scelti raggruppati per nome mostrato (piu' grafie della stessa citta' = una pillola)
   const unici = (l: string[], nome: (v: string) => string) => {
@@ -308,7 +317,7 @@ export default function EventiCalendario({ eventi, lang = 'it', h1, h1Mondo, sot
           <div className="relative flex-1 min-w-0">
             {/* campo bianco con bordo e lente verde, come la ricerca del gestionale (21.10.2026) */}
             <svg className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 text-[#0a7343] dark:text-[rgb(var(--ev-verde))]" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg>
-            <input value={q} onChange={e => setQ(e.target.value)} data-traccia-ricerca=""
+            <input value={q} onChange={e => scrivi(e.target.value)} data-traccia-ricerca=""
               placeholder={t.cercaPh} aria-label={t.cercaAria}
               style={spazioLink ? { paddingRight: spazioLink } : undefined}
               className="w-full h-[44px] sm:h-[42px] rounded-[12px] sm:rounded-[14px] bg-card border-[1.5px] border-[#d9d5cc] dark:border-line text-ink placeholder:text-meta pl-10 sm:pl-12 pr-2 sm:pr-4 text-[16px] text-ellipsis outline-none transition-colors hover:border-[#bdb8ad] focus:border-[#0a7343] focus:ring-2 focus:ring-[#0a7343]/15" />
