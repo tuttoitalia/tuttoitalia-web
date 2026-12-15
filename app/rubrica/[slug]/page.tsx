@@ -11,7 +11,7 @@ import { LETTERE, EMAIL_LETTERE } from '@/lib/i18n'
 import BannerSlot from '@/components/BannerSlot'
 import { imgProps } from '@/lib/img'
 import { schemaRaccolta, ldJson } from '@/lib/schema'
-import TurismoGuida from '@/components/TurismoGuida'
+import PaginaTurismo, { TURISMO } from '@/components/rubrica/PaginaTurismo'
 import RistorantiVicini from '@/components/rubrica/RistorantiVicini'
 import { GASTRONOMIA } from '@/components/rubrica/testi'
 import CaroselloLocandine from '@/components/CaroselloLocandine'
@@ -251,6 +251,18 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
     percorso: [{ nome: 'tuttoItalia.ch', url: `${SITO}${HOME_LINGUA[lang]}` }, { nome: nome, url: `${SITO}/rubrica/${slug}` }],
   })
 
+  // Rubrica Turismo (quattro lingue): pagina sua, con foto grandi e atlante dell'Italia
+  if (TURISMO.includes(slug) && arts.length > 0) {
+    return (
+      <div>
+        <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
+        <PaginaTurismo slug={slug} nome={nome} lang={lang} articoli={arts} etichettaSchermo={IN_EVIDENZA[lang] || IN_EVIDENZA.it}
+          schermo={aSchermo && { a: aSchermo, posTitolo: typeof sc?.tx === 'number' && typeof sc?.ty === 'number' ? { x: sc.tx, y: sc.ty } : undefined }} />
+        <PaginazioneRubrica slug={slug} corrente={1} totale={numeroPagine(slug)} lang={lang} />
+      </div>
+    )
+  }
+
   return (
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)} />
@@ -316,9 +328,6 @@ export default async function RubricaPage({ params }: { params: Promise<{ slug: 
 
       {/* ===== Rubriche Musica ed Eventi (quattro lingue): richiamo alle pagine /artisti ===== */}
       {Object.hasOwn(RUBRICHE_ARTISTI, slug) && <RichiamoArtisti lang={RUBRICHE_ARTISTI[slug]} />}
-
-      {/* ===== Guida stagionale al turismo in Italia (solo rubrica Turismo IT), sotto le notizie in alto ===== */}
-      {slug === 'turismo' && <div className="mt-10"><TurismoGuida /></div>}
 
       {/* ===== A tutto schermo: la notizia scelta nella Regia, a tutta larghezza come in home ===== */}
       {aSchermo && <div className="mt-10"><FullscreenHero a={aSchermo} label={IN_EVIDENZA[lang] || IN_EVIDENZA.it} lang={lang} riquadro posTitolo={typeof sc?.tx === 'number' && typeof sc?.ty === 'number' ? { x: sc.tx, y: sc.ty } : undefined} /></div>}

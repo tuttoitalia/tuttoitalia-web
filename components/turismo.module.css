@@ -1,0 +1,76 @@
+/* Rubrica Turismo: parte alta con le foto grandi e atlante dell'Italia. Giorno e notte. */
+.atlante {
+  --mare: #dbe6ea; --terra: #fbfaf6; --confine: #b9ccd3; --stagione: #f0c1b8; --foglio: #fff; --velo: #ffffffa8; --passo: #f5f2eb; --rosso: #c30d0d;
+  background: var(--mare); margin-top: 64px; padding-block: 40px 48px;
+}
+:global(:root[data-theme="dark"]) .atlante {
+  --mare: #14242b; --terra: #33454d; --confine: #14242b; --stagione: #7d3a38; --foglio: rgb(var(--card)); --velo: #ffffff14; --passo: #ffffff12; --rosso: #d92b2b;
+}
+.atlante button { cursor: pointer; }
+.griglia { display: flex; flex-direction: column; gap: 22px; }
+.sinistra { display: contents; }
+.titolone { order: -3; font: 700 clamp(38px, 4.6vw, 64px)/.98 'Cooper Hewitt', sans-serif; letter-spacing: -.03em; color: rgb(var(--ink)); text-wrap: balance; }
+.stagioni { order: -2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.stagioni button, .passi button, .sito { font: 600 15px/1 Inter, var(--font-roboto), sans-serif; border-radius: 12px; color: rgb(var(--ink)); }
+.stagioni button { padding: 14px 2px; font-size: 14px; background: var(--velo); }
+.stagioni button[aria-pressed="true"] { background: var(--rosso); color: #fff; }
+.cartina { order: -1; position: relative; aspect-ratio: 730 / 860; width: 100%; }
+.cartina svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cartina path { fill: var(--terra); stroke: var(--confine); stroke-width: 1.4; transition: fill .25s; }
+.cartina .diStagione { fill: var(--stagione); cursor: pointer; }
+.cartina .attiva { fill: var(--rosso); }
+.punto { position: absolute; transform: translate(-9px, -50%); display: flex; align-items: center; gap: 6px; padding: 7px 0; white-space: nowrap; font: 700 14px/1 'Cooper Hewitt', sans-serif; }
+.punto i { width: 18px; height: 18px; flex: none; border-radius: 50%; background: #fff; border: 5px solid var(--rosso); box-shadow: 0 1px 4px rgb(0 0 0 / .25); }
+.punto span { padding: 7px 8px 5px; border-radius: 7px; background: #fff; color: #131313; box-shadow: 0 1px 5px rgb(0 0 0 / .14); }
+.punto[aria-pressed="true"] { z-index: 2; }
+.punto[aria-pressed="true"] span { background: #131313; color: #fff; }
+.aSinistra { flex-direction: row-reverse; transform: translate(calc(-100% + 9px), -50%); }
+.scheda { background: var(--foglio); border-radius: 18px; padding: 26px 24px 24px; box-shadow: 0 14px 40px rgb(20 40 50 / .14); font-size: 16px; line-height: 1.55; color: rgb(var(--corpo)); }
+.scheda h3 { margin: 5px 0 16px; font: 700 clamp(25px, 2.4vw, 33px)/1.1 'Cooper Hewitt', sans-serif; letter-spacing: -.01em; color: rgb(var(--ink)); text-wrap: balance; }
+.citta { font: 700 15px/1.3 'Cooper Hewitt', sans-serif; color: rgb(var(--primary)); }
+.quando { margin-bottom: 14px; font: 600 17px/1.35 'Cooper Hewitt', sans-serif; color: rgb(var(--ink)); }
+.tavola { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgb(var(--line)); }
+.tavola b { display: block; margin-bottom: 3px; font: 700 16px/1.3 'Cooper Hewitt', sans-serif; color: rgb(var(--ink)); }
+.sito { display: inline-block; margin-top: 18px; padding: 14px 20px; background: var(--rosso); color: #fff; transition: background-color .15s; }
+.sito:hover { background: #a50b0b; }
+.passi { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 16px; border-top: 1px solid rgb(var(--line)); }
+.passi button { padding: 13px 16px; background: var(--passo); }
+.atlante :focus-visible { outline: 3px solid rgb(var(--primary)); outline-offset: 3px; }
+.entra { animation: entra .35s ease; }
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .entra { animation: none; } }
+@media (min-width: 900px) {
+  .griglia { display: grid; grid-template-columns: minmax(370px, 470px) 1fr; gap: 30px; align-items: center; }
+  .sinistra { display: grid; gap: 22px; min-width: 0; }
+  .stagioni { display: flex; }
+  .stagioni button { padding: 14px 16px; font-size: 15px; }
+  .cartina { order: 0; max-width: 700px; margin-inline: auto; }
+}
+
+/* ── Parte alta ── */
+.titoloSezione { margin-bottom: 24px; font: 700 clamp(27px, 3vw, 40px)/1.08 'Cooper Hewitt', sans-serif; letter-spacing: -.015em; color: rgb(var(--ink)); }
+.storie { display: grid; gap: 24px; }
+.storia { position: relative; display: block; overflow: hidden; min-height: 370px; border-radius: 16px; background: #1b1b1b; }
+.storia img, .luogo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.storia:hover img, .luogo:hover img { transform: scale(1.03); }
+.storia::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 20%, rgb(0 0 0 / .72) 58%, rgb(0 0 0 / .9)); }
+.storia div, .luogo div { position: absolute; z-index: 1; inset: auto 22px 22px; color: #fff; }
+.storia h3 { font: 700 clamp(23px, 2.1vw, 29px)/1.1 'Cooper Hewitt', sans-serif; text-wrap: balance; }
+.storia p { margin-top: 8px; font-size: 15px; line-height: 1.5; color: #eee; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.luoghi { display: grid; grid-auto-flow: column; grid-auto-columns: min(74%, 290px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.luogo { scroll-snap-align: start; position: relative; display: block; overflow: hidden; aspect-ratio: 3 / 4.3; border-radius: 14px; background: #1b1b1b; }
+.luogo::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / .8)); }
+.luogo div { inset: auto 18px 18px; }
+.luogo h3 { font: 700 27px/1.05 'Cooper Hewitt', sans-serif; letter-spacing: -.01em; }
+.luogo span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; }
+.riga { display: grid; grid-template-columns: 1fr 112px; gap: 16px; align-items: center; padding-block: 16px; border-top: 1px solid rgb(var(--line)); }
+.riga h3 { font: 600 18px/1.25 'Cooper Hewitt', sans-serif; color: rgb(var(--ink)); transition: color .15s; }
+.riga:hover h3 { color: rgb(var(--primary)); }
+.riga span { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 10px; }
+.riga img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 900px) {
+  .storie { grid-template-columns: 1.35fr 1fr 1fr; }
+  .storia { min-height: 500px; }
+  .luoghi { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(5, 1fr); overflow: visible; padding-bottom: 0; }
+}
+.quando::first-letter { text-transform: uppercase; }
