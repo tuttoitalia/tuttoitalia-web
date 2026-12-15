@@ -74,3 +74,4 @@
   .luoghi { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(5, 1fr); overflow: visible; padding-bottom: 0; }
 }
 .quando::first-letter { text-transform: uppercase; }
+@media (max-width: 479px) { .punto { gap: 4px; font-size: 13px; } .punto span { padding: 6px 6px 4px; } }
