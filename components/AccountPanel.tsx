@@ -297,13 +297,19 @@ export default function AccountPanel() {
 
   if (!membro) {
     return (
-      <div className="max-w-[900px] mx-auto px-4 py-16">
-        <h1 className="font-cooper font-bold text-ink text-[26px] mb-3">{t.titolo}</h1>
-        <p className="text-corpo">{t.accedi}</p>
-        {/* login e registrazione: popup unico del sito (components/AccessoModale.tsx) */}
-        <div className="flex flex-wrap gap-3 mt-5">
-          <button type="button" onClick={() => apriAccesso('login')} className="rounded-full bg-primary text-white font-sans font-semibold text-[15px] px-6 py-2.5 hover:bg-primary/90 transition-colors">{TESTI_ACCESSO[lang].tabAccedi}</button>
-          <button type="button" onClick={() => apriAccesso('registra')} className="rounded-full border border-ink text-ink font-sans font-semibold text-[15px] px-6 py-2.5 hover:border-primary hover:text-primary transition-colors">{TESTI_ACCESSO[lang].tabRegistrati}</button>
+      // variante B della simulazione (Cirano, 17.12.2026): scheda centrata in rilievo su fondo grigio chiaro
+      <div className="bg-[rgb(var(--adfill)/0.6)] px-4 py-16 sm:py-24 flex justify-center">
+        <div className="w-full max-w-[440px] bg-card rounded-[22px] px-7 sm:px-8 pt-10 pb-8 text-center shadow-[0_1px_2px_rgba(0,0,0,.06),0_18px_40px_-12px_rgba(0,0,0,.18)]">
+          <div className="w-16 h-16 rounded-full bg-primary/10 mx-auto mb-5 flex items-center justify-center" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-primary"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+          </div>
+          <h1 className="font-cooper font-bold text-ink text-[28px] sm:text-[30px] leading-tight mb-2.5">{t.titolo}</h1>
+          <p className="text-corpo text-[17px]">{t.accedi}</p>
+          {/* login e registrazione: popup unico del sito (components/AccessoModale.tsx) */}
+          <div className="flex flex-col gap-3 mt-6">
+            <button type="button" onClick={() => apriAccesso('login')} className="w-full min-h-[48px] rounded-full bg-primary text-white font-sans font-semibold text-[16px] px-6 hover:bg-primary/90 transition-colors">{TESTI_ACCESSO[lang].tabAccedi}</button>
+            <button type="button" onClick={() => apriAccesso('registra')} className="w-full min-h-[48px] rounded-full border-[1.5px] border-ink text-ink font-sans font-semibold text-[16px] px-6 hover:border-primary hover:text-primary transition-colors">{TESTI_ACCESSO[lang].tabRegistrati}</button>
+          </div>
         </div>
       </div>
     )
