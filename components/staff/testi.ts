@@ -90,6 +90,8 @@ export type TestiLavora = {
   confermaRitira: string; ritira: string
   // timbratura di entrata e uscita il giorno dell'evento (scheda di lavoro, 18.11.2026)
   timbraEntrata: string; timbraUscita: string; iniziatoAlle: string; attesaApprovazione: string; schedaApprovata: string; schedaRespinta: string; oreLavoro: string
+  // QR al punto di ritrovo: /lavora-con-noi?timbra=<id evento> (18.12.2026)
+  timbraQui: string; timbraNessuna: string; timbraEntra: string
   eventiStaff: string; nessunEvento: string
   // modulo profilo
   profiloNuovo: string; unaVolta: string; nome: string; cognome: string; telefono: string
@@ -137,6 +139,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     denaro: 'compenso in denaro', pagato: ' (pagato)', biglietto: 'biglietto omaggio',
     confermaRitira: 'Vuoi ritirare la candidatura?',
     ritira: 'Ritira',
+    timbraQui: 'Timbra qui', timbraNessuna: 'Non risulti nello staff di questo evento. Parla con il responsabile sul posto.', timbraEntra: 'Entra col tuo account per timbrare',
     timbraEntrata: 'Inizio il lavoro', timbraUscita: 'Ho finito', iniziatoAlle: 'Iniziato alle', attesaApprovazione: 'In attesa di approvazione', schedaApprovata: 'Approvata', schedaRespinta: 'Non approvata', oreLavoro: 'ore',
     eventiStaff: 'Eventi in cui cerchiamo staff',
     nessunEvento: 'Al momento non ci sono eventi aperti. Registrati e compila il profilo: ti scriveremo quando ce ne saranno.',
@@ -197,6 +200,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     denaro: 'Bezahlung', pagato: ' (bezahlt)', biglietto: 'Gratisticket',
     confermaRitira: 'Willst du deine Bewerbung zurückziehen?',
     ritira: 'Zurückziehen',
+    timbraQui: 'Hier stempeln', timbraNessuna: 'Du stehst nicht im Team dieses Anlasses. Sprich mit der verantwortlichen Person vor Ort.', timbraEntra: 'Melde dich mit deinem Konto an, um zu stempeln',
     timbraEntrata: 'Einstempeln', timbraUscita: 'Ausstempeln', iniziatoAlle: 'Begonnen um', attesaApprovazione: 'Wartet auf Freigabe', schedaApprovata: 'Freigegeben', schedaRespinta: 'Nicht freigegeben', oreLavoro: 'Std.',
     eventiStaff: 'Events, für die wir Leute suchen',
     nessunEvento: 'Im Moment gibt es keine offenen Events. Registrier dich und füll dein Profil aus: Wir schreiben dir, sobald es neue gibt.',
@@ -257,6 +261,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     denaro: 'rémunération en argent', pagato: ' (payée)', biglietto: 'billet gratuit',
     confermaRitira: 'Voulez-vous retirer votre candidature ?',
     ritira: 'Retirer',
+    timbraQui: 'Pointez ici', timbraNessuna: 'Vous ne figurez pas dans l’équipe de cet événement. Adressez-vous au responsable sur place.', timbraEntra: 'Connectez-vous avec votre compte pour pointer',
     timbraEntrata: 'Je commence', timbraUscita: 'J’ai terminé', iniziatoAlle: 'Commencé à', attesaApprovazione: 'En attente de validation', schedaApprovata: 'Validée', schedaRespinta: 'Non validée', oreLavoro: 'heures',
     eventiStaff: 'Événements pour lesquels nous recherchons du personnel',
     nessunEvento: 'Il n\'y a aucun événement ouvert pour le moment. Inscrivez-vous puis remplissez votre profil : nous vous écrirons dès qu\'il y en aura.',
@@ -317,6 +322,7 @@ export const TESTI_LAVORA: Record<Lang, TestiLavora> = {
     denaro: 'cash payment', pagato: ' (paid)', biglietto: 'free ticket',
     confermaRitira: 'Do you want to withdraw your application?',
     ritira: 'Withdraw',
+    timbraQui: 'Clock in here', timbraNessuna: 'You are not on the staff list for this event. Please speak to the person in charge on site.', timbraEntra: 'Sign in with your account to clock in',
     timbraEntrata: 'Start work', timbraUscita: 'Finish work', iniziatoAlle: 'Started at', attesaApprovazione: 'Awaiting approval', schedaApprovata: 'Approved', schedaRespinta: 'Not approved', oreLavoro: 'hours',
     eventiStaff: 'Events where we need staff',
     nessunEvento: 'There are no open events at the moment. Sign up and fill in your profile: we will write to you when new ones come up.',

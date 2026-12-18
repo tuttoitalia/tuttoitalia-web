@@ -132,8 +132,29 @@ export default function LavoraConNoi({ lang = 'it' }: { lang?: Lang }) {
     return <span className="basis-full"><button type="button" className={bottone} disabled={timbrando === c.id} onClick={() => timbra(c.id, 'entrata')}>{t.timbraEntrata}</button></span>
   }
 
+  // QR al punto di ritrovo (Cirano, 18.12.2026): /lavora-con-noi?timbra=<id evento> apre in cima
+  // la timbratura di quell'evento, senza doverlo cercare nell'elenco.
+  const [daQr, setDaQr] = useState('')
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get('timbra')
+    if (v) setDaQr(v)
+  }, [])
+  const candQr = daQr ? candidature.find(c => c.event_id === daQr && c.stato !== 'ritirata') : undefined
+  const evQr = candQr?.evento ?? dati?.eventi?.find(e => e.id === daQr) ?? null
+
   return (
     <div className="container-tt pt-2 pb-8 sm:pt-3 sm:pb-10 max-w-[1080px]">
+      {daQr && (
+        <section className="mb-4 rounded-2xl border-2 border-primary bg-white px-5 py-5 sm:px-7">
+          <div className="text-[13px] font-semibold uppercase tracking-[.08em] text-corpo">{t.timbraQui}</div>
+          {evQr && <h2 className="font-cooper font-bold text-[22px] sm:text-[26px] leading-tight">{evQr.title}</h2>}
+          {candQr
+            ? <div className="mt-3 flex flex-wrap items-center gap-3">{rigaTimbro(candQr)}</div>
+            : <p className="mt-2 text-[15px] text-corpo">{membro ? t.timbraNessuna : t.timbraEntra}</p>}
+          {!membro && <button type="button" className={bottone + ' mt-3'} onClick={() => accedi('login')}>{t.hoAccount}</button>}
+        </section>
+      )}
+
       {/* Proposta B (24.11.2026): i posti aperti sono l'apertura stessa, niente occhiello ne' sottotitolo */}
       <section id="eventi" className="relative overflow-hidden scroll-mt-24 rounded-2xl bg-night text-white px-5 py-7 sm:px-10 sm:py-10">
         <div aria-hidden className="absolute -right-24 -top-24 w-[340px] h-[340px] rounded-full bg-primary/25 blur-3xl" />
