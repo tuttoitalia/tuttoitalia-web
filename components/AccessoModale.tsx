@@ -139,10 +139,24 @@ export type MotivoAccesso = { tipo: 'salva'; titolo?: string; lettera?: boolean 
   | { tipo: 'avvisa'; argomenti: string[] }
   // Ogni servizio riservato ai membri (Cirano, 09.11.2026): il riquadro dice cosa si voleva fare, che e' riservato
   // ai membri e come entrare (iscriversi o accedere). Le chiavi sono in SERVIZI qui sotto.
-  | { tipo: 'servizio'; s: ServizioMembri }
+  // nome: per 'artista' il titolo dice chi (Cirano, 18.12.2026: «Ricevere gli avvisi su Enrico Brignano»)
+  | { tipo: 'servizio'; s: ServizioMembri; nome?: string }
 
 export type ServizioMembri = 'lavoro' | 'mercatino' | 'immobiliare' | 'casa_vacanza' | 'messaggio' | 'biglietti' | 'club' | 'incontri'
   | 'piano' | 'tour' | 'artista' | 'membership' | 'riservati' | 'concorso' | 'commento' | 'voto' | 'segnala'
+
+const AVVISI_ARTISTA: Record<Lang, (nome: string) => string> = {
+  it: n => `Ricevere gli avvisi su ${n}`,
+  de: n => `Hinweise zu ${n} erhalten`,
+  fr: n => `Recevoir les alertes sur ${n}`,
+  en: n => `Get alerts about ${n}`,
+}
+
+/** Titolo del servizio riservato: per gli avvisi su un artista col suo nome, se lo conosciamo. */
+function titoloServizio(lang: Lang, m: { s: ServizioMembri; nome?: string }): string {
+  const nome = m.nome?.trim()
+  return m.s === 'artista' && nome ? AVVISI_ARTISTA[lang](nome) : SERVIZI[lang][m.s]
+}
 
 const SERVIZI: Record<Lang, Record<ServizioMembri, string>> = {
   it: {
@@ -389,7 +403,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
   // testata colorata solo sul primo passo e solo per i servizi (per ora il voto degli eventi)
   // testata colorata per ogni servizio riservato ai membri, avvisi e salvataggi compresi (Cirano, 09.12.2026)
   const testata: { titolo: string; dettaglio?: string; icona: 'stella' | 'campana' | 'segnalibro' | 'lucchetto' } | null =
-    motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] ? { titolo: motivo.s === 'voto' ? TESTATA_VOTO[lang] : SERVIZI[lang][motivo.s], icona: motivo.s === 'voto' ? 'stella' : 'lucchetto' }
+    motivo?.tipo === 'servizio' && SERVIZI[lang][motivo.s] ? { titolo: motivo.s === 'voto' ? TESTATA_VOTO[lang] : titoloServizio(lang, motivo), icona: motivo.s === 'voto' ? 'stella' : 'lucchetto' }
     : motivo?.tipo === 'avvisa' ? { titolo: TESTI_AVVISA[lang].titolo, dettaglio: motivo.argomenti.join(' · ') || undefined, icona: 'campana' }
     : motivo?.tipo === 'salva' ? { titolo: motivo.lettera ? ts.let : ts.art, dettaglio: motivo.titolo || undefined, icona: 'segnalibro' }
     : null
@@ -472,7 +486,7 @@ export default function AccessoModale({ lang: langPagina, iniziale = 'login', er
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
                     </span>
                     <div className="min-w-0 pt-0.5">
-                      <div className="font-sans font-semibold text-[15px] text-[#0b5e30]">{SERVIZI[lang][motivo.s]}</div>
+                      <div className="font-sans font-semibold text-[15px] text-[#0b5e30]">{titoloServizio(lang, motivo)}</div>
                       <p className="font-sans text-[14px] leading-5 text-[#1f3b2a] mt-1">
                         {/* niente più «Non sei ancora membro? / Sei già membro?»: le schede Accedi e Registrati sono subito sotto (Cirano, 19.11.2026) */}
                         <b className="font-semibold">{motivo.s === 'membership' ? RISERVATO_MEMBERSHIP[lang] : RISERVATO[lang]}</b>
