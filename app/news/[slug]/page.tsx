@@ -495,7 +495,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
             {alzaMob > 0 && (
               // eslint-disable-next-line @next/next/no-img-element
               <img {...imgProps(srcMob!, '100vw', [480, 640])} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute left-0 h-full w-full object-cover"
-                style={{ ...conZoom(a, 'articolo_m', { objectPosition: posMob }, posMob), top: '100%', transform: 'scaleY(-1)', filter: 'blur(6px)' }} />
+                style={{ ...conZoom(a, 'articolo_m', { objectPosition: posMob }, posMob), top: '100%', transform: 'scaleY(-1)' }} />
             )}
           </div>
           <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(180deg,rgba(14,13,12,.12) 0%,rgba(14,13,12,0) 28%,rgba(14,13,12,.62) 60%,#0e0d0c 100%)' }} />
@@ -834,7 +834,7 @@ export default async function ArticoloPage({ params }: { params: Promise<{ slug:
                         <span className="absolute inset-0 block transition-transform duration-500 ease-out group-hover:scale-105">
                           <span className="absolute inset-0 block" style={{ transform: `translateY(${-r.card_alza_rel}%)` }}>
                             <span role="img" aria-label={r.title} className="absolute inset-0 block bg-cover bg-center" style={sfondo} />
-                            <span aria-hidden className="absolute left-0 w-full h-full block bg-cover bg-center" style={{ ...sfondo, top: r.card_alza_rel > 0 ? '100%' : '-100%', transform: 'scaleY(-1)', filter: 'blur(6px)' }} />
+                            <span aria-hidden className="absolute left-0 w-full h-full block bg-cover bg-center" style={{ ...sfondo, top: r.card_alza_rel > 0 ? '100%' : '-100%', transform: 'scaleY(-1)' }} />
                           </span>
                         </span>
                       ) : (

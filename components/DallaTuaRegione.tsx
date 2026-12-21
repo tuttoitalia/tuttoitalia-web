@@ -355,7 +355,7 @@ export default function DallaTuaRegione({ lang, perZona, quante = 4 }: { lang: L
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img {...imgProps(a.thumb, '400px', [320, 480])} alt="" aria-hidden="true" loading="lazy" decoding="async"
                           className="absolute left-0 w-full h-full object-cover [object-position:var(--pm)] sm:[object-position:var(--pd)]"
-                          style={{ top: '100%', transform: 'scaleY(-1)', filter: 'blur(6px)', '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
+                          style={{ top: '100%', transform: 'scaleY(-1)', '--pm': a.posM || a.pos || '50% 50%', '--pd': a.pos || '50% 50%' } as CSSProperties} />
                       </div>
                     </div>
                   ) : a.thumb && (
