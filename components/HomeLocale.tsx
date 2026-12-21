@@ -235,13 +235,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
             <img {...imgProps(srcM, '100vw', [640])} alt="" aria-hidden loading="eager"
               className="md:hidden absolute inset-0 w-full h-full object-cover scale-110 blur-[14px]" style={{ objectPosition: posM }} />
           )}
-          <span className={`block relative [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none] ${zoomM && zoomM < 1 && !interaM ? 'overflow-hidden rounded-[14px] md:rounded-none' : ''} ${alzaM ? 'max-md:[translate:0_var(--alzam)]' : ''}`}
-            style={{ '--pm': posM, ...(zoomM && !interaM ? { '--zm': `scale(${zoomM})` } : {}), ...(alzaM ? { '--alzam': `-${alzaM}%` } : {}) } as CSSProperties}>
-            {alzaM > 0 && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img {...imgProps(srcM, '100vw', [480, 640])} alt="" aria-hidden="true" loading="lazy" decoding="async"
-                className="md:hidden absolute left-0 top-full w-full h-full object-cover" style={{ objectPosition: posM, transform: 'scaleY(-1)', filter: 'blur(6px)' }} />
-            )}
+          <span className={`block relative [transform:var(--zm,none)] [transform-origin:var(--pm)] md:![transform:none] ${zoomM && zoomM < 1 && !interaM ? 'overflow-hidden rounded-[14px] md:rounded-none' : ''} ${alzaM ? 'max-md:[scale:var(--alzam)] max-md:[transform-origin:50%_100%]' : ''}`}
+            style={{ '--pm': posM, ...(zoomM && !interaM ? { '--zm': `scale(${zoomM})` } : {}), ...(alzaM ? { '--alzam': String(1 / (1 - alzaM / 100)) } : {}) } as CSSProperties}>
             <picture className="contents">
             {diversaM && <source media="(max-width: 767px)" srcSet={imgProps(srcM, '100vw', [640, 960, 1200]).srcSet || srcM!} sizes="100vw" />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
