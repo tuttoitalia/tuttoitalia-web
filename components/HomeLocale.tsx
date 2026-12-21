@@ -252,9 +252,8 @@ function LeadOrizzontale({ a: art }: { a: Articolo }) {
           </span>
           </>
         ) : <span className="block w-full aspect-[var(--arm)] md:aspect-[4/3] bg-night" style={{ '--arm': rM.toFixed(4) } as CSSProperties} />}
-        {/* Telefono: sfocatura e sfumatura dietro al titolo (27.10.2026), come prima */}
-        <span className="md:hidden absolute inset-0 pointer-events-none backdrop-blur-[14px] backdrop-saturate-[.9] [mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)] [-webkit-mask-image:linear-gradient(to_top,#000_0%,#000_38%,transparent_62%)]" />
-        <span className="md:hidden absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(0,0,0,.85)_0%,rgba(0,0,0,.6)_35%,rgba(0,0,0,0)_65%)]" />
+        {/* Telefono: sfumatura dietro al titolo. Niente backdrop-blur: su iPhone Safari disegnava una linea orizzontale sulla foto (21.12.2026) */}
+        <span className="md:hidden absolute inset-0 pointer-events-none bg-[linear-gradient(to_top,rgba(0,0,0,.88)_0%,rgba(0,0,0,.65)_35%,rgba(0,0,0,0)_68%)]" />
       </span>
       <span className="absolute md:static left-0 right-0 bottom-0 z-10 block p-5 sm:p-7 md:p-0 text-white md:text-ink">
         {cat && <span className="inline-block bg-white md:bg-transparent text-primary font-sans font-bold text-[11px] md:text-[12px] leading-none tracking-[.08em] md:tracking-[.12em] uppercase px-2.5 py-1.5 md:p-0 rounded-full">{cat}</span>}
