@@ -7,6 +7,7 @@
 // Si torna all'ad-server (risposta identica a prima) quando: istantanea assente o vecchia,
 // luogo del lettore sconosciuto oppure visualizzazione per paese dal gestionale (window.__ANT).
 import { luogoBanner, paginaBanner } from '@/lib/banner-luogo'
+import { eRobot } from '@/lib/robot'
 import { posizioneBanner } from '@/lib/residenza'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
@@ -229,6 +230,7 @@ function dallAdServer(posizione: string, pathname: string | null | undefined, fo
 
 /** I banner di uno spazio per questa pagina, nella forma dell'ad-server ([{id,imageUrl,clickUrl,cliente,peso,pixel?,ripeti?}]). */
 export async function bannerSpazio(posizione: string, pathname: string | null | undefined, foto: string | null = null): Promise<any[] | null> {
+  if (eRobot()) return null
   try {
     if ((window as any).__ANT || new URLSearchParams(location.search).has('adserver')) return dallAdServer(posizione, pathname, foto)
     const ist = await istantanea()

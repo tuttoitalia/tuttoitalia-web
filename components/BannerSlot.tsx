@@ -1,6 +1,7 @@
 'use client'
 
 import { useContext, useEffect, useRef, useState } from 'react'
+import { eRobot } from '@/lib/robot'
 import { contaImpressione } from '@/lib/banner-impressioni'
 import { bannerSpazio } from '@/lib/banner-scelta'
 import { usePathname } from 'next/navigation'
@@ -267,6 +268,7 @@ type Misura = { l: number; a: number }
 let misurePromessa: Promise<Record<string, Misura> | null> | null = null
 // null = misure non lette (errore o tempo scaduto): la testata tiene quella della build
 function leggiMisure(): Promise<Record<string, Misura> | null> {
+  if (!misurePromessa && eRobot()) misurePromessa = Promise.resolve(null)
   if (!misurePromessa) misurePromessa = Promise.race([
     fetch(`${ADMIN}/api/pubblico/banner?action=misure`).then(r => (r.ok ? r.json() : null)).then(d => (d?.misure && typeof d.misure === 'object' ? d.misure : null)).catch(() => null),
     new Promise<null>(res => setTimeout(() => res(null), 2000)),

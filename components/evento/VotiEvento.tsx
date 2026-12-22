@@ -1,6 +1,7 @@
 'use client'
 
 import '@/lib/primo-del-mese'
+import { eRobot } from '@/lib/robot'
 import { useCallback, useEffect, useState } from 'react'
 import { leggiMembro, salvaMembro, type Membro } from '@/lib/membro'
 import { senzaTrattinoDeep } from '@/lib/senza-trattino.mjs'
@@ -84,6 +85,7 @@ export default function VotiEvento({ eventoId, lang = 'it', parte }: { eventoId:
   }, [])
 
   const carica = useCallback(() => {
+    if (eRobot()) return
     fetch(`${ADMIN}/api/pubblico/eventi/voti?evento=${encodeURIComponent(eventoId)}`, { headers: membro ? { Authorization: `Bearer ${membro.token}` } : {} })
       .then(r => (r.ok ? r.json() : Promise.reject()))
       .then(senzaTrattinoDeep)

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { eRobot } from '@/lib/robot'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
 
@@ -40,6 +41,7 @@ export default function MeinungConta({ slug, lang: langProp, colonna, sorelle = 
       for (const s of tutti) { const v = localStorage.getItem(`reazione:${s}`); if (v === 'su' || v === 'giu') { setVoto(v); break } }
     } catch {}
     let alive = true
+    if (eRobot()) return
     // una sola chiamata per tutte le lingue: il gestionale somma (23.11.2026, meno invocazioni Vercel)
     fetch(`${ADMIN}/api/pubblico/reazioni?articoli=${tutti.map(encodeURIComponent).join(',')}`)
       .then(r => (r.ok ? r.json() : null)).catch(() => null)

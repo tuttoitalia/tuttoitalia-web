@@ -5,6 +5,7 @@
 // - presenzaDi: foto e stato di altri membri (commenti, messaggi). Lo stato lo vede solo chi ha
 //   fatto l'accesso e tiene acceso «Mostra agli altri membri quando sono online».
 import type { Lang } from './i18n'
+import { eRobot } from '@/lib/robot'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 export type ProfiloMembro = { nome: string; foto: string | null; mostraOnline: boolean }
@@ -52,7 +53,7 @@ export async function salvaProfilo(token: string, patch: { foto?: string | null;
 
 export async function presenzaDi(ids: string[], token?: string | null): Promise<Record<string, Presenza>> {
   const l = [...new Set(ids.filter(Boolean))].slice(0, 200)
-  if (!l.length) return {}
+  if (!l.length || eRobot()) return {}
   const r = await fetch(`${ADMIN}/api/pubblico/presenza?ids=${l.join(',')}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} }).catch(() => null)
   const d = r?.ok ? await r.json().catch(() => null) : null
   return d?.presenza || {}
@@ -80,6 +81,7 @@ export function testoStato(p: Pick<Presenza, 'stato' | 'visto_at'> | null | unde
 
 /** Quanti membri sono online adesso (contatore nell'header); null se non risponde. */
 export async function contaOnline(): Promise<number | null> {
+  if (eRobot()) return null
   const r = await fetch(`${ADMIN}/api/pubblico/presenza?conta=1`).catch(() => null)
   const d = r?.ok ? await r.json().catch(() => null) : null
   return typeof d?.online === 'number' ? d.online : null

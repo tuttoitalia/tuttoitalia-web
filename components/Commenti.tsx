@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import { eRobot, eMotoreIndice } from '@/lib/robot'
 import { usePathname } from 'next/navigation'
 import { langFromPath } from '@/lib/i18n'
 import { leggiMembro, salvaMembro } from '@/lib/membro'
@@ -114,6 +115,7 @@ export default function Commenti({ slug, lang: langProp, card }: { slug: string;
   }, [])
 
   const carica = useCallback(() => {
+    if (eRobot() && !eMotoreIndice()) return
     // con l'accesso fatto il gestionale aggiunge lo stato online degli autori
     fetch(`${ADMIN}/api/pubblico/commenti?articolo=${encodeURIComponent(slug)}`, membro?.token ? { headers: { Authorization: `Bearer ${membro.token}` } } : undefined)
       .then(r => (r.ok ? r.json() : Promise.reject()))

@@ -3,10 +3,12 @@
 // sessione, un «clic» quando da qui si apre un articolo. Niente cookie né dati personali: solo
 // slug, variante e lingua. Il gestionale li somma in /admin/sito/tag/test.
 import { useEffect } from 'react'
+import { eRobot } from '@/lib/robot'
 
 const ADMIN = process.env.NEXT_PUBLIC_ADMIN_URL || 'https://my.tuttoitalia.ch'
 
 function manda(dati: Record<string, string>) {
+  if (eRobot()) return
   const corpo = JSON.stringify(dati)
   try {
     // text/plain: niente richiesta preliminare CORS, parte anche mentre la pagina si chiude
